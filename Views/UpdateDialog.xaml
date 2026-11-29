@@ -103,7 +103,7 @@
                         Padding="14,6" Margin="0,0,8,0" Click="OnViewOnGitHubClick"/>
 
                 <Button x:Name="RemindLaterBtn" Content="Remind Me Later"
-                        Style="{StaticResource ModernGhostButton}"
+                        Style="{StaticResource ModernOutlineButton}"
                         Padding="14,6" Margin="0,0,8,0"
                         IsCancel="True" Click="OnRemindLaterClick"/>
 

@@ -121,8 +121,44 @@ public class ToolCatalogTests
     [Fact]
     public void ThePageSortNames_DontSayWhichWay_TheTrayOnesStillDo()
     {
-        Assert.Equal(["Name", "Favorites First", "With Games First", "Recently Used", "Recently Added"], ToolCatalog.PageSortOptions);
+        Assert.Equal(["Name", "Type", "Category", "Favorites First", "With Games First", "Recently Used", "Recently Added", "Hotkey"], ToolCatalog.PageSortOptions);
         Assert.Contains("Alphabetical (Z - A)", ToolCatalog.SortOptions);
+    }
+
+    [Fact]
+    public void TypeLabel_IsStoreApp_Script_OrProgram()
+    {
+        Assert.Equal("Store app", ToolCatalog.TypeLabel(new ToolEntry { Name = "Xbox", AppId = "Microsoft.GamingApp_8wekyb3d8bbwe!App" }));
+        Assert.Equal("Script", ToolCatalog.TypeLabel(new ToolEntry { Name = "Backup", TargetPath = @"C:\Scripts\backup.ps1" }));
+        Assert.Equal("Program", ToolCatalog.TypeLabel(new ToolEntry { Name = "Afterburner", TargetPath = @"C:\MSI\MSIAfterburner.exe" }));
+    }
+
+    [Fact]
+    public void TypeAndCategory_SortAToZ_ThenByName_AndTurnRound()
+    {
+        var tools = new[]
+        {
+            new ToolEntry { Name = "Zed", TargetPath = @"C:\z.exe", Category = "Chat" },
+            new ToolEntry { Name = "Alpha", TargetPath = @"C:\a.ps1", Category = "Mods" },
+            new ToolEntry { Name = "Beta", TargetPath = @"C:\b.exe", Category = "Chat" },
+        };
+        Assert.Equal(["Beta", "Zed", "Alpha"], ToolCatalog.Sort(tools, t => t, ToolCatalog.PageSortType).Select(t => t.Name));
+        Assert.Equal(["Alpha", "Beta", "Zed"], ToolCatalog.Sort(tools, t => t, ToolCatalog.PageSortType, reversed: true).Select(t => t.Name));
+        Assert.Equal(["Beta", "Zed", "Alpha"], ToolCatalog.Sort(tools, t => t, ToolCatalog.PageSortCategory).Select(t => t.Name));
+    }
+
+    [Fact]
+    public void Hotkey_PutsToolsWithAHotkeyFirst_BothWays()
+    {
+        var tools = new[]
+        {
+            new ToolEntry { Name = "None", TargetPath = @"C:
+.exe" },
+            new ToolEntry { Name = "Shift", TargetPath = @"C:\s.exe", Hotkey = "Shift+F9" },
+            new ToolEntry { Name = "Ctrl", TargetPath = @"C:\c.exe", Hotkey = "Ctrl+F9" },
+        };
+        Assert.Equal(["Ctrl", "Shift", "None"], ToolCatalog.Sort(tools, t => t, ToolCatalog.PageSortHotkey).Select(t => t.Name));
+        Assert.Equal(["Shift", "Ctrl", "None"], ToolCatalog.Sort(tools, t => t, ToolCatalog.PageSortHotkey, reversed: true).Select(t => t.Name));
     }
 
     [Theory]

@@ -119,7 +119,7 @@ public sealed class GpuCardViewModel : ViewModelBase
     public int LoadPercent => _loadPercent ?? 0;
 
     /// <summary>The GPU tile at the top of Hardware Specs: "12%", or a dash until the first reading.</summary>
-    public string LoadDisplay => _loadPercent is int load ? $"{load}%" : "\u2013";
+    public string LoadDisplay => _loadPercent is int load ? $"{load}%" : "\u2014";
 
     /// <summary>
     /// The checks this GPU passes, as one line under its details ("Full PCIe link · Resizable BAR on"), shown with a

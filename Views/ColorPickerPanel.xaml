@@ -5,6 +5,8 @@
     <!-- A color square (saturation across, brightness up), a hue strip, suggested colors, and the color it started as next to
          the color it is now. The square and the strip are filled in code: they are drawing, not theme colors. -->
     <StackPanel>
+        <!-- The square is clipped to its rounded corners; the handle is drawn over it, outside the clip, so it shows whole at an edge. -->
+        <Grid>
         <Border CornerRadius="{DynamicResource RadiusControl}" Height="150" ClipToBounds="True"
                 BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1">
             <Grid x:Name="Square" Background="Transparent" Cursor="Cross" Focusable="True"
@@ -16,14 +18,16 @@
                 <Rectangle x:Name="HueFill"/>
                 <Rectangle x:Name="WhiteFade"/>
                 <Rectangle x:Name="BlackFade"/>
-                <Canvas IsHitTestVisible="False">
-                    <Border x:Name="Handle" Width="14" Height="14" CornerRadius="{DynamicResource RadiusLarge}" BorderThickness="2"
-                            BorderBrush="{DynamicResource BrushTextPrimary}" Background="Transparent">
-                        <Border CornerRadius="{DynamicResource RadiusLarge}" BorderThickness="1" BorderBrush="{DynamicResource BrushBackground}"/>
-                    </Border>
-                </Canvas>
             </Grid>
         </Border>
+        <!-- Margin 1: the square's border, so the handle's place on the canvas is its place on the square. -->
+        <Canvas IsHitTestVisible="False" Margin="1">
+            <Border x:Name="Handle" Width="14" Height="14" CornerRadius="{DynamicResource RadiusLarge}" BorderThickness="2"
+                    BorderBrush="{DynamicResource BrushTextPrimary}" Background="Transparent">
+                <Border CornerRadius="{DynamicResource RadiusLarge}" BorderThickness="1" BorderBrush="{DynamicResource BrushBackground}"/>
+            </Border>
+        </Canvas>
+        </Grid>
 
         <Grid Margin="0,12,0,0" Height="20">
             <Border x:Name="HueStrip" Height="12" CornerRadius="{DynamicResource RadiusLarge}" VerticalAlignment="Center"/>

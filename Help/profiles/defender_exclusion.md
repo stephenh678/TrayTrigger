@@ -16,6 +16,7 @@ Adds the game's exe to Microsoft Defender's real-time scanning exclusions when t
 - Each apply and remove goes through an elevated PowerShell command, so expect a UAC prompt at launch and again at exit.
 - Not available for Steam-launched games, because their launch target is a steam:// link rather than an exe path.
 - If the exe was already excluded before the session, TrayTrigger leaves that exclusion in place on exit.
+- If the exclusion can't be removed when the game exits (for example, you decline the UAC prompt), Activity & History shows it as not put back, and **Put Back** there tries again. TrayTrigger keeps a record of it, so if it closes first, it offers to remove it the next time it starts.
 
 ## Details
 

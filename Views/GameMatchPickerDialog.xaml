@@ -113,7 +113,7 @@
             <Button x:Name="UseButton" DockPanel.Dock="Right" Content="_Use Selected" Click="UseButton_Click" IsDefault="True" IsEnabled="False"
                     Style="{StaticResource ModernAccentButton}" MinWidth="120" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True"
-                    Style="{StaticResource ModernGhostButton}" MinWidth="80"/>
+                    Style="{StaticResource ModernOutlineButton}" MinWidth="80"/>
         </DockPanel>
     </Grid>
 </Window>

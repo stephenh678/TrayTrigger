@@ -249,15 +249,15 @@ public partial class PerformanceProfileService
         foreach (var perGame in snapshot.PerGameSnapshots.ToList())
         {
             RestoreGpuPreference(perGame);
-            if (elevated) RestoreDefenderExclusion(perGame);
-            else if (!perGame.DefenderExclusionCaptured || perGame.DefenderExclusionWasPreExisting) snapshot.PerGameSnapshots.Remove(perGame);
+            if (elevated) RestoreDefenderExclusion(perGame, snapshot);
+            // Only a Defender exclusion still in place is kept: waiting for Put Back, or one that couldn't be removed.
+            if (!DefenderOnRecord(perGame)) snapshot.PerGameSnapshots.Remove(perGame);
         }
         List<string> waiting = new();
         if (!IsEmpty(snapshot))
         {
             // What couldn't be put back stays on record (see RestoreNvidiaSettings). Adopted as this run's snapshot, so a
             // game started now records into it rather than writing a new file over it.
-            if (elevated) snapshot.PerGameSnapshots.Clear();
             lock (_lock) _snapshot ??= snapshot;
             _store.SaveProfileSessionSnapshot(snapshot);
             if (!elevated)
@@ -855,7 +855,9 @@ public partial class PerformanceProfileService
                 }
                 else
                 {
-                    RestorePerGameTweaks(perGame);
+                    RestorePerGameTweaks(perGame, _snapshot);
+                    // A Defender exclusion that couldn't be removed stays on record, on disk, for Put Back or the next start.
+                    if (DefenderOnRecord(perGame)) continue;
                 }
                 _snapshot.PerGameSnapshots.Remove(perGame);
             }
@@ -970,14 +972,9 @@ public partial class PerformanceProfileService
             foreach (var perGame in snapshot.PerGameSnapshots.ToList())
             {
                 RestoreGpuPreference(perGame);
-                if (!deferElevated)
-                {
-                    RestoreDefenderExclusion(perGame);
-                }
-                else if (!perGame.DefenderExclusionCaptured || perGame.DefenderExclusionWasPreExisting)
-                {
-                    snapshot.PerGameSnapshots.Remove(perGame);
-                }
+                if (!deferElevated) RestoreDefenderExclusion(perGame, snapshot);
+                // A Defender exclusion still in place stays on record for the next start: left for it, or not removed now.
+                if (!DefenderOnRecord(perGame)) snapshot.PerGameSnapshots.Remove(perGame);
             }
 
             // NVIDIA settings that couldn't be put back are kept whatever the reason for closing:
@@ -985,7 +982,9 @@ public partial class PerformanceProfileService
             var nextStart = snapshot.NvidiaSettings.Select(r => NvidiaSessionSettings[r.SettingId].What).ToList();
             bool registryLeft = snapshot.SystemResponsivenessCaptured || snapshot.SchedulingCategoryCaptured;
             if (registryLeft && !deferElevated) nextStart.Add("Windows' multimedia scheduler settings");
-            bool anythingDeferred = (deferElevated && (registryLeft || snapshot.PerGameSnapshots.Count > 0))
+            // Tried now and not removed: the next start offers it, like the scheduler values above.
+            if (!deferElevated) nextStart.AddRange(snapshot.PerGameSnapshots.Select(DefenderWhat));
+            bool anythingDeferred = (deferElevated && registryLeft) || snapshot.PerGameSnapshots.Count > 0
                                     || nextStart.Count > 0;
 
             _activeSessionKeys.Clear();

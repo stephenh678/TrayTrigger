@@ -533,6 +533,8 @@ public partial class App : Application
             _trayPromotionService,
             rockstarScannerService: _rockstarScannerService,
             amazonScannerService: _amazonScannerService);
+        // About > This Install shows what a profile couldn't put back yet.
+        _mainViewModel.PutBackWaiting = () => _performanceProfileService.CheckPutBacks().Items;
 
         // The Run key is the truth for "Start with Windows" - the installer writes it when the
         // user ticks the task, Task Manager's Startup tab can disable it, and a fresh install

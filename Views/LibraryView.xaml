@@ -100,8 +100,8 @@
                                                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsSelected}"
                                                        Margin="0,0,2,0">
                                                    <StackPanel Orientation="Horizontal">
-                                                       <TextBlock Text="&#xE735;" FontFamily="{StaticResource IconFont}"
-                                                                  FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushGold}" Margin="0,0,5,0" VerticalAlignment="Center"
+                                                       <TextBlock Text="&#xE00B;" FontFamily="{StaticResource IconFont}"
+                                                                  FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushFavorite}" Margin="0,0,5,0" VerticalAlignment="Center"
                                                                   Visibility="{Binding IsFavoritesTab, Converter={StaticResource BoolToVis}}"/>
                                                        <TextBlock Text="&#xED1A;" FontFamily="{StaticResource IconFont}"
                                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,5,0" VerticalAlignment="Center"
@@ -457,19 +457,19 @@
                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                </DataTrigger>
                                                <!-- Last trigger wins: on the Favorites tab with filters on,
-                                                    "clear filters" is the useful advice, not "star a game". -->
+                                                    "clear filters" is the useful advice, not "favorite a game". -->
                                                <DataTrigger Binding="{Binding Library.IsEmptyBecauseOfFilters}" Value="True">
                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                </DataTrigger>
                                            </Style.Triggers>
                                        </Style>
                                    </StackPanel.Style>
-                                   <TextBlock Text="&#xE734;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                                              Foreground="{DynamicResource BrushGold}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                   <TextBlock Text="&#xE006;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
+                                              Foreground="{DynamicResource BrushFavorite}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                                    <TextBlock Text="No favorites yet"
                                               FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                                   <TextBlock Text="Click the star on any game to add it to your Favorites."
+                                   <TextBlock Text="Click the heart on any game to add it to your Favorites."
                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                                </StackPanel>
@@ -706,7 +706,7 @@
                                                                               views:PosterDetailFade.Part="Title"/>
                                                                    <Grid Margin="0,3,0,0">
                                                                        <Grid.ColumnDefinitions>
-                                                                           <ColumnDefinition Width="Auto" MaxWidth="80"/>
+                                                                           <ColumnDefinition Width="Auto"/>
                                                                            <ColumnDefinition Width="*"/>
                                                                        </Grid.ColumnDefinitions>
                                                                        <TextBlock Grid.Column="0" Text="{Binding PlaytimeDisplay}" FontSize="{DynamicResource FontSizeBody}" 
@@ -804,7 +804,7 @@
                                                            <DockPanel LastChildFill="False">
                                                                <!-- Declared first so it gets its room first: at a large text size the left badges and category would otherwise take the whole row and push the favorite star out of the card. -->
                                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
-                                                                   <!-- Favorite Star - outermost corner -->
+                                                                   <!-- Favorite heart - outermost corner -->
                                                                    <Button Command="{Binding ToggleFavoriteCommand}" VerticalAlignment="Center" Focusable="False"
                                                                            views:PosterDetailFade.Part="FavoriteStar"
             AutomationProperties.Name="{Binding FavoriteMenuLabel}">
@@ -923,11 +923,10 @@
                                                             With details on hover it fades in with them rather than popping in
                                                             ahead of them. -->
                                                        <Button Command="{Binding LaunchCommand}" Focusable="False" AutomationProperties.Name="{Binding Name, StringFormat='Play {0}'}"
-                                                               Width="46" Height="46"
                                                                Opacity="{Binding Opacity, ElementName=DetailsOpacity}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center">
                                                            <Button.Style>
-                                                               <Style TargetType="Button" BasedOn="{StaticResource CirclePlayButton}">
+                                                               <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                                    <Style.Triggers>
                                                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
@@ -1134,16 +1133,16 @@
         AutomationProperties.Name="{Binding FavoriteMenuLabel}" ToolTip="{Binding FavoriteMenuLabel}" VerticalAlignment="Center">
                                                                <Button.Template>
                                                                    <ControlTemplate TargetType="Button">
-                                                                       <TextBlock x:Name="StarGlyph" Text="&#xE734;" FontFamily="{StaticResource IconFont}"
+                                                                       <TextBlock x:Name="StarGlyph" Text="&#xE006;" FontFamily="{StaticResource IconFont}"
                                                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
                                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                        <ControlTemplate.Triggers>
                                                                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                                                               <Setter TargetName="StarGlyph" Property="Text" Value="&#xE735;"/>
-                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
+                                                                               <Setter TargetName="StarGlyph" Property="Text" Value="&#xE00B;"/>
+                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
                                                                            </DataTrigger>
                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
+                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
                                                                            </Trigger>
                                                                        </ControlTemplate.Triggers>
                                                                    </ControlTemplate>
@@ -1202,11 +1201,9 @@
 
                                                        <!-- Hover Play Button Overlay -->
                                                        <Button Grid.Row="1" Command="{Binding LaunchCommand}" Focusable="False" AutomationProperties.Name="{Binding Name, StringFormat='Play {0}'}"
-                                                               Width="34" Height="34"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center">
                                                            <Button.Style>
-                                                               <Style TargetType="Button" BasedOn="{StaticResource CirclePlayButton}">
-                                                                   <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+                                                               <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                                    <Style.Triggers>
                                                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=IconCardBorder}" Value="True">
@@ -1283,10 +1280,15 @@
 
                                <!-- Header Bar (Fixed, never scrolls out of view) -->
                                <Border Grid.Row="0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" 
-                                       BorderThickness="0,0,0,1" Padding="11,8" Margin="0,0,6,6" CornerRadius="{DynamicResource RadiusSmall}">
-                                   <!-- Right-click the header row to put every column back to its width. -->
+                                       BorderThickness="0,0,0,1" Padding="11,8" Margin="0,0,6,6" CornerRadius="{DynamicResource RadiusSmall}"
+                                       ContextMenuOpening="DetailsHeader_ContextMenuOpening">
+                                   <!-- Right-click the header row, as in File Explorer: fit the column under the mouse or all of them to
+                                        what is in them, or put every column back to its usual width (LibraryView.Columns.cs). -->
                                    <Border.ContextMenu>
                                        <ContextMenu>
+                                           <MenuItem x:Name="SizeColumnToFitItem" Header="Size Column to Fit" Click="SizeColumnToFit_Click"/>
+                                           <MenuItem Header="Size All Columns to Fit" Click="SizeAllColumnsToFit_Click"/>
+                                           <Separator/>
                                            <MenuItem Header="Reset Column Widths" Click="ResetColumnWidths_Click"/>
                                        </ContextMenu>
                                    </Border.ContextMenu>
@@ -1294,13 +1296,14 @@
                                        <Grid.ColumnDefinitions>
                                            <ColumnDefinition Width="42"/> <!-- Icon -->
                                            <ColumnDefinition Width="1000*" MaxWidth="{Binding TitleMaxWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/> <!-- Title: fills until the first drag, then capped (DetailsListColumns) -->
+                                           <ColumnDefinition Width="Auto"/> <!-- Launcher: LauncherColumnCell, gone when narrow -->
                                            <ColumnDefinition Width="{Binding CategoryWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/> <!-- Category: DetailsListColumns, resizable -->
                                            <ColumnDefinition Width="Auto"/> <!-- Profile: ProfileColumnCell, gone when narrow -->
                                            <ColumnDefinition Width="{Binding PlaytimeWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/> <!-- Playtime -->
                                            <ColumnDefinition Width="{Binding LastPlayedWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/> <!-- Last Played -->
                                            <ColumnDefinition Width="{Binding SizeWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/> <!-- Size -->
                                            <ColumnDefinition Width="*"/>  <!-- Spare room, so Actions stays at the right end -->
-                                           <ColumnDefinition Width="90"/>  <!-- Actions -->
+                                           <ColumnDefinition Width="110"/> <!-- Actions: the Play button -->
                                        </Grid.ColumnDefinitions>
                                        <!-- Click a column to sort by it, again to reverse it, as in Explorer (LibraryViewModel.Sorting). -->
                                        <Button Grid.Column="1" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Title"
@@ -1312,7 +1315,22 @@
                                                           Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                            </Grid>
                                        </Button>
-                                       <Button Grid.Column="2" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Category"
+                                       <Border Grid.Column="2" Style="{StaticResource LauncherColumnCell}">
+                                           <Grid>
+                                       <Button Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Launcher"
+                                               AutomationProperties.Name="Sort by launcher" ToolTip="Sort by launcher; click again to reverse">
+                                           <Grid>
+                                               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                               <TextBlock Style="{StaticResource FieldLabel}" Text="LAUNCHER" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                                               <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding Library.LauncherSortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                                          Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                           </Grid>
+                                       </Button>
+                                               <Thumb Style="{StaticResource ColumnResizeGrip}" Tag="Launcher" AutomationProperties.Name="Resize the Launcher column"
+                                                      DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                                           </Grid>
+                                       </Border>
+                                       <Button Grid.Column="3" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Category"
                                                AutomationProperties.Name="Sort by category" ToolTip="Sort by category; click again to reverse">
                                            <Grid>
                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1321,7 +1339,7 @@
                                                           Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                            </Grid>
                                        </Button>
-                                       <Border Grid.Column="3" Style="{StaticResource ProfileColumnCell}">
+                                       <Border Grid.Column="4" Style="{StaticResource ProfileColumnCell}">
                                            <Grid>
                                                <Button Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Profile"
                                                        AutomationProperties.Name="Sort by performance profile" ToolTip="Sort by performance profile; click again to reverse">
@@ -1336,7 +1354,7 @@
                                                       DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
                                            </Grid>
                                        </Border>
-                                       <Button Grid.Column="4" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Playtime"
+                                       <Button Grid.Column="5" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Playtime" HorizontalAlignment="Right" Margin="0,0,8,0"
                                                AutomationProperties.Name="Sort by playtime" ToolTip="Sort by playtime; click again to reverse">
                                            <Grid>
                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1345,7 +1363,7 @@
                                                           Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                            </Grid>
                                        </Button>
-                                       <Button Grid.Column="5" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="LastPlayed"
+                                       <Button Grid.Column="6" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="LastPlayed"
                                                AutomationProperties.Name="Sort by last played" ToolTip="Sort by last played; click again to reverse">
                                            <Grid>
                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1354,7 +1372,7 @@
                                                           Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                            </Grid>
                                        </Button>
-                                       <Button Grid.Column="6" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Size"
+                                       <Button Grid.Column="7" Style="{StaticResource ColumnHeaderButton}" Command="{Binding Library.SortByColumnCommand}" CommandParameter="Size" HorizontalAlignment="Right" Margin="0,0,8,0"
                                                AutomationProperties.Name="Sort by size" ToolTip="Sort by size; click again to reverse">
                                            <Grid>
                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1366,15 +1384,15 @@
                                        <!-- The handles on the right edge of each resizable column (DetailsListColumns, LibraryView.Columns.cs). Profile's is in its cell. -->
                                        <Thumb Grid.Column="1" Style="{StaticResource ColumnResizeGrip}" Tag="Title" AutomationProperties.Name="Resize the Game Title column"
                                               DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
-                                       <Thumb Grid.Column="2" Style="{StaticResource ColumnResizeGrip}" Tag="Category" AutomationProperties.Name="Resize the Category column"
+                                       <Thumb Grid.Column="3" Style="{StaticResource ColumnResizeGrip}" Tag="Category" AutomationProperties.Name="Resize the Category column"
                                               DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
-                                       <Thumb Grid.Column="4" Style="{StaticResource ColumnResizeGrip}" Tag="Playtime" AutomationProperties.Name="Resize the Playtime column"
+                                       <Thumb Grid.Column="5" Style="{StaticResource ColumnResizeGrip}" Tag="Playtime" AutomationProperties.Name="Resize the Playtime column"
                                               DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
-                                       <Thumb Grid.Column="5" Style="{StaticResource ColumnResizeGrip}" Tag="LastPlayed" AutomationProperties.Name="Resize the Last Played column"
+                                       <Thumb Grid.Column="6" Style="{StaticResource ColumnResizeGrip}" Tag="LastPlayed" AutomationProperties.Name="Resize the Last Played column"
                                               DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
-                                       <Thumb Grid.Column="6" Style="{StaticResource ColumnResizeGrip}" Tag="Size" AutomationProperties.Name="Resize the Size column"
+                                       <Thumb Grid.Column="7" Style="{StaticResource ColumnResizeGrip}" Tag="Size" AutomationProperties.Name="Resize the Size column"
                                               DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
-                                       <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="8" Text="ACTIONS" FontFamily="{DynamicResource AppFont}"
+                                       <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="9" Text="ACTIONS" FontFamily="{DynamicResource AppFont}"
                                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                    </Grid>
                                </Border>
@@ -1433,13 +1451,14 @@
                                                    <Grid.ColumnDefinitions>
                                                        <ColumnDefinition Width="42"/>
                                                        <ColumnDefinition Width="1000*" MaxWidth="{Binding TitleMaxWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
+                                                       <ColumnDefinition Width="Auto"/>
                                                        <ColumnDefinition Width="{Binding CategoryWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
                                                        <ColumnDefinition Width="Auto"/>
                                                        <ColumnDefinition Width="{Binding PlaytimeWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
                                                        <ColumnDefinition Width="{Binding LastPlayedWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
                                                        <ColumnDefinition Width="{Binding SizeWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
                                                        <ColumnDefinition Width="*"/>
-                                                       <ColumnDefinition Width="90"/>
+                                                       <ColumnDefinition Width="110"/>
                                                    </Grid.ColumnDefinitions>
 
                                                    <!-- Icon -->
@@ -1461,7 +1480,7 @@
                                                         measured first and always fit, and a long title is what shortens. The panel is
                                                         left-aligned, so with room to spare the badges still sit beside the title. -->
                                                    <DockPanel Grid.Column="1" LastChildFill="True" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0">
-                                                       <Button Style="{StaticResource FavoriteToggleButton}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,4,0"
+                                                       <Button Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,6,0"
         AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                                        <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
@@ -1473,7 +1492,7 @@
                                                            <TextBlock Style="{StaticResource UnavailableBadgeText}"
                                                                       FontSize="{DynamicResource FontSizeBadge}" FontFamily="{DynamicResource AppFont}"/>
                                                        </Border>
-                                                       <Border Style="{StaticResource LauncherBadgePill}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                       <Border Style="{StaticResource LauncherTitlePill}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                <Image Style="{StaticResource LauncherBadgeLogo}" Margin="0,0,3,0"/>
                                                                <TextBlock Style="{StaticResource LauncherBadgeText}" FontFamily="{DynamicResource AppFont}"/>
@@ -1500,8 +1519,19 @@
                                                                   VerticalAlignment="Center"/>
                                                    </DockPanel>
 
+                                                   <!-- Launcher: the same pill as the card views (LauncherBadgePill colours it per launcher). -->
+                                                   <Border Grid.Column="2" Style="{StaticResource LauncherColumnCell}">
+                                                       <Border Style="{StaticResource LauncherBadgePill}" Padding="6,2" Margin="0,0,8,0"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding LauncherBadgeLabel}">
+                                                           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                               <Image Style="{StaticResource LauncherBadgeLogo}" Margin="0,0,4,0"/>
+                                                               <TextBlock Style="{StaticResource LauncherBadgeText}" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource AppFont}"/>
+                                                           </StackPanel>
+                                                       </Border>
+                                                   </Border>
+
                                                    <!-- Category Pill -->
-                                                   <Border Grid.Column="2" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
+                                                   <Border Grid.Column="3" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
                                                            CornerRadius="{DynamicResource RadiusSmall}" Padding="7,2" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBadge}" TextTrimming="CharacterEllipsis" 
                                                                   Foreground="{DynamicResource BrushTextSecondary}" 
@@ -1509,36 +1539,34 @@
                                                    </Border>
 
                                                    <!-- Performance profile: a pill when it is on, a quiet "Off" when it is not -->
-                                                   <Border Grid.Column="3" Style="{StaticResource ProfileColumnCell}">
+                                                   <Border Grid.Column="4" Style="{StaticResource ProfileColumnCell}">
                                                        <Border Style="{StaticResource ProfilePill}" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                            <TextBlock Style="{StaticResource ProfilePillText}" FontFamily="{DynamicResource AppFont}"/>
                                                        </Border>
                                                    </Border>
 
                                                    <!-- Playtime -->
-                                                   <TextBlock Grid.Column="4" Text="{Binding ListPlaytimeDisplay}" FontSize="{DynamicResource FontSizeBody}" 
+                                                   <TextBlock Grid.Column="5" Text="{Binding ListPlaytimeDisplay}" FontSize="{DynamicResource FontSizeBody}" HorizontalAlignment="Right" 
                                                               Foreground="{DynamicResource BrushTextSecondary}" 
-                                                              FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                                              FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,13,0"/>
 
                                                    <!-- Last Played -->
-                                                   <TextBlock Grid.Column="5" Text="{Binding LastPlayedDisplay}" FontSize="{DynamicResource FontSizeBody}" 
+                                                   <TextBlock Grid.Column="6" Text="{Binding LastPlayedDisplay}" FontSize="{DynamicResource FontSizeBody}" 
                                                               Foreground="{DynamicResource BrushTextMuted}" 
                                                               FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
 
                                                    <!-- Size on disk, from the background count behind the Largest First sort -->
-                                                   <TextBlock Grid.Column="6" Text="{Binding ListSizeDisplay}" FontSize="{DynamicResource FontSizeBody}"
+                                                   <TextBlock Grid.Column="7" Text="{Binding ListSizeDisplay}" FontSize="{DynamicResource FontSizeBody}" HorizontalAlignment="Right"
                                                               Foreground="{DynamicResource BrushTextMuted}"
-                                                              FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                                              FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,13,0"/>
 
                                                    <!-- Action Buttons -->
-                                                   <StackPanel Grid.Column="8" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                   <StackPanel Grid.Column="9" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                        <!-- Details needs no button here: a left-click anywhere on the row opens it. -->
                                                        <!-- Takes no focus: Ctrl+Enter (X on a controller) plays the row. Still a click. -->
-                                                       <Button Command="{Binding LaunchCommand}" AutomationProperties.Name="Play Game" Focusable="False"
-                                                               Height="34" Width="34">
+                                                       <Button Command="{Binding LaunchCommand}" AutomationProperties.Name="{Binding Name, StringFormat='Play {0}'}" Focusable="False">
                                                            <Button.Style>
-                                                               <Style TargetType="Button" BasedOn="{StaticResource CirclePlayButton}">
-                                                                   <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+                                                               <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Style.Triggers>
                                                                        <!-- Hidden while games are multi-selected: Play is a single-game action. -->
                                                                        <DataTrigger Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
@@ -1595,7 +1623,7 @@
                                    <Button Command="{Binding BatchFavoriteCommand}" Style="{StaticResource SelectionBarButton}"
                                            AutomationProperties.Name="{Binding BatchFavoriteLabel}">
                                        <StackPanel Orientation="Horizontal">
-                                           <TextBlock Text="&#xE734;" Style="{StaticResource SelectionBarGlyph}"/>
+                                           <TextBlock Text="&#xE006;" Style="{StaticResource SelectionBarGlyph}"/>
                                            <TextBlock Text="{Binding BatchFavoriteLabel}"/>
                                        </StackPanel>
                                    </Button>
@@ -1656,7 +1684,7 @@
                                               Foreground="{DynamicResource BrushAccent}"/>
                                    <TextBlock Text="{Binding UndoToastMessage}" Foreground="{DynamicResource BrushTextPrimary}"
                                               FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                   <Button Content="UNDO" Command="{Binding UndoDeleteCommand}"
+                                   <Button Content="Undo" Command="{Binding UndoDeleteCommand}"
                                            Style="{StaticResource ModernAccentButton}" Padding="12,4" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                    <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissUndoToastCommand}"
                                            Style="{StaticResource ModernGhostButton}" Padding="6,4" VerticalAlignment="Center" ToolTip="Dismiss"

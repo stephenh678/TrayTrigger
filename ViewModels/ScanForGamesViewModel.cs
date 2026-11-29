@@ -315,7 +315,8 @@ public class ScanForGamesViewModel : ViewModelBase
 
         SelectAllCommand = new RelayCommand(() => SetAllSelected(true));
         DeselectAllCommand = new RelayCommand(() => SetAllSelected(false));
-        ImportCommand = new RelayCommand(ImportSelected);
+        // Off while nothing is ticked: Add Selected with nothing selected would look like it does something.
+        ImportCommand = new RelayCommand(ImportSelected, () => SelectedCount > 0);
         CancelCommand = new RelayCommand(() => RequestClose?.Invoke());
     }
 
@@ -337,6 +338,8 @@ public class ScanForGamesViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(SelectedCountDisplay));
         OnPropertyChanged(nameof(ImportButtonLabel));
+        // Add Selected turns on and off with the count, also when the selection changes without a click.
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
     }
 
     private void OnItemIgnoreRequested(ScannedGameItemViewModel item)

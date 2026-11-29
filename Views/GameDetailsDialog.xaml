@@ -234,13 +234,48 @@
                         <!-- Actions -->
                         <DockPanel Margin="0,12,0,0" LastChildFill="True">
                             <WrapPanel Orientation="Horizontal">
-                                <Button x:Name="PlayButton" AutomationProperties.Name="Play" Command="{Binding LaunchGameCommand}"
-                                        Style="{StaticResource ModernAccentButton}" Padding="22,8" Margin="0,0,10,6"
-                                        FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Play" VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                <!-- Play as a split button, as game launchers do: Play itself, and beside it the other ways to start
+                                     the game (Play Without Changes). Alt+Down or F4 on Play opens them too.
+                                     Everything that isn't a way to start the game stays in the ... menu. -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
+                                    <Button x:Name="PlayButton" AutomationProperties.Name="Play" Command="{Binding LaunchGameCommand}"
+                                            Style="{StaticResource SplitAccentHalf}" Padding="22,8"
+                                            FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}" PreviewKeyDown="PlayButton_PreviewKeyDown">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Play" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="PlayOptionsButton" AutomationProperties.Name="More ways to play" Click="OpenMenu_Click"
+                                            Style="{StaticResource SplitAccentDropHalf}" Padding="11,8" FontSize="{DynamicResource FontSizeSubhead}"
+                                            ToolTip="More ways to play: without TrayTrigger's settings">
+                                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                        <Button.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Header="Play Without Changes" Command="{Binding LaunchWithoutChangesCommand}"
+                                                          ToolTip="Starts the game once with none of TrayTrigger's settings for it: no profile, display or sound change, CPU cores, scripts or tools. Use it to see whether a problem is TrayTrigger's."/>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </StackPanel>
+                                <!-- Favorite: the heart the cards and lists use, as a button the size of ... beside it. Filled in the
+                                     Favorite colour while the game is a favorite. -->
+                                <Button AutomationProperties.Name="{Binding FavoriteButtonLabel}" ToolTip="{Binding FavoriteButtonLabel}"
+                                        Command="{Binding ToggleFavoriteCommand}"
+                                        Style="{StaticResource ModernOutlineButton}" Padding="12,8" Margin="0,0,10,6" FontSize="{DynamicResource FontSizeBody}">
+                                    <TextBlock FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="&#xE006;"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                        <Setter Property="Text" Value="&#xE00B;"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </Button>
                                 <!-- While the game is playing: the card menu's two session actions (UX-14h). -->
                                 <Button AutomationProperties.Name="Close Game" Command="{Binding CloseGameCommand}"
@@ -262,20 +297,18 @@
                                         <TextBlock Text="Force Close" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <!-- The actions a player reaches for rarely: playing without TrayTrigger's settings, the
-                                     launcher's own Verify, Repair and Uninstall (Open in <launcher>), the files, store
-                                     pages, and Remove. -->
+                                <!-- The actions a player reaches for rarely: the launcher's Verify, Repair and Uninstall, the files, store pages and Remove.
+                                     The ways to start the game are beside Play. -->
                                 <Button x:Name="MoreButton" AutomationProperties.Name="More actions" Click="OpenMenu_Click"
                                         Style="{StaticResource ModernOutlineButton}" Padding="12,8" Margin="0,0,0,6" FontSize="{DynamicResource FontSizeBody}"
-                                        ToolTip="Play Without Changes, the game's launcher and files, store pages, Favorites, and Remove from library">
+                                        ToolTip="The launcher's Verify, Repair and Uninstall, the game's files, store pages, and Remove from library">
                                     <TextBlock Text="&#xE712;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                            <MenuItem Header="Play Without Changes" Command="{Binding LaunchWithoutChangesCommand}"
-                                                      ToolTip="Starts the game once with none of TrayTrigger's settings for it: no profile, display or sound change, CPU cores, scripts or tools. Use it to see whether a problem is TrayTrigger's."/>
-                                            <MenuItem Header="{Binding OpenInLauncherLabel}" Command="{Binding OpenInLauncherCommand}"
+                                            <MenuItem Header="{Binding OpenInLauncherLabel}" HeaderStringFormat="{}{0} (Verify, Repair, Uninstall)"
+                                                      Command="{Binding OpenInLauncherCommand}"
                                                       Visibility="{Binding HasOpenInLauncher, Converter={StaticResource BoolToVis}}"
-                                                      ToolTip="Where the launcher keeps its own Verify, Repair and Uninstall for this game."/>
+                                                      ToolTip="Opens the launcher where it keeps its own Verify, Repair and Uninstall for this game."/>
                                             <MenuItem Header="Verify Game Files" Command="{Binding VerifyFilesCommand}"
                                                       Visibility="{Binding CanVerifyFiles, Converter={StaticResource BoolToVis}}"
                                                       ToolTip="Steam checks the game's files and downloads any that are missing or damaged."/>
@@ -290,7 +323,6 @@
                                             <MenuItem Header="Open the PCGamingWiki Page" Command="{Binding OpenPcGamingWikiCommand}"
                                                       Visibility="{Binding HasPcGamingWikiPage, Converter={StaticResource BoolToVis}}"/>
                                             <Separator/>
-                                            <MenuItem Header="{Binding FavoriteButtonLabel}" Command="{Binding ToggleFavoriteCommand}"/>
                                             <MenuItem Header="Remove from Library" Command="{Binding DeleteGameCommand}" Foreground="{DynamicResource BrushDanger}"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
@@ -783,7 +815,7 @@
                 <Button Content="_Discard Changes" Command="{Binding EditViewModel.CancelCommand}"
                         Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}"
                         ToolTip="Throw away the changes and start again from the saved settings"
-                        Style="{StaticResource ModernGhostButton}" MinWidth="85" Margin="0,0,8,0"/>
+                        Style="{StaticResource ModernOutlineButton}" MinWidth="85" Margin="0,0,8,0"/>
                 <!-- The default button only while the Settings tab is on show, so Enter on the Overview never saves. -->
                 <Button Content="_Save Changes" Command="{Binding EditViewModel.SaveCommand}"
                         IsDefault="{Binding IsVisible, RelativeSource={RelativeSource Self}, Mode=OneWay}"

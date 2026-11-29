@@ -95,6 +95,8 @@ public partial class PerformanceProfileService
 
     private bool RetryDefender(PerformanceProfileSessionSnapshot snapshot, PerGameProfileSnapshot perGame)
     {
+        // Already removed (an earlier entry for the same record, or a later game end, put it back): no second prompt.
+        if (!perGame.DefenderExclusionCaptured) return true;
         if (perGame.DefenderExclusionPath is not { } path || !_backend.RemoveDefenderExclusion(path)) return false;
         lock (_lock)
         {

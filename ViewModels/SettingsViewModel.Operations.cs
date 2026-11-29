@@ -130,6 +130,7 @@ public partial class SettingsViewModel
             nameof(AppSettings.LibraryTabSplit),
             // The Details List's column widths, for the same reason: the columns would stay as dragged on screen.
             nameof(AppSettings.DetailsColumnWidths),
+            nameof(AppSettings.ToolsColumnWidths),
             nameof(AppSettings.HasSeenPerformanceProfileMigrationPrompt),
             nameof(AppSettings.HasSeenLauncherDetectionPrompt),
             nameof(AppSettings.HasSeenWelcomePrompt),

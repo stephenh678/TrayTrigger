@@ -186,8 +186,8 @@ public class GameDetailsHeroTests : IDisposable
     {
         var game = Game();
         var (vm, _) = Open(game);
-        Assert.Equal("None yet", vm.PlayedStat);
-        Assert.Equal("Never", vm.LastPlayedStat);
+        Assert.Equal("—", vm.PlayedStat);
+        Assert.Equal("Never played", vm.LastPlayedStat);
         Assert.Equal("Off", vm.ProfileStat);
         Assert.Equal("Local", vm.StoreName);
 
@@ -196,7 +196,7 @@ public class GameDetailsHeroTests : IDisposable
         game.PerformanceProfile = PerformanceProfileMode.Aggressive;
         game.IsGogGame = true;
         Assert.Equal("2.5h", vm.PlayedStat);
-        Assert.NotEqual("Never", vm.LastPlayedStat);
+        Assert.NotEqual("Never played", vm.LastPlayedStat);
         Assert.Equal("Aggressive", vm.ProfileStat);
         Assert.Equal("GOG", vm.StoreName);
     });

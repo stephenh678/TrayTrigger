@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using TrayTrigger.ViewModels;
 using static TrayTrigger.Tests.SourceTree;
 
@@ -17,16 +17,28 @@ public class LinksLandOnTheSettingTests
     [InlineData(MainViewModel.HotkeysCardTitle)]
     [InlineData(MainViewModel.DiagnosticsCardTitle)]
     [InlineData(MainViewModel.ArtSourcesCardTitle)]
+    [InlineData(MainViewModel.UpdatesCardTitle)]
+    [InlineData(MainViewModel.LauncherIntegrationsCardTitle)]
+    [InlineData(MainViewModel.ToolsCardTitle)]
+    [InlineData(MainViewModel.ScriptsCardTitle)]
     public void ASettingsCardAJumpLooksFor_IsHeadedWithThatTitle(string title)
     {
         string heading = title.Replace("&", "&amp;");
         Assert.Contains($"<TextBlock Style=\"{{StaticResource CardHeaderTitle}}\" Text=\"{heading}\"", Read("Views/SettingsView.xaml"));
     }
 
+    [Theory]
+    [InlineData(MainViewModel.PerformancePresetCardTitle)]
+    [InlineData(MainViewModel.NewGameProfileCardTitle)]
+    public void ASystemCardAJumpLooksFor_IsHeadedWithThatTitle(string title)
+    {
+        Assert.Contains($"<TextBlock Style=\"{{StaticResource CardHeaderTitle}}\" Text=\"{title}\"", Read("Views/SystemView.xaml"));
+    }
+
     [Fact]
     public void EveryJumpToASettingsTab_AlsoShowsACard()
     {
-        string source = Read("ViewModels/MainViewModel.cs");
+        string source = Read("ViewModels/MainViewModel.cs") + Read("ViewModels/MainViewModel.ThisInstall.cs");
         // The page reset puts Settings back on its first tab; any other tab set from code is a jump.
         int reset = source.IndexOf("private void ResetPageOnLeave", StringComparison.Ordinal);
         Assert.True(reset >= 0, "ResetPageOnLeave moved: update this test.");
@@ -45,6 +57,10 @@ public class LinksLandOnTheSettingTests
         string about = Read("Views/AboutView.xaml");
         Assert.Contains("Command=\"{Binding ShowHotkeySettingsCommand}\"", about);
         Assert.Contains("Command=\"{Binding OpenDiagnosticsSettingsCommand}\"", about);
+        // This Install: each figure opens the card that changes it.
+        foreach (var command in new[] { "ShowUpdateSettingsCommand", "ShowSystemTweaksCommand", "ShowGameProfilesCommand",
+                                        "ShowLauncherSettingsCommand", "ShowToolSettingsCommand", "ShowScriptSettingsCommand" })
+            Assert.Contains($"Command=\"{{Binding {command}}}\"", about);
     }
 
     [Fact]

@@ -259,7 +259,7 @@ public class SystemTweakViewModel : ViewModelBase
 
         bool changed = actualState != IsOptimal;
         IsOptimal = actualState;
-        StatusText = actualState ? "Optimal configuration applied" : "Reverted to standard Windows default";
+        StatusText = actualState ? "Optimal configuration applied" : "Put back to the value from before";
 
         if (actualState == targetState)
         {
@@ -723,7 +723,7 @@ public class SystemViewModel : ViewModelBase
         if (recommended > 0)
         {
             string noun = recommended == 1 ? "preset tweak" : "preset tweaks";
-            parts.Add(notApplied > 0 ? $"{notApplied} of {recommended} {noun} not applied" : $"all {recommended} {noun} applied");
+            parts.Add(notApplied > 0 ? $"{notApplied} of {recommended} {noun} not applied" : $"All {recommended} {noun} applied");
         }
         if (notAvailable > 0) parts.Add($"{notAvailable} n/a");
         if (optIn > 0) parts.Add($"{optIn} opt-in");
@@ -788,6 +788,16 @@ public class SystemViewModel : ViewModelBase
         OnPropertyChanged(nameof(StutterRingColor));
     }
 
+    /// <summary>The note under Stutter Check's results: what Fix it and Here's how do, said only when one of them is shown.</summary>
+    public string StutterFootnote => StutterFootnoteText(
+        _stutterReport?.Attention.Any(i => i.Action == StutterAction.ApplyTweak) == true,
+        _stutterReport?.Attention.Any(i => i.Action == StutterAction.HelpTopic) == true);
+
+    internal static string StutterFootnoteText(bool fixIt, bool hereHow) =>
+        (fixIt ? "Fix it applies a TrayTrigger tweak you can undo on the Performance Tweaks tab. " : "")
+        + (hereHow ? "Here's how opens the help page for that app. " : "")
+        + "Results are included in Copy Diagnostic Info.";
+
     /// <summary>Both cards' rings follow one rule: green when nothing is left to do, amber when something is.</summary>
     public string PresetRingColor => RingColor(allGood: TotalTweakCount == 0 || OptimalTweakCount == TotalTweakCount);
     internal static string RingColor(bool allGood) => allGood ? AppPalette.Hex("BrushSuccessSolid") : AppPalette.Hex("BrushWarning");
@@ -805,8 +815,8 @@ public class SystemViewModel : ViewModelBase
 
     /// <summary>The card's lead names the count and the sub-heading, so "which tweaks" is answered by each group's first part.</summary>
     public string PresetLeadText => TotalTweakCount == 0
-        ? "The tweaks under In the Performance Preset in each group below, applied together. None applies to this PC."
-        : $"The {TotalTweakCount} tweaks under In the Performance Preset in each group below, applied together. Opt-in tweaks aren't part of it; switch them on below if you want them.";
+        ? "The tweaks listed under \"In the Performance Preset\" in each group below, applied together. None applies to this PC."
+        : $"The {TotalTweakCount} tweaks listed under \"In the Performance Preset\" in each group below, applied together. Opt-in tweaks aren't part of it; switch them on below if you want them.";
 
     /// <summary>
     /// "Not applied: HAGS and Game Bar Captures. Apply turns on both; HAGS asks for administrator
@@ -1214,7 +1224,8 @@ public class SystemViewModel : ViewModelBase
             foreach (var item in _stutterReport.Attention)
                 StutterRows.Add(new StutterCheckRowViewModel(item, OnStutterAction));
             LoggingService.Info("StutterCheck", _stutterReport.Summary + " (" + string.Join("; ", _stutterReport.Attention.Select(i => i.Title)) + ")");
-            if (!afterAction) StatusMessage = "Stutter Check: " + _stutterReport.Summary + ".";
+            // The card's ring already says the result; the status line only says when something needs saying.
+            if (!afterAction) StatusMessage = "Ready";
         }
         catch (Exception ex)
         {
@@ -1231,6 +1242,7 @@ public class SystemViewModel : ViewModelBase
             OnPropertyChanged(nameof(StutterRingText));
             OnPropertyChanged(nameof(StutterRingColor));
             OnPropertyChanged(nameof(StutterSubline));
+            OnPropertyChanged(nameof(StutterFootnote));
             OnPropertyChanged(nameof(StutterFineTitles));
             OnPropertyChanged(nameof(HasStutterFine));
             OnPropertyChanged(nameof(StutterFineHeading));
@@ -1769,7 +1781,7 @@ public class SystemViewModel : ViewModelBase
         ". This may require admin approval and a restart to fully take effect. " +
         (restorePointOn
             ? "A System Restore point will be created first."
-            : "No System Restore point will be created first; turn that on in Settings > Performance Tweaks.");
+            : "No System Restore point will be created first; turn that on in System > Performance Tweaks.");
 
     /// <summary>Prompts for a restart only when a reboot-required tweak actually changed state in this run.</summary>
     private void PromptRestartForBulkAction(Dictionary<string, bool> before)

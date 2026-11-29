@@ -4,7 +4,7 @@
 
 ## Launcher Integrations
 
-Each "Enable X library integration" toggle controls whether a scan looks for that platform's games. Games are found from the launcher's own records (Steam's manifests, GOG/Ubisoft's registry entries, EA's install manifests, Epic's install records from both the classic Epic Games Launcher and the new one, Windows' Gaming Services records for Xbox / PC Game Pass, Blizzard's install records for Battle.net, Rockstar's install records for the Rockstar Games Launcher, the Amazon Games app's install records, the record the itch app keeps in each game's folder), so no folder setup is needed.
+Each launcher's switch under Settings > Launchers > Launcher Integrations controls whether a scan looks for that platform's games. Games are found from the launcher's own records (Steam's manifests, GOG/Ubisoft's registry entries, EA's install manifests, Epic's install records from both the classic Epic Games Launcher and the new one, Windows' Gaming Services records for Xbox / PC Game Pass, Blizzard's install records for Battle.net, Rockstar's install records for the Rockstar Games Launcher, the Amazon Games app's install records, the record the itch app keeps in each game's folder), so no folder setup is needed.
 
 Battle.net games launch through Battle.net, which signs the game in; if Battle.net is closed, TrayTrigger starts it first. If a game's launch code can't be read (just after Battle.net's cache was cleared, say), TrayTrigger opens Battle.net's Play tab and tells you to click Play; performance profiles and scripts still apply.
 
@@ -27,7 +27,7 @@ How each launcher is started, and how to keep it out of the way, is under How a 
 
 ## Scan Locations
 
-- Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself.
+- Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
 - Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds.
 
 ## Running a scan

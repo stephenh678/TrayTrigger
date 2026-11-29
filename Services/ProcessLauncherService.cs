@@ -334,6 +334,53 @@ public partial class ProcessLauncherService
     // Session registry
     // ==========================================================================================
 
+    /// <summary>
+    /// How long a store app other than Steam is left open after its game exits, before Close launcher on exit closes it:
+    /// the app may still be uploading the game's cloud save, and closing it ends it outright (it only hides when asked).
+    /// Inside the full-screen Library's 15 s watch after a game (see ReturnToFullScreenLibraryAfterGame), so a store
+    /// app closing doesn't leave the Library behind another window. Steam is asked to shut down and syncs first itself.
+    /// </summary>
+    internal static readonly TimeSpan LauncherCloseWait = TimeSpan.FromSeconds(10);
+
+    internal static TimeSpan LauncherCloseWaitFor(LauncherPlatform platform) =>
+        platform == LauncherPlatform.Steam ? TimeSpan.Zero : LauncherCloseWait;
+
+    /// <summary>A game from that store is running (another game, or the same one started again), so its app stays open.</summary>
+    internal static bool LauncherStillInUse(LauncherPlatform platform, IEnumerable<ActiveGameSession> sessions) =>
+        sessions.Any(s => LaunchRouter.ClientPlatformFor(s.Route) == platform);
+
+    /// <summary>
+    /// Close launcher on exit: closes the store app after <see cref="LauncherCloseWaitFor"/>, unless a game from it is
+    /// running by then. If TrayTrigger closes during the wait, the app is left open: closing it then could cut off the sync.
+    /// </summary>
+    private void CloseLauncherAfterGame(LauncherPlatform platform, string label, string gameName, string gameId)
+    {
+        void CloseUnlessInUse()
+        {
+            if (LauncherStillInUse(platform, GetActiveSessions()))
+            {
+                LoggingService.Info("Launcher", $"Left {label} open after '{gameName}': a game from it is running.");
+                return;
+            }
+            LauncherClientCloser.Close(platform, _steamScannerService.GetSteamInstallPath());
+            // Noted once it has happened: after the wait the Played row is already written, and the late note amends it.
+            LaunchRecord.Note(gameId, LaunchRecord.Launch, $"{label} closed after");
+        }
+
+        var wait = LauncherCloseWaitFor(platform);
+        if (wait == TimeSpan.Zero)
+        {
+            CloseUnlessInUse();
+            return;
+        }
+        LoggingService.Info("Launcher", $"Closing {label} in {wait.TotalSeconds:0}s, after '{gameName}', so it can finish uploading the game's cloud save.");
+        _ = System.Threading.Tasks.Task.Delay(wait).ContinueWith(_ =>
+        {
+            try { CloseUnlessInUse(); }
+            catch (Exception ex) { LoggingService.Warn("Launcher", $"Closing {label} after '{gameName}' failed: {ex.Message}"); }
+        }, System.Threading.Tasks.TaskScheduler.Default);
+    }
+
     public IReadOnlyList<ActiveGameSession> GetActiveSessions()
     {
         lock (_sessionsLock) { return _sessions.Values.OrderBy(s => s.LaunchedAt).ToList(); }
@@ -792,8 +839,7 @@ public partial class ProcessLauncherService
 
         if (closeLauncher && gameRan && game.CloseLauncherOnExit && LaunchRouter.ClientPlatformFor(session.Route) is LauncherPlatform platform)
         {
-            LauncherClientCloser.Close(platform, _steamScannerService.GetSteamInstallPath());
-            LaunchRecord.Note(game.Id, LaunchRecord.Launch, $"{LaunchRouter.PlatformLabelFor(session.Route)} closed after");
+            CloseLauncherAfterGame(platform, LaunchRouter.PlatformLabelFor(session.Route), game.Name, game.Id);
         }
 
         // The row goes last, once the post-exit script and the launcher have had their say. Taken

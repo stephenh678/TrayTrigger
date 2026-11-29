@@ -320,7 +320,7 @@
                             <DockPanel LastChildFill="True" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeTitle}" 
                                            Foreground="{DynamicResource BrushDanger}" Width="26" Height="20" TextAlignment="Center" VerticalAlignment="Center" DockPanel.Dock="Left"/>
-                                <TextBlock Text="Exit App" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
+                                <TextBlock Text="Exit TrayTrigger" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed"/>

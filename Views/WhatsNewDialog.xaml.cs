@@ -21,7 +21,7 @@ public partial class WhatsNewDialog : Window
         InitializeComponent();
         WindowThemeService.PrepareForFirstShow(this);
 
-        TitleText.Text = $"What's new in {key}";
+        TitleText.Text = $"What's New in {key}";
         SubtitleText.Text = $"You're running {UpdateService.CurrentVersionDisplay}";
         KickerText.Visibility = afterUpdate ? Visibility.Visible : Visibility.Collapsed;
         FillNotes(notes);

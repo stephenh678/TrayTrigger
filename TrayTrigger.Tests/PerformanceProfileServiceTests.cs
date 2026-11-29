@@ -125,7 +125,15 @@ public class PerformanceProfileServiceTests : IDisposable
             Log.Add("defender:+" + Path.GetFileName(exePath));
             return true;
         }
-        public bool RemoveDefenderExclusion(string exePath) { if (Defender.Remove(exePath)) ElevatedBatches++; Log.Add("defender:-" + Path.GetFileName(exePath)); return true; }
+        /// <summary>The administrator prompt for removing an exclusion is declined (or the elevated step fails).</summary>
+        public bool RefuseDefenderRemoval;
+        public bool RemoveDefenderExclusion(string exePath)
+        {
+            if (RefuseDefenderRemoval) { ElevatedBatches++; return false; }
+            if (Defender.Remove(exePath)) ElevatedBatches++;
+            Log.Add("defender:-" + Path.GetFileName(exePath));
+            return true;
+        }
 
         public void SetProcessPriority(Process process, ProcessPriorityClass priority) => Log.Add("priority:" + priority);
 
@@ -717,6 +725,78 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.Equal(20, _backend.ReadHklmDword(PerformanceProfileService.SystemResponsivenessPath, "SystemResponsiveness"));
         Assert.DoesNotContain(_exeA, _backend.Defender);
         Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>
+    /// The prompt to remove the exclusion is declined when the game ends: it stays on record on disk, not only in memory,
+    /// so closing TrayTrigger before Put Back still leaves the next start something to offer.
+    /// </summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtGameEnd_StaysOnDisk_AndTheNextStartOffersIt()
+    {
+        _backend.IsElevated = false;
+        string what = $"the Defender exclusion for {Path.GetFileName(_exeA)}";
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+
+        _service.EndGameSession("g");
+
+        Assert.Contains(_exeA, _backend.Defender);
+        Assert.Equal([what], _service.UnrestoredItems);
+        Assert.NotNull(_store.OnDisk);
+        var onRecord = Assert.Single(_store.OnDisk!.PerGameSnapshots);
+        Assert.True(onRecord.DefenderExclusionCaptured);
+
+        // TrayTrigger closes without Put Back: still on disk.
+        _service.RestoreActiveSessionOnShutdown();
+        Assert.NotNull(_store.OnDisk);
+        Assert.True(Assert.Single(_store.OnDisk!.PerGameSnapshots).DefenderExclusionCaptured);
+
+        var next = new PerformanceProfileService(_store, () => _settings, _backend);
+        next.RecoverFromCrashIfNeeded();
+        Assert.Equal([what], next.UnrestoredItems);
+
+        _backend.RefuseDefenderRemoval = false;
+        Assert.True(next.RetryUnrestored());
+        Assert.DoesNotContain(_exeA, _backend.Defender);
+        Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>Put Back in the same run, after the prompt was declined at the game's end, removes it and the record with it.</summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtGameEnd_PutBackLater_ClearsTheRecord()
+    {
+        _backend.IsElevated = false;
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+        _service.EndGameSession("g");
+
+        Assert.False(_service.RetryUnrestored());
+        Assert.NotNull(_store.OnDisk);
+
+        _backend.RefuseDefenderRemoval = false;
+        Assert.True(_service.RetryUnrestored());
+        Assert.DoesNotContain(_exeA, _backend.Defender);
+        Assert.Empty(_service.UnrestoredItems);
+        Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>TrayTrigger closes while the game runs and the removal prompt is declined: kept for the next start.</summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtShutdown_IsKeptForTheNextStart()
+    {
+        _backend.IsElevated = false;
+        string what = $"the Defender exclusion for {Path.GetFileName(_exeA)}";
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+
+        _service.RestoreActiveSessionOnShutdown();
+
+        Assert.NotNull(_store.OnDisk);
+        Assert.True(Assert.Single(_store.OnDisk!.PerGameSnapshots).DefenderExclusionCaptured);
+        var next = new PerformanceProfileService(_store, () => _settings, _backend);
+        next.RecoverFromCrashIfNeeded();
+        Assert.Equal([what], next.UnrestoredItems);
     }
 
     [Fact]

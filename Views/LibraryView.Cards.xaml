@@ -311,35 +311,29 @@
     <!-- divider between categories and collections. The drag is in          -->
     <!-- LibraryView.Columns.cs.                                              -->
     <!-- ==================================================================== -->
-    <Style x:Key="ColumnResizeGrip" TargetType="Thumb">
-        <Setter Property="Width" Value="11"/>
-        <!-- The line sits 5 px inside the column's right edge, clear of the next header's first letter. -->
-        <Setter Property="Margin" Value="0,-8,0,-8"/>
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Cursor" Value="SizeWE"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="ToolTip" Value="Drag to resize. Double-click to reset."/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Thumb">
-                    <Border Background="Transparent">
-                        <Border x:Name="Line" Width="1" Height="22" Background="{DynamicResource BrushBorderStrong}" HorizontalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Line" Property="Background" Value="{DynamicResource BrushTextMuted}"/>
-                            <Setter TargetName="Line" Property="Width" Value="2"/>
-                        </Trigger>
-                        <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="Line" Property="Background" Value="{DynamicResource BrushAccent}"/>
-                            <Setter TargetName="Line" Property="Width" Value="2"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    <!-- ColumnResizeGrip is in App.xaml: the Tools page's List view uses it too. -->
 
+    <!-- The Launcher column's cell, header and rows: like Profile's, gone while the Library is narrower than 1100, so a
+         half-screen window keeps room for the titles (the card views still show the launcher). -->
+    <Style x:Key="LauncherColumnCell" TargetType="Border">
+        <Setter Property="Width" Value="{Binding LauncherWidthValue, Source={x:Static vm:DetailsListColumns.Instance}}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelowConverter}, ConverterParameter=1100}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- The launcher pill beside a Details List title: only while the Launcher column is gone (narrower than 1100), so the
+         launcher shows in one place at any width. -->
+    <Style x:Key="LauncherTitlePill" TargetType="Border" BasedOn="{StaticResource LauncherBadgePill}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelowConverter}, ConverterParameter=1100}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="ProfileColumnCell" TargetType="Border">
         <Setter Property="Width" Value="{Binding ProfileWidth, Source={x:Static vm:DetailsListColumns.Instance}}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -379,16 +373,13 @@
         </Style.Triggers>
     </Style>
 
-    <!-- The pill's logo; a Local pill is the name alone. -->
+    <!-- The pill's logo; a Local game has the Local Games one, as its poster badge does. -->
     <Style x:Key="LauncherBadgeLogo" TargetType="Image">
         <Setter Property="Source" Value="{Binding LauncherLogoUri}"/>
         <Setter Property="Height" Value="11"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding LauncherBadge}" Value="{x:Static services:LauncherBadge.Local}">
-                <Setter Property="Visibility" Value="Collapsed"/>
-            </DataTrigger>
         </Style.Triggers>
     </Style>
 </ResourceDictionary>

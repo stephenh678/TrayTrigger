@@ -116,8 +116,9 @@
                             <TextBox AutomationProperties.Name="Game title" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBox}" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Button Style="{StaticResource HelpLinkButton}" Content="How titles are detected" Margin="0,0,14,0"
+                                <Button Style="{StaticResource HelpLinkButton}" Content="How titles are detected"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/titles"/>
+                                <TextBlock Text="  ·  " Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                                 <Button Style="{StaticResource HelpLinkButton}" Content="How artwork is found"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
                             </StackPanel>
@@ -486,7 +487,7 @@
                             <!-- Run as Administrator lives here with the arguments: both apply only when
                                  TrayTrigger starts the exe itself, and are ignored when a client launches
                                  the game (see Help > How a game is launched). -->
-                            <CheckBox Content="Run as Administrator (requests elevated UAC permissions)"
+                            <CheckBox Content="Run as administrator (requests elevated UAC permissions)"
                                       IsChecked="{Binding RunAsAdmin}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,12"/>
 
@@ -685,10 +686,8 @@
                                            Visibility="{Binding Dlss.CanEnable, Converter={StaticResource BoolToVis}}"/>
 
                                 <!-- Only when a change did not work. When it works, the switch says so. -->
-                                <TextBlock Text="{Binding Dlss.Status}" FontSize="{DynamicResource FontSizeBody}" Margin="0,10,0,0"
-                                           AutomationProperties.LiveSetting="Polite"
-                                           Foreground="{DynamicResource BrushWarning}" TextWrapping="Wrap"
-                                           Visibility="{Binding Dlss.HasStatus, Converter={StaticResource BoolToVis}}"/>
+                                <views:NoteBar Kind="Warning" Text="{Binding Dlss.Status}" Margin="0,10,0,0"
+                                               Visibility="{Binding Dlss.HasStatus, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
 
                             <Button AutomationProperties.Name="Learn more about NVIDIA DLSS Override" Style="{StaticResource HelpLinkButton}"
@@ -838,12 +837,9 @@
 
                             <!-- Before any field: a script set up while scripts are off won't run, and that
                                  is worth knowing before the card is filled in, not after. -->
-                            <Border Background="{DynamicResource BrushWarningWash}" BorderBrush="{DynamicResource BrushWarningBorder}"
-                                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="10,6" Margin="0,0,0,12"
-                                    Visibility="{Binding ShowScriptsDisabledNotice, Converter={StaticResource BoolToVis}}">
+                            <Border Margin="0,0,0,12" Visibility="{Binding ShowScriptsDisabledNotice, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
-                                    <TextBlock Text="Scripts are turned off in Settings › Launching (Enable scripts), so these will NOT run until that switch is back on."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}" TextWrapping="Wrap"/>
+                                    <views:NoteBar Kind="Warning" Visibility="{Binding ShowScriptsDisabledNotice, Converter={StaticResource BoolToVis}}" Text="Scripts are turned off in Settings › Launching (Enable scripts), so these will NOT run until that switch is back on."/>
                                     <CheckBox Content="Enable scripts (every game, at once)" IsChecked="{Binding ScriptsEnabled}" Margin="0,6,0,0"
                                               Style="{StaticResource ModernCheckBox}"
                                               AutomationProperties.Name="Enable scripts"/>
@@ -869,11 +865,10 @@
                                         Style="{StaticResource ModernOutlineButton}"/>
                             </Grid>
                             <TextBlock Text="{Binding PreLaunchScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,-6,0,10"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,-6,0,8">
-                                <Button Style="{StaticResource HelpLinkButton}" Content="New script..." Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Open in editor" Command="{Binding EditPreLaunchScriptCommand}"/>
+                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditPreLaunchScriptCommand}"/>
                             </StackPanel>
                             <CheckBox Content="Use the same script for pre-launch and post-exit"
                                       IsChecked="{Binding UseSameScriptForBoth}"
@@ -902,11 +897,10 @@
                             </Grid>
                             <TextBlock Text="{Binding PostExitScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Button Style="{StaticResource HelpLinkButton}" Content="New script..." Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
+                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
                                         IsEnabled="{Binding CanEditPostExitScript}"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Open in editor" Command="{Binding EditPostExitScriptCommand}"/>
+                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditPostExitScriptCommand}"/>
                             </StackPanel>
                             <TextBlock Text="Runs once TrayTrigger sees the game exit, which is every launch except a bare launcher link (a dropped .url with no platform ID)."
                                        FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -963,7 +957,7 @@
                             <CheckBox Content="Run scripts hidden (no console window)"
                                       IsChecked="{Binding RunScriptsHidden}" IsEnabled="{Binding HasAnyScript}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
-                            <CheckBox Content="Run scripts as Administrator (UAC prompt on every launch)"
+                            <CheckBox Content="Run scripts as administrator (UAC prompt on every launch)"
                                       IsChecked="{Binding RunScriptsAsAdmin}" IsEnabled="{Binding HasAnyScript}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,12"/>
 
@@ -982,7 +976,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Same pair of links, in the same place, as the scripts card in Settings. -->
+                            <!-- The Help links, then the folder, as the scripts card in Settings has them. -->
                             <WrapPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource HelpLinkButton}" Content="Script guide &amp; examples"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/overview"/>
@@ -990,13 +984,12 @@
                                 <Button Style="{StaticResource HelpLinkButton}" Content="Writing your own"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/writing"/>
                                 <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Open scripts folder" Command="{Binding OpenScriptsFolderCommand}"
-                                        ToolTip="Example scripts to copy and adapt, and a README with a quick start and how to write your own"/>
-                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
                                 <Button Style="{StaticResource HelpLinkButton}" Content="Get more scripts"
                                         Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger-Scripts"
                                         ToolTip="The TrayTrigger-Scripts catalogue on GitHub: ready-made scripts to drop into the scripts folder, and where to share yours"/>
                             </WrapPanel>
+                            <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="0,6,0,0" HorizontalAlignment="Left"
+                                    ToolTip="Example scripts to copy and adapt, and a README with a quick start and how to write your own"/>
                         </StackPanel>
                     </Border>
 

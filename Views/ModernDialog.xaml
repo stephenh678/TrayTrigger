@@ -52,7 +52,7 @@
             <DockPanel Grid.Row="1" LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button x:Name="CancelBtn" Content="Cancel" 
-                            Style="{StaticResource ModernGhostButton}" 
+                            Style="{StaticResource ModernOutlineButton}" 
                             Padding="16,7" Margin="0,0,10,0" 
                             IsCancel="True" Click="OnCancelClick"/>
 

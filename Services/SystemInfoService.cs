@@ -818,7 +818,8 @@ public partial class SystemInfoService
 
             if (activeInterface != null)
             {
-                info.AdapterName = activeInterface.Name;
+                // The adapter's own name ("Intel(R) Ethernet Controller I225-V"); the connection's name is usually just "Ethernet".
+                info.AdapterName = string.IsNullOrWhiteSpace(activeInterface.Description) ? activeInterface.Name : activeInterface.Description;
                 info.ConnectionType = activeInterface.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? "Wi-Fi" : "Ethernet (LAN)";
             }
 

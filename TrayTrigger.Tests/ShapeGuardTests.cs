@@ -52,6 +52,7 @@ public class ShapeGuardTests
         "Services/Theming/ThemeShape.cs", // builds radii from the numbers a theme file gives; names none of its own
         "Converters/RoundedClipConverter.cs", // scales a shape's corners to its size; names none
         "Converters/PosterCardRadiusConverter.cs", // the card's corners worked out from the poster's, at the card's size
+        "Converters/CornerSideConverter.cs", // one side of the theme's own radius, for a split button's halves; names none
         "Services/Theming/ThemeCorners.cs", // the editor's shapes: the numbers a shape works out to, written to a theme file
     };
 

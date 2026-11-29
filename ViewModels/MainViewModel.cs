@@ -39,7 +39,7 @@ public enum AboutSubSection
     Support
 }
 
-public class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase
 {
     private readonly StorageService _storageService;
     private readonly ShortcutService _shortcutService;
@@ -502,6 +502,7 @@ public class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsToolsView));
                 OnPropertyChanged(nameof(IsActivityView));
                 if (_currentSection == NavSection.Activity) ActivityVM.MarkViewed();
+                if (_currentSection == NavSection.About) RefreshThisInstall();
 
                 if (_currentSection == NavSection.System)
                 {

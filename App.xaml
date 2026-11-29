@@ -27,6 +27,7 @@
         <converters:RoundedClipConverter x:Key="RoundedClipConverter"/>
         <converters:RatioHeightConverter x:Key="RatioHeightConverter"/>
         <converters:WidthBelowConverter x:Key="WidthBelowConverter"/>
+        <converters:CornerSideConverter x:Key="CornerSideConverter"/>
         <converters:PosterCardRadiusConverter x:Key="PosterCardRadiusConverter"/>
         <converters:PosterShadeClipConverter x:Key="PosterShadeClipConverter"/>
         <converters:AnyTrueConverter x:Key="AnyTrueConverter"/>
@@ -147,26 +148,82 @@
             </Setter>
         </Style>
 
-        <!-- Circular Play Button (dark fill by default, accent blue on hover) -->
-        <Style x:Key="CirclePlayButton" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRingRound}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
+        <!-- A split button's two halves (Game Details' Play and its launch options): the accent button's look, joined, with the
+             theme's corners only on the outside (CornerSideConverter reads them from Tag). Each half lights on its own under
+             the mouse, a darker line parts them, and each takes the app's keyboard focus ring (KeyboardFocusRing), as every button does. -->
+        <Style x:Key="SplitAccentHalf" TargetType="Button" BasedOn="{StaticResource ModernAccentButton}">
+            <Setter Property="Tag" Value="{DynamicResource RadiusSmall}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="PlayCircle" CornerRadius="{DynamicResource RadiusLarge}" Background="{DynamicResource BrushScrim}"
-                                BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5">
-                            <TextBlock Text="&#9654;" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource BrushTextOnSolid}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="2,0,0,0"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CornerSideConverter}, ConverterParameter=Left}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="PlayCircle" Property="Background" Value="{DynamicResource BrushAccent}"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentPressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.5"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The right half: the same, its corners on the right and the line on its left. -->
+        <Style x:Key="SplitAccentDropHalf" TargetType="Button" BasedOn="{StaticResource SplitAccentHalf}">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentPressed}"/>
+            <Setter Property="BorderThickness" Value="1,0,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CornerSideConverter}, ConverterParameter=Right}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentPressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The Play button, everywhere a game (or a tool) starts: the accent button with the play glyph before its word, as
+             game launchers have it. Content is the word: "Play" for games, "Launch" for tools. Game Details' Play is the same
+             button made larger and split (SplitAccentHalf). Hover, pressed and the focus ring are the accent button's own. -->
+        <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource ModernAccentButton}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Content" Value="Play"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontWeight="Normal" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
@@ -274,6 +331,36 @@
 
         <!-- A Details List column header: its label, and a lit background under the pointer, as a column header in Explorer. -->
         <!-- Takes no focus: the sort box above the library does the same from the keyboard. Still a click. -->
+        <!-- A list column header's resize handle (Library Details List, Tools List view): a clear line on the column's right
+             edge that brightens under the mouse and turns accent while dragging. The drag is in ListColumnHeader. -->
+        <Style x:Key="ColumnResizeGrip" TargetType="Thumb">
+            <Setter Property="Width" Value="11"/>
+            <!-- The line sits 5 px inside the column's right edge, clear of the next header's first letter. -->
+            <Setter Property="Margin" Value="0,-8,0,-8"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Cursor" Value="SizeWE"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTip" Value="Drag to resize. Double-click to reset."/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="Line" Width="1" Height="22" Background="{DynamicResource BrushBorderStrong}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Line" Property="Background" Value="{DynamicResource BrushTextMuted}"/>
+                                <Setter TargetName="Line" Property="Width" Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="Line" Property="Background" Value="{DynamicResource BrushAccent}"/>
+                                <Setter TargetName="Line" Property="Width" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="ColumnHeaderButton" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
             <Setter Property="Focusable" Value="False"/>
@@ -536,21 +623,28 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusCard}">
-                            <TextBlock x:Name="StarGlyph" Text="&#xE734;" FontFamily="{StaticResource IconFont}"
+                            <TextBlock x:Name="StarGlyph" Text="&#xE006;" FontFamily="{StaticResource IconFont}"
                                        FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                <Setter TargetName="StarGlyph" Property="Text" Value="&#xE735;"/>
-                                <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
+                                <Setter TargetName="StarGlyph" Property="Text" Value="&#xE00B;"/>
+                                <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
+                                <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- The same heart at body text size, for list rows and tool cards: one heart, two sizes. -->
+        <Style x:Key="FavoriteToggleButtonSmall" TargetType="Button" BasedOn="{StaticResource FavoriteToggleButton}">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         </Style>
 
         <!-- Modern Search & Input TextBox with Placeholder Support -->
@@ -573,7 +667,7 @@
                                 CornerRadius="{DynamicResource RadiusSmall}">
                             <Grid>
                                 <TextBlock Text="{TemplateBinding Tag}" Foreground="{DynamicResource BrushTextDisabled}" FontSize="{DynamicResource FontSizeBody}" 
-                                           Margin="9,5" VerticalAlignment="Center" IsHitTestVisible="False">
+                                           Margin="9,5" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -951,6 +1045,16 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <!-- The switch for a plain on/off setting (a launcher integration): says On or Off itself, where a tweak row's
+             switch is told what to say by its row. -->
+        <Style x:Key="SettingSwitch" TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
+            <Setter Property="Tag" Value="Off"/>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Tag" Value="On"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <!-- Modern CheckBox -->
         <Style x:Key="ModernCheckBox" TargetType="CheckBox">

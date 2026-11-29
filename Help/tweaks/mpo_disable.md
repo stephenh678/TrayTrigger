@@ -19,4 +19,4 @@ Turns off the Desktop Window Manager multiplane overlay path, where the display 
 
 ## Details
 
-- Sets OverlayTestMode=5 under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm. Revert deletes the value, which is the Windows default.
+- Sets OverlayTestMode=5 under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm. Put Back deletes the value, which is the Windows default.

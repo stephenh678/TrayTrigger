@@ -48,11 +48,11 @@ public class PresetCardTests
     }
 
     [Theory]
-    [InlineData(0, 0, 5, 0, "all 5 preset tweaks applied")]
+    [InlineData(0, 0, 5, 0, "All 5 preset tweaks applied")]
     [InlineData(2, 0, 5, 0, "2 of 5 preset tweaks not applied")]
     [InlineData(1, 1, 7, 3, "1 of 7 preset tweaks not applied · 1 n/a · 3 opt-in")]
-    [InlineData(0, 1, 5, 2, "all 5 preset tweaks applied · 1 n/a · 2 opt-in")]
-    [InlineData(0, 0, 1, 0, "all 1 preset tweak applied")]
+    [InlineData(0, 1, 5, 2, "All 5 preset tweaks applied · 1 n/a · 2 opt-in")]
+    [InlineData(0, 0, 1, 0, "All 1 preset tweak applied")]
     [InlineData(0, 0, 0, 2, "2 opt-in")]
     [InlineData(0, 0, 0, 0, "")]
     public void GroupSummary_CountsThePresetTweaks_ThenTheRest(int notApplied, int notAvailable, int recommended, int optIn, string expected)

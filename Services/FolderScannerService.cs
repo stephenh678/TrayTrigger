@@ -583,7 +583,17 @@ public partial class FolderScannerService
                 string name = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
                 if (!MultiGameLibraryNames.Contains(name, StringComparer.OrdinalIgnoreCase))
                 {
-                    next.Add(dir);
+                    var nested = NestedLibraryContainers(dir);
+                    if (nested.Count > 0)
+                    {
+                        LoggingService.Verbose("FolderScanner", $"'{dir}' holds a library folder ({string.Join(", ", nested.Select(Path.GetFileName))}) - scanning that instead.");
+                        next.AddRange(nested);
+                        expandedAny = true;
+                    }
+                    else
+                    {
+                        next.Add(dir);
+                    }
                     continue;
                 }
 
@@ -611,6 +621,33 @@ public partial class FolderScannerService
             if (!expandedAny) break;
         }
         return current;
+    }
+
+    /// <summary>
+    /// A folder that isn't a game but keeps its games in a library folder of its own, such as a store's
+    /// "D:\Games\SomeStore\Games\&lt;games&gt;": that inner folder, so each game in it is found on its own rather
+    /// than the whole tree being read as one game. Only for a folder with no .exe of its own (a game's
+    /// folder usually has one) that isn't a launcher's install. "content" and "common" are left out: inside
+    /// a game they are its own data, not other games.
+    /// </summary>
+    private static List<string> NestedLibraryContainers(string dir)
+    {
+        try
+        {
+            if (IsLauncherClientInstall(dir) || Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly).Any())
+                return [];
+            return Directory.GetDirectories(dir)
+                .Where(d => Path.GetFileName(d) is { } n
+                    && MultiGameLibraryNames.Contains(n, StringComparer.OrdinalIgnoreCase)
+                    && !n.Equals("content", StringComparison.OrdinalIgnoreCase)
+                    && !n.Equals("common", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LoggingService.Verbose("FolderScanner", $"Could not look inside '{dir}' for a library folder: {ex.Message}");
+            return [];
+        }
     }
 
     /// <summary>

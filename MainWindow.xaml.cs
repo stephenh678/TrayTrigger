@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         };
 
         _viewModel.ShowSettingsCardRequested += ShowSettingsCard;
+        _viewModel.ShowSystemCardRequested += ShowSystemCard;
         SearchOverlay.Search = RunGlobalSearch;
         SearchOverlay.Chosen = ChooseGlobalHit;
         // The pages the search reads are laid out once, when the window is idle after it first shows, so
@@ -636,6 +637,19 @@ public partial class MainWindow : Window
         if (hit == null)
         {
             LoggingService.Warn("MainWindow", $"The Settings card '{title}' was not found to show.");
+            return;
+        }
+        CardSearch.GoTo(hit);
+    }
+
+    /// <summary>A System page card by its heading, as Search everything shows it: its tab, scrolled to, outlined.</summary>
+    private void ShowSystemCard(string title)
+    {
+        RealizeSearchPages();
+        var hit = CardSearch.Find(SystemPage.CardsPanel, title).FirstOrDefault(h => h.Title == title);
+        if (hit == null)
+        {
+            LoggingService.Warn("MainWindow", $"The System card '{title}' was not found to show.");
             return;
         }
         CardSearch.GoTo(hit);

@@ -58,6 +58,26 @@ public sealed class ToolCardViewModel : ViewModelBase
     public string AccessibleName => IsWithGames ? $"{Name}, {WithGamesBase.ToLowerInvariant()}{WithGamesLimit}" : Name;
     public string FavoriteMenuLabel => IsFavorite ? "Remove from Favorites" : "Add to Favorites";
     public string HotkeyDisplay => HotkeyManager.Normalize(Tool.Hotkey) ?? string.Empty;
+
+    // --- The List view's columns (ToolListColumns) ---
+
+    /// <summary>Type: Program, Script or Store app.</summary>
+    public string TypeLabel => ToolCatalog.TypeLabel(Tool);
+    /// <summary>With Games: "Starts" or "Closes", with the collections it is limited to; a dash for neither.</summary>
+    public string WithGamesColumn => StartsWithGames ? "Starts" + WithGamesLimit : ClosesForGames ? "Closes" + WithGamesLimit : "—";
+    /// <summary>Last Used: "Today, 9:41 PM", "Yesterday, ...", a date, or "Never used".</summary>
+    public string LastUsedDisplay => FormatLastUsed(Tool.LastUsedUtc, DateTime.Now);
+    /// <summary>Hotkey: the keys, or a dash.</summary>
+    public string HotkeyColumn => HotkeyDisplay.Length > 0 ? HotkeyDisplay : "—";
+
+    internal static string FormatLastUsed(DateTime? usedUtc, DateTime now)
+    {
+        if (usedUtc is not { } utc) return "Never used";
+        var local = utc.ToLocalTime();
+        if (local.Date == now.Date) return $"Today, {local:t}";
+        if (local.Date == now.Date.AddDays(-1)) return $"Yesterday, {local:t}";
+        return local.ToString("MMM d, yyyy");
+    }
     public bool HasHotkey => HotkeyDisplay.Length > 0;
 
     /// <summary>The tool has a hotkey, and Windows refused it at the last registration: another app holds that key.</summary>

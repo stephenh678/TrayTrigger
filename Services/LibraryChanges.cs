@@ -138,7 +138,7 @@ internal static class LibraryChanges
     public static string DescribeRestored(IReadOnlyList<string> names)
         => names.Count == 1 ? $"{names[0]} was put back in the library" : $"{names.Count} games were put back in the library";
 
-    private static string Shown(string value) => string.IsNullOrWhiteSpace(value) ? "(none)" : value;
+    private static string Shown(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
 
     private static string Capital(string label) => char.ToUpperInvariant(label[0]) + label[1..];
 

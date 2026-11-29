@@ -98,6 +98,7 @@ public partial class LibraryViewModel : ViewModelBase
     {
         SortAlphabetical,
         SortCategory,
+        SortLauncher,
         SortFavoritesFirst,
         SortFavoritesFirstRecent,
         SortMostRecentlyPlayed,

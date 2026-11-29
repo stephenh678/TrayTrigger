@@ -18,4 +18,4 @@ Removes the cap the Multimedia Class Scheduler puts on non-multimedia network pa
 
 ## Details
 
-- Sets NetworkThrottlingIndex=0xFFFFFFFF under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile. Revert writes the Windows default of 10.
+- Sets NetworkThrottlingIndex=0xFFFFFFFF under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile. Put Back writes the Windows default of 10.

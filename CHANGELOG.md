@@ -8,6 +8,22 @@ Format: one `## x.y.z` heading per stable version (no `v` prefix), then a few bu
 Pre-release builds (`-beta.N`, `-rc.N`) do not get their own section; they roll up into the
 stable version they lead to.
 
+## 2.0.1
+
+- **Cloud saves finish before the launcher closes** - with Close the launcher after this game exits on, GOG Galaxy, the EA app, Epic, Ubisoft Connect, the Xbox app, Battle.net, Rockstar and Amazon Games now close 10 seconds after the game instead of straight away, so they can finish uploading its cloud save, and stay open if you start another game from the same store through TrayTrigger meanwhile. Steam already synced before closing.
+
+- **A Defender exclusion that couldn't be removed is never forgotten** - if you decline the prompt to remove a game's Defender exclusion when it exits, Put Back in Activity & History still offers it after TrayTrigger closes and starts again.
+- **Games in a store's own Games folder are found** - Scan for Games now looks inside a folder like D:\Games\SomeStore\Games and finds each game there on its own, instead of missing them or reading the whole store folder as one game.
+- **A Launcher column in the Details List** - the Details List shows which launcher each game is from in a column of its own, and sorts by it with a click on its header or Launcher in the sort box. In a narrow window it gives way to the titles, and the launcher shows beside the title as before.
+- **Details List columns size like File Explorer's** - double-click a column's edge to fit it to what is in it, or right-click the header for Size Column to Fit, Size All Columns to Fit and Reset Column Widths. Playtime and Size line up on the right.
+- **One Play button everywhere** - the round play icons on cards, posters and the Details List are now a Play button like Game Details', in the accent colour with its name on it, and the Tools list's is a Launch button of the same kind.
+- **A more consistent look** - Cancel, Skip and the other second buttons in dialogs are outline buttons everywhere, Undo and Exit TrayTrigger read the same wherever they appear, a Local game's launcher pill has its logo, Add Selected stays off until a game is picked, and text that was cut short (playtime on cards, the filter box hint, the color picker's marker) now shows in full.
+- **Favorites are hearts** - every favorite star is now a heart, in a colour of its own that themes can set (Favorite), and Game Details has a heart button beside Play.
+- **Play has its options beside it** - in Game Details, Play is a split button, as in game launchers: the arrow beside it has Play Without Changes, and Alt+Down opens it from Play. In the ... menu, Open in <launcher> now says what it is for: Verify, Repair, Uninstall.
+- **Tools List view, like the Details List** - the Tools page's List view has the same columns behaviour as the Library: Tool, Type, Category, With Games, Last Used and Hotkey, sortable from their headers (Type, Category and Hotkey are new sorts), resizable and fit-to-content the same way, with a Launch button on each row. A tool's program path is in its name's tooltip.
+- **This Install shows your setup** - the first card on About now sums up what TrayTrigger is set to do on this PC: version and update channel, system tweaks on, how many games use each Performance Profile, launchers, tools and scripts. Each figure opens the setting that changes it, a warning shows when a game's changes are still waiting to be put back, and Copy Diagnostic Info and Save Report moved into it.
+- **A damaged backup isn't half-restored** - a backup whose game library or tools list can't be read is refused when you choose it, instead of restoring with your old library in place of its own.
+
 ## 2.0.0
 
 TrayTrigger 2.0 can be used from the couch: a game controller and a full-screen Library for the TV, plus Amazon Games and itch.io, and a quicker way around with the keyboard.

@@ -47,6 +47,11 @@ public sealed class ToolsViewModel : ViewModelBase
         _launcher = launcher;
         _xboxScanner = xboxScanner;
         _settings = settings;
+        ToolListColumns.Instance.Attach(settings.ToolsColumnWidths, widths =>
+        {
+            _settings.ToolsColumnWidths = widths;
+            SaveSettings();
+        });
         _selectedCategory = string.IsNullOrWhiteSpace(settings.LastToolsCategoryTab) ? LibraryConstants.AllCategory : settings.LastToolsCategoryTab;
 
         Filter = new ToolFilterViewModel(OnFilterChanged,
@@ -205,6 +210,53 @@ public sealed class ToolsViewModel : ViewModelBase
         }
     }
 
+    // --- The List view's column headers: click one to sort by it, again to turn it round, as on the Library page ---
+
+    public const string ColumnTitle = ListColumnWidths.Title;
+
+    /// <summary>The sort a column header orders by; null for a column with none.</summary>
+    internal static string? OptionForColumn(string? column) => column switch
+    {
+        ColumnTitle => ToolCatalog.PageSortName,
+        ToolListColumns.Type => ToolCatalog.PageSortType,
+        ToolListColumns.Category => ToolCatalog.PageSortCategory,
+        ToolListColumns.WithGames => ToolCatalog.PageSortWithGamesFirst,
+        ToolListColumns.LastUsed => ToolCatalog.SortRecentlyUsed,
+        ToolListColumns.Hotkey => ToolCatalog.PageSortHotkey,
+        _ => null,
+    };
+
+    /// <summary>The column a sort orders by; null for Favorites First and Recently Added, which have none.</summary>
+    internal static string? ColumnOf(string? option) => option switch
+    {
+        ToolCatalog.PageSortName => ColumnTitle,
+        ToolCatalog.PageSortType => ToolListColumns.Type,
+        ToolCatalog.PageSortCategory => ToolListColumns.Category,
+        ToolCatalog.PageSortWithGamesFirst => ToolListColumns.WithGames,
+        ToolCatalog.SortRecentlyUsed => ToolListColumns.LastUsed,
+        ToolCatalog.PageSortHotkey => ToolListColumns.Hotkey,
+        _ => null,
+    };
+
+    private ICommand? _sortByColumnCommand;
+    public ICommand SortByColumnCommand => _sortByColumnCommand ??= new RelayCommand(p => SortByColumn(p as string));
+
+    /// <summary>A column header was clicked: sort by it, or, when the list already is, turn the order round.</summary>
+    internal void SortByColumn(string? column)
+    {
+        if (OptionForColumn(column) is not { } option) return;
+        if (ColumnOf(SelectedSortOption) == column) IsSortReversed = !IsSortReversed;
+        else SelectedSortOption = option;
+    }
+
+    private string ArrowFor(string column) => ColumnOf(SelectedSortOption) == column ? (IsSortAscending ? "▲" : "▼") : string.Empty;
+    public string TitleSortArrow => ArrowFor(ColumnTitle);
+    public string TypeSortArrow => ArrowFor(ToolListColumns.Type);
+    public string CategorySortArrow => ArrowFor(ToolListColumns.Category);
+    public string WithGamesSortArrow => ArrowFor(ToolListColumns.WithGames);
+    public string LastUsedSortArrow => ArrowFor(ToolListColumns.LastUsed);
+    public string HotkeySortArrow => ArrowFor(ToolListColumns.Hotkey);
+
     /// <summary>The order runs A to Z or oldest first: what the Up arrow means, as on the Library page.</summary>
     public bool IsSortAscending => ToolCatalog.IsNaturallyAscending(SelectedSortOption) ^ IsSortReversed;
     public string SortDirectionGlyph => IsSortAscending ? "" : "";
@@ -219,6 +271,9 @@ public sealed class ToolsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSortAscending));
         OnPropertyChanged(nameof(SortDirectionGlyph));
         OnPropertyChanged(nameof(SortDirectionToolTip));
+        foreach (string arrow in new[] { nameof(TitleSortArrow), nameof(TypeSortArrow), nameof(CategorySortArrow), nameof(WithGamesSortArrow),
+                     nameof(LastUsedSortArrow), nameof(HotkeySortArrow) })
+            OnPropertyChanged(arrow);
         RefreshView();
     }
 

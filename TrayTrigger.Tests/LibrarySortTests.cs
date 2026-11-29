@@ -74,6 +74,7 @@ public class LibrarySortTests
 
     [Theory]
     [InlineData(LibraryViewModel.ColumnTitle, LibraryViewModel.SortAlphabetical)]
+    [InlineData(LibraryViewModel.ColumnLauncher, LibraryViewModel.SortLauncher)]
     [InlineData(LibraryViewModel.ColumnCategory, LibraryViewModel.SortCategory)]
     [InlineData(LibraryViewModel.ColumnProfile, LibraryViewModel.SortPerformanceProfile)]
     [InlineData(LibraryViewModel.ColumnPlaytime, LibraryViewModel.SortCumulativePlaytime)]
@@ -83,6 +84,22 @@ public class LibrarySortTests
     {
         Assert.Equal(option, LibraryViewModel.OptionForColumn(column));
         Assert.Equal(column, LibraryViewModel.ColumnOf(option));
+    }
+
+    [Fact]
+    public void Launcher_IsByThePillsName_AToZ_ThenByTitle()
+    {
+        var games = new[]
+        {
+            new GameEntry { Name = "Witcher", IsGogGame = true },
+            new GameEntry { Name = "Fortnite", IsEpicGame = true },
+            new GameEntry { Name = "Alan Wake", IsEpicGame = true },
+            new GameEntry { Name = "Doom" },
+        };
+
+        // EPIC, GOG, LOCAL; the two Epic games by title.
+        Assert.Equal(["Alan Wake", "Fortnite", "Witcher", "Doom"], Sorted(LibraryViewModel.SortLauncher, false, games));
+        Assert.Equal(["Doom", "Witcher", "Alan Wake", "Fortnite"], Sorted(LibraryViewModel.SortLauncher, true, games));
     }
 
     [Fact]

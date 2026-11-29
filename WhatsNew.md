@@ -4,6 +4,14 @@ The short, player-facing notes the "What's new" window shows once after an updat
 feature, no internals. The full write-up for each release stays in CHANGELOG.md. Add a
 `## x.y.z` section here for every stable release (betas use their stable version's section).
 
+## 2.0.1
+
+- **Cloud saves finish first** - When TrayTrigger closes a game's launcher after you play, it now waits 10 seconds so your cloud save can finish uploading.
+
+- **Your setup at a glance** - About > This Install shows what TrayTrigger is set to do on this PC, and each figure takes you to its setting.
+
+- **Safer put-back and restore** - A game's Defender exclusion that couldn't be removed is offered again after a restart, and a damaged backup is refused instead of half-restored.
+
 ## 2.0.0
 
 - **Play from the couch with a controller** - Pick and play games with an Xbox or PlayStation controller, wired or Bluetooth, or a handheld's own controls: the D-pad moves, A opens a game, X plays it, and LB and RB switch categories. Turn it on in Settings > Library & Art.

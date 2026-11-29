@@ -104,6 +104,8 @@ public class AppSettings
     public double LibraryTabSplit { get; set; } = LibraryTabRowLayout.DefaultSplit;
     /// <summary>Details List column widths the user dragged away from their defaults, by column (DetailsListColumns).</summary>
     public Dictionary<string, double> DetailsColumnWidths { get; set; } = new();
+    /// <summary>The Tools page List view's column widths the user moved from their defaults, by column (ToolListColumns).</summary>
+    public Dictionary<string, double> ToolsColumnWidths { get; set; } = new();
     public string LastSortOption { get; set; } = "Name";
     /// <summary>The Library's sort runs the other way from <see cref="LastSortOption"/>'s own direction (Z to A, smallest first, ...).</summary>
     public bool LastSortReversed { get; set; }

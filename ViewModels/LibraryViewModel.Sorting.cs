@@ -16,6 +16,8 @@ public partial class LibraryViewModel
     // The sort box names what a sort orders by, never which way: the arrow beside it says that.
     public const string SortAlphabetical = "Name";
     public const string SortCategory = "Category";
+    /// <summary>By the launcher's name, A to Z (the Details List's Launcher column).</summary>
+    public const string SortLauncher = "Launcher";
     public const string SortFavoritesFirst = "Favorites First";
     public const string SortMostRecentlyPlayed = "Last Played";
     public const string SortCumulativePlaytime = "Playtime";
@@ -42,7 +44,7 @@ public partial class LibraryViewModel
             _ => null,
         };
         if (legacy is { } old) return (old.option, old.descending ^ savedReversed);
-        return saved is SortAlphabetical or SortCategory or SortFavoritesFirst or SortFavoritesFirstRecent
+        return saved is SortAlphabetical or SortCategory or SortLauncher or SortFavoritesFirst or SortFavoritesFirstRecent
             or SortMostRecentlyPlayed or SortCumulativePlaytime or SortLargestFirst or SortPerformanceProfile
             ? (saved, savedReversed)
             : (SortAlphabetical, false);
@@ -50,6 +52,7 @@ public partial class LibraryViewModel
 
     /// <summary>The Details List columns a header click sorts by.</summary>
     public const string ColumnTitle = "Title";
+    public const string ColumnLauncher = "Launcher";
     public const string ColumnCategory = "Category";
     public const string ColumnProfile = "Profile";
     public const string ColumnPlaytime = "Playtime";
@@ -77,6 +80,7 @@ public partial class LibraryViewModel
     public string SortDirectionToolTip => IsSortAscending ? "Ascending order. Click to reverse it" : "Descending order. Click to reverse it";
 
     public string TitleSortArrow => ArrowFor(ColumnTitle);
+    public string LauncherSortArrow => ArrowFor(ColumnLauncher);
     public string CategorySortArrow => ArrowFor(ColumnCategory);
     public string ProfileSortArrow => ArrowFor(ColumnProfile);
     public string PlaytimeSortArrow => ArrowFor(ColumnPlaytime);
@@ -108,6 +112,7 @@ public partial class LibraryViewModel
     internal static string? OptionForColumn(string? column) => column switch
     {
         ColumnTitle => SortAlphabetical,
+        ColumnLauncher => SortLauncher,
         ColumnCategory => SortCategory,
         ColumnProfile => SortPerformanceProfile,
         ColumnPlaytime => SortCumulativePlaytime,
@@ -120,6 +125,7 @@ public partial class LibraryViewModel
     internal static string? ColumnOf(string? option) => option switch
     {
         SortAlphabetical => ColumnTitle,
+        SortLauncher => ColumnLauncher,
         SortCategory => ColumnCategory,
         SortPerformanceProfile => ColumnProfile,
         SortCumulativePlaytime => ColumnPlaytime,
@@ -131,7 +137,7 @@ public partial class LibraryViewModel
     /// <summary>Which way an option runs before it is reversed: names A to Z; playtime, last played, size and profile
     /// biggest, newest or strongest first. The Favorites First sorts say it of the order after the favorites.</summary>
     internal static bool IsNaturallyAscending(string? option) =>
-        option is SortAlphabetical or SortCategory or SortFavoritesFirst;
+        option is SortAlphabetical or SortCategory or SortLauncher or SortFavoritesFirst;
 
     private string ArrowFor(string column) =>
         ColumnOf(SelectedSortOption) == column ? (IsSortAscending ? "▲" : "▼") : string.Empty;
@@ -155,7 +161,7 @@ public partial class LibraryViewModel
             view.CustomSort = new GameSortComparer(SelectedSortOption, IsSortReversed);
         }
         foreach (string name in new[] { nameof(IsSortReversed), nameof(IsSortAscending), nameof(SortDirectionGlyph), nameof(SortDirectionToolTip),
-                     nameof(TitleSortArrow), nameof(CategorySortArrow), nameof(ProfileSortArrow), nameof(PlaytimeSortArrow), nameof(LastPlayedSortArrow), nameof(SizeSortArrow) })
+                     nameof(TitleSortArrow), nameof(LauncherSortArrow), nameof(CategorySortArrow), nameof(ProfileSortArrow), nameof(PlaytimeSortArrow), nameof(LastPlayedSortArrow), nameof(SizeSortArrow) })
             OnPropertyChanged(name);
     }
 }
@@ -178,6 +184,7 @@ internal sealed class GameSortComparer(string? option, bool reversed) : ICompare
             LibraryViewModel.SortFavoritesFirst => Then(Favorites(a, b), () => direction * ByName(a, b)),
             LibraryViewModel.SortFavoritesFirstRecent => Then(Favorites(a, b), () => WithBlanksLast(a.LastPlayed, b.LastPlayed, direction)),
             LibraryViewModel.SortCategory => direction * StringComparer.CurrentCultureIgnoreCase.Compare(a.Category ?? string.Empty, b.Category ?? string.Empty),
+            LibraryViewModel.SortLauncher => direction * StringComparer.CurrentCultureIgnoreCase.Compare(LauncherName(a), LauncherName(b)),
             LibraryViewModel.SortCumulativePlaytime => WithBlanksLast(Positive(a.CumulativePlaytimeMinutes), Positive(b.CumulativePlaytimeMinutes), direction),
             LibraryViewModel.SortMostRecentlyPlayed => WithBlanksLast(a.LastPlayed, b.LastPlayed, direction),
             LibraryViewModel.SortPerformanceProfile => WithBlanksLast(ProfileRank(a), ProfileRank(b), direction),
@@ -188,6 +195,9 @@ internal sealed class GameSortComparer(string? option, bool reversed) : ICompare
     }
 
     private static int ByName(GameEntry a, GameEntry b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Name ?? string.Empty, b.Name ?? string.Empty);
+
+    /// <summary>The name on the game's launcher pill, so the order matches what the column shows.</summary>
+    private static string LauncherName(GameEntry game) => Services.LauncherLogos.ShortLabelFor(Services.LauncherLogos.BadgeFor(game));
 
     private static int Favorites(GameEntry a, GameEntry b) => b.IsFavorite.CompareTo(a.IsFavorite);
 

@@ -5,7 +5,7 @@ TrayTrigger lives in the system tray. The window is for setting things up; day t
 ## Closing and exiting
 
 - The window's X hides it to the tray. TrayTrigger keeps running, so your hotkeys and the tray menu still work. The first time, a notice by the tray says so.
-- Exit in the sidebar asks whether to minimize or really exit.
+- Exit TrayTrigger in the sidebar asks whether to minimize to the tray or really exit.
 - Exit TrayTrigger at the bottom of the tray menu quits straight away.
 - Exiting while a game is running puts its Performance Profile back and records its playtime first.
 
@@ -33,7 +33,7 @@ Tab moves from one group of controls to the next, and the arrow keys move inside
 
 Some things you click can't be reached with Tab or the arrow keys, because the keyboard has another way to them:
 
-- **Favorite stars** - the game's menu (the menu key, or Shift+F10) has Add to Favorites and Remove from Favorites.
+- **Favorite hearts** - the game's menu (the menu key, or Shift+F10) has Add to Favorites and Remove from Favorites.
 - **Play buttons on Details List rows** - Ctrl+Enter plays the row.
 - **Details List column headers** - the sort box above the library sorts the same way.
 - **Game Details' "Edit performance" and "Edit launch"** - the Settings tab beside Overview opens the same settings.
@@ -119,6 +119,10 @@ Settings, About and System each have a search box beside their tabs. Type a word
 - A setting your PC can't use (an NVIDIA option without an NVIDIA card, the monitor options with one monitor) is not listed.
 - Press Enter in the box again to bring the list back after choosing. Esc, or the x in the box, clears the search.
 - Leaving the page by the sidebar clears the search, puts the page back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity do the same for their filter box (the category tab, sort and view you chose stay).
+
+## This Install
+
+The first card on About sums up what TrayTrigger is set to do on this PC: its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The last row copies or saves the diagnostic report for a bug report (see Reading the log and reporting a problem).
 
 ## Window sizes
 

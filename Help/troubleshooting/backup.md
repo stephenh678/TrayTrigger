@@ -23,7 +23,7 @@ Tick **Back up automatically** beside Back Up and TrayTrigger makes a backup for
 
 - **How often:** every week (the default), every 2 weeks or every month. **Keep the last** says how many automatic backups stay (4 by default); older ones are deleted.
 - **When:** at the first start and then once a day while TrayTrigger runs, whenever the last backup of any kind is older than the interval. A backup you make by hand counts, so it moves the next automatic one back. It never runs while a game is running; it waits and is made when the last game exits.
-- **Where:** in the Backups\Automatic folder inside TrayTrigger's data folder, named TrayTrigger auto backup with the date. **Open backups folder** shows it. That is on this PC's own disk, so copy a backup somewhere else (a USB drive, a cloud folder) to be safe from a disk failure. Backups you make with Back Up... go wherever you choose.
+- **Where:** in the Backups\Automatic folder inside TrayTrigger's data folder, named TrayTrigger auto backup with the date. **Open Backups Folder** shows it. That is on this PC's own disk, so copy a backup somewhere else (a USB drive, a cloud folder) to be safe from a disk failure. Backups you make with Back Up... go wherever you choose.
 - **Activity & History:** each backup is noted there. If one fails (the disk is full, the folder can't be written), it shows under Needs attention with the reason, and TrayTrigger tries again at its next check, up to three times a day.
 - **Uninstalling:** the uninstaller offers to delete your data. Even then it keeps the Backups folder unless you also tick **Also delete my backups**.
 
@@ -37,6 +37,8 @@ Press **Restore...** and choose a backup. The window opens in the Backups folder
 - A game that isn't installed on this PC is kept, greyed out with its NOT INSTALLED or MISSING tag. Reinstall it, or use Locate Executable.
 
 A restore waits until no game launched from TrayTrigger is running.
+
+A backup whose game library or tools list is damaged isn't restored: TrayTrigger says so when you choose it, and your library stays as it is.
 
 ## Kept from this PC
 

@@ -61,6 +61,29 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 10. **Library tiering.** Says which unplayed games to move off the SSD and opens the launcher's own move
     option.
 
+## Planned for 2.0.1-beta.1 (added 2026-11-28)
+
+- **Wait before closing the store app after a game.** **Built** (2026-11-28) at a fixed 10 s, no setting (owner's
+  choice): inside the full-screen Library's 15 s watch after a game; the app is left open if a game from it is running
+  when the wait ends, or if TrayTrigger closes during it. Still to do before release: time one Epic and one GOG sync
+  after exit; if either takes more than 7-8 s, go to 15 s and lengthen the Library's watch to match.
+  "Close the launcher after the game exits"
+  (`GameEntry.CloseLauncherOnExit`) runs the moment the session ends. Steam is asked to quit with
+  `steam.exe -shutdown` and finishes its cloud sync itself, but Epic, GOG, EA, Ubisoft, Battle.net, Xbox,
+  Rockstar and Amazon get a close request and are force-closed 1.5 s later
+  (`LauncherClientCloser.KillByName`), which can cut off a cloud-save upload still in progress.
+  Plan: wait a fixed time (about 30 s) before closing the clients other than Steam, with no new setting;
+  skip the close if a game from that store has started again during the wait; log the wait. Steam keeps
+  `-shutdown` with no wait. How long each store's sync takes has not been measured; check one or two
+  (Epic, GOG) by watching the client's network use after a game exits before settling the number.
+  Help page for Close launcher on exit to say it waits.
+
+Reviewed the same day and not taken (an outside list of launcher and optimizer ideas): emulators, save
+backup, achievements, an in-game overlay, controller remapping, video previews, several launch actions
+per game, DXVK/dgVoodoo presets, a standby-RAM purger, background-app suspending, session stats and A/B
+benchmarks, network QoS/DNS, I/O and memory priority, more NVIDIA flags and AMD parity, a shader-cache
+cleaner, battery rules and role-based tweak presets. The hard-drive check and Startup Apps already exist.
+
 ## Done in 1.7.1-beta.5 (2026-10-25)
 
 Not roadmap items: a review of the Edit Game code, started from the owner's report that Convert to Local game on a Battle.net game offered no way back and showed the Steam option. One commit.

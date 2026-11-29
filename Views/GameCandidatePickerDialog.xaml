@@ -72,9 +72,25 @@
                     <DataTemplate>
                         <DockPanel LastChildFill="True">
                             <Border CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource BrushSurfaceHover}" Width="36" Height="36" Margin="0,0,12,0" DockPanel.Dock="Left">
-                                <Image Source="{Binding IconImage}" Width="28" Height="28" 
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <Grid>
+                                    <Image Source="{Binding IconImage}" Width="28" Height="28"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <!-- No icon in the file: the game glyph, as Tools shows its wrench, rather than an empty box. -->
+                                    <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
+                                               Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IconImage}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
                             </Border>
 
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
@@ -103,7 +119,7 @@
             <Button DockPanel.Dock="Right" Content="_Add Selected Game" Click="AddButton_Click" IsDefault="True" 
                     Style="{StaticResource ModernAccentButton}" MinWidth="130" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True" 
-                    Style="{StaticResource ModernGhostButton}" MinWidth="80"/>
+                    Style="{StaticResource ModernOutlineButton}" MinWidth="80"/>
         </DockPanel>
     </Grid>
 </Window>
