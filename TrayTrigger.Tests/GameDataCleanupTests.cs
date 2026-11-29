@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -189,19 +188,6 @@ public class GameDataCleanupTests : IDisposable
 
     /// <summary>Runs the body on an STA thread (the view model owns WPF collection views and the
     /// hotkey listener's window) and rethrows anything it throws.</summary>
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
 
     private LibraryViewModel CreateLibrary()
     {
@@ -254,7 +240,7 @@ public class GameDataCleanupTests : IDisposable
         !File.Exists(card.Game.IconPath) && !File.Exists(card.Game.CoverImagePath);
 
     [Fact]
-    public void BatchRemove_KeepsDataThroughUndo_AndDeletesItWhenTheWindowEnds() => Sta(() =>
+    public void BatchRemove_KeepsDataThroughUndo_AndDeletesItWhenTheWindowEnds() => StaThread.Run(() =>
     {
         var library = CreateLibrary();
         var alpha = AddGame(library, "Alpha");
@@ -304,7 +290,7 @@ public class GameDataCleanupTests : IDisposable
     }
 
     [Fact]
-    public void RemovingAGame_PutsItsDlssOverrideBack_OnceTheUndoWindowEnds() => Sta(() =>
+    public void RemovingAGame_PutsItsDlssOverrideBack_OnceTheUndoWindowEnds() => StaThread.Run(() =>
     {
         // The records leave with the library entry, and they are the only thing that can undo the
         // override - so it has to be undone before they go.
@@ -327,7 +313,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void UndoingTheRemoval_LeavesTheOverrideAndItsRecordsAsTheyWere() => Sta(() =>
+    public void UndoingTheRemoval_LeavesTheOverrideAndItsRecordsAsTheyWere() => StaThread.Run(() =>
     {
         var driver = new Fakes.FakeDrsBackend();
         var library = CreateLibrary();
@@ -346,7 +332,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void ASettingAnotherEntryStillHolds_IsLeftAlone() => Sta(() =>
+    public void ASettingAnotherEntryStillHolds_IsLeftAlone() => StaThread.Run(() =>
     {
         // Two library entries for one executable. Undoing for the one removed would switch the
         // override off under the one that is staying.
@@ -368,7 +354,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void AnUnavailableDriver_NeverStopsTheRemoval() => Sta(() =>
+    public void AnUnavailableDriver_NeverStopsTheRemoval() => StaThread.Run(() =>
     {
         var driver = new Fakes.FakeDrsBackend();
         var library = CreateLibrary();
@@ -387,7 +373,7 @@ public class GameDataCleanupTests : IDisposable
     // --- A crash inside the undo window ------------------------------------------------------
 
     [Fact]
-    public void ACrashInsideTheUndoWindow_IsFinishedOnTheNextStart() => Sta(() =>
+    public void ACrashInsideTheUndoWindow_IsFinishedOnTheNextStart() => StaThread.Run(() =>
     {
         // games.json was already saved without the game, so without the pending file nothing
         // would know about its artwork - or hold the records that can undo its driver override.
@@ -415,7 +401,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void AfterAnUndo_OrACleanFinalize_NothingIsLeftPending() => Sta(() =>
+    public void AfterAnUndo_OrACleanFinalize_NothingIsLeftPending() => StaThread.Run(() =>
     {
         var library = CreateLibrary();
         var alpha = AddGame(library, "Alpha");
@@ -433,7 +419,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void AGameThatIsBackInTheLibrary_IsNeverCleanedUpAfter() => Sta(() =>
+    public void AGameThatIsBackInTheLibrary_IsNeverCleanedUpAfter() => StaThread.Run(() =>
     {
         // The crash came after an undo had saved the game back but before the pending file went.
         var library = CreateLibrary();
@@ -451,7 +437,7 @@ public class GameDataCleanupTests : IDisposable
     });
 
     [Fact]
-    public void RemovePlatformGames_DeletesDataImmediately_AndClearsTheirSelection() => Sta(() =>
+    public void RemovePlatformGames_DeletesDataImmediately_AndClearsTheirSelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary();
         var steamGame = AddGame(library, "Portal 2", steamAppId: "620", importedFrom: LauncherPlatform.Steam);

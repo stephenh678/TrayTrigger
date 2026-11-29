@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -17,20 +16,6 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private GameEditViewModel Open(GameEntry game) =>
@@ -62,7 +47,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     };
 
     [Fact]
-    public void Convert_ShowsTheNoteInsteadOfThePlatformBox_AndOffersTheSteamOptionOnlyBecauseAnAppIdIsSet() => Sta(() =>
+    public void Convert_ShowsTheNoteInsteadOfThePlatformBox_AndOffersTheSteamOptionOnlyBecauseAnAppIdIsSet() => StaThread.Run(() =>
     {
         var vm = Open(BattleNetGame());
         Assert.True(vm.HasPlatform);
@@ -77,7 +62,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void Undo_PutsTheLinkBack_AndLeavesNothingToSave() => Sta(() =>
+    public void Undo_PutsTheLinkBack_AndLeavesNothingToSave() => StaThread.Run(() =>
     {
         var game = BattleNetGame();
         var vm = Open(game);
@@ -99,7 +84,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void Undo_OnASteamGame_PutsTheSteamFlagBack() => Sta(() =>
+    public void Undo_OnASteamGame_PutsTheSteamFlagBack() => StaThread.Run(() =>
     {
         var game = SteamGame();
         var vm = Open(game);
@@ -114,7 +99,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void Save_AfterConvert_MakesAPlainLocalGame() => Sta(() =>
+    public void Save_AfterConvert_MakesAPlainLocalGame() => StaThread.Run(() =>
     {
         var game = BattleNetGame();
         var vm = Open(game);
@@ -133,7 +118,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void LaunchThroughSteamTickedAfterConvert_IsKeptBySave() => Sta(() =>
+    public void LaunchThroughSteamTickedAfterConvert_IsKeptBySave() => StaThread.Run(() =>
     {
         var game = BattleNetGame();
         var vm = Open(game);
@@ -148,7 +133,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void ConvertingASteamGame_NamesSteamAsWhatItWasLinkedTo() => Sta(() =>
+    public void ConvertingASteamGame_NamesSteamAsWhatItWasLinkedTo() => StaThread.Run(() =>
     {
         var vm = Open(SteamGame());
 
@@ -160,7 +145,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void Convert_IsNotOfferedForAnXboxGame_ButIsForTheOthers() => Sta(() =>
+    public void Convert_IsNotOfferedForAnXboxGame_ButIsForTheOthers() => StaThread.Run(() =>
     {
         Assert.False(Open(new GameEntry { Name = "Halo", IsXboxGame = true, XboxAumid = "a!b" }).CanConvertToLocal);
         Assert.True(Open(BattleNetGame()).CanConvertToLocal);
@@ -168,7 +153,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void TheSteamBadgeOption_IsForLocalGames_AndStaysOnALauncherGameThatHasItTicked() => Sta(() =>
+    public void TheSteamBadgeOption_IsForLocalGames_AndStaysOnALauncherGameThatHasItTicked() => StaThread.Run(() =>
     {
         Assert.True(Open(new GameEntry { Name = "Indie", ExecutablePath = @"C:\Games\indie.exe" }).CanOfferSteamBadge);
         Assert.False(Open(BattleNetGame()).CanOfferSteamBadge);
@@ -186,7 +171,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void Convert_IsRefused_WhenThereIsNoExecutableToRun() => Sta(() =>
+    public void Convert_IsRefused_WhenThereIsNoExecutableToRun() => StaThread.Run(() =>
     {
         var game = BattleNetGame();
         game.ExecutablePath = string.Empty;
@@ -205,7 +190,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void ASaveRefusedForAFieldValue_LeavesABlankNameAsItWasTyped() => Sta(() =>
+    public void ASaveRefusedForAFieldValue_LeavesABlankNameAsItWasTyped() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var vm = Open(game);

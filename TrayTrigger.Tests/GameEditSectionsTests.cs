@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -20,27 +19,13 @@ public class GameEditSectionsTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch { }
     }
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     private GameEditViewModel Create(GameEntry? game = null, bool scriptsEnabled = true) =>
         new(game ?? new GameEntry { Name = "Hades", Category = "Action" }, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))),
             scriptsEnabled: scriptsEnabled);
 
     [Fact]
-    public void OpensOnAll_WithEveryCardShowing() => Sta(() =>
+    public void OpensOnAll_WithEveryCardShowing() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.Equal(GameEditSection.All, vm.SelectedSection);
@@ -48,7 +33,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void SectionTab_ShowsOnlyItsCard() => Sta(() =>
+    public void SectionTab_ShowsOnlyItsCard() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.SelectedSection = GameEditSection.Launch;
@@ -57,7 +42,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void EditsSurviveSwitchingTabs() => Sta(() =>
+    public void EditsSurviveSwitchingTabs() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.SelectedSection = GameEditSection.Identity;
@@ -69,7 +54,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void CtrlTab_CyclesAndWraps() => Sta(() =>
+    public void CtrlTab_CyclesAndWraps() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.MoveSection(1);
@@ -82,7 +67,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void ScriptsOff_KeepsTheScriptsTab_AndPutsTheNoteInIt() => Sta(() =>
+    public void ScriptsOff_KeepsTheScriptsTab_AndPutsTheNoteInIt() => StaThread.Run(() =>
     {
         var vm = Create(scriptsEnabled: false);
         Assert.Contains(GameEditSection.Scripts, vm.AvailableSections);
@@ -100,7 +85,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_OnAnotherTab_SwitchesToTheFieldsTab() => Sta(() =>
+    public void RejectedSave_OnAnotherTab_SwitchesToTheFieldsTab() => StaThread.Run(() =>
     {
         var vm = Create();
         GameEditViewModel.EditField? reported = null;
@@ -114,7 +99,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_OnAll_StaysOnAll() => Sta(() =>
+    public void RejectedSave_OnAll_StaysOnAll() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.PreLaunchScriptTimeoutSeconds = "0";
@@ -124,7 +109,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void MissingScript_IsReportedOnTheScriptsTab() => Sta(() =>
+    public void MissingScript_IsReportedOnTheScriptsTab() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.PreLaunchScriptPath = Path.Combine(_root, "missing.ps1");
@@ -134,7 +119,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_PutsTheReasonUnderTheField_UntilItIsEdited() => Sta(() =>
+    public void RejectedSave_PutsTheReasonUnderTheField_UntilItIsEdited() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.SteamAppId = "abc";
@@ -150,7 +135,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_MovesTheReasonToTheNextFieldRefused() => Sta(() =>
+    public void RejectedSave_MovesTheReasonToTheNextFieldRefused() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.PreLaunchScriptPath = Path.Combine(_root, "missing.ps1");
@@ -166,7 +151,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_IsAProblemInTheFooter_UntilTheNextMessage() => Sta(() =>
+    public void RejectedSave_IsAProblemInTheFooter_UntilTheNextMessage() => StaThread.Run(() =>
     {
         var vm = Create();
         vm.SteamAppId = "abc";
@@ -180,7 +165,7 @@ public class GameEditSectionsTests : IDisposable
     [Theory]
     [InlineData(@"C:\Games\Hades\Hades.exe", false, "Executable / Shortcut Target")]
     [InlineData("steam://rungameid/1145360", true, "Launch Link")]
-    public void ALauncherLink_IsLabelledAsOne(string target, bool isLink, string label) => Sta(() =>
+    public void ALauncherLink_IsLabelledAsOne(string target, bool isLink, string label) => StaThread.Run(() =>
     {
         var vm = Create(new GameEntry { Name = "Hades", ExecutablePath = target, IsSteamGame = isLink, SteamAppId = "1145360" });
         Assert.Equal(isLink, vm.IsLinkTarget);
@@ -197,7 +182,7 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void ALongProfileSummary_ShowsItsFirstLines_ThenAll() => Sta(() =>
+    public void ALongProfileSummary_ShowsItsFirstLines_ThenAll() => StaThread.Run(() =>
     {
         IReadOnlyList<ProfileTweakToggleViewModel> tweaks = Enumerable.Range(1, 9)
             .Select(n => { bool on = true; return new ProfileTweakToggleViewModel($"Tweak {n}", "d", "w", "profiles/x", () => on, v => on = v); })

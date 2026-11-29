@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -19,27 +18,13 @@ public sealed class GameEditScriptsSwitchTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch { }
     }
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     private GameEditViewModel Open(GameEntry game, bool scriptsEnabled, Action<bool>? set = null) =>
         new(game, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))),
             scriptsEnabled: scriptsEnabled, setScriptsEnabled: set);
 
     [Fact]
-    public void WithScriptsOff_TheNoticeShows_AndTickingTheSwitchSetsTheSettingAndShowsTheCard() => Sta(() =>
+    public void WithScriptsOff_TheNoticeShows_AndTickingTheSwitchSetsTheSettingAndShowsTheCard() => StaThread.Run(() =>
     {
         bool? setting = null;
         var vm = Open(new GameEntry { Name = "Hades" }, scriptsEnabled: false, set: on => setting = on);
@@ -59,7 +44,7 @@ public sealed class GameEditScriptsSwitchTests : IDisposable
     });
 
     [Fact]
-    public void AGameWithScripts_KeepsItsCardWhileOff_AndTheSwitchClearsTheWarning() => Sta(() =>
+    public void AGameWithScripts_KeepsItsCardWhileOff_AndTheSwitchClearsTheWarning() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", PreLaunchScriptPath = @"C:\Scripts\pre.ps1" }, scriptsEnabled: false);
 
@@ -73,7 +58,7 @@ public sealed class GameEditScriptsSwitchTests : IDisposable
     });
 
     [Fact]
-    public void TheSwitch_IsHarmlessWithNoSettingBehindIt_AndDoesNotMakeTheDialogDirty() => Sta(() =>
+    public void TheSwitch_IsHarmlessWithNoSettingBehindIt_AndDoesNotMakeTheDialogDirty() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades" }, scriptsEnabled: false);
 

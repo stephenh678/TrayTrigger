@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -18,20 +17,6 @@ public class ArtworkTabTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private string Picture(string name, int width, int height)
@@ -59,7 +44,7 @@ public class ArtworkTabTests : IDisposable
     };
 
     [Fact]
-    public void TheArtworkTab_SitsAfterIdentity_AndItsCardShowsOnlyThere() => Sta(() =>
+    public void TheArtworkTab_SitsAfterIdentity_AndItsCardShowsOnlyThere() => StaThread.Run(() =>
     {
         var vm = Create();
         var tabs = vm.AvailableSections.ToList();
@@ -75,7 +60,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ANewGame_StartsAutomatic_AndAChosenPosterIsCustomUntilUseAutomatic() => Sta(() =>
+    public void ANewGame_StartsAutomatic_AndAChosenPosterIsCustomUntilUseAutomatic() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.False(vm.PosterIsCustom);
@@ -97,7 +82,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void AFileThatIsNotAPicture_IsRefused_WithAReason_AndNothingChanges() => Sta(() =>
+    public void AFileThatIsNotAPicture_IsRefused_WithAReason_AndNothingChanges() => StaThread.Run(() =>
     {
         var vm = Create();
         string notes = Path.Combine(_root, "notes.txt");
@@ -115,7 +100,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void TheIconCanBeAPictureOrAnExe_ButThePosterCannotBeAnExe() => Sta(() =>
+    public void TheIconCanBeAPictureOrAnExe_ButThePosterCannotBeAnExe() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.NotNull(vm.TryUseImage(ArtSlot.Poster, Path.Combine(Environment.SystemDirectory, "notepad.exe")));
@@ -129,7 +114,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void AChosenBanner_IsCopiedIntoCovers_OnSave_AndTheGameRemembersIt() => Sta(() =>
+    public void AChosenBanner_IsCopiedIntoCovers_OnSave_AndTheGameRemembersIt() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var vm = Create(game);
@@ -152,7 +137,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void PuttingTheBannerBackToAutomatic_LetsGoOfTheChosenFile_OnSave() => Sta(() =>
+    public void PuttingTheBannerBackToAutomatic_LetsGoOfTheChosenFile_OnSave() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var first = Create(game);
@@ -171,7 +156,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ACardThatIsNotWide_IsKept_ButTheStatusLineWarnsItWillBeCropped() => Sta(() =>
+    public void ACardThatIsNotWide_IsKept_ButTheStatusLineWarnsItWillBeCropped() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.Null(vm.TryUseImage(ArtSlot.Banner, Picture("square.png", 800, 800)));
@@ -180,7 +165,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void CancelOrSavingNothing_LeavesTheArtworkFlagsOnTheGameAsTheyWere() => Sta(() =>
+    public void CancelOrSavingNothing_LeavesTheArtworkFlagsOnTheGameAsTheyWere() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action", HasCustomPoster = true, HasCustomIcon = true };
         var vm = Create(game);
@@ -196,7 +181,7 @@ public class ArtworkTabTests : IDisposable
     // --- Online match ---
 
     [Fact]
-    public void RemovingTheMatch_ClearsTheAppId_AndUndoPutsItBack() => Sta(() =>
+    public void RemovingTheMatch_ClearsTheAppId_AndUndoPutsItBack() => StaThread.Run(() =>
     {
         var vm = Create(new GameEntry { Name = "Hades", Category = "Action", SteamAppId = "1145360" });
         Assert.True(vm.HasMatch);
@@ -214,7 +199,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ARefusedAppId_OpensTheBoxItIsTypedIn() => Sta(() =>
+    public void ARefusedAppId_OpensTheBoxItIsTypedIn() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.False(vm.ShowAppIdEntry);
@@ -225,7 +210,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ANewMatchMayReplaceTheTitleGenreAndPoster_AllTickedToBegin_AndEachCanBeLeftAlone() => Sta(() =>
+    public void ANewMatchMayReplaceTheTitleGenreAndPoster_AllTickedToBegin_AndEachCanBeLeftAlone() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.True(vm.UpdateTitleFromMatch && vm.UpdateGenreFromMatch && vm.UpdatePosterFromMatch);
@@ -278,7 +263,7 @@ public class ArtworkTabTests : IDisposable
     // --- Cards that come and go with the PC, so a tab never shows an empty one ---
 
     [Fact]
-    public void TheScreensCard_NeedsMoreThanOneMonitor() => Sta(() =>
+    public void TheScreensCard_NeedsMoreThanOneMonitor() => StaThread.Run(() =>
     {
         var one = new GameEditViewModel(new GameEntry { Name = "Hades" }, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))))
@@ -297,7 +282,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void TheCoresAndHdrCard_IsLeftOut_WhenThisPcHasNoneOfThem() => Sta(() =>
+    public void TheCoresAndHdrCard_IsLeftOut_WhenThisPcHasNoneOfThem() => StaThread.Run(() =>
     {
         var vm = new GameEditViewModel(new GameEntry { Name = "Hades" }, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))))
@@ -317,7 +302,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ShowingTheLaunchHotkey_OpensItsTab_UnlessAllIsOn_AndIsHandedOverOnce() => Sta(() =>
+    public void ShowingTheLaunchHotkey_OpensItsTab_UnlessAllIsOn_AndIsHandedOverOnce() => StaThread.Run(() =>
     {
         var onTab = Create();
         onTab.SelectedSection = GameEditSection.Artwork;
@@ -334,7 +319,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void UndoingAMatchChange_PutsBackWhetherThePosterWasYours() => Sta(() =>
+    public void UndoingAMatchChange_PutsBackWhetherThePosterWasYours() => StaThread.Run(() =>
     {
         var vm = Create(new GameEntry { Name = "Hades", Category = "Action", SteamAppId = "1145360" });
         Assert.Null(vm.TryUseImage(ArtSlot.Poster, Picture("mine.png", 600, 900)));
@@ -353,7 +338,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void RemovingTheMatch_LetsTheBannerCardFollowTheGame() => Sta(() =>
+    public void RemovingTheMatch_LetsTheBannerCardFollowTheGame() => StaThread.Run(() =>
     {
         var vm = Create(new GameEntry { Name = "Hades", Category = "Action", SteamAppId = "1145360" });
         var seen = new List<string?>();
@@ -363,7 +348,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void SavingAChosenHeroBanner_LeavesOneChangeLineInActivity() => Sta(() =>
+    public void SavingAChosenHeroBanner_LeavesOneChangeLineInActivity() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);
         var log = new ActivityService(Path.Combine(_root, "activity"), readOnly: true);
@@ -387,7 +372,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ChoosingABanner_AndThenUsingAutomatic_IsNotAnEditToAskAboutLeaving() => Sta(() =>
+    public void ChoosingABanner_AndThenUsingAutomatic_IsNotAnEditToAskAboutLeaving() => StaThread.Run(() =>
     {
         var vm = Create();
         Assert.False(vm.HasUnsavedChanges);
@@ -400,7 +385,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void AGameWithABannerOfItsOwn_LetsItGoOnSave_WhenUseAutomaticWasPressed() => Sta(() =>
+    public void AGameWithABannerOfItsOwn_LetsItGoOnSave_WhenUseAutomaticWasPressed() => StaThread.Run(() =>
     {
         string covers = Path.Combine(_root, "Covers");
         Directory.CreateDirectory(covers);

@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -20,20 +19,6 @@ public class EditDialogUnsavedChangesTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch { }
     }
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     private IconExtractorService Icons() =>
         new(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local")));
 
@@ -48,7 +33,7 @@ public class EditDialogUnsavedChangesTests : IDisposable
     };
 
     [Fact]
-    public void GameEdit_NothingChanged_IsClean() => Sta(() =>
+    public void GameEdit_NothingChanged_IsClean() => StaThread.Run(() =>
     {
         var vm = new GameEditViewModel(SampleGame(), new[] { "Action", "RPG" }, Icons());
         Assert.False(vm.HasUnsavedChanges);
@@ -63,7 +48,7 @@ public class EditDialogUnsavedChangesTests : IDisposable
     [InlineData("hdr")]
     [InlineData("script")]
     [InlineData("timeout")]
-    public void GameEdit_AnyEditedField_IsDirty(string field) => Sta(() =>
+    public void GameEdit_AnyEditedField_IsDirty(string field) => StaThread.Run(() =>
     {
         var vm = new GameEditViewModel(SampleGame(), new[] { "Action", "RPG" }, Icons());
         switch (field)
@@ -85,7 +70,7 @@ public class EditDialogUnsavedChangesTests : IDisposable
     /// choice (a library moved from such a PC), which stays visible rather than being silently kept.
     /// </summary>
     [Fact]
-    public void GameEdit_HdrBox_ShownWithAnHdrDisplay_OrAnExistingChoice() => Sta(() =>
+    public void GameEdit_HdrBox_ShownWithAnHdrDisplay_OrAnExistingChoice() => StaThread.Run(() =>
     {
         var none = new GameEditViewModel(SampleGame(), new[] { "Action" }, Icons()) { HdrDisplayPresent = () => false };
         Assert.False(none.ShowHdr);
@@ -104,7 +89,7 @@ public class EditDialogUnsavedChangesTests : IDisposable
     });
 
     [Fact]
-    public void GameEdit_ChangedBack_IsCleanAgain() => Sta(() =>
+    public void GameEdit_ChangedBack_IsCleanAgain() => StaThread.Run(() =>
     {
         var vm = new GameEditViewModel(SampleGame(), new[] { "Action" }, Icons());
         vm.Name = "Something else";
@@ -113,7 +98,7 @@ public class EditDialogUnsavedChangesTests : IDisposable
     });
 
     [Fact]
-    public void ToolEdit_NothingChanged_IsClean_AndEditsAreDirty() => Sta(() =>
+    public void ToolEdit_NothingChanged_IsClean_AndEditsAreDirty() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Vortex", Category = "Mods", TargetPath = @"C:\Tools\Vortex.exe" };
         var vm = new ToolEditViewModel(tool, new[] { "Mods" }, Icons());

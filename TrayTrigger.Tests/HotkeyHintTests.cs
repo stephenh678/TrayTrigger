@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -19,26 +18,12 @@ public class HotkeyHintTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch { }
     }
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     [Theory]
     [InlineData(1, "Ctrl+Alt+G", true)]
     [InlineData(5, "Ctrl+Alt+G", true)]
     [InlineData(6, "Ctrl+Alt+G", false)]
     [InlineData(1, "", false)]
-    public void StatusBarHint_ShowsForTheFirstFiveSessions(int sessions, string hotkey, bool expected) => Sta(() =>
+    public void StatusBarHint_ShowsForTheFirstFiveSessions(int sessions, string hotkey, bool expected) => StaThread.Run(() =>
     {
         var settings = new AppSettings { SessionsStarted = sessions, GlobalManageHotkey = hotkey };
         var storage = new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"));

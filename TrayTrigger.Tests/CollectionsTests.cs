@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -20,20 +19,6 @@ public class CollectionsTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     /// <summary>A collection "Alpha" starts in, when a test needs one there from the first load.</summary>
@@ -87,7 +72,7 @@ public class CollectionsTests : IDisposable
     // ------------------------------------------------------------------ the library
 
     [Fact]
-    public void NoCollections_NoRow_AndEveryGameShows() => Sta(() =>
+    public void NoCollections_NoRow_AndEveryGameShows() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
 
@@ -97,7 +82,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ApplyCollections_PutsGamesIn_AndTheChipNarrowsTheLibrary() => Sta(() =>
+    public void ApplyCollections_PutsGamesIn_AndTheChipNarrowsTheLibrary() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta", "Gamma");
 
@@ -112,7 +97,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ACollectionChip_NarrowsWithinTheSelectedCategory() => Sta(() =>
+    public void ACollectionChip_NarrowsWithinTheSelectedCategory() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta", "Gamma");
         library.ApplyCollections(Cards(library, "Alpha", "Gamma"), ["Co-op"], []);
@@ -124,7 +109,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void AGameCanBeInSeveralCollections_AndTakenOutOfOne() => Sta(() =>
+    public void AGameCanBeInSeveralCollections_AndTakenOutOfOne() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha"), ["Co-op", "Kids"], []);
@@ -137,7 +122,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ANameMatchingAnExistingCollection_KeepsItsSpelling() => Sta(() =>
+    public void ANameMatchingAnExistingCollection_KeepsItsSpelling() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha"), ["Co-op"], []);
@@ -149,7 +134,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void TheLastGameLeaving_RemovesTheChip_AndTheSelectionFallsBack() => Sta(() =>
+    public void TheLastGameLeaving_RemovesTheChip_AndTheSelectionFallsBack() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha"), ["Co-op"], []);
@@ -163,7 +148,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void AHiddenGameAlone_DoesNotMakeAChip() => Sta(() =>
+    public void AHiddenGameAlone_DoesNotMakeAChip() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         Card(library, "Alpha").Game.IsHidden = true;
@@ -174,7 +159,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void Dialog_ShowsEveryCollection_TickedForWhoIsIn_AndMixedForASelection() => Sta(() =>
+    public void Dialog_ShowsEveryCollection_TickedForWhoIsIn_AndMixedForASelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha", "Beta"), ["Both"], []);
@@ -197,7 +182,7 @@ public class CollectionsTests : IDisposable
     [InlineData("Hidden", false)]
     [InlineData("action", false)]   // a category the library has
     [InlineData("Co-op", true)]
-    public void ValidateNewCollectionName_RefusesBlankAndCategoryNames(string name, bool fine) => Sta(() =>
+    public void ValidateNewCollectionName_RefusesBlankAndCategoryNames(string name, bool fine) => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha");
 
@@ -205,7 +190,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ValidateNewCollectionName_RefusesAVeryLongName() => Sta(() =>
+    public void ValidateNewCollectionName_RefusesAVeryLongName() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha");
 
@@ -214,7 +199,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void Rename_ChangesEveryGame_AndTheSelectedChip_AndTellsTools() => Sta(() =>
+    public void Rename_ChangesEveryGame_AndTheSelectedChip_AndTellsTools() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha", "Beta"), ["Co-op"], []);
@@ -232,7 +217,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void Rename_RefusesAClash_WithAnotherCollectionOrACategory() => Sta(() =>
+    public void Rename_RefusesAClash_WithAnotherCollectionOrACategory() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha"), ["Co-op"], []);
@@ -244,7 +229,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void Rename_OnlyChangingCase_IsAllowed() => Sta(() =>
+    public void Rename_OnlyChangingCase_IsAllowed() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha");
         library.ApplyCollections(Cards(library, "Alpha"), ["co-op"], []);
@@ -254,7 +239,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void Delete_TakesGamesOutOfTheCollection_ButNeverRemovesGames() => Sta(() =>
+    public void Delete_TakesGamesOutOfTheCollection_ButNeverRemovesGames() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha", "Beta"), ["Co-op"], []);
@@ -267,7 +252,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ASavedCollectionChip_IsRestored_WhenItsGamesStillExist() => Sta(() =>
+    public void ASavedCollectionChip_IsRestored_WhenItsGamesStillExist() => StaThread.Run(() =>
     {
         var settings = new AppSettings { LastCollectionFilter = "Co-op" };
         _alphaCollection = "Co-op";
@@ -278,7 +263,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ASavedCollectionChip_WithNoGames_FallsBackToAll() => Sta(() =>
+    public void ASavedCollectionChip_WithNoGames_FallsBackToAll() => StaThread.Run(() =>
     {
         var settings = new AppSettings { LastCollectionFilter = "Gone" };
         var library = CreateLibrary(settings, "Alpha", "Beta");
@@ -290,7 +275,7 @@ public class CollectionsTests : IDisposable
     // ------------------------------------------------------------------ show category tabs
 
     [Fact]
-    public void CategoryTabsOff_KeepsAllFavoritesAndHidden_AndDropsTheRealCategories() => Sta(() =>
+    public void CategoryTabsOff_KeepsAllFavoritesAndHidden_AndDropsTheRealCategories() => StaThread.Run(() =>
     {
         var settings = new AppSettings { ShowCategoryTabs = false };
         var library = CreateLibrary(settings, "Alpha", "Gamma");
@@ -304,7 +289,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void CategoryTabsOff_ResetsASelectedCategory_ToAll() => Sta(() =>
+    public void CategoryTabsOff_ResetsASelectedCategory_ToAll() => StaThread.Run(() =>
     {
         var settings = new AppSettings();
         var library = CreateLibrary(settings, "Alpha", "Gamma");
@@ -318,7 +303,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void CategoryTabsOn_ListsEveryCategory() => Sta(() =>
+    public void CategoryTabsOn_ListsEveryCategory() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Gamma");
 
@@ -356,7 +341,7 @@ public class CollectionsTests : IDisposable
 
     // A launch reads a game's collections on its own thread, so they are replaced, never edited in place.
     [Fact]
-    public void ChangingCollections_ReplacesTheList_SoAReaderHoldingTheOldOneIsSafe() => Sta(() =>
+    public void ChangingCollections_ReplacesTheList_SoAReaderHoldingTheOldOneIsSafe() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha", "Beta"), ["Co-op"], []);
@@ -376,7 +361,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void ARenameOntoAnotherSpellingOfTheSameName_DoesNotLeaveADuplicate() => Sta(() =>
+    public void ARenameOntoAnotherSpellingOfTheSameName_DoesNotLeaveADuplicate() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha");
         // A hand-edited games.json can hold both spellings.
@@ -523,7 +508,7 @@ public class CollectionsTests : IDisposable
     }
 
     [Fact]
-    public void DeletingACollection_TellsTools() => Sta(() =>
+    public void DeletingACollection_TellsTools() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha");
         library.ApplyCollections(Cards(library, "Alpha"), ["Co-op"], []);
@@ -536,7 +521,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void TakingOutACollectionsLastGame_TellsToolsItEnded() => Sta(() =>
+    public void TakingOutACollectionsLastGame_TellsToolsItEnded() => StaThread.Run(() =>
     {
         var library = CreateLibrary(null, "Alpha", "Beta");
         library.ApplyCollections(Cards(library, "Alpha", "Beta"), ["Co-op"], []);
@@ -572,7 +557,7 @@ public class CollectionsTests : IDisposable
     }
 
     [Fact]
-    public void EditTool_Save_KeepsTheCollections_WhenTheToolStartsWithGames() => Sta(() =>
+    public void EditTool_Save_KeepsTheCollections_WhenTheToolStartsWithGames() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Discord", TargetPath = ToolFile("Discord.exe") };
         var storage = new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"));
@@ -588,7 +573,7 @@ public class CollectionsTests : IDisposable
     });
 
     [Fact]
-    public void EditTool_Save_DropsTheCollections_WhenNoActionIsChosen() => Sta(() =>
+    public void EditTool_Save_DropsTheCollections_WhenNoActionIsChosen() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Discord", TargetPath = ToolFile("Discord.exe"), StartWithGames = true, OnlyForCollections = ["Voice"] };
         var storage = new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"));
@@ -602,7 +587,6 @@ public class CollectionsTests : IDisposable
         Assert.Empty(tool.OnlyForCollections);
     });
 }
-
 
 /// <summary>A game added by hand while a collection chip is selected starts in that collection.</summary>
 [Collection(InstallIndexCollection.Name)]

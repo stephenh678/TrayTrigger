@@ -1,6 +1,5 @@
 using System.IO;
 using System.Net;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -22,20 +21,6 @@ public class ApiKeyCheckTests : IDisposable
     {
         ApiKeyCheckViewModel.AutoCheckDelay = _savedDelay;
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     /// <summary>A settings view model whose key edits never reach the real services: the
@@ -114,7 +99,7 @@ public class ApiKeyCheckTests : IDisposable
     }
 
     [Fact]
-    public void PastingAKey_SwitchesItsSourceOn_AndDropsCopiedWhitespace() => Sta(() =>
+    public void PastingAKey_SwitchesItsSourceOn_AndDropsCopiedWhitespace() => StaThread.Run(() =>
     {
         var settings = new AppSettings();
         var vm = NewSettings(settings);
@@ -133,7 +118,7 @@ public class ApiKeyCheckTests : IDisposable
     /// <summary>Only a key going from none to one says "use it". Switching a source off and then
     /// correcting its key is left off, and clearing a key doesn't flip anything either.</summary>
     [Fact]
-    public void EditingAnExistingKey_LeavesTheSwitchAlone() => Sta(() =>
+    public void EditingAnExistingKey_LeavesTheSwitchAlone() => StaThread.Run(() =>
     {
         var settings = new AppSettings { SteamGridDbApiKey = "oldkey", UseSteamGridDbArt = false };
         var vm = NewSettings(settings);

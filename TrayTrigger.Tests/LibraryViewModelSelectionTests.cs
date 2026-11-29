@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -22,19 +21,6 @@ public class LibraryViewModelSelectionTests : IDisposable
     }
 
     /// <summary>Runs the body on an STA thread and rethrows anything it throws.</summary>
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
 
     private LibraryViewModel CreateLibrary(params string[] gameNames)
     {
@@ -78,7 +64,7 @@ public class LibraryViewModelSelectionTests : IDisposable
         library.Games.Single(c => c.Name == name);
 
     [Fact]
-    public void CtrlClick_TogglesCards_AndHintAppearsAtTwo() => Sta(() =>
+    public void CtrlClick_TogglesCards_AndHintAppearsAtTwo() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
 
@@ -98,7 +84,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void ShiftClick_SelectsRangeFromAnchor() => Sta(() =>
+    public void ShiftClick_SelectsRangeFromAnchor() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie", "Delta");
 
@@ -113,7 +99,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void SelectAll_SkipsHiddenGames_AndFilterChangeClears() => Sta(() =>
+    public void SelectAll_SkipsHiddenGames_AndFilterChangeClears() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
         Card(library, "Charlie").Game.IsHidden = true;
@@ -135,7 +121,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     /// selection made under the search is all the batch action touches.
     /// </summary>
     [Fact]
-    public void BatchAfterSearch_TouchesOnlyTheNewSelection() => Sta(() =>
+    public void BatchAfterSearch_TouchesOnlyTheNewSelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
         Card(library, "Alpha").ToggleSelectCommand.Execute(null);
@@ -153,7 +139,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void CategoryTabChange_ClearsSelection() => Sta(() =>
+    public void CategoryTabChange_ClearsSelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");
         Card(library, "Alpha").ToggleSelectCommand.Execute(null);
@@ -164,7 +150,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void ClearSelectionCommand_EmptiesTheSelection() => Sta(() =>
+    public void ClearSelectionCommand_EmptiesTheSelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");
         library.SelectAllVisible();
@@ -173,7 +159,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void PlainClick_ClearsSelection() => Sta(() =>
+    public void PlainClick_ClearsSelection() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");
         library.SelectAllVisible();
@@ -185,7 +171,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void BatchFavorite_AddsThenRemoves_WithFlippingLabel() => Sta(() =>
+    public void BatchFavorite_AddsThenRemoves_WithFlippingLabel() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
         Card(library, "Alpha").ToggleSelectCommand.Execute(null);
@@ -208,7 +194,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void BatchHide_HidesAll_ClearsSelection_AndLeavesTheAllTab() => Sta(() =>
+    public void BatchHide_HidesAll_ClearsSelection_AndLeavesTheAllTab() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
         Card(library, "Alpha").ToggleSelectCommand.Execute(null);
@@ -226,7 +212,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void ApplyCategoryToMany_SetsCategory_AndRegistersIt() => Sta(() =>
+    public void ApplyCategoryToMany_SetsCategory_AndRegistersIt() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie");
         var cards = new List<GameCardViewModel> { Card(library, "Alpha"), Card(library, "Charlie") };
@@ -240,7 +226,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void BatchProfile_SetsTier_AndChecksOnlyWhenShared() => Sta(() =>
+    public void BatchProfile_SetsTier_AndChecksOnlyWhenShared() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");
         library.SelectAllVisible();
@@ -259,7 +245,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void BatchRemove_RemovesConfirmedCards_AndUndoRestoresOrder() => Sta(() =>
+    public void BatchRemove_RemovesConfirmedCards_AndUndoRestoresOrder() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo", "Charlie", "Delta");
         List<GameCardViewModel>? asked = null;
@@ -282,7 +268,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
-    public void BatchRemove_DeclinedConfirmation_ChangesNothing() => Sta(() =>
+    public void BatchRemove_DeclinedConfirmation_ChangesNothing() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");
         library.ConfirmBatchRemove = _ => false;

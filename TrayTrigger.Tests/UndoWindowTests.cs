@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -18,20 +17,6 @@ public class UndoWindowTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     [Fact]
@@ -74,7 +59,7 @@ public class UndoWindowTests : IDisposable
     }
 
     [Fact]
-    public void RemovingAScanLocation_CanBeUndoneInPlace() => Sta(() =>
+    public void RemovingAScanLocation_CanBeUndoneInPlace() => StaThread.Run(() =>
     {
         var settings = new AppSettings();
         settings.ScanLocations.Add(new ScanLocation { Path = @"D:\Games", Source = ScanLocationSource.Manual, IsEnabled = true });
@@ -93,7 +78,7 @@ public class UndoWindowTests : IDisposable
     });
 
     [Fact]
-    public void RemovingAnIgnoredEntry_CanBeUndone_AndASecondRemovalReplacesTheFirst() => Sta(() =>
+    public void RemovingAnIgnoredEntry_CanBeUndone_AndASecondRemovalReplacesTheFirst() => StaThread.Run(() =>
     {
         var settings = new AppSettings();
         settings.IgnoredGamePaths.Add(new IgnoredGamePath { FolderPath = @"D:\Games\Mods", Name = "Mods" });
@@ -114,7 +99,7 @@ public class UndoWindowTests : IDisposable
     });
 
     [Fact]
-    public void Dismiss_EndsTheWindow_WithoutPuttingItBack() => Sta(() =>
+    public void Dismiss_EndsTheWindow_WithoutPuttingItBack() => StaThread.Run(() =>
     {
         var settings = new AppSettings();
         settings.IgnoredGamePaths.Add(new IgnoredGamePath { Name = "Tool" });

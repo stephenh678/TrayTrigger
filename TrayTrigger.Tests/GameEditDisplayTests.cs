@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -52,20 +51,6 @@ public sealed class GameEditDisplayTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
     }
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     private GameEditViewModel Open(GameEntry game, int monitors = 2) =>
         new(game, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))),
@@ -79,7 +64,7 @@ public sealed class GameEditDisplayTests : IDisposable
     };
 
     [Fact]
-    public void WithTwoMonitors_TheCardShowsEveryPart() => Sta(() =>
+    public void WithTwoMonitors_TheCardShowsEveryPart() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
 
@@ -92,7 +77,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void TheDisplayTab_SitsBetweenPerformanceAndScripts_AndShowsOnlyItsCard() => Sta(() =>
+    public void TheDisplayTab_SitsBetweenPerformanceAndScripts_AndShowsOnlyItsCard() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
 
@@ -111,7 +96,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void CtrlTab_VisitsTheDisplayTabAfterPerformance() => Sta(() =>
+    public void CtrlTab_VisitsTheDisplayTabAfterPerformance() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
         vm.SelectedSection = GameEditSection.Performance;
@@ -123,7 +108,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void WithNothingToChooseBetween_TheTabAndListsStay_DisabledWithANote() => Sta(() =>
+    public void WithNothingToChooseBetween_TheTabAndListsStay_DisabledWithANote() => StaThread.Run(() =>
     {
         _display.Mons = [_display.Mons[0]];
         _display.Listed = [];
@@ -147,7 +132,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void WithNoDeviceAtAll_TheNoteSaysNoneIsConnected() => Sta(() =>
+    public void WithNoDeviceAtAll_TheNoteSaysNoneIsConnected() => StaThread.Run(() =>
     {
         _audio.Mics = [];
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
@@ -157,7 +142,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void WithTwoDevices_TheListsWorkAndThereAreNoNotes() => Sta(() =>
+    public void WithTwoDevices_TheListsWorkAndThereAreNoNotes() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
 
@@ -166,7 +151,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void WithOneMonitorAndOneSoundDevice_OnlyTheResolutionPartShows() => Sta(() =>
+    public void WithOneMonitorAndOneSoundDevice_OnlyTheResolutionPartShows() => StaThread.Run(() =>
     {
         _display.Mons = [_display.Mons[0]];
         _audio.Devices = [new AudioDevice("speakers", "Speakers")];
@@ -180,7 +165,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void GameWithTheOptionsOnAlready_ShowsThemEvenOnOneMonitor() => Sta(() =>
+    public void GameWithTheOptionsOnAlready_ShowsThemEvenOnOneMonitor() => StaThread.Run(() =>
     {
         _display.Mons = [_display.Mons[0]];
         var game = new GameEntry { Name = "Hades", Category = "Action", KeepMouseOnGameScreen = true, DimOtherScreens = true };
@@ -192,7 +177,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void SwitchingMonitor_ShowsThatMonitorsModes_AndKeepsTheChosenModeWhenItIsListed() => Sta(() =>
+    public void SwitchingMonitor_ShowsThatMonitorsModes_AndKeepsTheChosenModeWhenItIsListed() => StaThread.Run(() =>
     {
         var vm = Open(GameWithMode("MON1"));
         Assert.Contains(vm.ResolutionOptions, o => o.Width == 3840);
@@ -205,7 +190,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void SwitchingToAMonitorThatDoesNotListTheMode_KeepsItLabelled() => Sta(() =>
+    public void SwitchingToAMonitorThatDoesNotListTheMode_KeepsItLabelled() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action", DisplayMonitorId = "MON1", DisplayWidth = 2560, DisplayHeight = 1440, DisplayRefreshHz = 144 });
 
@@ -216,7 +201,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void ClearingTheResolution_ThenSwitchingMonitor_DoesNotBringTheSavedModeBack() => Sta(() =>
+    public void ClearingTheResolution_ThenSwitchingMonitor_DoesNotBringTheSavedModeBack() => StaThread.Run(() =>
     {
         var vm = Open(GameWithMode("MON1"));
         vm.SelectedResolution = vm.ResolutionOptions[0];
@@ -228,7 +213,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void ASavedMonitorThatIsNotConnected_StaysInTheList_AndIsKeptWhenSaved() => Sta(() =>
+    public void ASavedMonitorThatIsNotConnected_StaysInTheList_AndIsKeptWhenSaved() => StaThread.Run(() =>
     {
         var game = GameWithMode("UNPLUGGED");
         var vm = Open(game);
@@ -240,7 +225,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void Save_WritesTheMonitorMainDisplayDimmingMouseAndSound() => Sta(() =>
+    public void Save_WritesTheMonitorMainDisplayDimmingMouseAndSound() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var vm = Open(game);
@@ -263,7 +248,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void MakeMainDisplay_IsDropped_WhenTheChosenMonitorIsTheMainOneAlready() => Sta(() =>
+    public void MakeMainDisplay_IsDropped_WhenTheChosenMonitorIsTheMainOneAlready() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action", MakeMainDisplay = true, DisplayMonitorId = "MON2" };
         var vm = Open(game);
@@ -277,7 +262,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void EditingTheMonitorOrSound_MakesTheDialogDirty_AndChangingItBackCleansIt() => Sta(() =>
+    public void EditingTheMonitorOrSound_MakesTheDialogDirty_AndChangingItBackCleansIt() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
         Assert.False(vm.HasUnsavedChanges);
@@ -292,7 +277,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void TheHint_SaysWhatWillHappen() => Sta(() =>
+    public void TheHint_SaysWhatWillHappen() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action", DisplayMonitorId = "MON2", MakeMainDisplay = true };
         var vm = Open(game);
@@ -303,7 +288,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void TheMicrophoneList_ShowsWithTwoRecordingDevices_AndIsSaved() => Sta(() =>
+    public void TheMicrophoneList_ShowsWithTwoRecordingDevices_AndIsSaved() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var vm = Open(game);
@@ -317,7 +302,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void WithOneRecordingDevice_TheMicrophoneListIsDisabled() => Sta(() =>
+    public void WithOneRecordingDevice_TheMicrophoneListIsDisabled() => StaThread.Run(() =>
     {
         _audio.Mics = [new AudioDevice("desk-mic", "Desk microphone")];
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
@@ -326,7 +311,7 @@ public sealed class GameEditDisplayTests : IDisposable
     });
 
     [Fact]
-    public void ChoosingAnotherMonitor_BringsTheDisplayListsBack_WhenTheSavedMonitorIsNotConnected() => Sta(() =>
+    public void ChoosingAnotherMonitor_BringsTheDisplayListsBack_WhenTheSavedMonitorIsNotConnected() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action", DisplayMonitorId = "UNPLUGGED" });
         Assert.False(vm.ShowDisplay);
