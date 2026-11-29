@@ -223,7 +223,6 @@ public class ShortcutService
 
             // 1024 (rather than the classic MAX_PATH of 260) so long-path targets under
             // extended-length paths or deeply nested install dirs aren't silently truncated.
-            // See L-21.
             var targetSb = new StringBuilder(1024);
             link.GetPath(targetSb, targetSb.Capacity, out _, 0);
             string targetPath = targetSb.ToString();

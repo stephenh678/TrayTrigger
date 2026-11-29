@@ -69,9 +69,8 @@
                                     </Grid>
                                 </Border>
                                 <Button Content="Change Icon..." Command="{Binding ChangeIconCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,8,0,0" Padding="8,4" HorizontalAlignment="Center"/>
-                                <TextBlock Text="{Binding IconNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding IconNote}" TextAlignment="Center" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
@@ -84,8 +83,7 @@
                                           Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"
                                           IsEditable="True"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="Tool categories are separate from game categories. Leave it blank for Uncategorized."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Tool categories are separate from game categories. Leave it blank for Uncategorized." Margin="0,0,0,10"/>
 
                                 <CheckBox Content="Favorite" IsChecked="{Binding IsFavorite}" Style="{StaticResource ModernCheckBox}"/>
                             </StackPanel>
@@ -106,8 +104,7 @@
                             <TextBlock Text="Store App" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                             <TextBox AutomationProperties.Name="App ID" Text="{Binding AppId, Mode=OneWay}" IsReadOnly="True"
                                      Style="{StaticResource ModernTextBox}" Margin="0,0,0,4"/>
-                            <TextBlock Text="Windows starts it the way its Start menu entry does. If it's already open, most apps come to the front; ones that allow several windows open another. Store apps can't run as administrator."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Windows starts it the way its Start menu entry does. If it's already open, most apps come to the front; ones that allow several windows open another. Store apps can't run as administrator." Margin="0,0,0,10"/>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}">
@@ -146,14 +143,12 @@
                         <StackPanel Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}">
                             <CheckBox Content="Run as administrator" IsChecked="{Binding RunAsAdmin}"
                                       Style="{StaticResource ModernCheckBox}"/>
-                            <TextBlock Text="Windows asks for permission with its own prompt each time. Programs that always need admin get that prompt even with this off. Declining it just leaves the tool closed."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Windows asks for permission with its own prompt each time. Programs that always need admin get that prompt even with this off. Declining it just leaves the tool closed." Margin="22,3,0,12"/>
 
                             <StackPanel Visibility="{Binding IsScript, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Hide window" IsChecked="{Binding HideWindow}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Text="Runs the script with no window; what it prints goes to TrayTrigger's log (not when it also runs as administrator). A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,12"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Runs the script with no window; what it prints goes to TrayTrigger's log (not when it also runs as administrator). A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager." Margin="22,3,0,12"/>
                             </StackPanel>
 
                             <!-- A program only: a script has pre-launch scripts, and a Store app can't be told apart when it's already running.
@@ -165,8 +160,7 @@
 
                                 <CheckBox Content="Start it, unless it's already running" IsChecked="{Binding StartWithGames}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Text="Just before any game TrayTrigger launches, for a program like MSI Afterburner or SimHub that you'd otherwise start with Windows."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,8"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, for a program like MSI Afterburner or SimHub that you'd otherwise start with Windows." Margin="22,3,0,8"/>
 
                                 <!-- Both only mean something with Start chosen, so they're greyed out without it. -->
                                 <StackPanel IsEnabled="{Binding StartWithGames}" Margin="22,0,0,0">
@@ -176,26 +170,22 @@
                                         <TextBox AutomationProperties.Name="Seconds to wait before starting the game" DockPanel.Dock="Left" Width="64" TextAlignment="Center"
                                                  Text="{Binding WaitBeforeGameSeconds, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource ModernTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="seconds (1-60), for a tool that needs a moment to get ready, like Afterburner's overlay."
-                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="seconds (1-60), for a tool that needs a moment to get ready, like Afterburner's overlay." VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <CheckBox Content="Close it when the game exits" IsChecked="{Binding CloseAfterGames}"
                                               Style="{StaticResource ModernCheckBox}"/>
-                                    <TextBlock Text="Only the copy TrayTrigger started, once your last game has closed. One you opened yourself is left running. It's asked to close, and ended if it's still open a few seconds later. Windows asks for permission to close a program running as administrator."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,6"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Only the copy TrayTrigger started, once your last game has closed. One you opened yourself is left running. It's asked to close, and ended if it's still open a few seconds later. Windows asks for permission to close a program running as administrator." Margin="22,3,0,6"/>
                                 </StackPanel>
 
                                 <CheckBox Content="Close it, every running copy" IsChecked="{Binding CloseForGames}"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,6,0,0"/>
-                                <TextBlock Text="Just before any game TrayTrigger launches, so Discord, OneDrive or a browser isn't using memory and the graphics card while you play. It's asked to close, and ended if it's still open a few seconds later; the game waits meanwhile. Windows asks for permission to close a program running as administrator."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,8"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, so Discord, OneDrive or a browser isn't using memory and the graphics card while you play. It's asked to close, and ended if it's still open a few seconds later; the game waits meanwhile. Windows asks for permission to close a program running as administrator." Margin="22,3,0,8"/>
                                 <!-- Only means something with Close chosen, so it's greyed out without it. -->
                                 <StackPanel IsEnabled="{Binding CloseForGames}" Margin="22,0,0,0">
                                     <CheckBox Content="Open it again when the game exits" IsChecked="{Binding ReopenAfterGames}"
                                               Style="{StaticResource ModernCheckBox}"/>
-                                    <TextBlock Text="Started again once your last game has closed, unless you've opened it yourself in the meantime."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,6"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Started again once your last game has closed, unless you've opened it yourself in the meantime." Margin="22,3,0,6"/>
                                 </StackPanel>
                                 <!-- Which games: every game, or only those in the collections picked. Greyed out with nothing chosen above. -->
                                 <StackPanel IsEnabled="{Binding HasGameAction}" Margin="0,4,0,8">
@@ -207,8 +197,7 @@
                                         <TextBlock Text="{Binding CollectionsSummary}" VerticalAlignment="Center" TextWrapping="Wrap"
                                                    FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"/>
                                     </DockPanel>
-                                    <TextBlock Text="Leave it open and this applies to every game, or choose collections and it applies only to games in them. Put games in collections from the Library's right-click menu."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Leave it open and this applies to every game, or choose collections and it applies only to games in them. Put games in collections from the Library's right-click menu." Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <Button AutomationProperties.Name="Learn more about starting and closing tools with games" Style="{StaticResource HelpLinkButton}"
                                         Margin="22,0,0,12"
@@ -222,8 +211,7 @@
                                                          ShowInlineMessage="False" Width="180" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Global Launch Hotkey" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="Click the box and press the keys (Ctrl, Alt or Shift plus a key, or F1-F24 alone). Works anywhere in Windows. Clear it for none."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Click the box and press the keys (Ctrl, Alt or Shift plus a key, or F1-F24 alone). Works anywhere in Windows. Clear it for none."/>
                                 </StackPanel>
                             </DockPanel>
                             <TextBlock Text="{Binding Message, ElementName=ToolHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=ToolHotkeyBox}"

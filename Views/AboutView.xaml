@@ -200,16 +200,15 @@
                                         <TextBlock Text="{Binding AppVersionDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}" FontWeight="SemiBold"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Per-game Windows tuning and launch automation, from the tray. Per-game changes revert when the game exits."
-                                           Foreground="{DynamicResource BrushTextSecondary}" FontSize="{DynamicResource FontSizeBody}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="Per-game Windows tuning and launch automation, from the tray. Per-game changes revert when the game exits." Margin="0,6,0,0"/>
                             </StackPanel>
 
                             <!-- GitHub lives under Support & Links; one button here is enough. -->
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
                                 <Button Content="Check for Updates" Command="{Binding CheckForUpdatesCommand}"
-                                        Style="{StaticResource ModernAccentButton}" Padding="12,5"/>
+                                        Style="{StaticResource ModernAccentButton}"/>
                                 <Button Content="What's New" Command="{Binding ShowWhatsNewCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="12,5" Margin="0,6,0,0"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -238,7 +237,7 @@
                                            Visibility="{Binding HasPutBackWaiting, Converter={StaticResource BoolToVis}}">
                                 <views:NoteBar.Link>
                                     <Button Content="Open Activity &amp; History" Command="{Binding SelectActivityCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,3" Margin="10,0,0,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="10,0,0,0"/>
                                 </views:NoteBar.Link>
                             </views:NoteBar>
 
@@ -319,7 +318,7 @@
                                 <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource InstallFact}" Margin="3,0,0,0">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Open" Command="{Binding SettingsVM.OpenStorageFolderCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Padding="10,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                Style="{StaticResource ModernOutlineButton}" Margin="8,0,0,0" VerticalAlignment="Center"
                                                 AutomationProperties.Name="Open the data folder"/>
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource FieldLabel}" Text="DATA FOLDER" Margin="0,0,0,3"/>
@@ -335,10 +334,10 @@
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                                         <Button Content="Copy Diagnostic Info" Command="{Binding CopySystemInfoCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Padding="12,5" Margin="12,0,6,0"
+                                                Style="{StaticResource ModernOutlineButton}" Margin="12,0,6,0"
                                                 ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
                                         <Button Content="Save Report..." Command="{Binding SaveDiagnosticReportCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Padding="12,5"
+                                                Style="{StaticResource ModernOutlineButton}"
                                                 ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
                                     </WrapPanel>
                                     <StackPanel VerticalAlignment="Center">
@@ -535,7 +534,7 @@
                                 <Button DockPanel.Dock="Right" Content="App Hotkeys..."
                                         Command="{Binding ShowHotkeySettingsCommand}"
                                         Style="{StaticResource ModernOutlineButton}"
-                                        VerticalAlignment="Center" Padding="11,5"/>
+                                        VerticalAlignment="Center"/>
                             </DockPanel>
                             <Border Background="{DynamicResource BrushDialogCard}" CornerRadius="{DynamicResource RadiusControl}" Padding="14,10">
                                 <StackPanel>
@@ -801,7 +800,7 @@
                             <WrapPanel>
                                 <Button AutomationProperties.Name="Open Diagnostics &amp; Storage"
                                         Command="{Binding OpenDiagnosticsSettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="12,5">
+                                        Style="{StaticResource ModernOutlineButton}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Open Diagnostics &amp; Storage" VerticalAlignment="Center"/>
                                         <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="7,0,0,0"/>
@@ -829,9 +828,9 @@
                             </Border>
                             <WrapPanel>
                                 <Button Content="Report an Issue" Command="{Binding OpenGitHubIssuesCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,0"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
                                 <Button Content="GitHub Repository" Command="{Binding OpenGitHubCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5"/>
+                                        Style="{StaticResource ModernOutlineButton}"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
@@ -855,15 +854,15 @@
                             </Border>
                             <WrapPanel Margin="0,0,0,-6">
                                 <Button Content="Website" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://stephenh678.github.io/TrayTrigger/"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                                 <Button Content="Online Help" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/wiki"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                                 <Button Content="Ask a Question" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                                 <Button Content="Release Notes" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/releases"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                                 <Button Content="Security Policy" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/blob/main/SECURITY.md"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="11,5" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>

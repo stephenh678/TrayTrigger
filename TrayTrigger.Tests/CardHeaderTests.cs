@@ -236,7 +236,7 @@ public class CardHeaderTests
         foreach (Match m in sub.Matches(Read(file)))
         {
             string next = m.Groups[3].Value;
-            bool explained = next.Contains("Text=\"·") || next.Contains("BrushTextMuted");
+            bool explained = next.Contains("Text=\"·") || next.Contains("BrushTextMuted") || next.Contains("{StaticResource HintText}");
             if (!explained) found.Add(m.Groups[1].Value);
         }
         Assert.True(found.Count == 0, $"Give each sub-heading in {file} a short '·  explanation' beside it or a muted line under it. Missing:\n" + string.Join('\n', found));

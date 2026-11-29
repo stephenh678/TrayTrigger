@@ -56,7 +56,7 @@
             <DockPanel Grid.Row="3" LastChildFill="False">
                 <TextBlock x:Name="FooterHintText" Text="Esc to close" FontSize="{DynamicResource FontSizeBody}"
                            Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" DockPanel.Dock="Left"/>
-                <Button Content="Close" Style="{StaticResource ModernAccentButton}" Padding="16,6"
+                <Button Content="Close" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"
                         DockPanel.Dock="Right" IsCancel="True" Click="OnCloseClick"/>
             </DockPanel>
         </Grid>

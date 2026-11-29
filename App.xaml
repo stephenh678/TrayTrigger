@@ -1639,6 +1639,19 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
+        <!-- Body text in the two greys, by what it is (the theme file's own words): DescriptionText for descriptions,
+             sub-titles and what an empty list or page says; HintText for hints and captions, such as the grey text
+             under a setting. TextStyleGuardTests keeps views from spelling these out by hand. -->
+        <Style x:Key="DescriptionText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
         <!-- The count at the right of a card heading ("4 of 6 optimal"). -->
         <Style x:Key="CardHeaderCount" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>

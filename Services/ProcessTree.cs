@@ -241,7 +241,7 @@ internal static partial class ProcessTree
         }
         finally
         {
-            CloseHandle(snapshot);
+            NativeMethods.CloseHandle(snapshot);
         }
         return result;
     }
@@ -257,7 +257,4 @@ internal static partial class ProcessTree
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool Process32Next(IntPtr snapshot, ref ProcessEntry32 entry);
 
-    [LibraryImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(IntPtr handle);
 }

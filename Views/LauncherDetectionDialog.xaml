@@ -82,9 +82,8 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
             <TextBlock Text="Game Launchers Found" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
                        FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-            <TextBlock Text="TrayTrigger found these installed with games on this PC. Choose which ones it should manage - you can change this later in Settings."
-                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <TextBlock Style="{StaticResource DescriptionText}" Text="TrayTrigger found these installed with games on this PC. Choose which ones it should manage - you can change this later in Settings."
+                       FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- Bulk Selection -->

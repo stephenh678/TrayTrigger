@@ -11,7 +11,7 @@ namespace TrayTrigger.ViewModels;
 
 /// <summary>
 /// Owns self-update check/status state, the "Check for Updates" command, and the periodic
-/// background update check. Split out of MainViewModel per L-13.
+/// background update check. Split out of MainViewModel.
 /// </summary>
 public class UpdateCoordinator : ViewModelBase
 {
@@ -56,7 +56,7 @@ public class UpdateCoordinator : ViewModelBase
         {
             if (SetProperty(ref _updateStatusBadgeText, value))
             {
-                // Settings tab shows the same status text via SettingsVM; see L-10.
+                // Settings tab shows the same status text via SettingsVM.
                 _onStatusChanged?.Invoke();
             }
         }

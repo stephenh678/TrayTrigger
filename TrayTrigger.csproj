@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <!-- The SDK's implicit glob would otherwise pull TrayTrigger.Tests' own .cs files into
-         this project's build. See L-19. -->
+         this project's build. -->
     <Compile Remove="TrayTrigger.Tests\**" />
     <EmbeddedResource Remove="TrayTrigger.Tests\**" />
     <None Remove="TrayTrigger.Tests\**" />

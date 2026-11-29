@@ -125,12 +125,6 @@ public partial class ProcessLauncherService
     [LibraryImport("user32.dll")]
     private static partial IntPtr GetForegroundWindow();
 
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr lpdwProcessId);
-
-    [LibraryImport("user32.dll", EntryPoint = "GetWindowThreadProcessId")]
-    private static partial uint GetWindowProcessId(IntPtr hWnd, out uint processId);
-
     [LibraryImport("kernel32.dll")]
     private static partial uint GetCurrentThreadId();
 
@@ -1434,7 +1428,7 @@ public partial class ProcessLauncherService
     internal static string ProgramOf(IntPtr hWnd)
     {
         if (hWnd == IntPtr.Zero) return "none";
-        GetWindowProcessId(hWnd, out uint pid);
+        NativeMethods.GetWindowThreadProcessId(hWnd, out uint pid);
         try
         {
             using var process = Process.GetProcessById((int)pid);
@@ -1450,7 +1444,7 @@ public partial class ProcessLauncherService
     internal static void ActivateWindow(IntPtr hWnd)
     {
         IntPtr foregroundWindow = GetForegroundWindow();
-        uint foregroundThreadId = GetWindowThreadProcessId(foregroundWindow, IntPtr.Zero);
+        uint foregroundThreadId = NativeMethods.GetWindowThreadProcessId(foregroundWindow, out _);
         uint currentThreadId = GetCurrentThreadId();
 
         bool attached = foregroundThreadId != 0 && foregroundThreadId != currentThreadId

@@ -44,7 +44,7 @@
                 BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="10,2,2,2">
             <StackPanel Orientation="Horizontal">
                 <TextBlock x:Name="ChipText" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeBody}"/>
-                <Button x:Name="ChipRemove" Click="ChipRemove_Click" Style="{StaticResource ModernGhostButton}" Padding="8,2" Margin="4,0,0,0"
+                <Button x:Name="ChipRemove" Click="ChipRemove_Click" Style="{StaticResource ModernGhostButton}" Margin="4,0,0,0"
                         AutomationProperties.Name="Clear the category">
                     <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
                 </Button>

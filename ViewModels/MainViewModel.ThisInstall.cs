@@ -136,8 +136,6 @@ public partial class MainViewModel
 /// <summary>The words of About > This Install, apart from where the counts come from, for tests.</summary>
 internal static class ThisInstallSummary
 {
-    private static string Plural(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
-
     /// <param name="installKind">What <see cref="DiagnosticReportService.InstallKind"/> says.</param>
     internal static string VersionDetail(bool betaUpdates, string installKind) =>
         $"{(betaUpdates ? "Beta updates" : "Stable updates")} · {(installKind.StartsWith("installed", StringComparison.Ordinal) ? "Installer" : "Portable")}";
@@ -156,12 +154,12 @@ internal static class ThisInstallSummary
     }
 
     internal static string ProfilesDetail(int off, PerformanceProfileMode newGames) =>
-        off > 0 ? $"{Plural(off, "game")} Off · new games get {newGames}" : $"New games get {newGames}";
+        off > 0 ? $"{EnglishText.Count(off, "game")} Off · new games get {newGames}" : $"New games get {newGames}";
 
     internal static string LibraryDetail(int launchersOn, int scanLocations) =>
-        $"{Plural(launchersOn, "launcher")} on" + (scanLocations > 0 ? $" · {Plural(scanLocations, "scan location")}" : "");
+        $"{EnglishText.Count(launchersOn, "launcher")} on" + (scanLocations > 0 ? $" · {EnglishText.Count(scanLocations, "scan location")}" : "");
 
-    internal static string ToolsValue(bool enabled, int count) => enabled ? Plural(count, "tool") : "Off";
+    internal static string ToolsValue(bool enabled, int count) => enabled ? EnglishText.Count(count, "tool") : "Off";
 
     internal static string ToolsDetail(bool enabled, int withGames) =>
         !enabled ? "Turned off in Settings"
@@ -180,5 +178,5 @@ internal static class ThisInstallSummary
 
     internal static string PutBackText(IReadOnlyList<string> items) =>
         items.Count == 0 ? string.Empty
-        : $"Still changed from an earlier game: {PerformanceProfileService.JoinList(items)}.";
+        : $"Still changed from an earlier game: {EnglishText.JoinList(items)}.";
 }

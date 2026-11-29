@@ -198,7 +198,7 @@
                                     <Border Style="{StaticResource AttentionRow}">
                                         <DockPanel LastChildFill="True">
                                             <Button DockPanel.Dock="Right" Content="{Binding ActionLabel}" Command="{Binding FixCommand}"
-                                                    Style="{StaticResource ModernOutlineButton}" Padding="10,5" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                    Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="12,0,0,0"
                                                     Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"/>
                                             <StackPanel VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
@@ -211,8 +211,8 @@
                                                         </StackPanel>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                                           FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding Detail}"
+                                                           FontFamily="{DynamicResource AppFont}" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -232,8 +232,7 @@
                             <TextBlock Text="{Binding NewCountLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
                                        VerticalAlignment="Center" Margin="0,0,10,0"
                                        Visibility="{Binding HasNew, Converter={StaticResource BoolToVis}}"/>
-                            <Button Content="Mark All as Read" Command="{Binding MarkAllReadCommand}" Style="{StaticResource ModernOutlineButton}"
-                                    Padding="10,4" VerticalAlignment="Center"/>
+                            <Button Content="Mark All as Read" Command="{Binding MarkAllReadCommand}" Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
@@ -318,19 +317,19 @@
                                                 <ItemsControl ItemsSource="{Binding DetailLines}" Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}" Focusable="False">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap"
+                                                            <TextBlock Style="{StaticResource DescriptionText}"
                                                                        FontFamily="{DynamicResource AppFont}" Margin="0,0,0,3"><Run Text="{Binding Label, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/><Run Text="{Binding Body, Mode=OneWay}"/></TextBlock>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                                 <TextBlock Text="{Binding FixedLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                            FontFamily="{DynamicResource AppFont}" Visibility="{Binding IsFixed, Converter={StaticResource BoolToVis}}"/>
-                                                <TextBlock Text="{Binding TimesLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding TimesLabel}" Margin="0,4,0,0"
                                                            FontFamily="{DynamicResource AppFont}" Visibility="{Binding ShowTimes, Converter={StaticResource BoolToVis}}"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Show in log" Command="{Binding ShowLogCommand}"/>
+                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Show in Log" Command="{Binding ShowLogCommand}"/>
                                                     <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Copy details" Command="{Binding CopyCommand}"/>
+                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Copy Details" Command="{Binding CopyCommand}"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </StackPanel>
@@ -351,8 +350,7 @@
                                Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     <TextBlock Text="Nothing to show yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="TrayTrigger notes here what it changes for your games and puts back, and anything that doesn't go to plan."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="TrayTrigger notes here what it changes for your games and puts back, and anything that doesn't go to plan." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 </StackPanel>
 
@@ -362,8 +360,7 @@
                                Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     <TextBlock Text="Nothing matches" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Nothing in this tab matches your search. Press Esc to clear the search, or pick another tab."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing in this tab matches your search. Press Esc to clear the search, or pick another tab." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 </StackPanel>
             </StackPanel>

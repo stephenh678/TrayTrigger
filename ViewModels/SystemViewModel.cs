@@ -731,9 +731,7 @@ public class SystemViewModel : ViewModelBase
     }
 
     private static string ProfileSummary(IReadOnlyCollection<ProfileTweakToggleViewModel> toggles) =>
-        $"{Plural(toggles.Count, "tweak")} · {toggles.Count(t => t.IsEnabled)} on";
-
-    private static string Plural(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+        $"{EnglishText.Count(toggles.Count, "tweak")} · {toggles.Count(t => t.IsEnabled)} on";
 
     public string InputAndDisplaySummary => GroupSummary(TweakCategory.InputAndDisplay);
     public string CpuAndPowerSummary => GroupSummary(TweakCategory.CpuAndPower);
@@ -826,7 +824,7 @@ public class SystemViewModel : ViewModelBase
     {
         if (missing.Count == 0) return "Every preset tweak is on. Put Back Preset puts them all back to what TrayTrigger found.";
         string apply = missing.Count == 1 ? "Apply turns it on" : missing.Count == 2 ? "Apply turns on both" : $"Apply turns on all {missing.Count}";
-        string line = $"Not applied: {StutterCheckService.JoinNames(missing.Select(m => m.Name).ToList())}. {apply}";
+        string line = $"Not applied: {EnglishText.JoinList(missing.Select(m => m.Name).ToList())}. {apply}";
         var notes = missing.Where(m => m.Admin || m.Reboot)
             .Select(m => m.Name + " " + (m.Admin && m.Reboot ? "asks for administrator permission and needs a restart" : m.Admin ? "asks for administrator permission" : "needs a restart"))
             .ToList();

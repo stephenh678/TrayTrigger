@@ -355,7 +355,7 @@ public partial class GameDetailsViewModel : ViewModelBase
     // DisplayCoverImage used to decode from disk (or start a fresh remote download) on every
     // read, and WPF reads bound properties often; cache the result and only recompute when the
     // underlying data actually changes (Details setter / the explicit sync-back in
-    // LoadDetailsAsync both call this). See L-18.
+    // LoadDetailsAsync both call this).
     private void InvalidateCoverImageCache()
     {
         _coverImageCached = false;
@@ -1202,7 +1202,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                     _ = EnsureRawgLoadedAsync();
 
                 // Distinguish a real "Steam has no store data for this AppId" (delisted /
-                // region-locked) response from an actual transport/network failure. See L-25.
+                // region-locked) response from an actual transport/network failure.
                 ErrorMessage = noStoreData
                     ? $"Steam has no store page for App ID {targetAppId}. It may have been delisted or is region-locked."
                     : $"Could not retrieve metadata from Steam for App ID {targetAppId}. Check internet connection.";

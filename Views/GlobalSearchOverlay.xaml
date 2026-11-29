@@ -34,8 +34,7 @@
                     <TextBlock Text="Esc to close" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False"
                                FontSize="{DynamicResource FontSizeBadge}" Foreground="{DynamicResource BrushTextMuted}"/>
                 </Grid>
-                <TextBlock x:Name="Message" Margin="6,10,6,4" TextWrapping="Wrap"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                <TextBlock Style="{StaticResource HintText}" x:Name="Message" Margin="6,10,6,4"/>
                 <ScrollViewer x:Name="ResultsScroll" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto"
                               AutomationProperties.Name="Search results">
                     <StackPanel x:Name="ResultsList"/>

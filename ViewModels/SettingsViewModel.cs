@@ -550,7 +550,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    // Update checking itself lives in MainViewModel (the single implementation, per L-10);
+    // Update checking itself lives in MainViewModel (the single implementation);
     // this just displays that status and triggers it via the callbacks passed at construction.
     public string UpdateStatusText => _getUpdateStatusText?.Invoke() ?? string.Empty;
 

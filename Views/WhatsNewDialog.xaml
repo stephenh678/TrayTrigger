@@ -38,18 +38,14 @@
             <Border Grid.Row="1" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="12,10" Margin="0,0,0,16">
                 <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock x:Name="NotesText" FontSize="{DynamicResource FontSizeBody}"
-                               Foreground="{DynamicResource BrushTextSecondary}"
-                               TextWrapping="Wrap" LineHeight="18" FontFamily="{DynamicResource AppFont}"
+                    <TextBlock Style="{StaticResource DescriptionText}" x:Name="NotesText" LineHeight="18" FontFamily="{DynamicResource AppFont}"
                                Margin="0,0,14,0"/>
                 </ScrollViewer>
             </Border>
 
             <DockPanel Grid.Row="2" LastChildFill="False">
-                <Button Content="Release Notes on GitHub" Style="{StaticResource ModernOutlineButton}"
-                        Padding="14,6" DockPanel.Dock="Left" Click="OnGitHubClick"/>
-                <Button Content="Close" Style="{StaticResource ModernAccentButton}"
-                        Padding="16,6" DockPanel.Dock="Right" IsDefault="True" IsCancel="True" Click="OnCloseClick"/>
+                <Button Content="Release Notes on GitHub" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Left" Click="OnGitHubClick"/>
+                <Button Content="Close" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Right" IsDefault="True" IsCancel="True" Click="OnCloseClick"/>
             </DockPanel>
         </Grid>
     </Border>

@@ -95,7 +95,7 @@
                             <StackPanel Margin="0,0,0,10">
                                 <DockPanel Margin="8,0,8,4">
                                     <!-- Nothing ticked: nothing to save, and HelpLinkButton shows the link as disabled. -->
-                                    <Button DockPanel.Dock="Right" Content="Save current..." Style="{StaticResource HelpLinkButton}"
+                                    <Button DockPanel.Dock="Right" Content="Save Current..." Style="{StaticResource HelpLinkButton}"
                                             Command="{Binding SaveCurrentCommand}" Click="FilterSave_Click"
                                             AutomationProperties.Name="Save the ticked filters under a name"/>
                                     <TextBlock Text="SAVED" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>

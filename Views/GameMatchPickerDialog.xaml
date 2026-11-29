@@ -25,7 +25,7 @@
         <!-- Header -->
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
             <TextBlock x:Name="TitleTextBlock" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}" FontWeight="Normal"/>
-            <TextBlock x:Name="SubtitleTextBlock" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+            <TextBlock Style="{StaticResource DescriptionText}" x:Name="SubtitleTextBlock" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- Search -->
@@ -37,7 +37,7 @@
             <TextBox AutomationProperties.Name="Search by title" x:Name="SearchTextBox" Grid.Column="0" Style="{StaticResource ModernTextBox}" Margin="0,0,8,0"
                      Tag="Search by title..." KeyDown="SearchTextBox_KeyDown"/>
             <Button x:Name="SearchButton" Grid.Column="1" Content="Search" Click="SearchButton_Click"
-                    Style="{StaticResource ModernOutlineButton}" Padding="14,5" MinWidth="80"/>
+                    Style="{StaticResource ModernOutlineButton}" MinWidth="80"/>
         </Grid>
 
         <!-- Results -->
@@ -96,8 +96,8 @@
                 </ListBox>
 
                 <!-- Empty / loading overlay -->
-                <TextBlock x:Name="EmptyTextBlock" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                <TextBlock Style="{StaticResource DescriptionText}" x:Name="EmptyTextBlock"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
                            Margin="24" Visibility="Collapsed"/>
             </Grid>
         </Border>

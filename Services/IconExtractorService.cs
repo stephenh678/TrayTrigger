@@ -193,28 +193,22 @@ public partial class IconExtractorService
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.Clear(Color.Transparent);
 
-        // Background rounded box (#26262B with subtle border)
+        // A neutral grey tile, readable on a dark or a light theme. The badge is saved to disk once and kept, so it
+        // can't follow the theme: a colour of its own (it had the old blue accent) would clash with any other.
         float pad = 4f;
         float rectSize = size - (pad * 2);
         float radius = 24f;
 
-        using (var bgBrush = new SolidBrush(Color.FromArgb(38, 38, 43))) // #26262B
+        using (var bgBrush = new SolidBrush(Color.FromArgb(0x6B, 0x6B, 0x78)))
         using (var path = CreateRoundedRect(pad, pad, rectSize, rectSize, radius))
         {
             g.FillPath(bgBrush, path);
-            using var borderPen = new Pen(Color.FromArgb(0, 122, 204), 3f); // #007ACC
-            g.DrawPath(borderPen, path);
         }
 
-        // Initial letter
-        string letter = "?";
-        if (!string.IsNullOrWhiteSpace(gameName))
-        {
-            letter = gameName.Trim().Substring(0, 1).ToUpperInvariant();
-        }
+        string letter = BadgeLetter(gameName);
 
         using var font = new Font("Segoe UI", 56, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-        using var textBrush = new SolidBrush(Color.FromArgb(240, 240, 240));
+        using var textBrush = new SolidBrush(Color.White);
 
         var format = new StringFormat
         {
@@ -225,6 +219,14 @@ public partial class IconExtractorService
         g.DrawString(letter, font, textBrush, new RectangleF(0, 0, size, size), format);
 
         bmp.Save(outputPath, ImageFormat.Png);
+    }
+
+    /// <summary>The first character of the name as the badge shows it: a whole one, so an emoji or an accented
+    /// letter made of two code units isn't cut in half. "?" for a blank name.</summary>
+    internal static string BadgeLetter(string? gameName)
+    {
+        string name = gameName?.Trim() ?? "";
+        return name.Length == 0 ? "?" : System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant();
     }
 
     private static GraphicsPath CreateRoundedRect(float x, float y, float width, float height, float radius)

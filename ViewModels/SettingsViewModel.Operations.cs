@@ -68,7 +68,7 @@ public partial class SettingsViewModel
         // user "preference" in the sense this dialog means - library view state
         // (LastCategoryFilter/LastSortOption), one-time-prompt/update-snooze state
         // (SkippedUpdateVersion/RemindAfterUtc), and the API key (preserved explicitly below,
-        // same as before). See L-23.
+        // same as before).
         var defaults = new AppSettings();
         var excludedFromReset = new HashSet<string>
         {

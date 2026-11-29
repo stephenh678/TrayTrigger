@@ -48,8 +48,8 @@ The other groups have no opposite. They are choices between values, so ticking t
 
 The Saved section at the top of the flyout keeps combinations you use again.
 
-- **Save current...** names the ticks on screen and saves them. Only the ticks are saved: the category tab and the filter box are not, so a saved filter works on any tab. Saving under a name you already used asks first, showing what is saved and what you are about to save, and then replaces it.
-- Pressing a saved filter puts exactly its ticks, opposites included, on screen, replacing the ones there. It shows a check while the ticks on screen match it. Change a tick and it reads "edited"; **Save current...** under the same name saves the change.
+- **Save Current...** names the ticks on screen and saves them. Only the ticks are saved: the category tab and the filter box are not, so a saved filter works on any tab. Saving under a name you already used asks first, showing what is saved and what you are about to save, and then replaces it.
+- Pressing a saved filter puts exactly its ticks, opposites included, on screen, replacing the ones there. It shows a check while the ticks on screen match it. Change a tick and it reads "edited"; **Save Current...** under the same name saves the change.
 - The x beside a saved filter deletes it, after asking. Your games are not affected.
 - A saved launcher that has left your library is skipped when you apply the filter.
 - Saved filters are part of Backup & Restore.

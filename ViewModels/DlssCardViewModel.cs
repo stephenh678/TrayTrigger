@@ -357,18 +357,11 @@ public sealed class DlssCardViewModel : ViewModelBase
         foreach (bool fromNvidia in new[] { true, false })
         {
             foreach (var group in runtimes.Where(r => r.FromNvidia == fromNvidia).GroupBy(r => r.Version))
-                parts.Add($"{JoinNames(group.Select(r => r.Feature).ToList())} {group.Key} " +
+                parts.Add($"{EnglishText.JoinList(group.Select(r => r.Feature).ToList())} {group.Key} " +
                           (fromNvidia ? "from NVIDIA" : "from the game's own files"));
         }
         return parts.Count == 0 ? string.Empty : $"Last run: loaded {string.Join("; ", parts)}.";
     }
-
-    private static string JoinNames(IReadOnlyList<string> names) => names.Count switch
-    {
-        1 => names[0],
-        2 => $"{names[0]} and {names[1]}",
-        _ => $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}"
-    };
 
     // ---- Work --------------------------------------------------------------------------------
 

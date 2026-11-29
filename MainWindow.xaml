@@ -390,7 +390,7 @@
                     <TextBlock Text="{Binding LaunchToastMessage}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                     <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissLaunchToastCommand}"
-                            Style="{StaticResource ModernGhostButton}" Padding="6,4" VerticalAlignment="Center" ToolTip="Dismiss"
+                            Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
  AutomationProperties.Name="Dismiss"/>
                 </StackPanel>
             </Border>

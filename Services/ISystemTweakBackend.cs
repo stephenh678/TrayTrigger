@@ -222,9 +222,6 @@ public sealed class WindowsTweakBackend : ISystemTweakBackend
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetProcessInformation(IntPtr process, int informationClass, ref PROCESS_POWER_THROTTLING_STATE information, uint size);
 
-    [DllImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(IntPtr handle);
 
     /// <summary>
     /// A bit in ControlMask with the same bit clear in StateMask is "never throttle this" - the
@@ -253,7 +250,7 @@ public sealed class WindowsTweakBackend : ISystemTweakBackend
         }
         finally
         {
-            CloseHandle(handle);
+            NativeMethods.CloseHandle(handle);
         }
     }
 

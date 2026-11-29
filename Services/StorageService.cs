@@ -596,7 +596,7 @@ public class StorageService : IProfileSnapshotStore
                 EnsureDirectories();
                 // Encrypt the API keys in a copy that is written to disk. The caller's object stays
                 // plaintext throughout: it is bound to the Settings UI and read by the metadata
-                // services, which must never see the "dpapi:" form. See L-06.
+                // services, which must never see the "dpapi:" form.
                 string json = JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings);
                 var onDisk = JsonSerializer.Deserialize(json, AppJsonContext.Default.AppSettings) ?? settings;
                 onDisk.SteamGridDbApiKey = StoredApiKey(ApiKeyField.SteamGridDb, settings.SteamGridDbApiKey);

@@ -295,7 +295,7 @@ public partial class PerformanceProfileService
     /// </summary>
     private void ReportUnrestored(IReadOnlyList<string> justFailed, string? gameName)
     {
-        string what = JoinList(justFailed);
+        string what = EnglishText.JoinList(justFailed);
         // An NVIDIA setting isn't in Windows Settings, and Resizable BAR isn't in NVIDIA's own apps either.
         bool nvidiaOnly = justFailed.All(w => NvidiaSessionSettings.Values.Any(s => s.What == w));
         var entry = ActivityService.Add(ActivityLevel.Critical,
@@ -316,7 +316,7 @@ public partial class PerformanceProfileService
     /// </summary>
     private void ReportWaiting(IReadOnlyList<string> waiting)
     {
-        string what = JoinList(waiting);
+        string what = EnglishText.JoinList(waiting);
         var entry = ActivityService.Add(ActivityLevel.Critical,
             $"{Capitalize(what)} {(ItOrThem(waiting) == "them" ? "are" : "is")} still changed from a game",
             detail: $"Putting {ItOrThem(waiting)} back needs administrator rights, and TrayTrigger only asks when you say so. Put Back on this page does it.",
@@ -338,7 +338,7 @@ public partial class PerformanceProfileService
         bool plural = it == "them";
         ActivityService.Current?.SetState(new AttentionItem(
             UnrestoredActivityKey,
-            $"{Capitalize(JoinList(all))} {(plural ? "weren't" : "wasn't")} put back",
+            $"{Capitalize(EnglishText.JoinList(all))} {(plural ? "weren't" : "wasn't")} put back",
             $"A Performance Profile changed {it} for a game and couldn't change {it} back afterwards.",
             "Put Back",
             () => _ = System.Threading.Tasks.Task.Run(RetryUnrestored),
@@ -430,7 +430,7 @@ public partial class PerformanceProfileService
         else if (fixedNow.Count > 0)
         {
             // Some of it: say what, since the entries can't be marked FIXED yet.
-            ActivityService.Add(ActivityLevel.Change, $"Put back {JoinList(fixedNow)}", groupKey: $"{UnrestoredActivityKey}.fixed");
+            ActivityService.Add(ActivityLevel.Change, $"Put back {EnglishText.JoinList(fixedNow)}", groupKey: $"{UnrestoredActivityKey}.fixed");
         }
         PublishUnrestoredState();
     }
@@ -455,14 +455,6 @@ public partial class PerformanceProfileService
         if (settled.Count > 0) _unrestored.RemoveAll(Settled);
         return settled;
     }
-
-    internal static string JoinList(IReadOnlyList<string> items) => items.Count switch
-    {
-        0 => string.Empty,
-        1 => items[0],
-        2 => $"{items[0]} and {items[1]}",
-        _ => $"{string.Join(", ", items.Take(items.Count - 1))} and {items[^1]}",
-    };
 
     private static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -919,7 +911,7 @@ public partial class PerformanceProfileService
             settled = TakeSettledEntries(snapshot);
 
             PutBack(gameId, failed.Count > 0
-                ? $"everything except {JoinList(failed)}, which couldn't be"
+                ? $"everything except {EnglishText.JoinList(failed)}, which couldn't be"
                 : _activeSessionKeys.Count == 0 ? "everything" : "the game's own tweaks; the machine-wide ones stay for the game still running");
         }
 
@@ -978,7 +970,7 @@ public partial class PerformanceProfileService
         }
         if (nextStart.Count > 0)
         {
-            ActivityService.Add(ActivityLevel.Problem, $"{Capitalize(JoinList(nextStart))} {(ItOrThem(nextStart) == "them" ? "were" : "was")} still changed when TrayTrigger closed",
+            ActivityService.Add(ActivityLevel.Problem, $"{Capitalize(EnglishText.JoinList(nextStart))} {(ItOrThem(nextStart) == "them" ? "were" : "was")} still changed when TrayTrigger closed",
                 detail: $"TrayTrigger offers to put {ItOrThem(nextStart)} back the next time it starts.",
                 groupKey: UnrestoredActivityKey);
         }
@@ -986,7 +978,7 @@ public partial class PerformanceProfileService
         if (failed.Count > 0)
         {
             // Not "play the game again": a new session would take the changed state as the one to put back.
-            ActivityService.Add(ActivityLevel.Critical, $"Couldn't put back {JoinList(failed)} when TrayTrigger closed",
+            ActivityService.Add(ActivityLevel.Critical, $"Couldn't put back {EnglishText.JoinList(failed)} when TrayTrigger closed",
                 detail: $"TrayTrigger can't try again once it has closed. Change {ItOrThem(failed)} back by hand in Windows Settings; Show in log has the details.",
                 groupKey: UnrestoredActivityKey);
         }

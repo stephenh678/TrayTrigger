@@ -27,9 +27,6 @@ public static partial class ProcessPathResolver
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static partial IntPtr OpenProcess(uint dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, uint dwProcessId);
 
-    [LibraryImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(IntPtr hObject);
 
     [LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -57,7 +54,7 @@ public static partial class ProcessPathResolver
         }
         finally
         {
-            if (handle != IntPtr.Zero) CloseHandle(handle);
+            if (handle != IntPtr.Zero) NativeMethods.CloseHandle(handle);
         }
     }
 
@@ -234,7 +231,7 @@ public static partial class ProcessPathResolver
         }
         finally
         {
-            if (handle != IntPtr.Zero) CloseHandle(handle);
+            if (handle != IntPtr.Zero) NativeMethods.CloseHandle(handle);
         }
     }
 
@@ -383,7 +380,7 @@ public static partial class ProcessPathResolver
         IntPtr window = IntPtr.Zero;
         while ((window = FindWindowEx(IntPtr.Zero, window, null, null)) != IntPtr.Zero)
         {
-            GetWindowThreadProcessId(window, out uint owner);
+            NativeMethods.GetWindowThreadProcessId(window, out uint owner);
             if (owner == pid) windows.Add(window);
         }
         return windows;
@@ -393,17 +390,12 @@ public static partial class ProcessPathResolver
     /// The process has a top-level window that is shown - minimized counts. A game being played always
     /// has one; a service, crash reporter or tray helper running in the background doesn't.
     /// </summary>
-    public static bool HasVisibleWindow(int pid) => TopLevelWindows(pid).Any(IsWindowVisible);
+    public static bool HasVisibleWindow(int pid) => TopLevelWindows(pid).Any(NativeMethods.IsWindowVisible);
 
     [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial IntPtr FindWindowEx(IntPtr parent, IntPtr childAfter, string? className, string? windowName);
 
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint processId);
 
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsWindowVisible(IntPtr window);
 
     private const int ProcessCommandLineInformation = 60;
 
@@ -441,7 +433,7 @@ public static partial class ProcessPathResolver
         finally
         {
             if (buffer != IntPtr.Zero) Marshal.FreeHGlobal(buffer);
-            CloseHandle(handle);
+            NativeMethods.CloseHandle(handle);
         }
     }
 

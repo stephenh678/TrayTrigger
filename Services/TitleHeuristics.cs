@@ -5,7 +5,7 @@ namespace TrayTrigger.Services;
 /// against Steam search results) and <see cref="GameNameExtractor"/> (deriving a display name
 /// from a file/folder name). These used to be duplicated in both files and had already drifted
 /// apart (only one of the two tag lists included "Steam"); kept in one place so a fix to one
-/// only needs to be made once. See L-11.
+/// only needs to be made once.
 /// </summary>
 public static class TitleHeuristics
 {

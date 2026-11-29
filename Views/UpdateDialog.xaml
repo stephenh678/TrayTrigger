@@ -73,10 +73,8 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource FieldLabel}" Text="RELEASE NOTES" Margin="0,0,0,6"/>
                     <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <TextBlock x:Name="ReleaseNotesText" 
-                                   Text="No release notes provided." 
-                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" 
-                                   TextWrapping="Wrap" LineHeight="17" FontFamily="{DynamicResource AppFont}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" x:Name="ReleaseNotesText" 
+                                   Text="No release notes provided." LineHeight="17" FontFamily="{DynamicResource AppFont}"/>
                     </ScrollViewer>
                 </StackPanel>
             </Border>
@@ -88,8 +86,7 @@
                          for the longer verification-failure message. -->
                     <TextBlock x:Name="ProgressPercentText" Text="0%" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                Foreground="{DynamicResource BrushAccentText}" DockPanel.Dock="Right" Margin="12,0,0,0"/>
-                    <TextBlock x:Name="ProgressStatusText" Text="Downloading installer..." FontSize="{DynamicResource FontSizeBody}"
-                               Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource DescriptionText}" x:Name="ProgressStatusText" Text="Downloading installer..."/>
                 </DockPanel>
                 <ProgressBar x:Name="DownloadProgressBar" Height="6" Minimum="0" Maximum="100" Value="0" 
                              Foreground="{DynamicResource BrushAccentText}" Background="{DynamicResource BrushSurface}" BorderThickness="0"/>
@@ -99,17 +96,14 @@
             <!-- A wrapping row: at a large text size the three buttons no longer fit side by side, and the last one dropped off the edge. -->
             <WrapPanel Grid.Row="3" HorizontalAlignment="Right">
                 <Button x:Name="ViewOnGitHubBtn" Content="View on GitHub"
-                        Style="{StaticResource ModernOutlineButton}"
-                        Padding="14,6" Margin="0,0,8,0" Click="OnViewOnGitHubClick"/>
+                        Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" Click="OnViewOnGitHubClick"/>
 
                 <Button x:Name="RemindLaterBtn" Content="Remind Me Later"
-                        Style="{StaticResource ModernOutlineButton}"
-                        Padding="14,6" Margin="0,0,8,0"
+                        Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"
                         IsCancel="True" Click="OnRemindLaterClick"/>
 
                 <Button x:Name="InstallBtn" Content="Download &amp; Install"
-                        Style="{StaticResource ModernAccentButton}"
-                        Padding="16,6"
+                        Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"
                         IsDefault="True" Click="OnInstallClick"/>
             </WrapPanel>
         </Grid>

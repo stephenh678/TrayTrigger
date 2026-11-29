@@ -27,7 +27,7 @@
 
                 <Button Grid.Column="2" Content="Remove"
                         Command="{Binding DataContext.RemoveScanLocationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                        CommandParameter="{Binding}" Style="{StaticResource ModernGhostButton}" Padding="8,3" FontSize="{DynamicResource FontSizeBody}"/>
+                        CommandParameter="{Binding}" Style="{StaticResource ModernGhostButton}" FontSize="{DynamicResource FontSizeBody}"/>
             </Grid>
         </DataTemplate>
 
@@ -66,7 +66,7 @@
 
                 <Button Grid.Column="1" Content="Remove"
                         Command="{Binding DataContext.RemoveIgnoredGamePathCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                        CommandParameter="{Binding}" Style="{StaticResource ModernGhostButton}" Padding="8,3" FontSize="{DynamicResource FontSizeBody}"
+                        CommandParameter="{Binding}" Style="{StaticResource ModernGhostButton}" FontSize="{DynamicResource FontSizeBody}"
                         VerticalAlignment="Center"/>
             </Grid>
         </DataTemplate>
@@ -97,9 +97,9 @@
                 <TextBlock Text="{Binding UndoToastMessage}" Foreground="{DynamicResource BrushTextPrimary}" MaxWidth="420"
                            TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <Button Content="Undo" Command="{Binding UndoRemovalCommand}"
-                        Style="{StaticResource ModernAccentButton}" Padding="12,4" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                 <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissUndoToastCommand}"
-                        Style="{StaticResource ModernGhostButton}" Padding="6,4" VerticalAlignment="Center" ToolTip="Dismiss"
+                        Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
                         AutomationProperties.Name="Dismiss"/>
             </StackPanel>
         </Border>
@@ -200,9 +200,8 @@
 
                             <CheckBox Content="Start with Windows" IsChecked="{Binding StartWithWindows}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Launches TrayTrigger automatically when you log in to Windows." 
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" 
-                                       Margin="24,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Launches TrayTrigger automatically when you log in to Windows." 
+                                       Margin="24,3,0,0"/>
 
                             <!-- Nested Sub-Toggle: Start Minimized -->
                             <StackPanel Margin="24,8,0,12">
@@ -210,9 +209,8 @@
                                           IsChecked="{Binding StartMinimizedToTray}" 
                                           IsEnabled="{Binding CanConfigureMinimized}" 
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                                <TextBlock Text="When enabled, runs tray-only with no window opened on system boot."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                           Margin="24,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="When enabled, runs tray-only with no window opened on system boot."
+                                           Margin="24,2,0,0"/>
                             </StackPanel>
 
                             <DockPanel LastChildFill="False">
@@ -222,11 +220,10 @@
                                           VerticalAlignment="Center" DockPanel.Dock="Left"/>
                                 <Button Content="Taskbar Settings..." Command="{Binding OpenTaskbarSettingsCommand}" 
                                         Style="{StaticResource ModernOutlineButton}" DockPanel.Dock="Right" 
-                                        VerticalAlignment="Center" Padding="10,5"/>
+                                        VerticalAlignment="Center"/>
                             </DockPanel>
-                            <TextBlock Text="Asks Windows to keep the TrayTrigger icon on the taskbar instead of in the hidden overflow. Windows 11 only, and Windows decides; dragging the icon from the ^ overflow onto the taskbar always works and keeps it there."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,6" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Asks Windows to keep the TrayTrigger icon on the taskbar instead of in the hidden overflow. Windows 11 only, and Windows decides; dragging the icon from the ^ overflow onto the taskbar always works and keeps it there."
+                                       Margin="24,3,0,6"/>
                             <!-- A note only once there is something to say: what Windows actually did with the request (a request it
                                  dropped used to look exactly like one it honoured). The drag that always works is in the grey text above. -->
                             <views:NoteBar Kind="Info" Text="{Binding TrayPromotionStatus}" Margin="24,4,0,0"
@@ -236,16 +233,14 @@
                             <CheckBox Content="Left-click on the tray icon opens the game menu"
                                       IsChecked="{Binding TrayLeftClickOpensMenu}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,12,0,0"/>
-                            <TextBlock Text="Off: left-click shows or hides the window and right-click opens the menu. On: both clicks open the menu. Double-click always opens the window."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Off: left-click shows or hides the window and right-click opens the menu. On: both clicks open the menu. Double-click always opens the window."
+                                       Margin="24,3,0,0"/>
 
                             <CheckBox Content="Show what's new after an update"
                                       IsChecked="{Binding ShowWhatsNew}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,12,0,0"/>
-                            <TextBlock Text="Once after TrayTrigger updates, a window lists what changed. When it starts in the tray, a notification offers it instead. You can open it any time from About."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Once after TrayTrigger updates, a window lists what changed. When it starts in the tray, a notification offers it instead. You can open it any time from About."
+                                       Margin="24,3,0,0"/>
 
                         </StackPanel>
                     </Border>
@@ -310,7 +305,7 @@
                                     <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
                                                Foreground="{DynamicResource BrushDanger}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Button>
-                                <Button Command="{Binding Appearance.EditCommand}" Style="{StaticResource ModernOutlineButton}" Padding="12,5" Margin="0,0,8,4" VerticalAlignment="Center"
+                                <Button Command="{Binding Appearance.EditCommand}" Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,4" VerticalAlignment="Center"
                                         AutomationProperties.Name="{Binding Appearance.EditLabel}"
                                         ToolTip="Change the colors, picture and name. A built-in theme can't be changed, so this makes a theme of your own from it.">
                                     <StackPanel Orientation="Horizontal">
@@ -319,18 +314,16 @@
                                     </StackPanel>
                                 </Button>
                                 <Button Content="Import Theme..." Command="{Binding Appearance.ImportCommand}" Margin="0,0,8,4" VerticalAlignment="Center"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="10,5"
+                                        Style="{StaticResource ModernOutlineButton}"
                                         ToolTip="Add a theme made elsewhere: choose its .theme.json (or .json) and, if it has one, its picture."/>
                                 <Button Content="Open Themes Folder" Command="{Binding Appearance.OpenFolderCommand}" Margin="0,0,0,4" VerticalAlignment="Center"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                                        Style="{StaticResource ModernOutlineButton}"/>
                             </WrapPanel>
-                            <TextBlock Text="{Binding Appearance.Summary}" FontSize="{DynamicResource FontSizeBody}"
-                                       Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Appearance.Summary}" Margin="0,0,0,0"/>
                             <CheckBox Content="Show the theme's background picture" IsChecked="{Binding Appearance.ShowBackground}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,10,0,0"/>
-                            <TextBlock Text="The picture behind the pages. Off leaves the theme's plain background color."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="The picture behind the pages. Off leaves the theme's plain background color."
+                                       Margin="24,3,0,0"/>
 
                             <!-- Font: any installed font but the symbol fonts; Segoe UI stands in for what a font lacks. Each name is shown in its own face. -->
                             <TextBlock Style="{StaticResource StrongText}" Text="Font" Margin="0,14,0,4"/>
@@ -344,13 +337,12 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Reset to Segoe UI" Margin="12,0,0,0" VerticalAlignment="Center"
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="Reset to Segoe UI" Margin="12,0,0,0" VerticalAlignment="Center"
                                         Command="{Binding Appearance.ResetFontCommand}"
                                         Visibility="{Binding Appearance.CanResetFont, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
-                            <TextBlock Text="The font for all of TrayTrigger's text. Any installed font works; Segoe UI fills in anything it lacks. Icons stay as they are."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="The font for all of TrayTrigger's text. Any installed font works; Segoe UI fills in anything it lacks. Icons stay as they are."
+                                       Margin="0,4,0,0"/>
 
                             <views:NoteBar Kind="Info" Text="{Binding Appearance.FontNote}" Margin="0,8,0,0"
                                            Visibility="{Binding Appearance.HasFontNote, Converter={StaticResource BoolToVis}}"/>
@@ -376,13 +368,12 @@
                                          PreviewTextInput="NumericTextBox_PreviewTextInput" DataObject.Pasting="NumericTextBox_Pasting"/>
                                 <TextBlock Grid.Column="2" Text="%" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                                            VerticalAlignment="Center" Margin="4,0,0,0"/>
-                                <Button Grid.Column="3" Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Reset to 100%" Margin="12,0,0,0" VerticalAlignment="Center"
+                                <Button Grid.Column="3" Style="{StaticResource ModernOutlineButton}" Content="Reset to 100%" Margin="12,0,0,0" VerticalAlignment="Center"
                                         Command="{Binding Appearance.ResetTextSizeCommand}"
                                         Visibility="{Binding Appearance.CanResetTextSize, Converter={StaticResource BoolToVis}}"/>
                             </Grid>
-                            <TextBlock Text="Makes all of TrayTrigger's text larger or smaller, in proportion, for every theme that doesn't set its own size. 100% is the designed size."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Makes all of TrayTrigger's text larger or smaller, in proportion, for every theme that doesn't set its own size. 100% is the designed size."
+                                       Margin="0,4,0,0"/>
                             <views:NoteBar Kind="Info" Text="{Binding Appearance.TextSizeNote}" Margin="0,8,0,0"
                                            Visibility="{Binding Appearance.HasTextSizeNote, Converter={StaticResource BoolToVis}}"/>
                             <views:NoteBar Kind="Warning" Text="{Binding Appearance.TextSizeWarning}" Margin="0,8,0,0"
@@ -391,8 +382,7 @@
                             <views:NoteBar Kind="Warning" Text="{Binding Appearance.Status}" Margin="0,8,0,0"
                                            Visibility="{Binding Appearance.HasStatus, Converter={StaticResource BoolToVis}}"/>
 
-                            <TextBlock Text="{Binding Appearance.PictureMessage}" FontSize="{DynamicResource FontSizeBody}"
-                                       Foreground="{DynamicResource BrushTextMuted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Appearance.PictureMessage}" Margin="0,8,0,0"
                                        AutomationProperties.LiveSetting="Polite"
                                        Visibility="{Binding Appearance.HasPictureMessage, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
@@ -432,8 +422,7 @@
                             <TextBlock Text="{Binding Message, ElementName=ManageHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=ManageHotkeyBox}"
                                        Visibility="{Binding HasMessage, ElementName=ManageHotkeyBox, Converter={StaticResource BoolToVis}}"
                                        FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                            <TextBlock Text="Press this anywhere in Windows to show or hide the TrayTrigger window (default: Ctrl+Alt+G). Click the box and press the keys: Ctrl, Alt or Shift plus a key, or a function key on its own."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to show or hide the TrayTrigger window (default: Ctrl+Alt+G). Click the box and press the keys: Ctrl, Alt or Shift plus a key, or a function key on its own."/>
 
                             <TextBlock Style="{StaticResource StrongText}" Text="Open tray menu hotkey" Margin="0,14,0,6"/>
                             <views:HotkeyRecorderBox AutomationProperties.Name="Open tray menu hotkey" x:Name="TrayMenuHotkeyBox" Hotkey="{Binding TrayMenuHotkey}" OwnerId="{x:Static services:HotkeyManager.TrayMenuOwnerId}"
@@ -441,8 +430,7 @@
                             <TextBlock Text="{Binding Message, ElementName=TrayMenuHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=TrayMenuHotkeyBox}"
                                        Visibility="{Binding HasMessage, ElementName=TrayMenuHotkeyBox, Converter={StaticResource BoolToVis}}"
                                        FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                            <TextBlock Text="Press this anywhere in Windows to open the tray menu by the tray icon, as right-clicking it does, ready to type a search (default: Ctrl+Alt+T)."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to open the tray menu by the tray icon, as right-clicking it does, ready to type a search (default: Ctrl+Alt+T)."/>
 
                             <TextBlock Style="{StaticResource StrongText}" Text="Suspend / resume game hotkey" Margin="0,14,0,6"/>
                             <views:HotkeyRecorderBox AutomationProperties.Name="Suspend / resume game hotkey" x:Name="SuspendHotkeyBox" Hotkey="{Binding SuspendGameHotkey}" OwnerId="{x:Static services:HotkeyManager.SuspendOwnerId}"
@@ -450,8 +438,7 @@
                             <TextBlock Text="{Binding Message, ElementName=SuspendHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=SuspendHotkeyBox}"
                                        Visibility="{Binding HasMessage, ElementName=SuspendHotkeyBox, Converter={StaticResource BoolToVis}}"
                                        FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}">
                                 <Run Text="In a game launched from TrayTrigger, press it to minimize the game, freeze it, mute it and stop its playtime clock; press it again to carry on (default: Ctrl+Alt+P). For cutscenes you can't pause, or stepping away; the tray menu's Now Playing section does the same. Online games disconnect while suspended, and anti-cheat games (Easy Anti-Cheat, BattlEye and the like) are never suspended."/>
                             </TextBlock>
 
@@ -461,8 +448,7 @@
                             <TextBlock Text="{Binding Message, ElementName=LastPlayedHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=LastPlayedHotkeyBox}"
                                        Visibility="{Binding HasMessage, ElementName=LastPlayedHotkeyBox, Converter={StaticResource BoolToVis}}"
                                        FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                            <TextBlock Text="Press this anywhere in Windows to play the game you played most recently, with its profile, tools and scripts, as its Play button does. If it is already running, it comes to the front (default: Ctrl+Alt+L)."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to play the game you played most recently, with its profile, tools and scripts, as its Play button does. If it is already running, it comes to the front (default: Ctrl+Alt+L)."/>
                         </StackPanel>
                     </Border>
 
@@ -490,9 +476,8 @@
                             </Border>
                             <CheckBox Content="Enable Tools" IsChecked="{Binding EnableTools}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,0">
                                 <Run Text="Adds a Tools page to the sidebar for programs you use alongside games, like Discord, Vortex or MSI Afterburner. Drop a program or its shortcut to add it, sort tools into categories, mark favorites and give them hotkeys. Turning it off hides the page and keeps your tools."/>
                             </TextBlock>
                         </StackPanel>
@@ -524,16 +509,14 @@
                             <CheckBox Content="Automatically check for updates on startup"
                                       IsChecked="{Binding AutoCheckForUpdates}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Checks GitHub Releases when TrayTrigger starts and notifies you when an update is available."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Checks GitHub Releases when TrayTrigger starts and notifies you when an update is available."
+                                       Margin="24,3,0,10"/>
 
                             <CheckBox Content="Receive pre-release (beta) updates"
                                       IsChecked="{Binding IncludePrereleaseUpdates}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,10" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,10">
                                 <Run Text="Also offer beta builds. New features first, but they may be less stable."/>
                             </TextBlock>
 
@@ -557,7 +540,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                                 <Button Grid.Column="1" Content="Check for Updates Now" Command="{Binding CheckUpdatesInSettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="10,4" VerticalAlignment="Center"/>
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -604,8 +587,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Steam"/>
-                                    <TextBlock Text="Found via Steam's own library manifests, with official artwork from Steam's cache. Untick a library folder below to skip it."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via Steam's own library manifests, with official artwork from Steam's cache. Untick a library folder below to skip it." Margin="0,2,0,0"/>
                                     <!-- Steam's library folders, inside its row (no box of their own), rather than in the manual Scan Locations
                                          list below. Untick one to skip that library. -->
                                     <StackPanel Margin="0,8,0,0" Visibility="{Binding SteamIntegrationEnabled, Converter={StaticResource BoolToVis}}">
@@ -613,10 +595,9 @@
                                             <TextBlock Text="Steam library folders" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                                                        VerticalAlignment="Center" DockPanel.Dock="Left"/>
                                             <Button Content="Refresh" Command="{Binding RefreshSteamScanLocationsCommand}"
-                                                    Style="{StaticResource ModernOutlineButton}" Padding="10,3" DockPanel.Dock="Right"/>
+                                                    Style="{StaticResource ModernOutlineButton}" DockPanel.Dock="Right"/>
                                         </DockPanel>
-                                        <TextBlock Text="No Steam libraries detected. Click Refresh after installing Steam."
-                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap"
+                                        <TextBlock Style="{StaticResource DescriptionText}" Text="No Steam libraries detected. Click Refresh after installing Steam."
                                                    Visibility="{Binding HasNoSteamLibraryLocations, Converter={StaticResource BoolToVis}}"/>
                                         <ItemsControl ItemsSource="{Binding SteamLibraryLocations}" ItemTemplate="{StaticResource SteamLibraryRowTemplate}"/>
                                     </StackPanel>
@@ -635,8 +616,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="GOG Galaxy"/>
-                                    <TextBlock Text="Found via GOG Galaxy's own install records. No scan location needed."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via GOG Galaxy's own install records. No scan location needed." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding GogIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find GOG Galaxy games"/>
@@ -652,8 +632,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="EA app"/>
-                                    <TextBlock Text="Found via the EA app's install manifests. Limitation: only games in EA's default folders (EA Games / Origin Games) are found - a custom install location is not."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the EA app's install manifests. Limitation: only games in EA's default folders (EA Games / Origin Games) are found - a custom install location is not." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding EaIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find EA app games"/>
@@ -669,8 +648,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Epic Games"/>
-                                    <TextBlock Text="Found via the Epic Games Launcher's own install records. No scan location needed."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the Epic Games Launcher's own install records. No scan location needed." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding EpicIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Epic Games games"/>
@@ -686,8 +664,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Ubisoft Connect"/>
-                                    <TextBlock Text="Found via Ubisoft Connect's install records, any location. Limitation: Ubisoft records no title or exe, so both are read from the install folder - occasionally wrong for a game with several executables."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via Ubisoft Connect's install records, any location. Limitation: Ubisoft records no title or exe, so both are read from the install folder - occasionally wrong for a game with several executables." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding UbisoftIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Ubisoft Connect games"/>
@@ -703,8 +680,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Xbox / PC Game Pass"/>
-                                    <TextBlock Text="Found via Windows' Gaming Services records, so every game installed through the Xbox app is covered, on any drive. Games launch through Windows like the Xbox app does, with no direct-exe option. Limitation: only modern (GDK) titles are detected, not older Microsoft Store games that never moved to the current format."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via Windows' Gaming Services records, so every game installed through the Xbox app is covered, on any drive. Games launch through Windows like the Xbox app does, with no direct-exe option. Limitation: only modern (GDK) titles are detected, not older Microsoft Store games that never moved to the current format." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding XboxIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Xbox / PC Game Pass games"/>
@@ -720,8 +696,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Battle.net"/>
-                                    <TextBlock Text="Found via Blizzard's install records, on any drive. Games launch through Battle.net, with no direct-exe option because Battle.net signs the game in; if it's closed, it's started for you. Limitation: right after Battle.net's cache is cleared, a new game's launch code can't be read until Battle.net has been opened once."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via Blizzard's install records, on any drive. Games launch through Battle.net, with no direct-exe option because Battle.net signs the game in; if it's closed, it's started for you. Limitation: right after Battle.net's cache is cleared, a new game's launch code can't be read until Battle.net has been opened once." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding BattleNetIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Battle.net games"/>
@@ -737,8 +712,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Rockstar Games Launcher"/>
-                                    <TextBlock Text="Found via Rockstar's install records, on any drive. Games launch through the Rockstar Games Launcher. A Rockstar game bought on Epic or Steam is found by that launcher's integration instead, so it isn't listed twice."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via Rockstar's install records, on any drive. Games launch through the Rockstar Games Launcher. A Rockstar game bought on Epic or Steam is found by that launcher's integration instead, so it isn't listed twice." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding RockstarIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Rockstar Games Launcher games"/>
@@ -754,8 +728,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Amazon Games"/>
-                                    <TextBlock Text="Found via the Amazon Games app's install records, on any drive. Games launch through the Amazon Games app, which signs you in first. Only installed games are found: games you own but haven't installed aren't listed."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the Amazon Games app's install records, on any drive. Games launch through the Amazon Games app, which signs you in first. Only installed games are found: games you own but haven't installed aren't listed." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding AmazonIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Amazon Games games"/>
@@ -771,8 +744,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="itch.io"/>
-                                    <TextBlock Text="Found via the record the itch app keeps in each game's folder. Games start from their own exe, as the itch app starts them, so the app doesn't need to be open. Games in the app's default folder are found; one in an install location you added may not be, so drop its exe on the Library to add it as an itch.io game. Games you own but haven't installed, and downloads the app never unpacked, aren't listed."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the record the itch app keeps in each game's folder. Games start from their own exe, as the itch app starts them, so the app doesn't need to be open. Games in the app's default folder are found; one in an install location you added may not be, so drop its exe on the Library to add it as an itch.io game. Games you own but haven't installed, and downloads the app never unpacked, aren't listed." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding ItchIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find itch.io games"/>
@@ -814,17 +786,15 @@
                                           IsChecked="{Binding AutoScanForGamesOnStartup}" VerticalAlignment="Center"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
                                 <Button Grid.Column="1" Content="Scan for Games Now" Command="{Binding OpenScanForGamesCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="10,4" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
-                            <TextBlock Text="Runs Scan for Games quietly each time TrayTrigger opens, covering the launchers above and your Scan Locations, and shows the New Games Found picker only if it finds something new. Uninstalled games are greyed out and tagged either way: that check runs at startup whether this is on or not."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Runs Scan for Games quietly each time TrayTrigger opens, covering the launchers above and your Scan Locations, and shows the New Games Found picker only if it finds something new. Uninstalled games are greyed out and tagged either way: that check runs at startup whether this is on or not."
+                                       Margin="24,3,0,8"/>
                             <CheckBox Content="Notify me when a scan finds new games"
                                       IsChecked="{Binding NotifyWhenScanAddsGames}" IsEnabled="{Binding AutoScanForGamesOnStartup}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="24,0,0,0"/>
-                            <TextBlock Text="A notification by the tray clock as well as the line in Activity &amp; History, so you hear about it even when TrayTrigger starts in the tray. Off by default."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="48,3,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="A notification by the tray clock as well as the line in Activity &amp; History, so you hear about it even when TrayTrigger starts in the tray. Off by default."
+                                       Margin="48,3,0,12"/>
 
                             <!-- Scan Locations manager (manual folders only - Steam's own libraries are listed
                                  under the Steam integration toggle above) -->
@@ -832,17 +802,16 @@
                                 <StackPanel>
                                     <WrapPanel>
                                         <TextBlock Style="{StaticResource CardSubLabel}" Text="Scan Locations"/>
-                                        <TextBlock Text="·  Folders scanned for games that aren&apos;t from a launcher" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6" TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="·  Folders scanned for games that aren&apos;t from a launcher" Margin="8,4,0,6"/>
                                     </WrapPanel>
 
-                                    <TextBlock Text="No folders yet. Add one such as D:\Games to have Scan for Games look through its subfolders."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,8" TextWrapping="Wrap"
+                                    <TextBlock Style="{StaticResource DescriptionText}" Text="No folders yet. Add one such as D:\Games to have Scan for Games look through its subfolders." Margin="0,0,0,8"
                                                Visibility="{Binding HasNoScanLocations, Converter={StaticResource BoolToVis}}"/>
 
                                     <ItemsControl ItemsSource="{Binding ScanLocations}" ItemTemplate="{StaticResource ScanLocationRowTemplate}" Margin="0,0,0,4"/>
 
                                     <Button Content="+ Add a Scan Location" Command="{Binding AddScanLocationCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Padding="10,5" Margin="0,4,0,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -852,11 +821,9 @@
                             <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,12,0,0">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource CardSubLabel}" Text="Ignored Games"/>
-                                    <TextBlock Text="Never suggested by Add Folder or Scan for Games. Remove one to let it be detected again."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Never suggested by Add Folder or Scan for Games. Remove one to let it be detected again." Margin="0,0,0,8"/>
                                     <ItemsControl ItemsSource="{Binding IgnoredGamePaths}" ItemTemplate="{StaticResource IgnoredGamePathRowTemplate}"/>
-                                    <TextBlock Text="Nothing ignored yet. Use Ignore on a Scan for Games result to keep that game out of future scans, or ignore a whole folder below."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap"
+                                    <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing ignored yet. Use Ignore on a Scan for Games result to keep that game out of future scans, or ignore a whole folder below."
                                                Visibility="{Binding HasNoIgnoredGamePaths, Converter={StaticResource BoolToVis}}"/>
                                     <!-- Folders are the one ignore added by hand: a Utilities or Mods folder under a scan
                                          location is skipped whole, however its contents change. -->
@@ -897,9 +864,8 @@
                             <CheckBox Content="Search official game titles online (Steam store)"
                                       IsChecked="{Binding SearchOfficialTitleOnline}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Looks up the official title and Steam App ID instead of using the file name."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" 
-                                       Margin="24,3,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Looks up the official title and Steam App ID instead of using the file name." 
+                                       Margin="24,3,0,8"/>
 
                             <DockPanel Margin="24,0,0,10" LastChildFill="False" IsEnabled="{Binding SearchOfficialTitleOnline}">
                                 <TextBlock Text="Matching sensitivity" Foreground="{DynamicResource BrushTextSecondary}" 
@@ -912,16 +878,14 @@
                             <CheckBox Content="Automatically categorize games from store genres"
                                       IsChecked="{Binding AutoCategorizeFromSteam}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="New games get their store genre (Action, RPG, Strategy) as a category instead of Uncategorized. Uses Steam's genre when the game is on Steam, otherwise RAWG's if RAWG is set up under Art &amp; Info Sources."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,2" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="New games get their store genre (Action, RPG, Strategy) as a category instead of Uncategorized. Uses Steam's genre when the game is on Steam, otherwise RAWG's if RAWG is set up under Art &amp; Info Sources."
+                                       Margin="24,3,0,2"/>
 
                             <CheckBox Content="Show category tabs" Margin="0,12,0,0"
                                       IsChecked="{Binding ShowCategoryTabs}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,0">
                                 <Run Text="The Library's row of categories (Action, RPG, Steam). Turn it off for a library with many categories: All, Favorites and Hidden stay, and your collections are unaffected."/>
                             </TextBlock>
 
@@ -967,9 +931,8 @@
                             <CheckBox Content="Use SteamGridDB for fallback poster art (optional)"
                                       IsChecked="{Binding UseSteamGridDbArt}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Community posters for games Steam has none for yet. Needs a free API key: Get Free Key opens the page, and once you've signed in, paste the key here. Games already in your library get their posters as soon as the key is checked."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Community posters for games Steam has none for yet. Needs a free API key: Get Free Key opens the page, and once you've signed in, paste the key here. Games already in your library get their posters as soon as the key is checked."
+                                       Margin="24,3,0,8"/>
 
                             <!-- Never greyed out: pasting a key ticks the box above (SettingsViewModel.SteamGridDbApiKey),
                                  so the key box isn't locked behind a switch a new user hasn't found yet. -->
@@ -985,9 +948,9 @@
                                              Tag="Paste your SteamGridDB API key here..."/>
                                     <Button Grid.Column="1" Content="Check" Command="{Binding SteamGridDbKeyCheck.CheckCommand}"
                                             AutomationProperties.Name="Check the SteamGridDB API key"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5" Margin="0,0,8,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                     <Button Grid.Column="2" Content="Get Free Key..." Command="{Binding OpenSteamGridDbSiteCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <TextBlock DataContext="{Binding SteamGridDbKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
                             </StackPanel>
@@ -997,9 +960,8 @@
                             <CheckBox Content="Use RAWG for non-Steam game info (optional)"
                                       IsChecked="{Binding UseRawgMetadata}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Developer, publisher, release date, synopsis and genre for games not on Steam (Game Pass, Epic exclusives, Roblox and so on). Needs a free RAWG API key: Get Free Key opens the page; once you've signed up, paste the key here. Shown via a source toggle in each game's details window."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Developer, publisher, release date, synopsis and genre for games not on Steam (Game Pass, Epic exclusives, Roblox and so on). Needs a free RAWG API key: Get Free Key opens the page; once you've signed up, paste the key here. Shown via a source toggle in each game's details window."
+                                       Margin="24,3,0,8"/>
                             <!-- Never greyed out, like the SteamGridDB key above. -->
                             <StackPanel Margin="24,0,0,12">
                                 <Grid>
@@ -1013,9 +975,9 @@
                                              Tag="Paste your RAWG API key here..."/>
                                     <Button Grid.Column="1" Content="Check" Command="{Binding RawgKeyCheck.CheckCommand}"
                                             AutomationProperties.Name="Check the RAWG API key"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5" Margin="0,0,8,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                     <Button Grid.Column="2" Content="Get Free Key..." Command="{Binding OpenRawgSiteCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <TextBlock DataContext="{Binding RawgKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
                             </StackPanel>
@@ -1023,14 +985,13 @@
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Refresh All Game Posters" Command="{Binding RefreshAllPostersCommand}"
                                         IsEnabled="{Binding CanRefreshAllPosters}"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="10,5"
+                                        Style="{StaticResource ModernOutlineButton}"
                                         HorizontalAlignment="Left" Margin="0,0,0,4"/>
                                 <TextBlock Text="{Binding PosterRefreshStatus}" Foreground="{DynamicResource BrushAccentText}"
                                            FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,4"/>
                             </StackPanel>
-                            <TextBlock Text="Re-checks every game for better art, including ones that already have a poster."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="0,4,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Re-checks every game for better art, including ones that already have a poster."
+                                       Margin="0,4,0,12"/>
 
                             <!-- Freshness of the cached Steam / RAWG details behind Game Details. The window
                                  always opens from the disk cache; this decides when it re-fetches behind it.
@@ -1043,17 +1004,15 @@
                                           DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                                     <TextBlock Text="Refresh game info" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"/>
-                                    <TextBlock Text="Game Details opens from a copy saved on disk and shows when it was last updated. This is how old that copy may get before it's refreshed in the background; Refresh in the details window always fetches fresh info."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Game Details opens from a copy saved on disk and shows when it was last updated. This is how old that copy may get before it's refreshed in the background; Refresh in the details window always fetches fresh info." Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
 
                             <Button Content="Clear Cached Game Info" Command="{Binding ClearMetadataCacheCommand}"
-                                    Style="{StaticResource ModernOutlineButton}" Padding="10,5"
+                                    Style="{StaticResource ModernOutlineButton}"
                                     HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Text="Forgets every game's saved Steam and RAWG details so each fetches fresh info the next time you open it. Posters and banners are kept."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="0,4,0,2" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Forgets every game's saved Steam and RAWG details so each fetches fresh info the next time you open it. Posters and banners are kept."
+                                       Margin="0,4,0,2"/>
                         </StackPanel>
                     </Border>
 
@@ -1096,16 +1055,14 @@
                             <CheckBox Content="Display vertical poster art on game cards (Steam 600×900)"
                                       IsChecked="{Binding UseVerticalPosterArt}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Shows each game's poster on its library card instead of a square icon, when one is available."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Shows each game's poster on its library card instead of a square icon, when one is available."
+                                       Margin="24,3,0,10"/>
 
                             <CheckBox Content="Show details on hover"
                                       IsChecked="{Binding PosterDetailsOnHover}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Poster Grid and Extra Large show only each game's artwork until you point at one; then the art zooms in and its details appear. Choose below what stays on every card. Same setting as the eye button beside the view buttons."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,8" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Poster Grid and Extra Large show only each game's artwork until you point at one; then the art zooms in and its details appear. Choose below what stays on every card. Same setting as the eye button beside the view buttons."
+                                       Margin="24,3,0,8"/>
 
                             <!-- What stays on the card at rest (PosterDetailsViewModel), alphabetically. Greyed out
                                  while the feature is off; the choices are kept for when it's back on. -->
@@ -1150,8 +1107,8 @@
                             <CheckBox Content="Use a game controller in the Library"
                                       IsChecked="{Binding ControllerNavigation}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,0">
                                 <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Menu opens a game's menu, and LB and RB switch category tabs. Nothing is read while a game or any other window is in front."/>
                             </TextBlock>
 
@@ -1189,21 +1146,19 @@
 
                             <WrapPanel>
                                 <TextBlock Style="{StaticResource CardSubLabel}" Text="What It Lists"/>
-                                <TextBlock Text="·  Which games and sections the tray menu shows" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="·  Which games and sections the tray menu shows" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <CheckBox Content="Show a search box at the top of the tray menu"
                                       IsChecked="{Binding ShowTraySearch}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Type to find a game (or tool) by name or category; Enter launches the first match and Esc clears the box."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,6" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Type to find a game (or tool) by name or category; Enter launches the first match and Esc clears the box."
+                                       Margin="24,3,0,6"/>
 
                             <CheckBox Content="Show a Recent section in the tray menu"
                                       IsChecked="{Binding ShowRecentInTray}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Your last-played games, at the top of the tray menu with or without category grouping."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" 
-                                       Margin="24,3,0,6" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Your last-played games, at the top of the tray menu with or without category grouping." 
+                                       Margin="24,3,0,6"/>
 
                             <DockPanel Margin="24,0,0,6" LastChildFill="False" IsEnabled="{Binding ShowRecentInTray}">
                                 <TextBlock Text="Max recent games to show" Foreground="{DynamicResource BrushTextSecondary}"
@@ -1225,9 +1180,8 @@
                             <CheckBox Content="Show a Favorites section in the tray menu"
                                       IsChecked="{Binding ShowFavoritesInTray}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Your favorite games, near the top of the tray menu with or without category grouping. Hidden while you have no favorites."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,6" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Your favorite games, near the top of the tray menu with or without category grouping. Hidden while you have no favorites."
+                                       Margin="24,3,0,6"/>
 
                             <DockPanel Margin="24,0,0,6" LastChildFill="False" IsEnabled="{Binding ShowFavoritesInTray}">
                                 <TextBlock Text="Max favorites to show" Foreground="{DynamicResource BrushTextSecondary}"
@@ -1249,9 +1203,8 @@
                             <CheckBox Content="Group the tray menu by category"
                                       IsChecked="{Binding GroupTrayMenuByCategory}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="On: games sit under a submenu for each category. Off: one flat list, in the order chosen below." 
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" 
-                                       Margin="24,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="On: games sit under a submenu for each category. Off: one flat list, in the order chosen below." 
+                                       Margin="24,3,0,10"/>
 
                             <DockPanel Margin="24,0,0,12" LastChildFill="False">
                                 <TextBlock Text="Tray menu sort order" Foreground="{DynamicResource BrushTextSecondary}"
@@ -1267,9 +1220,8 @@
                                 <CheckBox Content="Show Tools in the tray menu"
                                           IsChecked="{Binding ShowToolsInTray}"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                                <TextBlock Text="Adds a Tools submenu after your games, with every tool in one list."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                           Margin="24,3,0,6" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Adds a Tools submenu after your games, with every tool in one list."
+                                           Margin="24,3,0,6"/>
 
                                 <DockPanel Margin="24,0,0,12" LastChildFill="False" IsEnabled="{Binding ShowToolsInTray}">
                                     <TextBlock Text="Tools sort order" Foreground="{DynamicResource BrushTextSecondary}"
@@ -1282,21 +1234,19 @@
 
                             <WrapPanel>
                                 <TextBlock Style="{StaticResource CardSubLabel}" Text="How It Looks"/>
-                                <TextBlock Text="·  Layout, icons and grouping" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="·  Layout, icons and grouping" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <CheckBox Content="Show game icons in the tray menu"
                                       IsChecked="{Binding ShowTrayMenuIcons}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Each game's icon beside its name, or its launcher's logo when it has no icon. Off gives a text-only menu."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Each game's icon beside its name, or its launcher's logo when it has no icon. Off gives a text-only menu."
+                                       Margin="24,3,0,10"/>
 
                             <CheckBox Content="Compact tray menu"
                                       IsChecked="{Binding CompactTrayMenu}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Tighter rows and smaller icons, so a long library fits without scrolling."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Tighter rows and smaller icons, so a long library fits without scrolling."
+                                       Margin="24,3,0,10"/>
 
                         </StackPanel>
                     </Border>
@@ -1334,17 +1284,15 @@
                             <CheckBox Content="Minimize to system tray when launching a game"
                                       IsChecked="{Binding MinimizeOnGameLaunch}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Hides the TrayTrigger window to the system tray whenever a game starts, so it never covers your game."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Hides the TrayTrigger window to the system tray whenever a game starts, so it never covers your game."
+                                       Margin="24,3,0,12"/>
 
                             <!-- With the option above: both keep windows off the game while it starts. -->
                             <CheckBox Content="Keep game launchers minimized when launching a game"
                                       IsChecked="{Binding KeepLaunchersMinimized}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="Steam and GOG Galaxy start in the background when they aren't already running, and Epic launches silently, so only the game opens. The EA app, Ubisoft Connect, Xbox and Battle.net are left as they are."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Steam and GOG Galaxy start in the background when they aren't already running, and Epic launches silently, so only the game opens. The EA app, Ubisoft Connect, Xbox and Battle.net are left as they are."
+                                       Margin="24,3,0,12"/>
 
                             <!-- The icon's launch popup: what a launch from a game hotkey or the tray menu shows
                                  while the window is out of sight. A launch from the open window uses it only when
@@ -1352,9 +1300,8 @@
                             <CheckBox Content="Show a launch popup by the tray icon"
                                       IsChecked="{Binding ShowLaunchPopup}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="{Binding LaunchPopupDescription}"
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding LaunchPopupDescription}"
+                                       Margin="24,3,0,0"/>
 
                             <!-- Nested sub-toggle: the popup for launches from the open window too. -->
                             <StackPanel Margin="24,8,0,0">
@@ -1362,9 +1309,8 @@
                                           IsChecked="{Binding ShowLaunchPopupOnEveryLaunch}"
                                           IsEnabled="{Binding ShowLaunchPopup}"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                                <TextBlock Text="Off: only while TrayTrigger is hidden, or about to be hidden by &quot;Minimize to system tray when launching a game&quot;. On: every launch from the open window uses the popup instead of the notice inside the window. A launch error still opens a dialog while the window is in front."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                           Margin="24,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Off: only while TrayTrigger is hidden, or about to be hidden by &quot;Minimize to system tray when launching a game&quot;. On: every launch from the open window uses the popup instead of the notice inside the window. A launch error still opens a dialog while the window is in front."
+                                           Margin="24,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -1400,23 +1346,20 @@
                             <CheckBox Content="Enable scripts (per-game and default)"
                                       IsChecked="{Binding EnableGameScripts}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Text="The master switch. While off, no script runs for any game, its own or the defaults below, and the Scripts card stays out of Edit Game. Turning it on also installs the templates and examples in the scripts folder and shows the default scripts for every game below. Games that already have a script keep their settings either way."
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,2" TextWrapping="Wrap"/>
-                            <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="24,4,0,2" HorizontalAlignment="Left"
+                            <TextBlock Style="{StaticResource HintText}" Text="The master switch. While off, no script runs for any game, its own or the defaults below, and the Scripts card stays out of Edit Game. Turning it on also installs the templates and examples in the scripts folder and shows the default scripts for every game below. Games that already have a script keep their settings either way."
+                                       Margin="24,3,0,2"/>
+                            <Button Style="{StaticResource ModernOutlineButton}" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="24,4,0,2" HorizontalAlignment="Left"
                                     ToolTip="Example scripts to copy and adapt, and a README with a quick start and how to write your own"/>
 
                             <!-- Default scripts: run for every game that has no script of its own for that phase. -->
                             <StackPanel Margin="0,12,0,0" Visibility="{Binding EnableGameScripts, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Style="{StaticResource CardSubLabel}" Text="Default Scripts for Every Game"/>
-                                <TextBlock Text="Run for any game with no script of its own for that phase; a game with its own pre-launch or post-exit script uses that instead. Any game can opt out in Edit Game with &quot;Don't run the default scripts for this game&quot;."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Run for any game with no script of its own for that phase; a game with its own pre-launch or post-exit script uses that instead. Any game can opt out in Edit Game with &quot;Don't run the default scripts for this game&quot;." Margin="0,0,0,8"/>
 
                                 <CheckBox Content="Run the default scripts"
                                           IsChecked="{Binding DefaultScriptsEnabled}"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,2"/>
-                                <TextBlock Text="Off by default. Nothing below runs until this is ticked. Untick it later to pause the defaults without clearing them."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="24,0,0,10" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Off by default. Nothing below runs until this is ticked. Untick it later to pause the defaults without clearing them." Margin="24,0,0,10"/>
 
                                 <StackPanel IsEnabled="{Binding DefaultScriptsEnabled}">
                                 <TextBlock Text="Default pre-launch script" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
@@ -1435,9 +1378,9 @@
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                    <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPreLaunchScriptCommand}"
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPreLaunchScriptCommand}"
                                             ToolTip="Create a new script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                    <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditDefaultPreLaunchScriptCommand}"/>
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditDefaultPreLaunchScriptCommand}"/>
                                 </StackPanel>
                                 <CheckBox Content="Use the same script for pre-launch and post-exit"
                                           IsChecked="{Binding DefaultUseSameScriptForBoth}"
@@ -1462,18 +1405,17 @@
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                    <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPostExitScriptCommand}"
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPostExitScriptCommand}"
                                             IsEnabled="{Binding CanEditDefaultPostExitScript}"
                                             ToolTip="Create a new script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                    <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditDefaultPostExitScriptCommand}"/>
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditDefaultPostExitScriptCommand}"/>
                                 </StackPanel>
 
                                 <TextBlock Text="Default script arguments (optional, passed to both default scripts)" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                 <TextBox AutomationProperties.Name="Default script arguments" Text="{Binding DefaultScriptArguments, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource ModernTextBox}" IsEnabled="{Binding HasAnyDefaultScript}" Margin="0,0,0,4"/>
-                                <TextBlock Text="Used for every game whose own Script Arguments in Edit Game are empty; a game with its own uses those instead. For example, &quot;recommended&quot; for the Close Background Apps example."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Used for every game whose own Script Arguments in Edit Game are empty; a game with its own uses those instead. For example, &quot;recommended&quot; for the Close Background Apps example." Margin="0,0,0,10"/>
 
                                 <views:NoteBar Kind="Warning" Text="{Binding DefaultScriptsProblem}" Margin="0,0,0,8"
                                                Visibility="{Binding HasDefaultScriptsProblem, Converter={StaticResource BoolToVis}}"/>
@@ -1484,8 +1426,7 @@
                                 <DockPanel Margin="22,0,0,6" LastChildFill="True" IsEnabled="{Binding HasDefaultPreLaunchScript}">
                                     <TextBox AutomationProperties.Name="Default pre-launch script timeout in seconds" DockPanel.Dock="Left" Width="64" TextAlignment="Center" Text="{Binding DefaultPreLaunchScriptTimeoutSeconds, UpdateSourceTrigger=LostFocus}"
                                              Style="{StaticResource ModernTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding DefaultPreLaunchTimeoutHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="{Binding DefaultPreLaunchTimeoutHint}" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <CheckBox Content="Cancel the launch if the default pre-launch script fails" ToolTip="Fails means a non-zero exit code, a timeout, or a script that won't start."
                                           IsChecked="{Binding DefaultAbortLaunchOnScriptFailure}" IsEnabled="{Binding HasDefaultPreLaunchScript}"
@@ -1538,8 +1479,7 @@
                                         <Run Text="DLSS Override:"/>
                                         <Run Text="{Binding Dlss.OverrideCountText, Mode=OneWay}" FontWeight="SemiBold"/>
                                     </TextBlock>
-                                    <TextBlock Text="Put Back All turns it off for every game and puts NVIDIA's settings back the way they were. The setting lives in NVIDIA's driver, not in TrayTrigger, so do this before uninstalling."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,3,12,2" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Put Back All turns it off for every game and puts NVIDIA's settings back the way they were. The setting lives in NVIDIA's driver, not in TrayTrigger, so do this before uninstalling." Margin="0,3,12,2"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="Put Back All" VerticalAlignment="Center"
                                         AutomationProperties.Name="Put back the DLSS settings of every game"
@@ -1550,9 +1490,8 @@
                             <CheckBox Content="Show the NVIDIA DLSS overlays in games (asks for administrator permission)"
                                       IsChecked="{Binding Dlss.IndicatorOn}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,2" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,2">
                                 <Run Text="NVIDIA's two overlays together: a corner line with the DLSS version, preset letter and render resolution, and, in a Frame Generation game, a top bar with the driver and Streamline versions, output and motion-vector resolutions, frame multiplier, refresh rate and driver profile. For checking that an override is in effect, not for leaving on: they draw over every DLSS game until you untick this."/>
                             </TextBlock>
 
@@ -1594,9 +1533,8 @@
                             <CheckBox Content="Enable verbose logging" 
                                       IsChecked="{Binding VerboseLoggingEnabled}" 
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"
-                                       Margin="24,3,0,12" TextWrapping="Wrap">
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,12">
                                 <Run Text="Adds detailed traces (launch parameters, scoring, registry checks) to the log. Turn on when reproducing a problem."/>
                             </TextBlock>
 
@@ -1606,11 +1544,11 @@
                             <DockPanel LastChildFill="True">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Open Log" Command="{Binding OpenLogFileCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
                                     <Button Content="Clear Log" Command="{Binding ClearLogCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
                                     <Button Content="Open Folder" Command="{Binding OpenLogFolderCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}"/>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource CardLabel}" Text="Debug log"/>
@@ -1630,17 +1568,16 @@
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Copy Diagnostic Info"
                                             Command="{Binding DataContext.CopySystemInfoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5" Margin="0,0,6,0"
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"
                                             ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
                                     <Button Content="Save Report..."
                                             Command="{Binding DataContext.SaveDiagnosticReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"
+                                            Style="{StaticResource ModernOutlineButton}"
                                             ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="Diagnostic report" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"/>
-                                    <TextBlock Text="Version, Windows, hardware, launchers, library counts, the settings that matter to bugs and the last warnings from the log, for a bug report. API keys are never included."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Version, Windows, hardware, launchers, library counts, the settings that matter to bugs and the last warnings from the log, for a bug report. API keys are never included." Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
@@ -1671,13 +1608,12 @@
                             <!-- Roaming: Database & Settings -->
                             <DockPanel LastChildFill="True" Margin="0,0,0,10">
                                 <Button DockPanel.Dock="Right" Content="Open Data Folder" Command="{Binding OpenStorageFolderCommand}" 
-                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Padding="10,5"/>
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource CardLabel}" Text="User data &amp; settings (%AppData%)"/>
                                     <TextBlock Text="{Binding StorageDirectoryDisplay}" Foreground="{DynamicResource BrushAccentText}" 
                                                FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Your library and settings (games.json, settings.json), with a backup copy of each." 
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Your library and settings (games.json, settings.json), with a backup copy of each."/>
                                 </StackPanel>
                             </DockPanel>
 
@@ -1686,13 +1622,12 @@
                             <!-- Local: Artwork & Media Caches -->
                             <DockPanel LastChildFill="True">
                                 <Button DockPanel.Dock="Right" Content="Open Cache Folder" Command="{Binding OpenCacheFolderCommand}" 
-                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Padding="10,5"/>
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource CardLabel}" Text="Artwork &amp; icons cache (%LocalAppData%)"/>
                                     <TextBlock Text="{Binding CacheDirectoryDisplay}" Foreground="{DynamicResource BrushAccentText}" 
                                                FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" Margin="0,2,0,2"/>
-                                    <TextBlock Text="Contains extracted game icons (.png) and downloaded poster artwork (.jpg)." 
-                                       Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Contains extracted game icons (.png) and downloaded poster artwork (.jpg)."/>
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
@@ -1733,9 +1668,9 @@
                                     </CheckBox>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                         <Button Content="Back Up..." Command="{Binding BackUpCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Padding="12,6" Margin="0,0,6,0"/>
+                                                Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
                                         <Button Content="Restore..." Command="{Binding RestoreCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Padding="12,6"/>
+                                                Style="{StaticResource ModernOutlineButton}"/>
                                     </StackPanel>
                                 </Grid>
                                 <CheckBox IsChecked="{Binding AutoBackupEnabled}"
@@ -1753,13 +1688,11 @@
                                                   SelectedItem="{Binding AutoBackupKeep, Mode=TwoWay}"
                                                   Style="{StaticResource ModernComboBox}" Width="70" Margin="0,0,0,4"/>
                                     </WrapPanel>
-                                    <TextBlock Text="Saved on this PC, in the Backups folder of TrayTrigger's data folder. Copy them somewhere else to be safe from a disk failure."
-                                               Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"/>
-                                    <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open Backups Folder" Margin="0,6,0,0" HorizontalAlignment="Left"
+                                    <TextBlock Style="{StaticResource HintText}" Text="Saved on this PC, in the Backups folder of TrayTrigger's data folder. Copy them somewhere else to be safe from a disk failure."/>
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="Open Backups Folder" Margin="0,6,0,0" HorizontalAlignment="Left"
                                             Command="{Binding OpenAutoBackupFolderCommand}"/>
                                 </StackPanel>
-                                <TextBlock Text="{Binding AutoBackupStatus}" Margin="0,6,0,0" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding AutoBackupStatus}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -1788,11 +1721,10 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Startup, the tray menu, game detection and display preferences go back to the recommended defaults."
-                                           Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,12,0"
-                                           VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Startup, the tray menu, game detection and display preferences go back to the recommended defaults." Margin="0,0,12,0"
+                                           VerticalAlignment="Center"/>
                                 <Button Grid.Column="1" Content="Reset to Defaults" Command="{Binding ResetSettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Padding="12,5"/>
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
                     </Border>

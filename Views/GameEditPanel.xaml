@@ -136,8 +136,7 @@
                             <CheckBox Content="Hide this game from the library"
                                       IsChecked="{Binding IsHidden}"
                                       Style="{StaticResource ModernCheckBox}"/>
-                            <TextBlock Text="Left out of the library and the tray menu, and never suggested again by a scan. Unhide it from the Library's Hidden tab."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Left out of the library and the tray menu, and never suggested again by a scan. Unhide it from the Library's Hidden tab." Margin="22,3,0,12"/>
 
                             <!-- Force Apply Steam Overlay Tag Option - pointless for a game that already
                                  launches through Steam (its card carries the badge anyway). -->
@@ -145,8 +144,7 @@
                                 <CheckBox Content="Use the Steam badge instead of the Local badge"
                                           IsChecked="{Binding ForceSteamOverlayTag}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Text="Cosmetic only, for a game with no launcher: shows the Steam logo on the library card in place of the Local badge. It doesn't change how the game launches."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Cosmetic only, for a game with no launcher: shows the Steam logo on the library card in place of the Local badge. It doesn't change how the game launches." Margin="22,3,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -157,10 +155,8 @@
                             Visibility="{Binding ShowIdentityCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Online Match" Margin="0,0,0,2"/>
-                            <TextBlock Text="{Binding MatchSummary}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                       TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            <TextBlock Text="A match gives this game Steam's title, genre, poster, reviews, specs and news. It doesn't change how the game launches, and Steam doesn't need to be running."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MatchSummary}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="A match gives this game Steam's title, genre, poster, reviews, specs and news. It doesn't change how the game launches, and Steam doesn't need to be running." Margin="0,0,0,8"/>
                             <TextBlock Text="A new match also updates" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                             <WrapPanel Margin="0,0,0,10">
                                 <CheckBox Content="Title" IsChecked="{Binding UpdateTitleFromMatch}" Style="{StaticResource ModernCheckBox}" Margin="0,0,16,0"/>
@@ -170,14 +166,14 @@
                             </WrapPanel>
                             <WrapPanel>
                                 <Button Content="Change Match..." Command="{Binding ChangeMatchCommand}" Margin="0,0,8,4"
-                                        Style="{StaticResource ModernOutlineButton}" Padding="12,5"/>
+                                        Style="{StaticResource ModernOutlineButton}"/>
                                 <Button Content="Enter an App ID" Command="{Binding EnterAppIdCommand}" Margin="0,0,8,4"
-                                        Style="{StaticResource ModernGhostButton}" Padding="8,5"/>
+                                        Style="{StaticResource ModernGhostButton}"/>
                                 <Button Content="Remove Match" Command="{Binding RemoveMatchCommand}" Margin="0,0,8,4"
-                                        Style="{StaticResource ModernGhostButton}" Padding="8,5"/>
+                                        Style="{StaticResource ModernGhostButton}"/>
                                 <!-- Puts back the title, App ID, category and poster from before the last match change. -->
                                 <Button Content="Undo" Command="{Binding UndoLookUpCommand}" Margin="0,0,8,4"
-                                        Style="{StaticResource ModernGhostButton}" Padding="8,5" AutomationProperties.Name="Undo the match change"
+                                        Style="{StaticResource ModernGhostButton}" AutomationProperties.Name="Undo the match change"
                                         Visibility="{Binding CanUndoLookUp, Converter={StaticResource BoolToVis}}"
                                         ToolTip="Put back the title, Steam App ID, category and poster from before the last match change"/>
                             </WrapPanel>
@@ -190,7 +186,7 @@
                                     <TextBox x:Name="SteamAppIdBox" AutomationProperties.Name="Steam App ID" AutomationProperties.HelpText="{Binding SteamAppIdError, TargetNullValue=''}" Grid.Column="0" Text="{Binding SteamAppId, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource ValidatedTextBox}" Margin="0,0,8,0"/>
                                     <Button Grid.Column="1" Content="Fetch by ID" Command="{Binding FetchBySteamIdCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="12,4"/>
+                                            Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <TextBlock Text="{Binding SteamAppIdError}" Style="{StaticResource FieldErrorText}" Margin="0,4,0,0"/>
                             </StackPanel>
@@ -240,11 +236,11 @@
                                       </StackPanel>
                                         <WrapPanel DockPanel.Dock="Bottom">
                                             <Button Content="Choose Image..." Command="{Binding ChooseHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a hero banner"
-                                                    Style="{StaticResource ModernOutlineButton}" Padding="12,4" Margin="0,0,6,0"/>
+                                                    Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
                                             <Button Content="Use Automatic" Command="{Binding UseAutomaticHeroCommand}" AutomationProperties.Name="Use the automatic hero banner"
-                                                    Style="{StaticResource ModernGhostButton}" Padding="8,4" Margin="0,0,2,0"/>
+                                                    Style="{StaticResource ModernGhostButton}" Margin="0,0,2,0"/>
                                             <Button Command="{Binding FindHeroAgainCommand}" AutomationProperties.Name="Look for the hero banner again" ToolTip="Find again"
-                                                    Style="{StaticResource ModernGhostButton}" Padding="8,4"
+                                                    Style="{StaticResource ModernGhostButton}"
                                                     Visibility="{Binding HeroIsAutomatic, Converter={StaticResource BoolToVis}}">
                                                 <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
                                             </Button>
@@ -313,11 +309,11 @@
                                 </TextBlock>
                                                 <WrapPanel>
                                                     <Button Content="Choose..." Command="{Binding BrowseCoverCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a poster"
-                                                            Style="{StaticResource ModernOutlineButton}" Padding="10,4" Margin="0,0,6,4"/>
+                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,4"/>
                                                     <Button Content="Use Automatic" Command="{Binding UseAutomaticPosterCommand}" AutomationProperties.Name="Use the automatic poster"
-                                                            Style="{StaticResource ModernGhostButton}" Padding="8,4" Margin="0,0,2,4"/>
+                                                            Style="{StaticResource ModernGhostButton}" Margin="0,0,2,4"/>
                                                     <Button Command="{Binding FindPosterAgainCommand}" AutomationProperties.Name="Look for the poster again" ToolTip="Find again"
-                                                            Style="{StaticResource ModernGhostButton}" Padding="8,4" Margin="0,0,0,4"
+                                                            Style="{StaticResource ModernGhostButton}" Margin="0,0,0,4"
                                                             Visibility="{Binding PosterIsAutomatic, Converter={StaticResource BoolToVis}}">
                                                         <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
                                                     </Button>
@@ -350,9 +346,9 @@
                                 </TextBlock>
                                                 <WrapPanel>
                                                     <Button Content="Choose..." Command="{Binding BrowseIconCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose an icon"
-                                                            Style="{StaticResource ModernOutlineButton}" Padding="10,4" Margin="0,0,6,4"/>
+                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,4"/>
                                                     <Button Content="Use Automatic" Command="{Binding UseAutomaticIconCommand}" AutomationProperties.Name="Use the automatic icon"
-                                                            Style="{StaticResource ModernGhostButton}" Padding="8,4" Margin="0,0,0,4"/>
+                                                            Style="{StaticResource ModernGhostButton}" Margin="0,0,0,4"/>
                                                 </WrapPanel>
                                             </StackPanel>
                                         </DockPanel>
@@ -383,7 +379,7 @@
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding PlatformDescription}" VerticalAlignment="Center" DockPanel.Dock="Left"/>
                                         <Button Content="Convert to Local Game" Command="{Binding ConvertToLocalCommand}"
                                                 Visibility="{Binding CanConvertToLocal, Converter={StaticResource BoolToVis}}"
-                                                Style="{StaticResource ModernGhostButton}" DockPanel.Dock="Right" Padding="8,3" FontSize="{DynamicResource FontSizeBody}"/>
+                                                Style="{StaticResource ModernGhostButton}" DockPanel.Dock="Right" FontSize="{DynamicResource FontSizeBody}"/>
                                     </DockPanel>
                                     <!-- Hidden for Xbox / Game Pass entries (a GDK exe can't run outside its package), Battle.net
                                          entries (the game needs the sign-in token only the client passes) and itch.io entries
@@ -391,16 +387,14 @@
                                     <StackPanel Visibility="{Binding CanOfferLaunchDirectly, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="{Binding LaunchDirectlyLabel}" IsChecked="{Binding LaunchDirectly}"
                                                   Style="{StaticResource ModernCheckBox}"/>
-                                        <TextBlock Text="{Binding LaunchDirectlyHint}"
-                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding LaunchDirectlyHint}" Margin="22,3,0,0"/>
                                     </StackPanel>
                                     <!-- Hidden for itch.io entries: the itch app isn't involved in starting the game. -->
                                     <StackPanel Visibility="{Binding CanOfferCloseLauncher, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="Close the launcher after this game exits" IsChecked="{Binding CloseLauncherOnExit}"
                                                   Style="{StaticResource ModernCheckBox}" Margin="0,8,0,0"
                                                   ToolTip="For Steam, this also starts the client minimized to the tray when TrayTrigger has to open it, so only the game appears."/>
-                                        <TextBlock Text="Frees the memory a client keeps after you stop playing. Leave it off if you keep the client open for downloads or chat."
-                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="Frees the memory a client keeps after you stop playing. Leave it off if you keep the client open for downloads or chat." Margin="22,3,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -418,7 +412,7 @@
                                     <TextBlock Style="{StaticResource StrongText}" Grid.Column="0" Text="{Binding ConvertedNotice}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                     <Button Grid.Column="1" Content="Undo" Command="{Binding UndoConvertToLocalCommand}"
                                             AutomationProperties.Name="Undo Convert to Local Game"
-                                            Style="{StaticResource ModernGhostButton}" Padding="8,3" FontSize="{DynamicResource FontSizeBody}"/>
+                                            Style="{StaticResource ModernGhostButton}" FontSize="{DynamicResource FontSizeBody}"/>
                                 </Grid>
                             </Border>
 
@@ -430,8 +424,7 @@
                                 <CheckBox Content="Launch through the Steam client (steam://rungameid/) instead of the executable"
                                           IsChecked="{Binding IsSteamGame}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Text="Only for a game installed in your Steam library: keeps Steam's overlay, cloud saves and playtime."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Only for a game installed in your Steam library: keeps Steam's overlay, cloud saves and playtime." Margin="22,3,0,0"/>
                             </StackPanel>
 
                             <!-- Executable Path -->
@@ -446,7 +439,7 @@
                                 <Button AutomationProperties.Name="Browse for the executable" Grid.Column="1" Content="Browse..." Command="{Binding BrowseExeCommand}" views:GamepadNavigator.Skip="True"
                                         Style="{StaticResource ModernOutlineButton}"/>
                             </Grid>
-                            <TextBlock Text="{Binding LinkTargetHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,-6,0,10"
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding LinkTargetHint}" Margin="0,-6,0,10"
                                        Visibility="{Binding IsLinkTarget, Converter={StaticResource BoolToVis}}"/>
 
                         </StackPanel>
@@ -480,8 +473,7 @@
                                                Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                     <TextBox AutomationProperties.Name="Launch arguments" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource ModernTextBox}"/>
-                                    <TextBlock Text="{Binding ArgumentsHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                               TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="{Binding ArgumentsHint}" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <!-- Run as Administrator lives here with the arguments: both apply only when
@@ -504,7 +496,7 @@
                                                              ShowInlineMessage="False" Width="180" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Global Launch Hotkey" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                        <TextBlock Text="Click the box and press Ctrl, Alt or Shift plus a key, or F1-F24 alone. Works anywhere in Windows." FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="Click the box and press Ctrl, Alt or Shift plus a key, or F1-F24 alone. Works anywhere in Windows."/>
                                     </StackPanel>
                                 </DockPanel>
                                 <TextBlock Text="{Binding Message, ElementName=LaunchHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=LaunchHotkeyBox}"
@@ -527,8 +519,7 @@
                             <ComboBox AutomationProperties.Name="Performance profile" ItemsSource="{Binding PerformanceProfileOptions}"
                                       SelectedItem="{Binding PerformanceProfile}"
                                       Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                            <TextBlock Text="Applied when this game launches and put back when it exits."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <TextBlock Style="{StaticResource DescriptionText}" Text="Applied when this game launches and put back when it exits." Margin="0,0,0,4"/>
                             <!-- What the chosen tier does for this game (UX-07), from the System page's
                                  Performance Profiles toggles: enabled tweaks only, one per line. -->
                             <ItemsControl ItemsSource="{Binding VisibleProfileSummaryLines}" Margin="0,0,0,2"
@@ -536,7 +527,7 @@
                                           Visibility="{Binding HasProfileSummary, Converter={StaticResource BoolToVis}}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,1,0,0">
+                                        <TextBlock Style="{StaticResource DescriptionText}" Margin="0,1,0,0">
                                             <Run Text="&#x2022; " Foreground="{DynamicResource BrushTextMuted}"/><Run Text="{Binding Mode=OneWay}"/>
                                         </TextBlock>
                                     </DataTemplate>
@@ -568,14 +559,13 @@
                                 <ComboBox AutomationProperties.Name="CPU cores" ItemsSource="{Binding CpuAffinityOptions}"
                                           SelectedValue="{Binding CpuAffinity}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding CpuAffinityHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding CpuAffinityHint}" Margin="0,0,0,6"/>
                                 <DockPanel Margin="0,0,0,4" LastChildFill="True"
                                            Visibility="{Binding ShowCpuCoresDelay, Converter={StaticResource BoolToVis}}">
                                     <TextBox x:Name="CpuCoresDelayBox" AutomationProperties.Name="Seconds to wait before setting CPU cores" AutomationProperties.HelpText="{Binding CpuCoresDelayError, TargetNullValue=''}" DockPanel.Dock="Left" Width="64" TextAlignment="Center"
                                              Text="{Binding CpuCoresDelaySeconds, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource ValidatedTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                    <TextBlock Style="{StaticResource HintText}" VerticalAlignment="Center"
                                                Text="seconds to wait after the game starts. Try 30 if an anti-cheat game refuses the change."/>
                                 </DockPanel>
                                 <TextBlock Text="{Binding CpuCoresDelayError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,6"/>
@@ -591,8 +581,7 @@
                                 <ComboBox AutomationProperties.Name="HDR" ItemsSource="{Binding HdrOptions}"
                                           SelectedValue="{Binding Hdr}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding HdrHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding HdrHint}" Margin="0,0,0,6"/>
                                 <Button AutomationProperties.Name="Learn more about HDR" Style="{StaticResource HelpLinkButton}"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/hdr"/>
                             </StackPanel>
@@ -605,8 +594,7 @@
                                 <ComboBox AutomationProperties.Name="Auto HDR" ItemsSource="{Binding HdrOptions}"
                                           SelectedValue="{Binding AutoHdr}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding AutoHdrHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding AutoHdrHint}" Margin="0,0,0,6"/>
                                 <Button AutomationProperties.Name="Learn more about Auto HDR" Style="{StaticResource HelpLinkButton}"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/auto_hdr"/>
                             </StackPanel>
@@ -633,14 +621,11 @@
                                  One quiet line. A greyed-out switch and a description
                                  for something that cannot apply read as a fault, and most
                                  games ship no DLSS. -->
-                            <TextBlock Text="{Binding Dlss.NotAvailableText}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource BrushTextSecondary}"
+                            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Dlss.NotAvailableText}"
                                        Visibility="{Binding Dlss.ShowNotAvailable, Converter={StaticResource BoolToVis}}"/>
 
                             <StackPanel Visibility="{Binding Dlss.ShowFullCard, Converter={StaticResource BoolToVis}}">
-                                <TextBlock FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Foreground="{DynamicResource BrushTextSecondary}"
+                                <TextBlock Style="{StaticResource DescriptionText}" Margin="0,0,0,10"
                                            Text="Runs this game on the DLSS files installed with your GeForce driver, instead of the older ones inside the game. Nothing in the game folder changes."/>
 
                                 <!-- The version pair rides the switch's own row, so before and after
@@ -660,9 +645,7 @@
                                     <TextBlock Style="{StaticResource StrongText}" Grid.Column="1" Text="{Binding Dlss.VersionLine}" Margin="12,0,0,0"
                                                VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Text="Applies to game-supported DLSS features: Super Resolution, Ray Reconstruction, and Frame Generation."
-                                           FontSize="{DynamicResource FontSizeBody}" Margin="24,2,0,0" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource BrushTextSecondary}"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="Applies to game-supported DLSS features: Super Resolution, Ray Reconstruction, and Frame Generation." Margin="24,2,0,0"/>
 
                                 <!-- The one other thing the override writes: NVIDIA's recommended preset, or
                                      nothing so the game picks its own. The same two names DLSS Swapper uses. -->
@@ -673,16 +656,13 @@
                                               SelectedValue="{Binding Dlss.SelectedPreset}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                               IsEnabled="{Binding Dlss.IsNotBusy}"
                                               Style="{StaticResource ModernComboBox}" HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,4"/>
-                                    <TextBlock Text="{Binding Dlss.PresetHint}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Dlss.PresetHint}"/>
                                 </StackPanel>
 
                                 <!-- What actually loaded last time, on a line of its own. Says so until the
                                      game has been played, which is the only time it can be known; left
                                      out for a game with no DLSS, where there is nothing to load. -->
-                                <TextBlock Text="{Binding Dlss.LastRunLine}"
-                                           FontSize="{DynamicResource FontSizeBody}" Margin="24,8,0,0" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource BrushTextSecondary}"
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Dlss.LastRunLine}" Margin="24,8,0,0"
                                            Visibility="{Binding Dlss.CanEnable, Converter={StaticResource BoolToVis}}"/>
 
                                 <!-- Only when a change did not work. When it works, the switch says so. -->
@@ -711,7 +691,7 @@
                                 <TextBlock Text="Monitor" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                 <DockPanel Margin="0,0,0,4" IsEnabled="{Binding ShowMonitorChoice}">
-                                    <Button DockPanel.Dock="Right" Content="Identify" Margin="8,0,0,0" Padding="12,4"
+                                    <Button DockPanel.Dock="Right" Content="Identify" Margin="8,0,0,0"
                                             Style="{StaticResource ModernOutlineButton}"
                                             Command="{Binding IdentifyMonitorsCommand}"
                                             AutomationProperties.Name="Identify monitors"
@@ -720,17 +700,14 @@
                                               SelectedItem="{Binding SelectedMonitor}" DisplayMemberPath="Label"
                                               Style="{StaticResource ModernComboBox}"/>
                                 </DockPanel>
-                                <TextBlock Text="{Binding MonitorNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Visibility="{Binding HasMonitorNote, Converter={StaticResource BoolToVis}}"
-                                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MonitorNote}"
+                                           Visibility="{Binding HasMonitorNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8"/>
                                 <CheckBox Content="Make this monitor the main display while the game runs" IsChecked="{Binding MakeMainDisplay}"
                                           Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
                                           AutomationProperties.Name="Make this monitor the main display while the game runs"
                                           Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
-                                <TextBlock Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
-                                           Text="The taskbar, open windows and desktop icons move to it, and back when the game ends. It changes Windows' own display layout for the time the game runs, which is why it is off unless you ask for it."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
+                                           Text="The taskbar, open windows and desktop icons move to it, and back when the game ends. It changes Windows' own display layout for the time the game runs, which is why it is off unless you ask for it." Margin="0,0,0,8"/>
                             </StackPanel>
 
                             <StackPanel>
@@ -744,12 +721,10 @@
                                           IsEnabled="{Binding ShowDisplay}"
                                           SelectedItem="{Binding SelectedRate}" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding DisplayHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Visibility="{Binding ShowDisplay, Converter={StaticResource BoolToVis}}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                <TextBlock Text="{Binding DisplayNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Visibility="{Binding HasDisplayNote, Converter={StaticResource BoolToVis}}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding DisplayHint}"
+                                           Visibility="{Binding ShowDisplay, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding DisplayNote}"
+                                           Visibility="{Binding HasDisplayNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6"/>
                             </StackPanel>
 
                         </StackPanel>
@@ -766,18 +741,14 @@
                                 <CheckBox Content="Keep the mouse on the game's screen" IsChecked="{Binding KeepMouseOnGameScreen}"
                                           AutomationProperties.Name="Keep the mouse on the game's screen"
                                           Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
-                                <TextBlock Text="While this game's window is in front, the mouse can't leave the screen it is on. Alt+Tab, the Windows key or anything else that takes the focus frees it, and it is freed when the game ends."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="While this game's window is in front, the mouse can't leave the screen it is on. Alt+Tab, the Windows key or anything else that takes the focus frees it, and it is freed when the game ends." Margin="0,0,0,6"/>
                             </StackPanel>
 
                             <StackPanel Visibility="{Binding ShowDim, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Dim the other screens" IsChecked="{Binding DimOtherScreens}"
                                           AutomationProperties.Name="Dim the other screens"
                                           Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
-                                <TextBlock Text="While this game's window is in front, every other monitor is dimmed. Alt+Tab or the Windows key lifts it at once, and it is lifted when the game ends."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="While this game's window is in front, every other monitor is dimmed. Alt+Tab or the Windows key lifts it at once, and it is lifted when the game ends." Margin="0,0,0,6"/>
                             </StackPanel>
 
                         </StackPanel>
@@ -797,12 +768,9 @@
                                           IsEnabled="{Binding ShowAudio}"
                                           SelectedItem="{Binding SelectedAudio}" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding AudioNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Visibility="{Binding HasAudioNote, Converter={StaticResource BoolToVis}}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                <TextBlock Visibility="{Binding ShowAudio, Converter={StaticResource BoolToVis}}" Text="Default leaves Windows' current device in use. Otherwise the game's sound plays through the device you pick while it runs, and goes back when it ends. A sound output chosen for this game in Windows' volume mixer overrides it."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding AudioNote}"
+                                           Visibility="{Binding HasAudioNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Visibility="{Binding ShowAudio, Converter={StaticResource BoolToVis}}" Text="Default leaves Windows' current device in use. Otherwise the game's sound plays through the device you pick while it runs, and goes back when it ends. A sound output chosen for this game in Windows' volume mixer overrides it." Margin="0,0,0,6"/>
                             </StackPanel>
 
                             <StackPanel>
@@ -812,12 +780,9 @@
                                           IsEnabled="{Binding ShowMicrophone}"
                                           SelectedItem="{Binding SelectedMicrophone}" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding MicrophoneNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           Visibility="{Binding HasMicrophoneNote, Converter={StaticResource BoolToVis}}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                <TextBlock Visibility="{Binding ShowMicrophone, Converter={StaticResource BoolToVis}}" Text="Default leaves Windows' current microphone in use. Otherwise Windows uses the one you pick while the game runs, and goes back when it ends. A program set to use the Communications device, or a microphone chosen inside the game or the chat app, keeps its own."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MicrophoneNote}"
+                                           Visibility="{Binding HasMicrophoneNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Visibility="{Binding ShowMicrophone, Converter={StaticResource BoolToVis}}" Text="Default leaves Windows' current microphone in use. Otherwise Windows uses the one you pick while the game runs, and goes back when it ends. A program set to use the Communications device, or a microphone chosen inside the game or the chat app, keeps its own." Margin="0,0,0,6"/>
                             </StackPanel>
 
                             <Button AutomationProperties.Name="Learn more about the display and sound settings" Style="{StaticResource HelpLinkButton}"
@@ -832,8 +797,7 @@
                             Visibility="{Binding ShowScriptsCardOnTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Scripts" Margin="0,0,0,4"/>
-                            <TextBlock Text="Run your own PowerShell script before this game starts and after it exits."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Run your own PowerShell script before this game starts and after it exits." Margin="0,0,0,10"/>
 
                             <!-- Before any field: a script set up while scripts are off won't run, and that
                                  is worth knowing before the card is filled in, not after. -->
@@ -866,9 +830,9 @@
                             </Grid>
                             <TextBlock Text="{Binding PreLaunchScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,-6,0,10"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditPreLaunchScriptCommand}"/>
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditPreLaunchScriptCommand}"/>
                             </StackPanel>
                             <CheckBox Content="Use the same script for pre-launch and post-exit"
                                       IsChecked="{Binding UseSameScriptForBoth}"
@@ -897,13 +861,12 @@
                             </Grid>
                             <TextBlock Text="{Binding PostExitScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
                                         IsEnabled="{Binding CanEditPostExitScript}"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
-                                <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open in Editor" Command="{Binding EditPostExitScriptCommand}"/>
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditPostExitScriptCommand}"/>
                             </StackPanel>
-                            <TextBlock Text="Runs once TrayTrigger sees the game exit, which is every launch except a bare launcher link (a dropped .url with no platform ID)."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Runs once TrayTrigger sees the game exit, which is every launch except a bare launcher link (a dropped .url with no platform ID)." Margin="0,0,0,12"/>
 
                         </StackPanel>
                     </Border>
@@ -935,8 +898,7 @@
                                        Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                             <TextBox AutomationProperties.Name="Extra script arguments" Text="{Binding ScriptArguments, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBox}" IsEnabled="{Binding CanEditScriptArguments}" Margin="0,0,0,4"/>
-                            <TextBlock Text="Passed after the five values TrayTrigger always sends, as $ScriptArgs in the template. Quote a value that contains spaces. The default scripts get them too, in place of the Default Script Arguments from Settings."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Passed after the five values TrayTrigger always sends, as $ScriptArgs in the template. Quote a value that contains spaces. The default scripts get them too, in place of the Default Script Arguments from Settings." Margin="0,0,0,12"/>
 
                             <!-- The options, greyed out until a script path is set, so an empty card doesn't read as "something is configured". -->
                             <CheckBox Content="Wait for the pre-launch script to finish before starting the game"
@@ -946,8 +908,7 @@
                                 <TextBox x:Name="PreLaunchTimeoutBox" AutomationProperties.Name="Pre-launch script timeout in seconds" AutomationProperties.HelpText="{Binding PreLaunchTimeoutError, TargetNullValue=''}"
                                          DockPanel.Dock="Left" Width="64" TextAlignment="Center" Text="{Binding PreLaunchScriptTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource ValidatedTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding PreLaunchTimeoutHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding PreLaunchTimeoutHint}" VerticalAlignment="Center"/>
                             </DockPanel>
                             <TextBlock Text="{Binding PreLaunchTimeoutError}" Style="{StaticResource FieldErrorText}" Margin="22,0,0,6"/>
                             <CheckBox Content="Cancel the launch if the pre-launch script fails"
@@ -968,8 +929,7 @@
                                     Visibility="{Binding HasDefaultScripts, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource CardLabel}" Text="Default Scripts from Settings" Margin="0,0,0,4"/>
-                                    <TextBlock Text="{Binding DefaultScriptsSummary}" FontSize="{DynamicResource FontSizeBody}"
-                                               Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="{Binding DefaultScriptsSummary}" Margin="0,0,0,6"/>
                                     <CheckBox Content="Don't run the default scripts for this game"
                                               IsChecked="{Binding SkipDefaultScripts}"
                                               Style="{StaticResource ModernCheckBox}"/>
@@ -988,7 +948,7 @@
                                         Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger-Scripts"
                                         ToolTip="The TrayTrigger-Scripts catalogue on GitHub: ready-made scripts to drop into the scripts folder, and where to share yours"/>
                             </WrapPanel>
-                            <Button Style="{StaticResource ModernOutlineButton}" Padding="10,3" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="0,6,0,0" HorizontalAlignment="Left"
+                            <Button Style="{StaticResource ModernOutlineButton}" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="0,6,0,0" HorizontalAlignment="Left"
                                     ToolTip="Example scripts to copy and adapt, and a README with a quick start and how to write your own"/>
                         </StackPanel>
                     </Border>
@@ -1002,7 +962,7 @@
                             <DockPanel LastChildFill="True">
                                 <Button DockPanel.Dock="Right" Style="{StaticResource HelpLinkButton}" Content="What scripts can do" VerticalAlignment="Center" Margin="12,0,0,0"
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/overview"/>
-                                <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource HintText}" VerticalAlignment="Center">
                                     <Run Text="Pre-Launch &amp; Post-Exit Scripts" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}"/>
                                     <Run Text=" are turned off, so your own script can't run before this game starts or after it exits."/>
                                 </TextBlock>
@@ -1010,8 +970,7 @@
                             <CheckBox Content="Enable scripts" IsChecked="{Binding ScriptsEnabled}" Margin="0,8,0,0"
                                       Style="{StaticResource ModernCheckBox}"
                                       AutomationProperties.Name="Enable scripts"/>
-                            <TextBlock Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="22,3,0,0"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes." Margin="22,3,0,0"/>
                         </StackPanel>
                     </Border>
 

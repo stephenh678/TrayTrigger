@@ -48,8 +48,7 @@
                     <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.4"/>
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock x:Name="NoResults" Text="No matches" Margin="10,8" TextWrapping="Wrap"
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Style="{StaticResource HintText}" x:Name="NoResults" Text="No matches" Margin="10,8"/>
                     <ScrollViewer x:Name="ResultsScroll" MaxHeight="420" VerticalScrollBarVisibility="Auto"
                                   AutomationProperties.Name="Search results">
                         <ItemsControl x:Name="ResultsList" Focusable="False">
@@ -97,8 +96,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-                    <TextBlock x:Name="MoreNote" Margin="10,6,10,4" TextWrapping="Wrap" Visibility="Collapsed"
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Style="{StaticResource HintText}" x:Name="MoreNote" Margin="10,6,10,4" Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
         </Popup>

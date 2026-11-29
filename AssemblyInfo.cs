@@ -11,5 +11,5 @@ using System.Windows;
 )]
 
 // Lets TrayTrigger.Tests call internal-only members (e.g. SteamMetadataService.CleanHtmlText)
-// without making them public just for testability. See L-19.
+// without making them public just for testability.
 [assembly: InternalsVisibleTo("TrayTrigger.Tests")]

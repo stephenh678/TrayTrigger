@@ -251,7 +251,6 @@ public partial class SteamMetadataService
     /// region-locked app), as opposed to a transport/network failure. Callers that want to show
     /// a different message for that case (rather than "check your internet connection") can pass
     /// this instead of the two outcomes being indistinguishable through the null return alone.
-    /// See L-25.
     /// </param>
     public async Task<SteamAppDetails?> GetAppDetailsAsync(string appId, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken cancellationToken = default, Action<bool>? onNoStoreData = null)
     {

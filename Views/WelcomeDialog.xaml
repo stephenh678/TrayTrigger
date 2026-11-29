@@ -68,8 +68,7 @@
                 <TextBlock FontSize="{DynamicResource FontSizeBody}" LineHeight="19" TextWrapping="Wrap"
                            Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,6"
                            Text="Better art and game info, before you add your games (optional)."/>
-                <TextBlock FontSize="{DynamicResource FontSizeBody}" LineHeight="18" TextWrapping="Wrap"
-                           Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,14"
+                <TextBlock Style="{StaticResource DescriptionText}" LineHeight="18" Margin="0,0,0,14"
                            Text="Steam's posters and game info need no setup. Two free sites fill in what Steam doesn't have, each with a key from a free account: click Get Free Key, sign in, then copy the key and paste it here."/>
 
                 <!-- SteamGridDB -->
@@ -88,11 +87,11 @@
                              Tag="Paste your SteamGridDB API key here..."/>
                     <Button Grid.Column="1" Content="Check" Command="{Binding SteamGridDbKeyCheck.CheckCommand}"
                             AutomationProperties.Name="Check the SteamGridDB API key"
-                            Style="{StaticResource ModernOutlineButton}" Padding="10,5" Margin="0,0,8,0"/>
+                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                     <Button Grid.Column="2" Content="_Get Free Key..."
                             Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="{x:Static services:SteamGridDbService.KeyPageUrl}"
                             AutomationProperties.Name="Get a free SteamGridDB key"
-                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                            Style="{StaticResource ModernOutlineButton}"/>
                 </Grid>
                 <TextBlock DataContext="{Binding SteamGridDbKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
 
@@ -112,11 +111,11 @@
                              Tag="Paste your RAWG API key here..."/>
                     <Button Grid.Column="1" Content="Check" Command="{Binding RawgKeyCheck.CheckCommand}"
                             AutomationProperties.Name="Check the RAWG API key"
-                            Style="{StaticResource ModernOutlineButton}" Padding="10,5" Margin="0,0,8,0"/>
+                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                     <Button Grid.Column="2" Content="Get Free Key..."
                             Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="{x:Static services:RawgService.KeyPageUrl}"
                             AutomationProperties.Name="Get a free RAWG key"
-                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                            Style="{StaticResource ModernOutlineButton}"/>
                 </Grid>
                 <TextBlock DataContext="{Binding RawgKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
 
@@ -126,12 +125,12 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Foreground="{DynamicResource BrushTextMuted}"
+                        <TextBlock Style="{StaticResource HintText}"
                                    Text="Leave them blank to skip. You can add them later in Settings &gt; Library &amp; Art."/>
                         <Button Style="{StaticResource HelpLinkButton}" Content="More about the keys" Margin="0,3,0,0"
                                 Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/api_keys"/>
                     </StackPanel>
-                    <Button x:Name="NextButton" Grid.Column="1" Content="_Next" Style="{StaticResource ModernAccentButton}" Padding="16,6"
+                    <Button x:Name="NextButton" Grid.Column="1" Content="_Next" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"
                             VerticalAlignment="Bottom" IsDefault="True" Click="OnNextClick"/>
                 </Grid>
             </StackPanel>
@@ -150,8 +149,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="•" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
                                    Margin="0,0,8,0" VerticalAlignment="Top"/>
-                        <TextBlock Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" LineHeight="18" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource BrushTextSecondary}"
+                        <TextBlock Style="{StaticResource DescriptionText}" Grid.Column="1" LineHeight="18"
                                    Text="Scan for Games finds what Steam, GOG, EA, Epic, Ubisoft, Xbox, Battle.net, Rockstar, Amazon Games and itch.io have installed, or drag a game's exe, shortcut or folder onto this window."/>
                     </Grid>
 
@@ -162,8 +160,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="•" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
                                    Margin="0,0,8,0" VerticalAlignment="Top"/>
-                        <TextBlock Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" LineHeight="18" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource BrushTextSecondary}"
+                        <TextBlock Style="{StaticResource DescriptionText}" Grid.Column="1" LineHeight="18"
                                    Text="Launch from the tray icon or a hotkey, even with this window closed."/>
                     </Grid>
 
@@ -174,18 +171,17 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="•" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
                                    Margin="0,0,8,0" VerticalAlignment="Top"/>
-                        <TextBlock Grid.Column="1" FontSize="{DynamicResource FontSizeBody}" LineHeight="18" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource BrushTextSecondary}"
+                        <TextBlock Style="{StaticResource DescriptionText}" Grid.Column="1" LineHeight="18"
                                    Text="Games you add get the low-risk Optimized performance profile while they run, put back when they exit. Choose Off or Aggressive for any game in Edit Game."/>
                     </Grid>
                 </StackPanel>
 
                 <DockPanel LastChildFill="False">
-                    <Button Content="_Back" Style="{StaticResource ModernOutlineButton}" Padding="16,6"
+                    <Button Content="_Back" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}"
                             DockPanel.Dock="Left" Click="OnBackClick"/>
-                    <Button x:Name="ScanButton" Content="_Scan for Games" Style="{StaticResource ModernAccentButton}" Padding="16,6"
+                    <Button x:Name="ScanButton" Content="_Scan for Games" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"
                             DockPanel.Dock="Right" Click="OnScanClick"/>
-                    <Button Content="S_kip for Now" Style="{StaticResource ModernOutlineButton}" Padding="16,6" Margin="0,0,8,0"
+                    <Button Content="S_kip for Now" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"
                             DockPanel.Dock="Right" Click="OnSkipClick"/>
                 </DockPanel>
             </StackPanel>
