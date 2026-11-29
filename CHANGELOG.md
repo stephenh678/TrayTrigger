@@ -8,7 +8,7 @@ Format: one `## x.y.z` heading per stable version (no `v` prefix), then a few bu
 Pre-release builds (`-beta.N`, `-rc.N`) do not get their own section; they roll up into the
 stable version they lead to.
 
-## 2.0.1
+## 2.1.0
 
 - **Activity & History works like an inbox** - anything new has a dot on its row until you click it, the bell in the sidebar shows how many things are new (red when one is a problem), and **Mark All as Read** beside the RECENT heading clears them all. A game's rows from one play count as one. Prefer the old red dot for problems only? Choose **Bell shows problems only** beside Keep. Your history from before the update starts as read.
 - **Cloud saves finish before the launcher closes** - with Close the launcher after this game exits on, GOG Galaxy, the EA app, Epic, Ubisoft Connect, the Xbox app, Battle.net, Rockstar and Amazon Games now close 10 seconds after the game instead of straight away, so they can finish uploading its cloud save, and stay open if you start another game from the same store through TrayTrigger meanwhile. Steam already synced before closing.

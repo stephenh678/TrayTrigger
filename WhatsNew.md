@@ -4,7 +4,7 @@ The short, player-facing notes the "What's new" window shows once after an updat
 feature, no internals. The full write-up for each release stays in CHANGELOG.md. Add a
 `## x.y.z` section here for every stable release (betas use their stable version's section).
 
-## 2.0.1
+## 2.1.0
 
 - **New in Activity & History** - New entries have a dot until you read them, the bell shows how many, and Mark All as Read clears them.
 
