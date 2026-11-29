@@ -1,12 +1,15 @@
 # Activity & History
 
-TrayTrigger changes things for your games and puts them back afterwards: a Performance Profile, tools that start and close with a game, scripts. Activity & History is where it says what it did and what didn't go to plan. Open it from the bell at the bottom of the sidebar, above Exit App.
+TrayTrigger changes things for your games and puts them back afterwards: a Performance Profile, tools that start and close with a game, scripts. Activity & History is where it says what it did and what didn't go to plan. Open it from the bell at the bottom of the sidebar, above Exit TrayTrigger.
 
-## The bell
+## The bell and what's new
 
-- A red dot on the bell means something needs you: a setting that wasn't put back, or a problem since you last opened the page.
-- Opening the page clears the dot for problems you've now seen. Something that's still wrong keeps it until it's fixed.
-- When the window is hidden, the tray icon's tooltip and a first row in the tray menu say how many things need attention. That row opens the page.
+- Anything TrayTrigger notes is new until you've read it, like mail in an inbox. A new row has a small dot at its left, and the RECENT heading says how many are new ("3 new").
+- The bell shows how many things are new. A game's rows from one play (Played, its display and sound) count as one. The number is red when one of them is a problem, or something under Needs attention is waiting; otherwise it's in the accent colour.
+- Click a new row to read it: its dot goes and the count drops. **Mark All as Read**, beside "3 new", reads everything at once. Neither touches Needs attention; those items go when they're fixed.
+- Opening the page doesn't read anything by itself.
+- Rather not see a count? Set the dropdown beside Keep to **Bell shows problems only**: the bell then shows only a red dot while a problem needs you, and opening the page clears it for problems you've now seen. New rows still get their dot on the page.
+- When the window is hidden, the tray icon's tooltip and a first row in the tray menu say how many things need attention. That row opens the page. These count problems only, so a normal game doesn't add one.
 
 ## Needs attention
 
@@ -45,7 +48,7 @@ Right-click a row for more:
 - **Open the log**: opens debug.log in your editor. It opens the file, not the place the entry is in; the log is cleared and rolls over, so an old entry may have no lines left, and some lines only appear with Verbose logging on.
 - **Remove This Entry**: after a confirmation, removes the row and every time it happened (a row that says 7 TIMES removes all seven). It isn't offered for a Critical row while its setting is still under Needs attention, because that is a PC left changed; once the setting is back, the row can go, even if an older entry in it was never marked FIXED. Only the entries the row shows go: with a search or tab narrowing the list, the times it hides stay. Removing can't be undone.
 
-Games you add and changes to performance settings - Performance Profiles, CPU Cores, DLSS Override and System tweaks - are listed, quietly - no notification and no dot - because they decide what TrayTrigger changes on your PC. Other settings you change aren't listed: you're already looking at the result.
+Games you add and changes to performance settings - Performance Profiles, CPU Cores, DLSS Override and System tweaks - are listed, quietly - new on the page and the bell, but no notification - because they decide what TrayTrigger changes on your PC. Other settings you change aren't listed: you're already looking at the result.
 
 ## Notifications
 

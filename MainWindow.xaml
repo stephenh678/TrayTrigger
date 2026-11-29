@@ -279,11 +279,12 @@
                             </DockPanel>
                         </Button>
 
-                        <!-- The bell: a red dot while something needs attention, and the way into Activity & History.
-                             The only indicator in the sidebar; the count is in the page header. -->
+                        <!-- The bell: the way into Activity & History, with how many things are new on it, red when one is a
+                             problem or something needs attention. With "Bell shows problems only", a red dot instead, only for problems.
+                             The only indicator in the sidebar. -->
                         <Button Command="{Binding SelectActivityCommand}" views:FocusGroup.IsCurrent="{Binding IsActivityView}" Margin="0,0,0,6"
-                                AutomationProperties.Name="{Binding ActivityVM.HeaderStatus, StringFormat='Activity and History, {0}'}"
-                                ToolTip="{Binding ActivityVM.HeaderStatus, StringFormat='Activity &amp; History · {0}'}">
+                                AutomationProperties.Name="{Binding ActivityVM.BellStatus, StringFormat='Activity and History, {0}'}"
+                                ToolTip="{Binding ActivityVM.BellStatus, StringFormat='Activity &amp; History · {0}'}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButton}">
                                     <Style.Triggers>
@@ -300,7 +301,25 @@
                                                TextAlignment="Center" VerticalAlignment="Center"/>
                                     <Ellipse Width="8" Height="8" Fill="{DynamicResource BrushDanger}" Stroke="{DynamicResource BrushSurface}" StrokeThickness="1"
                                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0"
-                                             Visibility="{Binding ActivityVM.HasAttention, Converter={StaticResource BoolToVis}}"/>
+                                             Visibility="{Binding ActivityVM.ShowBellDot, Converter={StaticResource BoolToVis}}"/>
+                                    <!-- The count: over the bell's top right corner, as a mail app's unread count. -->
+                                    <Border MinWidth="15" Height="15" Padding="3,0" CornerRadius="{DynamicResource RadiusLarge}"
+                                            BorderBrush="{DynamicResource BrushSurface}" BorderThickness="1"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-7,0" IsHitTestVisible="False"
+                                            Visibility="{Binding ActivityVM.ShowBellCount, Converter={StaticResource BoolToVis}}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource BrushAccent}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ActivityVM.BellCountIsAlarm}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource BrushDangerSolid}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding ActivityVM.BellCountText}" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushTextOnSolid}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
                                 </Grid>
                                 <TextBlock Text="Activity" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
                                     <TextBlock.Style>

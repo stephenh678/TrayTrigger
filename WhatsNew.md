@@ -6,6 +6,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.0.1
 
+- **New in Activity & History** - New entries have a dot until you read them, the bell shows how many, and Mark All as Read clears them.
+
 - **Cloud saves finish first** - When TrayTrigger closes a game's launcher after you play, it now waits 10 seconds so your cloud save can finish uploading.
 
 - **Your setup at a glance** - About > This Install shows what TrayTrigger is set to do on this PC, and each figure takes you to its setting.

@@ -1814,11 +1814,13 @@ public partial class App
                 _skipSettingsSaveOnExit = true;
                 if (!empty && ActivityService.Current is { } activity)
                 {
-                    activity.Record(ActivityLevel.Activity, "Updated to 1.6.1", detail: "From 1.6.0.");
+                    var readSample = activity.Record(ActivityLevel.Activity, "Updated to 1.6.1", detail: "From 1.6.0.");
                     var fixedSample = activity.Record(ActivityLevel.Critical, "Hades: couldn't put back Windows' multimedia scheduler settings", subject: "Hades",
                         detail: "Put Back on this page tries again. Windows Settings can also change them back by hand.", groupKey: "sample.fixed");
                     activity.MarkFixed([fixedSample.Id]);
-                    activity.Record(ActivityLevel.Activity, "The startup scan found 3 new games", detail: "Add them with Scan for Games on the Library page.");
+                    var readScan = activity.Record(ActivityLevel.Activity, "The startup scan found 3 new games", detail: "Add them with Scan for Games on the Library page.");
+                    // Two already read, so the capture shows read rows beside new ones.
+                    activity.MarkRead([readSample.Id, readScan.Id]);
                     activity.Record(ActivityLevel.Activity, "Played Hades · 48m", subject: "Hades",
                         detail: "Played: from 18:02 to 18:50 · launched through Steam.\nProfile: Off · nothing changed.", groupKey: "played|hades");
                     activity.Record(ActivityLevel.Change, "Played Overwatch · 2h 17m", subject: "Overwatch",

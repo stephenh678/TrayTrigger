@@ -10,6 +10,7 @@ stable version they lead to.
 
 ## 2.0.1
 
+- **Activity & History works like an inbox** - anything new has a dot on its row until you click it, the bell in the sidebar shows how many things are new (red when one is a problem), and **Mark All as Read** beside the RECENT heading clears them all. A game's rows from one play count as one. Prefer the old red dot for problems only? Choose **Bell shows problems only** beside Keep. Your history from before the update starts as read.
 - **Cloud saves finish before the launcher closes** - with Close the launcher after this game exits on, GOG Galaxy, the EA app, Epic, Ubisoft Connect, the Xbox app, Battle.net, Rockstar and Amazon Games now close 10 seconds after the game instead of straight away, so they can finish uploading its cloud save, and stay open if you start another game from the same store through TrayTrigger meanwhile. Steam already synced before closing.
 
 - **A Defender exclusion that couldn't be removed is never forgotten** - if you decline the prompt to remove a game's Defender exclusion when it exits, Put Back in Activity & History still offers it after TrayTrigger closes and starts again.

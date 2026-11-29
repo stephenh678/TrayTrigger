@@ -235,6 +235,11 @@ public class AppSettings
     /// default. Any other value in a hand-edited settings.json reads as the default.
     /// </summary>
     public int ActivityRetentionDays { get; set; } = ActivityService.DefaultRetentionDays;
+    /// <summary>
+    /// What the Activity bell in the sidebar shows, set by the dropdown on the Activity &amp; History page: a count of
+    /// everything new (true, the default), or only a red dot while a problem needs attention (false).
+    /// </summary>
+    public bool ActivityBellCountsAll { get; set; } = true;
     public bool AutoCheckForUpdates { get; set; } = true;
     public bool IncludePrereleaseUpdates { get; set; } = false;
     public bool HasSeenPerformanceProfileMigrationPrompt { get; set; } = false;
