@@ -12,6 +12,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 - **Your setup at a glance** - About > This Install shows what TrayTrigger is set to do on this PC, and each figure takes you to its setting.
 
+- **A more consistent look** - Buttons, hearts, list columns and wording now match across every page and dialog, with one Play button everywhere.
+
 - **Safer put-back and restore** - A game's Defender exclusion that couldn't be removed is offered again after a restart, and a damaged backup is refused instead of half-restored.
 
 ## 2.0.0
