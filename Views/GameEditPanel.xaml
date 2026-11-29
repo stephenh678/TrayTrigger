@@ -136,7 +136,7 @@
                             <CheckBox Content="Hide this game from the library"
                                       IsChecked="{Binding IsHidden}"
                                       Style="{StaticResource ModernCheckBox}"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Left out of the library and the tray menu, and never suggested again by a scan. Unhide it from the Library's Hidden tab." Margin="22,3,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Left out of the library and the tray menu, and never suggested again by a scan. Unhide it from the Library's Hidden tab." Margin="24,3,0,12"/>
 
                             <!-- Force Apply Steam Overlay Tag Option - pointless for a game that already
                                  launches through Steam (its card carries the badge anyway). -->
@@ -144,7 +144,7 @@
                                 <CheckBox Content="Use the Steam badge instead of the Local badge"
                                           IsChecked="{Binding ForceSteamOverlayTag}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Cosmetic only, for a game with no launcher: shows the Steam logo on the library card in place of the Local badge. It doesn't change how the game launches." Margin="22,3,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Cosmetic only, for a game with no launcher: shows the Steam logo on the library card in place of the Local badge. It doesn't change how the game launches." Margin="24,3,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -236,7 +236,7 @@
                                       </StackPanel>
                                         <WrapPanel DockPanel.Dock="Bottom">
                                             <Button Content="Choose Image..." Command="{Binding ChooseHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a hero banner"
-                                                    Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                                                    Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                             <Button Content="Use Automatic" Command="{Binding UseAutomaticHeroCommand}" AutomationProperties.Name="Use the automatic hero banner"
                                                     Style="{StaticResource ModernGhostButton}" Margin="0,0,2,0"/>
                                             <Button Command="{Binding FindHeroAgainCommand}" AutomationProperties.Name="Look for the hero banner again" ToolTip="Find again"
@@ -309,7 +309,7 @@
                                 </TextBlock>
                                                 <WrapPanel>
                                                     <Button Content="Choose..." Command="{Binding BrowseCoverCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a poster"
-                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,4"/>
+                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,4"/>
                                                     <Button Content="Use Automatic" Command="{Binding UseAutomaticPosterCommand}" AutomationProperties.Name="Use the automatic poster"
                                                             Style="{StaticResource ModernGhostButton}" Margin="0,0,2,4"/>
                                                     <Button Command="{Binding FindPosterAgainCommand}" AutomationProperties.Name="Look for the poster again" ToolTip="Find again"
@@ -346,7 +346,7 @@
                                 </TextBlock>
                                                 <WrapPanel>
                                                     <Button Content="Choose..." Command="{Binding BrowseIconCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose an icon"
-                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,4"/>
+                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,4"/>
                                                     <Button Content="Use Automatic" Command="{Binding UseAutomaticIconCommand}" AutomationProperties.Name="Use the automatic icon"
                                                             Style="{StaticResource ModernGhostButton}" Margin="0,0,0,4"/>
                                                 </WrapPanel>
@@ -387,14 +387,14 @@
                                     <StackPanel Visibility="{Binding CanOfferLaunchDirectly, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="{Binding LaunchDirectlyLabel}" IsChecked="{Binding LaunchDirectly}"
                                                   Style="{StaticResource ModernCheckBox}"/>
-                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding LaunchDirectlyHint}" Margin="22,3,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding LaunchDirectlyHint}" Margin="24,3,0,0"/>
                                     </StackPanel>
                                     <!-- Hidden for itch.io entries: the itch app isn't involved in starting the game. -->
                                     <StackPanel Visibility="{Binding CanOfferCloseLauncher, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="Close the launcher after this game exits" IsChecked="{Binding CloseLauncherOnExit}"
                                                   Style="{StaticResource ModernCheckBox}" Margin="0,8,0,0"
                                                   ToolTip="For Steam, this also starts the client minimized to the tray when TrayTrigger has to open it, so only the game appears."/>
-                                        <TextBlock Style="{StaticResource HintText}" Text="Frees the memory a client keeps after you stop playing. Leave it off if you keep the client open for downloads or chat." Margin="22,3,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="Frees the memory a client keeps after you stop playing. Leave it off if you keep the client open for downloads or chat." Margin="24,3,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -424,7 +424,7 @@
                                 <CheckBox Content="Launch through the Steam client (steam://rungameid/) instead of the executable"
                                           IsChecked="{Binding IsSteamGame}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Only for a game installed in your Steam library: keeps Steam's overlay, cloud saves and playtime." Margin="22,3,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Only for a game installed in your Steam library: keeps Steam's overlay, cloud saves and playtime." Margin="24,3,0,0"/>
                             </StackPanel>
 
                             <!-- Executable Path -->
@@ -830,7 +830,7 @@
                             </Grid>
                             <TextBlock Text="{Binding PreLaunchScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,-6,0,10"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,8,0" Command="{Binding NewPreLaunchScriptCommand}" views:GamepadNavigator.Skip="True"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
                                 <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditPreLaunchScriptCommand}"/>
                             </StackPanel>
@@ -861,7 +861,7 @@
                             </Grid>
                             <TextBlock Text="{Binding PostExitScriptError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
+                                <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,8,0" Command="{Binding NewPostExitScriptCommand}" views:GamepadNavigator.Skip="True"
                                         IsEnabled="{Binding CanEditPostExitScript}"
                                         ToolTip="Create a new PowerShell script of your own from the blank template, in the scripts folder, and open it for editing"/>
                                 <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditPostExitScriptCommand}"/>
@@ -904,7 +904,7 @@
                             <CheckBox Content="Wait for the pre-launch script to finish before starting the game"
                                       IsChecked="{Binding WaitForPreLaunchScript}" IsEnabled="{Binding HasPreLaunchScript}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
-                            <DockPanel Margin="22,0,0,6" LastChildFill="True" IsEnabled="{Binding HasPreLaunchScript}">
+                            <DockPanel Margin="24,0,0,6" LastChildFill="True" IsEnabled="{Binding HasPreLaunchScript}">
                                 <TextBox x:Name="PreLaunchTimeoutBox" AutomationProperties.Name="Pre-launch script timeout in seconds" AutomationProperties.HelpText="{Binding PreLaunchTimeoutError, TargetNullValue=''}"
                                          DockPanel.Dock="Left" Width="64" TextAlignment="Center" Text="{Binding PreLaunchScriptTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource ValidatedTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -970,7 +970,7 @@
                             <CheckBox Content="Enable scripts" IsChecked="{Binding ScriptsEnabled}" Margin="0,8,0,0"
                                       Style="{StaticResource ModernCheckBox}"
                                       AutomationProperties.Name="Enable scripts"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes." Margin="22,3,0,0"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes." Margin="24,3,0,0"/>
                         </StackPanel>
                     </Border>
 

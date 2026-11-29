@@ -143,12 +143,12 @@
                         <StackPanel Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}">
                             <CheckBox Content="Run as administrator" IsChecked="{Binding RunAsAdmin}"
                                       Style="{StaticResource ModernCheckBox}"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Windows asks for permission with its own prompt each time. Programs that always need admin get that prompt even with this off. Declining it just leaves the tool closed." Margin="22,3,0,12"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Windows asks for permission with its own prompt each time. Programs that always need admin get that prompt even with this off. Declining it just leaves the tool closed." Margin="24,3,0,12"/>
 
                             <StackPanel Visibility="{Binding IsScript, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Hide window" IsChecked="{Binding HideWindow}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Runs the script with no window; what it prints goes to TrayTrigger's log (not when it also runs as administrator). A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager." Margin="22,3,0,12"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Runs the script with no window; what it prints goes to TrayTrigger's log (not when it also runs as administrator). A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager." Margin="24,3,0,12"/>
                             </StackPanel>
 
                             <!-- A program only: a script has pre-launch scripts, and a Store app can't be told apart when it's already running.
@@ -160,13 +160,13 @@
 
                                 <CheckBox Content="Start it, unless it's already running" IsChecked="{Binding StartWithGames}"
                                           Style="{StaticResource ModernCheckBox}"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, for a program like MSI Afterburner or SimHub that you'd otherwise start with Windows." Margin="22,3,0,8"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, for a program like MSI Afterburner or SimHub that you'd otherwise start with Windows." Margin="24,3,0,8"/>
 
                                 <!-- Both only mean something with Start chosen, so they're greyed out without it. -->
-                                <StackPanel IsEnabled="{Binding StartWithGames}" Margin="22,0,0,0">
+                                <StackPanel IsEnabled="{Binding StartWithGames}" Margin="24,0,0,0">
                                     <CheckBox Content="Wait before starting the game" IsChecked="{Binding WaitBeforeGame}"
                                               Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
-                                    <DockPanel Margin="22,0,0,8" LastChildFill="True" IsEnabled="{Binding WaitBeforeGame}">
+                                    <DockPanel Margin="24,0,0,8" LastChildFill="True" IsEnabled="{Binding WaitBeforeGame}">
                                         <TextBox AutomationProperties.Name="Seconds to wait before starting the game" DockPanel.Dock="Left" Width="64" TextAlignment="Center"
                                                  Text="{Binding WaitBeforeGameSeconds, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource ModernTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -175,17 +175,17 @@
 
                                     <CheckBox Content="Close it when the game exits" IsChecked="{Binding CloseAfterGames}"
                                               Style="{StaticResource ModernCheckBox}"/>
-                                    <TextBlock Style="{StaticResource HintText}" Text="Only the copy TrayTrigger started, once your last game has closed. One you opened yourself is left running. It's asked to close, and ended if it's still open a few seconds later. Windows asks for permission to close a program running as administrator." Margin="22,3,0,6"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Only the copy TrayTrigger started, once your last game has closed. One you opened yourself is left running. It's asked to close, and ended if it's still open a few seconds later. Windows asks for permission to close a program running as administrator." Margin="24,3,0,6"/>
                                 </StackPanel>
 
                                 <CheckBox Content="Close it, every running copy" IsChecked="{Binding CloseForGames}"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,6,0,0"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, so Discord, OneDrive or a browser isn't using memory and the graphics card while you play. It's asked to close, and ended if it's still open a few seconds later; the game waits meanwhile. Windows asks for permission to close a program running as administrator." Margin="22,3,0,8"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Just before any game TrayTrigger launches, so Discord, OneDrive or a browser isn't using memory and the graphics card while you play. It's asked to close, and ended if it's still open a few seconds later; the game waits meanwhile. Windows asks for permission to close a program running as administrator." Margin="24,3,0,8"/>
                                 <!-- Only means something with Close chosen, so it's greyed out without it. -->
                                 <StackPanel IsEnabled="{Binding CloseForGames}" Margin="22,0,0,0">
                                     <CheckBox Content="Open it again when the game exits" IsChecked="{Binding ReopenAfterGames}"
                                               Style="{StaticResource ModernCheckBox}"/>
-                                    <TextBlock Style="{StaticResource HintText}" Text="Started again once your last game has closed, unless you've opened it yourself in the meantime." Margin="22,3,0,6"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Started again once your last game has closed, unless you've opened it yourself in the meantime." Margin="24,3,0,6"/>
                                 </StackPanel>
                                 <!-- Which games: every game, or only those in the collections picked. Greyed out with nothing chosen above. -->
                                 <StackPanel IsEnabled="{Binding HasGameAction}" Margin="0,4,0,8">
@@ -227,7 +227,7 @@
         <DockPanel Grid.Row="3" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
-                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,10,0" MinWidth="90"/>
+                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0" MinWidth="90"/>
                 <Button Content="_Save Changes" Command="{Binding SaveCommand}" IsDefault="True"
                         Style="{StaticResource ModernAccentButton}" MinWidth="120"/>
             </StackPanel>

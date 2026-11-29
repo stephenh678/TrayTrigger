@@ -359,7 +359,7 @@
                                                             Visibility="{Binding HasDriverCheck, Converter={StaticResource BoolToVis}}">
                                                     <Button Content="Get Driver" Command="{Binding GetDriverCommand}"
                                                             Visibility="{Binding ShowGetDriver, Converter={StaticResource BoolToVis}}"
-                                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,6,0"/>
+                                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
                                                     <Button Content="{Binding CheckButtonText}" Command="{Binding CheckDriverCommand}"
                                                             ToolTip="{Binding CheckButtonToolTip}"
                                                             Style="{StaticResource ModernOutlineButton}"/>
@@ -700,7 +700,7 @@
                                 </DockPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                     <Button Content="{Binding StutterRunButtonText}" Command="{Binding RunStutterCheckCommand}"
-                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,6,0"
+                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"
                                             AutomationProperties.Name="Run Stutter Check"/>
                                     <Button Content="Copy Results" Command="{Binding CopyStutterResultsCommand}"
                                             Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}"
@@ -805,7 +805,7 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                     <Button Content="Apply Performance Preset" Command="{Binding ApplyRecommendedPresetCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
-                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,6,0"/>
+                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
                                     <Button Content="Put Back Preset" Command="{Binding ResetDefaultsCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
                                             Style="{StaticResource ModernOutlineButton}"/>

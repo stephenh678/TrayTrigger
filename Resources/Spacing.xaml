@@ -24,4 +24,8 @@
     <Thickness x:Key="ButtonPaddingHero">12,8</Thickness>
     <!-- A ghost button that is a glyph alone (a close X) or a word inline with text. -->
     <Thickness x:Key="ButtonPaddingCompact">6,3</Thickness>
+
+    <!-- Two spacings kept as numbers, since each shares its margin with a top or bottom that varies (LayoutSpacingGuardTests
+         holds them): 8 between two buttons side by side, and 24 to indent what sits under a checkbox (its hint, or the
+         options it turns on), which lines it up with the checkbox's label: ModernCheckBox's 16 box and 8 gap. -->
 </ResourceDictionary>

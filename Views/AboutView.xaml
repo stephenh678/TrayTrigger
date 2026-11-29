@@ -828,7 +828,7 @@
                             </Border>
                             <WrapPanel>
                                 <Button Content="Report an Issue" Command="{Binding OpenGitHubIssuesCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                 <Button Content="GitHub Repository" Command="{Binding OpenGitHubCommand}"
                                         Style="{StaticResource ModernOutlineButton}"/>
                             </WrapPanel>
@@ -854,13 +854,13 @@
                             </Border>
                             <WrapPanel Margin="0,0,0,-6">
                                 <Button Content="Website" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://stephenh678.github.io/TrayTrigger/"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Online Help" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/wiki"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Ask a Question" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Release Notes" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/releases"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Security Policy" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/blob/main/SECURITY.md"
                                         Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
                             </WrapPanel>

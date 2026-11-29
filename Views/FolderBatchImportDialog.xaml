@@ -45,7 +45,7 @@
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button Content="Select All" Command="{Binding SelectAllCommand}" 
-                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                 <Button Content="Deselect All" Command="{Binding DeselectAllCommand}" 
                         Style="{StaticResource ModernOutlineButton}"/>
             </StackPanel>

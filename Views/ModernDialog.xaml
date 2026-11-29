@@ -49,11 +49,11 @@
             <DockPanel Grid.Row="1" LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button x:Name="CancelBtn" Content="Cancel" 
-                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,10,0" 
+                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" 
                             IsCancel="True" Click="OnCancelClick"/>
 
                     <Button x:Name="SecondaryBtn" Content="Minimize to Tray" 
-                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,10,0" 
+                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" 
                             Visibility="Collapsed" Click="OnSecondaryClick"/>
                     
                     <Button x:Name="ConfirmBtn" Content="Remove" 

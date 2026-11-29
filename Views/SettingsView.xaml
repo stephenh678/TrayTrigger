@@ -1378,7 +1378,7 @@
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPreLaunchScriptCommand}"
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,8,0" Command="{Binding NewDefaultPreLaunchScriptCommand}"
                                             ToolTip="Create a new script of your own from the blank template, in the scripts folder, and open it for editing"/>
                                     <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditDefaultPreLaunchScriptCommand}"/>
                                 </StackPanel>
@@ -1405,7 +1405,7 @@
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,6,0" Command="{Binding NewDefaultPostExitScriptCommand}"
+                                    <Button Style="{StaticResource ModernOutlineButton}" Content="New Script..." Margin="0,0,8,0" Command="{Binding NewDefaultPostExitScriptCommand}"
                                             IsEnabled="{Binding CanEditDefaultPostExitScript}"
                                             ToolTip="Create a new script of your own from the blank template, in the scripts folder, and open it for editing"/>
                                     <Button Style="{StaticResource ModernOutlineButton}" Content="Open in Editor" Command="{Binding EditDefaultPostExitScriptCommand}"/>
@@ -1423,7 +1423,7 @@
                                 <CheckBox Content="Wait for the default pre-launch script to finish before starting the game"
                                           IsChecked="{Binding DefaultWaitForPreLaunchScript}" IsEnabled="{Binding HasDefaultPreLaunchScript}"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
-                                <DockPanel Margin="22,0,0,6" LastChildFill="True" IsEnabled="{Binding HasDefaultPreLaunchScript}">
+                                <DockPanel Margin="24,0,0,6" LastChildFill="True" IsEnabled="{Binding HasDefaultPreLaunchScript}">
                                     <TextBox AutomationProperties.Name="Default pre-launch script timeout in seconds" DockPanel.Dock="Left" Width="64" TextAlignment="Center" Text="{Binding DefaultPreLaunchScriptTimeoutSeconds, UpdateSourceTrigger=LostFocus}"
                                              Style="{StaticResource ModernTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock Style="{StaticResource HintText}" Text="{Binding DefaultPreLaunchTimeoutHint}" VerticalAlignment="Center"/>
@@ -1544,9 +1544,9 @@
                             <DockPanel LastChildFill="True">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Open Log" Command="{Binding OpenLogFileCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                     <Button Content="Clear Log" Command="{Binding ClearLogCommand}"
-                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                     <Button Content="Open Folder" Command="{Binding OpenLogFolderCommand}"
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </StackPanel>
@@ -1568,7 +1568,7 @@
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="Copy Diagnostic Info"
                                             Command="{Binding DataContext.CopySystemInfoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"
+                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"
                                             ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
                                     <Button Content="Save Report..."
                                             Command="{Binding DataContext.SaveDiagnosticReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -1668,7 +1668,7 @@
                                     </CheckBox>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                         <Button Content="Back Up..." Command="{Binding BackUpCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0"/>
+                                                Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                         <Button Content="Restore..." Command="{Binding RestoreCommand}"
                                                 Style="{StaticResource ModernOutlineButton}"/>
                                     </StackPanel>
