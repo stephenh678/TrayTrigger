@@ -97,7 +97,7 @@ public partial class PerformanceProfileService
     /// <summary>What isn't back the way it was, for the state's text and tests.</summary>
     public IReadOnlyList<string> UnrestoredItems
     {
-        get { lock (_lock) return _unrestored.Select(u => u.What).ToList(); }
+        get { lock (_lock) return StillChangedLocked().ToList(); }
     }
 
     /// <summary>Set while a retry runs: what it still can't put back stays noted by the entry being retried, not by a second one.</summary>
@@ -328,7 +328,7 @@ public partial class PerformanceProfileService
     private void PublishUnrestoredState()
     {
         List<string> all;
-        lock (_lock) all = _unrestored.Select(u => u.What).Distinct().ToList();
+        lock (_lock) all = StillChangedLocked().Distinct().ToList();
         if (all.Count == 0)
         {
             ActivityService.Current?.ClearState(UnrestoredActivityKey);
@@ -352,25 +352,57 @@ public partial class PerformanceProfileService
     /// </summary>
     public bool RetryUnrestored()
     {
-        List<(string What, Func<bool> Retry, object? Key)> pending;
-        lock (_lock)
+        // One retry at a time. A second Put Back while one runs (the button pressed again, or the exit
+        // prompt meanwhile) waits for it and gives its outcome: starting over would find the list empty
+        // and call everything back while the first is still asking Windows for permission.
+        if (!_retryGate.TryEnter())
         {
-            pending = _unrestored.ToList();
-            _unrestored.Clear();
-            _retryPass++;
+            _retryGate.Enter();
+            _retryGate.Exit();
+            lock (_lock) return _unrestored.Count == 0 && _retrying.Count == 0;
         }
-        var fixedNow = new List<string>();
-        foreach (var item in pending)
+        try
         {
-            bool ok;
-            try { ok = item.Retry(); }
-            catch (Exception ex) { LoggingService.Warn("PerformanceProfile", $"Retrying {item.What} failed: {ex.Message}"); ok = false; }
-            if (ok) fixedNow.Add(item.What);
-            else lock (_lock) _unrestored.Add(item);
+            List<(string What, Func<bool> Retry, object? Key)> pending;
+            lock (_lock)
+            {
+                pending = _unrestored.ToList();
+                _unrestored.Clear();
+                // Still not back until each is tried: the exit prompt and the NEEDS ATTENTION item go on counting them.
+                _retrying.AddRange(pending);
+                _retryPass++;
+            }
+            var fixedNow = new List<string>();
+            foreach (var item in pending)
+            {
+                bool ok;
+                try { ok = item.Retry(); }
+                catch (Exception ex) { LoggingService.Warn("PerformanceProfile", $"Retrying {item.What} failed: {ex.Message}"); ok = false; }
+                if (ok) fixedNow.Add(item.What);
+                lock (_lock)
+                {
+                    _retrying.Remove(item);
+                    if (!ok) _unrestored.Add(item);
+                }
+            }
+            ReportPutBack(fixedNow);
+            lock (_lock) return _unrestored.Count == 0;
         }
-        ReportPutBack(fixedNow);
-        lock (_lock) return _unrestored.Count == 0;
+        finally
+        {
+            _retryGate.Exit();
+        }
     }
+
+    /// <summary>Held by the one <see cref="RetryUnrestored"/> running.</summary>
+    private readonly Lock _retryGate = new();
+
+    /// <summary>What the running <see cref="RetryUnrestored"/> has taken off <see cref="_unrestored"/> and not finished
+    /// trying. Counted as still changed until it is back.</summary>
+    private readonly List<(string What, Func<bool> Retry, object? Key)> _retrying = new();
+
+    /// <summary>Everything not back yet, including what a retry is working on. Call with <see cref="_lock"/> held.</summary>
+    private IEnumerable<string> StillChangedLocked() => _unrestored.Concat(_retrying).Select(u => u.What);
 
     /// <summary>
     /// Tells Activity &amp; History that something a restore couldn't put back is back now, by
@@ -382,7 +414,8 @@ public partial class PerformanceProfileService
         List<string> reported = new();
         lock (_lock)
         {
-            stillLeft = _unrestored.Count;
+            // A later restore can get here while a retry is still working on the rest.
+            stillLeft = _unrestored.Count + _retrying.Count;
             if (stillLeft == 0)
             {
                 reported = _unrestoredEntryIds.ToList();
@@ -918,7 +951,7 @@ public partial class PerformanceProfileService
         {
             if (_activeSessionKeys.Count > 0 && _snapshot != null && !IsLeftoverOnly(_snapshot))
                 return new PutBackCheck(true, _backend.IsElevated ? [] : AdminPutBacks(_snapshot));
-            return new PutBackCheck(false, _unrestored.Select(u => u.What).Distinct().ToList());
+            return new PutBackCheck(false, StillChangedLocked().Distinct().ToList());
         }
     }
 

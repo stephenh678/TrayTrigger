@@ -557,7 +557,7 @@ public sealed class BackupService
     private static void WriteSettings(AppSettings settings, string path)
     {
         string temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings));
+        StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings));
         StorageService.SafeReplaceFile(temp, path);
     }
 

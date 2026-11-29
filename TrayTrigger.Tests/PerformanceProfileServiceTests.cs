@@ -43,7 +43,9 @@ public class PerformanceProfileServiceTests : IDisposable
         public bool ActivateUltimatePowerPlan() { ActiveScheme = "ultimate"; Log.Add("power:ultimate"); return true; }
         /// <summary>Models a power plan Windows won't switch back to (deleted, or held by a policy).</summary>
         public bool RefusePowerScheme;
-        public void SetActivePowerScheme(string schemeGuid) { if (RefusePowerScheme) return; ActiveScheme = schemeGuid; Log.Add("power:" + schemeGuid); }
+        /// <summary>Runs before a power plan switch, so a test can hold a retry part-way through.</summary>
+        public Action? BeforeSetPowerScheme;
+        public void SetActivePowerScheme(string schemeGuid) { BeforeSetPowerScheme?.Invoke(); if (RefusePowerScheme) return; ActiveScheme = schemeGuid; Log.Add("power:" + schemeGuid); }
 
         public int? ReadHklmDword(string subKey, string valueName) => Hklm.GetValueOrDefault(subKey + "|" + valueName) as int?;
         public string? ReadHklmString(string subKey, string valueName) => Hklm.GetValueOrDefault(subKey + "|" + valueName) as string;
@@ -221,6 +223,41 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.True(_service.RetryUnrestored());
         Assert.Equal("381b4222-f694-41f0-9685-ff5bb260df2e", _backend.ActiveScheme);
         Assert.Empty(_service.UnrestoredItems);
+    }
+
+    /// <summary>
+    /// Put Back pressed while another Put Back is still working (waiting on Windows' permission prompt, say): what it
+    /// is working on still counts as changed, so Exit still asks, and the second waits for the first instead of
+    /// finding nothing and calling everything back.
+    /// </summary>
+    [Fact]
+    public async Task RetryUnrestored_WhileAnotherRuns_StillCountsItsItems_AndWaitsForIt()
+    {
+        var game = Game("g", _exeA, PerformanceProfileMode.Optimized);
+        Assert.True(_service.BeginGameSession(game));
+        _backend.RefusePowerScheme = true;
+        Assert.True(_service.EndGameSession("g"));
+        _backend.RefusePowerScheme = false;
+
+        using var inRetry = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        int switches = 0;
+        _backend.BeforeSetPowerScheme = () => { Interlocked.Increment(ref switches); inRetry.Set(); release.Wait(TimeSpan.FromSeconds(10)); };
+
+        var first = Task.Run(_service.RetryUnrestored);
+        Assert.True(inRetry.Wait(TimeSpan.FromSeconds(5)));
+
+        Assert.Equal(["the power plan"], _service.UnrestoredItems);
+        Assert.Equal(["the power plan"], _service.CheckPutBacks().Items);
+
+        var second = Task.Run(_service.RetryUnrestored);
+        Assert.NotSame(second, await Task.WhenAny(second, Task.Delay(200)));
+
+        release.Set();
+        Assert.True(await first.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.True(await second.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal(1, switches);
+        Assert.Empty(_service.CheckPutBacks().Items);
     }
 
     /// <summary>A restore that worked leaves nothing behind to report.</summary>

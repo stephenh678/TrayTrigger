@@ -336,7 +336,6 @@ public class UpdateService
         }
 
         LoggingService.Info("Update", $"Verified {asset.Name} (SHA-256 {actualHash}).");
-        lock (VerifiedDownloads) { VerifiedDownloads[downloaded] = actualHash; }
 
         string? signatureProblem = CheckInstallerSignature(downloaded);
         if (signatureProblem != null)
@@ -346,6 +345,8 @@ public class UpdateService
             throw new UpdateVerificationException(signatureProblem);
         }
 
+        // Recorded only once every check has passed: the record is what lets LaunchInstallerAndExit run it.
+        lock (VerifiedDownloads) { VerifiedDownloads[downloaded] = actualHash; }
         return downloaded;
     }
 
@@ -567,10 +568,6 @@ public class UpdateService
         return targetPath;
     }
 
-    /// <summary>
-    /// Where <see cref="DownloadAssetAsync"/> puts installers. The installer's uninstaller
-    /// deletes the same folder (see setup.iss RemoveDownloadedInstallers).
-    /// </summary>
     /// <summary>Installer path to the SHA-256 it was verified against, for the re-check at launch.</summary>
     private static readonly Dictionary<string, string> VerifiedDownloads = new(StringComparer.OrdinalIgnoreCase);
 
@@ -579,6 +576,10 @@ public class UpdateService
         lock (VerifiedDownloads) { return VerifiedDownloads.GetValueOrDefault(installerPath); }
     }
 
+    /// <summary>
+    /// Where <see cref="DownloadAssetAsync"/> puts installers. The installer's uninstaller
+    /// deletes the same folder (see setup.iss RemoveDownloadedInstallers).
+    /// </summary>
     public static string DownloadFolder => Path.Combine(Path.GetTempPath(), "TrayTriggerUpdates");
 
     /// <summary>

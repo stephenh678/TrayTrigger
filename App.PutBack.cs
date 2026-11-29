@@ -59,7 +59,25 @@ public partial class App
             "Windows may ask for your permission. If you close anyway, TrayTrigger offers again the next time it starts, and Activity & History keeps a reminder.",
             primaryText: "Close Anyway", secondaryText: "Put Back Now", cancelText: "Stay Open",
             iconType: Views.DialogIconType.Warning);
-        if (choice == Views.DialogResultOption.Secondary) _performanceProfileService!.RetryUnrestored();
+        if (choice == Views.DialogResultOption.Secondary)
+        {
+            bool allBack;
+            try { allBack = _performanceProfileService!.RetryUnrestored(); }
+            catch (Exception ex)
+            {
+                LoggingService.Error("App", "Putting back before closing failed", ex);
+                allBack = false;
+            }
+            if (!allBack)
+            {
+                // They chose to put things back first: closing anyway would leave them changed without a word.
+                // Stay open, so the warning and Activity & History's Put Back are there to try again.
+                ModernDialog.ShowWarning(owner, "Not Everything Was Put Back",
+                    $"Still changed: {PerformanceProfileService.JoinList(_performanceProfileService!.CheckPutBacks().Items)}.",
+                    "TrayTrigger stays open. Put Back in Activity & History tries again, or choose Exit and Close Anyway.");
+                return false;
+            }
+        }
         return choice != Views.DialogResultOption.Cancel;
     }
 

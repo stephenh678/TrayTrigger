@@ -494,7 +494,7 @@ public sealed class ActivityService
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             var file = new ActivityLogFile { LastViewedUtc = _lastViewedUtc, Entries = _entries.OrderBy(e => e.TimeUtc).ToList() };
             string temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(file, AppJsonContext.Default.ActivityLogFile));
+            StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(file, AppJsonContext.Default.ActivityLogFile));
             StorageService.SafeReplaceFile(temp, _path);
         }
         catch (Exception ex)
