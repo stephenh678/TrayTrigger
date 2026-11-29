@@ -6,7 +6,7 @@ TrayTrigger changes things for your games and puts them back afterwards: a Perfo
 
 - Anything TrayTrigger notes is new until you've read it, like mail in an inbox. A new row has a small dot at its left, and the RECENT heading says how many are new ("3 new").
 - The bell shows how many things are new. A game's rows from one play (Played, its display and sound) count as one. The number is red when one of them is a problem, or something under Needs attention is waiting; otherwise it's in the accent colour.
-- Click a new row to read it: its dot goes and the count drops. **Mark All as Read**, beside "3 new", reads everything at once. Neither touches Needs attention; those items go when they're fixed.
+- Click a new row to read it: its dot goes and the count drops. **Mark All as Read**, at the right of the RECENT heading, reads everything at once; it stays there, greyed out, while nothing is new. Neither touches Needs attention; those items go when they're fixed.
 - Opening the page doesn't read anything by itself.
 - Rather not see a count? Set the dropdown beside Keep to **Bell shows problems only**: the bell then shows only a red dot while a problem needs you, and opening the page clears it for problems you've now seen. New rows still get their dot on the page.
 - When the window is hidden, the tray icon's tooltip and a first row in the tray menu say how many things need attention. That row opens the page. These count problems only, so a normal game doesn't add one.

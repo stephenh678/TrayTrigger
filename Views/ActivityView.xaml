@@ -225,12 +225,13 @@
                 <!-- RECENT -->
                 <StackPanel Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVis}}">
                     <!-- The heading and the window it covers, as the Keep dropdown above has it. -->
-                    <!-- How many are new and Mark All as Read on the right, only while something is new. -->
+                    <!-- Mark All as Read on the right, always there and greyed out while nothing is new, so it doesn't vanish
+                         once pressed; how many are new beside it while something is. -->
                     <DockPanel Margin="0,2,0,8">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                                    Visibility="{Binding HasNew, Converter={StaticResource BoolToVis}}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding NewCountLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
-                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Visibility="{Binding HasNew, Converter={StaticResource BoolToVis}}"/>
                             <Button Content="Mark All as Read" Command="{Binding MarkAllReadCommand}" Style="{StaticResource ModernOutlineButton}"
                                     Padding="10,4" VerticalAlignment="Center"/>
                         </StackPanel>

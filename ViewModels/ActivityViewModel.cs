@@ -45,12 +45,13 @@ public sealed class ActivityViewModel : ViewModelBase
             if (Enum.TryParse(p?.ToString(), out ActivityTab tab)) Tab = tab;
         });
         ClearHistoryCommand = new RelayCommand(ClearHistory, () => HasAnyEntries);
-        MarkAllReadCommand = new RelayCommand(_service.MarkAllRead);
+        MarkAllReadCommand = new RelayCommand(_service.MarkAllRead, () => _service.NewCount > 0);
         _service.Changed += QueueRefresh;
         Refresh();
     }
 
-    /// <summary>Mark All as Read, beside the RECENT heading while something is new.</summary>
+    /// <summary>Mark All as Read, beside the RECENT heading: always there, greyed out while nothing is new, so it doesn't
+    /// vanish from under the pointer that pressed it.</summary>
     public ICommand MarkAllReadCommand { get; }
 
     // The bell dropdown beside Keep: what the sidebar's bell shows.
@@ -103,6 +104,7 @@ public sealed class ActivityViewModel : ViewModelBase
         OnPropertyChanged(nameof(BellCountIsAlarm));
         OnPropertyChanged(nameof(ShowBellDot));
         OnPropertyChanged(nameof(BellStatus));
+        ((RelayCommand)MarkAllReadCommand).RaiseCanExecuteChanged();
     }
 
     /// <summary>Clear history, the button beside the Keep dropdown: asks first, then empties Recent (<see cref="ActivityService.Clear"/>).</summary>
