@@ -61,12 +61,11 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 10. **Library tiering.** Says which unplayed games to move off the SSD and opens the launcher's own move
     option.
 
-## Planned for 2.0.1-beta.1 (added 2026-11-28)
+## Planned for 2.1.0-beta.1 (added 2026-11-28 as 2.0.1-beta.1)
 
 - **Wait before closing the store app after a game.** **Built** (2026-11-28) at a fixed 10 s, no setting (owner's
   choice): inside the full-screen Library's 15 s watch after a game; the app is left open if a game from it is running
-  when the wait ends, or if TrayTrigger closes during it. Still to do before release: time one Epic and one GOG sync
-  after exit; if either takes more than 7-8 s, go to 15 s and lengthen the Library's watch to match.
+  when the wait ends, or if TrayTrigger closes during it. Tested by the owner 2026-11-29: 10 s is enough.
   "Close the launcher after the game exits"
   (`GameEntry.CloseLauncherOnExit`) runs the moment the session ends. Steam is asked to quit with
   `steam.exe -shutdown` and finishes its cloud sync itself, but Epic, GOG, EA, Ubisoft, Battle.net, Xbox,
