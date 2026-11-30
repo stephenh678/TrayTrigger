@@ -312,6 +312,9 @@ public class AppSettings
     public bool HasSeenLauncherDetectionPrompt { get; set; } = false;
     public string? SkippedUpdateVersion { get; set; }
 
+    /// <summary>The newest update already recorded in Activity &amp; History, so the daily check records each version once.</summary>
+    public string? UpdateRecordedVersion { get; set; }
+
     // The newest NVIDIA driver the user's last "Check for Newer Driver" found, kept so the notice
     // is still there after a restart. Cleared once that driver (or a newer one) is installed.
     public string? NvidiaDriverGpu { get; set; }

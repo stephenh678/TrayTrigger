@@ -77,6 +77,22 @@ public class UpdateCoordinator : ViewModelBase
         set => SetProperty(ref _updateStatusBrush, value);
     }
 
+    /// <summary>
+    /// One Activity &amp; History entry per version found, whichever way it was announced (the popup, or the tray note while
+    /// the window was hidden), so one missed still leaves a trace. The daily check adds nothing more for the same version.
+    /// </summary>
+    internal void RecordUpdateInActivity(GitHubReleaseInfo release)
+    {
+        string version = release.TagName;
+        if (string.IsNullOrWhiteSpace(version) || string.Equals(_settings.UpdateRecordedVersion, version, StringComparison.OrdinalIgnoreCase)) return;
+        _settings.UpdateRecordedVersion = version;
+        _storageService.SaveSettings(_settings);
+        ActivityService.Add(ActivityLevel.Activity,
+            release.Prerelease ? $"TrayTrigger {version} is available (pre-release)" : $"TrayTrigger {version} is available",
+            detail: $"You have {UpdateService.CurrentVersionDisplay}. Install it with Check for Updates, on About > Overview.",
+            groupKey: $"app.update-available|{version}");
+    }
+
     public async Task CheckForUpdatesAsync(bool interactive)
     {
         try
@@ -94,6 +110,7 @@ public class UpdateCoordinator : ViewModelBase
                     : $"{result.LatestRelease.TagName} available!";
                 UpdateStatusIcon = "";
                 SetStatusBrush("BrushAccentText");
+                RecordUpdateInActivity(result.LatestRelease);
 
                 bool mainWindowVisible = Application.Current?.MainWindow is { IsVisible: true };
                 bool alreadySnoozed = interactive == false &&

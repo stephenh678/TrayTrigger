@@ -91,6 +91,7 @@ public partial class SettingsViewModel
             nameof(AppSettings.ToolFilterKeys),
             nameof(AppSettings.SavedToolFilters),
             nameof(AppSettings.SkippedUpdateVersion),
+            nameof(AppSettings.UpdateRecordedVersion),
             nameof(AppSettings.RemindAfterUtc),
             nameof(AppSettings.SteamGridDbApiKey),
             nameof(AppSettings.RawgApiKey),
