@@ -7,7 +7,7 @@ namespace TrayTrigger.Tests;
 
 /// <summary>
 /// The context menu's cascading quick settings, single-game and batch. They write the same
-/// GameEntry fields Edit Game Properties writes, so the value they matter for is that both routes
+/// GameEntry fields Edit Game writes, so the value they matter for is that both routes
 /// agree and that the check marks describe what a click will do.
 /// </summary>
 public class BatchQuickSettingsTests : IDisposable

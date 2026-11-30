@@ -667,9 +667,9 @@ public partial class App
                     // are what there is to see.
                     var card = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true, IsUnavailable: false })
                         ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true })
-                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible)
-                        // Compact Icons: its cards are IconCardBorder, so its focused Play button can be captured too.
-                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "IconCardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { IsUnavailable: false });
+                        // Compact Icons' cards are CardBorder too, so its focused Play button can be captured as well.
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { IsUnavailable: false })
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible);
                     var cardVm = card?.DataContext as GameCardViewModel;
                     var fade = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsFade");
                     var shown = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsOpacity");
@@ -811,6 +811,15 @@ public partial class App
                 _mainWindow.UpdateLayout();
                 // "narrow": the usual 960 wide even with collections, to see the tab row share a narrow window.
                 bool narrow = e.Args.Any(a => a.Equals("narrow", StringComparison.OrdinalIgnoreCase));
+                // "lifted": the second game that isn't a favorite as if its right-click menu were open - the lift and
+                // heart pointing at it gives, which a capture can't do with the mouse.
+                if (e.Args.Any(a => a.Equals("lifted", StringComparison.OrdinalIgnoreCase))
+                    && _mainViewModel.Library.FilteredGames.Cast<GameCardViewModel>().Where(c => !c.IsFavorite).Skip(1).FirstOrDefault() is { } liftedCard)
+                {
+                    liftedCard.IsContextMenuOpen = true;
+                    PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                    _mainWindow.UpdateLayout();
+                }
                 CaptureVisual(_mainWindow, withCollections && !narrow ? 1380 : 960, withCollections && !narrow ? 900 : 700, targetPng);
                 _mainViewModel.SettingsVM.LibraryViewMode = previousMode;
                 ExitApplication();
@@ -1539,7 +1548,7 @@ public partial class App
                 i + 1 < e.Args.Length)
             {
                 // The Tools page with sample tools that are never saved:
-                // --screenshot-tools <file.png> [Large Icons|Small Icons|List]
+                // --screenshot-tools <file.png> [Large Icons|Small Icons|List] [select|lifted|fit]
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 if (i + 2 < e.Args.Length && !e.Args[i + 2].StartsWith("-", StringComparison.Ordinal))
@@ -1566,6 +1575,20 @@ public partial class App
                     foreach (var item in list.Items.Cast<object>().Take(2)) list.SelectedItems.Add(item);
                     _mainWindow.UpdateLayout();
                 }
+                // "lifted": MSI Afterburner (not a favorite) as if its right-click menu were open - the Large Icons lift and
+                // heart that pointing at it gives, which a capture can't do with the mouse.
+                if (e.Args.Any(a => a.Equals("lifted", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var card = _mainWindow.ToolsPage.ToolsList.Items.Cast<ToolCardViewModel>().First(t => t.Name == "MSI Afterburner");
+                    card.IsContextMenuOpen = true;
+                    var until = DateTime.Now.AddMilliseconds(400);
+                    while (DateTime.Now < until)
+                    {
+                        _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                        System.Threading.Thread.Sleep(15);
+                    }
+                    _mainWindow.UpdateLayout();
+                }
                 // "fit": the List view after Size All Columns to Fit; the widths are put back after the capture.
                 bool fit = e.Args.Any(a => a.Equals("fit", StringComparison.OrdinalIgnoreCase));
                 if (fit)
@@ -1585,7 +1608,7 @@ public partial class App
             {
                 // Edit Tool for a sample program that starts and closes with games; nothing is saved.
                 // "bottom" scrolls to the Launch card's last options first:
-                // --screenshot-tool-edit <file.png> [bottom]
+                // --screenshot-tool-edit <file.png> [bottom] [games [collections]] [hotkey]
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 var tool = new ToolEntry
@@ -1609,9 +1632,18 @@ public partial class App
                     dlg.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                     dlg.UpdateLayout();
                 }
+                // "games" shows the With Games tab.
+                if (e.Args.Any(a => a.Equals("games", StringComparison.OrdinalIgnoreCase)))
+                {
+                    ((ToolEditViewModel)dlg.DataContext).IsWithGamesTab = true;
+                    // "collections" limits it to two, for Which Games' pills.
+                    if (e.Args.Any(a => a.Equals("collections", StringComparison.OrdinalIgnoreCase)))
+                        ((ToolEditViewModel)dlg.DataContext).OnlyForCollections = ["Play with Discord", "Co-op"];
+                    dlg.UpdateLayout();
+                }
                 if (e.Args.Any(a => a.Equals("bottom", StringComparison.OrdinalIgnoreCase)))
                 {
-                    FindVisualChild<ScrollViewer>(dlg, _ => true)?.ScrollToEnd();
+                    FindVisualChild<ScrollViewer>(dlg, sv => sv.IsVisible)?.ScrollToEnd();
                     dlg.UpdateLayout();
                 }
                 CaptureVisual(dlg, 620, 700, targetPng);

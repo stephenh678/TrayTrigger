@@ -65,6 +65,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         ChangeIconCommand = new RelayCommand(PickIcon);
         SaveCommand = new RelayCommand(Save);
         CancelCommand = new RelayCommand(() => RequestClose?.Invoke(false));
+        SelectTabCommand = new RelayCommand(p => IsWithGamesTab = p as string == "WithGames");
         _initialEditState = EditState();
     }
 
@@ -116,15 +117,34 @@ public sealed class ToolEditViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(IsScript));
                 OnPropertyChanged(nameof(CanStartWithGames));
+                // A path edited to a script takes the With Games tab away; the dialog goes back to Launch rather than show an empty tab.
+                if (!CanStartWithGames) IsWithGamesTab = false;
             }
         }
     }
+
+    /// <summary>
+    /// Which tab is on show: Launch (the tool, how it starts, its hotkey) or With Games. Launch whenever the dialog opens.
+    /// A script or Store app has no With Games options, so the dialog shows no tabs for one (<see cref="CanStartWithGames"/>).
+    /// </summary>
+    public bool IsWithGamesTab
+    {
+        get => _isWithGamesTab;
+        set
+        {
+            if (SetProperty(ref _isWithGamesTab, value && CanStartWithGames)) OnPropertyChanged(nameof(IsLaunchTab));
+        }
+    }
+    private bool _isWithGamesTab;
+    public bool IsLaunchTab => !_isWithGamesTab;
+    /// <summary>The tab strip's command: "Launch" or "WithGames".</summary>
+    public ICommand SelectTabCommand { get; }
 
     /// <summary>The target is a script, so Hide Window applies. Follows the path as it's edited.</summary>
     public bool IsScript => IsProgram && ToolCatalog.IsScriptPath(TargetPath);
     /// <summary>A program, not a script or Store app, so it can start with games (<see cref="ToolCatalog.CanStartWithGames"/>). Follows the path as it's edited.</summary>
     public bool CanStartWithGames => IsProgram && !IsScript;
-    /// <summary>A game action (Start or Close) is chosen: "Limit to a collection" only means something then.</summary>
+    /// <summary>A game action (Start or Close) is chosen: Which Games only means something then.</summary>
     public bool HasGameAction => _startWithGames || _closeForGames;
 
     /// <summary>The collections known to the library, for the picker; the tool's own names are added to it.</summary>
@@ -139,8 +159,12 @@ public sealed class ToolEditViewModel : ViewModelBase
             _onlyForCollections = value.ToList();
             OnPropertyChanged();
             OnPropertyChanged(nameof(CollectionsSummary));
+            OnPropertyChanged(nameof(HasCollectionLimit));
         }
     }
+
+    /// <summary>Limited to collections: Which Games shows them as pills after "Only games in", or "Every game" without.</summary>
+    public bool HasCollectionLimit => _onlyForCollections.Count > 0;
 
     public string CollectionsSummary => _onlyForCollections.Count == 0
         ? "No limit: every game"
@@ -295,6 +319,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         if (name.Length == 0)
         {
             ValidationMessage = "Give the tool a name.";
+            IsWithGamesTab = false; // the field is on Launch
             return;
         }
 
@@ -306,11 +331,16 @@ public sealed class ToolEditViewModel : ViewModelBase
             if (problem != null)
             {
                 ValidationMessage = $"This file can't be used because {problem}.";
+                IsWithGamesTab = false;
                 return;
             }
             bool startWithGames = !ToolCatalog.IsScriptPath(target) && StartWithGames;
             bool closeForGames = !ToolCatalog.IsScriptPath(target) && !startWithGames && CloseForGames;
-            if (!TryReadWaitSeconds(startWithGames && WaitBeforeGame, out int waitSeconds)) return;
+            if (!TryReadWaitSeconds(startWithGames && WaitBeforeGame, out int waitSeconds))
+            {
+                IsWithGamesTab = true; // the seconds box is on With Games
+                return;
+            }
             targetChanged = !string.Equals(target, _tool.TargetPath, StringComparison.OrdinalIgnoreCase);
 
             _tool.TargetPath = target;

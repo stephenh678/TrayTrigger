@@ -12,7 +12,7 @@ namespace TrayTrigger.Views;
 public partial class ToolEditDialog : Window
 {
     /// <param name="showHotkey">Scrolls to the hotkey and outlines it (About's list of hotkeys opens the tool at it).</param>
-    /// <param name="collections">The library's collections, for "Limit to a collection".</param>
+    /// <param name="collections">The library's collections, for Which Games.</param>
     public ToolEditDialog(ToolEntry tool, IEnumerable<string> categories, IconExtractorService iconExtractorService, bool showHotkey = false,
         IEnumerable<string>? collections = null)
     {

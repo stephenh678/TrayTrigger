@@ -8,54 +8,8 @@
     <!-- The Library's poster cards: the hover zoom, the details fade, the card sizes and the
          not-installed look. LibraryView merges this file into its resources. -->
 
-    <!-- ==================================================================== -->
-    <!-- POSTER CARD HOVER ZOOM                                               -->
-    <!-- The Xbox dashboard lift: the whole tile grows slightly under the      -->
-    <!-- pointer. Both poster grids name their card "CardBorder" and give it a -->
-    <!-- ScaleTransform, so one pair of storyboards drives both.               -->
-    <!--                                                                       -->
-    <!-- Scale is deliberately small. A card is 184x276 (240x360 extra large)  -->
-    <!-- with a 7px margin, so at 1.05 the growth is ~4.6px per side normally  -->
-    <!-- and ~9px vertically when extra large - i.e. it mostly grows into its  -->
-    <!-- own margin rather than over its neighbours. RenderTransform does not  -->
-    <!-- affect layout, so nothing reflows and the WrapPanel never rewraps.    -->
-    <!--                                                                       -->
-    <!-- Out is quicker than in: a slow shrink feels sluggish when sweeping     -->
-    <!-- across a shelf of cards. -->
-    <!-- ==================================================================== -->
-    <Storyboard x:Key="PosterCardZoomIn">
-        <DoubleAnimation Storyboard.TargetName="CardBorder"
-                         Storyboard.TargetProperty="RenderTransform.ScaleX"
-                         To="1.05" Duration="0:0:0.16">
-            <DoubleAnimation.EasingFunction>
-                <CubicEase EasingMode="EaseOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-        <DoubleAnimation Storyboard.TargetName="CardBorder"
-                         Storyboard.TargetProperty="RenderTransform.ScaleY"
-                         To="1.05" Duration="0:0:0.16">
-            <DoubleAnimation.EasingFunction>
-                <CubicEase EasingMode="EaseOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-    </Storyboard>
-
-    <Storyboard x:Key="PosterCardZoomOut">
-        <DoubleAnimation Storyboard.TargetName="CardBorder"
-                         Storyboard.TargetProperty="RenderTransform.ScaleX"
-                         To="1.0" Duration="0:0:0.12">
-            <DoubleAnimation.EasingFunction>
-                <CubicEase EasingMode="EaseOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-        <DoubleAnimation Storyboard.TargetName="CardBorder"
-                         Storyboard.TargetProperty="RenderTransform.ScaleY"
-                         To="1.0" Duration="0:0:0.12">
-            <DoubleAnimation.EasingFunction>
-                <CubicEase EasingMode="EaseOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-    </Storyboard>
+    <!-- POSTER CARD HOVER ZOOM: PosterCardZoomIn / PosterCardZoomOut are in App.xaml, shared with the
+         Tools page's Large Icons cards. -->
 
     <!-- ==================================================================== -->
     <!-- "SHOW DETAILS ON HOVER" (Settings: PosterDetailsOnHover)             -->

@@ -10,8 +10,15 @@
          view bar, cards, empty states) with only the parts tools use: no filters, posters, playtime or
          game actions. Drops anywhere on the page add tools, never games. -->
     <UserControl.Resources>
-        <ContextMenu x:Key="ToolItemContextMenu">
-            <MenuItem Header="Launch" Command="{Binding LaunchCommand}" FontWeight="SemiBold"/>
+        <ContextMenu x:Key="ToolItemContextMenu" Closed="OnCardContextMenuClosed">
+            <!-- The game menu's first group, for a tool: Launch (Play) and Edit Tool (Game Details), the two with icons,
+                 Windows 11 style, in the same glyphs and colours. -->
+            <MenuItem Header="Launch" Command="{Binding LaunchCommand}" FontWeight="SemiBold">
+                <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource MenuGlyphIcon}" Foreground="{DynamicResource BrushAccentText}"/></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Edit Tool..." Command="{Binding EditCommand}">
+                <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+            </MenuItem>
             <Separator/>
             <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"/>
             <!-- A Store app has neither: it can't be elevated, and its files belong to Windows. -->
@@ -20,7 +27,6 @@
             <MenuItem Header="Open File Location" Command="{Binding OpenFolderCommand}"
                       Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
             <Separator/>
-            <MenuItem Header="Edit Tool..." Command="{Binding EditCommand}"/>
             <MenuItem Header="Rename..." Command="{Binding RenameCommand}"/>
             <MenuItem Header="Change Category..." Command="{Binding ChangeCategoryCommand}"/>
             <MenuItem Header="Change Icon..." Command="{Binding ChangeIconCommand}"/>
@@ -52,9 +58,18 @@
                     <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                     <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                 </Trigger>
-                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <!-- The selection outline, the Library's: only for a multi-selection (Ctrl+click, Shift+click, Ctrl+A), as games
+                     are only ever selected that way. One selected tool - which a plain click or a right-click makes, as in any
+                     Windows list - has none, or it would look pointed at after its menu or Edit Tool closes, next to the one
+                     that really is. The keyboard focus ring still shows where the keyboard is. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                        <Condition Binding="{Binding DataContext.HasMultipleSelection, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
                     <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                </DataTrigger>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -110,11 +125,16 @@
             <VirtualizingStackPanel/>
         </ItemsPanelTemplate>
 
-        <!-- VIEW 1: LARGE ICONS (64 px) -->
+        <!-- VIEW 1: LARGE ICONS (64 px). Lifts under the pointer as the Library's poster cards do (PosterCardZoomIn,
+             App.xaml); its 6 px margin takes the 3.5 px a side it grows. -->
         <DataTemplate x:Key="LargeToolTemplate" DataType="{x:Type vm:ToolCardViewModel}">
-            <Border Style="{StaticResource ToolCardBorder}" CornerRadius="{DynamicResource RadiusCard}" Width="132" Height="144" Margin="6"
+            <Border x:Name="CardBorder" Style="{StaticResource ToolCardBorder}" CornerRadius="{DynamicResource RadiusCard}" Width="132" Height="144" Margin="6"
+                    RenderTransformOrigin="0.5,0.5"
                     AutomationProperties.Name="{Binding AccessibleName}"
                     ContextMenu="{StaticResource ToolItemContextMenu}" ContextMenuOpening="OnCardContextMenuOpening">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Border.RenderTransform>
                 <Border.InputBindings>
                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding LaunchCommand}"/>
                 </Border.InputBindings>
@@ -125,8 +145,10 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" LastChildFill="False">
-                        <Button DockPanel.Dock="Left" Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
-                        <TextBlock DockPanel.Dock="Right" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                        <!-- The heart (CardHoverHeart, App.xaml) in the poster cards' corner: top right, with the admin shield on the left
+                             where a poster has its badges. -->
+                        <Button DockPanel.Dock="Right" Style="{StaticResource CardHoverHeart}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                    Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
                                    Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
                     </DockPanel>
@@ -146,13 +168,47 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <!-- The lift, the Library's poster trigger: in while the card is pointed at or its own menu is up (the
+                     menu takes the mouse, so IsMouseOver drops when it opens), out otherwise. One trigger with both
+                     actions, so anything that ends it - the mouse leaving, the menu closing, Animation effects going
+                     off - shrinks the card back. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Value="True">
+                            <Condition.Binding>
+                                <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                    <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                    <Binding Path="IsContextMenuOpen"/>
+                                </MultiBinding>
+                            </Condition.Binding>
+                        </Condition>
+                        <Condition Binding="{Binding Path=(views:Motion.IsEnabled)}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard Storyboard="{StaticResource PosterCardZoomIn}"/>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <BeginStoryboard Storyboard="{StaticResource PosterCardZoomOut}"/>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
+                <!-- Keep the card lit while its menu is up, so it's clear which tool is being changed. -->
+                <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- VIEW 2: SMALL ICONS (32 px) -->
+        <!-- VIEW 2: SMALL ICONS (32 px). Lifts as Large Icons does, with the same trigger; at 232 wide it grows about 6 px a side,
+             so its side margin is 6 (a 12 px gap, as Large Icons has) and a grown card never touches the next one. -->
         <DataTemplate x:Key="SmallToolTemplate" DataType="{x:Type vm:ToolCardViewModel}">
-            <Border Style="{StaticResource ToolCardBorder}" CornerRadius="{DynamicResource RadiusControl}" Width="232" Height="50" Margin="4" Padding="8,0"
+            <Border x:Name="CardBorder" Style="{StaticResource ToolCardBorder}" CornerRadius="{DynamicResource RadiusControl}" Width="232" Height="50" Margin="6,4" Padding="8,0"
+                    RenderTransformOrigin="0.5,0.5"
                     AutomationProperties.Name="{Binding AccessibleName}"
                     ContextMenu="{StaticResource ToolItemContextMenu}" ContextMenuOpening="OnCardContextMenuOpening">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Border.RenderTransform>
                 <Border.InputBindings>
                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding LaunchCommand}"/>
                 </Border.InputBindings>
@@ -179,10 +235,39 @@
                                    Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
                                    Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Style="{StaticResource ToolGameGlyph}" Margin="0,0,6,0"/>
-                        <Button Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
+                        <Button Style="{StaticResource CardHoverHeart}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
                     </StackPanel>
                 </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <!-- The lift, the Library's poster trigger: in while the card is pointed at or its own menu is up (the
+                     menu takes the mouse, so IsMouseOver drops when it opens), out otherwise. One trigger with both
+                     actions, so anything that ends it - the mouse leaving, the menu closing, Animation effects going
+                     off - shrinks the card back. -->
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Value="True">
+                            <Condition.Binding>
+                                <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                    <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                    <Binding Path="IsContextMenuOpen"/>
+                                </MultiBinding>
+                            </Condition.Binding>
+                        </Condition>
+                        <Condition Binding="{Binding Path=(views:Motion.IsEnabled)}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <MultiDataTrigger.EnterActions>
+                        <BeginStoryboard Storyboard="{StaticResource PosterCardZoomIn}"/>
+                    </MultiDataTrigger.EnterActions>
+                    <MultiDataTrigger.ExitActions>
+                        <BeginStoryboard Storyboard="{StaticResource PosterCardZoomOut}"/>
+                    </MultiDataTrigger.ExitActions>
+                </MultiDataTrigger>
+                <!-- Keep the card lit while its menu is up, so it's clear which tool is being changed. -->
+                <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                    <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!-- The List view's Type and Hotkey cells, header and rows: their width (ToolListColumns), and gone while the page is
@@ -554,6 +639,16 @@
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
+                        <!-- The card being lifted is drawn over its neighbours, or the WrapPanel paints the next card on top
+                             of its right and bottom edges (the Library's PosterCardContainerStyle). -->
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Panel.ZIndex" Value="1"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                                <Setter Property="Panel.ZIndex" Value="1"/>
+                            </DataTrigger>
+                        </Style.Triggers>
                     </Style>
                 </ListBox.ItemContainerStyle>
                 <!-- One list, its panel and card template swapped per view. -->
