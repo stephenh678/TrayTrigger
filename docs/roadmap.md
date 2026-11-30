@@ -61,6 +61,23 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 10. **Library tiering.** Says which unplayed games to move off the SSD and opens the launcher's own move
     option.
 
+## Planned for 2.1.0-beta.2 (added 2026-11-29)
+
+- **Keep a launcher TrayTrigger starts out of the way.** Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy
+  (`/launchViaAutostart`) already start quietly; the EA app, Ubisoft Connect, Battle.net, Rockstar and Amazon Games
+  have no switch for it and pop their window up. Plan: when TrayTrigger itself started the launcher to run a game,
+  minimize that launcher's own windows as they appear, until the game's process starts (at most about 60 s).
+  - Minimize only: never hide (a hidden window may have no way back) and never close (the X quits some launchers,
+    which would stop the game starting).
+  - Only a launcher TrayTrigger started this time; one already open is left alone. Only the launcher's processes
+    (the names LauncherClientCloser keeps), never the game's.
+  - Reuse the minimize code Suspend has (ProcessLauncherService.Suspend).
+  - Risk: a sign-in, update or terms window gets minimized too, and the game seems not to start. Decide with the
+    owner: always on, or a checkbox beside "Close the launcher after this game exits" so it can be turned off for one
+    launcher. First ask which launchers pop up for him, check each launcher's own setting (Battle.net has a "when I
+    launch a game" option), and test against those launchers.
+  - Help: the launch page and the Close launcher page say what it does.
+
 ## Planned for 2.1.0-beta.1 (added 2026-11-28 as 2.0.1-beta.1)
 
 - **Wait before closing the store app after a game.** **Built** (2026-11-28) at a fixed 10 s, no setting (owner's
