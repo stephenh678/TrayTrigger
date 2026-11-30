@@ -8,8 +8,8 @@
     <!-- The Library's poster cards: the hover zoom, the details fade, the card sizes and the
          not-installed look. LibraryView merges this file into its resources. -->
 
-    <!-- POSTER CARD HOVER ZOOM: PosterCardZoomIn / PosterCardZoomOut are in App.xaml, shared with the
-         Tools page's Large Icons cards. -->
+    <!-- POSTER CARD HOVER ZOOM: PosterCardZoomIn / PosterCardZoomOut are in App.xaml, shared with Compact Icons
+         and the Tools page's Large and Small Icons cards. -->
 
     <!-- ==================================================================== -->
     <!-- "SHOW DETAILS ON HOVER" (Settings: PosterDetailsOnHover)             -->

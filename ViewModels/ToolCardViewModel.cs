@@ -60,7 +60,7 @@ public sealed class ToolCardViewModel : ViewModelBase
     public string HotkeyDisplay => HotkeyManager.Normalize(Tool.Hotkey) ?? string.Empty;
 
     /// <summary>True while this card's own right-click menu is open. The menu takes the mouse, so the card's
-    /// hover state drops the moment it opens; Large Icons keeps the card lifted and its heart showing
+    /// hover state drops the moment it opens; Large and Small Icons keep the card lifted and its heart showing
     /// meanwhile, as the Library's cards do. UI state only.</summary>
     public bool IsContextMenuOpen
     {

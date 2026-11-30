@@ -403,11 +403,13 @@ public sealed class ToolsViewModel : ViewModelBase
     public void DeleteCollection(string name)
     {
         var turnedOff = new List<string>();
+        var edits = new List<(ToolCardViewModel Card, ToolChanges.ToolSettings Before)>();
         bool changed = false;
         foreach (var card in Tools)
         {
             var list = card.Tool.OnlyForCollections;
             if (list == null || !list.Any(c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase))) continue;
+            edits.Add((card, ToolChanges.Capture(card.Tool)));
             var rest = list.Where(c => !string.Equals(c, name, StringComparison.OrdinalIgnoreCase)).ToList();
             // A new list, not an edit in place (a launch on its own thread reads it).
             card.Tool.OnlyForCollections = rest;
@@ -426,6 +428,8 @@ public sealed class ToolsViewModel : ViewModelBase
         }
         if (!changed) return;
         CommitChanges(turnedOff.Count == 0 ? null : $"Collection \"{name}\" was deleted, so {string.Join(", ", turnedOff)} no longer start or close with games");
+        // In Activity too: a tool that stops starting or closing with games is the change a player looks for there.
+        RecordBatchEdit(edits, goneCollection: name);
     }
 
     /// <summary>
@@ -1038,12 +1042,17 @@ public sealed class ToolsViewModel : ViewModelBase
             ActivityService.Add(ActivityLevel.Change, edit.Text, subject: card.Name, detail: edit.Detail);
     }
 
-    /// <summary>One Change line for the same edit made to several tools at once.</summary>
-    private static void RecordBatchEdit(IReadOnlyList<(ToolCardViewModel Card, ToolChanges.ToolSettings Before)> edits)
+    /// <summary>
+    /// One Change line for the same edit made to several tools at once, or for the tools a collection took with it when it
+    /// ended (<paramref name="goneCollection"/>). Its subject is the tool when only one of them really changed.
+    /// </summary>
+    private static void RecordBatchEdit(IReadOnlyList<(ToolCardViewModel Card, ToolChanges.ToolSettings Before)> edits, string? goneCollection = null)
     {
-        var pairs = edits.Select(e => (e.Before, ToolChanges.Capture(e.Card.Tool))).ToList();
-        if (ToolChanges.DescribeBatchEdit(pairs) is { } edit)
-            ActivityService.Add(ActivityLevel.Change, edit.Text, subject: edits.Count == 1 ? edits[0].Card.Name : null, detail: edit.Detail);
+        var pairs = edits.Select(e => (e.Before, After: ToolChanges.Capture(e.Card.Tool))).ToList();
+        var edit = goneCollection == null ? ToolChanges.DescribeBatchEdit(pairs) : ToolChanges.DescribeCollectionGone(goneCollection, pairs);
+        if (edit is not { } line) return;
+        var changed = pairs.Where(p => p.Before != p.After).Select(p => p.After.Name).ToList();
+        ActivityService.Add(ActivityLevel.Change, line.Text, subject: changed.Count == 1 ? changed[0] : null, detail: line.Detail);
     }
 
     private static void RecordRemoved(IReadOnlyList<string> names)

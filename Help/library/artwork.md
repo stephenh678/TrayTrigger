@@ -29,7 +29,7 @@ The hero banner is Steam's own wide hero banner for the game's App ID, from the 
 
 ## Pointing at a card
 
-In Poster Grid, Extra Large and Compact Icons, a card grows slightly while you point at it or its right-click menu is open, and its heart shows in the top-right corner on a favorite, or on any other game while you point at it. With Windows' Animation effects turned off, the card doesn't grow.
+In Poster Grid, Extra Large and Compact Icons, a card grows slightly while you point at it or its right-click menu is open, and its heart shows in the top-right corner on a favorite, or on any other game while you point at it. With Windows' Animation effects turned off, the card doesn't grow. With Show details on hover turned on, Poster Grid and Extra Large work as described below instead.
 
 ## Show details on hover
 

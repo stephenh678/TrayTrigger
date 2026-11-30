@@ -170,7 +170,7 @@ public partial class ToolsView : UserControl
         _contextMenuCard = null;
     }
 
-    /// <summary>The selection bar's More:the batch right-click menu, opened above the bar.</summary>
+    /// <summary>The selection bar's More: the batch right-click menu, opened above the bar.</summary>
     private void OnSelectionBarMore(object sender, RoutedEventArgs e)
     {
         if (ViewModel is not { } viewModel) return;

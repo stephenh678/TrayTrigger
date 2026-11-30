@@ -195,6 +195,7 @@
                 <!-- Keep the card lit while its menu is up, so it's clear which tool is being changed. -->
                 <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
                     <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                    <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -266,6 +267,7 @@
                 <!-- Keep the card lit while its menu is up, so it's clear which tool is being changed. -->
                 <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
                     <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                    <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>

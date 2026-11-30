@@ -277,8 +277,9 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
+                                                <!-- Wraps: a collection's name is the player's own, and may be longer than the room beside the button. -->
                                                 <Border Style="{StaticResource SpecLivePill}" Margin="0,2,6,2">
-                                                    <TextBlock Text="{Binding}"/>
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

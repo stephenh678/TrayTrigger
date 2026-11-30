@@ -52,7 +52,36 @@ public class ToolChangesTests
         Assert.NotNull(edit);
         Assert.Contains("When I launch a game: do nothing -> close it", edit.Value.Detail);
         Assert.Contains("Open it again when the game exits: off -> on", edit.Value.Detail);
-        Assert.Contains("Which games: every game -> only games in Voice", edit.Value.Detail);
+        // Which games has no meaning while the tool did nothing with games, so it reads as a dash then.
+        Assert.Contains("Which games: — -> only games in Voice", edit.Value.Detail);
+    }
+
+    [Fact]
+    public void ASaveThatOnlyTrimsSpaces_RecordsNothing()
+    {
+        // A tool added from a shortcut keeps the .lnk's own spaces; Edit Tool's Save trims them.
+        var tool = Tool();
+        tool.Arguments = " --minimized ";
+        tool.WorkingDirectory = @"C:\Apps\Discord ";
+        Assert.Null(Edit(tool, () => { tool.Arguments = "--minimized"; tool.WorkingDirectory = @"C:\Apps\Discord"; }));
+    }
+
+    [Fact]
+    public void ACollectionEnding_SaysWhichToolsStoppedWithGames()
+    {
+        var discord = Tool("Discord");
+        discord.StartWithGames = true;
+        discord.OnlyForCollections = ["Voice"];
+        var before = ToolChanges.Capture(discord);
+        // What ToolsViewModel.DeleteCollection does to a tool limited only to the collection that ended.
+        discord.OnlyForCollections = [];
+        discord.StartWithGames = false;
+
+        var gone = ToolChanges.DescribeCollectionGone("Voice", [(before, ToolChanges.Capture(discord))]);
+
+        Assert.Equal("Collection Voice ended, so Discord no longer starts or closes with games", gone!.Value.Text);
+        Assert.Contains("When I launch a game: start it -> do nothing", gone.Value.Detail);
+        Assert.Contains("Which games: only games in Voice -> —", gone.Value.Detail);
     }
 
     [Fact]

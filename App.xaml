@@ -213,7 +213,7 @@
              and give it a ScaleTransform, so this one pair drives them all. 1.05 mostly grows a card into its own margin (a 184x276
              poster about 4.6 px a side, a 132x144 tool card about 3.5), and a RenderTransform doesn't touch layout,
              so nothing reflows. Out is quicker than in: a slow shrink feels sluggish when sweeping across a row.
-             Both views skip it while Windows' Animation effects are off (Views/Motion.cs). -->
+             Every one of them skips it while Windows' Animation effects are off (Views/Motion.cs). -->
         <Storyboard x:Key="PosterCardZoomIn">
             <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.05" Duration="0:0:0.16">
                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
@@ -231,7 +231,7 @@
             </DoubleAnimation>
         </Storyboard>
 
-        <!-- The Play button, everywhere a game (or a tool) starts:the accent button with the play glyph before its word, as
+        <!-- The Play button, everywhere a game (or a tool) starts: the accent button with the play glyph before its word, as
              game launchers have it. Content is the word: "Play" for games, "Launch" for tools. Game Details' Play is the same
              button made larger and split (SplitAccentHalf). Hover, pressed and the focus ring are the accent button's own. -->
         <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource ModernAccentButton}">

@@ -20,15 +20,24 @@ internal static class ToolChanges
         string Name, string Category, string Launch, string WorkingDirectory, string Arguments, bool RunAsAdmin, bool HideWindow,
         string WithGames, string WaitBeforeGame, bool CloseAfterGames, bool ReopenAfterGames, string WhichGames, string Hotkey);
 
+    /// <summary>
+    /// The text values are trimmed, as Edit Tool's Save trims them: a tool added from a shortcut can keep the spaces
+    /// its .lnk had, and a save that only trims them isn't a change. Which games is empty while the tool does nothing
+    /// with games, where it has no meaning.
+    /// </summary>
     public static ToolSettings Capture(ToolEntry t) => new(
-        t.Name, ToolCatalog.NormalizeCategory(t.Category), ToolCatalog.LaunchDisplay(t), t.WorkingDirectory ?? string.Empty,
-        t.Arguments ?? string.Empty, t.RunAsAdmin && !ToolCatalog.IsStoreApp(t), t.HideWindow && ToolCatalog.IsScript(t),
-        ToolCatalog.StartsWithGames(t) ? "start it" : ToolCatalog.ClosesForGames(t) ? "close it" : "do nothing",
+        (t.Name ?? string.Empty).Trim(), ToolCatalog.NormalizeCategory(t.Category), ToolCatalog.LaunchDisplay(t).Trim(),
+        (t.WorkingDirectory ?? string.Empty).Trim(), (t.Arguments ?? string.Empty).Trim(),
+        t.RunAsAdmin && !ToolCatalog.IsStoreApp(t), t.HideWindow && ToolCatalog.IsScript(t),
+        ToolCatalog.StartsWithGames(t) ? StartIt : ToolCatalog.ClosesForGames(t) ? CloseIt : DoNothing,
         ToolCatalog.StartsWithGames(t) && t.WaitBeforeGame ? $"{t.WaitBeforeGameSeconds}s" : "off",
         ToolCatalog.StartsWithGames(t) && t.CloseAfterGames,
         ToolCatalog.ClosesForGames(t) && t.ReopenAfterGames,
-        ToolCatalog.IsWithGames(t) && t.OnlyForCollections is { Count: > 0 } only ? "only games in " + string.Join(", ", only) : "every game",
+        !ToolCatalog.IsWithGames(t) ? string.Empty
+            : t.OnlyForCollections is { Count: > 0 } only ? "only games in " + string.Join(", ", only) : "every game",
         HotkeyManager.Normalize(t.Hotkey) ?? string.Empty);
+
+    private const string StartIt = "start it", CloseIt = "close it", DoNothing = "do nothing";
 
     /// <summary>The changed settings' labels and "Label: old -> new" lines, in Edit Tool's order.</summary>
     private static (List<string> Labels, List<string> Lines) Diff(ToolSettings before, ToolSettings after)
@@ -74,7 +83,8 @@ internal static class ToolChanges
         if (iconChanged)
         {
             labels.Add("icon");
-            lines.Add("Icon: another one chosen");
+            // A chosen picture, or a new program's own: Edit Tool takes a new program's icon when none was chosen.
+            lines.Add("Icon: changed");
         }
         if (labels.Count == 0) return null;
         // Named by its new name: that is what the Tools page shows from now on.
@@ -94,6 +104,21 @@ internal static class ToolChanges
         var labels = changed.SelectMany(c => c.Diff.Labels).Distinct().ToList();
         string detail = string.Join("\n", changed.SelectMany(c => c.Diff.Lines.Select(line => $"{c.Name} - {line}")));
         return ($"{changed.Count} tools: {EnglishText.JoinList(labels)} changed", detail);
+    }
+
+    /// <summary>
+    /// A collection ended (deleted, or its last game taken out of it), and the tools limited to it changed with it:
+    /// "Collection Voice ended, so Discord no longer starts or closes with games" when a tool limited only to it went
+    /// back to doing nothing, with each tool's old and new values as the detail. Null when no tool changed.
+    /// </summary>
+    public static (string Text, string Detail)? DescribeCollectionGone(string collection, IReadOnlyList<(ToolSettings Before, ToolSettings After)> edits)
+    {
+        if (DescribeBatchEdit(edits) is not { } batch) return null;
+        var off = edits.Where(e => e.Before.WithGames != DoNothing && e.After.WithGames == DoNothing).Select(e => e.After.Name).ToList();
+        string text = off.Count > 0
+            ? $"Collection {collection} ended, so {EnglishText.JoinList(off)} no longer {(off.Count == 1 ? "starts or closes" : "start or close")} with games"
+            : $"Collection {collection} ended, so the tools limited to it no longer list it";
+        return (text, batch.Detail);
     }
 
     /// <summary>"Added Discord to Tools", "Added Discord and OBS Studio to Tools"; past three names, a count. Every name and its kind in the detail.</summary>

@@ -3242,8 +3242,8 @@ public partial class App
 
             if (e.Args[i].Equals("--test-poster-zoom", StringComparison.OrdinalIgnoreCase))
             {
-                // The hover zoom is driven by a Storyboard declared in Window.Resources but
-                // targeting "CardBorder", a name that only exists inside the poster DataTemplate.
+                // The hover zoom is driven by a Storyboard declared in App.xaml but
+                // targeting "CardBorder", a name that only exists inside each card DataTemplate.
                 // That resolves at trigger time, not compile time, so a build succeeding proves
                 // nothing - a bad target name throws the moment the pointer touches a card. This
                 // moves the real cursor onto a real card and reads the transform back.
@@ -3292,8 +3292,8 @@ public partial class App
                         if (scale == null) throw new Exception("CardBorder.RenderTransform is not a ScaleTransform.");
 
                         // The part that can actually fail at runtime: the storyboards live in
-                        // Window.Resources but target "CardBorder", a name that only exists inside
-                        // the poster DataTemplate. That lookup happens when the animation starts,
+                        // App.xaml but target "CardBorder", a name that only exists inside each
+                        // card DataTemplate. That lookup happens when the animation starts,
                         // so the compiler proves nothing - a wrong name throws on first hover.
                         // Begin() resolves names against the element's own namescope, exactly as
                         // the trigger's BeginStoryboard does.
@@ -4219,7 +4219,8 @@ public partial class App
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
 
-                var cardBorder = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder");
+                // A visible game card: the Tools page's cards and the Library's other views are named CardBorder too.
+                var cardBorder = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel);
                 if (cardBorder != null)
                 {
                     cardBorder.BorderBrush = (System.Windows.Media.Brush)_mainWindow.FindResource("BrushAccent");
