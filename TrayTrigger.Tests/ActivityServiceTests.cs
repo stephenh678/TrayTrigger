@@ -792,7 +792,7 @@ public class ActivityServiceTests : IDisposable
         var row = new ActivityGroupViewModel(ActivityService.Group(service.Entries)[0], _now.ToLocalTime());
         Assert.True(row.IsFixed);
         Assert.StartsWith("Put back ", row.FixedLabel);
-        Assert.Equal("Critical, fixed: Couldn't put back the power plan", row.AccessibleName);
+        Assert.Equal("Critical, new, fixed: Couldn't put back the power plan", row.AccessibleName);
         // Under the Today heading the row shows only the time; the heading already says the day.
         Assert.Equal("Today", row.Section);
         Assert.Equal(row.When["Today ".Length..], row.RowWhen);

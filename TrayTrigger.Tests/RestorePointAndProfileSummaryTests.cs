@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -18,20 +17,6 @@ public class RestorePointAndProfileSummaryTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     [Theory]
@@ -63,7 +48,7 @@ public class RestorePointAndProfileSummaryTests : IDisposable
     }
 
     [Fact]
-    public void EditGame_SummaryFollowsTheProfileBox() => Sta(() =>
+    public void EditGame_SummaryFollowsTheProfileBox() => StaThread.Run(() =>
     {
         var optimized = new[] { Toggle("Power Plan", true) };
         var aggressive = new[] { Toggle("System Responsiveness", true, admin: true) };
@@ -79,7 +64,7 @@ public class RestorePointAndProfileSummaryTests : IDisposable
     });
 
     [Fact]
-    public void EditGame_WithoutTheSystemPage_ShowsNoSummary() => Sta(() =>
+    public void EditGame_WithoutTheSystemPage_ShowsNoSummary() => StaThread.Run(() =>
     {
         var vm = new GameEditViewModel(new GameEntry { Name = "Hades" }, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))));

@@ -20,4 +20,4 @@ Stops Windows from uploading Windows Update and Store downloads to other PCs, on
 ## Details
 
 - Sets DODownloadMode=0 under HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization.
-- Revert removes that policy value rather than writing a different one, so the Windows Settings control comes back instead of showing "managed by your organization".
+- Put Back removes that policy value rather than writing a different one, so the Windows Settings control comes back instead of showing "managed by your organization".

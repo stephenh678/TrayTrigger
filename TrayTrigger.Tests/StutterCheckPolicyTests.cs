@@ -35,6 +35,6 @@ public class StutterCheckPolicyTests
         Assert.EndsWith("A System Restore point will be created first.", on);
 
         string off = SystemViewModel.BulkActionDetail(["Windows Game Mode"], restorePointOn: false);
-        Assert.EndsWith("No System Restore point will be created first; turn that on in Settings > Performance Tweaks.", off);
+        Assert.EndsWith("No System Restore point will be created first; turn that on in System > Performance Tweaks.", off);
     }
 }

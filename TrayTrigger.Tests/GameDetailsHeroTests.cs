@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -17,20 +16,6 @@ public class GameDetailsHeroTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private IconExtractorService Icons() =>
@@ -63,7 +48,7 @@ public class GameDetailsHeroTests : IDisposable
     private static GameEntry Game(string name = "Hades") => new() { Name = "Zq" + Guid.NewGuid().ToString("N")[..8] + name, Category = "Action" };
 
     [Fact]
-    public void WithoutAnEditor_ThePageHasNoSettingsTab_AndNoSetupCards() => Sta(() =>
+    public void WithoutAnEditor_ThePageHasNoSettingsTab_AndNoSetupCards() => StaThread.Run(() =>
     {
         var (vm, _) = Open(Game(), withEditor: false);
         Assert.False(vm.CanEdit);
@@ -75,7 +60,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void Edit_OpensTheSettingsTabInPlace_AndLoadsTheEditorOnlyThen() => Sta(() =>
+    public void Edit_OpensTheSettingsTabInPlace_AndLoadsTheEditorOnlyThen() => StaThread.Run(() =>
     {
         var (vm, log) = Open(Game());
         Assert.True(vm.IsOverviewTab);
@@ -89,7 +74,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void ACardsLink_OpensTheSettingsTab_OnTheTabThatEditsThatArea() => Sta(() =>
+    public void ACardsLink_OpensTheSettingsTab_OnTheTabThatEditsThatArea() => StaThread.Run(() =>
     {
         var (vm, _) = Open(Game());
         vm.EditSectionCommand.Execute(GameEditSection.Display);
@@ -98,7 +83,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void Save_WritesOntoTheGame_StaysOnThePage_AndStartsTheEditorAgainClean() => Sta(() =>
+    public void Save_WritesOntoTheGame_StaysOnThePage_AndStartsTheEditorAgainClean() => StaThread.Run(() =>
     {
         var game = Game();
         var (vm, log) = Open(game);
@@ -131,7 +116,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void Cancel_ThrowsTheEditsAway_AndStartsAgainFromTheSavedGame() => Sta(() =>
+    public void Cancel_ThrowsTheEditsAway_AndStartsAgainFromTheSavedGame() => StaThread.Run(() =>
     {
         var game = Game("Hades");
         string saved = game.Name;
@@ -150,7 +135,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void Play_OverOpenEdits_AsksFirst_AndOnlyLaunchesOnAYes() => Sta(() =>
+    public void Play_OverOpenEdits_AsksFirst_AndOnlyLaunchesOnAYes() => StaThread.Run(() =>
     {
         var (vm, log) = Open(Game());
         vm.ShowSettings();
@@ -172,7 +157,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void Play_WithNothingOpen_LaunchesWithoutAsking() => Sta(() =>
+    public void Play_WithNothingOpen_LaunchesWithoutAsking() => StaThread.Run(() =>
     {
         var (vm, log) = Open(Game());
         // The page's own window asks only when there are edits; with none open the answer is yes.
@@ -182,12 +167,12 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheHeaderFigures_AreTheRecordedFacts() => Sta(() =>
+    public void TheHeaderFigures_AreTheRecordedFacts() => StaThread.Run(() =>
     {
         var game = Game();
         var (vm, _) = Open(game);
-        Assert.Equal("None yet", vm.PlayedStat);
-        Assert.Equal("Never", vm.LastPlayedStat);
+        Assert.Equal("—", vm.PlayedStat);
+        Assert.Equal("Never played", vm.LastPlayedStat);
         Assert.Equal("Off", vm.ProfileStat);
         Assert.Equal("Local", vm.StoreName);
 
@@ -196,13 +181,13 @@ public class GameDetailsHeroTests : IDisposable
         game.PerformanceProfile = PerformanceProfileMode.Aggressive;
         game.IsGogGame = true;
         Assert.Equal("2.5h", vm.PlayedStat);
-        Assert.NotEqual("Never", vm.LastPlayedStat);
+        Assert.NotEqual("Never played", vm.LastPlayedStat);
         Assert.Equal("Aggressive", vm.ProfileStat);
         Assert.Equal("GOG", vm.StoreName);
     });
 
     [Fact]
-    public void PlaytimeIsWrittenTheWayTheLibraryWritesIt() => Sta(() =>
+    public void PlaytimeIsWrittenTheWayTheLibraryWritesIt() => StaThread.Run(() =>
     {
         Assert.Equal("45m", GameEntry.FormatPlaytime(45));
         Assert.Equal("1h", GameEntry.FormatPlaytime(60));
@@ -341,7 +326,7 @@ public class GameDetailsHeroTests : IDisposable
     }
 
     [Fact]
-    public void TheHeaderLine_IsTheStoreAndTheGenres_AndFollowsThemWhenTheyArrive() => Sta(() =>
+    public void TheHeaderLine_IsTheStoreAndTheGenres_AndFollowsThemWhenTheyArrive() => StaThread.Run(() =>
     {
         var (vm, _) = Open(Game());
         var changed = new List<string?>();
@@ -421,7 +406,7 @@ public class GameDetailsHeroTests : IDisposable
     }
 
     [Fact]
-    public void ANameSavedInSettings_BecomesThePagesTitle_EvenOverSteamsSpelling() => Sta(() =>
+    public void ANameSavedInSettings_BecomesThePagesTitle_EvenOverSteamsSpelling() => StaThread.Run(() =>
     {
         var game = Game("Hades");
         var (vm, _) = Open(game);
@@ -441,7 +426,7 @@ public class GameDetailsHeroTests : IDisposable
         new(game, new SteamMetadataService(), new CatalogueSteamSearchService(), activity: activity, openActivityAction: openActivity);
 
     [Fact]
-    public void DeveloperAndPublisher_AreOneRow_WhenTheyAreTheSameCompany() => Sta(() =>
+    public void DeveloperAndPublisher_AreOneRow_WhenTheyAreTheSameCompany() => StaThread.Run(() =>
     {
         var vm = Page(Game());
         vm.Details = new SteamAppDetails { AppId = "1", Name = "X", Developers = "Saber Interactive", Publishers = "saber interactive" };
@@ -457,7 +442,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheHeaderRatingChip_ShortensSteamsLine_AndHidesWithNoReviews() => Sta(() =>
+    public void TheHeaderRatingChip_ShortensSteamsLine_AndHidesWithNoReviews() => StaThread.Run(() =>
     {
         var vm = Page(Game());
         Assert.False(vm.HasHeroRatingChip);
@@ -475,7 +460,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheNewsShown_IsTheThreeNewest() => Sta(() =>
+    public void TheNewsShown_IsTheThreeNewest() => StaThread.Run(() =>
     {
         var vm = Page(Game());
         var details = new SteamAppDetails { AppId = "1", Name = "X" };
@@ -488,7 +473,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheLinksRow_HoldsOnlyWhatExists() => Sta(() =>
+    public void TheLinksRow_HoldsOnlyWhatExists() => StaThread.Run(() =>
     {
         var local = Page(Game());
         Assert.False(local.HasSteamDbPage);
@@ -508,7 +493,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheLastSession_IsTheNewestPlayedRowOfThisGame_WithWhatWasDoneAndPutBack() => Sta(() =>
+    public void TheLastSession_IsTheNewestPlayedRowOfThisGame_WithWhatWasDoneAndPutBack() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);
         var log = new ActivityService(_root);
@@ -527,7 +512,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void WithNoPlayedRow_ThereIsNoLastSession_AndSeeAllInActivityClosesThePageThenOpensIt() => Sta(() =>
+    public void WithNoPlayedRow_ThereIsNoLastSession_AndSeeAllInActivityClosesThePageThenOpensIt() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);
         int opened = 0, closed = 0;
@@ -544,7 +529,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void TheLastSession_IsKeptShort_TheRestIsInActivity() => Sta(() =>
+    public void TheLastSession_IsKeptShort_TheRestIsInActivity() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);
         var log = new ActivityService(_root);
@@ -566,7 +551,7 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
-    public void ALongLine_EndsInAnEllipsis_AtAWordBreak() => Sta(() =>
+    public void ALongLine_EndsInAnEllipsis_AtAWordBreak() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);
         var log = new ActivityService(_root);

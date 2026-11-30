@@ -31,10 +31,10 @@ The hero banner is Steam's own wide hero banner for the game's App ID, from the 
 
 Turn it on with the eye button beside the view buttons above the library, or in Settings > Library & Art. In Poster Grid and Extra Large, each card then shows only its artwork. Point at a card, Tab to it, or right-click it, and the art zooms in while its badges, title, playtime and Play button appear. The card itself stays the same size.
 
-- Choose what stays on every card under the checkbox in Settings > Library & Art: the launcher logo, category, HIDDEN, PLAYING and NOT INSTALLED (or MISSING) tags, a favorite's star, the title, playtime and last played date. Anything ticked stays on screen, and the rest waits for the pointer. Out of the box only the PLAYING tag stays.
+- Choose what stays on every card under the checkbox in Settings > Library & Art: the launcher logo, category, HIDDEN, PLAYING and NOT INSTALLED (or MISSING) tags, a favorite's heart, the title, playtime and last played date. Anything ticked stays on screen, and the rest waits for the pointer. Out of the box only the PLAYING tag stays.
 - A game that isn't installed always stays dimmed, and the Play button always waits until you point at the card.
 - A game with no poster keeps its icon and name, since there's no art to recognize it by.
-- Favorite a game from its right-click menu, or click the star while you point at the card. Tab and the arrow keys never stop on the star; from the keyboard, the menu key opens the menu.
+- Favorite a game from its right-click menu, or click the heart while you point at the card. Tab and the arrow keys never stop on the heart; from the keyboard, the menu key opens the menu.
 - With Windows' Animation effects turned off, the art doesn't zoom and the details appear without fading.
 
 ## Refresh All Game Posters

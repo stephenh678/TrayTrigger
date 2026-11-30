@@ -34,12 +34,20 @@ public class DetailsListColumnsTests
     private static bool All(string _) => true;
 
     [Fact]
+    public void Widening_GoesAsFarAsTheSpareRoom_WithNoCapNear400()
+    {
+        var (columns, _) = Attached();
+        columns.Resize(DetailsListColumns.Size, 500, titleShown: 800, spare: 600, All);
+        Assert.Equal(590, columns.Width(DetailsListColumns.Size));
+    }
+
+    [Fact]
     public void Resize_KeepsTheColumnWithinItsLimits()
     {
         var (columns, _) = Attached();
         columns.Resize(DetailsListColumns.Size, -500, titleShown: 800, spare: 0, All);
         Assert.Equal(60, columns.Width(DetailsListColumns.Size));
-        columns.Resize(DetailsListColumns.Size, 1000, titleShown: 800, spare: 5000, All);
+        columns.Resize(DetailsListColumns.Size, 5000, titleShown: 800, spare: 10000, All);
         Assert.Equal(DetailsListColumns.MaxWidth, columns.Width(DetailsListColumns.Size));
     }
 
@@ -128,6 +136,26 @@ public class DetailsListColumnsTests
         Assert.Empty(saves); // a drag saves once, when it ends
         columns.Save();
         Assert.Equal(new Dictionary<string, double> { [DetailsListColumns.Profile] = 110, [DetailsListColumns.Title] = 600 }, saves.Single());
+    }
+
+    [Fact]
+    public void SetWidths_SizesToFit_WithinEachColumnsLimits_FixesTheTitle_AndSaves()
+    {
+        var (columns, saves) = Attached();
+        columns.SetWidths(new Dictionary<string, double>
+        {
+            [DetailsListColumns.Title] = 320.4,
+            [DetailsListColumns.Launcher] = 96,
+            [DetailsListColumns.Size] = 20,
+            [DetailsListColumns.Playtime] = 9000,
+        });
+
+        Assert.Equal(320, columns.TitleMaxWidth);
+        Assert.False(columns.IsTitleFilling);
+        Assert.Equal(96, columns.Width(DetailsListColumns.Launcher));
+        Assert.Equal(60, columns.Width(DetailsListColumns.Size));
+        Assert.Equal(DetailsListColumns.MaxWidth, columns.Width(DetailsListColumns.Playtime));
+        Assert.Single(saves);
     }
 
     [Fact]

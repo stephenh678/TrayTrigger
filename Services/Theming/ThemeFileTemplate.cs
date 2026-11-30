@@ -58,7 +58,8 @@ internal static class ThemeFileTemplate
         new("Highlight", "Search matches."),
         new("SuccessWash", "Faint green tint behind a success message."),
         new("SuccessSolid", "Solid green badges."),
-        new("Gold", "Stars and favorites."),
+        new("Gold", "Gold text and badges (Aggressive, Ubisoft) and the search line."),
+        new("Favorite", "Favorite hearts."),
         new("BadgePurple", "Purple badges."),
         new("BadgePurpleWash", "Tint behind purple badges."),
         new("Scrim", "The darkening behind a dialog."),
@@ -81,7 +82,7 @@ internal static class ThemeFileTemplate
         text.AppendLine($"  \"base\": \"{(isDark ? "dark" : "light")}\",  // \"dark\" or \"light\": the starting point for any color you leave out");
         text.AppendLine();
         text.AppendLine("  // The picture behind the pages. The file goes in this folder; \"none\" shows no picture.");
-        text.AppendLine("  // Use a JPG or PNG, at least 1280 x 720. Settings > Appearance > Edit theme... fills this in for you.");
+        text.AppendLine("  // Use a JPG or PNG, at least 1280 x 720. Edit Theme... in Settings > General > Appearance fills this in for you.");
         text.AppendLine("  \"background\": {");
         text.AppendLine($"    \"image\": {Quote(background?.Image ?? ThemeBackground.None)},");
         text.AppendLine($"    \"position\": {Quote(position)},  // Which part stays in view when the window is a different shape: center, left, right, top, bottom, or a corner such as bottom-right");

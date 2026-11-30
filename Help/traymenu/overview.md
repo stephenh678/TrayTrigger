@@ -27,7 +27,7 @@ Right-clicking the TrayTrigger tray icon opens a menu built fresh from your libr
 
 - Recent and Favorites are sections at the top of the menu (not submenus), independent of category grouping - they show even if grouping is off.
 - Each has its own maximum count and its own sort order, separate from the rest of the menu.
-- Recent is built from games with a recorded last-played time; Favorites from games you've starred in the library. The Favorites section is left out while you have no favorites.
+- Recent is built from games with a recorded last-played time; Favorites from games you've given a heart in the library. The Favorites section is left out while you have no favorites.
 
 ## The rest of the menu
 
@@ -47,13 +47,13 @@ Right-clicking the TrayTrigger tray icon opens a menu built fresh from your libr
 
 ## Tools
 
-- With Tools turned on (Settings > General) and "Show Tools in tray menu" ticked (Settings > Tray Menu), a Tools submenu follows your games. Tools is on by default; the submenu is off until you tick it.
+- With Tools turned on (Settings > General) and "Show Tools in the tray menu" ticked (Settings > Tray Menu), a Tools submenu follows your games. Tools is on by default; the submenu is off until you tick it.
 - It's one flat list of every tool in "Tools sort order": any of the Tools page's sorts, such as A to Z or Recently Used. Tool categories and favorites don't get sections of their own.
 - A tool launched from the tray gets the same launch popup as a game.
 
 ## Shortcuts at the bottom
 
-Library opens the window on the library, Full-Screen Library opens it full screen for a TV or a handheld (see the general overview), Scan for Games runs a scan straight away, Settings opens the window on Settings, and Exit TrayTrigger quits the app immediately (unlike the window's Exit button, which asks first).
+Library opens the window on the library, Full-Screen Library opens it full screen for a TV or a handheld (see the general overview), Scan for Games runs a scan straight away, Settings opens the window on Settings, and Exit TrayTrigger quits the app immediately (unlike Exit TrayTrigger in the sidebar, which asks first).
 
 ## What never shows
 

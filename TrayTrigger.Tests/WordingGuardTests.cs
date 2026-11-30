@@ -36,12 +36,68 @@ public class WordingGuardTests
     [Fact]
     public void OldNamesForPuttingBack_AreGone()
     {
-        var retired = new Regex(@"Restore Previous|Undo Preset|Restore Settings Now|""Restore Defaults""|Open Containing Folder");
+        var retired = new Regex(@"Restore Previous|Undo Preset|Restore Settings Now|""Restore Defaults""|Open Containing Folder|Restore All");
         var files = Sources("*.cs").Concat(Sources("*.xaml")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")));
         var offenders = Offenders(files, retired);
 
         Assert.True(offenders.Count == 0,
             "Putting back what TrayTrigger changed is \"Put Back\"; Restore is for backups. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// Help names the button the app shows. A tweak row's button is Put Back, so Help never says "Revert".
+    /// </summary>
+    [Fact]
+    public void Help_SaysPutBack_NotRevert()
+    {
+        var offenders = Offenders(Sources("*.md").Where(f => f.StartsWith("Help/")), new Regex(@"\bRevert\b"));
+        Assert.True(offenders.Count == 0, "The tweak button is Put Back; write Put Back in Help. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// One name for one thing: leaving the app is Exit TrayTrigger (the sidebar and the tray menu), and the launcher's
+    /// own page for a game is Open in &lt;launcher&gt; (Game Details and the right-click menu open the same Steam page).
+    /// </summary>
+    [Fact]
+    public void RetiredNames_AreGone()
+    {
+        var retired = new Regex(@"Quit TrayTrigger|Open in Steam Library|window's Exit button");
+        var files = Sources("*.cs").Concat(Sources("*.xaml")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")));
+        var offenders = Offenders(files, retired);
+        Assert.True(offenders.Count == 0,
+            "Write Exit TrayTrigger and Open in <launcher>. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// A link (HelpLinkButton) is sentence case, so it starts with a capital: "Clear", "Learn more", not "clear".
+    /// </summary>
+    [Fact]
+    public void Links_StartWithACapital()
+    {
+        var link = new Regex(@"<Button\b[^>]*HelpLinkButton[^>]*>|<Button\b[^>]*>\s*<Button\.Style>\s*<Style[^>]*HelpLinkButton", RegexOptions.Singleline);
+        var offenders = new List<string>();
+        foreach (var file in Sources("*.xaml"))
+        {
+            string text = Read(file);
+            foreach (Match m in link.Matches(text))
+            {
+                var label = Regex.Match(m.Value, @"\bContent=""([^""{]+)""");
+                if (label.Success && char.IsLower(label.Groups[1].Value[0]))
+                    offenders.Add($"{file}:{LineOf(text, m.Index)}  {label.Groups[1].Value}");
+            }
+        }
+        Assert.True(offenders.Count == 0, "Start a link with a capital. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// "—" is the one mark for no value (a list column, a stat, an Activity &amp; History line). Not an en dash, not "(none)".
+    /// </summary>
+    [Fact]
+    public void NoValue_IsAnEmDash()
+    {
+        var other = new Regex(@"""(\\u2013|–|\(none\))""|FallbackValue=(–|-)[,}]");
+        var offenders = Offenders(Sources("*.cs").Concat(Sources("*.xaml")), other);
+        Assert.True(offenders.Count == 0, "Show \"—\" for no value. Found:\n" + string.Join('\n', offenders));
     }
 
     [Fact]

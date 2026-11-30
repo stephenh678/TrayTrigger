@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -23,20 +22,6 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private IconExtractorService Icons() =>
@@ -114,7 +99,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     }
 
     [Fact]
-    public void Save_Program_KeepsBothBoxes() => Sta(() =>
+    public void Save_Program_KeepsBothBoxes() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = true, CloseAfterGames = true };
@@ -126,7 +111,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_CloseWithoutStart_IsNotSaved() => Sta(() =>
+    public void Save_CloseWithoutStart_IsNotSaved() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = false, CloseAfterGames = true };
@@ -138,7 +123,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_RetargetedToAScript_DropsEveryGameBox() => Sta(() =>
+    public void Save_RetargetedToAScript_DropsEveryGameBox() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Backup", TargetPath = File("Backup.exe"), StartWithGames = true, CloseAfterGames = true };
         var vm = new ToolEditViewModel(tool, [], Icons()) { TargetPath = File("Backup.ps1"), CloseForGames = true, ReopenAfterGames = true };
@@ -153,7 +138,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_CloseForGames_KeepsBothBoxes() => Sta(() =>
+    public void Save_CloseForGames_KeepsBothBoxes() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Discord", TargetPath = File("Discord.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { CloseForGames = true, ReopenAfterGames = true };
@@ -166,7 +151,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_ReopenWithoutClose_IsNotSaved() => Sta(() =>
+    public void Save_ReopenWithoutClose_IsNotSaved() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Discord", TargetPath = File("Discord.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { CloseForGames = false, ReopenAfterGames = true };
@@ -178,7 +163,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void WhenILaunchAGame_IsOneChoiceOfThree() => Sta(() =>
+    public void WhenILaunchAGame_IsOneChoiceOfThree() => StaThread.Run(() =>
     {
         var vm = new ToolEditViewModel(new ToolEntry { Name = "Discord", TargetPath = @"C:\Tools\Discord.exe" }, [], Icons());
         Assert.True(vm.LeaveAlone);
@@ -206,7 +191,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_BothTickedInAHandEditedFile_KeepsStartOnly() => Sta(() =>
+    public void Save_BothTickedInAHandEditedFile_KeepsStartOnly() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "Discord", TargetPath = File("Discord.exe"), StartWithGames = true, CloseForGames = true, ReopenAfterGames = true };
         var vm = new ToolEditViewModel(tool, [], Icons());
@@ -221,7 +206,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_Wait_KeepsTheSeconds() => Sta(() =>
+    public void Save_Wait_KeepsTheSeconds() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = true, WaitBeforeGame = true, WaitBeforeGameSeconds = " 8 " };
@@ -233,7 +218,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_WaitBlank_IsTheDefault() => Sta(() =>
+    public void Save_WaitBlank_IsTheDefault() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe"), WaitBeforeGameSeconds = 12 };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = true, WaitBeforeGame = true, WaitBeforeGameSeconds = "" };
@@ -247,7 +232,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     [InlineData("0")]
     [InlineData("61")]
     [InlineData("five")]
-    public void Save_WaitOutsideOneToSixty_IsRefused_AndNothingIsSaved(string seconds) => Sta(() =>
+    public void Save_WaitOutsideOneToSixty_IsRefused_AndNothingIsSaved(string seconds) => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = true, WaitBeforeGame = true, WaitBeforeGameSeconds = seconds };
@@ -262,7 +247,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_WaitOff_ABadNumberKeepsTheOldOne() => Sta(() =>
+    public void Save_WaitOff_ABadNumberKeepsTheOldOne() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe"), WaitBeforeGameSeconds = 7 };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = true, WaitBeforeGame = false, WaitBeforeGameSeconds = "abc" };
@@ -274,7 +259,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void Save_WaitWithoutStart_IsNotSaved() => Sta(() =>
+    public void Save_WaitWithoutStart_IsNotSaved() => StaThread.Run(() =>
     {
         var tool = new ToolEntry { Name = "MSI Afterburner", TargetPath = File("MSIAfterburner.exe") };
         var vm = new ToolEditViewModel(tool, [], Icons()) { StartWithGames = false, WaitBeforeGame = true };
@@ -285,7 +270,7 @@ public class ToolStartWithGamesSettingsTests : IDisposable
     });
 
     [Fact]
-    public void StartWithGames_IsAnUnsavedChange() => Sta(() =>
+    public void StartWithGames_IsAnUnsavedChange() => StaThread.Run(() =>
     {
         var vm = new ToolEditViewModel(new ToolEntry { Name = "MSI Afterburner", TargetPath = @"C:\Tools\MSIAfterburner.exe" }, [], Icons());
         Assert.False(vm.HasUnsavedChanges);

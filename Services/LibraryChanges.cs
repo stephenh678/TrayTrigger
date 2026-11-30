@@ -108,7 +108,7 @@ internal static class LibraryChanges
 
         if (labels.Count == 0) return null;
         // Named by its new name: that is what the library shows from now on.
-        return ($"{after.Name}: {Join(labels)} changed", string.Join("\n", lines));
+        return ($"{after.Name}: {EnglishText.JoinList(labels)} changed", string.Join("\n", lines));
     }
 
     /// <summary>"Hades: poster changed", for a picture chosen from the library's menu: from Automatic, or from another chosen one.</summary>
@@ -138,14 +138,7 @@ internal static class LibraryChanges
     public static string DescribeRestored(IReadOnlyList<string> names)
         => names.Count == 1 ? $"{names[0]} was put back in the library" : $"{names.Count} games were put back in the library";
 
-    private static string Shown(string value) => string.IsNullOrWhiteSpace(value) ? "(none)" : value;
+    private static string Shown(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
 
     private static string Capital(string label) => char.ToUpperInvariant(label[0]) + label[1..];
-
-    private static string Join(IReadOnlyList<string> labels) => labels.Count switch
-    {
-        1 => labels[0],
-        2 => $"{labels[0]} and {labels[1]}",
-        _ => $"{string.Join(", ", labels.Take(labels.Count - 1))} and {labels[^1]}",
-    };
 }

@@ -35,7 +35,7 @@ public class SteamSearchServiceTests
     [InlineData("Half-Life Deluxe Edition", "Half Life")]
     [InlineData("reamek of the fallen", "remake of the fallen")] // common misspelling correction
     [InlineData("GTA V GOG", "GTA V")]
-    [InlineData("Portal 2 Steam", "Portal 2")] // "Steam" store name stripped. See L-11.
+    [InlineData("Portal 2 Steam", "Portal 2")] // "Steam" store name stripped.
     [InlineData("Cyberpunk 2077 GOG v1.63", "Cyberpunk 2077")] // a version after the tag doesn't hide it
     public void SanitizeSearchQuery_StripsStoreNamesVersionsAndEditionTags(string input, string expected)
     {

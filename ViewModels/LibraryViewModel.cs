@@ -45,7 +45,7 @@ public class CategoryTabItem : ViewModelBase
 
 /// <summary>
 /// Owns the game library: CRUD, filtering, sorting, selection, and the undo-delete toast. Split
-/// out of MainViewModel per L-13. <see cref="ImportCoordinator"/> depends on this class (to add
+/// out of MainViewModel. <see cref="ImportCoordinator"/> depends on this class (to add
 /// entries, check duplicates, and trigger the shared post-mutation refresh), not the other way
 /// around.
 /// </summary>
@@ -98,6 +98,7 @@ public partial class LibraryViewModel : ViewModelBase
     {
         SortAlphabetical,
         SortCategory,
+        SortLauncher,
         SortFavoritesFirst,
         SortFavoritesFirstRecent,
         SortMostRecentlyPlayed,

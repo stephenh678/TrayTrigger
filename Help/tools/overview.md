@@ -31,7 +31,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 - PowerShell scripts run with the execution policy bypassed, as game scripts do. A script policy set by your organization still applies.
 - Launch arguments go to the script. For .bat and .cmd they reach Command Prompt exactly as typed.
 - The script's window shows while it runs and closes when it finishes. Put pause at the end of the script to keep it open.
-- Tick "Hide Window" in Edit Tool for a script that just does something quietly. What it prints goes to TrayTrigger's log, except for a script that also runs as administrator. A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager.
+- Tick "Hide window" in Edit Tool for a script that just does something quietly. What it prints goes to TrayTrigger's log, except for a script that also runs as administrator. A hidden script that waits for input (pause, Read-Host) keeps running unseen until you end it in Task Manager.
 - Launching a script that's still running doesn't start it again; you get a "still running" notice instead.
 - Run as Administrator works for scripts too.
 - A .bat or .cmd script whose path contains a % sign isn't accepted, because Command Prompt would change the path.
@@ -40,9 +40,10 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 - Tools have their own categories, separate from game categories. Set one with Change Category... or in Edit Tool; the picker suggests the categories your tools already use.
 - The tabs are All Tools, Favorites, then each category A to Z. A category tab disappears when its last tool leaves it. To see the tools that start with games or close for them, tick Starts with games or Closes for games in the filter button.
-- Click the star on a tool to make it a favorite.
-- Sort the page by Name, Favorites First, With Games First (tools that start with games, then those that close for them, then the rest), Recently Used (the tools TrayTrigger started last, from the page, the tray, a hotkey or with a game) or Recently Added. The arrow button beside the sort box turns the order round, as on the Library page: Z to A, or oldest first. Favorites and the tools that go with games stay at the top either way, and tools never used stay at the end. The tray's Tools submenu keeps its own order, set in Settings. Tools added before 2.0.0 have no added date, so Recently Added lists them after the newer ones, A to Z. Search matches a tool's name, category, program path or Store app ID.
+- Click the heart on a tool to make it a favorite.
+- Sort the page by Name, Type, Category, Favorites First, With Games First (tools that start with games, then those that close for them, then the rest), Recently Used (the tools TrayTrigger started last, from the page, the tray, a hotkey or with a game) Recently Added, or Hotkey (tools with a hotkey first). The arrow button beside the sort box turns the order round, as on the Library page: Z to A, or oldest first. Favorites and the tools that go with games stay at the top either way, and tools never used stay at the end. The tray's Tools submenu keeps its own order, set in Settings. Tools added before 2.0.0 have no added date, so Recently Added lists them after the newer ones, A to Z. Search matches a tool's name, category, program path or Store app ID.
 - Three views: Large Icons, Small Icons and List. The page remembers the view, sort and tab you last used.
+- The List view has columns, like the Library's Details List: Tool (point at a name to see where it starts from), Type (Program, Script or Store app), Category, With Games (Starts or Closes, and the collections it is limited to), Last Used and Hotkey, with a Launch button at the end. Click a column header to sort by it, and again to reverse it. Drag the line at a column's right edge to resize it, double-click the line to fit the column to what is in it, or right-click the header row for Size Column to Fit, Size All Columns to Fit and Reset Column Widths. In a window narrower than about 1100, Type and Hotkey are left out so the names keep their room. Double-clicking a tool still launches it.
 
 ## Changing several tools at once
 
@@ -80,7 +81,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## In the tray menu
 
-- Tick "Show Tools in tray menu" under Settings > Tray Menu to add a Tools submenu after your games. It's off by default, and the option only appears while Tools is on.
+- Tick "Show Tools in the tray menu" under Settings > Tray Menu to add a Tools submenu after your games. It's off by default, and the option only appears while Tools is on.
 - The submenu is one flat list of every tool, with its own sort order setting. Categories and favorites aren't shown there.
 
 ## Turning Tools off

@@ -42,7 +42,7 @@ public partial class App
         if (check == null || check.Items.Count == 0) return true;
 
         var owner = _mainWindow is { IsVisible: true } ? _mainWindow : null;
-        string list = PerformanceProfileService.JoinList(check.Items);
+        string list = EnglishText.JoinList(check.Items);
         if (check.GameRunning)
         {
             // Closing puts the game's changes back, and the ones that need permission ask for it: say so first.
@@ -59,7 +59,25 @@ public partial class App
             "Windows may ask for your permission. If you close anyway, TrayTrigger offers again the next time it starts, and Activity & History keeps a reminder.",
             primaryText: "Close Anyway", secondaryText: "Put Back Now", cancelText: "Stay Open",
             iconType: Views.DialogIconType.Warning);
-        if (choice == Views.DialogResultOption.Secondary) _performanceProfileService!.RetryUnrestored();
+        if (choice == Views.DialogResultOption.Secondary)
+        {
+            bool allBack;
+            try { allBack = _performanceProfileService!.RetryUnrestored(); }
+            catch (Exception ex)
+            {
+                LoggingService.Error("App", "Putting back before closing failed", ex);
+                allBack = false;
+            }
+            if (!allBack)
+            {
+                // They chose to put things back first: closing anyway would leave them changed without a word.
+                // Stay open, so the warning and Activity & History's Put Back are there to try again.
+                ModernDialog.ShowWarning(owner, "Not Everything Was Put Back",
+                    $"Still changed: {EnglishText.JoinList(_performanceProfileService!.CheckPutBacks().Items)}.",
+                    "TrayTrigger stays open. Put Back in Activity & History tries again, or choose Exit and Close Anyway.");
+                return false;
+            }
+        }
         return choice != Views.DialogResultOption.Cancel;
     }
 
@@ -91,7 +109,7 @@ public partial class App
 
         var owner = _mainWindow is { IsVisible: true } ? _mainWindow : null;
         bool putBack = ModernDialog.Confirm(owner, "Settings from Your Last Game Are Still Changed",
-            $"TrayTrigger couldn't put these back last time: {PerformanceProfileService.JoinList(check.Items)}. Put them back now?",
+            $"TrayTrigger couldn't put these back last time: {EnglishText.JoinList(check.Items)}. Put them back now?",
             "Windows may ask for your permission. If you'd rather not now, Activity & History keeps a reminder with Put Back, and TrayTrigger asks again the next time it starts.",
             confirmText: "Put Back Now", cancelText: "Not Now");
         if (!putBack) return;
@@ -111,7 +129,7 @@ public partial class App
         if (!allBack)
         {
             ModernDialog.ShowWarning(owner, "Not Everything Was Put Back",
-                $"Still changed: {PerformanceProfileService.JoinList(service.CheckPutBacks().Items)}.",
+                $"Still changed: {EnglishText.JoinList(service.CheckPutBacks().Items)}.",
                 "Put Back in Activity & History tries again.");
         }
     }

@@ -25,7 +25,7 @@ On a CPU with nothing to choose - every core alike, or a single-CCD X3D such as 
 
 ## Details
 
-- Cores are told apart with GetSystemCpuSetInformation (EfficiencyClass, the same data the Windows scheduler uses; the highest class is the performance cores) and GetLogicalProcessorInformationEx, whose L3 cache sizes find the V-Cache CCD: its L3 is 96 MB against the other CCD's 32 MB. There is no list of CPU models, so a CPU released later is recognized the same way. System > Hardware shows what was found.
+- Cores are told apart with GetSystemCpuSetInformation (EfficiencyClass, the same data the Windows scheduler uses; the highest class is the performance cores) and GetLogicalProcessorInformationEx, whose L3 cache sizes find the V-Cache CCD: its L3 is 96 MB against the other CCD's 32 MB. There is no list of CPU models, so a CPU released later is recognized the same way. System > Hardware Specs shows what was found.
 - Applied with CPU Sets (SetProcessDefaultCpuSets), Windows' soft form of affinity, rather than a hard affinity mask: the scheduler keeps the game's threads on those cores but stays free to work with power management, and a game that sets its own thread affinity still can. A hard mask is what crashed some games and what anti-cheat objects to most.
 - Applied as soon as TrayTrigger has the game's process, including Steam games once their process is found, and to every process the game has started. CPU Sets aren't passed on to a new process the way an affinity mask is, so for the next ten minutes TrayTrigger keeps looking for processes the game starts - the game a launcher starts when you press Play in it, say - and sets each one too.
 - Nothing to put back: CPU Sets end with the process.

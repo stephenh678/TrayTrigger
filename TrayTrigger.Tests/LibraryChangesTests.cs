@@ -44,7 +44,7 @@ public class LibraryChangesTests
         var game = Game();
         var line = Edit(game, () => game.Arguments = "");
 
-        Assert.Equal("Launch arguments: -windowed -> (none)", line!.Value.Detail);
+        Assert.Equal("Launch arguments: -windowed -> —", line!.Value.Detail);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class LibraryChangesTests
         });
 
         Assert.Equal("Hades: pre-launch script, run scripts as administrator and script timeout changed", line!.Value.Text);
-        Assert.Contains("Pre-launch script: (none) -> C:\\Scripts\\pre.ps1", line.Value.Detail);
+        Assert.Contains("Pre-launch script: — -> C:\\Scripts\\pre.ps1", line.Value.Detail);
         Assert.Contains("Script timeout: 10s -> 30s", line.Value.Detail);
     }
 
@@ -97,7 +97,7 @@ public class LibraryChangesTests
         var line = Edit(game, () => { game.DisplayWidth = 1920; game.DisplayHeight = 1080; game.DisplayRefreshHz = 144; });
 
         Assert.Equal("Hades: display mode changed", line!.Value.Text);
-        Assert.Equal("Display mode: (none) -> 1920 × 1080 @ 144 Hz", line.Value.Detail);
+        Assert.Equal("Display mode: — -> 1920 × 1080 @ 144 Hz", line.Value.Detail);
     }
 
     [Fact]
@@ -213,7 +213,7 @@ public class LibraryChangesTests
         var line = Edit(game, () => game.SteamAppId = "292030");
         Assert.Equal("Hades: Steam App ID changed", line!.Value.Text);
         Assert.Equal("Steam App ID: 1145360 -> 292030", line.Value.Detail);
-        Assert.Equal("Steam App ID: 292030 -> (none)", Edit(game, () => game.SteamAppId = null)!.Value.Detail);
+        Assert.Equal("Steam App ID: 292030 -> —", Edit(game, () => game.SteamAppId = null)!.Value.Detail);
     }
 
     [Fact]
@@ -222,6 +222,6 @@ public class LibraryChangesTests
         Assert.Equal(("Hades: poster changed", "Poster: automatic -> a chosen one"), LibraryChanges.DescribeArtChosen("Hades", "poster", false));
         Assert.Equal("Icon: a chosen one -> another chosen one", LibraryChanges.DescribeArtChosen("Hades", "icon", true).Detail);
         Assert.Null(LibraryChanges.DescribeSteamIdChange("Hades", "1145360", " 1145360 "));
-        Assert.Equal("Steam App ID: (none) -> 1145360", LibraryChanges.DescribeSteamIdChange("Hades", null, "1145360")!.Value.Detail);
+        Assert.Equal("Steam App ID: — -> 1145360", LibraryChanges.DescribeSteamIdChange("Hades", null, "1145360")!.Value.Detail);
     }
 }

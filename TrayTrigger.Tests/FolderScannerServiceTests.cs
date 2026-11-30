@@ -273,6 +273,44 @@ public class FolderScannerServiceTests : IDisposable
     }
 
     [Fact]
+    public void ExpandLibraryContainers_OpensALibraryFolderNestedInAStoreFolder()
+    {
+        // D:\Games\SomeStore\Games\<games>: each game is its own folder, not the store's whole tree as one.
+        string store = CreateDir("SomeStore");
+        CreateDir("SomeStore", "Downloads");
+        string gameA = CreateDir("SomeStore", "Games", "Game A");
+        string gameB = CreateDir("SomeStore", "Games", "Game B");
+
+        var expanded = FolderScannerService.ExpandLibraryContainers([store]);
+
+        Assert.Equal(new[] { gameA, gameB }, expanded.OrderBy(d => d, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void ExpandLibraryContainers_LeavesAGameWithItsOwnExeAlone()
+    {
+        // A game's own folder has its exe at the top; a "Games" folder inside it is the game's data.
+        string game = CreateDir("Some Game");
+        CreateDir("Some Game", "Games", "Level1");
+        File.WriteAllBytes(Path.Combine(game, "SomeGame.exe"), new byte[100 * 1024]);
+
+        var expanded = FolderScannerService.ExpandLibraryContainers([game]);
+
+        Assert.Equal([game], expanded);
+    }
+
+    [Fact]
+    public void ExpandLibraryContainers_LeavesAGamesContentFolderAlone()
+    {
+        string game = CreateDir("Xbox Game");
+        CreateDir("Xbox Game", "Content", "Binaries");
+
+        var expanded = FolderScannerService.ExpandLibraryContainers([game]);
+
+        Assert.Equal([game], expanded);
+    }
+
+    [Fact]
     public void ExpandLibraryContainers_KeepsAnEmptyContainer()
     {
         string empty = CreateDir("Games");

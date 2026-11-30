@@ -44,24 +44,23 @@
                             </Border>
                         </StackPanel>
                         <!-- The "why" and trade-offs live in Help/tweaks/<id>.md, opened by the link at the end. -->
-                        <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap">
+                        <TextBlock Style="{StaticResource DescriptionText}"
+                                   Margin="0,3,0,0">
                             <Run Text="{Binding ShortDescription, Mode=OneWay}"/>
                             <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="{Binding HelpTopicId}"
-                                       AutomationProperties.Name="{Binding Name, StringFormat='Learn more about {0}'}">Learn more</Hyperlink>
+                                       AutomationProperties.Name="{Binding Name, StringFormat='Learn more about {0}'}">Learn&#160;more</Hyperlink>
                         </TextBlock>
-                        <TextBlock Text="{Binding RequirementsText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap"
+                        <TextBlock Style="{StaticResource HintText}" Text="{Binding RequirementsText}"
+                                   Margin="0,3,0,0"
                                    Visibility="{Binding HasRequirements, Converter={StaticResource BoolToVis}}"
                                    ToolTip="Administrator permission: it writes a machine-wide value, so Windows asks first. Restart: Windows only picks up the new value after one."/>
-                        <TextBlock Text="{Binding UnavailableReason}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap"
-                                   Visibility="{Binding ShowUnavailableReason, Converter={StaticResource BoolToVis}}"/>
+                        <views:NoteBar Kind="Info" Text="{Binding UnavailableReason}" Margin="0,6,0,0"
+                                       Visibility="{Binding ShowUnavailableReason, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{Binding CustomActionLabel}" Command="{Binding CustomActionCommand}"
                                 Visibility="{Binding HasCustomAction, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0" Padding="10,4" FontSize="{DynamicResource FontSizeBody}">
+                                Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,0" FontSize="{DynamicResource FontSizeBody}">
                             <AutomationProperties.Name>
                                 <MultiBinding StringFormat="{}{0}: {1}">
                                     <Binding Path="CustomActionLabel"/>
@@ -95,17 +94,17 @@
                                 <TextBlock Style="{StaticResource BadgeText}" Text="{Binding BadgeText}" Foreground="{Binding BadgeForeground}"/>
                             </Border>
                         </WrapPanel>
-                        <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap"
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Detail}"
+                                   Margin="0,3,0,0"
                                    Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <Button Content="{Binding ActionLabel}" Command="{Binding ActionCommand}"
                                 Visibility="{Binding IsPrimaryAction, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource ModernAccentButton}" Padding="12,4" FontSize="{DynamicResource FontSizeBody}"/>
+                                Style="{StaticResource ModernAccentButton}" FontSize="{DynamicResource FontSizeBody}"/>
                         <Button Content="{Binding ActionLabel}" Command="{Binding ActionCommand}"
                                 Visibility="{Binding IsSecondaryAction, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource ModernOutlineButton}" Padding="10,4" FontSize="{DynamicResource FontSizeBody}"/>
+                                Style="{StaticResource ModernOutlineButton}" FontSize="{DynamicResource FontSizeBody}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -124,19 +123,18 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding Name}"
                                    AutomationProperties.Name="{Binding AccessibleStatus}"/>
-                        <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap">
+                        <TextBlock Style="{StaticResource DescriptionText}"
+                                   Margin="0,3,0,0">
                             <Run Text="{Binding ShortDescription, Mode=OneWay}"/>
                             <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="{Binding HelpTopicId}"
-                                       AutomationProperties.Name="{Binding Name, StringFormat='Learn more about {0}'}">Learn more</Hyperlink>
+                                       AutomationProperties.Name="{Binding Name, StringFormat='Learn more about {0}'}">Learn&#160;more</Hyperlink>
                         </TextBlock>
-                        <TextBlock Text="{Binding RequirementsText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap"
+                        <TextBlock Style="{StaticResource HintText}" Text="{Binding RequirementsText}"
+                                   Margin="0,3,0,0"
                                    Visibility="{Binding HasRequirements, Converter={StaticResource BoolToVis}}"
                                    ToolTip="It writes a machine-wide value, so Windows asks for administrator permission when the game starts and when it closes."/>
-                        <TextBlock Text="{Binding Note}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                   Margin="0,3,0,0" TextWrapping="Wrap"
-                                   Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
+                        <views:NoteBar Kind="Info" Text="{Binding Note}" Margin="0,6,0,0"
+                                       Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                     <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled, Mode=TwoWay}" Tag="{Binding SwitchText}"
                               VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding RequirementsText}"/>
@@ -261,7 +259,7 @@
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource CardPadding}" Margin="0,0,5,0">
                                 <StackPanel>
                                     <TextBlock Text="GPU load" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="{Binding PrimaryGpuCard.LoadDisplay, Mode=OneWay, FallbackValue=–}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding PrimaryGpuCard.LoadDisplay, Mode=OneWay, FallbackValue=—}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
                                     <ProgressBar Value="{Binding PrimaryGpuCard.LoadPercent, Mode=OneWay, FallbackValue=0}" Maximum="100" Height="5" Margin="0,6,0,0"
                                                  Background="{DynamicResource BrushDialogCard}" Foreground="{DynamicResource BrushAccent}" BorderThickness="0"/>
                                     <TextBlock Text="{Binding PrimaryGpuCard.Name, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
@@ -309,11 +307,16 @@
                          Intel publish nothing to ask, so theirs opens their driver page. -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Graphics" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7F4;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Graphics"/>
+                                </Grid>
+                            </Border>
                             <ItemsControl ItemsSource="{Binding GpuCards}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -338,33 +341,31 @@
                                                     <TextBlock Text="{Binding KindLabel}" FontSize="{DynamicResource FontSizeBadge}"/>
                                                 </Border>
                                             </DockPanel>
-                                            <TextBlock Text="{Binding DetailLine}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,2" TextWrapping="Wrap"/>
+                                            <TextBlock Style="{StaticResource HintText}" Text="{Binding DetailLine}" Margin="0,0,0,2"/>
                                             <!-- The checks it passes, with a tick; a failed one is the amber line below instead. -->
-                                            <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,2" TextWrapping="Wrap"
+                                            <TextBlock Style="{StaticResource DescriptionText}" Margin="0,0,0,2"
                                                        Visibility="{Binding HasPassedChecks, Converter={StaticResource BoolToVis}}">
                                                 <Run Text="&#x2713; " Foreground="{DynamicResource BrushSuccessText}"/><Run Text="{Binding PassedChecks, Mode=OneWay}"/>
                                             </TextBlock>
                                             <!-- Fewer PCIe lanes than the card supports: the wrong slot, or one sharing
                                                  its lanes with an M.2 drive. Width only - the speed drops at idle. -->
-                                            <TextBlock Text="{Binding PcieWarning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                                       TextWrapping="Wrap" Margin="0,2,0,4"
-                                                       Visibility="{Binding IsPcieNarrowed, Converter={StaticResource BoolToVis}}"/>
+                                            <views:NoteBar Kind="Warning" Text="{Binding PcieWarning}" Margin="0,4,0,4"
+                                                           Visibility="{Binding IsPcieNarrowed, Converter={StaticResource BoolToVis}}"/>
                                             <!-- Resizable BAR off: a BIOS switch, worth a few percent in games that use it. -->
-                                            <TextBlock Text="{Binding ResizableBarWarning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                                       TextWrapping="Wrap" Margin="0,2,0,4"
-                                                       Visibility="{Binding IsResizableBarOff, Converter={StaticResource BoolToVis}}"/>
+                                            <views:NoteBar Kind="Warning" Text="{Binding ResizableBarWarning}" Margin="0,4,0,4"
+                                                           Visibility="{Binding IsResizableBarOff, Converter={StaticResource BoolToVis}}"/>
                                             <DockPanel LastChildFill="True">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                                                             Visibility="{Binding HasDriverCheck, Converter={StaticResource BoolToVis}}">
                                                     <Button Content="Get Driver" Command="{Binding GetDriverCommand}"
                                                             Visibility="{Binding ShowGetDriver, Converter={StaticResource BoolToVis}}"
-                                                            Style="{StaticResource ModernAccentButton}" Padding="10,3" Margin="0,0,6,0"/>
+                                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
                                                     <Button Content="{Binding CheckButtonText}" Command="{Binding CheckDriverCommand}"
                                                             ToolTip="{Binding CheckButtonToolTip}"
-                                                            Style="{StaticResource ModernOutlineButton}" Padding="10,3"/>
+                                                            Style="{StaticResource ModernOutlineButton}"/>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding DriverLine}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                                           VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding DriverLine}"
+                                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
                                             </DockPanel>
                                             <TextBlock Text="{Binding CheckMessage}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,5,0,0">
                                                 <TextBlock.Style>
@@ -397,11 +398,16 @@
                          display's counterpart of the XMP/EXPO note on the memory card. -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Displays" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7F8;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Displays"/>
+                                </Grid>
+                            </Border>
                             <ItemsControl ItemsSource="{Binding Displays}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -416,17 +422,17 @@
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding DeviceName}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,1,0,0"/>
-                                            <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                            <TextBlock Style="{StaticResource DescriptionText}" Margin="0,2,0,0"
                                                        Visibility="{Binding IsAtFastestRefresh, Converter={StaticResource BoolToVis}}">
                                                 <Run Text="&#x2713; " Foreground="{DynamicResource BrushSuccessText}"/><Run Text="{Binding FastestRefreshNote, Mode=OneWay}"/>
                                             </TextBlock>
+                                            <!-- The warning, with the button that fixes it beside it. -->
                                             <DockPanel Margin="0,4,0,0" LastChildFill="True"
                                                        Visibility="{Binding IsBelowMaxRefresh, Converter={StaticResource BoolToVis}}">
                                                 <Button DockPanel.Dock="Right" Content="Display Settings..."
                                                         Command="{Binding DataContext.OpenAdvancedDisplaySettingsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        Style="{StaticResource ModernOutlineButton}" Padding="10,3" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                                                <TextBlock Text="{Binding RefreshWarning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                                <views:NoteBar Kind="Warning" Text="{Binding RefreshWarning}" VerticalAlignment="Center" Visibility="{Binding IsBelowMaxRefresh, Converter={StaticResource BoolToVis}}"/>
                                             </DockPanel>
                                         </StackPanel>
                                     </DataTemplate>
@@ -438,22 +444,26 @@
                     <!-- 3. Processor (CPU) -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE950;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Processor" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE950;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Processor"/>
+                                </Grid>
+                            </Border>
                             <TextBlock Text="{Binding Cpu.ModelName}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                             <DockPanel Margin="0,0,0,8">
-                                <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap">
+                                <TextBlock Style="{StaticResource HintText}">
                                     <Run Text="{Binding Cpu.PhysicalCores, Mode=OneWay, StringFormat='{}{0} Cores,'}"/>
                                     <Run Text="{Binding Cpu.LogicalProcessors, Mode=OneWay, StringFormat='{}{0} Threads,'}"/>
                                     <Run Text="{Binding Cpu.ClockSpeedDisplay, Mode=OneWay}"/>
                                 </TextBlock>
                             </DockPanel>
                             <!-- What Edit Game's CPU Cores choice works from: P/E cores, or which CCD has the 3D V-Cache. -->
-                            <TextBlock Text="{Binding CpuCoreLayoutDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                       TextWrapping="Wrap" Margin="0,-4,0,2"
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding CpuCoreLayoutDisplay, Mode=OneWay}" Margin="0,-4,0,2"
                                        Visibility="{Binding HasCpuCoreLayout, Converter={StaticResource BoolToVis}}"/>
                             <Button Style="{StaticResource HelpLinkButton}" Content="About CPU Cores" Margin="0,0,0,8" HorizontalAlignment="Left"
                                     Visibility="{Binding HasCpuCoreLayout, Converter={StaticResource BoolToVis}}"
@@ -464,13 +474,18 @@
                     <!-- 4. System Memory (RAM) -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE964;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Memory" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE964;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Memory"/>
+                                </Grid>
+                            </Border>
                             <DockPanel Margin="0,0,0,4">
-                                <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap">
+                                <TextBlock Style="{StaticResource DescriptionText}">
                                     <Run Text="{Binding Ram.UsedGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB in use'}"/>
                                     <Run Text="{Binding Ram.AvailableGigabytes, Mode=OneWay, StringFormat='({0:0.#} GB free of'}"/>
                                     <Run Text="{Binding Ram.TotalGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB)'}"/>
@@ -485,11 +500,16 @@
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
                             views:SpecGridPanel.IsWide="True">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xEDA2;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Storage" VerticalAlignment="Center"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xEDA2;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Storage"/>
+                                </Grid>
+                            </Border>
                             <ItemsControl ItemsSource="{Binding Drives}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -525,8 +545,7 @@
                                                     </Style>
                                                 </ProgressBar.Style>
                                             </ProgressBar>
-                                            <TextBlock Text="{Binding HddGamesNote}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                                       TextWrapping="Wrap" Margin="0,4,0,0"
+                                            <TextBlock Style="{StaticResource HintText}" Text="{Binding HddGamesNote}" Margin="0,4,0,0"
                                                        Visibility="{Binding HasGamesOnHdd, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -538,35 +557,44 @@
                     <!-- 6. Network & Latency -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Network" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding Network.ConnectionType, Mode=OneWay, StringFormat='Connection: {0}'}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,2"/>
-                            <TextBlock Text="{Binding Network.AdapterName, Mode=OneWay, StringFormat='Adapter: {0}'}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE774;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Network"/>
+                                </Grid>
+                            </Border>
+                            <!-- The facts, like the other spec cards: the kind of connection, then the adapter's own name. -->
+                            <TextBlock Text="{Binding Network.ConnectionType, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,2"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Network.AdapterName, Mode=OneWay}"/>
                         </StackPanel>
                     </Border>
 
                     <!-- 7. Operating System & Power -->
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="&#xE770;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Windows &amp; Power" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding Os.FullOsTitle}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE770;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Windows &amp; Power"/>
+                                </Grid>
+                            </Border>
+                            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Os.FullOsTitle}" Margin="0,0,0,4"/>
                             <TextBlock Text="{Binding Os.MotherboardDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                        Visibility="{Binding Os.HasMotherboardInfo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
                             <TextBlock Text="{Binding Os.UptimeDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                        Visibility="{Binding Os.HasUptimeInfo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
-                            <DockPanel Margin="0,0,0,2">
-                                <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap">
-                                    <Run Text="{Binding Os.ActivePowerPlan, Mode=OneWay, StringFormat='Power Plan: {0} • '}"/>
-                                    <Run Text="{Binding Power.StatusText, Mode=OneWay, StringFormat='Power Status: {0}'}"/>
-                                </TextBlock>
-                            </DockPanel>
+                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Os.ActivePowerPlan, Mode=OneWay, StringFormat='{}{0} power plan'}" Margin="0,0,0,2"/>
+                            <!-- Only a PC with a battery: on a desktop, "AC power" says nothing. -->
+                            <TextBlock Text="{Binding Power.StatusText, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                       Visibility="{Binding Power.HasBattery, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
                         </StackPanel>
                     </Border>
 
@@ -576,25 +604,31 @@
                     <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
                             views:SpecGridPanel.IsWide="True">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
-                                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Windows Tools" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock Text="Windows' own diagnostic and hardware tools, one click away."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE90F;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Windows Tools"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Windows' own diagnostic and hardware tools, one click away."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                             <WrapPanel>
                                 <Button Content="Task Manager" Command="{Binding OpenTaskManagerCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6" Padding="10,4"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Startup Apps" Command="{Binding OpenStartupAppsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6" Padding="10,4"
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"
                                         ToolTip="Opens Settings &gt; Apps &gt; Startup: what starts with Windows."/>
                                 <Button Content="Graphics Settings" Command="{Binding OpenGraphicsSettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6" Padding="10,4"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Device Manager" Command="{Binding OpenDeviceManagerCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6" Padding="10,4"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="DirectX Diagnostic (DxDiag)" Command="{Binding OpenDxDiagCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6" Padding="10,4"/>
+                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
@@ -617,53 +651,64 @@
                     <!-- Stutter Check: the verdict. It only reports; Fix it applies a tweak from the Performance Tweaks tab. -->
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,4">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE9D9;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Stutter Check"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="The things stutter threads tell you to check, checked for you: overlays, other apps' use of the GPU, your display, memory and drives, Windows services, and the tweaks that matter for stutter."/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tweaks/stutter_check">How Stutter Check works</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- The result, with Run and Copy beside it: buttons sit beside what they act on, never in the header. -->
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Top">
-                                    <TextBlock Style="{StaticResource CardTitle}" Text="Stutter Check"/>
-                                    <TextBlock Text="The things stutter threads tell you to check, checked for you: overlays, other apps' use of the GPU, your display, memory and drives, Windows services, and the tweaks that matter for stutter."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                                    <Button Content="{Binding StutterRunButtonText}" Command="{Binding RunStutterCheckCommand}"
-                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,6,0" Padding="12,5"
-                                            AutomationProperties.Name="Run Stutter Check"/>
-                                    <Button Content="Copy Results" Command="{Binding CopyStutterResultsCommand}"
-                                            Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- Before the first result: the same ring-and-heading row the result uses, so
-                                 the result lands in the same space instead of pushing the cards below down. -->
-                            <DockPanel Margin="0,10,0,6" LastChildFill="True"
-                                       Visibility="{Binding ShowStutterIntro, Converter={StaticResource BoolToVis}}">
-                                <Grid DockPanel.Dock="Left" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Center">
-                                    <Ellipse Stroke="{DynamicResource BrushBorderStrong}" StrokeThickness="3" StrokeDashArray="3 2"/>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="&#x2026;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource CardLabel}" Text="{Binding StutterIntroText}"/>
-                                    <TextBlock Text="{Binding StutterIntroSubline}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                               TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                </StackPanel>
-                            </DockPanel>
-
-                            <StackPanel Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}">
-                                <DockPanel Margin="0,10,0,6" LastChildFill="True">
+                                <!-- Before the first result: the same ring-and-heading row the result uses, so
+                                     the result lands in the same space instead of pushing the cards below down. -->
+                                <DockPanel LastChildFill="True"
+                                           Visibility="{Binding ShowStutterIntro, Converter={StaticResource BoolToVis}}">
+                                    <Grid DockPanel.Dock="Left" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Ellipse Stroke="{DynamicResource BrushBorderStrong}" StrokeThickness="3" StrokeDashArray="3 2"/>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="&#x2026;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CardLabel}" Text="{Binding StutterIntroText}"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding StutterIntroSubline}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel LastChildFill="True"
+                                           Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}">
                                     <Grid DockPanel.Dock="Left" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Center">
                                         <Ellipse Stroke="{Binding StutterRingColor}" StrokeThickness="3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding StutterRingText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Grid>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding StutterSummary}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding StutterSubline}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding StutterSubline}" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </DockPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <Button Content="{Binding StutterRunButtonText}" Command="{Binding RunStutterCheckCommand}"
+                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"
+                                            AutomationProperties.Name="Run Stutter Check"/>
+                                    <Button Content="Copy Results" Command="{Binding CopyStutterResultsCommand}"
+                                            Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}"
+                                            Style="{StaticResource ModernOutlineButton}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Visibility="{Binding HasStutterReport, Converter={StaticResource BoolToVis}}">
                                 <ItemsControl ItemsSource="{Binding StutterRows}" ItemTemplate="{StaticResource StutterRowTemplate}"/>
                                 <!-- The checks that passed, always shown, two columns so twelve of them take six lines. -->
                                 <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,2,0,0"
@@ -678,7 +723,7 @@
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,1,12,1" TextWrapping="Wrap">
+                                                    <TextBlock Style="{StaticResource DescriptionText}" Margin="0,1,12,1">
                                                         <Run Text="&#x2713; " Foreground="{DynamicResource BrushSuccessText}"/><Run Text="{Binding Mode=OneWay}"/>
                                                     </TextBlock>
                                                 </DataTemplate>
@@ -686,11 +731,8 @@
                                         </ItemsControl>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Text="Fix it applies a TrayTrigger tweak you can undo on the Performance Tweaks tab. Here's how opens the help page for that app. Results are included in Copy Diagnostic Info."
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding StutterFootnote}" Margin="0,8,0,0"/>
                             </StackPanel>
-                            <Button Style="{StaticResource HelpLinkButton}" Content="How Stutter Check works" Margin="0,6,0,0" HorizontalAlignment="Left"
-                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="tweaks/stutter_check"/>
                         </StackPanel>
                     </Border>
 
@@ -724,61 +766,64 @@
                     <!-- Performance Preset: the recommended tweaks below, applied and undone together -->
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
-                            <!-- The heading first and the buttons after it, so the card search names the card by its heading. -->
-                            <Grid Margin="0,0,0,4">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE945;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Performance Preset"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="{Binding PresetLeadText, Mode=OneWay}"/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tweaks/overview">How tweaks work</Hyperlink>
+                                            <Run Text="  ·  " Foreground="{DynamicResource BrushTextMuted}"/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tweaks/restore_point">About restore points</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <!-- Apply and Put Back beside the count they change: buttons sit beside what they act on, never in the header. -->
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Top">
-                                    <TextBlock Style="{StaticResource CardTitle}" Text="Performance Preset"/>
-                                    <TextBlock Text="{Binding PresetLeadText}"
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <DockPanel LastChildFill="True">
+                                    <Grid DockPanel.Dock="Left" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Ellipse Stroke="{Binding PresetRingColor}" StrokeThickness="3"/>
+                                        <TextBlock Style="{StaticResource StrongText}" Text="{Binding PresetRingText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource StrongText}" Text="{Binding PresetScoreDisplay}" TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding PresetNotAppliedLine}" Margin="0,2,0,0"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding PresetNotCountedLine}" Margin="0,2,0,0"
+                                                   Visibility="{Binding HasPresetNotCounted, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                     <Button Content="Apply Performance Preset" Command="{Binding ApplyRecommendedPresetCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
-                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,6,0" Padding="12,5"/>
+                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
                                     <Button Content="Put Back Preset" Command="{Binding ResetDefaultsCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
-                                            Style="{StaticResource ModernOutlineButton}" Padding="10,5"/>
+                                            Style="{StaticResource ModernOutlineButton}"/>
                                 </StackPanel>
                             </Grid>
-                            <DockPanel Margin="0,10,0,6" LastChildFill="True">
-                                <Grid DockPanel.Dock="Left" Width="46" Height="46" Margin="0,0,12,0" VerticalAlignment="Center">
-                                    <Ellipse Stroke="{Binding PresetRingColor}" StrokeThickness="3"/>
-                                    <TextBlock Style="{StaticResource StrongText}" Text="{Binding PresetRingText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource StrongText}" Text="{Binding PresetScoreDisplay}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding PresetNotAppliedLine}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                               TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                    <TextBlock Text="{Binding PresetNotCountedLine}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                               TextWrapping="Wrap" Margin="0,2,0,0"
-                                               Visibility="{Binding HasPresetNotCounted, Converter={StaticResource BoolToVis}}"/>
-                                </StackPanel>
-                            </DockPanel>
 
                             <!-- The safety option for the two buttons above, beside them (it was under Settings until 2.0.0). -->
                             <CheckBox Content="Create a System Restore point before Apply Performance Preset or Put Back Preset"
                                       IsChecked="{Binding CreateRestorePointBeforeTweaks}" Margin="0,8,0,0"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Margin="24,3,0,8" TextWrapping="Wrap" Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}">
+                            <TextBlock Style="{StaticResource HintText}" Margin="24,3,0,8">
                                 <Run Text="A Windows rollback point in case a bulk change causes problems. Recommended on."/>
-                                <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tweaks/restore_point">About restore points</Hyperlink>
                             </TextBlock>
 
                             <!-- No legend here on purpose: the switches, the tags (NOT APPLIED, N/A) and the two
-                                 sub-headings each group has are defined in the "How tweaks work" help topic this links to. -->
-                            <!-- The link follows the sentence it belongs to, like the other cards' Learn more links. -->
-                            <views:NoteBar Kind="Tip" Background="{DynamicResource BrushDialogCard}" Margin="0,4,0,0"
-                                           Text="System-wide, always on until you put them back. Documented Windows settings only - no registry cleaners.">
-                                <views:NoteBar.Link>
-                                    <Button Style="{StaticResource HelpLinkButton}" Content="How tweaks work" Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="tweaks/overview"/>
-                                </views:NoteBar.Link>
-                            </views:NoteBar>
+                                 sub-headings each group has are defined in the "How tweaks work" help topic the header links to.
+                                 Plain grey text, not a note: it is true for everyone, all the time. -->
+                            <TextBlock Style="{StaticResource HintText}" Text="System-wide, always on until you put them back. Documented Windows settings only - no registry cleaners." Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
 
@@ -801,12 +846,12 @@
                                 </Grid>
                             </Border>
                             <WrapPanel Visibility="{Binding HasInputAndDisplayPreset, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="IN THE PERFORMANCE PRESET"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="In the Performance Preset"/>
                                 <TextBlock Text="·  Apply Performance Preset turns these on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding InputAndDisplayPreset}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                             <WrapPanel Visibility="{Binding HasInputAndDisplayOptIn, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="OPT-IN"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Opt-In"/>
                                 <TextBlock Text="·  A real trade-off, so off until you turn it on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding InputAndDisplayOptIn}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
@@ -832,12 +877,12 @@
                                 </Grid>
                             </Border>
                             <WrapPanel Visibility="{Binding HasCpuAndPowerPreset, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="IN THE PERFORMANCE PRESET"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="In the Performance Preset"/>
                                 <TextBlock Text="·  Apply Performance Preset turns these on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding CpuAndPowerPreset}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                             <WrapPanel Visibility="{Binding HasCpuAndPowerOptIn, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="OPT-IN"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Opt-In"/>
                                 <TextBlock Text="·  A real trade-off, so off until you turn it on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding CpuAndPowerOptIn}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
@@ -863,12 +908,12 @@
                                 </Grid>
                             </Border>
                             <WrapPanel Visibility="{Binding HasNetworkAndBackgroundPreset, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="IN THE PERFORMANCE PRESET"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="In the Performance Preset"/>
                                 <TextBlock Text="·  Apply Performance Preset turns these on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding NetworkAndBackgroundPreset}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                             <WrapPanel Visibility="{Binding HasNetworkAndBackgroundOptIn, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="OPT-IN"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Opt-In"/>
                                 <TextBlock Text="·  A real trade-off, so off until you turn it on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding NetworkAndBackgroundOptIn}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
@@ -914,32 +959,41 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- How profiles apply. No title: the section heading (or on its own, the tab) already
-                         says Performance Profiles. -->
+                    <!-- The profile new games get, under the line that says how profiles apply. -->
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
-                            <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4" TextWrapping="Wrap">
-                                <Run Text="Assigned per game in Edit Game. Applied at launch, reverted at exit. Changing a tweak here affects every game on that profile."/>
-                                <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="profiles/overview">How profiles work</Hyperlink>
-                            </TextBlock>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Profile for New Games"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="Assigned per game in Edit Game. Applied at launch, reverted at exit. Changing a tweak below affects every game on that profile."/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="profiles/overview">How profiles work</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="0,12,0,0">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="New games start on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                    <TextBlock Text="The profile a game gets when it's added to the library. Games already there keep theirs: change one in Edit Game, or several at once from their right-click menu."
-                                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="The profile a game gets when it's added to the library. Games already there keep theirs: change one in Edit Game, or several at once from their right-click menu." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <ComboBox Grid.Column="1" AutomationProperties.Name="Profile for new games"
                                           ItemsSource="{Binding NewGameProfileOptions}" SelectedItem="{Binding NewGameProfile}"
                                           Style="{StaticResource ModernComboBox}" Width="140" VerticalAlignment="Center"/>
                             </Grid>
-                            <TextBlock Text="With its default tweaks, Aggressive asks for administrator permission when each game starts and again when it closes."
-                                       Visibility="{Binding NewGameProfileIsAggressive, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            <views:NoteBar Kind="Warning" Text="With its default tweaks, Aggressive asks for administrator permission when each game starts and again when it closes."
+                                           Margin="0,8,0,0" Visibility="{Binding NewGameProfileIsAggressive, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </Border>
 
@@ -963,7 +1017,7 @@
                             </Border>
                             <ItemsControl ItemsSource="{Binding OptimizedProfileDefaults}" ItemTemplate="{StaticResource ProfileTweakToggleTemplate}"/>
                             <WrapPanel Visibility="{Binding HasOptimizedProfileOptIns, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="OPT-IN"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Opt-In"/>
                                 <TextBlock Text="·  A real trade-off, so off until you turn it on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding OptimizedProfileOptIns}" ItemTemplate="{StaticResource ProfileTweakToggleTemplate}"/>
@@ -989,7 +1043,7 @@
                             </Border>
                             <ItemsControl ItemsSource="{Binding AggressiveProfileDefaults}" ItemTemplate="{StaticResource ProfileTweakToggleTemplate}"/>
                             <WrapPanel Visibility="{Binding HasAggressiveProfileOptIns, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource CardSubLabel}" Text="OPT-IN"/>
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Opt-In"/>
                                 <TextBlock Text="·  A real trade-off, so off until you turn it on" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="8,4,0,6"/>
                             </WrapPanel>
                             <ItemsControl ItemsSource="{Binding AggressiveProfileOptIns}" ItemTemplate="{StaticResource ProfileTweakToggleTemplate}"/>

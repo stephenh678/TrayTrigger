@@ -303,7 +303,7 @@ public partial class LibraryViewModel
         LoggingService.Info("Library", $"Undid removal of {what}.");
         ActivityService.Add(ActivityLevel.Change, LibraryChanges.DescribeRestored(restored.Select(c => c.Name).ToList()),
             subject: restored.Count == 1 ? restored[0].Name : null);
-        StatusMessage = $"Restored {what} to library.";
+        StatusMessage = $"Put {what} back in the library.";
         NotifyGameCountChanged();
     }
 

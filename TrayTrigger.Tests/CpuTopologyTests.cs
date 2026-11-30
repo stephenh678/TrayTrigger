@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -262,20 +261,6 @@ public class CpuTopologyTests : IDisposable
 
     // ------------------------------------------------------------------ Edit Game
 
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
-
     private GameEditViewModel Edit(GameEntry game, CpuTopology topology) =>
         new(game, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))))
@@ -284,7 +269,7 @@ public class CpuTopologyTests : IDisposable
         };
 
     [Fact]
-    public void EditGame_ListsThisCpusChoices_WordedForIt() => Sta(() =>
+    public void EditGame_ListsThisCpusChoices_WordedForIt() => StaThread.Run(() =>
     {
         var vm = Edit(new GameEntry { Name = "Hades" }, R9_7950X3D());
 
@@ -295,7 +280,7 @@ public class CpuTopologyTests : IDisposable
     });
 
     [Fact]
-    public void EditGame_KeepsAChoiceFromAnotherPc_AndSaysItDoesNothingHere() => Sta(() =>
+    public void EditGame_KeepsAChoiceFromAnotherPc_AndSaysItDoesNothingHere() => StaThread.Run(() =>
     {
         var vm = Edit(new GameEntry { Name = "Hades", CpuAffinity = CpuAffinityMode.VCacheCores }, I9_12900K());
 
@@ -306,14 +291,14 @@ public class CpuTopologyTests : IDisposable
     });
 
     [Fact]
-    public void EditGame_HidesCpuCores_WhereThereIsNothingToChoose() => Sta(() =>
+    public void EditGame_HidesCpuCores_WhereThereIsNothingToChoose() => StaThread.Run(() =>
     {
         Assert.False(Edit(new GameEntry { Name = "Hades" }, I7_9700K()).ShowCpuCores);
         Assert.True(Edit(new GameEntry { Name = "Hades", CpuAffinity = CpuAffinityMode.PerformanceCoresOnly }, I7_9700K()).ShowCpuCores);
     });
 
     [Fact]
-    public void EditGame_SavesTheDelay_AndRefusesOneOutOfRange() => Sta(() =>
+    public void EditGame_SavesTheDelay_AndRefusesOneOutOfRange() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades" };
         var vm = Edit(game, R9_7950X3D());

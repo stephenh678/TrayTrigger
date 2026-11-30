@@ -233,13 +233,13 @@
                 <StackPanel HorizontalAlignment="Left" Margin="0,0,380,0">
                     <TextBlock Text="{Binding HeadingText}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource BrushTextPrimary}"/>
-                    <TextBlock Text="{Binding Subtitle}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Subtitle}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                    <Button Content="Undo randomize" Command="{Binding UndoRandomizeCommand}" Style="{StaticResource HelpLinkButton}" VerticalAlignment="Center" Margin="0,0,12,0"
+                    <Button Content="Undo Randomize" Command="{Binding UndoRandomizeCommand}" Style="{StaticResource HelpLinkButton}" VerticalAlignment="Center" Margin="0,0,12,0"
                             Visibility="{Binding CanUndoRandomize, Converter={StaticResource BoolToVis}}"
-                            ToolTip="Put back everything from before the last Randomize" AutomationProperties.Name="Undo randomize"/>
-                    <Button Command="{Binding RandomizeCommand}" Style="{StaticResource ModernOutlineButton}" Padding="12,4"
+                            ToolTip="Put back everything from before the last Randomize" AutomationProperties.Name="Undo Randomize"/>
+                    <Button Command="{Binding RandomizeCommand}" Style="{StaticResource ModernOutlineButton}"
                             ToolTip="Try a random look as a starting point: colors, corners, text size, font and picture strength. The text stays easy to read, and you can still change everything."
                             AutomationProperties.Name="Randomize the look of the theme">
                         <StackPanel Orientation="Horizontal">
@@ -248,7 +248,7 @@
                         </StackPanel>
                     </Button>
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource BrushBorderStrong}" Margin="12,0,12,0"/>
-                    <Button Content="{Binding PreviewTabText}" Command="{Binding TogglePreviewCommand}" Style="{StaticResource ModernOutlineButton}" Padding="12,4"
+                    <Button Content="{Binding PreviewTabText}" Command="{Binding TogglePreviewCommand}" Style="{StaticResource ModernOutlineButton}"
                             ToolTip="Show or hide the live preview, which opens to the right of this window"
                             AutomationProperties.Name="Show or hide the live preview"/>
                 </StackPanel>
@@ -278,8 +278,7 @@
                                         <Button Content="Light" Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsLight}" Click="StartFromLight_Click" Margin="2,0,0,0" AutomationProperties.Name="Start from Light"/>
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Text="Changing it restarts the colors from Dark or Light."
-                                           TextWrapping="Wrap" Margin="0,6,0,0" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Changing it restarts the colors from Dark or Light." Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -310,9 +309,9 @@
                                     </Grid>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <Button Content="Change..." Command="{Binding ChoosePictureCommand}" Style="{StaticResource ModernOutlineButton}" Padding="12,4" Margin="0,0,8,0"
+                                    <Button Content="Change..." Command="{Binding ChoosePictureCommand}" Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"
                                             ToolTip="Choose a JPG or PNG, at least 1280 x 720. It is copied beside your theme file when you save."/>
-                                    <Button Content="Remove" Command="{Binding RemovePictureCommand}" Style="{StaticResource ModernGhostButton}" Padding="10,4"/>
+                                    <Button Content="Remove" Command="{Binding RemovePictureCommand}" Style="{StaticResource ModernGhostButton}"/>
                                 </StackPanel>
                                 <Grid Margin="0,10,0,0" IsEnabled="{Binding HasPicture}">
                                     <Grid.ColumnDefinitions>
@@ -338,8 +337,7 @@
                                               Style="{StaticResource ModernComboBox}" HorizontalAlignment="Left" MinWidth="110"
                                               AutomationProperties.Name="Which part of the picture stays in view"/>
                                 </Grid>
-                                <TextBlock Text="{Binding PictureInfo}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding PictureInfo}" Margin="0,8,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -399,9 +397,7 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Applies while this theme is on. Where the font is not installed, the font from Settings is used."
-                                           TextWrapping="Wrap" Margin="0,10,0,0"
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Applies while this theme is on. Where the font is not installed, the font from Settings is used." Margin="0,10,0,0"/>
                                 <views:NoteBar Kind="Warning" Text="{Binding TextSizeWarning}" Margin="0,8,0,0"
                                        Visibility="{Binding TextSizeIsLarge, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
@@ -452,8 +448,7 @@
                                     <views:ThemeColorRowControl Grid.Column="2" DataContext="{Binding Success}"/>
                                 </Grid>
 
-                                <TextBlock Text="{Binding HandSetNote}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding HandSetNote}" Margin="0,10,0,0"
                                            Visibility="{Binding HasHandSetNote, Converter={StaticResource BoolToVis}}"/>
 
                                 <!-- A warning only, shown when some text may be hard to read; no all-clear is claimed. Same look as the corner warning. -->
@@ -514,7 +509,7 @@
                                                             IsEnabled="{Binding SizeEnabled}" Value="{Binding Step, Mode=TwoWay}" Style="{StaticResource ThemeSliderStyle}" VerticalAlignment="Center"
                                                             AutomationProperties.Name="{Binding Label, StringFormat={}{0} roundness}"/>
                                                     <TextBlock Grid.Column="3" Text="{Binding StepText}" IsEnabled="{Binding SizeEnabled}" Style="{StaticResource CornerNumber}"/>
-                                                    <Button Grid.Column="4" Content="&#xE72C;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}" Padding="4"
+                                                    <Button Grid.Column="4" Content="&#xE72C;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}"
                                                             MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                             Command="{Binding ResetCommand}" Visibility="{Binding HasOwnSetting, Converter={StaticResource BoolToVis}}"
                                                             ToolTip="Put this row back to Default" AutomationProperties.Name="{Binding Label, StringFormat=Put {0} back to Default}"/>
@@ -522,7 +517,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                    <TextBlock Style="{StaticResource HintText}" Margin="0,10,0,0"
                                                Text="Changing the shape above sets every row to that shape, and moving the roundness above makes every row rounder or squarer by the same amount. A row you change after that keeps its own. Posters follow the cards, one pixel less round, unless you change them. Past 8 is extreme."/>
                                 </StackPanel>
                                 <views:NoteBar Kind="Warning" Text="These corners may clip text and art. Lower the roundness to fix it." Margin="0,8,0,0"
@@ -537,7 +532,7 @@
             <DockPanel Grid.Row="3" LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
-                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,10,0" MinWidth="90"/>
+                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0" MinWidth="90"/>
                     <Button Content="_Save Changes" Command="{Binding SaveCommand}" IsDefault="True" Click="SaveButton_Click"
                             Style="{StaticResource ModernAccentButton}" MinWidth="120"/>
                 </StackPanel>
@@ -556,8 +551,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                     <TextBlock Text="LIVE PREVIEW" Style="{StaticResource CardLabel}" Margin="0,0,0,4"/>
-                    <TextBlock Text="Shows your colors, corners, text size and font. The app changes when you save." TextWrapping="Wrap"
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Style="{StaticResource HintText}" Text="Shows your colors, corners, text size and font. The app changes when you save."/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <!-- Its own set of colors and corners, filled in from the editor, so nothing else on screen changes. -->

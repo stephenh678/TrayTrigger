@@ -26,12 +26,7 @@ namespace TrayTrigger.Services;
 /// </summary>
 public partial class ProcessLauncherService
 {
-    [LibraryImport("user32.dll")]
-    private static partial uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsWindowVisible(IntPtr hWnd);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -248,7 +243,7 @@ public partial class ProcessLauncherService
             foreach (var hWnd in ProcessPathResolver.TopLevelWindows(pid))
             {
                 // Owned windows (a tooltip, a dialog) go with their owner.
-                if (IsWindowVisible(hWnd) && !IsIconic(hWnd) && GetWindow(hWnd, GW_OWNER) == IntPtr.Zero) windows.Add(hWnd);
+                if (NativeMethods.IsWindowVisible(hWnd) && !IsIconic(hWnd) && GetWindow(hWnd, GW_OWNER) == IntPtr.Zero) windows.Add(hWnd);
             }
         }
         if (windows.Count == 0) return windows;
@@ -323,7 +318,7 @@ public partial class ProcessLauncherService
     {
         IntPtr foreground = GetForegroundWindow();
         if (foreground == IntPtr.Zero) return null;
-        GetWindowThreadProcessId(foreground, out uint pid);
+        NativeMethods.GetWindowThreadProcessId(foreground, out uint pid);
         if (pid == 0) return null;
         return sessions.FirstOrDefault(s => SessionProcessTree(s).Any(t => t.Pid == pid));
     }

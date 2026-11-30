@@ -268,9 +268,37 @@ public sealed class BackupService
             {
                 throw new InvalidDataException("This backup has no library or settings in it, so there is nothing to restore.");
             }
+            foreach (var (name, isTools) in new[] { ("games.json", false), ("tools.json", true) })
+            {
+                if (zip.GetEntry(DataPrefix + name) is not { } data) continue;
+                using var stream = data.Open();
+                if (!ReadsAsList(stream, isTools)) throw new InvalidDataException(DamagedListMessage(name));
+            }
             return manifest;
         }
     }
+
+    /// <summary>
+    /// The library or tools list in a backup reads. One that doesn't must stop the restore: the usual load would quietly
+    /// fall back to this PC's own .bak copy, and the restore would report success with the library from before it.
+    /// </summary>
+    internal static bool ReadsAsList(Stream stream, bool isTools)
+    {
+        try
+        {
+            return isTools
+                ? JsonSerializer.Deserialize(stream, AppJsonContext.Default.ListToolEntry) != null
+                : JsonSerializer.Deserialize(stream, AppJsonContext.Default.ListGameEntry) != null;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or NotSupportedException)
+        {
+            LoggingService.Verbose("Restore", $"The backup's list didn't read: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static string DamagedListMessage(string name) =>
+        $"This backup is damaged: its {(name == "tools.json" ? "tools list" : "game library")} ({name}) can't be read, so it wasn't restored.";
 
     /// <summary>Backs up what is on disk now into <see cref="SafetyBackupDirectory"/>, keeping the last few. Returns its path.</summary>
     public string CreateSafetyBackup()
@@ -391,6 +419,15 @@ public sealed class BackupService
                 ?? throw new InvalidDataException("the backup's settings couldn't be read");
             var currentSettings = ReadSettings(Path.Combine(_storage.BaseDirectory, "settings.json"));
             bool keysLost = MergeMachineSettings(restoredSettings, currentSettings, StorageService.CanDecryptStoredKey);
+
+            // Checked before anything is replaced (ReadManifest checked too, before the restart).
+            foreach (var (name, isTools) in new[] { ("games.json", false), ("tools.json", true) })
+            {
+                string staged = Path.Combine(stagedData, name);
+                if (!File.Exists(staged)) continue;
+                using var stream = File.OpenRead(staged);
+                if (!ReadsAsList(stream, isTools)) throw new InvalidDataException(DamagedListMessage(name));
+            }
 
             // The library and tools first, through the usual write; settings are written once the
             // paths in them are fixed too.
@@ -520,7 +557,7 @@ public sealed class BackupService
     private static void WriteSettings(AppSettings settings, string path)
     {
         string temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings));
+        StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings));
         StorageService.SafeReplaceFile(temp, path);
     }
 

@@ -50,7 +50,7 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
     public bool CanDelete => _settings.ThemeId.StartsWith("user:", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The edit button's text: a built-in theme opens as a copy, so it says it makes a new theme.</summary>
-    public string EditLabel => CanDelete ? "Edit theme..." : "New theme from this...";
+    public string EditLabel => CanDelete ? "Edit Theme..." : "New Theme from This...";
 
     public IReadOnlyList<ThemeChoice> Themes { get; private set; } = Array.Empty<ThemeChoice>();
 

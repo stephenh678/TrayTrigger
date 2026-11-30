@@ -139,6 +139,60 @@ public class BackupServiceTests : IDisposable
         Assert.False(BackupService.HasPendingRestore(storage.BaseDirectory));
     }
 
+    /// <summary>A backup made, then its library or tools list overwritten with text that isn't JSON.</summary>
+    private string BackupWithDamaged(StorageService pc, string entryName)
+    {
+        pc.SaveGames([new GameEntry { Id = "g1", Name = "From the backup" }]);
+        pc.SaveTools([new ToolEntry { Name = "Backup tool", TargetPath = @"C:\Tools\t.exe" }]);
+        pc.SaveSettings(new AppSettings());
+        string zip = Path.Combine(_root, "damaged.zip");
+        new BackupService(pc).Create(zip);
+        using (var archive = ZipFile.Open(zip, ZipArchiveMode.Update))
+        {
+            archive.GetEntry("data/" + entryName)!.Delete();
+            using var writer = new StreamWriter(archive.CreateEntry("data/" + entryName).Open());
+            writer.Write("{ not json");
+        }
+        return zip;
+    }
+
+    [Theory]
+    [InlineData("games.json", "game library")]
+    [InlineData("tools.json", "tools list")]
+    public void ABackupWithADamagedList_IsRefusedWhenOpened(string entryName, string what)
+    {
+        string zip = BackupWithDamaged(Storage("pc"), entryName);
+
+        var ex = Assert.Throws<InvalidDataException>(() => BackupService.ReadManifest(zip));
+        Assert.Contains(what, ex.Message);
+    }
+
+    /// <summary>
+    /// Staged anyway (an older TrayTrigger staged it, or it changed on disk after): the restore fails and leaves the library
+    /// alone, rather than the usual load falling back to this PC's own games.json.bak and the restore reporting success.
+    /// </summary>
+    [Theory]
+    [InlineData("games.json")]
+    [InlineData("tools.json")]
+    public void ADamagedListThatWasStaged_FailsTheRestore_AndLeavesTheLibraryAsItWas(string entryName)
+    {
+        var pc = Storage("pc");
+        string zip = BackupWithDamaged(pc, entryName);
+        pc.SaveGames([new GameEntry { Id = "mine", Name = "Already here" }]);
+        pc.SaveGames([new GameEntry { Id = "mine", Name = "Already here" }]); // the .bak holds it too
+        pc.SaveTools([]);
+
+        var service = new BackupService(pc);
+        service.StageRestore(zip, service.CreateSafetyBackup());
+        var nextStart = new StorageService(pc.BaseDirectory, pc.LocalCacheDirectory);
+        var result = new BackupService(nextStart).ApplyPendingRestore(() => NoLaunchers);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("damaged", result.Error);
+        Assert.Equal("Already here", Assert.Single(nextStart.LoadGames()).Name);
+        Assert.Empty(nextStart.LoadTools());
+    }
+
     // ------------------------------------------------------------------ what a file must be
 
     [Fact]

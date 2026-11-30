@@ -367,7 +367,7 @@ public class StorageService : IProfileSnapshotStore
                 var list = games.ToList();
                 string json = JsonSerializer.Serialize(list, AppJsonContext.Default.ListGameEntry);
                 string tempFile = _gamesFilePath + ".tmp";
-                File.WriteAllText(tempFile, json);
+                WriteAllTextDurable(tempFile, json);
 
                 // Keep rolling .bak copy, unless the primary was found unreadable earlier this
                 // session - in that case it must not overwrite a still-good backup. The flag
@@ -496,7 +496,7 @@ public class StorageService : IProfileSnapshotStore
                 var list = tools.ToList();
                 string json = JsonSerializer.Serialize(list, AppJsonContext.Default.ListToolEntry);
                 string tempFile = ToolsFilePath + ".tmp";
-                File.WriteAllText(tempFile, json);
+                WriteAllTextDurable(tempFile, json);
 
                 // Same rule as games.json: an unreadable primary must not overwrite a good backup.
                 if (File.Exists(ToolsFilePath) && !_toolsPrimaryUnreadableThisSession)
@@ -596,14 +596,14 @@ public class StorageService : IProfileSnapshotStore
                 EnsureDirectories();
                 // Encrypt the API keys in a copy that is written to disk. The caller's object stays
                 // plaintext throughout: it is bound to the Settings UI and read by the metadata
-                // services, which must never see the "dpapi:" form. See L-06.
+                // services, which must never see the "dpapi:" form.
                 string json = JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings);
                 var onDisk = JsonSerializer.Deserialize(json, AppJsonContext.Default.AppSettings) ?? settings;
                 onDisk.SteamGridDbApiKey = StoredApiKey(ApiKeyField.SteamGridDb, settings.SteamGridDbApiKey);
                 onDisk.RawgApiKey = StoredApiKey(ApiKeyField.Rawg, settings.RawgApiKey);
                 json = JsonSerializer.Serialize(onDisk, AppJsonContext.Default.AppSettings);
                 string tempFile = _settingsFilePath + ".tmp";
-                File.WriteAllText(tempFile, json);
+                WriteAllTextDurable(tempFile, json);
 
                 // Keep rolling .bak copy, unless the primary was found unreadable earlier this
                 // session - in that case it must not overwrite a still-good backup, now or by any
@@ -661,7 +661,7 @@ public class StorageService : IProfileSnapshotStore
                 EnsureDirectories();
                 string json = JsonSerializer.Serialize(games.ToList(), AppJsonContext.Default.ListGameEntry);
                 string tempFile = _pendingRemovalFilePath + ".tmp";
-                File.WriteAllText(tempFile, json);
+                WriteAllTextDurable(tempFile, json);
                 SafeReplaceFile(tempFile, _pendingRemovalFilePath);
             }
             catch (Exception ex)
@@ -726,7 +726,7 @@ public class StorageService : IProfileSnapshotStore
                 }
                 EnsureDirectories();
                 string tempFile = SuspendedFilePath + ".tmp";
-                File.WriteAllText(tempFile, JsonSerializer.Serialize(records.ToList(), AppJsonContext.Default.ListSuspendedProcessRecord));
+                WriteAllTextDurable(tempFile, JsonSerializer.Serialize(records.ToList(), AppJsonContext.Default.ListSuspendedProcessRecord));
                 SafeReplaceFile(tempFile, SuspendedFilePath);
             }
             catch (Exception ex)
@@ -788,7 +788,7 @@ public class StorageService : IProfileSnapshotStore
                 EnsureDirectories();
                 string json = JsonSerializer.Serialize(snapshot, AppJsonContext.Default.PerformanceProfileSessionSnapshot);
                 string tempFile = _profileSessionFilePath + ".tmp";
-                File.WriteAllText(tempFile, json);
+                WriteAllTextDurable(tempFile, json);
                 SafeReplaceFile(tempFile, _profileSessionFilePath);
             }
             catch (Exception ex)
@@ -952,6 +952,21 @@ public class StorageService : IProfileSnapshotStore
             LoggingService.Error("Storage", $"Failed to archive unreadable file '{path}': {ex.Message}", ex);
         }
         return archivePath;
+    }
+
+    /// <summary>
+    /// <see cref="File.WriteAllText(string, string)"/> for a temp file about to be moved over the real one, flushed
+    /// through to the disk first. Without the flush, a power cut or crash soon after the move can leave the real file
+    /// empty: NTFS may make the rename stick before the data. UTF-8 without a BOM unless told otherwise, like WriteAllText.
+    /// </summary>
+    internal static void WriteAllTextDurable(string path, string contents, Encoding? encoding = null)
+    {
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        using (var writer = new StreamWriter(stream, encoding ?? new UTF8Encoding(false), bufferSize: -1, leaveOpen: true))
+        {
+            writer.Write(contents);
+        }
+        stream.Flush(flushToDisk: true);
     }
 
     /// <summary>Puts <paramref name="tempFile"/> in place of <paramref name="targetFile"/>, retrying a target briefly locked by an AV scan or backup tool. Shared with <see cref="BackupService"/>.</summary>

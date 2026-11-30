@@ -190,7 +190,7 @@ public sealed partial class ThemeService
         string temp = path + ".tmp";
         try
         {
-            File.WriteAllText(temp, text, new UTF8Encoding(false));
+            StorageService.WriteAllTextDurable(temp, text, new UTF8Encoding(false));
             File.Move(temp, path, overwrite: true);
         }
         finally

@@ -28,8 +28,9 @@ public sealed record AttentionItem(string Key, string Text, string Detail, strin
 /// <param name="Varied">A setting row whose entries don't all say the same thing: a setting switched on,
 /// off and on again shares one row, so its count is of changes, not of times it was turned on.</param>
 /// <param name="EntryIds">The entries the row stands for, newest first: what Remove takes, so it takes what the row shows.</param>
+/// <param name="IsNew">One of the row's entries hasn't been read: the row's dot.</param>
 public sealed record ActivityGroup(string Key, ActivityEntry Latest, IReadOnlyList<DateTime> TimesUtc, bool Fixed = false, bool Varied = false,
-    IReadOnlyList<string>? EntryIds = null)
+    IReadOnlyList<string>? EntryIds = null, bool IsNew = false)
 {
     public int Count => TimesUtc.Count;
 }
@@ -40,8 +41,9 @@ public sealed record ActivityGroup(string Key, ActivityEntry Latest, IReadOnlyLi
 ///
 /// <para>Events are chosen, never promoted from the log: each is an explicit
 /// <see cref="Record(ActivityLevel, string, string?, string?, string?)"/> at a place in the code
-/// where something meaningful to a player happened. There is no per-entry read state: opening
-/// the page marks everything seen, and entries go by themselves after <see cref="RetentionDays"/>
+/// where something meaningful to a player happened. Each entry is new (<see cref="ActivityEntry.IsUnread"/>) until its row
+/// is clicked or Mark All as Read is pressed; the bell counts what is new (<see cref="NewCount"/>). Separately, opening
+/// the page marks every problem seen for the tray's "need attention" row. Entries go by themselves after <see cref="RetentionDays"/>
 /// days (the page's Keep dropdown) or past <see cref="MaxEntries"/>. Clear history, beside it,
 /// empties Recent at once, and a row's menu can remove the entries that row shows (<see cref="RemoveEntries"/>).</para>
 /// </summary>
@@ -258,6 +260,76 @@ public sealed class ActivityService
         }
     }
 
+    /// <summary>
+    /// What the bell counts: new entries, one per thing they are about. A game's Played row and the display and sound
+    /// rows from the same play are one item (they share the game as their subject); an entry about TrayTrigger itself
+    /// counts by its row.
+    /// </summary>
+    public int NewCount
+    {
+        get { lock (_lock) return NewItemsLocked().Count; }
+    }
+
+    /// <summary>A new entry that is a problem not yet put right: the bell's count turns red.</summary>
+    public bool HasNewProblem
+    {
+        get { lock (_lock) return _entries.Any(e => e.IsUnread && e.Level >= ActivityLevel.Problem && e.FixedUtc == null); }
+    }
+
+    /// <summary>The bell's number: the new items, plus anything under Needs Attention that no new entry announced.</summary>
+    public int BellCount
+    {
+        get
+        {
+            lock (_lock)
+            {
+                var unreadRows = _entries.Where(e => e.IsUnread).Select(e => e.GroupKey).ToHashSet(StringComparer.Ordinal);
+                return NewItemsLocked().Count + _states.Keys.Count(k => !unreadRows.Contains(k));
+            }
+        }
+    }
+
+    private HashSet<string> NewItemsLocked() =>
+        _entries.Where(e => e.IsUnread).Select(NewItemKey).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>What a new entry counts as on the bell: its game or tool, or its row when it is about TrayTrigger.</summary>
+    internal static string NewItemKey(ActivityEntry e) =>
+        string.IsNullOrWhiteSpace(e.Subject) ? "row|" + e.GroupKey : "subject|" + e.Subject;
+
+    /// <summary>A row was clicked: these entries are read. Returns whether any was new.</summary>
+    public bool MarkRead(IEnumerable<string> entryIds)
+    {
+        var ids = entryIds.ToHashSet(StringComparer.Ordinal);
+        bool any = false;
+        lock (_lock)
+        {
+            foreach (var e in _entries.Where(e => e.IsUnread && ids.Contains(e.Id)))
+            {
+                e.IsUnread = false;
+                any = true;
+            }
+            if (any) SaveLocked();
+        }
+        if (any) Changed?.Invoke();
+        return any;
+    }
+
+    /// <summary>Mark All as Read: every entry is read. Needs Attention is not touched; those go when they are fixed.</summary>
+    public void MarkAllRead()
+    {
+        bool any = false;
+        lock (_lock)
+        {
+            foreach (var e in _entries.Where(e => e.IsUnread))
+            {
+                e.IsUnread = false;
+                any = true;
+            }
+            if (any) SaveLocked();
+        }
+        if (any) Changed?.Invoke();
+    }
+
     /// <summary>A problem since the page was last opened, and not already put right.</summary>
     private bool IsUnseenProblemLocked(ActivityEntry e) =>
         e.Level >= ActivityLevel.Problem && e.TimeUtc > _lastViewedUtc && e.FixedUtc == null;
@@ -272,6 +344,7 @@ public sealed class ActivityService
             Subject = string.IsNullOrWhiteSpace(subject) ? null : subject.Trim(),
             Detail = string.IsNullOrWhiteSpace(detail) ? null : detail.Trim(),
             GroupKey = string.IsNullOrWhiteSpace(groupKey) ? $"{level}|{text.Trim()}" : groupKey,
+            IsUnread = true,
         };
 
         lock (_lock)
@@ -345,7 +418,8 @@ public sealed class ActivityService
                 var critical = ordered.Where(e => e.Level == ActivityLevel.Critical).ToList();
                 bool isFixed = critical.Count > 0 && critical.All(e => e.FixedUtc != null);
                 bool varied = PerformanceActivity.IsSettingRowKey(g.Key) && ordered.Select(e => e.Text).Distinct(StringComparer.Ordinal).Count() > 1;
-                return new ActivityGroup(g.Key, ordered[0], ordered.Select(e => e.TimeUtc).ToList(), isFixed, varied, ordered.Select(e => e.Id).ToList());
+                return new ActivityGroup(g.Key, ordered[0], ordered.Select(e => e.TimeUtc).ToList(), isFixed, varied, ordered.Select(e => e.Id).ToList(),
+                    ordered.Any(e => e.IsUnread));
             })
             .OrderByDescending(g => g.Latest.TimeUtc)
             .ToList();
@@ -420,7 +494,7 @@ public sealed class ActivityService
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             var file = new ActivityLogFile { LastViewedUtc = _lastViewedUtc, Entries = _entries.OrderBy(e => e.TimeUtc).ToList() };
             string temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(file, AppJsonContext.Default.ActivityLogFile));
+            StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(file, AppJsonContext.Default.ActivityLogFile));
             StorageService.SafeReplaceFile(temp, _path);
         }
         catch (Exception ex)

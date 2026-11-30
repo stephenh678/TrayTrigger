@@ -7,7 +7,7 @@ namespace TrayTrigger.Services;
 /// <summary>
 /// The category-name sentinels compared as string literals throughout the library UI/ViewModels
 /// (the pseudo-categories "All" and "Favorites", and the "Uncategorized"/"Steam" default category
-/// names). Centralized here so they can't drift out of sync between call sites. See L-15.
+/// names). Centralized here so they can't drift out of sync between call sites.
 /// </summary>
 public static class LibraryConstants
 {

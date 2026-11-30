@@ -40,6 +40,11 @@ public class ActivityEntry
     public string GroupKey { get; set; } = string.Empty;
     /// <summary>When a Critical entry was put right (Put Back); null until then. Shown as FIXED.</summary>
     public DateTime? FixedUtc { get; set; }
+    /// <summary>
+    /// New since it was recorded: a dot on its row and part of the bell's count, until the row is clicked or Mark All as
+    /// Read is pressed. False when missing, so the history from before this existed loads as read.
+    /// </summary>
+    public bool IsUnread { get; set; }
 }
 
 /// <summary>activity.json: the history, and when the page was last opened.</summary>

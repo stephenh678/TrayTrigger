@@ -17,7 +17,7 @@ The title bars follow the theme too. A theme that is hard to read (text too clos
 
 ## Text size
 
-**Settings > General > Appearance** has a **Text size** slider, from 90% to 150%. It makes all of TrayTrigger's text larger or smaller together, so headings stay larger than body text. It applies at once, is remembered, and is not changed by Reset Settings to Defaults. Type a number in the box for an exact size, or press **Reset to 100%**, the size the app was designed at.
+**Settings > General > Appearance** has a **Text size** slider, from 90% to 150%. It makes all of TrayTrigger's text larger or smaller together, so headings stay larger than body text. It applies at once, is remembered, and is not changed by Reset Settings (Settings > Diagnostics & Storage). Type a number in the box for an exact size, or press **Reset to 100%**, the size the app was designed at.
 
 That size is used for every theme, the built-in ones too. A theme can also set a size of its own: in the theme editor, untick **From Settings** next to **Size** on the **Font and text size** card and choose one. The editor's preview shows it before you save, and when the theme on screen has its own size, the Settings slider is greyed out with a note saying so, since it would show nothing until another theme is chosen.
 
@@ -27,13 +27,13 @@ In the theme file a theme's own size is one line, `"textSize": 120`. Leave it ou
 
 ## Font
 
-**Settings > General > Appearance** also has a **Font** list. It sets the font for all of TrayTrigger's text. Any font installed on your computer can be chosen (symbol fonts such as Wingdings are left out, since they would turn every label into pictures), and each name is shown in its own face. It applies at once, is remembered, and is not changed by Reset Settings to Defaults. Segoe UI fills in anything the chosen font does not have, and **Reset to Segoe UI** puts the default back. Icons, and the code-style text in Help, keep their own fonts. Some fonts are taller or wider than Segoe UI, so a very wide one may clip text in places, as a large text size can.
+**Settings > General > Appearance** also has a **Font** list. It sets the font for all of TrayTrigger's text. Any font installed on your computer can be chosen (symbol fonts such as Wingdings are left out, since they would turn every label into pictures), and each name is shown in its own face. It applies at once, is remembered, and is not changed by Reset Settings (Settings > Diagnostics & Storage). Segoe UI fills in anything the chosen font does not have, and **Reset to Segoe UI** puts the default back. Icons, and the code-style text in Help, keep their own fonts. Some fonts are taller or wider than Segoe UI, so a very wide one may clip text in places, as a large text size can.
 
 Like the text size, a theme can set a font of its own: in the theme editor, untick **From Settings** next to **Font** on the **Font and text size** card and pick one. The editor's preview shows it before you save, and when the theme on screen has its own font, the Settings list is greyed out with a note saying so. If a theme's font is not installed on a computer, the font from Settings is used there. In the theme file it is one line, `"font": "Georgia"`; leave it out to follow Settings.
 
 ## Making your own
 
-Press **New theme from this...** in Appearance while a built-in theme is chosen. A built-in theme cannot be changed, so it opens as a copy ("My Dark") that is saved as a theme of your own. With one of your own themes chosen the button reads **Edit theme...** and the theme opens as it is.
+Press **New Theme from This...** in Appearance while a built-in theme is chosen. A built-in theme cannot be changed, so it opens as a copy ("My Dark") that is saved as a theme of your own. With one of your own themes chosen the button reads **Edit Theme...** and the theme opens as it is.
 
 - **Colors.** Seven colors make up a theme: Background, Surface (cards and panels), Text, Accent (buttons, the selected tab, links), Danger, and the optional Warning and Success. Click a swatch to pick a color: drag in the square (or use the arrow keys, with Shift for bigger steps), move the hue strip, or choose one of the suggested colors. Or type or paste `#RRGGBB` in the box. The colors that go with them (hover, pressed, tints, dimmer text) are worked out for you.
 - **Live preview.** The **Live preview >** tab at the top right slides a preview out to the right of the window (the window gets wider; the editor keeps its size, and the window moves left if it would run off the screen). It shows your colors, corners, text size and font as you change them: the tab strip and buttons, a game row, three game cards at the size they have in the library (a card at rest, one under the mouse and one selected; they are your own most played games with a cover, or made-up games if the library has none), a text box in a dialog card, and a strip of how buttons and rows look when pressed, under the mouse, focused, disabled and selected. It starts closed. Nothing else changes until you press **Save Changes**, and **Cancel** leaves everything as it was. Closing the editor with changes not yet saved asks whether to **Save**, **Don't Save** or **Cancel**. The **Main colors** card names any text that may be hard to read, and says nothing when all of it is fine.
@@ -41,7 +41,7 @@ Press **New theme from this...** in Appearance while a built-in theme is chosen.
 - **Picture.** **Change...** chooses the theme's background picture and **Remove** takes it away; the slider sets how strongly it shows. **Keep in view** sets which part of the picture always stays on screen when the window is a different shape (Center, Left, Right, Top or Bottom). See below for what a picture has to be.
 - **Font and text size.** The **Font and text size** card (left column, under Background picture) has a part for each. Each follows Settings while its **From Settings** box is ticked; untick it to give the theme its own: a font from the list, or a size from 90 to 150 (the slider, or a number in the box). **Reset** on the card puts both back to following Settings. Past 130% the card says some screens may clip text. Only the live preview changes until you save.
 - **Window size.** The editor opens at the size you last left it. The live preview panel is not part of that size: it is added beside the window each time it opens.
-- **Randomize.** **Randomize** (top right) fills the main colors, the corners, the text size, the font and (when the theme has a picture) how strongly the picture shows at random with a new starting point. The text size stays between 90% and 130%, the font is one that can write ordinary text, and the theme gets its own text size and font. The colors are built from one hue and their text is easy to read; the corners are ones where tags, controls, cards and posters often get a shape and size of their own, anywhere on the sliders (so a roll can be extreme; Undo and the next press are one click away). It is only a start: change any color, shape or size by hand afterwards. The small **Randomize** link on the Main colors card rolls only the colors, and the one on the Corners card only the corners. Press it again for another try, and **Undo randomize** (it appears after the first press) puts back what was there before the last one. The name, the picture, the Dark or Light start and any fine-tuning colors the file sets by hand are left alone. **Reset** on the Main colors card puts the main colors back to how they were when the window opened.
+- **Randomize.** **Randomize** (top right) fills the main colors, the corners, the text size, the font and (when the theme has a picture) how strongly the picture shows at random with a new starting point. The text size stays between 90% and 130%, the font is one that can write ordinary text, and the theme gets its own text size and font. The colors are built from one hue and their text is easy to read; the corners are ones where tags, controls, cards and posters often get a shape and size of their own, anywhere on the sliders (so a roll can be extreme; Undo and the next press are one click away). It is only a start: change any color, shape or size by hand afterwards. The small **Randomize** link on the Main colors card rolls only the colors, and the one on the Corners card only the corners. Press it again for another try, and **Undo Randomize** (it appears after the first press) puts back what was there before the last one. The name, the picture, the Dark or Light start and any fine-tuning colors the file sets by hand are left alone. **Reset** on the Main colors card puts the main colors back to how they were when the window opened.
 - **Starts from.** Dark or Light is where the colors you leave alone come from. Changing it starts the colors again from Dark or Light.
 - **Fine-tuning.** About thirty more colors (hover shades, borders, badge colors) are not in the window. They are in the theme file: **Open file** shows it in Explorer. Open it in any text editor and change them there. The app follows each time you save the file: no restart, and no need to reselect it. If the file sets some of them itself, the window says so, because a color the file lists keeps its value when you change a main color.
 
@@ -89,7 +89,7 @@ The editor writes the corners as plain numbers in an optional `shape` block, and
 
 ## A background picture for your own theme
 
-In **Edit theme...**, **Change...** checks the picture and, when you save, copies it unchanged next to your theme file, numbered in the order you add them (`Forest.theme.json` gets `Forest-1.jpg`, then `Forest-2.png`), and sets it in the file. Nothing is ever deleted, so to go back to an earlier picture choose it again from the Themes folder.
+In **Edit Theme...**, **Change...** checks the picture and, when you save, copies it unchanged next to your theme file, numbered in the order you add them (`Forest.theme.json` gets `Forest-1.jpg`, then `Forest-2.png`), and sets it in the file. Nothing is ever deleted, so to go back to an earlier picture choose it again from the Themes folder.
 
 A picture has to be:
 
@@ -135,9 +135,10 @@ To do it by hand, put the picture in the same folder as the theme file and name 
 | Danger, DangerWash, DangerBorder, DangerSolid, DangerSolidHover | Errors and destructive buttons |
 | Warning, WarningWash, WarningBorder, Highlight | Cautions, and the search highlight |
 | SuccessText, SuccessWash, SuccessSolid | Things that are fine, or done |
-| Gold | Favorite stars |
+| Favorite | Favorite hearts |
+| Gold | Gold text and badges (an Aggressive profile, Ubisoft) and the search line |
 | BadgePurple, BadgePurpleWash | The GOG and Admin badges |
-| Scrim | The dark panel over a poster (a play button, a category tag) |
+| Scrim | The dark panel over a poster (a category tag) |
 | OverlayLine | The thin line around a badge |
 
 Text and background pairs should differ enough to read: about 4.5 to 1 is the usual rule. Appearance tells you when a pair falls short.

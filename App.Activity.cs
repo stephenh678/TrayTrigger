@@ -64,7 +64,7 @@ public partial class App
         if (!ProcessMitigation.IsRedirectionTrustEnforced()) return;
         LoggingService.Warn("App", "This TrayTrigger was started with redirection trust enforced (inherited from the process that started it). Tools it starts inherit it and fail on junctions (error 448). Restarting TrayTrigger from the Start menu clears it.");
         ShowTrayNotification("TrayTrigger started in a restricted mode",
-            "Tools it starts may fail on junctions. Quit TrayTrigger and start it from the Start menu.");
+            "Tools it starts may fail on junctions. Exit TrayTrigger and start it from the Start menu.");
     }
 
     /// <summary>

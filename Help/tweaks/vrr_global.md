@@ -17,5 +17,5 @@ Lets Windows 11 engage G-SYNC, FreeSync, or Adaptive-Sync for windowed and borde
 
 ## Details
 
-- Adds VRROptimizeEnable=1 to DirectXUserGlobalSettings under HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences. Revert removes the token.
+- Adds VRROptimizeEnable=1 to DirectXUserGlobalSettings under HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences. Put Back removes the token.
 - Same as Windows Settings, Display, Graphics, Default graphics settings, Variable refresh rate.

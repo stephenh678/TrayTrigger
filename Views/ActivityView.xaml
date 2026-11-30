@@ -157,6 +157,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="150"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <views:SearchBox x:Name="ActivitySearchBox" Grid.Column="0" Width="Auto" Margin="0,0,10,0"
                              Text="{Binding SearchText}" Placeholder="Filter activity by game, tool, or what happened..." ClearText="Clear filter"/>
@@ -164,8 +165,12 @@
                       ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding RetentionOption, Mode=TwoWay}"
                       Style="{StaticResource ModernComboBox}" Margin="0,0,10,0"
                       ToolTip="How far back Recent goes. Older entries go by themselves; a shorter window applies at once."/>
+            <ComboBox AutomationProperties.Name="What the bell shows" Grid.Column="2" MinWidth="210"
+                      ItemsSource="{Binding BellOptions}" SelectedItem="{Binding BellOption, Mode=TwoWay}"
+                      Style="{StaticResource ModernComboBox}" Margin="0,0,10,0"
+                      ToolTip="What the Activity bell in the sidebar shows: a count of everything new, red when one is a problem, or only a red dot while a problem needs attention."/>
             <!-- The Library's Add Game button, with the trash glyph: the one action on the page that isn't a filter. -->
-            <Button Grid.Column="2" AutomationProperties.Name="Clear History" Command="{Binding ClearHistoryCommand}"
+            <Button Grid.Column="3" AutomationProperties.Name="Clear History" Command="{Binding ClearHistoryCommand}"
                     Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"
                     ToolTip="Empties Recent after a confirmation. Needs Attention is kept.">
                 <StackPanel Orientation="Horizontal">
@@ -193,7 +198,7 @@
                                     <Border Style="{StaticResource AttentionRow}">
                                         <DockPanel LastChildFill="True">
                                             <Button DockPanel.Dock="Right" Content="{Binding ActionLabel}" Command="{Binding FixCommand}"
-                                                    Style="{StaticResource ModernOutlineButton}" Padding="10,5" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                    Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="12,0,0,0"
                                                     Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"/>
                                             <StackPanel VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
@@ -206,8 +211,8 @@
                                                         </StackPanel>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                                           FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding Detail}"
+                                                           FontFamily="{DynamicResource AppFont}" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -220,13 +225,23 @@
                 <!-- RECENT -->
                 <StackPanel Visibility="{Binding ShowRecent, Converter={StaticResource BoolToVis}}">
                     <!-- The heading and the window it covers, as the Keep dropdown above has it. -->
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                        <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                                   Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="RECENT" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding RecentWindowLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
-                    </StackPanel>
+                    <!-- Mark All as Read on the right, always there and greyed out while nothing is new, so it doesn't vanish
+                         once pressed; how many are new beside it while something is. -->
+                    <DockPanel Margin="0,2,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding NewCountLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Visibility="{Binding HasNew, Converter={StaticResource BoolToVis}}"/>
+                            <Button Content="Mark All as Read" Command="{Binding MarkAllReadCommand}" Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                       Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="RECENT" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding RecentWindowLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
                     <Border Style="{StaticResource ActivityCard}">
                         <!-- Date sections (Today, Yesterday, Earlier this week ...), each with its rows. -->
                         <ItemsControl ItemsSource="{Binding Sections}">
@@ -254,6 +269,19 @@
                                         </Border.InputBindings>
                                         <StackPanel>
                                             <DockPanel LastChildFill="True">
+                                                <!-- New: an accent dot, as an inbox marks unread mail. Its room is kept on read rows so the text doesn't move. -->
+                                                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Fill="{DynamicResource BrushAccent}" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding RowWhen}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                                            FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                                 <WrapPanel VerticalAlignment="Center">
@@ -284,24 +312,24 @@
                                                 </WrapPanel>
                                             </DockPanel>
                                             <!-- Expanded: what it means, each time, the log and a copy. Nothing extra until asked. -->
-                                            <StackPanel Margin="0,6,0,0" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Margin="16,6,0,0" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
                                                 <!-- One TextBlock per line, so a Played row's section labels (Profile:, Tools:) stand out in bold and the lines breathe. -->
                                                 <ItemsControl ItemsSource="{Binding DetailLines}" Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}" Focusable="False">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap"
+                                                            <TextBlock Style="{StaticResource DescriptionText}"
                                                                        FontFamily="{DynamicResource AppFont}" Margin="0,0,0,3"><Run Text="{Binding Label, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/><Run Text="{Binding Body, Mode=OneWay}"/></TextBlock>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                                 <TextBlock Text="{Binding FixedLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                            FontFamily="{DynamicResource AppFont}" Visibility="{Binding IsFixed, Converter={StaticResource BoolToVis}}"/>
-                                                <TextBlock Text="{Binding TimesLabel}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding TimesLabel}" Margin="0,4,0,0"
                                                            FontFamily="{DynamicResource AppFont}" Visibility="{Binding ShowTimes, Converter={StaticResource BoolToVis}}"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Show in log" Command="{Binding ShowLogCommand}"/>
+                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Show in Log" Command="{Binding ShowLogCommand}"/>
                                                     <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Copy details" Command="{Binding CopyCommand}"/>
+                                                    <Button Style="{StaticResource HelpLinkButton}" Content="Copy Details" Command="{Binding CopyCommand}"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </StackPanel>
@@ -322,8 +350,7 @@
                                Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     <TextBlock Text="Nothing to show yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="TrayTrigger notes here what it changes for your games and puts back, and anything that doesn't go to plan."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="TrayTrigger notes here what it changes for your games and puts back, and anything that doesn't go to plan." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 </StackPanel>
 
@@ -333,8 +360,7 @@
                                Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                     <TextBlock Text="Nothing matches" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Nothing in this tab matches your search. Press Esc to clear the search, or pick another tab."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing in this tab matches your search. Press Esc to clear the search, or pick another tab." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 </StackPanel>
             </StackPanel>

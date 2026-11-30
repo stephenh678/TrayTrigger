@@ -8,7 +8,7 @@ Scripts are off until you turn them on. Tick **Enable scripts** under Settings >
 
 ## Supported file types
 
-- .ps1, run through Windows PowerShell with the execution policy bypassed, so a locked-down policy will not block it. The New script... template, the examples and the TrayTrigger-Scripts catalogue are all PowerShell.
+- .ps1, run through Windows PowerShell with the execution policy bypassed, so a locked-down policy will not block it. The New Script... template, the examples and the TrayTrigger-Scripts catalogue are all PowerShell.
 - .exe and .com, run directly.
 - .bat and .cmd still run, through cmd.exe, so a batch file you already use keeps working. Write new scripts in PowerShell.
 - Anything else, such as .py or .ahk, is refused. Start it from a one-line .ps1 instead.
@@ -28,7 +28,7 @@ Scripts are off until you turn them on. Tick **Enable scripts** under Settings >
 - Wait for the pre-launch script holds the game launch until the script finishes. The timeout box next to it sets how long to wait (1 to 600 seconds, 10 by default), so a stuck script cannot block you forever. Turn waiting off for a script that intentionally keeps running.
 - Cancel the launch if the pre-launch script fails treats the script as a precondition: a non-zero exit code, a timeout, or a script that will not start cancels the launch and rolls the Performance Profile back. Turning this on also turns on waiting. Off by default; a failing script is logged and the game launches anyway.
 - Run scripts hidden suppresses the console window. A hidden script's output is captured into the TrayTrigger log instead (see Troubleshooting).
-- Run scripts as Administrator elevates through UAC, so expect a prompt on every launch.
+- Run scripts as administrator elevates through UAC, so expect a prompt on every launch.
 - Script Arguments is free text handed to both scripts, such as the apps to close or the programs to start. It is how one script serves many games.
 
 ## Example scripts
@@ -44,9 +44,9 @@ TrayTrigger keeps a scripts folder at %AppData%\TrayTrigger\Scripts. Open it fro
 
 These files are TrayTrigger's copy, not yours. Whenever TrayTrigger starts, or you open the folder from it, each one is compared with the copy inside this version and replaced if it differs, which is how a corrected example reaches you. An edit you make to one is therefore undone at the next start. Your version is kept beside it with ".previous" on the end, but it is no longer the file your game runs.
 
-Work on your own file: "New script..." next to each path box creates one from a blank template under a name you choose, fills the path, and opens it for editing. A file TrayTrigger did not put there is never touched. Settings that differ from one PC to the next - where a program is installed, which apps to close - belong in Script Arguments rather than in the file.
+Work on your own file: "New Script..." next to each path box creates one from a blank template under a name you choose, fills the path, and opens it for editing. A file TrayTrigger did not put there is never touched. Settings that differ from one PC to the next - where a program is installed, which apps to close - belong in Script Arguments rather than in the file.
 
-"Open in editor" next to a path box opens that script in Notepad or whatever you have associated with editing that type; it never runs it.
+"Open in Editor" next to a path box opens that script in Notepad or whatever you have associated with editing that type; it never runs it.
 
 ## Default scripts for every game
 
@@ -66,12 +66,12 @@ Each script field in Edit Game has a Test button. It runs that script right now,
 - The test uses the values currently typed in Edit Game (name, exe, script path, Script Arguments), not the last saved ones, so you can test before you save.
 - Pre-launch tests pass the phase prelaunch; post-exit tests pass postexit with a playtime of 0.
 - The test always runs hidden and without elevation so its output can be captured, and it is stopped after 30 seconds. A real run is never stopped.
-- If the game is set to run scripts as Administrator or visibly, the result dialog says so: the real run will differ in exactly that way.
+- If the game is set to run scripts as administrator or visibly, the result dialog says so: the real run will differ in exactly that way.
 - The Test button runs the script once, whatever a real launch would do. Clicking it is an explicit request. The default scripts and their Test buttons only appear once "Enable scripts" is ticked.
 
 ## More scripts
 
-The TrayTrigger-Scripts catalogue on GitHub has ready-made scripts for the things people ask for most, such as switching the display's refresh rate for one game, changing an MSI Afterburner profile, recording with OBS, or backing up a save folder after you play: https://github.com/stephenh678/TrayTrigger-Scripts. "Get more scripts" beside the script boxes opens it. Download a script into the scripts folder and choose it in Edit Game; its header says what to put in Script Arguments. If TrayTrigger doesn't do something you want before or after a game, a script there, or one you write from the New script... template, probably can.
+The TrayTrigger-Scripts catalogue on GitHub has ready-made scripts for the things people ask for most, such as switching the display's refresh rate for one game, changing an MSI Afterburner profile, recording with OBS, or backing up a save folder after you play: https://github.com/stephenh678/TrayTrigger-Scripts. "Get more scripts" beside the script boxes opens it. Download a script into the scripts folder and choose it in Edit Game; its header says what to put in Script Arguments. If TrayTrigger doesn't do something you want before or after a game, a script there, or one you write from the New Script... template, probably can.
 
 To share a script you wrote, open a pull request in the catalogue, or post it in Show and tell in TrayTrigger's Discussions: https://github.com/stephenh678/TrayTrigger/discussions/7. A script runs as you, so read one before you attach it.
 

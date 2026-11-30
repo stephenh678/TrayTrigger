@@ -197,7 +197,7 @@ public partial class App : Application
                 // corrupted state rather than hitting one isolated fluke - shut down
                 // cleanly (saving settings) instead of continuing to run broken.
                 LoggingService.Error("App", "Too many unhandled exceptions in a short window; exiting instead of continuing in a possibly corrupted state.");
-                // Notify before ExitApplication() disposes the tray icon. See L-24.
+                // Notify before ExitApplication() disposes the tray icon.
                 ShowTrayNotification("TrayTrigger", "Too many errors occurred; TrayTrigger is closing. Check the log for details.");
                 args.Handled = true;
                 ExitApplication();
@@ -207,11 +207,11 @@ public partial class App : Application
             // Keep the tray app alive after an isolated exception rather than letting WPF
             // terminate the process - but a silently swallowed exception is invisible to the
             // user, so it goes in Activity & History, whose notification says so once no game is
-            // running. See L-24. Without the history (very early in startup) the old toast stands in.
+            // running. Without the history (very early in startup) the old toast stands in.
             if (ActivityService.Current != null)
             {
                 ActivityService.Add(ActivityLevel.Problem, "Something went wrong inside TrayTrigger; it's still running",
-                    detail: $"{args.Exception.GetType().Name}: {args.Exception.Message}. Show in log has the details.",
+                    detail: $"{args.Exception.GetType().Name}: {args.Exception.Message}. Show in Log has the details.",
                     groupKey: $"app.error|{args.Exception.GetType().Name}");
             }
             else
@@ -533,6 +533,8 @@ public partial class App : Application
             _trayPromotionService,
             rockstarScannerService: _rockstarScannerService,
             amazonScannerService: _amazonScannerService);
+        // About > This Install shows what a profile couldn't put back yet.
+        _mainViewModel.PutBackWaiting = () => _performanceProfileService.CheckPutBacks().Items;
 
         // The Run key is the truth for "Start with Windows" - the installer writes it when the
         // user ticks the task, Task Manager's Startup tab can disable it, and a fresh install

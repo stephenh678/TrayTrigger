@@ -219,9 +219,9 @@ public partial class GameDetailsViewModel
 
     // --- The header's figures: facts TrayTrigger already records, never measured results ---
 
-    public string PlayedStat => Game.CumulativePlaytimeMinutes > 0 ? GameEntry.FormatPlaytime(Game.CumulativePlaytimeMinutes) : "None yet";
+    public string PlayedStat => Game.CumulativePlaytimeMinutes > 0 ? GameEntry.FormatPlaytime(Game.CumulativePlaytimeMinutes) : "—";
 
-    public string LastPlayedStat => Game.LastPlayed.HasValue ? Game.LastPlayedDisplay : "Never";
+    public string LastPlayedStat => Game.LastPlayed.HasValue ? Game.LastPlayedDisplay : "Never played";
 
     public string ProfileStat => Game.PerformanceProfile.ToString();
 

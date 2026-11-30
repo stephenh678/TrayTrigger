@@ -18,5 +18,5 @@ Turns on Windows 11 Auto HDR, which renders DirectX 11 and 12 games that only ou
 
 ## Details
 
-- Adds AutoHDREnable=1 to DirectXUserGlobalSettings under HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences. Revert removes the token.
+- Adds AutoHDREnable=1 to DirectXUserGlobalSettings under HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences. Put Back removes the token.
 - Same as Windows Settings, Display, Graphics, Default graphics settings, Auto HDR.

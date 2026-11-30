@@ -45,8 +45,66 @@ public sealed class ActivityViewModel : ViewModelBase
             if (Enum.TryParse(p?.ToString(), out ActivityTab tab)) Tab = tab;
         });
         ClearHistoryCommand = new RelayCommand(ClearHistory, () => HasAnyEntries);
+        MarkAllReadCommand = new RelayCommand(_service.MarkAllRead, () => _service.NewCount > 0);
         _service.Changed += QueueRefresh;
         Refresh();
+    }
+
+    /// <summary>Mark All as Read, beside the RECENT heading: always there, greyed out while nothing is new, so it doesn't
+    /// vanish from under the pointer that pressed it.</summary>
+    public ICommand MarkAllReadCommand { get; }
+
+    // The bell dropdown beside Keep: what the sidebar's bell shows.
+    public const string BellCountsAll = "Bell counts everything new";
+    public const string BellProblemsOnly = "Bell shows problems only";
+
+    public IReadOnlyList<string> BellOptions { get; } = [BellCountsAll, BellProblemsOnly];
+
+    /// <summary>What the sidebar's bell shows, saved in Settings (<see cref="AppSettings.ActivityBellCountsAll"/>).</summary>
+    public string BellOption
+    {
+        get => _settings.ActivityBellCountsAll ? BellCountsAll : BellProblemsOnly;
+        set
+        {
+            bool all = value != BellProblemsOnly;
+            if (_settings.ActivityBellCountsAll == all) return;
+            _settings.ActivityBellCountsAll = all;
+            _saveSettings();
+            OnPropertyChanged();
+            NotifyBell();
+        }
+    }
+
+    /// <summary>How many things are new: the bell's count and the "3 new" beside RECENT.</summary>
+    public int NewCount => _service.NewCount;
+    public bool HasNew => NewCount > 0;
+    public string NewCountLabel => $"{NewCount} new";
+
+    /// <summary>The bell shows a number: it counts everything new, and something is.</summary>
+    public bool ShowBellCount => _settings.ActivityBellCountsAll && _service.BellCount > 0;
+    /// <summary>The number on the bell; "99+" past 99.</summary>
+    public string BellCountText => _service.BellCount > 99 ? "99+" : _service.BellCount.ToString(CultureInfo.CurrentCulture);
+    /// <summary>The count is red: a new problem, or something under Needs Attention. Accent otherwise.</summary>
+    public bool BellCountIsAlarm => _service.HasNewProblem || _service.States.Count > 0;
+    /// <summary>Problems only: the red dot, as before counts, while something needs attention.</summary>
+    public bool ShowBellDot => !_settings.ActivityBellCountsAll && HasAttention;
+
+    /// <summary>The bell's tooltip and name: "3 new · 1 needs attention", or the page's status.</summary>
+    public string BellStatus => _settings.ActivityBellCountsAll && NewCount > 0
+        ? AttentionCount > 0 ? $"{NewCountLabel} · {HeaderStatus}" : NewCountLabel
+        : HeaderStatus;
+
+    private void NotifyBell()
+    {
+        OnPropertyChanged(nameof(NewCount));
+        OnPropertyChanged(nameof(HasNew));
+        OnPropertyChanged(nameof(NewCountLabel));
+        OnPropertyChanged(nameof(ShowBellCount));
+        OnPropertyChanged(nameof(BellCountText));
+        OnPropertyChanged(nameof(BellCountIsAlarm));
+        OnPropertyChanged(nameof(ShowBellDot));
+        OnPropertyChanged(nameof(BellStatus));
+        ((RelayCommand)MarkAllReadCommand).RaiseCanExecuteChanged();
     }
 
     /// <summary>Clear history, the button beside the Keep dropdown: asks first, then empties Recent (<see cref="ActivityService.Clear"/>).</summary>
@@ -221,6 +279,7 @@ public sealed class ActivityViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasAnyEntries));
         OnPropertyChanged(nameof(ShowNothingYet));
         OnPropertyChanged(nameof(RecentWindowLabel));
+        NotifyBell();
     }
 
     private void RebuildGroups()
@@ -266,7 +325,8 @@ public sealed class ActivityViewModel : ViewModelBase
         CanOpenGame: subject => CanOpenGameNamed?.Invoke(subject) == true,
         OpenGame: subject => OpenGameNamed?.Invoke(subject),
         Remove: RemoveRow,
-        IsStillNeedingAttention: key => _service.States.Any(s => string.Equals(s.Key, key, StringComparison.Ordinal)));
+        IsStillNeedingAttention: key => _service.States.Any(s => string.Equals(s.Key, key, StringComparison.Ordinal)),
+        MarkRead: row => _service.MarkRead(row.Group.EntryIds ?? []));
 
     /// <summary>How many entries the filter would show for this text, on any tab: what the window's search offers as "Activity".</summary>
     public int CountMatches(string? text)
@@ -346,7 +406,7 @@ public sealed record ActivityDetailLine(string Label, string Body);
 /// <summary>What a row's menu does beyond the row itself; all null in a test that only reads the row.</summary>
 internal sealed record ActivityRowActions(
     Action<string>? ShowOnly, Func<string, bool>? CanOpenGame, Action<string>? OpenGame, Action<ActivityGroupViewModel>? Remove,
-    Func<string, bool>? IsStillNeedingAttention = null);
+    Func<string, bool>? IsStillNeedingAttention = null, Action<ActivityGroupViewModel>? MarkRead = null);
 
 /// <summary>A RECENT row: one entry, or every time the same thing happened.</summary>
 public sealed class ActivityGroupViewModel : ViewModelBase
@@ -367,7 +427,12 @@ public sealed class ActivityGroupViewModel : ViewModelBase
         When = ActivityViewModel.FormatWhen(group.Latest.TimeUtc, nowLocal);
         Section = ActivityViewModel.SectionFor(group.Latest.TimeUtc, nowLocal);
         Times = group.TimesUtc.Select(t => ActivityViewModel.FormatWhen(t, nowLocal)).ToList();
-        ToggleCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
+        // Opening a new row reads it, as an inbox does; the page rebuilds without its dot.
+        ToggleCommand = new RelayCommand(() =>
+        {
+            IsExpanded = !IsExpanded;
+            if (IsNew) _actions?.MarkRead?.Invoke(this);
+        });
         CopyCommand = new RelayCommand(CopyDetails);
         ShowLogCommand = new RelayCommand(LoggingService.OpenLogInEditor);
         CopyLineCommand = new RelayCommand(CopyLine);
@@ -443,7 +508,10 @@ public sealed class ActivityGroupViewModel : ViewModelBase
         _ => "ACTIVITY",
     };
     /// <summary>The row for a screen reader, its level first: "Problem: Elden Ring's post-exit script failed".</summary>
-    public string AccessibleName => $"{char.ToUpperInvariant(LevelTag[0])}{LevelTag[1..].ToLowerInvariant()}{(IsFixed ? ", fixed" : "")}: {Text}";
+    public string AccessibleName => $"{char.ToUpperInvariant(LevelTag[0])}{LevelTag[1..].ToLowerInvariant()}{(IsNew ? ", new" : "")}{(IsFixed ? ", fixed" : "")}: {Text}";
+
+    /// <summary>Not read yet: the accent dot at the row's left.</summary>
+    public bool IsNew => Group.IsNew;
 
     public string LevelGlyph => Group.Latest.Level switch
     {

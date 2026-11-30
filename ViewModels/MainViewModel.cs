@@ -39,7 +39,7 @@ public enum AboutSubSection
     Support
 }
 
-public class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase
 {
     private readonly StorageService _storageService;
     private readonly ShortcutService _shortcutService;
@@ -82,7 +82,7 @@ public class MainViewModel : ViewModelBase
     private readonly SteamSearchService _steamSearchService = new();
     private readonly SteamMetadataService _steamMetadataService = new();
 
-    // --- Forwarded to LibraryViewModel; see L-13 ---
+    // --- Forwarded to LibraryViewModel ---
     public ObservableCollection<GameCardViewModel> Games => Library.Games;
     public ObservableCollection<string> Categories => Library.Categories;
     public ObservableCollection<CategoryTabItem> CategoryTabs => Library.CategoryTabs;
@@ -502,6 +502,7 @@ public class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsToolsView));
                 OnPropertyChanged(nameof(IsActivityView));
                 if (_currentSection == NavSection.Activity) ActivityVM.MarkViewed();
+                if (_currentSection == NavSection.About) RefreshThisInstall();
 
                 if (_currentSection == NavSection.System)
                 {
@@ -804,7 +805,7 @@ public class MainViewModel : ViewModelBase
     public bool ShowAboutShortcutsSection => CurrentAboutSection == AboutSubSection.Shortcuts;
     public bool ShowAboutSupportSection => CurrentAboutSection == AboutSubSection.Support;
 
-    // --- APPLICATION VERSION & UPDATES (forwarded to UpdateCoordinator; see L-13) ---
+    // --- APPLICATION VERSION & UPDATES (forwarded to UpdateCoordinator) ---
 
     public string AppVersionDisplay => Update.AppVersionDisplay;
 
@@ -817,7 +818,7 @@ public class MainViewModel : ViewModelBase
     public Brush UpdateStatusBrush => Update.UpdateStatusBrush;
     public Task CheckForUpdatesAsync(bool interactive) => Update.CheckForUpdatesAsync(interactive);
 
-    // --- LIBRARY & SEARCH PROPERTIES (forwarded to LibraryViewModel; see L-13) ---
+    // --- LIBRARY & SEARCH PROPERTIES (forwarded to LibraryViewModel) ---
     public string SearchText
     {
         get => Library.SearchText;
@@ -948,7 +949,7 @@ public class MainViewModel : ViewModelBase
     public void UndoDelete() => Library.UndoDelete();
     public void FinalizePendingRemoval() => Library.FinalizePendingRemoval();
 
-    // --- Forwarded to ImportCoordinator; see L-13 ---
+    // --- Forwarded to ImportCoordinator ---
     public bool IsRefreshingAllPosters => Import.IsRefreshingAllPosters;
     public bool CanRefreshAllPosters => Import.CanRefreshAllPosters;
     public Task RefreshAllPostersAsync(IProgress<string>? progress = null) => Import.RefreshAllPostersAsync(progress);
@@ -1120,7 +1121,7 @@ public class MainViewModel : ViewModelBase
         // The Enable scripts switch in the Scripts notice: the Settings switch itself, saved and set up at once.
         setScriptsEnabled: on => SettingsVM.EnableGameScripts = on);
 
-    // --- Forwarded to LibraryViewModel; see L-13 ---
+    // --- Forwarded to LibraryViewModel ---
     public void SaveLibrary([CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "") => Library.SaveLibrary(callerMember, callerFile);
     /// <summary>Registers the window hotkey and every launch hotkey. The single place registration happens.</summary>
     /// <remarks>Tool hotkeys register only while Tools is on. While it is off they stay reserved, so a

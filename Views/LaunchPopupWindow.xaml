@@ -50,15 +50,14 @@
             </StackPanel>
 
             <Button x:Name="CloseButton" Grid.Row="0" Grid.Column="2" Content="&#xE711;"
-                    FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBadge}" Padding="6,4" VerticalAlignment="Top"
+                    FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBadge}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Top"
                     Style="{StaticResource ModernGhostButton}" Focusable="False"
                     AutomationProperties.Name="Close" ToolTip="Close" Click="OnCloseClick"/>
 
-            <TextBlock x:Name="DetailText" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" FontSize="{DynamicResource FontSizeBody}"
-                       Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,8,4,0"/>
+            <TextBlock Style="{StaticResource DescriptionText}" x:Name="DetailText" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,8,4,0"/>
 
             <Button x:Name="ActionButton" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Left"
-                    FontSize="{DynamicResource FontSizeBody}" Padding="6,3" Margin="-6,5,0,0" Focusable="False"
+                    FontSize="{DynamicResource FontSizeBody}" Padding="{StaticResource ButtonPaddingCompact}" Margin="-6,5,0,0" Focusable="False"
                     Foreground="{DynamicResource BrushAccentText}" Style="{StaticResource ModernGhostButton}"
                     Click="OnActionClick"/>
 

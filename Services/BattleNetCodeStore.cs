@@ -173,7 +173,7 @@ public sealed class BattleNetCodeStore
                 Codes = new Dictionary<string, string>(_codes!, StringComparer.OrdinalIgnoreCase)
             };
             string tempPath = _filePath + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(model, new JsonSerializerOptions { WriteIndented = true }));
+            StorageService.WriteAllTextDurable(tempPath, JsonSerializer.Serialize(model, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(tempPath, _filePath, overwrite: true);
         }
         catch (Exception ex)

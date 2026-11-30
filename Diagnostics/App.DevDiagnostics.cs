@@ -667,7 +667,9 @@ public partial class App
                     // are what there is to see.
                     var card = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true, IsUnavailable: false })
                         ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true })
-                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible);
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible)
+                        // Compact Icons: its cards are IconCardBorder, so its focused Play button can be captured too.
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "IconCardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { IsUnavailable: false });
                     var cardVm = card?.DataContext as GameCardViewModel;
                     var fade = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsFade");
                     var shown = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsOpacity");
@@ -1485,6 +1487,25 @@ public partial class App
                 return;
             }
 
+            // --screenshot-list-fit <out.png>: the Details List after Size All Columns to Fit, then the widths put back.
+            if (e.Args[i].Equals("--screenshot-list-fit", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                string targetPng = e.Args[i + 1];
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainViewModel.SettingsVM.LibraryViewMode = SettingsViewModel.ViewModeDetailsList;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                // The availability check (NOT INSTALLED badges) runs after start: fit what the list will show.
+                PumpDispatcher(TimeSpan.FromSeconds(3));
+                _mainWindow.LibraryPage.SizeAllColumnsToFit();
+                _mainWindow.UpdateLayout();
+                CaptureVisual(_mainWindow, 960, 700, targetPng);
+                TrayTrigger.ViewModels.DetailsListColumns.Instance.Reset();
+                ExitApplication();
+                return;
+            }
+
             if ((e.Args[i].Equals("--screenshot-list", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-list", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
@@ -1545,7 +1566,15 @@ public partial class App
                     foreach (var item in list.Items.Cast<object>().Take(2)) list.SelectedItems.Add(item);
                     _mainWindow.UpdateLayout();
                 }
+                // "fit": the List view after Size All Columns to Fit; the widths are put back after the capture.
+                bool fit = e.Args.Any(a => a.Equals("fit", StringComparison.OrdinalIgnoreCase));
+                if (fit)
+                {
+                    _mainWindow.ToolsPage.SizeAllColumnsToFit();
+                    _mainWindow.UpdateLayout();
+                }
                 CaptureVisual(_mainWindow, 960, 700, targetPng);
+                if (fit) TrayTrigger.ViewModels.ToolListColumns.Instance.Reset();
                 ExitApplication();
                 return;
             }
@@ -1785,11 +1814,13 @@ public partial class App
                 _skipSettingsSaveOnExit = true;
                 if (!empty && ActivityService.Current is { } activity)
                 {
-                    activity.Record(ActivityLevel.Activity, "Updated to 1.6.1", detail: "From 1.6.0.");
+                    var readSample = activity.Record(ActivityLevel.Activity, "Updated to 1.6.1", detail: "From 1.6.0.");
                     var fixedSample = activity.Record(ActivityLevel.Critical, "Hades: couldn't put back Windows' multimedia scheduler settings", subject: "Hades",
                         detail: "Put Back on this page tries again. Windows Settings can also change them back by hand.", groupKey: "sample.fixed");
                     activity.MarkFixed([fixedSample.Id]);
-                    activity.Record(ActivityLevel.Activity, "The startup scan found 3 new games", detail: "Add them with Scan for Games on the Library page.");
+                    var readScan = activity.Record(ActivityLevel.Activity, "The startup scan found 3 new games", detail: "Add them with Scan for Games on the Library page.");
+                    // Two already read, so the capture shows read rows beside new ones.
+                    activity.MarkRead([readSample.Id, readScan.Id]);
                     activity.Record(ActivityLevel.Activity, "Played Hades · 48m", subject: "Hades",
                         detail: "Played: from 18:02 to 18:50 · launched through Steam.\nProfile: Off · nothing changed.", groupKey: "played|hades");
                     activity.Record(ActivityLevel.Change, "Played Overwatch · 2h 17m", subject: "Overwatch",
@@ -4120,6 +4151,12 @@ public partial class App
                 {
                     dlg.ContentRendered += (_, _) => (dlg.FindName("DetailsScroll") as ScrollViewer)?.ScrollToEnd();
                 }
+                // "--screenshot-details <out.png> play-focus": keyboard focus on Play's options half, to see its focus ring.
+                if (e.Args.Any(a => a.Equals("play-focus", StringComparison.OrdinalIgnoreCase)) && dlg.FindName("PlayOptionsButton") is IInputElement options)
+                {
+                    System.Windows.Input.Keyboard.Focus(options);
+                    dlg.UpdateLayout();
+                }
                 CaptureVisual(dlg, 960, 760, targetPng);
                 ExitApplication();
                 return;
@@ -4543,7 +4580,7 @@ public partial class App
                 catItem.Items.Add(subGame);
 
                 var sep = new Separator();
-                var exitItem = new MenuItem { Header = "Exit" };
+                var exitItem = new MenuItem { Header = "Exit TrayTrigger" };
 
                 panel.Children.Add(catItem);
                 panel.Children.Add(sep);
@@ -4603,7 +4640,7 @@ public partial class App
                 var catAction = new MenuItem { Header = "Action (3)" };
                 var catRpg = new MenuItem { Header = "RPG (2)" };
                 var sep2 = new Separator();
-                var exitItem = new MenuItem { Header = "Exit" };
+                var exitItem = new MenuItem { Header = "Exit TrayTrigger" };
 
                 panel1.Children.Add(recentCatItem);
                 panel1.Children.Add(sep1);
@@ -4689,7 +4726,7 @@ public partial class App
                 var g2 = new MenuItem { Header = "DOOM Eternal" };
                 var g3 = new MenuItem { Header = "Hades II" };
                 var sep2 = new Separator();
-                var exitItem = new MenuItem { Header = "Exit" };
+                var exitItem = new MenuItem { Header = "Exit TrayTrigger" };
 
                 panel1.Children.Add(recentCatItem);
                 panel1.Children.Add(sep1);

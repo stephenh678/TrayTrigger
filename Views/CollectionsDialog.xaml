@@ -23,8 +23,7 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock x:Name="HeadingTextBlock" Text="Collections" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Normal"
                        Foreground="{DynamicResource BrushTextPrimary}" FontFamily="{DynamicResource AppFont}"/>
-            <TextBlock x:Name="PromptTextBlock" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"
-                       Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+            <TextBlock Style="{StaticResource DescriptionText}" x:Name="PromptTextBlock" FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="0,0,0,12">
@@ -41,8 +40,7 @@
 
         <ScrollViewer Grid.Row="2" MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
             <StackPanel>
-                <TextBlock x:Name="EmptyTextBlock" TextWrapping="Wrap"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                <TextBlock Style="{StaticResource HintText}" x:Name="EmptyTextBlock"/>
                 <ItemsControl x:Name="ChosenList">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -58,7 +56,7 @@
                                     <TextBlock Text="some games" Margin="8,0,0,0" VerticalAlignment="Center"
                                                FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                                Visibility="{Binding IsMixed, Converter={StaticResource BoolToVis}}"/>
-                                    <Button Click="RemoveChip_Click" Style="{StaticResource ModernGhostButton}" Padding="8,2" Margin="4,0,0,0"
+                                    <Button Click="RemoveChip_Click" Style="{StaticResource ModernGhostButton}" Margin="4,0,0,0"
                                             AutomationProperties.Name="Remove from this collection">
                                         <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
                                     </Button>
@@ -76,7 +74,7 @@
             <Button DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True"
                     Style="{StaticResource ModernAccentButton}" MinWidth="90" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True"
-                    Style="{StaticResource ModernGhostButton}" MinWidth="75"/>
+                    Style="{StaticResource ModernOutlineButton}" MinWidth="75"/>
         </DockPanel>
     </Grid>
 </Window>

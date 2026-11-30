@@ -39,11 +39,8 @@
                     <TextBlock Style="{StaticResource CardTitle}" x:Name="PrimaryMessageText" 
                                TextWrapping="Wrap" LineHeight="20"/>
 
-                    <TextBlock x:Name="DetailMessageText" 
-                               Text="This will only remove the shortcut from TrayTrigger. Your installed game files will not be deleted." 
-                               FontSize="{DynamicResource FontSizeBody}" 
-                               Foreground="{DynamicResource BrushTextSecondary}" 
-                               TextWrapping="Wrap" LineHeight="17" 
+                    <TextBlock Style="{StaticResource DescriptionText}" x:Name="DetailMessageText" 
+                               Text="This will only remove the shortcut from TrayTrigger. Your installed game files will not be deleted." LineHeight="17" 
                                Margin="0,8,0,0"/>
                 </StackPanel>
             </Grid>
@@ -52,18 +49,15 @@
             <DockPanel Grid.Row="1" LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button x:Name="CancelBtn" Content="Cancel" 
-                            Style="{StaticResource ModernGhostButton}" 
-                            Padding="16,7" Margin="0,0,10,0" 
+                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" 
                             IsCancel="True" Click="OnCancelClick"/>
 
                     <Button x:Name="SecondaryBtn" Content="Minimize to Tray" 
-                            Style="{StaticResource ModernOutlineButton}" 
-                            Padding="16,7" Margin="0,0,10,0" 
+                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" 
                             Visibility="Collapsed" Click="OnSecondaryClick"/>
                     
                     <Button x:Name="ConfirmBtn" Content="Remove" 
-                            Style="{StaticResource ModernDangerButton}" 
-                            Padding="18,7" 
+                            Style="{StaticResource ModernDangerButton}" Padding="{StaticResource ButtonPaddingDialog}" 
                             IsDefault="True" Click="OnConfirmClick"/>
                 </StackPanel>
             </DockPanel>

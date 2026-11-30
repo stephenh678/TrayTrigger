@@ -4,7 +4,7 @@ A script doesn't have to be long. This one line is a complete PowerShell pre-lau
 
 - Stop-Process -Name Discord -ErrorAction SilentlyContinue
 
-Start from a template: "New script..." next to a script box in Edit Game creates a PowerShell script from a blank template and opens it for editing. The template already reads every value below and branches on the phase, and the script is yours: TrayTrigger never changes it. README.txt in the scripts folder has the same reference as this page. Pre-Launch and Post-Exit Scripts covers the options, the examples and the Test button.
+Start from a template: "New Script..." next to a script box in Edit Game creates a PowerShell script from a blank template and opens it for editing. The template already reads every value below and branches on the phase, and the script is yours: TrayTrigger never changes it. README.txt in the scripts folder has the same reference as this page. Pre-Launch and Post-Exit Scripts covers the options, the examples and the Test button.
 
 ## What a script is given
 
@@ -23,7 +23,7 @@ A line your script prints that starts with TT: is for the player, not the log. T
 - Write-Output "TT: closed OneDrive and Discord". Short, in plain words, as a sentence fragment: it follows "pre-launch close-apps.ps1 ran · ".
 - Up to five TT: lines per run go on the row, each cut at 200 characters, and a repeated line is kept once. Say what you did, not every step.
 - When a script fails (a non-zero exit code), its last TT: line explains the failure on the problem row and, if the launch was cancelled, in the launch popup: "TT: Afterburner isn't installed at the path in Script Arguments" beats "exit code 1".
-- Only a script that runs hidden and not as Administrator is heard: those are the runs whose output TrayTrigger captures. The bundled examples and the New script... template already do this.
+- Only a script that runs hidden and not as Administrator is heard: those are the runs whose output TrayTrigger captures. The bundled examples and the New Script... template already do this.
 
 ## Script Arguments
 

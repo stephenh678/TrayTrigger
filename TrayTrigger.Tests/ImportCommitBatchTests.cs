@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -34,20 +33,6 @@ public class ImportCommitBatchTests : IDisposable
         foreach (var library in _libraries) library.HeavyStateLoad.Wait(TimeSpan.FromSeconds(30));
         InstalledGameIndex.Current = _indexBefore;
         try { Directory.Delete(_root, recursive: true); } catch { }
-    }
-
-    private static void Sta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { body(); }
-            catch (Exception ex) { error = ex; }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
     private (ImportCoordinator Import, StorageService Storage) CreateCoordinator()
@@ -94,7 +79,7 @@ public class ImportCommitBatchTests : IDisposable
     /// <summary>Baseline: outside a batch every commit still persists immediately, so a one-off
     /// import (drag-and-drop, "Add Game") is not left unsaved.</summary>
     [Fact]
-    public void WithoutBatch_EachCommitWritesTheLibrary() => Sta(() =>
+    public void WithoutBatch_EachCommitWritesTheLibrary() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
         int before = storage.GamesSaveCount;
@@ -108,7 +93,7 @@ public class ImportCommitBatchTests : IDisposable
 
     /// <summary>The fix: the same three commits inside one batch write once, at the end.</summary>
     [Fact]
-    public void WithBatch_ManyCommitsWriteOnce() => Sta(() =>
+    public void WithBatch_ManyCommitsWriteOnce() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
         int before = storage.GamesSaveCount;
@@ -128,7 +113,7 @@ public class ImportCommitBatchTests : IDisposable
 
     /// <summary>Every game still reaches the library; batching defers the write, not the import.</summary>
     [Fact]
-    public void WithBatch_AllEntriesStillLandInTheLibraryAndOnDisk() => Sta(() =>
+    public void WithBatch_AllEntriesStillLandInTheLibraryAndOnDisk() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
 
@@ -150,7 +135,7 @@ public class ImportCommitBatchTests : IDisposable
     /// result was a duplicate runs all seven legs and adds nothing.
     /// </summary>
     [Fact]
-    public void EmptyBatch_WritesNothing() => Sta(() =>
+    public void EmptyBatch_WritesNothing() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
         int before = storage.GamesSaveCount;
@@ -162,7 +147,7 @@ public class ImportCommitBatchTests : IDisposable
 
     /// <summary>Only the outermost scope flushes, so nesting cannot reintroduce per-leg writes.</summary>
     [Fact]
-    public void NestedBatches_FlushOnlyOnce() => Sta(() =>
+    public void NestedBatches_FlushOnlyOnce() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
         int before = storage.GamesSaveCount;
@@ -188,7 +173,7 @@ public class ImportCommitBatchTests : IDisposable
     /// import silently unsaved until restart.
     /// </summary>
     [Fact]
-    public void BatchDisposedAfterFailure_StillFlushesAndResets() => Sta(() =>
+    public void BatchDisposedAfterFailure_StillFlushesAndResets() => StaThread.Run(() =>
     {
         var (import, storage) = CreateCoordinator();
         int before = storage.GamesSaveCount;

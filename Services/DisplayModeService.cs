@@ -695,7 +695,7 @@ internal sealed class DisplayModeService
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_snapshotPath)!);
             string temp = _snapshotPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(record, AppJsonContext.Default.DisplaySessionRecord));
+            StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(record, AppJsonContext.Default.DisplaySessionRecord));
             File.Move(temp, _snapshotPath, overwrite: true);
             return true;
         }

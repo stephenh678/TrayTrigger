@@ -45,6 +45,23 @@ internal static class WpfTestHost
                 thread.Start();
                 ready.Wait(TimeSpan.FromSeconds(10));
 
+                // Shut it down when the test host closes, rather than leave WPF's windows on a thread that is simply
+                // stopped: that is what made Windows show the testhost.exe Fail Fast Exception (see StaThread).
+                var started = _dispatcher;
+                if (started != null)
+                {
+                    AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+                    {
+                        try
+                        {
+                            if (!started.HasShutdownStarted) started.Invoke(() => Application.Current?.Shutdown(), TimeSpan.FromSeconds(2));
+                            started.InvokeShutdown();
+                            thread.Join(TimeSpan.FromSeconds(2));
+                        }
+                        catch (Exception) { /* the process is ending either way */ }
+                    };
+                }
+
                 return _dispatcher ?? throw new InvalidOperationException("WpfTestHost dispatcher never started.");
             }
         }

@@ -375,7 +375,7 @@ internal sealed class AudioOutputService
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_snapshotPath)!);
             string temp = _snapshotPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(record, AppJsonContext.Default.AudioSessionRecord));
+            StorageService.WriteAllTextDurable(temp, JsonSerializer.Serialize(record, AppJsonContext.Default.AudioSessionRecord));
             File.Move(temp, _snapshotPath, overwrite: true);
             return true;
         }

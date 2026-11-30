@@ -97,6 +97,9 @@
     <SolidColorBrush x:Key="BrushWarningBorder" Color="{StaticResource ColorWarningBorder}"/>
     <Color x:Key="ColorGold">#FFFFD700</Color>
     <SolidColorBrush x:Key="BrushGold" Color="{StaticResource ColorGold}"/>
+    <!-- Favorite hearts (games and tools): a rose red, apart from Danger's red so a favorite never reads as an error. -->
+    <Color x:Key="ColorFavorite">#FFFF6B81</Color>
+    <SolidColorBrush x:Key="BrushFavorite" Color="{StaticResource ColorFavorite}"/>
     <Color x:Key="ColorDangerWash">#FF2E181B</Color>
     <SolidColorBrush x:Key="BrushDangerWash" Color="{StaticResource ColorDangerWash}"/>
     <Color x:Key="ColorDangerBorder">#FF781D22</Color>

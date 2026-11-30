@@ -158,17 +158,25 @@ public partial class PerformanceProfileService
         }
     }
 
-    private void RestorePerGameTweaks(PerGameProfileSnapshot snapshot)
+    private void RestorePerGameTweaks(PerGameProfileSnapshot snapshot, PerformanceProfileSessionSnapshot owner)
     {
         RestoreGpuPreference(snapshot);
-        RestoreDefenderExclusion(snapshot);
+        RestoreDefenderExclusion(snapshot, owner);
     }
 
-    private void RestoreDefenderExclusion(PerGameProfileSnapshot snapshot)
+    /// <summary>
+    /// Removes the exclusion the game's session added. One that can't be removed (the administrator prompt declined
+    /// or failed) stays on record - <see cref="DefenderOnRecord"/> - so the caller keeps it in <paramref name="owner"/>
+    /// on disk: Put Back tries again, and if TrayTrigger closes first, the next start offers it.
+    /// </summary>
+    private void RestoreDefenderExclusion(PerGameProfileSnapshot snapshot, PerformanceProfileSessionSnapshot owner)
     {
         if (!snapshot.DefenderExclusionCaptured || snapshot.DefenderExclusionPath == null) return;
-        snapshot.DefenderExclusionCaptured = false;
-        if (snapshot.DefenderExclusionWasPreExisting) return;
+        if (snapshot.DefenderExclusionWasPreExisting)
+        {
+            snapshot.DefenderExclusionCaptured = false;
+            return;
+        }
 
         string path = snapshot.DefenderExclusionPath;
         bool removed;
@@ -183,11 +191,12 @@ public partial class PerformanceProfileService
         }
         if (removed)
         {
+            snapshot.DefenderExclusionCaptured = false;
             LoggingService.Verbose("PerformanceProfile", $"Defender Exclusion: removed '{path}'.");
         }
         else
         {
-            NoteUnrestored($"the Defender exclusion for {Path.GetFileName(path)}", () => _backend.RemoveDefenderExclusion(path));
+            NoteUnrestored(DefenderWhat(snapshot), () => RetryDefender(owner, snapshot), key: snapshot);
         }
     }
 }

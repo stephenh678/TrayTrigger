@@ -58,7 +58,6 @@ public sealed class FileDialogCloak : IDisposable
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
     [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumChildProc callback, IntPtr lParam);
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hWnd);
-    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, in int attrValue, int attrSize);
 
@@ -135,7 +134,7 @@ public sealed class FileDialogCloak : IDisposable
         _reveal = new Timer(_ =>
         {
             long now = _clock.ElapsedMilliseconds;
-            if (shownAt < 0 && IsWindowVisible(hwnd)) shownAt = now;
+            if (shownAt < 0 && NativeMethods.IsWindowVisible(hwnd)) shownAt = now;
             if (shownAt >= 0 && viewSeenAt < 0)
             {
                 viewClass = FindShellView(hwnd);

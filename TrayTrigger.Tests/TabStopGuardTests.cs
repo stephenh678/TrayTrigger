@@ -75,7 +75,7 @@ public class TabStopGuardTests
     }
 
     [Fact]
-    public void FavoriteStars_AreNotTabStops()
+    public void FavoriteHearts_AreNotTabStops()
     {
         var stops = new List<string>();
         var button = new Regex(@"<Button\b[^>]*ToggleFavoriteCommand[^>]*>", RegexOptions.Singleline);
@@ -85,11 +85,14 @@ public class TabStopGuardTests
             foreach (Match m in button.Matches(xaml))
             {
                 // Focusable, not just IsTabStop: the arrow keys and a click still put focus on a button that is only out of the Tab order.
-                bool fine = m.Value.Contains("Focusable=\"False\"") || m.Value.Contains("FavoriteToggleButton");
+                // Game Details' heart beside Play is a button of its own: its ... menu no longer has Favorite, so the heart is
+                // the keyboard's way there and stays a Tab stop, as Play and ... are.
+                bool detailsHeart = Path.GetFileName(file) == "GameDetailsDialog.xaml" && m.Value.Contains("ModernOutlineButton");
+                bool fine = m.Value.Contains("Focusable=\"False\"") || m.Value.Contains("FavoriteToggleButton") || detailsHeart;
                 if (!fine) stops.Add($"{Path.GetFileName(file)}:{xaml[..m.Index].Count(c => c == '\n') + 1}");
             }
         }
-        Assert.True(stops.Count == 0, "Favorite stars that can take focus (the game's menu has Favorite):\n" + string.Join("\n", stops));
+        Assert.True(stops.Count == 0, "Favorite hearts that can take focus (the game's menu has Favorite):\n" + string.Join("\n", stops));
         string app = File.ReadAllText(Path.Combine(RepoRoot, "App.xaml"));
         // Within the style itself: the match may not run past its </Style> onto another style's setter.
         Assert.Matches(new Regex("x:Key=\"FavoriteToggleButton\"(?:(?!</Style>).)*?<Setter Property=\"Focusable\" Value=\"False\"/>", RegexOptions.Singleline), app);

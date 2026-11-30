@@ -95,7 +95,7 @@
                             <StackPanel Margin="0,0,0,10">
                                 <DockPanel Margin="8,0,8,4">
                                     <!-- Nothing ticked: nothing to save, and HelpLinkButton shows the link as disabled. -->
-                                    <Button DockPanel.Dock="Right" Content="Save current..." Style="{StaticResource HelpLinkButton}"
+                                    <Button DockPanel.Dock="Right" Content="Save Current..." Style="{StaticResource HelpLinkButton}"
                                             Command="{Binding SaveCurrentCommand}" Click="FilterSave_Click"
                                             AutomationProperties.Name="Save the ticked filters under a name"/>
                                     <TextBlock Text="SAVED" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
@@ -142,11 +142,11 @@
                                         <StackPanel Margin="0,0,0,4"
                                                     Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}">
                                             <!-- A thin rule, then a small blue heading: what the group is, how its ticks combine, and a
-                                                 "clear" while something in it is on. The options below are indented, so the heading is
+                                                 "Clear" while something in it is on. The options below are indented, so the heading is
                                                  plainly a label and not something to press. -->
                                             <Border Height="1" Background="{DynamicResource BrushBorder}" Margin="8,6,8,8"/>
                                             <DockPanel Margin="8,0,8,4">
-                                                <Button DockPanel.Dock="Right" Content="clear" Command="{Binding ClearCommand}"
+                                                <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}"
                                                         AutomationProperties.Name="{Binding Title, StringFormat=Clear {0}}">
                                                     <Button.Style>
                                                         <Style TargetType="Button" BasedOn="{StaticResource HelpLinkButton}">

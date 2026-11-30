@@ -40,23 +40,7 @@
             <MenuItem Header="Remove from Tools" Command="{Binding BatchRemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>
         </ContextMenu>
 
-        <!-- The same star as the game cards: outline, gold when a favorite or hovered. -->
-        <ControlTemplate x:Key="ToolStarTemplate" TargetType="Button">
-            <Border Background="Transparent">
-                <TextBlock x:Name="StarGlyph" Text="&#xE734;" FontFamily="{StaticResource IconFont}"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                    <Setter TargetName="StarGlyph" Property="Text" Value="&#xE735;"/>
-                    <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
-                </DataTrigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushGold}"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
+        <!-- Tool hearts use App.xaml's FavoriteToggleButtonSmall, the Library's heart: one heart across the app. -->
 
         <Style x:Key="ToolCardBorder" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
@@ -66,7 +50,7 @@
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                 </Trigger>
                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                     <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
@@ -141,8 +125,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" LastChildFill="False">
-                        <Button DockPanel.Dock="Left" Template="{StaticResource ToolStarTemplate}" Command="{Binding ToggleFavoriteCommand}" Focusable="False"
-                                Width="16" Height="16" Cursor="Hand" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
+                        <Button DockPanel.Dock="Left" Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
                         <TextBlock DockPanel.Dock="Right" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                    Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
                                    Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
@@ -186,23 +169,44 @@
                     <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
                                    Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
-                        <Border Style="{StaticResource ToolMissingBadge}" HorizontalAlignment="Left" Margin="0,2,0,0">
+                    </StackPanel>
+                    <!-- MISSING sits with the card's other tags, so the name keeps to one line as on the other cards. -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource ToolMissingBadge}" Margin="0,0,6,0" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource BadgeText}" Text="MISSING" Foreground="{DynamicResource BrushWarning}" FontFamily="{DynamicResource AppFont}"/>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,6,0"
                                    Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
                                    Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Style="{StaticResource ToolGameGlyph}" Margin="0,0,6,0"/>
-                        <Button Template="{StaticResource ToolStarTemplate}" Command="{Binding ToggleFavoriteCommand}" Focusable="False"
-                                Width="16" Height="16" Cursor="Hand" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
+                        <Button Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
                     </StackPanel>
                 </Grid>
             </Border>
         </DataTemplate>
 
-        <!-- VIEW 3: LIST -->
+        <!-- The List view's Type and Hotkey cells, header and rows: their width (ToolListColumns), and gone while the page is
+             narrower than 1100, so a half-screen window keeps room for the names (the columns are Auto, so they close up). -->
+        <Style x:Key="ToolTypeColumnCell" TargetType="Border">
+            <Setter Property="Width" Value="{Binding TypeWidthValue, Source={x:Static vm:ToolListColumns.Instance}}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelowConverter}, ConverterParameter=1100}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ToolHotkeyColumnCell" TargetType="Border">
+            <Setter Property="Width" Value="{Binding HotkeyWidthValue, Source={x:Static vm:ToolListColumns.Instance}}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelowConverter}, ConverterParameter=1100}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- VIEW 3: LIST. The columns match the header's (ToolListColumns), as the Library's Details List does. -->
         <DataTemplate x:Key="ListToolTemplate" DataType="{x:Type vm:ToolCardViewModel}">
             <Border Style="{StaticResource ToolCardBorder}" CornerRadius="{DynamicResource RadiusControl}" Height="46" Margin="0,2,16,3" Padding="10,0"
                     AutomationProperties.Name="{Binding AccessibleName}"
@@ -213,10 +217,14 @@
                 <Grid VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="42"/>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="140"/>
-                        <ColumnDefinition Width="3*"/>
-                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="1000*" MaxWidth="{Binding TitleMaxWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="{Binding CategoryWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="{Binding WithGamesWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="{Binding LastUsedWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="110"/>
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" Width="30" Height="30" CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource BrushSurfaceHover}"
@@ -227,25 +235,49 @@
                         </Grid>
                     </Border>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Template="{StaticResource ToolStarTemplate}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" Margin="0,0,6,0"
-                                Width="16" Height="16" Cursor="Hand" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
-                        <TextBlock Style="{StaticResource StrongText}" Text="{Binding Name}" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                        <TextBlock Style="{StaticResource ToolGameGlyph}" Margin="8,0,0,0"/>
-                        <TextBlock Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="8,0,0,0"
-                                   Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
-                                   Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
-                        <Border Style="{StaticResource ToolMissingBadge}" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource BadgeText}" Text="MISSING" Foreground="{DynamicResource BrushWarning}" FontFamily="{DynamicResource AppFont}"/>
-                        </Border>
-                    </StackPanel>
+                    <!-- Tool: the star, the name (where it starts from in its tooltip), and its tags. Docked so a long name
+                         shortens with "..." and the tags always fit, as the Library's title does. -->
+                    <DockPanel Grid.Column="1" LastChildFill="True" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Button Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Focusable="False" Margin="0,0,6,0" AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="8,0,0,0"
+                                       Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" ToolTip="Runs as administrator"
+                                       Visibility="{Binding RunAsAdmin, Converter={StaticResource BoolToVis}}"/>
+                            <Border Style="{StaticResource ToolMissingBadge}" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource BadgeText}" Text="MISSING" Foreground="{DynamicResource BrushWarning}" FontFamily="{DynamicResource AppFont}"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource StrongText}" Text="{Binding Name}" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" ToolTip="{Binding LaunchDisplay}"/>
+                    </DockPanel>
 
-                    <TextBlock Grid.Column="2" Text="{Binding Category}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
-                               Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="3" Text="{Binding LaunchDisplay}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
-                               Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Grid.Column="4" Text="{Binding HotkeyDisplay}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
-                               Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Border Grid.Column="2" Style="{StaticResource ToolTypeColumnCell}">
+                        <TextBlock Text="{Binding TypeLabel}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
+                                   Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                    </Border>
+
+                    <Border Grid.Column="3" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
+                            CornerRadius="{DynamicResource RadiusSmall}" Padding="7,2" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBadge}" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}"/>
+                    </Border>
+
+                    <TextBlock Grid.Column="4" Text="{Binding WithGamesColumn}" ToolTip="{Binding WithGamesLabel}" FontSize="{DynamicResource FontSizeBody}"
+                               FontFamily="{DynamicResource AppFont}" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                    <TextBlock Grid.Column="5" Text="{Binding LastUsedDisplay}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
+                               Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                    <Border Grid.Column="6" Style="{StaticResource ToolHotkeyColumnCell}">
+                        <TextBlock Text="{Binding HotkeyColumn}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}"
+                                   Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                    </Border>
+
+                    <!-- Launch: the Library's Play button, worded for a program. Double-clicking the row launches too. Takes no
+                         focus, as the Library's Play doesn't. -->
+                    <Button Grid.Column="8" Command="{Binding LaunchCommand}" AutomationProperties.Name="Launch Tool" Content="Launch"
+                            Style="{StaticResource PlayButton}" Focusable="False" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -311,8 +343,8 @@
                                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsSelected}"
                                         Margin="0,0,2,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE735;" FontFamily="{StaticResource IconFont}"
-                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushGold}" Margin="0,0,5,0" VerticalAlignment="Center"
+                                        <TextBlock Text="&#xE00B;" FontFamily="{StaticResource IconFont}"
+                                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushFavorite}" Margin="0,0,5,0" VerticalAlignment="Center"
                                                    Visibility="{Binding IsFavoritesTab, Converter={StaticResource BoolToVis}}"/>
                                         <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -394,22 +426,109 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- List header, pinned above the rows -->
+            <!-- List header, pinned above the rows: click a column to sort by it, again to reverse it; drag a column's right edge
+                 to resize it, double-click it to fit; right-click for Size Column to Fit, Size All Columns to Fit and Reset
+                 Column Widths. As the Library's Details List (ToolsView.Columns.cs, ListColumnHeader). -->
             <Border Grid.Row="0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                    BorderThickness="0,0,0,1" Padding="12,8" Margin="0,0,16,6" CornerRadius="{DynamicResource RadiusSmall}"
+                    BorderThickness="0,0,0,1" Padding="10,8" Margin="0,0,16,6" CornerRadius="{DynamicResource RadiusSmall}"
+                    ContextMenuOpening="ToolsHeader_ContextMenuOpening"
                     Visibility="{Binding ShowListHeader, Converter={StaticResource BoolToVis}}">
-                <Grid>
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem x:Name="SizeToolColumnToFitItem" Header="Size Column to Fit" Click="SizeColumnToFit_Click"/>
+                        <MenuItem Header="Size All Columns to Fit" Click="SizeAllColumnsToFit_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Reset Column Widths" Click="ResetColumnWidths_Click"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <Grid x:Name="ToolsHeaderGrid">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="42"/>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="140"/>
-                        <ColumnDefinition Width="3*"/>
-                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="42"/> <!-- Icon -->
+                        <ColumnDefinition Width="1000*" MaxWidth="{Binding TitleMaxWidth, Source={x:Static vm:ToolListColumns.Instance}}"/> <!-- Tool: fills until the first drag -->
+                        <ColumnDefinition Width="Auto"/> <!-- Type: ToolTypeColumnCell, gone when narrow -->
+                        <ColumnDefinition Width="{Binding CategoryWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="{Binding WithGamesWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="{Binding LastUsedWidth, Source={x:Static vm:ToolListColumns.Instance}}"/>
+                        <ColumnDefinition Width="Auto"/> <!-- Hotkey: ToolHotkeyColumnCell, gone when narrow -->
+                        <ColumnDefinition Width="*"/>  <!-- Spare room, so Actions stays at the right end -->
+                        <ColumnDefinition Width="110"/> <!-- Actions, as wide as the Library's -->
                     </Grid.ColumnDefinitions>
-                    <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="1" Text="TOOL" FontFamily="{DynamicResource AppFont}"/>
-                    <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="2" Text="CATEGORY" FontFamily="{DynamicResource AppFont}"/>
-                    <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="3" Text="PROGRAM" FontFamily="{DynamicResource AppFont}"/>
-                    <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="4" Text="HOTKEY" FontFamily="{DynamicResource AppFont}"/>
+                    <Button Grid.Column="1" Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="Title"
+                            AutomationProperties.Name="Sort by name" ToolTip="Sort by name; click again to reverse">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="TOOL" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding TitleSortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                       Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Border Grid.Column="2" Style="{StaticResource ToolTypeColumnCell}">
+                        <Grid>
+                            <Button Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="Type"
+                                    AutomationProperties.Name="Sort by type" ToolTip="Sort by type; click again to reverse">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="TYPE" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding TypeSortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                               Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                            <Thumb Style="{StaticResource ColumnResizeGrip}" Tag="Type" AutomationProperties.Name="Resize the Type column"
+                                   DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                        </Grid>
+                    </Border>
+                    <Button Grid.Column="3" Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="Category"
+                            AutomationProperties.Name="Sort by category" ToolTip="Sort by category; click again to reverse">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="CATEGORY" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding CategorySortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                       Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Column="4" Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="WithGames"
+                            AutomationProperties.Name="Sort by with games" ToolTip="Sort by with games; click again to reverse">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="WITH GAMES" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding WithGamesSortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                       Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Button Grid.Column="5" Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="LastUsed"
+                            AutomationProperties.Name="Sort by last used" ToolTip="Sort by last used; click again to reverse">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="LAST USED" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding LastUsedSortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                       Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <Border Grid.Column="6" Style="{StaticResource ToolHotkeyColumnCell}">
+                        <Grid>
+                            <Button Style="{StaticResource ColumnHeaderButton}" Command="{Binding SortByColumnCommand}" CommandParameter="Hotkey"
+                                    AutomationProperties.Name="Sort by hotkey" ToolTip="Sort by hotkey; click again to reverse">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="HOTKEY" FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Text="{Binding HotkeySortArrow}" FontSize="{DynamicResource FontSizeBadge}"
+                                               Foreground="{DynamicResource BrushAccentText}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                            <Thumb Style="{StaticResource ColumnResizeGrip}" Tag="Hotkey" AutomationProperties.Name="Resize the Hotkey column"
+                                   DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                        </Grid>
+                    </Border>
+                    <Thumb Grid.Column="1" Style="{StaticResource ColumnResizeGrip}" Tag="Title" AutomationProperties.Name="Resize the Tool column"
+                           DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                    <Thumb Grid.Column="3" Style="{StaticResource ColumnResizeGrip}" Tag="Category" AutomationProperties.Name="Resize the Category column"
+                           DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                    <Thumb Grid.Column="4" Style="{StaticResource ColumnResizeGrip}" Tag="WithGames" AutomationProperties.Name="Resize the With Games column"
+                           DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                    <Thumb Grid.Column="5" Style="{StaticResource ColumnResizeGrip}" Tag="LastUsed" AutomationProperties.Name="Resize the Last Used column"
+                           DragDelta="ColumnGrip_DragDelta" DragCompleted="ColumnGrip_DragCompleted" MouseDoubleClick="ColumnGrip_MouseDoubleClick"/>
+                    <TextBlock Style="{StaticResource FieldLabel}" Grid.Column="8" Text="ACTIONS" FontFamily="{DynamicResource AppFont}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -471,7 +590,7 @@
                     <Button Command="{Binding BatchFavoriteCommand}" Style="{StaticResource SelectionBarButton}"
                             AutomationProperties.Name="{Binding BatchFavoriteLabel}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE734;" Style="{StaticResource SelectionBarGlyph}"/>
+                            <TextBlock Text="&#xE006;" Style="{StaticResource SelectionBarGlyph}"/>
                             <TextBlock Text="{Binding BatchFavoriteLabel}"/>
                         </StackPanel>
                     </Button>
@@ -509,8 +628,7 @@
                                Foreground="{DynamicResource BrushAccentText}" HorizontalAlignment="Center" Margin="0,0,0,14"/>
                     <TextBlock Text="No tools yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Drop a program (.exe), a script (.bat, .cmd, .ps1) or a shortcut anywhere on this page, or use Add Tool. For a Microsoft Store app, use Browse Start Menu and drag the app here. Nothing is scanned: a tool is just a saved shortcut you can launch from here, the tray or a hotkey."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="Drop a program (.exe), a script (.bat, .cmd, .ps1) or a shortcut anywhere on this page, or use Add Tool. For a Microsoft Store app, use Browse Start Menu and drag the app here. Nothing is scanned: a tool is just a saved shortcut you can launch from here, the tray or a hotkey." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,18"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button AutomationProperties.Name="Add Tool" Command="{Binding AddToolCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0">
@@ -530,14 +648,14 @@
                 </StackPanel>
             </Border>
 
-            <!-- Favorites tab with nothing starred -->
+            <!-- Favorites tab with no favorites yet -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Visibility="{Binding ShowFavoritesEmpty, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="&#xE734;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                           Foreground="{DynamicResource BrushGold}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                <TextBlock Text="&#xE006;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
+                           Foreground="{DynamicResource BrushFavorite}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                 <TextBlock Text="No favorites yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                            FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Click the star on any tool to add it to your Favorites."
+                <TextBlock Text="Click the heart on any tool to add it to your Favorites."
                            FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                            FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
             </StackPanel>
@@ -549,16 +667,14 @@
                            Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                 <TextBlock Text="No tools match" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
                            FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Nothing in this tab matches your filter. Press Esc to clear the filter box, or pick another tab."
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing in this tab matches your filter. Press Esc to clear the filter box, or pick another tab." MaxWidth="520" TextAlignment="Center"
                            FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                 <!-- A filter kept from an earlier run can empty the list on its own: say so, and offer the way out. -->
                 <StackPanel Visibility="{Binding IsEmptyBecauseOfFilters, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center">
-                    <TextBlock Text="The filters you have set hide your tools. Filters stay put between sessions; the filter button shows how many are on."
-                               FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center"
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="The filters you have set hide your tools. Filters stay put between sessions; the filter button shows how many are on." MaxWidth="520" TextAlignment="Center"
                                FontFamily="{DynamicResource AppFont}" Margin="0,6,0,10"/>
                     <Button Content="Clear Filters" Command="{Binding Filter.ClearCommand}" HorizontalAlignment="Center"
-                            Style="{StaticResource ModernAccentButton}" Padding="14,6"/>
+                            Style="{StaticResource ModernAccentButton}"/>
                 </StackPanel>
             </StackPanel>
         </Grid>

@@ -262,7 +262,7 @@ public partial class ModernDialog : Window
             "Exit TrayTrigger",
             "Exit or Minimize to Tray?",
             "Minimized, your hotkeys and the tray menu keep working.",
-            "Exit App",
+            "Exit",
             "Cancel",
             DialogIconType.Power);
 

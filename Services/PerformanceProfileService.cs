@@ -97,7 +97,7 @@ public partial class PerformanceProfileService
     /// <summary>What isn't back the way it was, for the state's text and tests.</summary>
     public IReadOnlyList<string> UnrestoredItems
     {
-        get { lock (_lock) return _unrestored.Select(u => u.What).ToList(); }
+        get { lock (_lock) return StillChangedLocked().ToList(); }
     }
 
     /// <summary>Set while a retry runs: what it still can't put back stays noted by the entry being retried, not by a second one.</summary>
@@ -249,15 +249,15 @@ public partial class PerformanceProfileService
         foreach (var perGame in snapshot.PerGameSnapshots.ToList())
         {
             RestoreGpuPreference(perGame);
-            if (elevated) RestoreDefenderExclusion(perGame);
-            else if (!perGame.DefenderExclusionCaptured || perGame.DefenderExclusionWasPreExisting) snapshot.PerGameSnapshots.Remove(perGame);
+            if (elevated) RestoreDefenderExclusion(perGame, snapshot);
+            // Only a Defender exclusion still in place is kept: waiting for Put Back, or one that couldn't be removed.
+            if (!DefenderOnRecord(perGame)) snapshot.PerGameSnapshots.Remove(perGame);
         }
         List<string> waiting = new();
         if (!IsEmpty(snapshot))
         {
             // What couldn't be put back stays on record (see RestoreNvidiaSettings). Adopted as this run's snapshot, so a
             // game started now records into it rather than writing a new file over it.
-            if (elevated) snapshot.PerGameSnapshots.Clear();
             lock (_lock) _snapshot ??= snapshot;
             _store.SaveProfileSessionSnapshot(snapshot);
             if (!elevated)
@@ -295,7 +295,7 @@ public partial class PerformanceProfileService
     /// </summary>
     private void ReportUnrestored(IReadOnlyList<string> justFailed, string? gameName)
     {
-        string what = JoinList(justFailed);
+        string what = EnglishText.JoinList(justFailed);
         // An NVIDIA setting isn't in Windows Settings, and Resizable BAR isn't in NVIDIA's own apps either.
         bool nvidiaOnly = justFailed.All(w => NvidiaSessionSettings.Values.Any(s => s.What == w));
         var entry = ActivityService.Add(ActivityLevel.Critical,
@@ -316,7 +316,7 @@ public partial class PerformanceProfileService
     /// </summary>
     private void ReportWaiting(IReadOnlyList<string> waiting)
     {
-        string what = JoinList(waiting);
+        string what = EnglishText.JoinList(waiting);
         var entry = ActivityService.Add(ActivityLevel.Critical,
             $"{Capitalize(what)} {(ItOrThem(waiting) == "them" ? "are" : "is")} still changed from a game",
             detail: $"Putting {ItOrThem(waiting)} back needs administrator rights, and TrayTrigger only asks when you say so. Put Back on this page does it.",
@@ -328,7 +328,7 @@ public partial class PerformanceProfileService
     private void PublishUnrestoredState()
     {
         List<string> all;
-        lock (_lock) all = _unrestored.Select(u => u.What).Distinct().ToList();
+        lock (_lock) all = StillChangedLocked().Distinct().ToList();
         if (all.Count == 0)
         {
             ActivityService.Current?.ClearState(UnrestoredActivityKey);
@@ -338,7 +338,7 @@ public partial class PerformanceProfileService
         bool plural = it == "them";
         ActivityService.Current?.SetState(new AttentionItem(
             UnrestoredActivityKey,
-            $"{Capitalize(JoinList(all))} {(plural ? "weren't" : "wasn't")} put back",
+            $"{Capitalize(EnglishText.JoinList(all))} {(plural ? "weren't" : "wasn't")} put back",
             $"A Performance Profile changed {it} for a game and couldn't change {it} back afterwards.",
             "Put Back",
             () => _ = System.Threading.Tasks.Task.Run(RetryUnrestored),
@@ -352,25 +352,57 @@ public partial class PerformanceProfileService
     /// </summary>
     public bool RetryUnrestored()
     {
-        List<(string What, Func<bool> Retry, object? Key)> pending;
-        lock (_lock)
+        // One retry at a time. A second Put Back while one runs (the button pressed again, or the exit
+        // prompt meanwhile) waits for it and gives its outcome: starting over would find the list empty
+        // and call everything back while the first is still asking Windows for permission.
+        if (!_retryGate.TryEnter())
         {
-            pending = _unrestored.ToList();
-            _unrestored.Clear();
-            _retryPass++;
+            _retryGate.Enter();
+            _retryGate.Exit();
+            lock (_lock) return _unrestored.Count == 0 && _retrying.Count == 0;
         }
-        var fixedNow = new List<string>();
-        foreach (var item in pending)
+        try
         {
-            bool ok;
-            try { ok = item.Retry(); }
-            catch (Exception ex) { LoggingService.Warn("PerformanceProfile", $"Retrying {item.What} failed: {ex.Message}"); ok = false; }
-            if (ok) fixedNow.Add(item.What);
-            else lock (_lock) _unrestored.Add(item);
+            List<(string What, Func<bool> Retry, object? Key)> pending;
+            lock (_lock)
+            {
+                pending = _unrestored.ToList();
+                _unrestored.Clear();
+                // Still not back until each is tried: the exit prompt and the NEEDS ATTENTION item go on counting them.
+                _retrying.AddRange(pending);
+                _retryPass++;
+            }
+            var fixedNow = new List<string>();
+            foreach (var item in pending)
+            {
+                bool ok;
+                try { ok = item.Retry(); }
+                catch (Exception ex) { LoggingService.Warn("PerformanceProfile", $"Retrying {item.What} failed: {ex.Message}"); ok = false; }
+                if (ok) fixedNow.Add(item.What);
+                lock (_lock)
+                {
+                    _retrying.Remove(item);
+                    if (!ok) _unrestored.Add(item);
+                }
+            }
+            ReportPutBack(fixedNow);
+            lock (_lock) return _unrestored.Count == 0;
         }
-        ReportPutBack(fixedNow);
-        lock (_lock) return _unrestored.Count == 0;
+        finally
+        {
+            _retryGate.Exit();
+        }
     }
+
+    /// <summary>Held by the one <see cref="RetryUnrestored"/> running.</summary>
+    private readonly Lock _retryGate = new();
+
+    /// <summary>What the running <see cref="RetryUnrestored"/> has taken off <see cref="_unrestored"/> and not finished
+    /// trying. Counted as still changed until it is back.</summary>
+    private readonly List<(string What, Func<bool> Retry, object? Key)> _retrying = new();
+
+    /// <summary>Everything not back yet, including what a retry is working on. Call with <see cref="_lock"/> held.</summary>
+    private IEnumerable<string> StillChangedLocked() => _unrestored.Concat(_retrying).Select(u => u.What);
 
     /// <summary>
     /// Tells Activity &amp; History that something a restore couldn't put back is back now, by
@@ -382,7 +414,8 @@ public partial class PerformanceProfileService
         List<string> reported = new();
         lock (_lock)
         {
-            stillLeft = _unrestored.Count;
+            // A later restore can get here while a retry is still working on the rest.
+            stillLeft = _unrestored.Count + _retrying.Count;
             if (stillLeft == 0)
             {
                 reported = _unrestoredEntryIds.ToList();
@@ -397,7 +430,7 @@ public partial class PerformanceProfileService
         else if (fixedNow.Count > 0)
         {
             // Some of it: say what, since the entries can't be marked FIXED yet.
-            ActivityService.Add(ActivityLevel.Change, $"Put back {JoinList(fixedNow)}", groupKey: $"{UnrestoredActivityKey}.fixed");
+            ActivityService.Add(ActivityLevel.Change, $"Put back {EnglishText.JoinList(fixedNow)}", groupKey: $"{UnrestoredActivityKey}.fixed");
         }
         PublishUnrestoredState();
     }
@@ -422,14 +455,6 @@ public partial class PerformanceProfileService
         if (settled.Count > 0) _unrestored.RemoveAll(Settled);
         return settled;
     }
-
-    internal static string JoinList(IReadOnlyList<string> items) => items.Count switch
-    {
-        0 => string.Empty,
-        1 => items[0],
-        2 => $"{items[0]} and {items[1]}",
-        _ => $"{string.Join(", ", items.Take(items.Count - 1))} and {items[^1]}",
-    };
 
     private static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -855,7 +880,9 @@ public partial class PerformanceProfileService
                 }
                 else
                 {
-                    RestorePerGameTweaks(perGame);
+                    RestorePerGameTweaks(perGame, _snapshot);
+                    // A Defender exclusion that couldn't be removed stays on record, on disk, for Put Back or the next start.
+                    if (DefenderOnRecord(perGame)) continue;
                 }
                 _snapshot.PerGameSnapshots.Remove(perGame);
             }
@@ -884,7 +911,7 @@ public partial class PerformanceProfileService
             settled = TakeSettledEntries(snapshot);
 
             PutBack(gameId, failed.Count > 0
-                ? $"everything except {JoinList(failed)}, which couldn't be"
+                ? $"everything except {EnglishText.JoinList(failed)}, which couldn't be"
                 : _activeSessionKeys.Count == 0 ? "everything" : "the game's own tweaks; the machine-wide ones stay for the game still running");
         }
 
@@ -916,7 +943,7 @@ public partial class PerformanceProfileService
         {
             if (_activeSessionKeys.Count > 0 && _snapshot != null && !IsLeftoverOnly(_snapshot))
                 return new PutBackCheck(true, _backend.IsElevated ? [] : AdminPutBacks(_snapshot));
-            return new PutBackCheck(false, _unrestored.Select(u => u.What).Distinct().ToList());
+            return new PutBackCheck(false, StillChangedLocked().Distinct().ToList());
         }
     }
 
@@ -943,7 +970,7 @@ public partial class PerformanceProfileService
         }
         if (nextStart.Count > 0)
         {
-            ActivityService.Add(ActivityLevel.Problem, $"{Capitalize(JoinList(nextStart))} {(ItOrThem(nextStart) == "them" ? "were" : "was")} still changed when TrayTrigger closed",
+            ActivityService.Add(ActivityLevel.Problem, $"{Capitalize(EnglishText.JoinList(nextStart))} {(ItOrThem(nextStart) == "them" ? "were" : "was")} still changed when TrayTrigger closed",
                 detail: $"TrayTrigger offers to put {ItOrThem(nextStart)} back the next time it starts.",
                 groupKey: UnrestoredActivityKey);
         }
@@ -951,7 +978,7 @@ public partial class PerformanceProfileService
         if (failed.Count > 0)
         {
             // Not "play the game again": a new session would take the changed state as the one to put back.
-            ActivityService.Add(ActivityLevel.Critical, $"Couldn't put back {JoinList(failed)} when TrayTrigger closed",
+            ActivityService.Add(ActivityLevel.Critical, $"Couldn't put back {EnglishText.JoinList(failed)} when TrayTrigger closed",
                 detail: $"TrayTrigger can't try again once it has closed. Change {ItOrThem(failed)} back by hand in Windows Settings; Show in log has the details.",
                 groupKey: UnrestoredActivityKey);
         }
@@ -970,14 +997,9 @@ public partial class PerformanceProfileService
             foreach (var perGame in snapshot.PerGameSnapshots.ToList())
             {
                 RestoreGpuPreference(perGame);
-                if (!deferElevated)
-                {
-                    RestoreDefenderExclusion(perGame);
-                }
-                else if (!perGame.DefenderExclusionCaptured || perGame.DefenderExclusionWasPreExisting)
-                {
-                    snapshot.PerGameSnapshots.Remove(perGame);
-                }
+                if (!deferElevated) RestoreDefenderExclusion(perGame, snapshot);
+                // A Defender exclusion still in place stays on record for the next start: left for it, or not removed now.
+                if (!DefenderOnRecord(perGame)) snapshot.PerGameSnapshots.Remove(perGame);
             }
 
             // NVIDIA settings that couldn't be put back are kept whatever the reason for closing:
@@ -985,7 +1007,9 @@ public partial class PerformanceProfileService
             var nextStart = snapshot.NvidiaSettings.Select(r => NvidiaSessionSettings[r.SettingId].What).ToList();
             bool registryLeft = snapshot.SystemResponsivenessCaptured || snapshot.SchedulingCategoryCaptured;
             if (registryLeft && !deferElevated) nextStart.Add("Windows' multimedia scheduler settings");
-            bool anythingDeferred = (deferElevated && (registryLeft || snapshot.PerGameSnapshots.Count > 0))
+            // Tried now and not removed: the next start offers it, like the scheduler values above.
+            if (!deferElevated) nextStart.AddRange(snapshot.PerGameSnapshots.Select(DefenderWhat));
+            bool anythingDeferred = (deferElevated && registryLeft) || snapshot.PerGameSnapshots.Count > 0
                                     || nextStart.Count > 0;
 
             _activeSessionKeys.Clear();

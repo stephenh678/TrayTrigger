@@ -35,9 +35,15 @@ public static class ToolCatalog
     public const string PageSortName = "Name";
     public const string PageSortFavoritesFirst = "Favorites First";
     public const string PageSortWithGamesFirst = "With Games First";
+    /// <summary>By <see cref="TypeLabel"/>, A to Z (the List view's Type column).</summary>
+    public const string PageSortType = "Type";
+    /// <summary>By category, A to Z (the List view's Category column).</summary>
+    public const string PageSortCategory = "Category";
+    /// <summary>Tools with a hotkey first, by their keys A to Z; those without one after them both ways (the Hotkey column).</summary>
+    public const string PageSortHotkey = "Hotkey";
 
     public static readonly IReadOnlyList<string> PageSortOptions =
-        [PageSortName, PageSortFavoritesFirst, PageSortWithGamesFirst, SortRecentlyUsed, SortRecentlyAdded];
+        [PageSortName, PageSortType, PageSortCategory, PageSortFavoritesFirst, PageSortWithGamesFirst, SortRecentlyUsed, SortRecentlyAdded, PageSortHotkey];
 
     /// <summary>
     /// A saved Tools page sort as its box names it now, and whether it runs reversed. The names before 2.0.0-beta.2
@@ -61,7 +67,10 @@ public static class ToolCatalog
     /// <summary>Which way a Tools page sort runs before it is reversed: names A to Z; Recently Used and Recently
     /// Added newest first. Favorites First and With Games First say it of the order under the group.</summary>
     public static bool IsNaturallyAscending(string? pageOption) =>
-        pageOption is PageSortName or PageSortFavoritesFirst or PageSortWithGamesFirst;
+        pageOption is PageSortName or PageSortFavoritesFirst or PageSortWithGamesFirst or PageSortType or PageSortCategory or PageSortHotkey;
+
+    /// <summary>What a tool is, as the List view's Type column says it: a Store app, a script (.bat, .cmd, .ps1), or a program.</summary>
+    public static string TypeLabel(ToolEntry tool) => IsStoreApp(tool) ? "Store app" : IsScript(tool) ? "Script" : "Program";
 
     public const string ViewLargeIcons = "Large Icons";
     public const string ViewSmallIcons = "Small Icons";
@@ -247,6 +256,18 @@ public static class ToolCatalog
     {
         int direction = reversed ? -1 : 1;
         int byName = StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
+        switch (sortOption?.Trim())
+        {
+            case PageSortType:
+                return StringComparer.OrdinalIgnoreCase.Compare(TypeLabel(a), TypeLabel(b)) is int type and not 0 ? direction * type : byName;
+            case PageSortCategory:
+                return StringComparer.OrdinalIgnoreCase.Compare(NormalizeCategory(a.Category), NormalizeCategory(b.Category)) is int category and not 0
+                    ? direction * category : byName;
+            case PageSortHotkey:
+                string keysA = HotkeyManager.Normalize(a.Hotkey) ?? string.Empty, keysB = HotkeyManager.Normalize(b.Hotkey) ?? string.Empty;
+                if (keysA.Length == 0 || keysB.Length == 0) return keysA.Length == keysB.Length ? byName : keysA.Length == 0 ? 1 : -1;
+                return StringComparer.OrdinalIgnoreCase.Compare(keysA, keysB) is int keys and not 0 ? direction * keys : byName;
+        }
         string option = sortOption?.Trim() switch
         {
             PageSortName => SortAlphabetical,

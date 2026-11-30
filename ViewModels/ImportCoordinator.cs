@@ -16,7 +16,7 @@ namespace TrayTrigger.ViewModels;
 /// <summary>
 /// Owns the import pipelines: file/shortcut drop, folder scan, batch candidate import, and Steam
 /// import, plus the shared enrichment tail (icon caching + Steam metadata) and library-wide
-/// poster refresh/enrichment passes. Split out of MainViewModel per L-13. Depends on
+/// poster refresh/enrichment passes. Split out of MainViewModel. Depends on
 /// <see cref="LibraryViewModel"/> (to add entries, check duplicates, and trigger the shared
 /// post-mutation refresh) rather than the other way around.
 /// </summary>
@@ -143,7 +143,7 @@ public partial class ImportCoordinator : ViewModelBase
     }
 
     // Shared tail of every import pipeline (file drop, folder scan, batch import, Steam import):
-    // cache the icon, then enrich from Steam metadata. See L-12.
+    // cache the icon, then enrich from Steam metadata.
     //
     // PerformanceProfile is set explicitly here - to the System page's "New games start on" choice -
     // rather than relying on GameEntry's own default: this method only ever runs for a game newly
@@ -178,7 +178,7 @@ public partial class ImportCoordinator : ViewModelBase
     private List<string> NewEntryCollections => _library.SelectedCollection.Length > 0 ? new List<string> { _library.SelectedCollection } : new List<string>();
 
     // Shared commit step of every import pipeline: add the prepared entries to the visible
-    // library and refresh everything that depends on it. See L-12.
+    // library and refresh everything that depends on it.
     internal void CommitImportedEntries(IEnumerable<GameEntry> entries, string? statusMessage)
     {
         // Cards start light and decode their icon and poster off the UI thread, as at startup: a

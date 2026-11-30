@@ -49,7 +49,7 @@ public class RelayCommand : ICommand
 /// An ICommand for async handlers. Plain `new RelayCommand(async () => await X())` compiles
 /// to `async void`, which lets any exception escape straight to the process-wide unhandled
 /// exception handler instead of being observable/catchable at the call site; this awaits the
-/// handler inside a try/catch and logs instead. See L-07.
+/// handler inside a try/catch and logs instead.
 /// </summary>
 public class AsyncRelayCommand : ICommand
 {

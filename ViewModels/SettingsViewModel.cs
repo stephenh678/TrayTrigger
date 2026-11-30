@@ -458,25 +458,11 @@ public partial class SettingsViewModel : ViewModelBase
         {
             if (!SetProperty(ref _trayPromotionStatus, value)) return;
             OnPropertyChanged(nameof(HasTrayPromotionStatus));
-            OnPropertyChanged(nameof(TrayIconNote));
         }
     }
     private string _trayPromotionStatus = string.Empty;
-    public bool HasTrayPromotionStatus => !string.IsNullOrEmpty(_trayPromotionStatus);
-
-    /// <summary>
-    /// The one note under "Always show icon in tray": what Windows did with the last request, when one was
-    /// made, then the drag onto the taskbar, the one method Windows always honors.
-    /// </summary>
-    public string TrayIconNote => ComposeTrayIconNote(_trayPromotionStatus);
-
-    internal const string TrayIconDragTip = "You can also drag the TrayTrigger icon from the taskbar ^ overflow chevron directly onto your taskbar to pin it permanently.";
-
-    /// <summary>Most of Windows' answers already say to drag the icon; those don't get the drag tip twice.</summary>
-    internal static string ComposeTrayIconNote(string? status) =>
-        string.IsNullOrWhiteSpace(status) ? TrayIconDragTip
-        : status.Contains("drag", StringComparison.OrdinalIgnoreCase) ? status.Trim()
-        : status.Trim() + " " + TrayIconDragTip;
+    /// <summary>The note under the checkbox shows only once Windows has answered; the drag that always works is in the grey text.</summary>
+    public bool HasTrayPromotionStatus => !string.IsNullOrWhiteSpace(_trayPromotionStatus);
 
     public bool MinimizeOnGameLaunch
     {
@@ -564,7 +550,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    // Update checking itself lives in MainViewModel (the single implementation, per L-10);
+    // Update checking itself lives in MainViewModel (the single implementation);
     // this just displays that status and triggers it via the callbacks passed at construction.
     public string UpdateStatusText => _getUpdateStatusText?.Invoke() ?? string.Empty;
 
@@ -1051,7 +1037,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Settings > Tray Menu "Show Tools in tray menu". Off by default.</summary>
+    /// <summary>Settings > Tray Menu "Show Tools in the tray menu". Off by default.</summary>
     public bool ShowToolsInTray
     {
         get => _settings.ShowToolsInTray;

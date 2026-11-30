@@ -180,7 +180,7 @@ public static class StutterCheckService
         var apps = inputs.OverlayApps;
         if (apps.Count >= 2)
         {
-            items.Add(new("overlays", $"{Count(apps.Count, "overlay app")} running: {JoinNames(apps)}",
+            items.Add(new("overlays", $"{EnglishText.Count(apps.Count, "overlay app")} running: {EnglishText.JoinList(apps)}",
                 "Each one hooks into the game to draw over it, and two or more at once is the most common cause of stutter in the fix threads. Keep the one you use and turn the rest off in their own settings.",
                 StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_overlays"));
         }
@@ -201,7 +201,7 @@ public static class StutterCheckService
         }
         long bytes = holding.Sum(a => a.DedicatedGpuBytes);
         string memory = bytes >= 64L * 1024 * 1024 ? $" They hold {bytes / (1024.0 * 1024 * 1024):0.0} GB of video memory right now." : "";
-        items.Add(new("app_accel", $"{JoinNames(holding.Select(a => a.Name).ToList())} {(holding.Count == 1 ? "uses" : "use")} GPU hardware acceleration",
+        items.Add(new("app_accel", $"{EnglishText.JoinList(holding.Select(a => a.Name).ToList())} {(holding.Count == 1 ? "uses" : "use")} GPU hardware acceleration",
             $"A browser or Discord with hardware acceleration on keeps video memory while a game runs, which on an 8 or 12 GB card is the difference between textures fitting and not.{memory} Turn it off in each app's settings, or run them on the built-in GPU.",
             StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
     }
@@ -265,7 +265,7 @@ public static class StutterCheckService
             return;
         }
         int games = hdd.Sum(d => d.GameCount);
-        items.Add(new("hdd_games", $"{Count(games, "library game")} on a hard drive ({JoinNames(hdd.Select(d => d.DriveLetter).ToList())})",
+        items.Add(new("hdd_games", $"{EnglishText.Count(games, "library game")} on a hard drive ({EnglishText.JoinList(hdd.Select(d => d.DriveLetter).ToList())})",
             "A game on a hard drive streams its textures and world slower than the engine expects, which shows as hitches while you move. Moving it to an SSD is the fix; Steam and the other launchers can move an install without re-downloading it.",
             StutterVerdict.NeedsLook));
     }
@@ -412,15 +412,4 @@ public static class StutterCheckService
             "Without a paging file Windows can't use memory beyond your RAM, and some games (heavy ones such as Unreal Engine 5 titles) hitch or crash when they run out. Letting Windows manage the paging file is the default setting.",
             StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open System Properties", "SystemPropertiesAdvanced.exe"));
     }
-
-    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
-
-    /// <summary>"A", "A and B", "A, B and C": the list form the System page's text uses too.</summary>
-    internal static string JoinNames(IReadOnlyList<string> names) => names.Count switch
-    {
-        0 => "",
-        1 => names[0],
-        2 => $"{names[0]} and {names[1]}",
-        _ => string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1],
-    };
 }

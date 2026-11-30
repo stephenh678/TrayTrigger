@@ -38,6 +38,16 @@ public class NoteBarTests
                 if (m.Value.Contains("BrushAccentText") && !shortResults.Contains(m.Groups[1].Value))
                     found.Add($"{file}: a status line, {m.Groups[1].Value}");
 
+        // A line of text in the warning color is a note drawn its own way too (the profile rows' "NVIDIA GPUs only", the DLSS
+        // failures). Badges keep the color, and so do two short lines that sit beside what they're about: a hotkey that couldn't be
+        // registered, in About's hotkey list, and a requirement this PC falls short of, in Game Details.
+        var warningLine = new Regex(@"<TextBlock\b(?=[^>]*Foreground=""\{DynamicResource BrushWarning\}"")(?=[^>]*\bText=""([^""]*)"")[^>]*>", RegexOptions.Singleline);
+        var besideWhatItsAbout = new[] { ("Views/AboutView.xaml", "{Binding Note}"), ("Views/GameDetailsDialog.xaml", "{Binding Warning}") };
+        foreach (string file in Sources("*.xaml"))
+            foreach (Match m in warningLine.Matches(Read(file)))
+                if (!m.Value.Contains("BadgeText") && !m.Value.Contains("IconFont") && !besideWhatItsAbout.Contains((file, m.Groups[1].Value)))
+                    found.Add($"{file}: a warning-colored line, {m.Groups[1].Value}");
+
         Assert.True(found.Count == 0, "Use <views:NoteBar Kind=\"Tip\"/\"Warning\" Text=\"...\"/> for a note, so every note looks alike. Found:\n" + string.Join('\n', found));
     }
 }

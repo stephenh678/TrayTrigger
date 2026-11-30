@@ -82,17 +82,16 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
             <TextBlock Text="Game Launchers Found" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
                        FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-            <TextBlock Text="TrayTrigger found these installed with games on this PC. Choose which ones it should manage - you can change this later in Settings."
-                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <TextBlock Style="{StaticResource DescriptionText}" Text="TrayTrigger found these installed with games on this PC. Choose which ones it should manage - you can change this later in Settings."
+                       FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- Bulk Selection -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
             <Button Content="Select All" Click="SelectAllButton_Click"
-                    Style="{StaticResource ModernGhostButton}" Margin="0,0,6,0"/>
+                    Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
             <Button Content="Deselect All" Click="DeselectAllButton_Click"
-                    Style="{StaticResource ModernGhostButton}"/>
+                    Style="{StaticResource ModernOutlineButton}"/>
         </StackPanel>
 
         <!-- Launcher cards - a fixed 2-column UniformGrid so 1-5 found launchers lay out as a
@@ -117,7 +116,7 @@
         <DockPanel Grid.Row="3">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="_Skip" Click="SkipButton_Click" IsCancel="True"
-                        Style="{StaticResource ModernGhostButton}" Margin="0,0,8,0"/>
+                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                 <Button Content="_Enable Selected" Click="EnableButton_Click" IsDefault="True"
                         Style="{StaticResource ModernAccentButton}"/>
             </StackPanel>

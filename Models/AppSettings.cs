@@ -104,6 +104,8 @@ public class AppSettings
     public double LibraryTabSplit { get; set; } = LibraryTabRowLayout.DefaultSplit;
     /// <summary>Details List column widths the user dragged away from their defaults, by column (DetailsListColumns).</summary>
     public Dictionary<string, double> DetailsColumnWidths { get; set; } = new();
+    /// <summary>The Tools page List view's column widths the user moved from their defaults, by column (ToolListColumns).</summary>
+    public Dictionary<string, double> ToolsColumnWidths { get; set; } = new();
     public string LastSortOption { get; set; } = "Name";
     /// <summary>The Library's sort runs the other way from <see cref="LastSortOption"/>'s own direction (Z to A, smallest first, ...).</summary>
     public bool LastSortReversed { get; set; }
@@ -233,6 +235,11 @@ public class AppSettings
     /// default. Any other value in a hand-edited settings.json reads as the default.
     /// </summary>
     public int ActivityRetentionDays { get; set; } = ActivityService.DefaultRetentionDays;
+    /// <summary>
+    /// What the Activity bell in the sidebar shows, set by the dropdown on the Activity &amp; History page: a count of
+    /// everything new (true, the default), or only a red dot while a problem needs attention (false).
+    /// </summary>
+    public bool ActivityBellCountsAll { get; set; } = true;
     public bool AutoCheckForUpdates { get; set; } = true;
     public bool IncludePrereleaseUpdates { get; set; } = false;
     public bool HasSeenPerformanceProfileMigrationPrompt { get; set; } = false;

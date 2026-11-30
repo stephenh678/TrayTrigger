@@ -43,7 +43,9 @@ public class PerformanceProfileServiceTests : IDisposable
         public bool ActivateUltimatePowerPlan() { ActiveScheme = "ultimate"; Log.Add("power:ultimate"); return true; }
         /// <summary>Models a power plan Windows won't switch back to (deleted, or held by a policy).</summary>
         public bool RefusePowerScheme;
-        public void SetActivePowerScheme(string schemeGuid) { if (RefusePowerScheme) return; ActiveScheme = schemeGuid; Log.Add("power:" + schemeGuid); }
+        /// <summary>Runs before a power plan switch, so a test can hold a retry part-way through.</summary>
+        public Action? BeforeSetPowerScheme;
+        public void SetActivePowerScheme(string schemeGuid) { BeforeSetPowerScheme?.Invoke(); if (RefusePowerScheme) return; ActiveScheme = schemeGuid; Log.Add("power:" + schemeGuid); }
 
         public int? ReadHklmDword(string subKey, string valueName) => Hklm.GetValueOrDefault(subKey + "|" + valueName) as int?;
         public string? ReadHklmString(string subKey, string valueName) => Hklm.GetValueOrDefault(subKey + "|" + valueName) as string;
@@ -125,7 +127,15 @@ public class PerformanceProfileServiceTests : IDisposable
             Log.Add("defender:+" + Path.GetFileName(exePath));
             return true;
         }
-        public bool RemoveDefenderExclusion(string exePath) { if (Defender.Remove(exePath)) ElevatedBatches++; Log.Add("defender:-" + Path.GetFileName(exePath)); return true; }
+        /// <summary>The administrator prompt for removing an exclusion is declined (or the elevated step fails).</summary>
+        public bool RefuseDefenderRemoval;
+        public bool RemoveDefenderExclusion(string exePath)
+        {
+            if (RefuseDefenderRemoval) { ElevatedBatches++; return false; }
+            if (Defender.Remove(exePath)) ElevatedBatches++;
+            Log.Add("defender:-" + Path.GetFileName(exePath));
+            return true;
+        }
 
         public void SetProcessPriority(Process process, ProcessPriorityClass priority) => Log.Add("priority:" + priority);
 
@@ -213,6 +223,41 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.True(_service.RetryUnrestored());
         Assert.Equal("381b4222-f694-41f0-9685-ff5bb260df2e", _backend.ActiveScheme);
         Assert.Empty(_service.UnrestoredItems);
+    }
+
+    /// <summary>
+    /// Put Back pressed while another Put Back is still working (waiting on Windows' permission prompt, say): what it
+    /// is working on still counts as changed, so Exit still asks, and the second waits for the first instead of
+    /// finding nothing and calling everything back.
+    /// </summary>
+    [Fact]
+    public async Task RetryUnrestored_WhileAnotherRuns_StillCountsItsItems_AndWaitsForIt()
+    {
+        var game = Game("g", _exeA, PerformanceProfileMode.Optimized);
+        Assert.True(_service.BeginGameSession(game));
+        _backend.RefusePowerScheme = true;
+        Assert.True(_service.EndGameSession("g"));
+        _backend.RefusePowerScheme = false;
+
+        using var inRetry = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        int switches = 0;
+        _backend.BeforeSetPowerScheme = () => { Interlocked.Increment(ref switches); inRetry.Set(); release.Wait(TimeSpan.FromSeconds(10)); };
+
+        var first = Task.Run(_service.RetryUnrestored);
+        Assert.True(inRetry.Wait(TimeSpan.FromSeconds(5)));
+
+        Assert.Equal(["the power plan"], _service.UnrestoredItems);
+        Assert.Equal(["the power plan"], _service.CheckPutBacks().Items);
+
+        var second = Task.Run(_service.RetryUnrestored);
+        Assert.NotSame(second, await Task.WhenAny(second, Task.Delay(200)));
+
+        release.Set();
+        Assert.True(await first.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.True(await second.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal(1, switches);
+        Assert.Empty(_service.CheckPutBacks().Items);
     }
 
     /// <summary>A restore that worked leaves nothing behind to report.</summary>
@@ -717,6 +762,78 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.Equal(20, _backend.ReadHklmDword(PerformanceProfileService.SystemResponsivenessPath, "SystemResponsiveness"));
         Assert.DoesNotContain(_exeA, _backend.Defender);
         Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>
+    /// The prompt to remove the exclusion is declined when the game ends: it stays on record on disk, not only in memory,
+    /// so closing TrayTrigger before Put Back still leaves the next start something to offer.
+    /// </summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtGameEnd_StaysOnDisk_AndTheNextStartOffersIt()
+    {
+        _backend.IsElevated = false;
+        string what = $"the Defender exclusion for {Path.GetFileName(_exeA)}";
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+
+        _service.EndGameSession("g");
+
+        Assert.Contains(_exeA, _backend.Defender);
+        Assert.Equal([what], _service.UnrestoredItems);
+        Assert.NotNull(_store.OnDisk);
+        var onRecord = Assert.Single(_store.OnDisk!.PerGameSnapshots);
+        Assert.True(onRecord.DefenderExclusionCaptured);
+
+        // TrayTrigger closes without Put Back: still on disk.
+        _service.RestoreActiveSessionOnShutdown();
+        Assert.NotNull(_store.OnDisk);
+        Assert.True(Assert.Single(_store.OnDisk!.PerGameSnapshots).DefenderExclusionCaptured);
+
+        var next = new PerformanceProfileService(_store, () => _settings, _backend);
+        next.RecoverFromCrashIfNeeded();
+        Assert.Equal([what], next.UnrestoredItems);
+
+        _backend.RefuseDefenderRemoval = false;
+        Assert.True(next.RetryUnrestored());
+        Assert.DoesNotContain(_exeA, _backend.Defender);
+        Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>Put Back in the same run, after the prompt was declined at the game's end, removes it and the record with it.</summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtGameEnd_PutBackLater_ClearsTheRecord()
+    {
+        _backend.IsElevated = false;
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+        _service.EndGameSession("g");
+
+        Assert.False(_service.RetryUnrestored());
+        Assert.NotNull(_store.OnDisk);
+
+        _backend.RefuseDefenderRemoval = false;
+        Assert.True(_service.RetryUnrestored());
+        Assert.DoesNotContain(_exeA, _backend.Defender);
+        Assert.Empty(_service.UnrestoredItems);
+        Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>TrayTrigger closes while the game runs and the removal prompt is declined: kept for the next start.</summary>
+    [Fact]
+    public void DefenderRemovalDeclinedAtShutdown_IsKeptForTheNextStart()
+    {
+        _backend.IsElevated = false;
+        string what = $"the Defender exclusion for {Path.GetFileName(_exeA)}";
+        _service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive));
+        _backend.RefuseDefenderRemoval = true;
+
+        _service.RestoreActiveSessionOnShutdown();
+
+        Assert.NotNull(_store.OnDisk);
+        Assert.True(Assert.Single(_store.OnDisk!.PerGameSnapshots).DefenderExclusionCaptured);
+        var next = new PerformanceProfileService(_store, () => _settings, _backend);
+        next.RecoverFromCrashIfNeeded();
+        Assert.Equal([what], next.UnrestoredItems);
     }
 
     [Fact]
