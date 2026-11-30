@@ -204,7 +204,8 @@ public partial class GameDetailsDialog : Window
     {
         get
         {
-            double width = Math.Round(ActualWidth), height = Math.Round(ActualHeight);
+            // Closed with a trailer full screen: the size from before it, not the screen's.
+            double width = Math.Round(_sizeBeforeClosedFullScreen?.Width ?? ActualWidth), height = Math.Round(_sizeBeforeClosedFullScreen?.Height ?? ActualHeight);
             if (width <= 0 || height <= 0) return null;
             return width == _defaultWidth && height == _defaultHeight ? null : (width, height);
         }

@@ -19,7 +19,7 @@ namespace TrayTrigger.Services;
 /// <item><c>Heroes\{SteamAppId or Id}.jpg</c> (and <c>.none</c>, the note that none was found) - the wide
 /// banner Game Details shows behind the game's name.</item>
 /// <item><c>Media\{SteamAppId}\</c> - the screenshots and trailer stills Game Details' Media tab keeps, again shared
-/// by every entry with that App ID.</item>
+/// by every entry with that App ID; a removal also takes any folder no entry links to any more.</item>
 /// <item><c>steam-cache.json[SteamAppId]</c> and <c>rawg-cache.json[RawgId]</c> - fetched details,
 /// again shared by every entry with that id.</item>
 /// </list>
@@ -88,9 +88,9 @@ public static class GameDataCleanup
             if (TryDelete(path)) files++;
         }
 
-        // The Media tab's folder goes with the last entry for its App ID, as the Steam cache entry does.
-        if (mediaDirectory != null)
-            foreach (string appId in steamIds) SteamMediaService.DeleteFor(appId, mediaDirectory);
+        // The Media tab's folder goes with the last entry for its App ID, as the Steam cache entry does; so does any no
+        // entry links to any more (a listing shown without linking the game, or the one a Change Match moved it off).
+        if (mediaDirectory != null) SteamMediaService.DeleteAllBut(live.SteamAppIds, mediaDirectory);
 
         int steam = SteamMetadataService.InvalidateCache(steamIds);
         int rawg = RawgService.InvalidateCache(rawgIds);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -91,6 +92,29 @@ public sealed class SteamMediaService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LoggingService.Swallowed("SteamMedia", ex, "removing a removed game's screenshots");
+        }
+    }
+
+    /// <summary>
+    /// Removes every game's kept pictures but those of <paramref name="linked"/>, the App IDs library entries have: the
+    /// removed game's, and any kept for a listing no entry links to (shown without linking the game, or the one a Change
+    /// Match moved it off). The trailer page's own folder isn't an App ID's and stays.
+    /// </summary>
+    internal static void DeleteAllBut(IReadOnlySet<string> linked, string? directory = null)
+    {
+        string root = directory ?? MediaDirectory;
+        try
+        {
+            if (!Directory.Exists(root)) return;
+            foreach (string folder in Directory.EnumerateDirectories(root))
+            {
+                string appId = Path.GetFileName(folder);
+                if (UrlProtocolHelper.IsValidSteamAppId(appId) && !linked.Contains(appId)) DeleteFor(appId, root);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LoggingService.Swallowed("SteamMedia", ex, "removing screenshots no game uses");
         }
     }
 

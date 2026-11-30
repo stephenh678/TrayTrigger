@@ -480,10 +480,9 @@
                         Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}">
                 <Button Content="Overview" Command="{Binding SelectTabCommand}" CommandParameter="Overview"
                         Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsOverviewTab}"/>
-                <!-- Only when Steam has trailers or screenshots for the game (GameDetailsViewModel.Media.cs). -->
+                <!-- Always there, so the tabs don't shift as Steam answers; empty, it says why (GameDetailsViewModel.Media.cs). -->
                 <Button Content="Media" Command="{Binding SelectTabCommand}" CommandParameter="Media" Margin="22,0,0,0"
-                        Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsMediaTab}"
-                        Visibility="{Binding HasMedia, Converter={StaticResource BoolToVis}}"/>
+                        Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsMediaTab}"/>
                 <Button Content="Settings" Command="{Binding SelectTabCommand}" CommandParameter="Settings" Margin="22,0,0,0"
                         Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsSettingsTab}"/>
             </StackPanel>
@@ -925,6 +924,13 @@
                           Visibility="{Binding IsMediaTab, Converter={StaticResource BoolToVis}}">
                 <!-- Room above for the top row's lift. -->
                 <StackPanel Margin="0,4,10,0">
+                    <!-- Nothing to show yet, or at all: why, with the Overview's progress bar while Steam is asked. -->
+                    <StackPanel Margin="0,30,0,30" HorizontalAlignment="Center" MaxWidth="560"
+                                Visibility="{Binding ShowMediaMessage, Converter={StaticResource BoolToVis}}">
+                        <ProgressBar IsIndeterminate="True" Width="200" Height="4" Margin="0,0,0,12" Foreground="{DynamicResource BrushAccent}"
+                                     Visibility="{Binding IsMediaLoading, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MediaMessage}" TextAlignment="Center" HorizontalAlignment="Center"/>
+                    </StackPanel>
                     <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}"
                             Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
                             Visibility="{Binding HasTrailers, Converter={StaticResource BoolToVis}}">
@@ -970,7 +976,8 @@
                     </Border>
 
                     <TextBlock Style="{StaticResource HintText}" Margin="2,0,0,8"
-                               Text="From the game's Steam store page. Nothing is fetched until you open this tab."/>
+                               Text="From the game's Steam store page. Pictures download when you open this tab, and trailers stream when you play them."
+                               Visibility="{Binding HasMedia, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
             </ScrollViewer>
 
@@ -1105,7 +1112,9 @@
                     </Style>
                 </Border.Style>
             </Border>
+            <!-- No pause here: the controller's A presses the store button, as it does any button. -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="76,0"
+                        views:GamepadNavigator.AcceptPauses="False"
                         Visibility="{Binding IsTrailerUnavailable, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="This trailer can't be played here." HorizontalAlignment="Center" TextWrapping="Wrap"
                            FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtText}"/>

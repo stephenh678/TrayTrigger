@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using TrayTrigger.Models;
 using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
@@ -46,7 +47,8 @@ public sealed class MediaTileViewModel : ViewModelBase
 /// <summary>
 /// Game Details' Media tab: the store page's trailers and screenshots, Steam only. A trailer plays in the trailer viewer over
 /// the page (its own page, <see cref="TrailerPage"/>, shown in WebView2: Steam has no link to one trailer), or in the browser
-/// where WebView2 isn't there; a screenshot opens in the screenshot viewer. The two viewers work alike. The tab shows only when Steam has some for the game, and fetches nothing
+/// where WebView2 isn't there; a screenshot opens in the screenshot viewer. The two viewers work alike. The tab is always there, so the tabs never shift as Steam answers: until
+/// there is something to show it says why (still asking Steam, no Steam listing, or none on it). It fetches nothing
 /// until it is opened: the first row of trailers and two rows of screenshots, the rest after their Show All.
 /// </summary>
 public partial class GameDetailsViewModel
@@ -84,6 +86,73 @@ public partial class GameDetailsViewModel
 
     /// <summary>Steam has screenshots or trailers for the game: the Media tab is offered.</summary>
     public bool HasMedia => MediaAppId != null && (_details!.Screenshots.Count > 0 || _details.Trailers.Count > 0);
+
+    /// <summary>
+    /// Steam is still being asked, with nothing on show or an older copy without media behind it: the tab shows a
+    /// progress bar with <see cref="MediaMessage"/>, never "Steam has none" before Steam has answered. Steam's own fetch
+    /// only: RAWG's refresh brings no media.
+    /// </summary>
+    public bool IsMediaLoading => !HasMedia && ((_details == null && IsLoading) || _steamRevalidations > 0);
+
+    private int _steamRevalidations;
+
+    /// <summary>A copy is on show while Steam is asked again behind it (LoadDetailsAsync). Counted, as loads can overlap.</summary>
+    internal void BeginSteamRevalidation()
+    {
+        _steamRevalidations++;
+        NotifyMediaState();
+    }
+
+    internal void EndSteamRevalidation()
+    {
+        _steamRevalidations = Math.Max(0, _steamRevalidations - 1);
+        NotifyMediaState();
+    }
+
+    /// <summary>The copy on show was saved before the page showed media as it does now, so it may lack it.</summary>
+    private bool IsMediaOutdated => _details != null && _details.DataVersion < SteamAppDetails.CurrentDataVersion;
+
+    /// <summary>
+    /// Opening the tab on a copy saved before the Media tab asks Steam for it then, the player's own request: the page's
+    /// usual refresh doesn't, with the refresh interval at Never, or failed. Nothing is asked while Steam already is.
+    /// </summary>
+    private void FetchMediaIfOutdated()
+    {
+        if (MediaAppId == null || !IsMediaOutdated || IsLoading || _steamRevalidations > 0) return;
+        _forceSteamRefresh = true;
+        _ = LoadDetailsAsync();
+    }
+
+    /// <summary>The tab has nothing to show yet, or at all: it shows <see cref="MediaMessage"/> instead of the cards.</summary>
+    public bool ShowMediaMessage => !HasMedia;
+
+    /// <summary>Why the tab is empty. Empty when it has trailers or screenshots.</summary>
+    public string MediaMessage
+    {
+        get
+        {
+            if (HasMedia) return string.Empty;
+            if (IsMediaLoading) return "Getting trailers and screenshots from Steam...";
+            // A copy saved before the Media tab that Steam couldn't be asked to replace: it says nothing about Steam's media.
+            if (MediaAppId != null && IsMediaOutdated)
+                return "Steam couldn't be reached for this game's trailers and screenshots. Check your connection, then open this tab again.";
+            if (MediaAppId != null) return "Steam has no trailers or screenshots for this game.";
+            // No Steam listing on show: not matched to one, or Steam couldn't be reached. The Overview's notice says which,
+            // with Steam as its source (with RAWG it shows no Steam notice, and its Change Match searches RAWG).
+            return IsRawgActive
+                ? "Trailers and screenshots come from the game's Steam store page, and none is on show for this game. Switch the Overview's source to Steam to see why; Change Match there can find it."
+                : "Trailers and screenshots come from the game's Steam store page, and none is on show for this game. The Overview says why; Change Match there can find it.";
+        }
+    }
+
+    /// <summary>The tab's empty state follows the Steam fetch: called when the details, the loading flag or the error change.</summary>
+    private void NotifyMediaState()
+    {
+        OnPropertyChanged(nameof(HasMedia));
+        OnPropertyChanged(nameof(IsMediaLoading));
+        OnPropertyChanged(nameof(ShowMediaMessage));
+        OnPropertyChanged(nameof(MediaMessage));
+    }
 
     /// <summary>The trailers on show: the first <see cref="TrailersShownFirst"/>, or all of them after Show All.</summary>
     public ObservableCollection<MediaTileViewModel> Trailers { get; } = new();
@@ -140,16 +209,27 @@ public partial class GameDetailsViewModel
     internal MediaTileViewModel? ViewerTile => _viewerIndex >= 0 && _viewerIndex < _allScreenshots.Count ? _allScreenshots[_viewerIndex] : null;
 
     /// <summary>
-    /// The details on show changed: a different listing (a rematch) starts the tab again, and the tab is left for the
-    /// Overview when the new one has nothing to show. Called by <see cref="Details"/>.
+    /// The details on show changed: a different listing (a rematch), or the same one whose trailers or screenshots are not
+    /// the ones the tiles were built from (Steam's answer behind an older copy), starts the tab again; an open tab fills in
+    /// once Steam's answer has something, or says why it has nothing. Called by <see cref="Details"/>.
     /// </summary>
     private void OnMediaDetailsChanged()
     {
-        if (_mediaLoadedFor != null && !string.Equals(_mediaLoadedFor, MediaAppId, StringComparison.Ordinal)) ResetMedia();
-        OnPropertyChanged(nameof(HasMedia));
-        if (!IsMediaTab) return;
-        if (HasMedia) EnsureMediaLoaded();
-        else SelectedTab = GameDetailsTab.Overview;
+        if (_mediaLoadedFor != null && (!string.Equals(_mediaLoadedFor, MediaAppId, StringComparison.Ordinal) || !TilesMatch(_details)))
+            ResetMedia();
+        NotifyMediaState();
+        if (IsMediaTab && HasMedia) EnsureMediaLoaded();
+    }
+
+    /// <summary>The tiles were built from these trailers and screenshots: the same addresses, in the same order.</summary>
+    private bool TilesMatch(SteamAppDetails? details)
+    {
+        if (details == null) return false;
+        static string Of(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value;
+        return _allTrailers.Select(t => (t.ThumbnailUrl, Of(t.StreamUrl)))
+                   .SequenceEqual(details.Trailers.Select(t => (t.ThumbnailUrl, Of(t.StreamUrl))))
+            && _allScreenshots.Select(s => (s.ThumbnailUrl, Of(s.FullUrl)))
+                   .SequenceEqual(details.Screenshots.Select(s => (s.ThumbnailUrl, Of(s.FullUrl))));
     }
 
     private void ResetMedia()
@@ -166,11 +246,14 @@ public partial class GameDetailsViewModel
         NotifyMediaLists();
     }
 
-    /// <summary>Builds the tiles the first time the tab opens for this listing, and starts fetching what they show.</summary>
+    /// <summary>
+    /// Builds the tiles the first time the tab opens for this listing, and starts fetching what they show. A listing with
+    /// nothing yet (an older copy, while Steam is asked again) isn't marked as done, so Steam's answer still fills the tab.
+    /// </summary>
     private void EnsureMediaLoaded()
     {
         string? appId = MediaAppId;
-        if (appId == null || _details == null || _mediaLoadedFor == appId) return;
+        if (appId == null || _details == null || !HasMedia || _mediaLoadedFor == appId) return;
         _mediaLoadedFor = appId;
 
         foreach (var trailer in _details.Trailers)

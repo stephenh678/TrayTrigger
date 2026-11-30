@@ -52,10 +52,13 @@ public partial class GameDetailsViewModel
         set
         {
             if (value == GameDetailsTab.Settings && !CanEdit) return;
-            if (value == GameDetailsTab.Media && !HasMedia) return;
             if (!SetProperty(ref _selectedTab, value)) return;
             if (value == GameDetailsTab.Settings) EnsureEditor();
-            if (value == GameDetailsTab.Media) EnsureMediaLoaded();
+            if (value == GameDetailsTab.Media)
+            {
+                EnsureMediaLoaded();
+                FetchMediaIfOutdated();
+            }
             else
             {
                 CloseViewer();

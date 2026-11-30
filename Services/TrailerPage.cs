@@ -43,6 +43,32 @@ public static class TrailerPage
         return Write(streamUrl, trailerName, gameName, storeUrl, embedded: false, directory) is { } page && OpenPage(page);
     }
 
+    /// <summary>The trailer viewer's WebView2 files (its cache of the stream while one plays), beside TrayTrigger's other local data.</summary>
+    public static readonly string WebViewDataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrayTrigger", "WebView2");
+
+    /// <summary>
+    /// At startup, before any trailer can play: what trailers left when TrayTrigger ended while one played (closed, ended
+    /// from Task Manager, a crash, Windows shutting down), which the viewer's close would otherwise have cleared:
+    /// WebView2's own files (nothing in them is needed again: it makes them afresh), the viewer's pages, and the pages
+    /// opened in the browser more than a day ago. First instance only: another copy's trailer may be playing.
+    /// </summary>
+    public static void RemoveLeftovers(string? webViewDataFolder = null, string? directory = null)
+    {
+        string webView = webViewDataFolder ?? WebViewDataFolder;
+        try
+        {
+            if (Directory.Exists(webView)) Directory.Delete(webView, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A WebView2 process from the copy that just closed may still hold a file: the viewer's next close clears it.
+            LoggingService.Swallowed("SteamMedia", ex, "removing what the trailer viewer left");
+        }
+        RemoveViewerPages(directory);
+        RemoveOldBrowserPages(directory);
+    }
+
     /// <summary>How long a page opened in the browser is kept: long enough for the browser to have read it, and for a reload.</summary>
     internal static readonly TimeSpan BrowserPageKept = TimeSpan.FromDays(1);
 

@@ -136,6 +136,49 @@ public class SteamMediaTests : IDisposable
         Assert.True(File.Exists(Path.Combine(media, "222", "a.jpg")));
     }
 
+    [Fact]
+    public void ARemoval_AlsoTakesMediaNoEntryLinksTo_ButNotTheTrailerPlayer()
+    {
+        // 333: kept for a listing shown without linking the game, or the one a Change Match moved it off.
+        string media = Path.Combine(_root, "Media");
+        foreach (string folder in new[] { "111", "222", "333", "Player" })
+        {
+            Directory.CreateDirectory(Path.Combine(media, folder));
+            File.WriteAllText(Path.Combine(media, folder, "a.jpg"), "x");
+        }
+        Directory.CreateDirectory(Path.Combine(_root, "Icons"));
+        Directory.CreateDirectory(Path.Combine(_root, "Covers"));
+
+        GameDataCleanup.DeleteRemovedGameData(
+            [new GameEntry { Name = "Gone", SteamAppId = "111" }],
+            [new GameEntry { Name = "Kept", SteamAppId = "222" }, new GameEntry { Name = "Unlinked" }],
+            Path.Combine(_root, "Icons"), Path.Combine(_root, "Covers"), mediaDirectory: media);
+
+        Assert.False(Directory.Exists(Path.Combine(media, "111")));
+        Assert.False(Directory.Exists(Path.Combine(media, "333")));
+        Assert.True(File.Exists(Path.Combine(media, "222", "a.jpg")));
+        Assert.True(File.Exists(Path.Combine(media, "Player", "a.jpg")));
+    }
+
+    [Fact]
+    public void AtStartup_WhatATrailerLeftIsRemoved()
+    {
+        // TrayTrigger ended while a trailer played: WebView2's files and the viewer's page were never cleared.
+        string webView = Path.Combine(_root, "WebView2");
+        string pages = Path.Combine(_root, "Player");
+        Directory.CreateDirectory(Path.Combine(webView, "EBWebView", "Default", "Cache"));
+        File.WriteAllText(Path.Combine(webView, "EBWebView", "Default", "Cache", "data_1"), "x");
+        Directory.CreateDirectory(pages);
+        File.WriteAllText(Path.Combine(pages, "viewer-a.html"), "x");
+        File.WriteAllText(Path.Combine(pages, "hls.min.js"), "x");
+
+        TrailerPage.RemoveLeftovers(webView, pages);
+
+        Assert.False(Directory.Exists(webView));
+        Assert.False(File.Exists(Path.Combine(pages, "viewer-a.html")));
+        Assert.True(File.Exists(Path.Combine(pages, "hls.min.js")));
+    }
+
     // --- The trailer page ---
 
     private const string Stream = "https://video.akamai.steamstatic.com/store_trailers/1172380/1/a/1/hls_264_master.m3u8?t=1";
@@ -305,7 +348,7 @@ public class SteamMediaTests : IDisposable
             // Nothing goes to the network: every picture "can't be had", so the tiles keep their placeholders.
             Media = new SteamMediaService(_root) { DownloadBytes = (_, _) => Task.FromResult<byte[]?>(null) }
         };
-        var details = new SteamAppDetails { AppId = "1172380", Name = game.Name };
+        var details = new SteamAppDetails { AppId = "1172380", Name = game.Name, DataVersion = SteamAppDetails.CurrentDataVersion };
         // Trailer 0 has no stream (its tile opens the store page); the rest have one.
         for (int i = 0; i < trailers; i++)
             details.Trailers.Add(new SteamTrailer { Name = $"Trailer {i}", ThumbnailUrl = $"{Cdn}movie{i}.jpg", StreamUrl = i == 0 ? "" : $"https://video.akamai.steamstatic.com/store_trailers/1172380/{i}/a/1/hls_264_master.m3u8" });
@@ -315,12 +358,124 @@ public class SteamMediaTests : IDisposable
     }
 
     [Fact]
-    public void WithoutMedia_ThereIsNoMediaTab() => StaThread.Run(() =>
+    public void WithoutMedia_TheTabIsStillThere_AndSaysSteamHasNone() => StaThread.Run(() =>
     {
         var vm = Page(trailers: 0, screenshots: 0);
+        vm.IsLoading = false;
         Assert.False(vm.HasMedia);
         vm.SelectedTab = GameDetailsTab.Media;
-        Assert.True(vm.IsOverviewTab);
+        Assert.True(vm.IsMediaTab);
+        Assert.True(vm.ShowMediaMessage);
+        Assert.False(vm.IsMediaLoading);
+        Assert.Equal("Steam has no trailers or screenshots for this game.", vm.MediaMessage);
+    });
+
+    [Fact]
+    public void WhileSteamIsAsked_TheTabSaysSo_ThenFillsIn() => StaThread.Run(() =>
+    {
+        var game = new GameEntry { Name = "Zq" + Guid.NewGuid().ToString("N")[..8], Category = "Action" };
+        var vm = new GameDetailsViewModel(game, new SteamMetadataService(), new CatalogueSteamSearchService())
+        {
+            Media = new SteamMediaService(_root) { DownloadBytes = (_, _) => Task.FromResult<byte[]?>(null) }
+        };
+        vm.IsLoading = true;
+        vm.SelectedTab = GameDetailsTab.Media;
+        Assert.True(vm.IsMediaTab);
+        Assert.True(vm.IsMediaLoading);
+        Assert.Equal("Getting trailers and screenshots from Steam...", vm.MediaMessage);
+
+        var details = new SteamAppDetails { AppId = "1172380", Name = game.Name };
+        details.Screenshots.Add(new SteamScreenshot { ThumbnailUrl = $"{Cdn}ss0.600x338.jpg", FullUrl = $"{Cdn}ss0.1920x1080.jpg" });
+        vm.Details = details;
+        vm.IsLoading = false;
+
+        Assert.False(vm.ShowMediaMessage);
+        Assert.Single(vm.Screenshots);
+    });
+
+    [Fact]
+    public void OpenedOnAnOlderCopyWithNoMedia_TheTabStillFillsWhenSteamAnswers() => StaThread.Run(() =>
+    {
+        var vm = Page(trailers: 0, screenshots: 0); // the copy on show first, with no media in it
+        vm.SelectedTab = GameDetailsTab.Media;
+        Assert.True(vm.ShowMediaMessage);
+        // While Steam is asked again behind it, the tab says so rather than "Steam has none".
+        vm.BeginSteamRevalidation();
+        Assert.True(vm.IsMediaLoading);
+        Assert.Equal("Getting trailers and screenshots from Steam...", vm.MediaMessage);
+        vm.EndSteamRevalidation();
+
+        var fresh = new SteamAppDetails { AppId = "1172380", Name = "Fresh" }; // the same listing, from Steam
+        fresh.Trailers.Add(new SteamTrailer { Name = "Launch Trailer", ThumbnailUrl = $"{Cdn}movie.jpg", StreamUrl = "" });
+        fresh.Screenshots.Add(new SteamScreenshot { ThumbnailUrl = $"{Cdn}ss0.600x338.jpg", FullUrl = $"{Cdn}ss0.1920x1080.jpg" });
+        vm.Details = fresh;
+
+        Assert.False(vm.ShowMediaMessage);
+        Assert.Single(vm.Trailers);
+        Assert.Single(vm.Screenshots);
+    });
+
+    [Fact]
+    public void ACopySavedBeforeTheMediaTab_IsNotTakenForSteamHavingNone() => StaThread.Run(() =>
+    {
+        // Saved by an older TrayTrigger, with no media in it, and Steam not reached for a new one (the refresh interval at
+        // Never, or offline): the tab doesn't say Steam has none.
+        var vm = Page(trailers: 0, screenshots: 0);
+        vm.Details!.DataVersion = 2;
+        vm.IsLoading = false;
+        vm.SelectedTab = GameDetailsTab.Media;
+
+        Assert.False(vm.IsMediaLoading);
+        Assert.StartsWith("Steam couldn't be reached", vm.MediaMessage);
+    });
+
+    [Fact]
+    public void RawgsRefresh_IsNotTakenForSteamBeingAsked() => StaThread.Run(() =>
+    {
+        var vm = Page(trailers: 0, screenshots: 0);
+        vm.IsLoading = false;
+        vm.SelectedTab = GameDetailsTab.Media;
+
+        // The page's "Updating..." counts RAWG's refresh as well as Steam's: only Steam's brings media.
+        typeof(GameDetailsViewModel).GetMethod("BeginRefreshing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(vm, null);
+        Assert.True(vm.IsRefreshingNow);
+        Assert.False(vm.IsMediaLoading);
+        Assert.Equal("Steam has no trailers or screenshots for this game.", vm.MediaMessage);
+    });
+
+    [Fact]
+    public void SteamsAnswerWithOtherMediaForTheSameListing_RebuildsTheTiles() => StaThread.Run(() =>
+    {
+        var vm = Page(trailers: 1, screenshots: 2); // the copy on show: its trailer has no stream
+        vm.SelectedTab = GameDetailsTab.Media;
+        Assert.Null(vm.Trailers[0].StreamUrl);
+
+        var fresh = new SteamAppDetails { AppId = "1172380", Name = "Fresh", DataVersion = SteamAppDetails.CurrentDataVersion };
+        fresh.Trailers.Add(new SteamTrailer { Name = "Trailer 0", ThumbnailUrl = $"{Cdn}movie0.jpg", StreamUrl = "https://video.akamai.steamstatic.com/store_trailers/1172380/0/a/1/hls_264_master.m3u8" });
+        fresh.Trailers.Add(new SteamTrailer { Name = "New Trailer", ThumbnailUrl = $"{Cdn}movie9.jpg", StreamUrl = "" });
+        foreach (var shot in vm.Details!.Screenshots) fresh.Screenshots.Add(shot);
+        vm.Details = fresh;
+
+        Assert.Equal(2, vm.Trailers.Count);
+        Assert.NotNull(vm.Trailers[0].StreamUrl);
+        Assert.Equal(2, vm.Screenshots.Count);
+
+        // The same media again (a refresh that changed nothing) leaves the tiles, and a viewer open on them, alone.
+        var first = vm.Trailers[0];
+        var same = new SteamAppDetails { AppId = "1172380", Name = "Fresh", DataVersion = SteamAppDetails.CurrentDataVersion };
+        same.Trailers.AddRange(fresh.Trailers);
+        same.Screenshots.AddRange(fresh.Screenshots);
+        vm.Details = same;
+        Assert.Same(first, vm.Trailers[0]);
+    });
+
+    [Fact]
+    public void WithoutASteamListing_TheTabPointsToChangeMatch() => StaThread.Run(() =>
+    {
+        var game = new GameEntry { Name = "Zq" + Guid.NewGuid().ToString("N")[..8], Category = "Action" };
+        var vm = new GameDetailsViewModel(game, new SteamMetadataService(), new CatalogueSteamSearchService());
+        vm.IsLoading = false;
+        Assert.Contains("Change Match", vm.MediaMessage);
     });
 
     [Fact]
@@ -368,15 +523,17 @@ public class SteamMediaTests : IDisposable
     });
 
     [Fact]
-    public void ARematchToAListingWithoutMedia_LeavesTheTabForTheOverview() => StaThread.Run(() =>
+    public void ARematchToAListingWithoutMedia_EmptiesTheTab_AndSaysSo() => StaThread.Run(() =>
     {
         var vm = Page(trailers: 1, screenshots: 2);
+        vm.IsLoading = false;
         vm.SelectedTab = GameDetailsTab.Media;
 
         vm.Details = new SteamAppDetails { AppId = "999", Name = "Other" };
 
-        Assert.True(vm.IsOverviewTab);
+        Assert.True(vm.IsMediaTab);
         Assert.False(vm.HasMedia);
+        Assert.True(vm.ShowMediaMessage);
         Assert.Empty(vm.Trailers);
         Assert.Empty(vm.Screenshots);
     });

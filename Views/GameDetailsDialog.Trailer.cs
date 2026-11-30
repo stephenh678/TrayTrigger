@@ -27,10 +27,6 @@ public partial class GameDetailsDialog
     /// <summary>The trailer pages' own host name: a name that is never a real site (.example is reserved).</summary>
     private const string TrailerHostName = "trailers.traytrigger.example";
 
-    /// <summary>WebView2's own files: its cache, beside TrayTrigger's other local data.</summary>
-    private static readonly string WebViewDataFolder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrayTrigger", "WebView2");
-
     private static Task<CoreWebView2Environment>? _trailerEnvironment;
 
     /// <summary>Diagnostics only: a capture plays the trailer without its sound.</summary>
@@ -40,7 +36,10 @@ public partial class GameDetailsDialog
     private bool _trailerWindowClosed;
 
     /// <summary>What the window was before the trailer went full screen; null while it isn't.</summary>
-    private (WindowState State, WindowStyle Style, ResizeMode Resize, Thickness Border, Thickness Margin)? _trailerFullScreen;
+    private (WindowState State, WindowStyle Style, ResizeMode Resize, Thickness Border, Thickness Margin, Size Size)? _trailerFullScreen;
+
+    /// <summary>The window's size before full screen, when it closed full screen: the size to remember (<see cref="SizeToRemember"/>).</summary>
+    private Size? _sizeBeforeClosedFullScreen;
 
     /// <summary>WebView2's disk cache while a trailer plays: the stream's chunks, all cleared when the viewer closes.</summary>
     private const long TrailerCacheCapBytes = 100L * 1024 * 1024;
@@ -127,9 +126,11 @@ public partial class GameDetailsDialog
                 return true;
             case Key.F:
                 if (_trailerFullScreen != null) LeaveTrailerFullScreen();
-                else if (_trailerView?.CoreWebView2 != null) EnterTrailerFullScreen();
+                // Not for a trailer that can't be played: there is nothing to fill the screen with.
+                else if (_trailerView?.CoreWebView2 != null && !_viewModel.IsTrailerUnavailable) EnterTrailerFullScreen();
                 return true;
-            case Key.Space:
+            // Nothing plays while the trailer can't be played: Space presses the focused button (Open the Steam Store Page).
+            case Key.Space when !_viewModel.IsTrailerUnavailable:
                 _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.togglePause && window.togglePause()");
                 return true;
             default:
@@ -181,17 +182,28 @@ public partial class GameDetailsDialog
 
         var environment = await (_trailerEnvironment ??= CoreWebView2Environment.CreateAsync(
             browserExecutableFolder: null,
-            userDataFolder: WebViewDataFolder,
+            userDataFolder: TrailerPage.WebViewDataFolder,
             // The trailer starts with its sound, as the viewer is opened by pressing it. The cache is cleared when the
             // viewer closes (ClearTrailerCacheAsync); its cap only bounds what one long sitting can keep meanwhile.
             options: new CoreWebView2EnvironmentOptions($"--autoplay-policy=no-user-gesture-required --disk-cache-size={TrailerCacheCapBytes}")));
-        if (!_viewModel.IsTrailerViewerOpen) return null;
+        // Closed while WebView2 started (the viewer, or the whole window), or another call (a step, or the viewer opened
+        // again) has made the view meanwhile: that one shows the newest page, and a second view would never be disposed.
+        if (_trailerWindowClosed || !_viewModel.IsTrailerViewerOpen || _trailerView != null) return null;
 
         // See-through, with the page's own background clear: the viewer's dark shows above and below the trailer, not black bars.
         var view = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.Transparent };
         _trailerView = view;
         TrailerHost.Child = view;
-        await view.EnsureCoreWebView2Async(environment);
+        try
+        {
+            await view.EnsureCoreWebView2Async(environment);
+        }
+        catch (Exception) when (!ReferenceEquals(_trailerView, view))
+        {
+            // Closed while it started, which disposed it under the start, and maybe opened again since: this view's
+            // failure isn't WebView2 failing, so it mustn't send the new viewer's trailers to the browser.
+            return null;
+        }
         if (!ReferenceEquals(_trailerView, view)) return null; // closed while it started
 
         var core = view.CoreWebView2;
@@ -235,7 +247,7 @@ public partial class GameDetailsDialog
     private void EnterTrailerFullScreen()
     {
         if (_trailerFullScreen != null) return;
-        _trailerFullScreen = (WindowState, WindowStyle, ResizeMode, BorderThickness, TrailerHost.Margin);
+        _trailerFullScreen = (WindowState, WindowStyle, ResizeMode, BorderThickness, TrailerHost.Margin, new Size(ActualWidth, ActualHeight));
         TrailerCloseButton.Visibility = Visibility.Collapsed;
         TrailerPreviousButton.Visibility = Visibility.Collapsed;
         TrailerNextButton.Visibility = Visibility.Collapsed;
@@ -255,7 +267,12 @@ public partial class GameDetailsDialog
     {
         if (_trailerFullScreen is not { } before) return;
         _trailerFullScreen = null;
-        if (_trailerWindowClosed) return; // closing with the trailer full screen: nothing to put back
+        if (_trailerWindowClosed)
+        {
+            // Closing with the trailer full screen: nothing to put back, but the size remembered is the one from before.
+            _sizeBeforeClosedFullScreen = before.Size;
+            return;
+        }
         // F, View, Esc or B while the video's own full screen is on leaves that too; the page's look goes back with it.
         _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync(
             "document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen();");
