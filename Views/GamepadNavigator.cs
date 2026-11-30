@@ -322,6 +322,10 @@ public sealed class GamepadNavigator
             case PadAction.Accept when inside && focused is DependencyObject part && GetAcceptPauses(part):
                 SendKey(Key.Space);
                 break;
+            // View, which turns the full-screen Library on and off, does the same for the trailer: F, as in video players.
+            case PadAction.View when inside && focused is DependencyObject player && GetAcceptPauses(player):
+                SendKey(Key.F);
+                break;
             case PadAction.Up or PadAction.Down or PadAction.Left or PadAction.Right:
                 var request = new TraversalRequest(DirectionFor(action));
                 // A long page (Game Details' Overview): Up or Down past the last control on screen scrolls it instead.

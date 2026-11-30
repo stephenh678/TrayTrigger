@@ -28,7 +28,7 @@ public static class TrailerPage
     private const string LicenceFile = "hls.js-LICENSE.txt";
 
     /// <summary>What a key the viewer uses is sent as, from the page to the viewer (WebView2's web message).</summary>
-    public const string KeyEscape = "Escape", KeyPrevious = "ArrowLeft", KeyNext = "ArrowRight";
+    public const string KeyEscape = "Escape", KeyPrevious = "ArrowLeft", KeyNext = "ArrowRight", KeyFullScreen = "f";
 
     /// <summary>Test seam: opens the written page. The real one is the default browser, through ShellOpen.</summary>
     internal static Func<string, bool> OpenPage { get; set; } = path => ShellOpen.Open(path, "SteamMedia", "a trailer page");
@@ -37,8 +37,37 @@ public static class TrailerPage
     /// Writes the trailer's page and opens it in the browser. False, and nothing opened, for a stream that isn't on
     /// Steam's own servers or a page that couldn't be written; the caller then opens the store page instead.
     /// </summary>
-    public static bool Open(string streamUrl, string trailerName, string gameName, string? storeUrl, string? directory = null) =>
-        Write(streamUrl, trailerName, gameName, storeUrl, embedded: false, directory) is { } page && OpenPage(page);
+    public static bool Open(string streamUrl, string trailerName, string gameName, string? storeUrl, string? directory = null)
+    {
+        RemoveOldBrowserPages(directory);
+        return Write(streamUrl, trailerName, gameName, storeUrl, embedded: false, directory) is { } page && OpenPage(page);
+    }
+
+    /// <summary>How long a page opened in the browser is kept: long enough for the browser to have read it, and for a reload.</summary>
+    internal static readonly TimeSpan BrowserPageKept = TimeSpan.FromDays(1);
+
+    /// <summary>The viewer's pages, once it closes: each is written again when its trailer next plays.</summary>
+    public static void RemoveViewerPages(string? directory = null) => RemovePages(directory, "viewer-*.html", TimeSpan.Zero);
+
+    /// <summary>Pages opened in the browser more than <see cref="BrowserPageKept"/> ago.</summary>
+    internal static void RemoveOldBrowserPages(string? directory = null) => RemovePages(directory, "trailer-*.html", BrowserPageKept);
+
+    private static void RemovePages(string? directory, string pattern, TimeSpan olderThan)
+    {
+        string folder = directory ?? PageDirectory;
+        try
+        {
+            if (!Directory.Exists(folder)) return;
+            foreach (string page in Directory.EnumerateFiles(folder, pattern))
+            {
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(page) >= olderThan) File.Delete(page);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LoggingService.Swallowed("SteamMedia", ex, "removing old trailer pages");
+        }
+    }
 
     /// <summary>
     /// Writes the trailer's page, with the player and its licence beside it, and returns its path; null for a stream that
@@ -93,8 +122,23 @@ public static class TrailerPage
             ? $$"""
               // The viewer's keys go to the viewer, wherever focus is in the page; Space and Enter pause and resume here.
               const toViewer = new Set([{{JsonSerializer.Serialize(KeyEscape)}}, {{JsonSerializer.Serialize(KeyPrevious)}}, {{JsonSerializer.Serialize(KeyNext)}}]);
+              // Full screen (the viewer's, or the video's own button), the arrows seek, as in any player.
+              const isFull = () => document.fullscreenElement || document.body.classList.contains("full");
               document.addEventListener("keydown", (event) => {
-                if (toViewer.has(event.key)) {
+                if (isFull() && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  seekBy(event.key === "ArrowLeft" ? -5 : 5);
+                } else if (document.fullscreenElement && event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  document.exitFullscreen();
+                } else if (event.key === "f" || event.key === "F") {
+                  // Full screen is the viewer's to do: a page can't go full screen on a key sent from outside it.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage({{JsonSerializer.Serialize(KeyFullScreen)}});
+                } else if (toViewer.has(event.key)) {
                   event.preventDefault();
                   event.stopPropagation();
                   if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(event.key);
@@ -120,6 +164,8 @@ public static class TrailerPage
               video { flex: 1; min-height: 0; width: 100%; background: {{background}}; outline: none; }
               p { margin: 12px 16px; color: {{Css("BrushTextSecondary")}}; }
               a { color: {{Css("BrushAccentText")}}; }
+              /* The viewer full screen: the trailer on black, as a player's full screen is. */
+              body.full, body.full video { background: black; }
             </style>
             </head>
             <body>
@@ -134,6 +180,7 @@ public static class TrailerPage
               // A browser may hold back sound until the page is clicked: then the controls' Play starts it.
               const play = () => video.play().catch(() => {});
               window.togglePause = () => { if (video.paused) play(); else video.pause(); };
+              window.seekBy = (seconds) => { video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + seconds)); };
               {{keys}}
               if (window.Hls && Hls.isSupported()) {
                 const hls = new Hls();

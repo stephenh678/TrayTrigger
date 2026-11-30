@@ -39,6 +39,12 @@ public partial class GameDetailsDialog
     private WebView2? _trailerView;
     private bool _trailerWindowClosed;
 
+    /// <summary>What the window was before the trailer went full screen; null while it isn't.</summary>
+    private (WindowState State, WindowStyle Style, ResizeMode Resize, Thickness Border, Thickness Margin)? _trailerFullScreen;
+
+    /// <summary>WebView2's disk cache while a trailer plays: the stream's chunks, all cleared when the viewer closes.</summary>
+    private const long TrailerCacheCapBytes = 100L * 1024 * 1024;
+
     /// <summary>WebView2 is on this PC (Windows 11 has it; most Windows 10 PCs too). Asked once.</summary>
     internal static bool CanShowTrailers
     {
@@ -100,6 +106,16 @@ public partial class GameDetailsDialog
     {
         switch (key)
         {
+            // Full screen, Esc (or B) leaves full screen first, and Left and Right seek, as in any player.
+            case Key.Escape when _trailerFullScreen != null:
+                LeaveTrailerFullScreen();
+                return true;
+            case Key.Left when _trailerFullScreen != null:
+                _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.seekBy && window.seekBy(-5)");
+                return true;
+            case Key.Right when _trailerFullScreen != null:
+                _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.seekBy && window.seekBy(5)");
+                return true;
             case Key.Escape:
                 _viewModel.CloseTrailerViewerCommand.Execute(null);
                 return true;
@@ -108,6 +124,10 @@ public partial class GameDetailsDialog
                 return true;
             case Key.Right:
                 _viewModel.TrailerNextCommand.Execute(null);
+                return true;
+            case Key.F:
+                if (_trailerFullScreen != null) LeaveTrailerFullScreen();
+                else if (_trailerView?.CoreWebView2 != null) EnterTrailerFullScreen();
                 return true;
             case Key.Space:
                 _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.togglePause && window.togglePause()");
@@ -162,8 +182,9 @@ public partial class GameDetailsDialog
         var environment = await (_trailerEnvironment ??= CoreWebView2Environment.CreateAsync(
             browserExecutableFolder: null,
             userDataFolder: WebViewDataFolder,
-            // The trailer starts with its sound, as the viewer is opened by pressing it.
-            options: new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required")));
+            // The trailer starts with its sound, as the viewer is opened by pressing it. The cache is cleared when the
+            // viewer closes (ClearTrailerCacheAsync); its cap only bounds what one long sitting can keep meanwhile.
+            options: new CoreWebView2EnvironmentOptions($"--autoplay-policy=no-user-gesture-required --disk-cache-size={TrailerCacheCapBytes}")));
         if (!_viewModel.IsTrailerViewerOpen) return null;
 
         // See-through, with the page's own background clear: the viewer's dark shows above and below the trailer, not black bars.
@@ -189,7 +210,65 @@ public partial class GameDetailsDialog
         core.NavigationStarting += OnTrailerNavigationStarting;
         core.NewWindowRequested += OnTrailerNewWindowRequested;
         core.WebMessageReceived += OnTrailerWebMessage;
+        core.ContainsFullScreenElementChanged += OnTrailerFullScreenChanged;
         return view;
+    }
+
+    /// <summary>Diagnostics: F, as the keyboard or the controller's View sends it.</summary>
+    internal void PressTrailerFullScreenKey() => HandleTrailerViewerKey(Key.F);
+
+    /// <summary>Diagnostics: the trailer is full screen, as the page and the window see it.</summary>
+    internal string TrailerFullScreenState =>
+        $"page full screen {_trailerView?.CoreWebView2?.ContainsFullScreenElement}, window {WindowState}/{WindowStyle}, entered {_trailerFullScreen != null}";
+
+    /// <summary>The trailer's own full-screen button (or a double-click on it): WebView2 only fills itself, so the window fills the screen.</summary>
+    private void OnTrailerFullScreenChanged(object? sender, object e)
+    {
+        if (_trailerView?.CoreWebView2 is { } core && core.ContainsFullScreenElement) EnterTrailerFullScreen();
+        else LeaveTrailerFullScreen();
+    }
+
+    /// <summary>
+    /// The window, borderless and maximized, covers its screen and the taskbar; the viewer's buttons, caption and margins go,
+    /// so the trailer is all there is. What the window was is kept to put back, as the full-screen Library does.
+    /// </summary>
+    private void EnterTrailerFullScreen()
+    {
+        if (_trailerFullScreen != null) return;
+        _trailerFullScreen = (WindowState, WindowStyle, ResizeMode, BorderThickness, TrailerHost.Margin);
+        TrailerCloseButton.Visibility = Visibility.Collapsed;
+        TrailerPreviousButton.Visibility = Visibility.Collapsed;
+        TrailerNextButton.Visibility = Visibility.Collapsed;
+        TrailerCaptionPanel.Visibility = Visibility.Collapsed;
+        TrailerHost.Margin = new Thickness(0); // the video's own black full-screen backdrop then covers the window
+        // Normal first: a window already maximized with a title bar doesn't grow over the taskbar when its style changes.
+        WindowState = WindowState.Normal;
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        BorderThickness = new Thickness(0);
+        WindowState = WindowState.Maximized;
+        _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("document.body.classList.add('full')");
+        _trailerView?.Focus();
+    }
+
+    private void LeaveTrailerFullScreen()
+    {
+        if (_trailerFullScreen is not { } before) return;
+        _trailerFullScreen = null;
+        if (_trailerWindowClosed) return; // closing with the trailer full screen: nothing to put back
+        // F, View, Esc or B while the video's own full screen is on leaves that too; the page's look goes back with it.
+        _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync(
+            "document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen();");
+        WindowState = WindowState.Normal;
+        WindowStyle = before.Style;
+        ResizeMode = before.Resize;
+        BorderThickness = before.Border;
+        WindowState = before.State;
+        TrailerHost.Margin = before.Margin;
+        TrailerCloseButton.ClearValue(VisibilityProperty);
+        TrailerPreviousButton.ClearValue(VisibilityProperty);
+        TrailerNextButton.ClearValue(VisibilityProperty);
+        TrailerCaptionPanel.ClearValue(VisibilityProperty);
     }
 
     /// <summary>Only the trailer pages (and the blank page that stops one) are shown here; Steam's store opens in the browser.</summary>
@@ -231,15 +310,43 @@ public partial class GameDetailsDialog
             case TrailerPage.KeyEscape: HandleTrailerViewerKey(Key.Escape); break;
             case TrailerPage.KeyPrevious: HandleTrailerViewerKey(Key.Left); break;
             case TrailerPage.KeyNext: HandleTrailerViewerKey(Key.Right); break;
+            case TrailerPage.KeyFullScreen: HandleTrailerViewerKey(Key.F); break;
         }
     }
 
+    /// <summary>
+    /// Closing the viewer (or the window) puts the window back if the trailer was full screen, and leaves nothing of the
+    /// trailers behind: WebView2's cache of the stream is cleared, then the WebView2 disposed, and the viewer's pages removed.
+    /// </summary>
     private void DisposeTrailerView()
     {
+        LeaveTrailerFullScreen();
         if (_trailerView == null) return;
         var view = _trailerView;
         _trailerView = null;
         TrailerHost.Child = null;
-        view.Dispose();
+        _ = ClearCacheThenDisposeAsync(view);
+        TrailerPage.RemoveViewerPages();
+    }
+
+    private static async Task ClearCacheThenDisposeAsync(WebView2 view)
+    {
+        try
+        {
+            if (view.CoreWebView2 is { } core)
+            {
+                core.Navigate("about:blank"); // stops the stream, and its sound, at once
+                await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache | CoreWebView2BrowsingDataKinds.CacheStorage);
+            }
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or ObjectDisposedException)
+        {
+            // Already gone with its window: the next trailer's close clears what is left.
+            LoggingService.Swallowed("SteamMedia", ex, "clearing the trailer viewer's cache");
+        }
+        finally
+        {
+            view.Dispose();
+        }
     }
 }

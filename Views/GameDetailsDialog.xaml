@@ -1089,7 +1089,7 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Button Content="Close" Command="{Binding CloseTrailerViewerCommand}" Style="{StaticResource ModernOutlineButton}"
+            <Button x:Name="TrailerCloseButton" Content="Close" Command="{Binding CloseTrailerViewerCommand}" Style="{StaticResource ModernOutlineButton}"
                     Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
                     HorizontalAlignment="Right" Margin="0,14,18,0"/>
             <!-- The trailer's page goes in here (GameDetailsDialog.Trailer.cs). Gone while the trailer can't be played, as
@@ -1124,10 +1124,10 @@
                     AutomationProperties.Name="Next trailer" ToolTip="Next trailer (Right arrow)">
                 <TextBlock Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeHeading}"/>
             </Button>
-            <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <StackPanel x:Name="TrailerCaptionPanel" Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
                 <TextBlock Text="{Binding TrailerCaption}" HorizontalAlignment="Center" FontSize="{DynamicResource FontSizeBody}"
                            Foreground="{DynamicResource BrushArtTextSecondary}" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock Text="&#x2190; &#x2192; trailer  ·  Space pause  ·  Esc close  ·  on a controller: D-pad, A, B" HorizontalAlignment="Center" Margin="0,4,0,0"
+                <TextBlock Text="&#x2190; &#x2192; trailer  ·  Space pause  ·  F full screen  ·  Esc close  ·  on a controller: D-pad, A, View, B" HorizontalAlignment="Center" Margin="0,4,0,0"
                            FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextMuted}"/>
             </StackPanel>
         </Grid>

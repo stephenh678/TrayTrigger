@@ -203,6 +203,41 @@ public class SteamMediaTests : IDisposable
     });
 
     [Fact]
+    public void FullScreen_TheViewersPage_SeeksOnTheArrows_AndEscOnlyLeavesFullScreen() => StaThread.Run(() =>
+    {
+        string html = TrailerPage.Html(Stream, "Launch", "Jedi", null, embedded: true);
+        Assert.Contains("window.seekBy", html);
+        Assert.Contains("document.fullscreenElement && event.key === \"Escape\"", html);
+        Assert.Contains("document.exitFullscreen()", html);
+        Assert.Contains("event.key === \"f\"", html);
+        Assert.Contains("postMessage(\"f\")", html);
+        Assert.Contains("body.full", html);
+        // The full-screen checks come before the keys go to the viewer, or the arrows would step trailers there.
+        Assert.True(html.IndexOf("document.fullscreenElement", StringComparison.Ordinal) < html.IndexOf("toViewer.has(event.key)", StringComparison.Ordinal));
+    });
+
+    [Fact]
+    public void TrailerPages_DoNotLinger_ViewerPagesOnClose_BrowserPagesAfterADay() => StaThread.Run(() =>
+    {
+        Directory.CreateDirectory(_root);
+        string viewer = Path.Combine(_root, "viewer-a.html");
+        string oldBrowser = Path.Combine(_root, "trailer-old.html");
+        string newBrowser = Path.Combine(_root, "trailer-new.html");
+        string player = Path.Combine(_root, "hls.min.js");
+        foreach (string f in new[] { viewer, oldBrowser, newBrowser, player }) File.WriteAllText(f, "x");
+        File.SetLastWriteTimeUtc(oldBrowser, DateTime.UtcNow - TrailerPage.BrowserPageKept - TimeSpan.FromMinutes(1));
+
+        TrailerPage.RemoveViewerPages(_root);
+        Assert.False(File.Exists(viewer));
+        Assert.True(File.Exists(oldBrowser));
+
+        TrailerPage.RemoveOldBrowserPages(_root);
+        Assert.False(File.Exists(oldBrowser));
+        Assert.True(File.Exists(newBrowser));
+        Assert.True(File.Exists(player));
+    });
+
+    [Fact]
     public void WithWebView2_ATrailerPlaysInTheViewer_SteppingThroughEveryTrailer() => StaThread.Run(() =>
     {
         var vm = Page(trailers: 5, screenshots: 0);

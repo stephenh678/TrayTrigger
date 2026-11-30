@@ -4213,7 +4213,21 @@ public partial class App
                         dlg.Activate();
                         vm.PlayTrailerCommand.Execute(trailer);
                         PumpDispatcher(TimeSpan.FromSeconds(12));
+                        // "fullscreen": then F, as the keyboard or the controller's View sends it, and the state after.
+                        if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            LoggingService.Info("SteamMedia", $"Before F: {dlg.TrailerFullScreenState}");
+                            dlg.PressTrailerFullScreenKey();
+                            PumpDispatcher(TimeSpan.FromSeconds(4));
+                            LoggingService.Info("SteamMedia", $"After F: {dlg.TrailerFullScreenState}");
+                        }
                         CaptureScreen(dlg, targetPng);
+                        if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            dlg.PressTrailerFullScreenKey();
+                            PumpDispatcher(TimeSpan.FromSeconds(2));
+                            LoggingService.Info("SteamMedia", $"After F again: {dlg.TrailerFullScreenState}");
+                        }
                         ExitApplication();
                         return;
                     }
