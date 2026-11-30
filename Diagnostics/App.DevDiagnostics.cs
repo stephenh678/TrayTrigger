@@ -4183,6 +4183,41 @@ public partial class App
                 {
                     dlg.ContentRendered += (_, _) => (dlg.FindName("DetailsScroll") as ScrollViewer)?.ScrollToEnd();
                 }
+                // "--screenshot-details <out.png> media [viewer] [all]": the Media tab, with the game's real trailers and
+                // screenshots fetched from Steam; "viewer" opens the first screenshot, "all" presses Show All.
+                if (e.Args.Any(a => a.Equals("media", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var real = metaService.GetAppDetailsAsync(sampleDetails.AppId, forceRefresh: true).GetAwaiter().GetResult();
+                    if (real != null)
+                    {
+                        sampleDetails.Trailers.AddRange(real.Trailers);
+                        sampleDetails.Screenshots.AddRange(real.Screenshots);
+                    }
+                    vm.Details = null;
+                    vm.Details = sampleDetails;
+                    vm.SelectedTab = GameDetailsTab.Media;
+                    if (e.Args.Any(a => a.Equals("all", StringComparison.OrdinalIgnoreCase))) vm.ShowAllScreenshotsCommand.Execute(null);
+                    PumpDispatcher(TimeSpan.FromSeconds(15), () => vm.Screenshots.All(t => t.Thumbnail != null) && vm.Trailers.All(t => t.Thumbnail != null));
+                    if (e.Args.Any(a => a.Equals("viewer", StringComparison.OrdinalIgnoreCase)) && vm.Screenshots.FirstOrDefault() is { } first)
+                    {
+                        vm.OpenScreenshotCommand.Execute(first);
+                        PumpDispatcher(TimeSpan.FromSeconds(15), () => !vm.IsViewerLoading);
+                    }
+                    dlg.UpdateLayout();
+                    // "trailer": the second trailer playing in the trailer viewer, muted, caught from the screen (WebView2
+                    // draws in a window of its own, which a capture of WPF's visuals can't see).
+                    if (e.Args.Any(a => a.Equals("trailer", StringComparison.OrdinalIgnoreCase)) && vm.Trailers.Skip(1).FirstOrDefault() is { } trailer)
+                    {
+                        GameDetailsDialog.MuteTrailers = true;
+                        dlg.Show();
+                        dlg.Activate();
+                        vm.PlayTrailerCommand.Execute(trailer);
+                        PumpDispatcher(TimeSpan.FromSeconds(12));
+                        CaptureScreen(dlg, targetPng);
+                        ExitApplication();
+                        return;
+                    }
+                }
                 // "--screenshot-details <out.png> play-focus": keyboard focus on Play's options half, to see its focus ring.
                 if (e.Args.Any(a => a.Equals("play-focus", StringComparison.OrdinalIgnoreCase)) && dlg.FindName("PlayOptionsButton") is IInputElement options)
                 {

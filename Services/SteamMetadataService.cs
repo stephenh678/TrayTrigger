@@ -464,6 +464,8 @@ public partial class SteamMetadataService
             }
         }
 
+        ParseMedia(data, details);
+
         // PC Requirements
         if (data.TryGetProperty("pc_requirements", out var pcr) && pcr.ValueKind == JsonValueKind.Object)
         {
@@ -479,6 +481,57 @@ public partial class SteamMetadataService
             }
         }
     }
+
+    /// <summary>
+    /// The screenshots and trailers for Game Details' Media tab, from the same answer as the rest of the page. A trailer
+    /// keeps its name, its still and its H.264 HLS stream (played by the trailer page, in the trailer viewer or the
+    /// browser; Steam lists no plain video file any more). Anything not on Steam's own servers (<see cref="IsSteamMediaUrl"/>) is left out, so
+    /// neither the tab nor the trailer page fetches from anywhere else; a stream that isn't is dropped, not the trailer.
+    /// </summary>
+    internal static void ParseMedia(JsonElement data, SteamAppDetails details)
+    {
+        details.Trailers.Clear();
+        details.Screenshots.Clear();
+
+        if (data.TryGetProperty("movies", out var movies) && movies.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var movie in movies.EnumerateArray())
+            {
+                if (movie.ValueKind != JsonValueKind.Object) continue;
+                string? still = StringOf(movie, "thumbnail");
+                if (!IsSteamMediaUrl(still)) continue;
+                string name = CleanHtmlText(StringOf(movie, "name") ?? string.Empty).Trim();
+                string? stream = StringOf(movie, "hls_h264");
+                details.Trailers.Add(new SteamTrailer
+                {
+                    Name = name.Length > 0 ? name : "Trailer",
+                    ThumbnailUrl = still!,
+                    StreamUrl = IsSteamMediaUrl(stream) ? stream! : string.Empty
+                });
+            }
+        }
+
+        if (data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var shot in shots.EnumerateArray())
+            {
+                if (shot.ValueKind != JsonValueKind.Object) continue;
+                string? thumb = StringOf(shot, "path_thumbnail");
+                string? full = StringOf(shot, "path_full");
+                if (!IsSteamMediaUrl(thumb) || !IsSteamMediaUrl(full)) continue;
+                details.Screenshots.Add(new SteamScreenshot { ThumbnailUrl = thumb!, FullUrl = full! });
+            }
+        }
+
+        static string? StringOf(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+    }
+
+    /// <summary>An https address on Steam's own servers (*.steamstatic.com), where every store screenshot, trailer still and trailer stream is.</summary>
+    internal static bool IsSteamMediaUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Fewer reviews than this have no percentage worth showing: Steam itself says only how many there are.</summary>
     internal const int MinReviewsForPercent = 10;

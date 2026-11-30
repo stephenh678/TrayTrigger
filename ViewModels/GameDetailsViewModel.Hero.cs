@@ -10,10 +10,11 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
 
-/// <summary>The two pages of Game Details: what is known about the game, and its settings.</summary>
+/// <summary>The pages of Game Details: what is known about the game, its store page's trailers and screenshots, and its settings.</summary>
 public enum GameDetailsTab
 {
     Overview,
+    Media,
     Settings
 }
 
@@ -51,9 +52,17 @@ public partial class GameDetailsViewModel
         set
         {
             if (value == GameDetailsTab.Settings && !CanEdit) return;
+            if (value == GameDetailsTab.Media && !HasMedia) return;
             if (!SetProperty(ref _selectedTab, value)) return;
             if (value == GameDetailsTab.Settings) EnsureEditor();
+            if (value == GameDetailsTab.Media) EnsureMediaLoaded();
+            else
+            {
+                CloseViewer();
+                CloseTrailerViewer();
+            }
             OnPropertyChanged(nameof(IsOverviewTab));
+            OnPropertyChanged(nameof(IsMediaTab));
             OnPropertyChanged(nameof(IsSettingsTab));
             // Read each time the Overview comes on show, so it shows the game as it was last saved.
             OnPropertyChanged(nameof(SetupCards));

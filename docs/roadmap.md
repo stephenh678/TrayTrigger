@@ -63,8 +63,27 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 
 ## Planned for 2.1.0-beta.2 (added 2026-11-29)
 
+- **Game Details Media tab.** **Built** (2026-11-29): Steam's trailers (one row, Show All) and screenshots (eight, Show All,
+  a viewer with the arrows, D-pad, Esc and B), Steam only, nothing fetched until the tab opens. Steam has no per-trailer
+  link (`/video/{app}/{movie}` redirects to the store page), so TrayTrigger writes a small page with its `hls_h264` stream
+  beside the Media cache (Services/TrailerPage.cs) and shows it in a trailer viewer over Game Details, the screenshot
+  viewer's twin, through WebView2 (GameDetailsDialog.Trailer.cs; built 2026-11-29); without WebView2 it opens in the
+  browser. WPF can't draw over WebView2, so the viewer's Close, arrows and caption sit around the trailer, never on it. Steam's video
+  server sends `Access-Control-Allow-Origin: *` and caches the streams for 10 years (no expiring links), and the page plays
+  them with bundled hls.js 1.7.4 (Apache-2.0; checked playing 1080p in Chromium, 2026-11-29). The store page stays the
+  fallback for a trailer without a stream.
+- **Play trailers inside TrayTrigger itself.** **Built** (2026-11-29) as the trailer viewer above, with WebView2. The notes below are what was weighed first. Since August 2025 Steam's appdetails lists
+  only streamed trailers (`dash_av1`, `dash_h264`, `hls_h264`, no MP4/WebM), which WPF's MediaElement can't play. Weighed:
+  a YouTube search for the trailer's full name in the browser (about an hour, usually the right video: the cheap way to
+  land on the trailer clicked); WebView2 + hls.js on Steam's HLS (a Gemini review put it at 4-5 days: a WPF overlay can't
+  sit over WebView2, the stream links are signed and expire, B and the D-pad land in the browser, it must be disposed or
+  the sound goes on, and Windows 10 needs a fallback; dropped); Windows' own MediaPlayerElement through XAML Islands
+  (plays HLS natively; a half-day spike first if this comes back), then LibVLCSharp (40-100+ MB); not an embedded YouTube
+  player (error 153 referrer blocks, needs video IDs) nor yt-dlp + ffmpeg downloads (heavy; LaunchBox broke on Steam's
+  change and fixed it only in 13.27, May 2026).
+
 - **Keep a launcher TrayTrigger starts out of the way.** **Held** (2026-11-29, owner's call): not needed now. Battle.net, the
-  one that popped up for him, has its own setting for it (Battle.net settings, "When I launch a game": minimize to the
+  one that popped up for the owner, has its own setting for it (Battle.net settings, "When I launch a game": minimize to the
   system tray), which covers it with no code. Revisit only if another launcher keeps popping up. The plan, kept for then:
   Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy
   (`/launchViaAutostart`) already start quietly; the EA app, Ubisoft Connect, Battle.net, Rockstar and Amazon Games
@@ -77,7 +96,7 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
   - Reuse the minimize code Suspend has (ProcessLauncherService.Suspend).
   - Risk: a sign-in, update or terms window gets minimized too, and the game seems not to start. Decide with the
     owner: always on, or a checkbox beside "Close the launcher after this game exits" so it can be turned off for one
-    launcher. First ask which launchers pop up for him, check each launcher's own setting (Battle.net has a "when I
+    launcher. First ask which launchers pop up for the owner, check each launcher's own setting (Battle.net has a "when I
     launch a game" option), and test against those launchers.
   - Help: the launch page and the Close launcher page say what it does.
 

@@ -63,6 +63,27 @@ public sealed class GamepadNavigator
     public static bool GetSkip(DependencyObject d) => (bool)d.GetValue(SkipProperty);
     public static void SetSkip(DependencyObject d, bool value) => d.SetValue(SkipProperty, value);
 
+    /// <summary>
+    /// A part of a window that uses Left and Right itself (Game Details' screenshot viewer, which steps through the
+    /// pictures): inside it the D-pad's Left and Right are sent as the arrow keys instead of moving focus. Inherited, so
+    /// it is set once on the part.
+    /// </summary>
+    public static readonly DependencyProperty TakesArrowsProperty = DependencyProperty.RegisterAttached(
+        "TakesArrows", typeof(bool), typeof(GamepadNavigator), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetTakesArrows(DependencyObject d) => (bool)d.GetValue(TakesArrowsProperty);
+    public static void SetTakesArrows(DependencyObject d, bool value) => d.SetValue(TakesArrowsProperty, value);
+
+    /// <summary>
+    /// A part where A pauses and resumes (Game Details' trailer viewer): inside it A is sent as Space, whatever has focus,
+    /// so it never presses the Next button focus starts on. B and the D-pad close and step there. Inherited.
+    /// </summary>
+    public static readonly DependencyProperty AcceptPausesProperty = DependencyProperty.RegisterAttached(
+        "AcceptPauses", typeof(bool), typeof(GamepadNavigator), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetAcceptPauses(DependencyObject d) => (bool)d.GetValue(AcceptPausesProperty);
+    public static void SetAcceptPauses(DependencyObject d, bool value) => d.SetValue(AcceptPausesProperty, value);
+
     public GamepadNavigator(MainViewModel main, Func<PadState?>? read = null)
     {
         _main = main;
@@ -295,6 +316,12 @@ public sealed class GamepadNavigator
         bool inside = focused != null && IsInside(focused, window);
         switch (action)
         {
+            case PadAction.Left or PadAction.Right when inside && focused is DependencyObject arrows && GetTakesArrows(arrows):
+                SendKey(ArrowFor(action));
+                break;
+            case PadAction.Accept when inside && focused is DependencyObject part && GetAcceptPauses(part):
+                SendKey(Key.Space);
+                break;
             case PadAction.Up or PadAction.Down or PadAction.Left or PadAction.Right:
                 var request = new TraversalRequest(DirectionFor(action));
                 // A long page (Game Details' Overview): Up or Down past the last control on screen scrolls it instead.

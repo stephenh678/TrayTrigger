@@ -325,7 +325,8 @@ public partial class LibraryViewModel
             Games.Select(c => c.Game).ToList(),
             _storageService.IconsDirectory,
             _storageService.CoversDirectory,
-            HeroArtService.HeroesDirectory);
+            HeroArtService.HeroesDirectory,
+            SteamMediaService.MediaDirectory);
         LoggingService.Verbose("Library", $"Cleaned up after {removed.Count} removed game(s): {result}.");
 
         UndoDlssOverridesOf(removed);

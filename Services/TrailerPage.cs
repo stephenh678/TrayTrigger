@@ -1,0 +1,174 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace TrayTrigger.Services;
+
+/// <summary>
+/// The page that plays one Steam trailer. Steam has no link to a single trailer (its store page plays its own featured
+/// one) and lists no plain video file any more, only streams, so a small page is written beside the Media tab's cache
+/// holding the trailer's name and its H.264 HLS stream, played by hls.js (bundled, Apache-2.0, written beside the page
+/// with its licence). Steam's video servers (video.akamai.steamstatic.com) let any page fetch the stream.
+/// <para>Game Details' trailer viewer shows the page in WebView2 (<see cref="Write"/> with <c>embedded</c>): no title
+/// (the viewer has its caption), and the keys the viewer uses (Esc, Left, Right) sent to it. Without WebView2 the page
+/// opens in the player's own browser instead (<see cref="Open"/>), with the browser's own controls, full screen and
+/// volume. Either way, if the stream won't play the page offers the store page.</para>
+/// </summary>
+public static class TrailerPage
+{
+    /// <summary>Beside the Media tab's pictures. Written again as needed, so a cleared cache costs nothing.</summary>
+    public static readonly string PageDirectory = Path.Combine(SteamMediaService.MediaDirectory, "Player");
+
+    private const string PlayerFile = "hls.min.js";
+    private const string LicenceFile = "hls.js-LICENSE.txt";
+
+    /// <summary>What a key the viewer uses is sent as, from the page to the viewer (WebView2's web message).</summary>
+    public const string KeyEscape = "Escape", KeyPrevious = "ArrowLeft", KeyNext = "ArrowRight";
+
+    /// <summary>Test seam: opens the written page. The real one is the default browser, through ShellOpen.</summary>
+    internal static Func<string, bool> OpenPage { get; set; } = path => ShellOpen.Open(path, "SteamMedia", "a trailer page");
+
+    /// <summary>
+    /// Writes the trailer's page and opens it in the browser. False, and nothing opened, for a stream that isn't on
+    /// Steam's own servers or a page that couldn't be written; the caller then opens the store page instead.
+    /// </summary>
+    public static bool Open(string streamUrl, string trailerName, string gameName, string? storeUrl, string? directory = null) =>
+        Write(streamUrl, trailerName, gameName, storeUrl, embedded: false, directory) is { } page && OpenPage(page);
+
+    /// <summary>
+    /// Writes the trailer's page, with the player and its licence beside it, and returns its path; null for a stream that
+    /// isn't on Steam's own servers or a page that couldn't be written. <paramref name="embedded"/> is the viewer's page.
+    /// </summary>
+    public static string? Write(string streamUrl, string trailerName, string gameName, string? storeUrl, bool embedded, string? directory = null)
+    {
+        if (!SteamMetadataService.IsSteamMediaUrl(streamUrl)) return null;
+        string folder = directory ?? PageDirectory;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            WriteBundled(folder, PlayerFile);
+            WriteBundled(folder, LicenceFile);
+            string page = Path.Combine(folder, PageName(streamUrl, embedded));
+            File.WriteAllText(page, Html(streamUrl, trailerName, gameName, storeUrl, embedded), new UTF8Encoding(false));
+            return page;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LoggingService.Warn("SteamMedia", $"Couldn't write the trailer page for '{trailerName}': {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>One page per trailer (and per kind), named from its stream's address, so trailers opened one after the other each keep theirs.</summary>
+    internal static string PageName(string streamUrl, bool embedded = false)
+    {
+        string path = new Uri(streamUrl).AbsolutePath;
+        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(path)))[..16].ToLowerInvariant();
+        return (embedded ? "viewer-" : "trailer-") + hash + ".html";
+    }
+
+    /// <summary>
+    /// The page: the trailer on the app's own background, the browser's controls, and a line offering the store page when
+    /// the stream won't play. The browser's page has the trailer's and game's names as its title; the viewer's has none
+    /// (the viewer shows them), starts playing at once, with sound, and sends Esc, Left and Right to the viewer (Space and
+    /// Enter pause and resume here). Every value from Steam is encoded for where it goes (HTML text, or a JSON string in
+    /// the script), and the store link is only ever Steam's store.
+    /// </summary>
+    internal static string Html(string streamUrl, string trailerName, string gameName, string? storeUrl, bool embedded = false)
+    {
+        string title = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(gameName) ? trailerName : $"{trailerName} · {gameName}");
+        string src = JsonSerializer.Serialize(streamUrl);
+        string store = storeUrl != null && storeUrl.StartsWith("https://store.steampowered.com/", StringComparison.OrdinalIgnoreCase)
+            ? WebUtility.HtmlEncode(storeUrl)
+            : string.Empty;
+        string storeLink = store.Length > 0 ? $" <a href=\"{store}\">Open the Steam store page</a>, where it plays too." : string.Empty;
+        string heading = embedded ? string.Empty : $"<h1>{title}</h1>";
+        string background = embedded ? "transparent" : Css("BrushBackground");
+        string keys = embedded
+            ? $$"""
+              // The viewer's keys go to the viewer, wherever focus is in the page; Space and Enter pause and resume here.
+              const toViewer = new Set([{{JsonSerializer.Serialize(KeyEscape)}}, {{JsonSerializer.Serialize(KeyPrevious)}}, {{JsonSerializer.Serialize(KeyNext)}}]);
+              document.addEventListener("keydown", (event) => {
+                if (toViewer.has(event.key)) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(event.key);
+                } else if (event.key === " " || event.key === "Enter") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  togglePause();
+                }
+              }, true);
+              """
+            : string.Empty;
+
+        return $$"""
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+            <meta charset="utf-8">
+            <title>{{title}}</title>
+            <style>
+              html, body { margin: 0; height: 100%; background: {{background}}; color: {{Css("BrushTextPrimary")}}; font-family: "Segoe UI", sans-serif; overflow: hidden; }
+              body { display: flex; flex-direction: column; }
+              h1 { font-size: 16px; font-weight: 600; margin: 12px 16px; }
+              video { flex: 1; min-height: 0; width: 100%; background: {{background}}; outline: none; }
+              p { margin: 12px 16px; color: {{Css("BrushTextSecondary")}}; }
+              a { color: {{Css("BrushAccentText")}}; }
+            </style>
+            </head>
+            <body>
+            {{heading}}
+            <video id="trailer" controls playsinline></video>
+            <p id="failed" hidden>This trailer couldn't be played here.{{storeLink}}</p>
+            <script src="{{PlayerFile}}"></script>
+            <script>
+              const src = {{src}};
+              const video = document.getElementById("trailer");
+              const failed = () => { document.getElementById("failed").hidden = false; };
+              // A browser may hold back sound until the page is clicked: then the controls' Play starts it.
+              const play = () => video.play().catch(() => {});
+              window.togglePause = () => { if (video.paused) play(); else video.pause(); };
+              {{keys}}
+              if (window.Hls && Hls.isSupported()) {
+                const hls = new Hls();
+                hls.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) failed(); });
+                hls.on(Hls.Events.MANIFEST_PARSED, play);
+                hls.loadSource(src);
+                hls.attachMedia(video);
+              } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                video.src = src;
+                video.addEventListener("error", failed);
+                play();
+              } else {
+                failed();
+              }
+            </script>
+            </body>
+            </html>
+            """;
+    }
+
+    /// <summary>A Colors.xaml color as CSS, so the page sits in the app's theme.</summary>
+    private static string Css(string brushKey)
+    {
+        var c = AppPalette.ColorOf(brushKey);
+        return string.Format(CultureInfo.InvariantCulture, "rgba({0},{1},{2},{3:0.###})", c.R, c.G, c.B, c.A / 255.0);
+    }
+
+    /// <summary>Writes a bundled file beside the page, unless the same one is already there.</summary>
+    private static void WriteBundled(string folder, string name)
+    {
+        using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("TrailerPage/" + name)
+            ?? throw new IOException($"The bundled {name} is missing from TrayTrigger.");
+        string path = Path.Combine(folder, name);
+        if (File.Exists(path) && new FileInfo(path).Length == resource.Length) return;
+        using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+        resource.CopyTo(file);
+    }
+}

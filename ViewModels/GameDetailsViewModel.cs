@@ -192,6 +192,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(ShowSteamStoreButton));
                 OnPropertyChanged(nameof(LastUpdatedCaption));
                 OnPropertyChanged(nameof(ShowFreshness));
+                OnMediaDetailsChanged();
                 // Steam may only have linked the game now: a banner looked for by name is looked for by id.
                 if (value != null && _heroImage == null) _ = LoadHeroAsync();
             }

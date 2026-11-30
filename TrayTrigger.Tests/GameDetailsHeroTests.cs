@@ -299,7 +299,8 @@ public class GameDetailsHeroTests : IDisposable
     private static string HeroSizing()
     {
         string xaml = SourceTree.Read("Views/GameDetailsDialog.xaml");
-        var match = System.Text.RegularExpressions.Regex.Match(xaml, @"RatioHeightConverter\}, ConverterParameter='([^']+)'");
+        // The hero's MinHeight, not the Media tab's screenshot tiles, which keep their 16:9 with the same converter.
+        var match = System.Text.RegularExpressions.Regex.Match(xaml, @"MinHeight=""\{Binding ActualWidth[^""]*RatioHeightConverter\}, ConverterParameter='([^']+)'");
         Assert.True(match.Success, "The hero's RatioHeightConverter sizing was not found in GameDetailsDialog.xaml.");
         return match.Groups[1].Value;
     }

@@ -47,6 +47,6 @@ Re-checks every game, including ones that already have a cover. Use it after a g
 
 ## Where art is stored
 
-Downloaded posters and extracted icons are cached under the local app data folder shown in Settings > Diagnostics & Storage; hero banners are kept in a Heroes folder beside them. Clearing the cache forces everything to download again. Posters and hero banners you chose are kept with the covers and included in a backup.
+Downloaded posters and extracted icons are cached under the local app data folder shown in Settings > Diagnostics & Storage; hero banners are kept in a Heroes folder beside them, and the Media tab's trailer stills, screenshots and trailer pages in a Media folder (with WebView2's own files, for the trailer viewer, in a WebView2 folder). Clearing the cache forces everything to download again. Posters and hero banners you chose are kept with the covers and included in a backup.
 
 > SteamGridDB needs a free API key from steamgriddb.com; see SteamGridDB and RAWG keys for getting one. The key is stored encrypted in your settings file and only sent to SteamGridDB.
