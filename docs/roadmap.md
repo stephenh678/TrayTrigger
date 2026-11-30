@@ -63,7 +63,10 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 
 ## Planned for 2.1.0-beta.2 (added 2026-11-29)
 
-- **Keep a launcher TrayTrigger starts out of the way.** Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy
+- **Keep a launcher TrayTrigger starts out of the way.** **Held** (2026-11-29, owner's call): not needed now. Battle.net, the
+  one that popped up for him, has its own setting for it (Battle.net settings, "When I launch a game": minimize to the
+  system tray), which covers it with no code. Revisit only if another launcher keeps popping up. The plan, kept for then:
+  Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy
   (`/launchViaAutostart`) already start quietly; the EA app, Ubisoft Connect, Battle.net, Rockstar and Amazon Games
   have no switch for it and pop their window up. Plan: when TrayTrigger itself started the launcher to run a game,
   minimize that launcher's own windows as they appear, until the game's process starts (at most about 60 s).
