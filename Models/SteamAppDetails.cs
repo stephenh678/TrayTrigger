@@ -34,10 +34,17 @@ public class SteamAppDetails
 
     /// <summary>What a saved copy was fetched with. A copy older than <see cref="CurrentDataVersion"/> is missing something
     /// the page now shows, so it is fetched again the next time the page opens, once, whatever the refresh interval says
-    /// (except Never). 1: before 1.7.6; 2: the review rating counted from Steam's histogram.</summary>
+    /// (except Never). 1: before 1.7.6; 2: the review rating counted from Steam's histogram; 3: the screenshots and
+    /// trailers on the Media tab; 4: each trailer's stream, so it plays in the trailer viewer.</summary>
     public int DataVersion { get; set; }
 
-    public const int CurrentDataVersion = 2;
+    public const int CurrentDataVersion = 4;
+
+    /// <summary>The store page's screenshots, in Steam's order, for Game Details' Media tab. Only Steam's own image servers' addresses are kept.</summary>
+    public List<SteamScreenshot> Screenshots { get; set; } = new();
+
+    /// <summary>The store page's trailers, in Steam's order: a name, a still and the stream the trailer page plays.</summary>
+    public List<SteamTrailer> Trailers { get; set; } = new();
     public int? ReviewScorePercent { get; set; }
 
     public List<string> Genres { get; set; } = new();
@@ -56,4 +63,24 @@ public class SteamAppDetails
     /// <summary>When this entry was fetched from Steam (UTC). Default for entries written before
     /// the disk cache existed, which the freshness rule treats as stale.</summary>
     public DateTime FetchedUtc { get; set; }
+}
+
+/// <summary>One store-page screenshot: a small copy for the grid and the full-size one for the viewer.</summary>
+public class SteamScreenshot
+{
+    public string ThumbnailUrl { get; set; } = string.Empty;
+    public string FullUrl { get; set; } = string.Empty;
+}
+
+/// <summary>One store-page trailer: its name, a still from it, and its stream.</summary>
+public class SteamTrailer
+{
+    public string Name { get; set; } = string.Empty;
+    public string ThumbnailUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The trailer's H.264 HLS stream (Steam's <c>hls_h264</c>), which the trailer page plays (<see cref="Services.TrailerPage"/>),
+    /// in Game Details' trailer viewer or, without WebView2, in the browser. Empty when Steam lists none; the tile then opens the store page.
+    /// </summary>
+    public string StreamUrl { get; set; } = string.Empty;
 }

@@ -151,6 +151,11 @@ public class AppSettings
     public bool SearchOfficialTitleOnline { get; set; } = true;
     public double OnlineMatchConfidenceThreshold { get; set; } = 0.60;
     public bool AutoCategorizeFromSteam { get; set; } = true;
+    /// <summary>
+    /// With <see cref="AutoCategorizeFromSteam"/>: every genre the store lists becomes a category too, after the game's
+    /// own, when a game is added or its metadata is refreshed. Off by default, as it puts most games on several tabs.
+    /// </summary>
+    public bool AddAllStoreGenres { get; set; }
     public bool UseVerticalPosterArt { get; set; } = true;
     public bool UseSteamGridDbArt { get; set; } = false;
     public string SteamGridDbApiKey { get; set; } = string.Empty;
@@ -311,6 +316,9 @@ public class AppSettings
     /// </summary>
     public bool HasSeenLauncherDetectionPrompt { get; set; } = false;
     public string? SkippedUpdateVersion { get; set; }
+
+    /// <summary>The newest update already recorded in Activity &amp; History, so the daily check records each version once.</summary>
+    public string? UpdateRecordedVersion { get; set; }
 
     // The newest NVIDIA driver the user's last "Check for Newer Driver" found, kept so the notice
     // is still there after a restart. Cleared once that driver (or a newer one) is installed.

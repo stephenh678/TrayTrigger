@@ -817,6 +817,10 @@
                                                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
                                                                                        <Setter Property="Visibility" Value="Visible"/>
                                                                                    </DataTrigger>
+                                                                                   <!-- And while its menu is up (the menu takes the mouse), as on every other card. -->
+                                                                                   <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                                                                                       <Setter Property="Visibility" Value="Visible"/>
+                                                                                   </DataTrigger>
                                                                                    <!-- With details on hover the star is only there while the card has
                                                                                         focus, so tabbing on to it would hide it - the trap the Play button
                                                                                         below avoids the same way. Favorite stays on the right-click menu. -->
@@ -1086,6 +1090,11 @@
                                            </Style>
                                        </ItemsControl.Style>
 
+                                       <!-- The hovered card is drawn over its neighbours as it grows (the poster grids' container style). -->
+                                       <ItemsControl.ItemContainerStyle>
+                                           <StaticResource ResourceKey="PosterCardContainerStyle"/>
+                                       </ItemsControl.ItemContainerStyle>
+
                                        <ItemsControl.ItemsPanel>
                                            <ItemsPanelTemplate>
                                                <WrapPanel Orientation="Horizontal"/>
@@ -1094,7 +1103,9 @@
 
                                        <ItemsControl.ItemTemplate>
                                            <DataTemplate DataType="{x:Type vm:GameCardViewModel}">
-                                               <Border x:Name="IconCardBorder" CornerRadius="{DynamicResource RadiusCard}" 
+                                               <!-- Named CardBorder, as the poster card is, so the shared lift (PosterCardZoomIn) and heart
+                                                    (CardHoverHeart) find it. At 116x124 the lift grows it about 3 px a side, inside its 6 px margin. -->
+                                               <Border x:Name="CardBorder" CornerRadius="{DynamicResource RadiusCard}" RenderTransformOrigin="0.5,0.5" 
                                                        Background="{DynamicResource BrushSurface}" 
                                                        BorderBrush="{DynamicResource BrushBorder}" 
                                                        BorderThickness="1"
@@ -1102,6 +1113,9 @@
                                                        Cursor="Hand" Focusable="True" AutomationProperties.Name="{Binding Name}"
                                                        ContextMenu="{StaticResource GameItemContextMenu}"
                                                        ContextMenuOpening="OnCardContextMenuOpening">
+                                                   <Border.RenderTransform>
+                                                       <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                                   </Border.RenderTransform>
                                                    <!-- Cards are focusable so Tab reaches them: Enter opens Details
                                                         (same as click), Ctrl+Enter launches; the focus ring and the
                                                         Play button appear on keyboard focus as well as hover. -->
@@ -1123,27 +1137,10 @@
 
                                                        <!-- Top Badges -->
                                                        <DockPanel Grid.Row="0" Height="14">
-                                                           <Button DockPanel.Dock="Left" Command="{Binding ToggleFavoriteCommand}" Focusable="False"
-                                                                   Width="14" Height="14" Padding="0" Margin="0,0,3,0"
-                                                                   Background="Transparent" BorderThickness="0" Cursor="Hand"
-        AutomationProperties.Name="{Binding FavoriteMenuLabel}" ToolTip="{Binding FavoriteMenuLabel}" VerticalAlignment="Center">
-                                                               <Button.Template>
-                                                                   <ControlTemplate TargetType="Button">
-                                                                       <TextBlock x:Name="StarGlyph" Text="&#xE006;" FontFamily="{StaticResource IconFont}"
-                                                                                  FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
-                                                                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                       <ControlTemplate.Triggers>
-                                                                           <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                                                               <Setter TargetName="StarGlyph" Property="Text" Value="&#xE00B;"/>
-                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
-                                                                           </DataTrigger>
-                                                                           <Trigger Property="IsMouseOver" Value="True">
-                                                                               <Setter TargetName="StarGlyph" Property="Foreground" Value="{DynamicResource BrushFavorite}"/>
-                                                                           </Trigger>
-                                                                       </ControlTemplate.Triggers>
-                                                                   </ControlTemplate>
-                                                               </Button.Template>
-                                                           </Button>
+                                                           <!-- The heart: top right and shown on hover or a favorite, as on the poster cards. Declared
+                                                                before the launcher pill so it keeps its corner at a large text size. -->
+                                                           <Button DockPanel.Dock="Right" Style="{StaticResource CardHoverHeart}" Command="{Binding ToggleFavoriteCommand}" Focusable="False"
+                                                                   AutomationProperties.Name="{Binding FavoriteMenuLabel}" ToolTip="{Binding FavoriteMenuLabel}" VerticalAlignment="Center"/>
 
                                                            <!-- The card's one launcher pill; LauncherBadgePill colours it per launcher. -->
                                                            <Border Style="{StaticResource LauncherBadgePill}" Padding="4,0" HorizontalAlignment="Left">
@@ -1202,10 +1199,10 @@
                                                                <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                                    <Style.Triggers>
-                                                                       <DataTrigger Binding="{Binding IsMouseOver, ElementName=IconCardBorder}" Value="True">
+                                                                       <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
                                                                            <Setter Property="Visibility" Value="Visible"/>
                                                                        </DataTrigger>
-                                                                       <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=IconCardBorder}" Value="True">
+                                                                       <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
                                                                            <Setter Property="Visibility" Value="Visible"/>
                                                                        </DataTrigger>
                                                                        <!-- Hidden while games are multi-selected: Play is a single-game action. -->
@@ -1221,29 +1218,50 @@
 
                                                <DataTemplate.Triggers>
                                                    <DataTrigger Binding="{Binding IsUnavailable}" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="Opacity" Value="0.82"/>
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushWarningBorder}"/>
+                                                       <Setter TargetName="CardBorder" Property="Opacity" Value="0.82"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushWarningBorder}"/>
                                                    </DataTrigger>
                                                    <DataTrigger Binding="{Binding IsNotInstalled}" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
                                                    </DataTrigger>
                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                       <Setter TargetName="IconCardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                                                    </Trigger>
                                                    <!-- Stays lit while the card's right-click menu is open (the menu takes the mouse). -->
                                                    <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                       <Setter TargetName="IconCardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                                                    </DataTrigger>
-                                                   <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=IconCardBorder}" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                       <Setter TargetName="IconCardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                                   <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
                                                    </DataTrigger>
                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                       <Setter TargetName="IconCardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                       <Setter TargetName="IconCardBorder" Property="BorderThickness" Value="2"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
                                                    </DataTrigger>
+                                                   <!-- The lift, as on the poster cards: in while pointed at or its menu is up, out otherwise,
+                                                        and none while Windows' Animation effects are off. -->
+                                                   <MultiDataTrigger>
+                                                       <MultiDataTrigger.Conditions>
+                                                           <Condition Value="True">
+                                                               <Condition.Binding>
+                                                                   <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                                                       <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                                                       <Binding Path="IsContextMenuOpen"/>
+                                                                   </MultiBinding>
+                                                               </Condition.Binding>
+                                                           </Condition>
+                                                           <Condition Binding="{Binding Path=(views:Motion.IsEnabled)}" Value="True"/>
+                                                       </MultiDataTrigger.Conditions>
+                                                       <MultiDataTrigger.EnterActions>
+                                                           <BeginStoryboard Storyboard="{StaticResource PosterCardZoomIn}"/>
+                                                       </MultiDataTrigger.EnterActions>
+                                                       <MultiDataTrigger.ExitActions>
+                                                           <BeginStoryboard Storyboard="{StaticResource PosterCardZoomOut}"/>
+                                                       </MultiDataTrigger.ExitActions>
+                                                   </MultiDataTrigger>
                                                </DataTemplate.Triggers>
                                            </DataTemplate>
                                        </ItemsControl.ItemTemplate>
@@ -1613,7 +1631,9 @@
                                 window's click-away (Window_PreviewMouseDown) leaves the selection alone. -->
                            <Border x:Name="SelectionBar" Style="{StaticResource SelectionBarStyle}"
                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
-                               <StackPanel Orientation="Horizontal">
+                               <!-- Wraps onto a second line in a narrow window or at a large text size, rather than
+                                    cutting off More and Clear at the ends. -->
+                               <WrapPanel Orientation="Horizontal">
                                    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0"
                                               Foreground="{DynamicResource BrushTextPrimary}"/>
                                    <Button Command="{Binding BatchFavoriteCommand}" Style="{StaticResource SelectionBarButton}"
@@ -1628,6 +1648,14 @@
                                        <StackPanel Orientation="Horizontal">
                                            <TextBlock Text="&#xE8EC;" Style="{StaticResource SelectionBarGlyph}"/>
                                            <TextBlock Text="Change Category..."/>
+                                       </StackPanel>
+                                   </Button>
+                                   <!-- Beside Change Category, as the two sit together in every menu. -->
+                                   <Button Command="{Binding BatchCollectionsCommand}" Style="{StaticResource SelectionBarButton}"
+                                           AutomationProperties.Name="Change Collections">
+                                       <StackPanel Orientation="Horizontal">
+                                           <TextBlock Text="&#xE8F1;" Style="{StaticResource SelectionBarGlyph}"/>
+                                           <TextBlock Text="Change Collections..."/>
                                        </StackPanel>
                                    </Button>
                                    <Button Command="{Binding BatchHideCommand}" Style="{StaticResource SelectionBarButton}"
@@ -1652,7 +1680,7 @@
                                            <TextBlock Text="Clear"/>
                                        </StackPanel>
                                    </Button>
-                               </StackPanel>
+                               </WrapPanel>
                            </Border>
 
                            <!-- Floating Non-Blocking Undo Toast. The 10-second window pauses while the

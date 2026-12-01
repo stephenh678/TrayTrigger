@@ -83,6 +83,21 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
+    public void SaveAndDiscard_KeepTheTabYouWereOn() => StaThread.Run(() =>
+    {
+        var (vm, _) = Open(Game());
+        vm.ShowSettings(GameEditSection.Performance);
+        vm.EditViewModel!.Name = "Hades II";
+        vm.EditViewModel.SaveCommand.Execute(null);
+        Assert.Equal(GameEditSection.Performance, vm.EditViewModel!.SelectedSection);
+
+        vm.EditViewModel.SelectedSection = GameEditSection.Display;
+        vm.EditViewModel.Name = "Hades III";
+        vm.EditViewModel.CancelCommand.Execute(null);
+        Assert.Equal(GameEditSection.Display, vm.EditViewModel!.SelectedSection);
+    });
+
+    [Fact]
     public void Save_WritesOntoTheGame_StaysOnThePage_AndStartsTheEditorAgainClean() => StaThread.Run(() =>
     {
         var game = Game();
@@ -299,7 +314,8 @@ public class GameDetailsHeroTests : IDisposable
     private static string HeroSizing()
     {
         string xaml = SourceTree.Read("Views/GameDetailsDialog.xaml");
-        var match = System.Text.RegularExpressions.Regex.Match(xaml, @"RatioHeightConverter\}, ConverterParameter='([^']+)'");
+        // The hero's MinHeight, not the Media tab's screenshot tiles, which keep their 16:9 with the same converter.
+        var match = System.Text.RegularExpressions.Regex.Match(xaml, @"MinHeight=""\{Binding ActualWidth[^""]*RatioHeightConverter\}, ConverterParameter='([^']+)'");
         Assert.True(match.Success, "The hero's RatioHeightConverter sizing was not found in GameDetailsDialog.xaml.");
         return match.Groups[1].Value;
     }

@@ -73,17 +73,15 @@
     <Grid>
             <!-- RIGHT COLUMN: TABS, THEN THE CONFIGURATION CARDS (SCROLLABLE) -->
             <DockPanel>
-            <!-- All + one tab per card, as in Settings and System. Every card stays loaded and only
+            <!-- One tab per card, shown one at a time, as in Settings and System. Every card stays loaded and only
                  its visibility follows the tab, so edits, validation and bindings survive a switch.
                  Ctrl+Tab / Ctrl+Shift+Tab move between tabs (GameEditPanel.xaml.cs). -->
             <Border DockPanel.Dock="Top" Margin="14,0,4,10" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" HorizontalAlignment="Left"
                     views:ScrollToTop.Target="{Binding ElementName=EditScroll}">
-                <!-- A WrapPanel: six tabs outgrow the dialog at a large text size, and a second row beats a clipped last tab. -->
+                <!-- A WrapPanel: the tabs can outgrow the dialog at a large text size, and a second row beats a clipped last tab. -->
                 <WrapPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
-                    <Button Content="All" Command="{Binding SelectSectionCommand}" CommandParameter="All"
-                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAllSection}"/>
-                    <Button Content="Identity &amp; Library" Command="{Binding SelectSectionCommand}" CommandParameter="Identity" Margin="2,0,0,0"
+                    <Button Content="Identity &amp; Library" Command="{Binding SelectSectionCommand}" CommandParameter="Identity"
                             Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsIdentitySection}"/>
                     <Button Content="Artwork" Command="{Binding SelectSectionCommand}" CommandParameter="Artwork" Margin="2,0,0,0"
                             Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsArtworkSection}"/>
@@ -123,13 +121,72 @@
                                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
                             </StackPanel>
 
-                            <!-- Category -->
-                            <TextBlock Text="Category (choose existing or type a custom tag)" FontSize="{DynamicResource FontSizeBody}"
+                            <!-- Category and Collections: what the game is filed under, as pills, with the button that changes it
+                                 beside it (Edit Tool's Which Games layout). Each opens the Library's own dialog; both wait for Save.
+                                 The buttons share one width so the two rows of pills line up. -->
+                            <StackPanel Grid.IsSharedSizeScope="True">
+                            <TextBlock Text="Categories" FontSize="{DynamicResource FontSizeBody}"
                                        Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
-                            <ComboBox AutomationProperties.Name="Category" ItemsSource="{Binding ExistingCategories}"
-                                      Text="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      IsEditable="True"
-                                      Style="{StaticResource ModernComboBox}" Margin="0,0,0,10"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="FiledUnderButton"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="1" Content="Change Category..." Click="ChangeCategory_Click"
+                                        AutomationProperties.Name="Change this game's category"
+                                        Style="{StaticResource ModernOutlineButton}" Margin="12,0,0,0" VerticalAlignment="Top"/>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <!-- One pill per category, the first (set when the game was added) first, as Collections shows its own. -->
+                                    <ItemsControl ItemsSource="{Binding CategoryNames}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource SpecLivePill}" Margin="0,2,6,2">
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Style="{StaticResource SpecStaticPill}" Margin="0,2,6,2"
+                                            Visibility="{Binding IsUncategorized, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="Uncategorized"/>
+                                    </Border>
+                                </WrapPanel>
+                            </Grid>
+
+                            <TextBlock Text="Collections" FontSize="{DynamicResource FontSizeBody}"
+                                       Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="FiledUnderButton"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="1" Content="Change Collections..." Click="ChooseCollections_Click"
+                                        AutomationProperties.Name="Change the collections this game is in"
+                                        Style="{StaticResource ModernOutlineButton}" Margin="12,0,0,0" VerticalAlignment="Top"/>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Not in any collection." FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                               VerticalAlignment="Center" Margin="0,2,0,2"
+                                               Visibility="{Binding HasNoCollections, Converter={StaticResource BoolToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding Collections}" Focusable="False"
+                                                  Visibility="{Binding HasCollections, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <!-- Wraps: a collection's name is the player's own, and may be longer than the room beside the button. -->
+                                                <Border Style="{StaticResource SpecLivePill}" Margin="0,2,6,2">
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </WrapPanel>
+                            </Grid>
+                            </StackPanel>
 
                             <!-- Hidden is a library-visibility flag like the category, so it lives here rather
                                  than in a card of its own at the bottom. -->
@@ -677,7 +734,7 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- CARD 3c: DISPLAY AND SOUND - everything to do with the screens and speakers a game runs on, in one card, on its own Display tab and after the Performance cards on All:
+                    <!-- CARD 3c: DISPLAY AND SOUND - everything to do with the screens and speakers a game runs on, in one card, on its own Display tab:
                          which monitor, its resolution and refresh rate, making it the main display, keeping the mouse on it,
                          dimming the others, the sound output and the microphone. The lists are always there and disabled, with a note
                          saying why, when there is nothing to choose between; the options that need two monitors show only with two. -->

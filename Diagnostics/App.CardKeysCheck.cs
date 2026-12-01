@@ -45,7 +45,7 @@ public partial class App
                 main.SettingsVM.LibraryViewMode = mode;
                 Settle(window);
                 var cards = Descendants(page).OfType<Border>()
-                    .Where(b => b.IsVisible && b.Focusable && b.DataContext is GameCardViewModel && (b.Name == "CardBorder" || b.Name == "IconCardBorder"))
+                    .Where(b => b.IsVisible && b.Focusable && b.DataContext is GameCardViewModel && b.Name == "CardBorder")
                     .ToList();
                 report.AppendLine($"## {mode}: {cards.Count} cards realised");
                 if (cards.Count == 0) continue;
@@ -59,7 +59,7 @@ public partial class App
                     if (f == null) return "nothing focused";
                     int index = f.DataContext is GameCardViewModel g ? games.IndexOf(g) : -1;
                     string at = index >= 0 ? $"game {index} (row {index / perRow}, col {index % perRow})" : "not a game";
-                    string what = f is Border { Name: "CardBorder" or "IconCardBorder" } ? "card" : $"{f.GetType().Name} '{f.Name}' {(f as ContentControl)?.Content}";
+                    string what = f is Border { Name: "CardBorder" } ? "card" : $"{f.GetType().Name} '{f.Name}' {(f as ContentControl)?.Content}";
                     return $"{what}, {at}";
                 }
 

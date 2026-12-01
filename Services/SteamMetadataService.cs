@@ -252,7 +252,11 @@ public partial class SteamMetadataService
     /// a different message for that case (rather than "check your internet connection") can pass
     /// this instead of the two outcomes being indistinguishable through the null return alone.
     /// </param>
-    public async Task<SteamAppDetails?> GetAppDetailsAsync(string appId, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken cancellationToken = default, Action<bool>? onNoStoreData = null)
+    /// <param name="keepPoster">
+    /// With <paramref name="forceRefresh"/>: fresh details, but the poster already saved is kept and nothing is downloaded
+    /// for it (Refresh All Game Info, which leaves art to Refresh All Game Posters).
+    /// </param>
+    public async Task<SteamAppDetails?> GetAppDetailsAsync(string appId, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken cancellationToken = default, Action<bool>? onNoStoreData = null, bool keepPoster = false)
     {
         if (string.IsNullOrWhiteSpace(appId))
             return null;
@@ -325,7 +329,9 @@ public partial class SteamMetadataService
                 await FetchNewsItemsAsync(trimmedId, details, cancellationToken).ConfigureAwait(false);
 
                 // 4. Download and cache Cover Image (Poster 600x900 or Header)
-                string? cachedCover = await DownloadAndCachePosterAsync(trimmedId, details.HeaderImageUrl ?? details.CapsuleImageUrl, steamGridDbApiKey, forceRefresh, cancellationToken).ConfigureAwait(false);
+                string? cachedCover = keepPoster
+                    ? KeptPosterPath(trimmedId)
+                    : await DownloadAndCachePosterAsync(trimmedId, details.HeaderImageUrl ?? details.CapsuleImageUrl, steamGridDbApiKey, forceRefresh, cancellationToken).ConfigureAwait(false);
                 details.CoverImagePath = cachedCover;
 
                 // Only cache genuinely successful lookups. A transient failure or a
@@ -464,6 +470,8 @@ public partial class SteamMetadataService
             }
         }
 
+        ParseMedia(data, details);
+
         // PC Requirements
         if (data.TryGetProperty("pc_requirements", out var pcr) && pcr.ValueKind == JsonValueKind.Object)
         {
@@ -479,6 +487,57 @@ public partial class SteamMetadataService
             }
         }
     }
+
+    /// <summary>
+    /// The screenshots and trailers for Game Details' Media tab, from the same answer as the rest of the page. A trailer
+    /// keeps its name, its still and its H.264 HLS stream (played by the trailer page, in the trailer viewer or the
+    /// browser; Steam lists no plain video file any more). Anything not on Steam's own servers (<see cref="IsSteamMediaUrl"/>) is left out, so
+    /// neither the tab nor the trailer page fetches from anywhere else; a stream that isn't is dropped, not the trailer.
+    /// </summary>
+    internal static void ParseMedia(JsonElement data, SteamAppDetails details)
+    {
+        details.Trailers.Clear();
+        details.Screenshots.Clear();
+
+        if (data.TryGetProperty("movies", out var movies) && movies.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var movie in movies.EnumerateArray())
+            {
+                if (movie.ValueKind != JsonValueKind.Object) continue;
+                string? still = StringOf(movie, "thumbnail");
+                if (!IsSteamMediaUrl(still)) continue;
+                string name = CleanHtmlText(StringOf(movie, "name") ?? string.Empty).Trim();
+                string? stream = StringOf(movie, "hls_h264");
+                details.Trailers.Add(new SteamTrailer
+                {
+                    Name = name.Length > 0 ? name : "Trailer",
+                    ThumbnailUrl = still!,
+                    StreamUrl = IsSteamMediaUrl(stream) ? stream! : string.Empty
+                });
+            }
+        }
+
+        if (data.TryGetProperty("screenshots", out var shots) && shots.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var shot in shots.EnumerateArray())
+            {
+                if (shot.ValueKind != JsonValueKind.Object) continue;
+                string? thumb = StringOf(shot, "path_thumbnail");
+                string? full = StringOf(shot, "path_full");
+                if (!IsSteamMediaUrl(thumb) || !IsSteamMediaUrl(full)) continue;
+                details.Screenshots.Add(new SteamScreenshot { ThumbnailUrl = thumb!, FullUrl = full! });
+            }
+        }
+
+        static string? StringOf(JsonElement e, string name) =>
+            e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+    }
+
+    /// <summary>An https address on Steam's own servers (*.steamstatic.com), where every store screenshot, trailer still and trailer stream is.</summary>
+    internal static bool IsSteamMediaUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.Host.EndsWith(".steamstatic.com", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Fewer reviews than this have no percentage worth showing: Steam itself says only how many there are.</summary>
     internal const int MinReviewsForPercent = 10;
@@ -607,6 +666,15 @@ public partial class SteamMetadataService
         {
             // Non-fatal
         }
+    }
+
+    /// <summary>The poster already saved for an App ID, untouched: its file, or the one the saved details name; null when there is none.</summary>
+    private static string? KeptPosterPath(string appId)
+    {
+        if (!UrlProtocolHelper.IsValidSteamAppId(appId)) return null;
+        string localPath = Path.Combine(CoversDirectory, $"{appId}.jpg");
+        if (File.Exists(localPath)) return localPath;
+        return TryGetCached(appId, out var previous) ? previous?.CoverImagePath : null;
     }
 
     public async Task<string?> DownloadAndCachePosterAsync(string appId, string? fallbackUrl = null, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken ct = default)

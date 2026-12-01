@@ -144,12 +144,30 @@ public partial class ToolsView : UserControl
         if (sender is not FrameworkElement element || element.DataContext is not ToolCardViewModel card || ViewModel is not { } viewModel) return;
 
         bool batch = viewModel.HasMultipleSelection && viewModel.SelectedTools.Contains(card);
+
+        // A card left marked by a menu that closed without raising Closed is cleared first. The batch menu
+        // marks no card: the selection already shows what it applies to, and lifting the one under the
+        // cursor would read as if the menu were about it alone (the Library does the same).
+        if (_contextMenuCard != null) _contextMenuCard.IsContextMenuOpen = false;
+        _contextMenuCard = batch ? null : card;
+        if (!batch) card.IsContextMenuOpen = true;
+
         var menu = (ContextMenu)Resources[batch ? "ToolBatchContextMenu" : "ToolItemContextMenu"];
         menu.DataContext = batch ? viewModel : card;
         menu.PlacementTarget = element;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen = true;
         e.Handled = true;
+    }
+
+    /// <summary>The card whose own right-click menu is open, if any (see <see cref="ToolCardViewModel.IsContextMenuOpen"/>).</summary>
+    private ToolCardViewModel? _contextMenuCard;
+
+    private void OnCardContextMenuClosed(object sender, RoutedEventArgs e)
+    {
+        if (_contextMenuCard == null) return;
+        _contextMenuCard.IsContextMenuOpen = false;
+        _contextMenuCard = null;
     }
 
     /// <summary>The selection bar's More: the batch right-click menu, opened above the bar.</summary>

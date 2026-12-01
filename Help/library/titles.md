@@ -19,6 +19,8 @@ When you add a game from an exe, a shortcut, or a folder scan, TrayTrigger has t
 
 With Automatically categorize on, a newly added game that matched a Steam listing is placed in a category named after its primary genre, such as Action or Strategy, instead of Uncategorized. Existing games are not changed.
 
+Under it, **Add every store genre as a category** (off to begin with) gives a game every genre its store lists as a category too, after its own, when it's added or you refresh it (Refresh Poster & Metadata, or Refresh All Game Info in Settings > Library & Art > Art & Info Sources for every game). A game then shows on each of those tabs; its card, sort and tray menu keep its first category. Take a genre off in Change Category; refreshing the game adds it again.
+
 ## Fixing a wrong result
 
 Open Edit Game. Type the correct name, or use Identity & Library > Online Match: Change Match... picks the right Steam listing, and Enter an App ID takes one from the store page URL (click Fetch by ID). The ticked boxes (Title, Genre, Poster) are what it replaces. Fetch name from exe re-runs the local guess.

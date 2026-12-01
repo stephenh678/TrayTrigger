@@ -240,6 +240,42 @@ public partial class SettingsViewModel
         }
     }
 
+    /// <summary>Refresh All Game Info: fresh store details and categories for every game, its progress beside the button.</summary>
+    private async Task RefreshAllInfoAsync()
+    {
+        if (_onRequestRefreshAllInfo == null || IsRefreshingAllInfo)
+            return;
+
+        IsRefreshingAllInfo = true;
+        try
+        {
+            await _onRequestRefreshAllInfo(new Progress<string>(msg => InfoRefreshStatus = msg));
+        }
+        finally
+        {
+            IsRefreshingAllInfo = false;
+        }
+    }
+
+    private bool _isRefreshingAllInfo;
+    public bool IsRefreshingAllInfo
+    {
+        get => _isRefreshingAllInfo;
+        private set { _isRefreshingAllInfo = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanRefreshAllInfo)); }
+    }
+
+    public bool CanRefreshAllInfo => !IsRefreshingAllInfo;
+
+    private string _infoRefreshStatus = string.Empty;
+    public string InfoRefreshStatus
+    {
+        get => _infoRefreshStatus;
+        private set { _infoRefreshStatus = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasInfoRefreshStatus)); }
+    }
+
+    /// <summary>The progress line under Refresh All Game Info takes no room until there is something to say.</summary>
+    public bool HasInfoRefreshStatus => _infoRefreshStatus.Length > 0;
+
     /// <summary>The RAWG key when the feature is enabled and a key is set, else null - the details
     /// window uses this to decide whether the RAWG source is available for the toggle.</summary>
     public string? RawgApiKeyOrNull =>
@@ -258,8 +294,11 @@ public partial class SettingsViewModel
     public string PosterRefreshStatus
     {
         get => _posterRefreshStatus;
-        private set { _posterRefreshStatus = value; OnPropertyChanged(); }
+        private set { _posterRefreshStatus = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasPosterRefreshStatus)); }
     }
+
+    /// <summary>The progress line under Refresh All Game Posters takes no room until there is something to say.</summary>
+    public bool HasPosterRefreshStatus => _posterRefreshStatus.Length > 0;
 
     public string? SteamGridDbApiKeyOrNull =>
         _settings.UseSteamGridDbArt && !string.IsNullOrWhiteSpace(_settings.SteamGridDbApiKey)

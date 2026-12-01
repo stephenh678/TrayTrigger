@@ -208,6 +208,29 @@
             </Setter>
         </Style>
 
+        <!-- The card lift: a card grows slightly under the pointer, like the Xbox dashboard's tiles. The Library's
+             poster and Compact Icons cards and the Tools page's Large and Small Icons cards all name their card "CardBorder"
+             and give it a ScaleTransform, so this one pair drives them all. 1.05 mostly grows a card into its own margin (a 184x276
+             poster about 4.6 px a side, a 132x144 tool card about 3.5), and a RenderTransform doesn't touch layout,
+             so nothing reflows. Out is quicker than in: a slow shrink feels sluggish when sweeping across a row.
+             Every one of them skips it while Windows' Animation effects are off (Views/Motion.cs). -->
+        <Storyboard x:Key="PosterCardZoomIn">
+            <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.05" Duration="0:0:0.16">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.05" Duration="0:0:0.16">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+        <Storyboard x:Key="PosterCardZoomOut">
+            <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.0" Duration="0:0:0.12">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.0" Duration="0:0:0.12">
+                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
         <!-- The Play button, everywhere a game (or a tool) starts: the accent button with the play glyph before its word, as
              game launchers have it. Content is the word: "Play" for games, "Launch" for tools. Game Details' Play is the same
              button made larger and split (SplitAccentHalf). Hover, pressed and the focus ring are the accent button's own. -->
@@ -645,6 +668,24 @@
             <Setter Property="Width" Value="16"/>
             <Setter Property="Height" Value="16"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+        </Style>
+
+        <!-- The heart on a small card (the Library's Compact Icons, the Tools page's Large and Small Icons): always on a
+             favorite, otherwise only while the card is pointed at or its menu is up, as on the poster cards. Hidden rather
+             than collapsed, so nothing beside it moves. The card templates name their card "CardBorder". -->
+        <Style x:Key="CardHoverHeart" TargetType="Button" BasedOn="{StaticResource FavoriteToggleButtonSmall}">
+            <Setter Property="Visibility" Value="Hidden"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Modern Search & Input TextBox with Placeholder Support -->

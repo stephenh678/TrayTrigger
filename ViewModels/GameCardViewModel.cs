@@ -32,7 +32,7 @@ public class GameCardViewModel : ViewModelBase
     private readonly Action<GameCardViewModel>? _onToggleSelect;
     private readonly Action<GameCardViewModel>? _onRangeSelect;
     /// <summary>Persist-and-refresh for the context menu's cascading quick settings (profile, cores,
-    /// elevation, close-launcher) - the same fields Edit Game Properties writes, reached without
+    /// elevation, close-launcher) - the same fields Edit Game writes, reached without
     /// opening it.</summary>
     private readonly Action<GameCardViewModel>? _onQuickSettingChanged;
     private readonly Func<bool>? _getUseVerticalPosterArt;
@@ -152,7 +152,7 @@ public class GameCardViewModel : ViewModelBase
             OnPropertyChanged(nameof(HideMenuLabel));
             _onToggleHidden?.Invoke(this);
         });
-        // Cascading quick settings: the same fields Edit Game Properties writes, reached from the
+        // Cascading quick settings: the same fields Edit Game writes, reached from the
         // context menu without a dialog. Each one writes the entry, notifies its own check marks,
         // and hands off to the library to save.
         SetProfileCommand = new RelayCommand(p =>

@@ -46,6 +46,7 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly Action? _onHotkeySettingChanged;
     private readonly Func<bool, Task>? _onRequestEnrichLibrary;
     private readonly Func<IProgress<string>, Task>? _onRequestRefreshAllPosters;
+    private readonly Func<IProgress<string>, Task>? _onRequestRefreshAllInfo;
     private readonly Action? _onRequestOpenScanForGames;
     private readonly Func<Task>? _onCheckForUpdates;
     private readonly Func<string>? _getUpdateStatusText;
@@ -228,6 +229,7 @@ public partial class SettingsViewModel : ViewModelBase
     public ICommand OpenRawgSiteCommand { get; }
     public ICommand OpenScanForGamesCommand { get; }
     public ICommand RefreshAllPostersCommand { get; }
+    public ICommand RefreshAllInfoCommand { get; }
     public ICommand AddScanLocationCommand { get; }
     public ICommand RemoveScanLocationCommand { get; }
     public ICommand RefreshSteamScanLocationsCommand { get; }
@@ -270,6 +272,7 @@ public partial class SettingsViewModel : ViewModelBase
         Action? onHotkeySettingChanged = null,
         Func<bool, Task>? onRequestEnrichLibrary = null,
         Func<IProgress<string>, Task>? onRequestRefreshAllPosters = null,
+        Func<IProgress<string>, Task>? onRequestRefreshAllInfo = null,
         Action? onRequestOpenScanForGames = null,
         Func<Task>? onCheckForUpdates = null,
         Func<string>? getUpdateStatusText = null,
@@ -288,6 +291,7 @@ public partial class SettingsViewModel : ViewModelBase
         _onHotkeySettingChanged = onHotkeySettingChanged;
         _onRequestEnrichLibrary = onRequestEnrichLibrary;
         _onRequestRefreshAllPosters = onRequestRefreshAllPosters;
+        _onRequestRefreshAllInfo = onRequestRefreshAllInfo;
         _onRequestOpenScanForGames = onRequestOpenScanForGames;
         _onCheckForUpdates = onCheckForUpdates;
         _getUpdateStatusText = getUpdateStatusText;
@@ -353,6 +357,7 @@ public partial class SettingsViewModel : ViewModelBase
         });
         RebuildIgnoredGamePathRows();
         RefreshAllPostersCommand = new AsyncRelayCommand(RefreshAllPostersAsync);
+        RefreshAllInfoCommand = new AsyncRelayCommand(RefreshAllInfoAsync);
 
         SteamGridDbKeyCheck = new ApiKeyCheckViewModel("SteamGridDB", () => _settings.SteamGridDbApiKey, SteamGridDbService.CheckApiKeyAsync);
         SteamGridDbKeyCheck.KeyAccepted += OnSteamGridDbKeyAccepted;
@@ -833,6 +838,21 @@ public partial class SettingsViewModel : ViewModelBase
                 {
                     _ = _onRequestEnrichLibrary?.Invoke(false);
                 }
+            }
+        }
+    }
+
+    /// <summary>Settings > Launchers: every store genre as a category too. Applies as games are added or refreshed.</summary>
+    public bool AddAllStoreGenres
+    {
+        get => _settings.AddAllStoreGenres;
+        set
+        {
+            if (_settings.AddAllStoreGenres != value)
+            {
+                _settings.AddAllStoreGenres = value;
+                OnPropertyChanged();
+                AutoSaveSettings();
             }
         }
     }

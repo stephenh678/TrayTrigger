@@ -222,6 +222,7 @@ public partial class MainViewModel : ViewModelBase
             onHotkeySettingChanged: UpdateHotkeys,
             onRequestEnrichLibrary: retryForRawg => Import.EnrichLibraryAsync(retryForRawg),
             onRequestRefreshAllPosters: progress => Import.RefreshAllPostersAsync(progress),
+            onRequestRefreshAllInfo: progress => Import.RefreshAllGameInfoAsync(progress),
             onRequestOpenScanForGames: () => _ = Import.ScanForGamesAsync(),
             onCheckForUpdates: () => Update.CheckForUpdatesAsync(true),
             getUpdateStatusText: () => Update.UpdateStatusBadgeText,
@@ -1119,7 +1120,19 @@ public partial class MainViewModel : ViewModelBase
         // too - not on Save Changes, which the player may never press.
         persistLibrary: () => Library.SaveGamesOnly(),
         // The Enable scripts switch in the Scripts notice: the Settings switch itself, saved and set up at once.
-        setScriptsEnabled: on => SettingsVM.EnableGameScripts = on);
+        setScriptsEnabled: on => SettingsVM.EnableGameScripts = on,
+        // Collections live on the games; the library adds and removes them so its tabs and the tools limited to one follow.
+        knownCollections: Library.CollectionNames(),
+        validateNewCollection: Library.ValidateNewCollectionName,
+        validateNewCategory: Library.ValidateNewCategoryName,
+        applyCollections: (g, add, remove) =>
+        {
+            var card = Library.Games.FirstOrDefault(c => ReferenceEquals(c.Game, g));
+            if (card != null) Library.ApplyCollections([card], add, remove);
+            else g.Collections = (g.Collections ?? new List<string>())
+                .Where(c => !remove.Contains(c, StringComparer.OrdinalIgnoreCase))
+                .Concat(add).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        });
 
     // --- Forwarded to LibraryViewModel ---
     public void SaveLibrary([CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "") => Library.SaveLibrary(callerMember, callerFile);

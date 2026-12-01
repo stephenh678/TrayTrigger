@@ -38,11 +38,11 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## Categories, favorites and sorting
 
-- Tools have their own categories, separate from game categories. Set one with Change Category... or in Edit Tool; the picker suggests the categories your tools already use.
+- Tools have their own categories, separate from game categories. Set one with Change Category..., from the right-click menu or beside Category in Edit Tool: pick one your tools already use, or type a new one and press Add.
 - The tabs are All Tools, Favorites, then each category A to Z. A category tab disappears when its last tool leaves it. To see the tools that start with games or close for them, tick Starts with games or Closes for games in the filter button.
-- Click the heart on a tool to make it a favorite.
+- Click the heart on a tool to make it a favorite. In Large Icons and Small Icons the heart shows on a favorite, and on any other tool while you point at it.
 - Sort the page by Name, Type, Category, Favorites First, With Games First (tools that start with games, then those that close for them, then the rest), Recently Used (the tools TrayTrigger started last, from the page, the tray, a hotkey or with a game) Recently Added, or Hotkey (tools with a hotkey first). The arrow button beside the sort box turns the order round, as on the Library page: Z to A, or oldest first. Favorites and the tools that go with games stay at the top either way, and tools never used stay at the end. The tray's Tools submenu keeps its own order, set in Settings. Tools added before 2.0.0 have no added date, so Recently Added lists them after the newer ones, A to Z. Search matches a tool's name, category, program path or Store app ID.
-- Three views: Large Icons, Small Icons and List. The page remembers the view, sort and tab you last used.
+- Three views: Large Icons, Small Icons and List. The page remembers the view, sort and tab you last used. In Large Icons and Small Icons a card grows slightly while you point at it, as the Library's posters do, unless Windows' Animation effects are off.
 - The List view has columns, like the Library's Details List: Tool (point at a name to see where it starts from), Type (Program, Script or Store app), Category, With Games (Starts or Closes, and the collections it is limited to), Last Used and Hotkey, with a Launch button at the end. Click a column header to sort by it, and again to reverse it. Drag the line at a column's right edge to resize it, double-click the line to fit the column to what is in it, or right-click the header row for Size Column to Fit, Size All Columns to Fit and Reset Column Widths. In a window narrower than about 1100, Type and Hotkey are left out so the names keep their room. Double-clicking a tool still launches it.
 
 ## Changing several tools at once
@@ -69,14 +69,14 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## Starting and closing with your games
 
-- Edit Tool asks what to do with the tool when you launch a game: nothing (the default), start it, or close it. Choose "Start it" and the tool starts just before any game TrayTrigger launches, unless it's already running. Tick "Close it when the game exits" too and the copy TrayTrigger started is closed again once your last game has closed.
+- Edit Tool's With Games tab asks what to do with the tool when you launch a game: nothing (the default), start it, or close it. Choose "Start it" and the tool starts just before any game TrayTrigger launches, unless it's already running. Tick "Close it when the game exits" too and the copy TrayTrigger started is closed again once your last game has closed. A script or Store app can't start or close with games, so its Edit Tool has no Launch and With Games buttons.
 - Choose "Close it" and the tool, say Discord or OneDrive, is closed just before any game TrayTrigger launches, so it isn't using memory and the graphics card while you play. Tick "Open it again when the game exits" too and it's started again once your last game has closed, unless you opened it yourself in the meantime.
 - A tool that starts with games shows the Library's controller icon, in blue, on its card; one that closes for them shows a grey power symbol. The filter button lists either set on its own.
 - The Starting and closing tools with your games topic has the details, including the permission prompts for a program that runs as administrator.
 
 ## Hotkeys
 
-- Give a tool a global hotkey in Edit Tool. It's recorded the same way as a game's, and a combination a game, the window hotkey or another app already uses is refused.
+- Give a tool a global hotkey on Edit Tool's Launch tab. It's recorded the same way as a game's, and a combination a game, the window hotkey or another app already uses is refused.
 - While Tools is turned off, tool hotkeys don't work, but they stay reserved so a game can't take one in the meantime.
 
 ## In the tray menu

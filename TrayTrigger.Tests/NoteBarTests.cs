@@ -29,9 +29,9 @@ public class NoteBarTests
         var triangle = Offenders(Sources("*.xaml").Where(f => f != "Views/ThemeColorRowControl.xaml" && f != "Views/ActivityView.xaml"), new Regex("&#xE7BA;"));
 
         var found = bulb.Concat(triangle).ToList();
-        // A status line (a property named ...Status...) in the accent color is a note about what is so. The two that are not are short results
+        // A status line (a property named ...Status...) in the accent color is a note about what is so. The ones that are not are short results
         // shown beside the button that produced them, where a card would weigh more than the button.
-        var shortResults = new[] { "UpdateStatusText", "PosterRefreshStatus" };
+        var shortResults = new[] { "UpdateStatusText", "PosterRefreshStatus", "InfoRefreshStatus" };
         var statusLine = new Regex(@"<TextBlock\b[^>]*?Text=""\{Binding (\w*Status\w*)\}""[^>]*?>", RegexOptions.Singleline);
         foreach (string file in Sources("*.xaml"))
             foreach (Match m in statusLine.Matches(Read(file)))

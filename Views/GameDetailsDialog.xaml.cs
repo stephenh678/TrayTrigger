@@ -65,6 +65,64 @@ public partial class GameDetailsDialog : Window
             _ = _viewModel.LoadPcSummaryAsync();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
+
+        // The screenshot viewer takes the arrows and Esc while it is open; focus goes into it, and back to the tile after.
+        PreviewKeyDown += OnViewerPreviewKeyDown;
+        InitTrailerViewer();
+        viewModel.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(GameDetailsViewModel.IsViewerOpen))
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForViewer));
+        };
+    }
+
+    /// <summary>Left and Right step through the screenshots, Esc closes the viewer, not the page.</summary>
+    private void OnViewerPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (_viewModel.IsTrailerViewerOpen)
+        {
+            if (HandleTrailerViewerKey(e.Key)) e.Handled = true;
+            return;
+        }
+        if (!_viewModel.IsViewerOpen) return;
+        var command = e.Key switch
+        {
+            System.Windows.Input.Key.Escape => _viewModel.CloseViewerCommand,
+            System.Windows.Input.Key.Left => _viewModel.ViewerPreviousCommand,
+            System.Windows.Input.Key.Right => _viewModel.ViewerNextCommand,
+            _ => null
+        };
+        if (command == null) return;
+        command.Execute(null);
+        e.Handled = true;
+    }
+
+    /// <summary>A click on the dark around the picture closes the viewer; a click on the picture or a button doesn't.</summary>
+    private void ScreenshotViewer_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, ScreenshotViewer)) _viewModel.CloseViewerCommand.Execute(null);
+    }
+
+    /// <summary>Into the viewer on Next when it opens, so the keyboard and the controller are in it; back to the screenshot's tile when it closes.</summary>
+    private void MoveFocusForViewer()
+    {
+        if (_viewModel.IsViewerOpen)
+        {
+            ViewerNextButton.Focus();
+            return;
+        }
+        if (_viewModel.ViewerTile is { } tile && FindTileButton(MediaScroll, tile) is { } button) button.Focus();
+    }
+
+    private static Button? FindTileButton(DependencyObject root, object tile)
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is Button { DataContext: var data } button && ReferenceEquals(data, tile)) return button;
+            if (FindTileButton(child, tile) is { } found) return found;
+        }
+        return null;
     }
 
     private bool _discardConfirmed;
@@ -146,7 +204,8 @@ public partial class GameDetailsDialog : Window
     {
         get
         {
-            double width = Math.Round(ActualWidth), height = Math.Round(ActualHeight);
+            // Closed with a trailer full screen: the size from before it, not the screen's.
+            double width = Math.Round(_sizeBeforeClosedFullScreen?.Width ?? ActualWidth), height = Math.Round(_sizeBeforeClosedFullScreen?.Height ?? ActualHeight);
             if (width <= 0 || height <= 0) return null;
             return width == _defaultWidth && height == _defaultHeight ? null : (width, height);
         }

@@ -445,8 +445,8 @@ public partial class GameEditViewModel
     public bool ShowMouseLock => _initialKeepMouse || MonitorCount() > 1;
     public bool ShowDim => _initialDim || MonitorCount() > 1;
 
-    /// <summary>The Display and sound card shows on the All tab and on its own Display tab.</summary>
-    public bool ShowDisplayCard => IsAllSection || IsDisplaySection;
+    /// <summary>The Display and sound card shows on its own Display tab.</summary>
+    public bool ShowDisplayCard => IsDisplaySection;
 
     public string DisplayHint
     {

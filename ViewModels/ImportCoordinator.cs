@@ -156,6 +156,8 @@ public partial class ImportCoordinator : ViewModelBase
         entry.IconPath = _iconExtractorService.ExtractAndCacheIcon(entry.Id, iconSourcePath, entry.Name);
         entry.PerformanceProfile = _settings.NewGameProfile;
         await _library.EnrichGameWithSteamMetadataAsync(entry);
+        // "Add every store genre as a category": a game newly added gets them here, once (not in the startup pass).
+        _library.AddAllStoreGenres(entry);
         // Stamp it like EnrichLibraryAsync does, or the next startup re-searches every game this
         // import just looked up and couldn't match (Xbox, Battle.net titles not on Steam). Only when a
         // lookup could run, though: with every source off nothing was tried, and a stamp would keep
@@ -405,6 +407,69 @@ public partial class ImportCoordinator : ViewModelBase
         finally
         {
             IsRefreshingAllPosters = false;
+        }
+    }
+
+    private bool _isRefreshingAllInfo;
+
+    /// <summary>
+    /// Settings > Art &amp; Info Sources "Refresh All Game Info": every game's Steam or RAWG details fetched again now,
+    /// its automatic category filled in where it has none, and every store genre added with that setting on. Pictures
+    /// are left alone (Refresh All Game Posters does those). Four at a time, as the other library passes.
+    /// </summary>
+    public async Task RefreshAllGameInfoAsync(IProgress<string>? progress = null)
+    {
+        void Report(string message)
+        {
+            _library.StatusMessage = message;
+            progress?.Report(message);
+        }
+
+        if (_isRefreshingAllInfo)
+        {
+            Report("Game info is already being refreshed. Try again when it finishes.");
+            return;
+        }
+        var candidates = _library.Games
+            .Where(card => !string.IsNullOrWhiteSpace(card.Game.SteamAppId) || card.Game.RawgId > 0 || RawgEnabled)
+            .ToList();
+        if (candidates.Count == 0)
+        {
+            Report("No games are linked to Steam or RAWG to refresh.");
+            return;
+        }
+
+        _isRefreshingAllInfo = true;
+        try
+        {
+            int completed = 0;
+            int found = 0;
+            using var throttle = new SemaphoreSlim(MaxConcurrentEnrichments);
+            var tasks = candidates.Select(async card =>
+            {
+                await throttle.WaitAsync();
+                try
+                {
+                    if (await _library.RefreshGameInfoAsync(card.Game)) Interlocked.Increment(ref found);
+                    card.RefreshProperties();
+                }
+                finally
+                {
+                    throttle.Release();
+                    Interlocked.Increment(ref completed);
+                    Report($"Refreshing game info... {completed}/{candidates.Count}");
+                }
+            });
+            await Task.WhenAll(tasks);
+
+            _library.RebuildCategories();
+            _library.SaveLibrary();
+            LoggingService.Info("Library", $"Refresh All Game Info: {found} of {candidates.Count} game(s) found on Steam or RAWG.");
+            Report($"Game info refreshed: {found} of {candidates.Count} game(s) found on Steam or RAWG.");
+        }
+        finally
+        {
+            _isRefreshingAllInfo = false;
         }
     }
 

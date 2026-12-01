@@ -403,11 +403,13 @@ public sealed class ToolsViewModel : ViewModelBase
     public void DeleteCollection(string name)
     {
         var turnedOff = new List<string>();
+        var edits = new List<(ToolCardViewModel Card, ToolChanges.ToolSettings Before)>();
         bool changed = false;
         foreach (var card in Tools)
         {
             var list = card.Tool.OnlyForCollections;
             if (list == null || !list.Any(c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase))) continue;
+            edits.Add((card, ToolChanges.Capture(card.Tool)));
             var rest = list.Where(c => !string.Equals(c, name, StringComparison.OrdinalIgnoreCase)).ToList();
             // A new list, not an edit in place (a launch on its own thread reads it).
             card.Tool.OnlyForCollections = rest;
@@ -426,6 +428,8 @@ public sealed class ToolsViewModel : ViewModelBase
         }
         if (!changed) return;
         CommitChanges(turnedOff.Count == 0 ? null : $"Collection \"{name}\" was deleted, so {string.Join(", ", turnedOff)} no longer start or close with games");
+        // In Activity too: a tool that stops starting or closing with games is the change a player looks for there.
+        RecordBatchEdit(edits, goneCollection: name);
     }
 
     /// <summary>
@@ -629,6 +633,10 @@ public sealed class ToolsViewModel : ViewModelBase
         if (added.Count > 0)
         {
             CommitChanges(added.Count == 1 ? $"Added \"{added[0].Name}\"" : $"Added {added.Count} tools");
+            // A quiet Activity line, as for games added; its own group each time, as two adds are two things that happened.
+            var (text, detail) = ToolChanges.DescribeAdded(added);
+            ActivityService.Add(ActivityLevel.Activity, text, subject: added.Count == 1 ? added[0].Name : null, detail: detail,
+                groupKey: $"tools.added|{DateTime.UtcNow.Ticks}");
         }
 
         if (skipped.Count > 0)
@@ -881,10 +889,12 @@ public sealed class ToolsViewModel : ViewModelBase
             return;
         }
 
+        var before = ToolChanges.Capture(card.Tool);
         card.Tool.WorkingDirectory = ToolCatalog.WorkingDirectoryAfterRetarget(card.Tool.WorkingDirectory, card.Tool.TargetPath, dialog.FileName);
         card.Tool.TargetPath = dialog.FileName;
         card.RefreshState();
         CommitChanges($"Updated the program for \"{card.Name}\"");
+        RecordEdit(card, before);
     }
 
     /// <summary>A tool's hotkey was pressed. Raised on the hotkey window's thread.</summary>
@@ -914,16 +924,22 @@ public sealed class ToolsViewModel : ViewModelBase
         CommitChanges();
     }
 
-    /// <summary>Set by the main view model: the Library's collections, for Edit Tool's "Limit to a collection".</summary>
+    /// <summary>Set by the main view model: the Library's collections, for Edit Tool's Which Games.</summary>
     public Func<IEnumerable<string>>? GetCollectionNames { get; set; }
 
     public void Edit(ToolCardViewModel card, bool showHotkey = false)
     {
+        var before = ToolChanges.Capture(card.Tool);
+        string iconBefore = card.Tool.IconPath;
+        DateTime? iconTimeBefore = IconFileTime(iconBefore);
         var dialog = new ToolEditDialog(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke());
         if (dialog.ShowDialog() == true)
         {
             card.Refresh();
             CommitChanges($"Saved \"{card.Name}\"");
+            // A new icon is cached over the same file, so it shows as the file being written again.
+            bool iconChanged = card.Tool.IconPath != iconBefore || IconFileTime(card.Tool.IconPath) != iconTimeBefore;
+            RecordEdit(card, before, iconChanged);
         }
     }
 
@@ -935,29 +951,25 @@ public sealed class ToolsViewModel : ViewModelBase
         };
         if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.ResultValue))
         {
+            var before = ToolChanges.Capture(card.Tool);
             card.Tool.Name = dialog.ResultValue.Trim();
             card.RefreshState();
             CommitChanges($"Renamed to \"{card.Name}\"");
+            RecordEdit(card, before);
         }
     }
 
     public void ChangeCategory(ToolCardViewModel card)
     {
-        var dialog = new QuickInputDialog(
-            "Change Category",
-            "Change Category",
-            $"Choose or type a category for \"{card.Name}\":",
-            card.Category,
-            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)),
-            showAdd: true)
-        {
-            Owner = WindowHelper.ActiveOwner()
-        };
+        var dialog = QuickInputDialog.ChangeCategory($"\"{card.Name}\"", card.Category, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
+        dialog.Owner = WindowHelper.ActiveOwner();
         if (dialog.ShowDialog() == true)
         {
+            var before = ToolChanges.Capture(card.Tool);
             card.Tool.Category = ToolCatalog.NormalizeCategory(dialog.ResultValue);
             card.RefreshState();
             CommitChanges($"Moved \"{card.Name}\" to {card.Category}");
+            RecordEdit(card, before);
         }
     }
 
@@ -974,9 +986,11 @@ public sealed class ToolsViewModel : ViewModelBase
         string cached = _icons.ExtractAndCacheIcon(card.Id, dialog.FileName, card.Name);
         if (!string.IsNullOrEmpty(cached))
         {
+            var before = ToolChanges.Capture(card.Tool);
             card.Tool.IconPath = cached;
             card.Refresh();
             CommitChanges($"Updated icon for \"{card.Name}\"");
+            RecordEdit(card, before, iconChanged: true);
         }
     }
 
@@ -1010,6 +1024,44 @@ public sealed class ToolsViewModel : ViewModelBase
         DeleteCachedIcon(card.Tool);
         LoggingService.Info("Tools", $"Removed tool '{card.Name}'.");
         CommitChanges($"Removed \"{card.Name}\"");
+        RecordRemoved([card.Name]);
+    }
+
+    /// <summary>A Change line in Activity for an edit to one tool, when something recorded changed (see <see cref="ToolChanges"/>).</summary>
+    private static void RecordEdit(ToolCardViewModel card, ToolChanges.ToolSettings before, bool iconChanged = false)
+    {
+        if (ToolChanges.DescribeEdit(before, ToolChanges.Capture(card.Tool), iconChanged) is { } edit)
+            ActivityService.Add(ActivityLevel.Change, edit.Text, subject: card.Name, detail: edit.Detail);
+    }
+
+    /// <summary>
+    /// One Change line for the same edit made to several tools at once, or for the tools a collection took with it when it
+    /// ended (<paramref name="goneCollection"/>). Its subject is the tool when only one of them really changed.
+    /// </summary>
+    private static void RecordBatchEdit(IReadOnlyList<(ToolCardViewModel Card, ToolChanges.ToolSettings Before)> edits, string? goneCollection = null)
+    {
+        var pairs = edits.Select(e => (e.Before, After: ToolChanges.Capture(e.Card.Tool))).ToList();
+        var edit = goneCollection == null ? ToolChanges.DescribeBatchEdit(pairs) : ToolChanges.DescribeCollectionGone(goneCollection, pairs);
+        if (edit is not { } line) return;
+        var changed = pairs.Where(p => p.Before != p.After).Select(p => p.After.Name).ToList();
+        ActivityService.Add(ActivityLevel.Change, line.Text, subject: changed.Count == 1 ? changed[0] : null, detail: line.Detail);
+    }
+
+    private static void RecordRemoved(IReadOnlyList<string> names)
+    {
+        var (text, detail) = ToolChanges.DescribeRemoved(names);
+        ActivityService.Add(ActivityLevel.Change, text, subject: names.Count == 1 ? names[0] : null, detail: detail);
+    }
+
+    private static DateTime? IconFileTime(string? path)
+    {
+        try { return !string.IsNullOrEmpty(path) && File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null; }
+        catch (Exception ex)
+        {
+            // Only decides whether Activity says the icon changed; unreadable reads as unchanged.
+            LoggingService.Verbose("Tools", $"Could not read the time of the icon '{path}': {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>Deletes the tool's own cached icon: only Icons\{Id}.png, never a file another entry could use.</summary>
@@ -1029,9 +1081,11 @@ public sealed class ToolsViewModel : ViewModelBase
     public void ToggleRunAsAdmin(ToolCardViewModel card)
     {
         if (card.IsStoreApp) return;
+        var before = ToolChanges.Capture(card.Tool);
         card.Tool.RunAsAdmin = !card.Tool.RunAsAdmin;
         card.RefreshState();
         CommitChanges(card.RunAsAdmin ? $"\"{card.Name}\" now runs as administrator" : $"\"{card.Name}\" no longer runs as administrator");
+        RecordEdit(card, before);
     }
 
     // ------------------------------------------------------------------ selection & batch editing
@@ -1090,25 +1144,20 @@ public sealed class ToolsViewModel : ViewModelBase
     {
         var cards = _selectedTools.ToList();
         if (cards.Count == 0) return;
-        var dialog = new QuickInputDialog(
-            "Change Category",
-            "Change Category",
-            $"Choose or type a category for {cards.Count} tools:",
-            ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
-            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)),
-            showAdd: true)
-        {
-            Owner = WindowHelper.ActiveOwner()
-        };
+        var dialog = QuickInputDialog.ChangeCategory($"the {cards.Count} selected tools", ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
+            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
+        dialog.Owner = WindowHelper.ActiveOwner();
         if (dialog.ShowDialog() != true) return;
 
         string category = ToolCatalog.NormalizeCategory(dialog.ResultValue);
+        var edits = cards.Select(c => (c, ToolChanges.Capture(c.Tool))).ToList();
         foreach (var card in cards)
         {
             card.Tool.Category = category;
             card.RefreshState();
         }
         CommitChanges($"Moved {cards.Count} tools to {category}");
+        RecordBatchEdit(edits);
         NotifySelection();
     }
 
@@ -1117,12 +1166,14 @@ public sealed class ToolsViewModel : ViewModelBase
         var cards = _selectedTools.Where(c => !c.IsStoreApp).ToList();
         if (cards.Count == 0) return;
         bool runAsAdmin = ToolCatalog.ShouldRunAllAsAdmin(cards.Select(c => c.Tool));
+        var edits = cards.Select(c => (c, ToolChanges.Capture(c.Tool))).ToList();
         foreach (var card in cards)
         {
             card.Tool.RunAsAdmin = runAsAdmin;
             card.RefreshState();
         }
         CommitChanges(runAsAdmin ? $"{cards.Count} tools now run as administrator" : $"{cards.Count} tools no longer run as administrator");
+        RecordBatchEdit(edits);
         NotifySelection();
     }
 
@@ -1151,6 +1202,7 @@ public sealed class ToolsViewModel : ViewModelBase
         }
         _selectedTools.Clear();
         CommitChanges($"Removed {cards.Count} tools");
+        RecordRemoved(cards.Select(c => c.Name).ToList());
         NotifySelection();
     }
 

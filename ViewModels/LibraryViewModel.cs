@@ -808,10 +808,45 @@ public partial class LibraryViewModel : ViewModelBase
         StatusMessage = $"Renamed to \"{card.Name}\"";
     }
 
+    /// <summary>A game's categories from Change Category (one game): the first, then any extras, in order.</summary>
+    public void ApplyCategories(GameCardViewModel card, IReadOnlyList<string> categories)
+    {
+        string before = string.Join(", ", LibraryConstants.CategoriesOf(card.Game));
+        LibraryConstants.SetCategories(card.Game, categories);
+        string after = string.Join(", ", LibraryConstants.CategoriesOf(card.Game));
+        if (before == after) return;
+        card.RefreshProperties();
+        RebuildCategories();
+        SaveLibrary();
+        FilteredGames.Refresh();
+        LoggingService.Info("Library", $"'{card.Name}' categories changed: '{before}' -> '{after}'.");
+        StatusMessage = $"Updated categories for \"{card.Name}\" to {after}";
+    }
+
+    /// <summary>
+    /// A name typed into Change Category: what is wrong with it, or null when it can be a category. A library view's
+    /// name or a collection's is refused, so two tabs or chips never read as one thing.
+    /// </summary>
+    public string? ValidateNewCategoryName(string name)
+    {
+        name = name?.Trim() ?? string.Empty;
+        if (name.Length == 0) return "Type a name for the category.";
+        if (string.Equals(name, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase))
+            return "Remove every category to leave the game Uncategorized.";
+        if (string.Equals(name, LibraryConstants.AllCategory, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, LibraryConstants.FavoritesCategory, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, LibraryConstants.HiddenCategory, StringComparison.OrdinalIgnoreCase))
+            return $"\"{name}\" is a library tab. Pick a different name for the category.";
+        if (CollectionNames().Any(c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase)))
+            return $"\"{name}\" is already a collection. Pick a different name for the category.";
+        return null;
+    }
+
     public void ApplyCategory(GameCardViewModel card, string newCategory)
     {
         string oldCategory = card.Category;
-        card.Game.Category = LibraryConstants.NormalizeCategory(newCategory);
+        // Kept with the extras, as ApplyCategoryToMany does (see there).
+        LibraryConstants.SetCategories(card.Game, new[] { newCategory }.Concat(card.Game.ExtraCategories ?? new List<string>()));
         card.RefreshProperties();
         RebuildCategories();
         SaveLibrary();

@@ -91,6 +91,7 @@ public partial class SettingsViewModel
             nameof(AppSettings.ToolFilterKeys),
             nameof(AppSettings.SavedToolFilters),
             nameof(AppSettings.SkippedUpdateVersion),
+            nameof(AppSettings.UpdateRecordedVersion),
             nameof(AppSettings.RemindAfterUtc),
             nameof(AppSettings.SteamGridDbApiKey),
             nameof(AppSettings.RawgApiKey),
@@ -211,6 +212,7 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(SearchOfficialTitleOnline));
         OnPropertyChanged(nameof(OnlineMatchSensitivity));
         OnPropertyChanged(nameof(AutoCategorizeFromSteam));
+        OnPropertyChanged(nameof(AddAllStoreGenres));
         OnPropertyChanged(nameof(ShowCategoryTabs));
         OnPropertyChanged(nameof(ControllerNavigation));
         OnPropertyChanged(nameof(UseVerticalPosterArt));

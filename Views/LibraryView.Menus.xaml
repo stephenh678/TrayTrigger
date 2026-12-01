@@ -32,7 +32,7 @@
         <MenuItem Header="{Binding BatchHideLabel}" Command="{Binding BatchHideCommand}"/>
         <Separator/>
         <MenuItem Header="Change Category..." Command="{Binding BatchChangeCategoryCommand}"/>
-        <MenuItem Header="Collections..." Command="{Binding BatchCollectionsCommand}"/>
+        <MenuItem Header="Change Collections..." Command="{Binding BatchCollectionsCommand}"/>
         <!-- All-or-nothing like the toggles below: checked only when every selected game has it,
              and a click on a mixed selection turns it on for all of them. First in this group, as
              in the single-game menu. Hidden on a PC with no NVIDIA driver. -->
@@ -100,6 +100,11 @@
         <MenuItem Header="Game Details..." Command="{Binding ViewDetailsCommand}">
             <MenuItem.Icon><TextBlock Text="&#xE946;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
         </MenuItem>
+        <!-- The same page on its Settings tab, right under Game Details so it reads as the other half of it; named and
+             drawn as the tool menu's Edit Tool... -->
+        <MenuItem Header="Edit Game..." Command="{Binding EditCommand}">
+            <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="Create Shortcut..." Command="{Binding CreateShortcutCommand}"
                   ToolTip="Makes a shortcut that plays this game through TrayTrigger, with its profile, so you can pin it or put it on a Stream Deck."/>
         <!-- Now Playing: one flyout to the right, as the tray menu's Now Playing row has. Only
@@ -153,7 +158,7 @@
 
         <Separator/>
 
-        <!-- Quick settings: the same settings Edit Game Properties holds, in the order that
+        <!-- Quick settings: the same settings Edit Game holds, in the order that
              dialog lists them, so the two read alike - DLSS Override is its own card above the
              Performance card there, and comes first here for the same reason. The point is to
              flip one without opening the dialog, the way the batch menu already let you flip a
@@ -208,8 +213,7 @@
 
         <Separator/>
 
-        <!-- Quick Actions: the umbrella (Edit Game Properties) first, then the shortcuts into it. -->
-        <MenuItem Header="Edit Game Properties..." Command="{Binding EditCommand}"/>
+        <!-- Quick Actions: shortcuts into Edit Game (which is up with Game Details). -->
         <MenuItem Header="Rename..." Command="{Binding RenameCommand}"/>
         <!-- The five "Change ..." items were a flat run in the middle of an already long menu.
              Cascaded, the menu reads as actions first and corrections second, and Rename stays

@@ -26,7 +26,7 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 | # | Item | Status |
 |---|---|---|
 | 1 | Activity gaps: Edit Game changes, game removal and undo | **Done** (1.7.1-beta.2; entries seen in Activity during beta 3 testing) |
-| 2 | Per-game display and audio device, with crash-safe restore | **Done** (2026-10-23, 1.7.1-beta.2), in one Display and sound card in Edit Game: resolution and refresh rate, monitor choice, Identify, make a monitor the main display, keep the mouse on the game's screen, dim the other screens, and the sound output device; each put back after the game and after a crash. Tested live on one monitor (resolution and refresh rate, the mouse hold, the sound switch, the overlays, the monitor list and a no-change layout call). **Not tried on two monitors:** changing the main display, the mouse hold across screens, dimming another screen. To try with a second monitor (Preston's) |
+| 2 | Per-game display and audio device, with crash-safe restore | **Done** (2026-10-23, 1.7.1-beta.2), in one Display and sound card in Edit Game: resolution and refresh rate, monitor choice, Identify, make a monitor the main display, keep the mouse on the game's screen, dim the other screens, and the sound output device; each put back after the game and after a crash. Tested live on one monitor (resolution and refresh rate, the mouse hold, the sound switch, the overlays, the monitor list and a no-change layout call). Tried on two monitors by the owner (2026-10-29): changing the main display, the mouse hold across screens and dimming another screen all work |
 | 3 | Game recipes (export and import a game's setup) | **Skipped** (2026-10-23) |
 | 4 | Companion tool presets, such as Lossless Scaling | **Done** (2026-10-23): companion tools already start with a game and close with it or after it; a Lossless Scaling preset would only save picking the .exe, so it is not built |
 | 5 | Save backup through Ludusavi | **Skipped** (2026-10-23): saves stay out of TrayTrigger, as decided before |
@@ -41,7 +41,7 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 1. **Activity gaps.** Saving Edit Game records one Change entry with each old and new value; removing a
    game, removing a launcher's games with its integration, and Undo are recorded. Favorites, categories
    and pictures are left out as noise. Launch arguments show in plain text in the entry's detail.
-2. **Display and sound.** Built. Edit Game's Display and sound card holds the monitor (remembered by its own identity), its resolution and refresh rate, Identify, making it the main display (the layout is changed in Windows' own setting, so a note is kept and it is put back after the game, on exit and at the next start), keeping the mouse on the game's screen, dimming the other screens (a click-through layer owned by TrayTrigger) and the sound output (the voice-chat job is left alone). The part that couldn't be tested here, the multi-monitor layout call, was written to the order Windows asks for and reviewed, and is the first thing to try with a second monitor.
+2. **Display and sound.** Built. Edit Game's Display and sound card holds the monitor (remembered by its own identity), its resolution and refresh rate, Identify, making it the main display (the layout is changed in Windows' own setting, so a note is kept and it is put back after the game, on exit and at the next start), keeping the mouse on the game's screen, dimming the other screens (a click-through layer owned by TrayTrigger) and the sound output (the voice-chat job is left alone). The multi-monitor layout call, written to the order Windows asks for and reviewed, was confirmed on two monitors on 2026-10-29.
 3. **Game recipes.** Skipped: a game holds few settings of its own, since most tweaking lives in the
    Optimized and Aggressive profiles, so a recipe would mostly say "Aggressive" with no way to know what
    that means on another PC. Sharing a profile instead would spread other people's tweak choices, which
@@ -60,6 +60,45 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
    refresh rate, audio device and power plan, and put them back. TDP stays out: it needs a kernel driver.
 10. **Library tiering.** Says which unplayed games to move off the SSD and opens the launcher's own move
     option.
+
+## Planned for 2.1.0-beta.2 (added 2026-11-29)
+
+- **Game Details Media tab.** **Built** (2026-11-29): Steam's trailers (one row, Show All) and screenshots (eight, Show All,
+  a viewer with the arrows, D-pad, Esc and B), Steam only, nothing fetched until the tab opens. Steam has no per-trailer
+  link (`/video/{app}/{movie}` redirects to the store page), so TrayTrigger writes a small page with its `hls_h264` stream
+  beside the Media cache (Services/TrailerPage.cs) and shows it in a trailer viewer over Game Details, the screenshot
+  viewer's twin, through WebView2 (GameDetailsDialog.Trailer.cs; built 2026-11-29); without WebView2 it opens in the
+  browser. WPF can't draw over WebView2, so the viewer's Close, arrows and caption sit around the trailer, never on it. Steam's video
+  server sends `Access-Control-Allow-Origin: *` and caches the streams for 10 years (no expiring links), and the page plays
+  them with bundled hls.js 1.7.4 (Apache-2.0; checked playing 1080p in Chromium, 2026-11-29). The store page stays the
+  fallback for a trailer without a stream.
+- **Play trailers inside TrayTrigger itself.** **Built** (2026-11-29) as the trailer viewer above, with WebView2. The notes below are what was weighed first. Since August 2025 Steam's appdetails lists
+  only streamed trailers (`dash_av1`, `dash_h264`, `hls_h264`, no MP4/WebM), which WPF's MediaElement can't play. Weighed:
+  a YouTube search for the trailer's full name in the browser (about an hour, usually the right video: the cheap way to
+  land on the trailer clicked); WebView2 + hls.js on Steam's HLS (a Gemini review put it at 4-5 days: a WPF overlay can't
+  sit over WebView2, the stream links are signed and expire, B and the D-pad land in the browser, it must be disposed or
+  the sound goes on, and Windows 10 needs a fallback; dropped); Windows' own MediaPlayerElement through XAML Islands
+  (plays HLS natively; a half-day spike first if this comes back), then LibVLCSharp (40-100+ MB); not an embedded YouTube
+  player (error 153 referrer blocks, needs video IDs) nor yt-dlp + ffmpeg downloads (heavy; LaunchBox broke on Steam's
+  change and fixed it only in 13.27, May 2026).
+
+- **Keep a launcher TrayTrigger starts out of the way.** **Held** (2026-11-29, owner's call): not needed now. Battle.net, the
+  one that popped up for the owner, has its own setting for it (Battle.net settings, "When I launch a game": minimize to the
+  system tray), which covers it with no code. Revisit only if another launcher keeps popping up. The plan, kept for then:
+  Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy
+  (`/launchViaAutostart`) already start quietly; the EA app, Ubisoft Connect, Battle.net, Rockstar and Amazon Games
+  have no switch for it and pop their window up. Plan: when TrayTrigger itself started the launcher to run a game,
+  minimize that launcher's own windows as they appear, until the game's process starts (at most about 60 s).
+  - Minimize only: never hide (a hidden window may have no way back) and never close (the X quits some launchers,
+    which would stop the game starting).
+  - Only a launcher TrayTrigger started this time; one already open is left alone. Only the launcher's processes
+    (the names LauncherClientCloser keeps), never the game's.
+  - Reuse the minimize code Suspend has (ProcessLauncherService.Suspend).
+  - Risk: a sign-in, update or terms window gets minimized too, and the game seems not to start. Decide with the
+    owner: always on, or a checkbox beside "Close the launcher after this game exits" so it can be turned off for one
+    launcher. First ask which launchers pop up for the owner, check each launcher's own setting (Battle.net has a "when I
+    launch a game" option), and test against those launchers.
+  - Help: the launch page and the Close launcher page say what it does.
 
 ## Planned for 2.1.0-beta.1 (added 2026-11-28 as 2.0.1-beta.1)
 

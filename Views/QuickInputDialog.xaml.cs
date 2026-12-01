@@ -11,7 +11,28 @@ public partial class QuickInputDialog : Window
 {
     public string ResultValue { get; private set; } = string.Empty;
 
-    public QuickInputDialog(string title, string heading, string prompt, string initialValue, IEnumerable<string>? suggestions = null, bool showAdd = false)
+    /// <summary>
+    /// Opened from an editor (Edit Game, Edit Tool) whose own Save Changes writes the choice: the button reads Done,
+    /// since pressing it only hands the choice back to the page, and a second "Save" would read as saving twice.
+    /// </summary>
+    public void ConfirmWithDone() => SaveButton.Content = "_Done";
+
+
+    /// <summary>
+    /// Change Category, for a game or a tool: worded and laid out like Collections (pick or type, Add, the chip below,
+    /// Learn more in the footer), so the two read as one pair wherever they open.
+    /// </summary>
+    /// <param name="subject">Who it is for: a quoted name, or "the 3 selected games".</param>
+    public static QuickInputDialog ChangeCategory(string subject, string initial, IEnumerable<string> categories, bool forTools = false) =>
+        new("Change Category", "Change Category", $"Pick a category for {subject}, or type a new one, and press Add.",
+            // Uncategorized is always offered, so the box is the pick-or-type list even before any category exists.
+            initial, categories.Append(LibraryConstants.Uncategorized).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), showAdd: true,
+            helpTopic: forTools ? "tools/overview" : "library/collections", helpName: "Learn more about categories");
+
+    /// <param name="helpTopic">A Help topic for a Learn more link in the footer (Change Category, as Collections has); none when null.</param>
+    /// <param name="helpName">What the link is read out as, for example "Learn more about categories".</param>
+    public QuickInputDialog(string title, string heading, string prompt, string initialValue, IEnumerable<string>? suggestions = null, bool showAdd = false,
+        string? helpTopic = null, string? helpName = null)
     {
         InitializeComponent();
         WindowThemeService.PrepareForFirstShow(this);
@@ -19,6 +40,12 @@ public partial class QuickInputDialog : Window
         Title = title;
         HeadingTextBlock.Text = heading;
         PromptTextBlock.Text = prompt;
+        if (helpTopic != null)
+        {
+            LearnMoreButton.CommandParameter = helpTopic;
+            LearnMoreButton.Visibility = Visibility.Visible;
+            if (helpName != null) System.Windows.Automation.AutomationProperties.SetName(LearnMoreButton, helpName);
+        }
 
         Owner = WindowHelper.ActiveOwner();
 

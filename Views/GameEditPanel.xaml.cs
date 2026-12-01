@@ -142,6 +142,29 @@ public partial class GameEditPanel : UserControl
         }, DispatcherPriority.Loaded);
     }
 
+    /// <summary>Change Category...: the Library's Change Category dialog. The choice waits for Save.</summary>
+    private void ChangeCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not GameEditViewModel vm) return;
+        var dialog = CollectionsDialog.ForCategories($"\"{vm.Name}\"", vm.CategoryNames, vm.ExistingCategories, vm.ValidateNewCategory,
+            TrayTrigger.Services.StoreGenres.For(vm.SourceGame));
+        dialog.ConfirmWithDone();
+        dialog.Owner = Window.GetWindow(this);
+        if (dialog.ShowDialog() == true) vm.SetCategories(dialog.Ticked);
+    }
+
+    /// <summary>Change Collections...: the Library's Change Collections dialog for this game. The choice waits for Save.</summary>
+    private void ChooseCollections_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not GameEditViewModel vm) return;
+        var dialog = new CollectionsDialog("Change Collections", $"Pick a collection for \"{vm.Name}\", or type a new one, and press Add.",
+            vm.BuildCollectionChoices(), vm.ValidateNewCollection,
+            emptyText: "No collections yet. Type a name in the box above and press Add to start one.",
+            noneChosenText: "Not in any collection.") { Owner = Window.GetWindow(this) };
+        dialog.ConfirmWithDone();
+        if (dialog.ShowDialog() == true) vm.Collections = dialog.Ticked;
+    }
+
     private void OnScriptTestCompleted(ScriptTestReport report)
     {
         var dialog = new ScriptTestResultDialog(report) { Owner = Window.GetWindow(this) };

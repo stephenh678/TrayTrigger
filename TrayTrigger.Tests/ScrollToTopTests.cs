@@ -11,13 +11,13 @@ public class ScrollToTopTests
 {
     private sealed class Tabs : INotifyPropertyChanged
     {
-        public GameEditSection Section { get; set; } = GameEditSection.All;
+        public GameEditSection Section { get; set; } = GameEditSection.Identity;
         public event PropertyChangedEventHandler? PropertyChanged;
         public void Refresh(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     // Ticking a box on Edit Game's All tab threw the page back to the top: a refresh hands the binding a
-    // freshly boxed All, which an object-typed property took for a change of tab.
+    // freshly boxed value, which an object-typed property took for a change of tab.
     [Fact]
     public void ARefreshOnTheSameTab_KeepsTheScrollPosition_AndAChangeOfTabScrollsUp() => WpfTestHost.Run(() =>
     {

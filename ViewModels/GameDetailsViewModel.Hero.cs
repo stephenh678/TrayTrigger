@@ -10,10 +10,11 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
 
-/// <summary>The two pages of Game Details: what is known about the game, and its settings.</summary>
+/// <summary>The pages of Game Details: what is known about the game, its store page's trailers and screenshots, and its settings.</summary>
 public enum GameDetailsTab
 {
     Overview,
+    Media,
     Settings
 }
 
@@ -53,7 +54,18 @@ public partial class GameDetailsViewModel
             if (value == GameDetailsTab.Settings && !CanEdit) return;
             if (!SetProperty(ref _selectedTab, value)) return;
             if (value == GameDetailsTab.Settings) EnsureEditor();
+            if (value == GameDetailsTab.Media)
+            {
+                EnsureMediaLoaded();
+                FetchMediaIfOutdated();
+            }
+            else
+            {
+                CloseViewer();
+                CloseTrailerViewer();
+            }
             OnPropertyChanged(nameof(IsOverviewTab));
+            OnPropertyChanged(nameof(IsMediaTab));
             OnPropertyChanged(nameof(IsSettingsTab));
             // Read each time the Overview comes on show, so it shows the game as it was last saved.
             OnPropertyChanged(nameof(SetupCards));
@@ -103,6 +115,8 @@ public partial class GameDetailsViewModel
             _showLibraryTitle = true;
             _lastSessionRead = false;
         }
+        // The new editor opens on the tab this one was on, so Save or Discard leaves you where you were.
+        var section = _editor?.SelectedSection;
         if (_editor != null) _editor.RequestClose -= OnEditorClosed;
         _editor = null;
         // Shown as nothing for a moment first, so the Settings tab is built again for the new editor. A
@@ -110,6 +124,7 @@ public partial class GameDetailsViewModel
         // writes its emptied selection back, leaving the clean editor looking edited.
         OnPropertyChanged(nameof(EditViewModel));
         EnsureEditor();
+        if (_editor != null && section is { } s) _editor.SelectedSection = s;
         if (_editor != null) _editor.StatusMessage = saved ? "Changes saved." : null;
         if (!saved) return;
 

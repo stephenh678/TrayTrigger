@@ -192,6 +192,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(ShowSteamStoreButton));
                 OnPropertyChanged(nameof(LastUpdatedCaption));
                 OnPropertyChanged(nameof(ShowFreshness));
+                OnMediaDetailsChanged();
                 // Steam may only have linked the game now: a banner looked for by name is looked for by id.
                 if (value != null && _heroImage == null) _ = LoadHeroAsync();
             }
@@ -282,6 +283,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ShowLoading));
                 OnPropertyChanged(nameof(CanChangeMatch));
+                NotifyMediaState();
             }
         }
     }
@@ -296,6 +298,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 _errorMessage = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasError));
+                NotifyMediaState();
             }
         }
     }
@@ -1135,7 +1138,10 @@ public partial class GameDetailsViewModel : ViewModelBase
             // service cache); with nothing on screen the service serves its cache if it has one.
             bool revalidating = _details != null;
             if (revalidating)
+            {
                 BeginRefreshing();
+                BeginSteamRevalidation();
+            }
             bool noStoreData = false;
             SteamAppDetails? loaded;
             try
@@ -1145,7 +1151,10 @@ public partial class GameDetailsViewModel : ViewModelBase
             finally
             {
                 if (revalidating)
+                {
                     EndRefreshing();
+                    EndSteamRevalidation();
+                }
             }
             // A rematch or Refresh started a newer load while this one waited on Steam: that App
             // ID is the game's now, so this older answer must not replace it or use its flags.

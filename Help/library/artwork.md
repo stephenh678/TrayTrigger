@@ -27,6 +27,10 @@ The hero banner is Steam's own wide hero banner for the game's App ID, from the 
 - For everything else, TrayTrigger searches the Steam store by name when the game is added, if online title search is on.
 - To fix a wrong match, open the game's details and use the Steam menu on the About card > Change Match..., or open Edit Game > Identity & Library > Online Match and click Change Match... to search the Steam store and pick the right listing. Or click **Enter an App ID**, type the one from the store page URL, and click Fetch by ID. Tick what a new match may replace (Title, Genre, Poster) before you pick it; Undo puts back what it changed until you save.
 
+## Pointing at a card
+
+In Poster Grid, Extra Large and Compact Icons, a card grows slightly while you point at it or its right-click menu is open, and its heart shows in the top-right corner on a favorite, or on any other game while you point at it. With Windows' Animation effects turned off, the card doesn't grow. With Show details on hover turned on, Poster Grid and Extra Large work as described below instead.
+
 ## Show details on hover
 
 Turn it on with the eye button beside the view buttons above the library, or in Settings > Library & Art. In Poster Grid and Extra Large, each card then shows only its artwork. Point at a card, Tab to it, or right-click it, and the art zooms in while its badges, title, playtime and Play button appear. The card itself stays the same size.
@@ -43,6 +47,6 @@ Re-checks every game, including ones that already have a cover. Use it after a g
 
 ## Where art is stored
 
-Downloaded posters and extracted icons are cached under the local app data folder shown in Settings > Diagnostics & Storage; hero banners are kept in a Heroes folder beside them. Clearing the cache forces everything to download again. Posters and hero banners you chose are kept with the covers and included in a backup.
+Downloaded posters and extracted icons are cached under the local app data folder shown in Settings > Diagnostics & Storage; hero banners are kept in a Heroes folder beside them, and the Media tab's trailer stills, screenshots and trailer pages in a Media folder (with WebView2's own files, for the trailer viewer, in a WebView2 folder). Clearing the cache forces everything to download again. Posters and hero banners you chose are kept with the covers and included in a backup.
 
 > SteamGridDB needs a free API key from steamgriddb.com; see SteamGridDB and RAWG keys for getting one. The key is stored encrypted in your settings file and only sent to SteamGridDB.

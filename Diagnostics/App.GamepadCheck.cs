@@ -128,7 +128,8 @@ public partial class App
 
             // A dialog the Library opens (Change Category): the controller has to work in it too, and B closes it.
             report.AppendLine("## Change Category, opened from the Library");
-            var input = new QuickInputDialog("Change Category", "Change Category", "Select or enter a category:", "Action", new[] { "Action", "RPG" }, showAdd: true) { Owner = window };
+            var input = QuickInputDialog.ChangeCategory("\"Audit Game\"", "Action", new[] { "Action", "RPG" });
+            input.Owner = window;
             var inDialog = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             inDialog.Tick += (_, _) =>
             {

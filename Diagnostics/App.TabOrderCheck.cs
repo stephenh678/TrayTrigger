@@ -174,7 +174,7 @@ public partial class App
                 new("DOOM Config Tool", @"C:\Games\DOOM Eternal\tools\DOOMConfig.exe", @"C:\Games\DOOM Eternal\tools", 4500000, 10, @"tools\DOOMConfig.exe"),
             };
             Dialog("Confirm (ModernDialog)", new ModernDialog("Remove from Library", "Remove it?", "Detail", "Remove", "Cancel", DialogIconType.Delete));
-            Dialog("Change Category", new QuickInputDialog("Change Category", "Change Category", "Select or enter a category:", "Action", new[] { "Action", "RPG" }, showAdd: true));
+            Dialog("Change Category", QuickInputDialog.ChangeCategory("\"Audit Game\"", "Action", new[] { "Action", "RPG" }));
             Dialog("Collections", new CollectionsDialog("Collections", "Pick a collection, or type a new one, and press Add.", new[] { new CollectionChoice("Co-op", true), new CollectionChoice("Kids", null) }, _ => null, "No collections yet.", "Not in any collection."));
             Dialog("Change Match, Steam (no attribution)", new GameMatchPickerDialog("Change Steam Match", "Pick the right listing.", "", null,
                 (_, _) => Task.FromResult(new MatchPickerResult(new List<MatchPickerHit>(), "Type a name to search."))));

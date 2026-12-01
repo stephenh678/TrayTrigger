@@ -485,6 +485,8 @@ public partial class App : Application
             // An Ultimate plan made before 1.5.1 still unparks every core on a dual-CCD Ryzen X3D;
             // a plan left on all the time may not be applied again for months. Returns at once elsewhere.
             _ = Task.Run(SystemTweaksService.KeepX3dCoreParkingInExistingPlans);
+            // A trailer playing when TrayTrigger last ended left its stream cache and page: nothing of trailers is kept.
+            _ = Task.Run(() => TrailerPage.RemoveLeftovers());
         }
         // The Settings "Enable game scripts" switch is enforced here, not just in the edit dialog.
         _gameScriptService = new GameScriptService(

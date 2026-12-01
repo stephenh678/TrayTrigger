@@ -667,9 +667,9 @@ public partial class App
                     // are what there is to see.
                     var card = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true, IsUnavailable: false })
                         ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { ShowPosterArt: true })
-                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible)
-                        // Compact Icons: its cards are IconCardBorder, so its focused Play button can be captured too.
-                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "IconCardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { IsUnavailable: false });
+                        // Compact Icons' cards are CardBorder too, so its focused Play button can be captured as well.
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel { IsUnavailable: false })
+                        ?? FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible);
                     var cardVm = card?.DataContext as GameCardViewModel;
                     var fade = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsFade");
                     var shown = card == null ? null : FindVisualChild<FrameworkElement>(card, fe => fe.Name == "DetailsOpacity");
@@ -811,6 +811,15 @@ public partial class App
                 _mainWindow.UpdateLayout();
                 // "narrow": the usual 960 wide even with collections, to see the tab row share a narrow window.
                 bool narrow = e.Args.Any(a => a.Equals("narrow", StringComparison.OrdinalIgnoreCase));
+                // "lifted": the second game that isn't a favorite as if its right-click menu were open - the lift and
+                // heart pointing at it gives, which a capture can't do with the mouse.
+                if (e.Args.Any(a => a.Equals("lifted", StringComparison.OrdinalIgnoreCase))
+                    && _mainViewModel.Library.FilteredGames.Cast<GameCardViewModel>().Where(c => !c.IsFavorite).Skip(1).FirstOrDefault() is { } liftedCard)
+                {
+                    liftedCard.IsContextMenuOpen = true;
+                    PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                    _mainWindow.UpdateLayout();
+                }
                 CaptureVisual(_mainWindow, withCollections && !narrow ? 1380 : 960, withCollections && !narrow ? 900 : 700, targetPng);
                 _mainViewModel.SettingsVM.LibraryViewMode = previousMode;
                 ExitApplication();
@@ -1539,7 +1548,7 @@ public partial class App
                 i + 1 < e.Args.Length)
             {
                 // The Tools page with sample tools that are never saved:
-                // --screenshot-tools <file.png> [Large Icons|Small Icons|List]
+                // --screenshot-tools <file.png> [Large Icons|Small Icons|List] [select|lifted|fit]
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 if (i + 2 < e.Args.Length && !e.Args[i + 2].StartsWith("-", StringComparison.Ordinal))
@@ -1566,6 +1575,20 @@ public partial class App
                     foreach (var item in list.Items.Cast<object>().Take(2)) list.SelectedItems.Add(item);
                     _mainWindow.UpdateLayout();
                 }
+                // "lifted": MSI Afterburner (not a favorite) as if its right-click menu were open - the Large Icons lift and
+                // heart that pointing at it gives, which a capture can't do with the mouse.
+                if (e.Args.Any(a => a.Equals("lifted", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var card = _mainWindow.ToolsPage.ToolsList.Items.Cast<ToolCardViewModel>().First(t => t.Name == "MSI Afterburner");
+                    card.IsContextMenuOpen = true;
+                    var until = DateTime.Now.AddMilliseconds(400);
+                    while (DateTime.Now < until)
+                    {
+                        _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                        System.Threading.Thread.Sleep(15);
+                    }
+                    _mainWindow.UpdateLayout();
+                }
                 // "fit": the List view after Size All Columns to Fit; the widths are put back after the capture.
                 bool fit = e.Args.Any(a => a.Equals("fit", StringComparison.OrdinalIgnoreCase));
                 if (fit)
@@ -1585,7 +1608,7 @@ public partial class App
             {
                 // Edit Tool for a sample program that starts and closes with games; nothing is saved.
                 // "bottom" scrolls to the Launch card's last options first:
-                // --screenshot-tool-edit <file.png> [bottom]
+                // --screenshot-tool-edit <file.png> [bottom] [games [collections]] [hotkey]
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 var tool = new ToolEntry
@@ -1609,9 +1632,18 @@ public partial class App
                     dlg.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                     dlg.UpdateLayout();
                 }
+                // "games" shows the With Games tab.
+                if (e.Args.Any(a => a.Equals("games", StringComparison.OrdinalIgnoreCase)))
+                {
+                    ((ToolEditViewModel)dlg.DataContext).IsWithGamesTab = true;
+                    // "collections" limits it to two, for Which Games' pills.
+                    if (e.Args.Any(a => a.Equals("collections", StringComparison.OrdinalIgnoreCase)))
+                        ((ToolEditViewModel)dlg.DataContext).OnlyForCollections = ["Play with Discord", "Co-op"];
+                    dlg.UpdateLayout();
+                }
                 if (e.Args.Any(a => a.Equals("bottom", StringComparison.OrdinalIgnoreCase)))
                 {
-                    FindVisualChild<ScrollViewer>(dlg, _ => true)?.ScrollToEnd();
+                    FindVisualChild<ScrollViewer>(dlg, sv => sv.IsVisible)?.ScrollToEnd();
                     dlg.UpdateLayout();
                 }
                 CaptureVisual(dlg, 620, 700, targetPng);
@@ -2648,7 +2680,8 @@ public partial class App
                 {
                     sampleGame = new GameEntry { Name = sampleGame.Name, Category = sampleGame.Category, ExecutablePath = sampleGame.ExecutablePath, DisplayWidth = shown[1].Width, DisplayHeight = shown[1].Height, DisplayRefreshHz = shown[1].RefreshHz, KeepMouseOnGameScreen = true, DimOtherScreens = true, DisplayMonitorId = DisplayModeService.Shared.AvailableMonitors().Select(m => m.Id).FirstOrDefault() ?? string.Empty, AudioOutputDeviceId = AudioOutputService.Shared.AvailableDevices().Select(d => d.Id).FirstOrDefault() ?? string.Empty };
                 }
-                var dlg = NewEditGameWindow(sampleGame);
+                // With "display" it opens on the Display & Sound tab, where those lists are.
+                var dlg = NewEditGameWindow(sampleGame, e.Args.Skip(i + 3).FirstOrDefault() == "display" ? GameEditSection.Display : GameEditSection.Identity);
                 dlg.Show();
                 dlg.UpdateLayout();
                 var sv = FindVisualChild<ScrollViewer>(dlg, s => s.Name == "EditScroll");
@@ -2688,7 +2721,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-edit-tab <All|Identity|Launch|Performance|Scripts> <out.png> [invalid|nodlss]: Edit Game
+            // --screenshot-edit-tab <Identity|Artwork|Launch|Performance|Display|Scripts> <out.png> [invalid|nodlss]: Edit Game
             // (scripts on) on one tab. With "invalid", a bad Steam App ID is typed on the Identity
             // tab, the dialog is switched to the given tab and Save is pressed, so the capture shows
             // where a refused value lands. With "nodlss", a game that ships no DLSS is picked, so
@@ -2712,7 +2745,7 @@ public partial class App
                 // Prefer a game that actually ships DLSS, so the Performance tab's DLSS card is in
                 // the capture. Falls back to the first entry when no game in the library has it.
                 // Looked for the way the card looks: in the game's folder, not the executable's.
-                var source = (section is GameEditSection.Performance or GameEditSection.All
+                var source = (section is GameEditSection.Performance
                         ? _mainViewModel.Games.FirstOrDefault(g =>
                             !string.IsNullOrEmpty(g.Game.ExecutablePath) &&
                             DlssProbeService.Locate(g.Game.ExecutablePath, g.Game.WorkingDirectory).Root is { Length: > 0 } root &&
@@ -3210,8 +3243,8 @@ public partial class App
 
             if (e.Args[i].Equals("--test-poster-zoom", StringComparison.OrdinalIgnoreCase))
             {
-                // The hover zoom is driven by a Storyboard declared in Window.Resources but
-                // targeting "CardBorder", a name that only exists inside the poster DataTemplate.
+                // The hover zoom is driven by a Storyboard declared in App.xaml but
+                // targeting "CardBorder", a name that only exists inside each card DataTemplate.
                 // That resolves at trigger time, not compile time, so a build succeeding proves
                 // nothing - a bad target name throws the moment the pointer touches a card. This
                 // moves the real cursor onto a real card and reads the transform back.
@@ -3260,8 +3293,8 @@ public partial class App
                         if (scale == null) throw new Exception("CardBorder.RenderTransform is not a ScaleTransform.");
 
                         // The part that can actually fail at runtime: the storyboards live in
-                        // Window.Resources but target "CardBorder", a name that only exists inside
-                        // the poster DataTemplate. That lookup happens when the animation starts,
+                        // App.xaml but target "CardBorder", a name that only exists inside each
+                        // card DataTemplate. That lookup happens when the animation starts,
                         // so the compiler proves nothing - a wrong name throws on first hover.
                         // Begin() resolves names against the element's own namescope, exactly as
                         // the trigger's BeginStoryboard does.
@@ -4151,6 +4184,55 @@ public partial class App
                 {
                     dlg.ContentRendered += (_, _) => (dlg.FindName("DetailsScroll") as ScrollViewer)?.ScrollToEnd();
                 }
+                // "--screenshot-details <out.png> media [viewer] [all]": the Media tab, with the game's real trailers and
+                // screenshots fetched from Steam; "viewer" opens the first screenshot, "all" presses Show All.
+                if (e.Args.Any(a => a.Equals("media", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var real = metaService.GetAppDetailsAsync(sampleDetails.AppId, forceRefresh: true).GetAwaiter().GetResult();
+                    if (real != null)
+                    {
+                        sampleDetails.Trailers.AddRange(real.Trailers);
+                        sampleDetails.Screenshots.AddRange(real.Screenshots);
+                    }
+                    vm.Details = null;
+                    vm.Details = sampleDetails;
+                    vm.SelectedTab = GameDetailsTab.Media;
+                    if (e.Args.Any(a => a.Equals("all", StringComparison.OrdinalIgnoreCase))) vm.ShowAllScreenshotsCommand.Execute(null);
+                    PumpDispatcher(TimeSpan.FromSeconds(15), () => vm.Screenshots.All(t => t.Thumbnail != null) && vm.Trailers.All(t => t.Thumbnail != null));
+                    if (e.Args.Any(a => a.Equals("viewer", StringComparison.OrdinalIgnoreCase)) && vm.Screenshots.FirstOrDefault() is { } first)
+                    {
+                        vm.OpenScreenshotCommand.Execute(first);
+                        PumpDispatcher(TimeSpan.FromSeconds(15), () => !vm.IsViewerLoading);
+                    }
+                    dlg.UpdateLayout();
+                    // "trailer": the second trailer playing in the trailer viewer, muted, caught from the screen (WebView2
+                    // draws in a window of its own, which a capture of WPF's visuals can't see).
+                    if (e.Args.Any(a => a.Equals("trailer", StringComparison.OrdinalIgnoreCase)) && vm.Trailers.Skip(1).FirstOrDefault() is { } trailer)
+                    {
+                        GameDetailsDialog.MuteTrailers = true;
+                        dlg.Show();
+                        dlg.Activate();
+                        vm.PlayTrailerCommand.Execute(trailer);
+                        PumpDispatcher(TimeSpan.FromSeconds(12));
+                        // "fullscreen": then F, as the keyboard or the controller's View sends it, and the state after.
+                        if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            LoggingService.Info("SteamMedia", $"Before F: {dlg.TrailerFullScreenState}");
+                            dlg.PressTrailerFullScreenKey();
+                            PumpDispatcher(TimeSpan.FromSeconds(4));
+                            LoggingService.Info("SteamMedia", $"After F: {dlg.TrailerFullScreenState}");
+                        }
+                        CaptureScreen(dlg, targetPng);
+                        if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            dlg.PressTrailerFullScreenKey();
+                            PumpDispatcher(TimeSpan.FromSeconds(2));
+                            LoggingService.Info("SteamMedia", $"After F again: {dlg.TrailerFullScreenState}");
+                        }
+                        ExitApplication();
+                        return;
+                    }
+                }
                 // "--screenshot-details <out.png> play-focus": keyboard focus on Play's options half, to see its focus ring.
                 if (e.Args.Any(a => a.Equals("play-focus", StringComparison.OrdinalIgnoreCase)) && dlg.FindName("PlayOptionsButton") is IInputElement options)
                 {
@@ -4187,7 +4269,8 @@ public partial class App
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
 
-                var cardBorder = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder");
+                // A visible game card: the Tools page's cards and the Library's other views are named CardBorder too.
+                var cardBorder = FindVisualChild<Border>(_mainWindow, b => b.Name == "CardBorder" && b.IsVisible && b.DataContext is GameCardViewModel);
                 if (cardBorder != null)
                 {
                     cardBorder.BorderBrush = (System.Windows.Media.Brush)_mainWindow.FindResource("BrushAccent");
@@ -4995,8 +5078,8 @@ public partial class App
         g => new GameEditViewModel(g, _mainViewModel.Categories, _iconExtractorService, scriptsEnabled: true, profileTweaks: _mainViewModel.SystemVM.EnabledTweaksFor),
         _ => { }, () => true, () => false);
 
-    /// <summary>Game Details on its Settings tab, as Edit Properties opens it, showing one of the editor's tabs (All by default).</summary>
-    private GameDetailsDialog NewEditGameWindow(GameEntry game, GameEditSection section = GameEditSection.All, bool withHero = false)
+    /// <summary>Game Details on its Settings tab, as Edit Properties opens it, showing one of the editor's tabs (Identity & Library by default).</summary>
+    private GameDetailsDialog NewEditGameWindow(GameEntry game, GameEditSection section = GameEditSection.Identity, bool withHero = false)
     {
         var details = new GameDetailsViewModel(game, new SteamMetadataService(), new SteamSearchService(), editHost: DiagnosticEditHost(),
             heroArt: withHero ? new HeroArtService() : null) { IsLoading = false };

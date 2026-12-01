@@ -9,7 +9,7 @@
     <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
     <AssemblyName>TrayTrigger</AssemblyName>
     <RootNamespace>TrayTrigger</RootNamespace>
-    <Version>2.1.0-beta.1</Version>
+    <Version>2.1.0-beta.2</Version>
     <Authors>stephenh678</Authors>
     <Product>TrayTrigger</Product>
     <Description>Windows system tray game launcher with Steam integration, per-game performance profiles, live hardware telemetry, and verified one-click performance tweaks.</Description>
@@ -20,6 +20,8 @@
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- The WebView2 package's API docs (its .xml files) aren't for players: kept out of publish\bin and the portable zip. -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     <PublishReadyToRun>true</PublishReadyToRun>
     <InvariantGlobalization>false</InvariantGlobalization>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -27,6 +29,7 @@
 
   <ItemGroup>
     <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Management" Version="10.0.11" />
   </ItemGroup>
 
@@ -66,6 +69,11 @@
     <EmbeddedResource Include="Help\**\*.md" />
     <!-- The "What's new" popup shows the running version's section of this file. -->
     <EmbeddedResource Include="WhatsNew.md" LogicalName="WhatsNew.md" />
+    <!-- Beside the exe in publish\bin, so the portable zip carries the bundled code's notices (the installer adds it too). -->
+    <None Include="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The trailer page's player (Services/TrailerPage.cs): hls.js 1.7.4 from npm, Apache-2.0, with its licence. -->
+    <EmbeddedResource Include="Assets\ThirdParty\hls.js\hls.min.js" LogicalName="TrailerPage/hls.min.js" />
+    <EmbeddedResource Include="Assets\ThirdParty\hls.js\LICENSE" LogicalName="TrailerPage/hls.js-LICENSE.txt" />
     <EmbeddedResource Include="Resources\Themes\*.theme.json" LogicalName="Theme/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\Themes\Backgrounds\*.jpg" LogicalName="ThemeImage/%(Filename)%(Extension)" />
   </ItemGroup>

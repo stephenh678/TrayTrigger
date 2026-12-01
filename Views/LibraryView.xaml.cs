@@ -322,7 +322,7 @@ public partial class LibraryView : UserControl
     private static Border? CardOf(DependencyObject element)
     {
         for (var d = element; d != null && d is not ItemsControl; d = VisualTreeHelper.GetParent(d))
-            if (d is Border { Name: "CardBorder" or "IconCardBorder" } border) return border;
+            if (d is Border { Name: "CardBorder" } border) return border;
         return null;
     }
 
