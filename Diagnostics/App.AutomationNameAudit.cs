@@ -97,6 +97,7 @@ public partial class App
         foreach (GameEditSection section in Enum.GetValues<GameEditSection>())
             Dialog($"Game Details Settings ({section})", NewEditGameWindow(game, section));
         Dialog("Change Category", QuickInputDialog.ChangeCategory("\"Audit Game\"", "Action", new[] { "Action", "RPG" }));
+        Dialog("Change Category (one game)", CollectionsDialog.ForCategories("\"Audit Game\"", new[] { "Action" }, new[] { "Action", "RPG" }, _ => null, ("Steam", new[] { "Action", "Adventure", "RPG" })));
         Dialog("Collections", new CollectionsDialog("Collections", "Pick a collection, or type a new one, and press Add.", new[] { new TrayTrigger.ViewModels.CollectionChoice("Co-op", true), new TrayTrigger.ViewModels.CollectionChoice("Kids", null) }, _ => null, "No collections yet.", "Not in any collection."));
         Dialog("Edit Tool", new ToolEditDialog(new ToolEntry { Name = "Audit Tool", TargetPath = @"C:\Windows\notepad.exe" }, new[] { "Mods" }, _iconExtractorService));
         Dialog("Edit Theme", new ThemeEditDialog(new TrayTrigger.ViewModels.ThemeEditorViewModel(TrayTrigger.Services.Theming.ThemeService.Instance.Active, TrayTrigger.Services.Theming.ThemeService.Instance)));

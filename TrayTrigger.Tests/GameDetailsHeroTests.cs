@@ -83,6 +83,21 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
+    public void SaveAndDiscard_KeepTheTabYouWereOn() => StaThread.Run(() =>
+    {
+        var (vm, _) = Open(Game());
+        vm.ShowSettings(GameEditSection.Performance);
+        vm.EditViewModel!.Name = "Hades II";
+        vm.EditViewModel.SaveCommand.Execute(null);
+        Assert.Equal(GameEditSection.Performance, vm.EditViewModel!.SelectedSection);
+
+        vm.EditViewModel.SelectedSection = GameEditSection.Display;
+        vm.EditViewModel.Name = "Hades III";
+        vm.EditViewModel.CancelCommand.Execute(null);
+        Assert.Equal(GameEditSection.Display, vm.EditViewModel!.SelectedSection);
+    });
+
+    [Fact]
     public void Save_WritesOntoTheGame_StaysOnThePage_AndStartsTheEditorAgainClean() => StaThread.Run(() =>
     {
         var game = Game();

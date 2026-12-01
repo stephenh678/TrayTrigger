@@ -14,6 +14,12 @@ public class GameEntry
     public string WorkingDirectory { get; set; } = string.Empty;
     public bool RunAsAdmin { get; set; }
     public string Category { get; set; } = LibraryConstants.Uncategorized;
+    /// <summary>
+    /// More categories the player added, after <see cref="Category"/> (the first one, set automatically when the game
+    /// is added). The game shows on each one's tab too; the card badge, sort, tray menu and Details List keep to
+    /// <see cref="Category"/>. Read through <see cref="LibraryConstants.CategoriesOf"/>, which drops repeats.
+    /// </summary>
+    public List<string> ExtraCategories { get; set; } = new();
     public bool IsFavorite { get; set; }
     /// <summary>
     /// The collections the player put this game in, by name: a manual grouping, any number per game,

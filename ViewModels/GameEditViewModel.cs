@@ -125,7 +125,8 @@ public partial class GameEditViewModel : ViewModelBase
         Action<bool>? setScriptsEnabled = null,
         IReadOnlyList<string>? knownCollections = null,
         Func<string, string?>? validateNewCollection = null,
-        Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections = null)
+        Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections = null,
+        Func<string, string?>? validateNewCategory = null)
     {
         SourceGame = game;
         _scriptDefaults = scriptDefaults;
@@ -152,6 +153,8 @@ public partial class GameEditViewModel : ViewModelBase
         // immediately, so the record has to be saved immediately too. Deferring it to Save Changes
         // would let Cancel strand an override TrayTrigger could no longer undo.
         Dlss = new DlssCardViewModel(game.ExecutablePath, game.Name, game.DlssSettings, persistLibrary, game: game);
+        // The card starts on show; the editor opens on Identity, so it is hidden until the Performance tab is picked.
+        Dlss.IsOnTab = IsPerformanceSection;
 
         _name = game.Name;
         _executablePath = game.ExecutablePath;
@@ -159,7 +162,7 @@ public partial class GameEditViewModel : ViewModelBase
         _workingDirectory = game.WorkingDirectory;
         _runAsAdmin = game.RunAsAdmin;
         _category = string.IsNullOrWhiteSpace(game.Category) ? LibraryConstants.Uncategorized : game.Category;
-        InitCollections(game, knownCollections, validateNewCollection, applyCollections);
+        InitCollections(game, knownCollections, validateNewCollection, applyCollections, validateNewCategory);
         _hotkey = game.Hotkey;
         _isSteamGame = game.IsSteamGame;
         _forceSteamOverlayTag = game.ForceSteamOverlayTag;
@@ -218,7 +221,8 @@ public partial class GameEditViewModel : ViewModelBase
         UndoLookUpCommand = new RelayCommand(UndoLookUp, () => CanUndoLookUp && !IsRefreshingMetadata);
         FetchBySteamIdCommand = new RelayCommand(FetchBySteamId, () => !IsRefreshingMetadata);
         RefreshPosterCommand = new RelayCommand(RefreshPoster, () => !IsRefreshingMetadata);
-        SaveCommand = new RelayCommand(Save);
+        // Run by the Save in Game Details' leave prompt (and by tests); only meaningful while there is something to save.
+        SaveCommand = new RelayCommand(Save, () => HasUnsavedChanges);
         CancelCommand = new RelayCommand(Cancel, () => HasUnsavedChanges);
         SelectSectionCommand = new RelayCommand(p =>
         {
@@ -257,7 +261,7 @@ public partial class GameEditViewModel : ViewModelBase
     /// <summary>Every value Save copies onto the game, joined into one comparable string.</summary>
     private string EditState() => string.Join("", new object?[]
     {
-        Name, ExecutablePath, Arguments, WorkingDirectory, RunAsAdmin, IsHidden, Category, CollectionsState(), Hotkey,
+        Name, ExecutablePath, Arguments, WorkingDirectory, RunAsAdmin, IsHidden, Category, ExtraCategoriesState(), CollectionsState(), Hotkey,
         IsSteamGame, ForceSteamOverlayTag, SteamAppId, LaunchDirectly, _convertToLocal,
         PerformanceProfile, CpuAffinity, CpuCoresDelaySeconds, Hdr, AutoHdr, SelectedDisplayMode?.ToString(), KeepMouseOnGameScreen,
         SelectedMonitor.Id, MakeMainDisplay, DimOtherScreens, SelectedAudio.Id, SelectedMicrophone.Id,
@@ -325,7 +329,7 @@ public partial class GameEditViewModel : ViewModelBase
     public string Category
     {
         get => _category;
-        set { _category = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsUncategorized)); }
+        set { _category = value; OnPropertyChanged(); OnPropertyChanged(nameof(CategoryNames)); OnPropertyChanged(nameof(IsUncategorized)); }
     }
 
     public string Hotkey
@@ -552,7 +556,8 @@ public partial class GameEditViewModel : ViewModelBase
         SourceGame.Arguments = Arguments?.Trim() ?? string.Empty;
         SourceGame.WorkingDirectory = WorkingDirectory?.Trim() ?? string.Empty;
         SourceGame.RunAsAdmin = RunAsAdmin;
-        SourceGame.Category = LibraryConstants.NormalizeCategory(Category);
+        // The first category and the extras, each once: a genre from Online Match that is already an extra stays one.
+        LibraryConstants.SetCategories(SourceGame, new[] { Category }.Concat(_extraCategories));
         SourceGame.Hotkey = Hotkey?.Trim() ?? string.Empty;
         SourceGame.IsSteamGame = IsSteamGame;
         SourceGame.ForceSteamOverlayTag = ForceSteamOverlayTag;

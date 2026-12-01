@@ -151,6 +151,11 @@ public class AppSettings
     public bool SearchOfficialTitleOnline { get; set; } = true;
     public double OnlineMatchConfidenceThreshold { get; set; } = 0.60;
     public bool AutoCategorizeFromSteam { get; set; } = true;
+    /// <summary>
+    /// With <see cref="AutoCategorizeFromSteam"/>: every genre the store lists becomes a category too, after the game's
+    /// own, when a game is added or its metadata is refreshed. Off by default, as it puts most games on several tabs.
+    /// </summary>
+    public bool AddAllStoreGenres { get; set; }
     public bool UseVerticalPosterArt { get; set; } = true;
     public bool UseSteamGridDbArt { get; set; } = false;
     public string SteamGridDbApiKey { get; set; } = string.Empty;

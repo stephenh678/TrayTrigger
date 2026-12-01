@@ -4,7 +4,7 @@ The Game Details window (click a game card) is the page for one game. It opens o
 
 - **Overview** is what the game is and what TrayTrigger does for it; see The Overview below.
 - **Media** is the game's trailers and screenshots from its Steam store page; see Media below.
-- **Settings** is where you edit the game: its artwork, title, category and collections, launch options, profile, display and scripts. Everything under "Edit Game" in this help is on this tab. Right-click a game and choose Edit Game, or press Settings, to open it. **Save Changes** writes your edits and keeps the page open; **Discard Changes**, shown only while there are edits, throws them away and starts again from what is saved. Closing the window, Play, or Remove while edits are still open asks whether to save them: **Save** (or Enter) saves and goes on, **Don't Save** throws them away, and **Cancel** (or Esc) takes you back to the page. If a value can't be saved, the page stays open on Settings with the reason under that field.
+- **Settings** is where you edit the game: its artwork, title, category and collections, launch options, profile, display and scripts. Everything under "Edit Game" in this help is on this tab. Right-click a game and choose Edit Game, or press Settings, to open it. There is no separate Save button: your edits are kept as you move between tabs, and closing the window, Play, or Remove while edits are open asks whether to save them: **Save** (or Enter) saves and goes on, **Don't Save** throws them away, and **Cancel** (or Esc) takes you back to the page. If a value can't be saved, the page stays open on Settings with the reason under that field.
 
 ## Media
 

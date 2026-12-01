@@ -37,9 +37,42 @@ public partial class GameEditViewModel
     public bool HasCollections => _collections.Count > 0;
     public bool HasNoCollections => _collections.Count == 0;
 
-    /// <summary>No category of its own: the pill shows Uncategorized in the quiet style.</summary>
-    public bool IsUncategorized =>
-        string.Equals(LibraryConstants.NormalizeCategory(Category), LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase);
+    private List<string> _extraCategories = new();
+
+    /// <summary>
+    /// The game's categories in order, as the pills show them: <see cref="Category"/> first, then the extras added in
+    /// Change Category. Empty while it has none (the Uncategorized pill shows instead).
+    /// </summary>
+    public IReadOnlyList<string> CategoryNames
+    {
+        get
+        {
+            var probe = new GameEntry { Category = Category, ExtraCategories = _extraCategories };
+            return LibraryConstants.CategoriesOf(probe)
+                .Where(c => !string.Equals(c, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    /// <summary>No category at all: the row shows Uncategorized in the quiet style.</summary>
+    public bool IsUncategorized => CategoryNames.Count == 0;
+
+    /// <summary>Change Category's answer, in order: the first becomes <see cref="Category"/>, the rest the extras. Waits for Save.</summary>
+    public void SetCategories(IReadOnlyList<string> categories)
+    {
+        var probe = new GameEntry();
+        LibraryConstants.SetCategories(probe, categories);
+        _extraCategories = probe.ExtraCategories;
+        Category = probe.Category;
+    }
+
+    /// <summary>For <see cref="EditState"/>: the extra categories, whatever their case.</summary>
+    private string ExtraCategoriesState() => string.Join("\u001f", _extraCategories.Select(c => c.ToUpperInvariant()));
+
+    private Func<string, string?>? _validateNewCategory;
+
+    /// <summary>A name typed in Change Category: what is wrong with it, or null when it can be used.</summary>
+    public string? ValidateNewCategory(string name) => _validateNewCategory?.Invoke(name);
 
     /// <summary>A name typed in the Collections dialog: what is wrong with it, or null when it can be used.</summary>
     public string? ValidateNewCollection(string name) => _validateNewCollection?.Invoke(name);
@@ -56,9 +89,11 @@ public partial class GameEditViewModel
             .ToList();
 
     private void InitCollections(GameEntry game, IReadOnlyList<string>? knownCollections, Func<string, string?>? validateNewCollection,
-        Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections)
+        Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections, Func<string, string?>? validateNewCategory)
     {
         _collections = (game.Collections ?? new List<string>()).ToList();
+        _extraCategories = (game.ExtraCategories ?? new List<string>()).ToList();
+        _validateNewCategory = validateNewCategory;
         _knownCollections = knownCollections ?? Array.Empty<string>();
         _validateNewCollection = validateNewCollection;
         _applyCollections = applyCollections;

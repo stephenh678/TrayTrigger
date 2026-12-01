@@ -1631,7 +1631,9 @@
                                 window's click-away (Window_PreviewMouseDown) leaves the selection alone. -->
                            <Border x:Name="SelectionBar" Style="{StaticResource SelectionBarStyle}"
                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
-                               <StackPanel Orientation="Horizontal">
+                               <!-- Wraps onto a second line in a narrow window or at a large text size, rather than
+                                    cutting off More and Clear at the ends. -->
+                               <WrapPanel Orientation="Horizontal">
                                    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0"
                                               Foreground="{DynamicResource BrushTextPrimary}"/>
                                    <Button Command="{Binding BatchFavoriteCommand}" Style="{StaticResource SelectionBarButton}"
@@ -1678,7 +1680,7 @@
                                            <TextBlock Text="Clear"/>
                                        </StackPanel>
                                    </Button>
-                               </StackPanel>
+                               </WrapPanel>
                            </Border>
 
                            <!-- Floating Non-Blocking Undo Toast. The 10-second window pauses while the

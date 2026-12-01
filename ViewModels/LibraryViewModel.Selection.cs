@@ -381,7 +381,9 @@ public partial class LibraryViewModel
 
         foreach (var card in cards)
         {
-            card.Game.Category = newCategory;
+            // The new category first and the game's extras after, each once: cleared, the next one moves up,
+            // as in one game's Change Category, so a game is never Uncategorized and in other categories.
+            LibraryConstants.SetCategories(card.Game, new[] { newCategory }.Concat(card.Game.ExtraCategories ?? new List<string>()));
             card.RefreshProperties();
         }
         RebuildCategories();

@@ -36,6 +36,32 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
+    public void SaveAndDiscard_AreOnlyOffered_WhileThereAreUnsavedChanges() => StaThread.Run(() =>
+    {
+        var vm = Create();
+        Assert.False(vm.SaveCommand.CanExecute(null));
+        Assert.False(vm.CancelCommand.CanExecute(null));
+
+        vm.Name = "Hades II";
+        Assert.True(vm.SaveCommand.CanExecute(null));
+        Assert.True(vm.CancelCommand.CanExecute(null));
+
+        vm.Name = "Hades";
+        Assert.False(vm.SaveCommand.CanExecute(null));
+    });
+
+    [Fact]
+    public void TheDlssCard_IsOnlyOnThePerformanceTab_FromTheStart() => StaThread.Run(() =>
+    {
+        var vm = Create();
+        Assert.False(vm.Dlss.IsOnTab);
+        vm.SelectedSection = GameEditSection.Performance;
+        Assert.True(vm.Dlss.IsOnTab);
+        vm.SelectedSection = GameEditSection.Identity;
+        Assert.False(vm.Dlss.IsOnTab);
+    });
+
+    [Fact]
     public void SectionTab_ShowsOnlyItsCard() => StaThread.Run(() =>
     {
         var vm = Create();

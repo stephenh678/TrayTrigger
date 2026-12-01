@@ -12,6 +12,13 @@ public partial class QuickInputDialog : Window
     public string ResultValue { get; private set; } = string.Empty;
 
     /// <summary>
+    /// Opened from an editor (Edit Game, Edit Tool) whose own Save Changes writes the choice: the button reads Done,
+    /// since pressing it only hands the choice back to the page, and a second "Save" would read as saving twice.
+    /// </summary>
+    public void ConfirmWithDone() => SaveButton.Content = "_Done";
+
+
+    /// <summary>
     /// Change Category, for a game or a tool: worded and laid out like Collections (pick or type, Add, the chip below,
     /// Learn more in the footer), so the two read as one pair wherever they open.
     /// </summary>

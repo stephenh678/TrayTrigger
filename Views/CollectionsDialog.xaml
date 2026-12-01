@@ -10,8 +10,9 @@
         Background="{DynamicResource BrushBackground}"
         Foreground="{DynamicResource BrushTextPrimary}">
 
-    <!-- The same layout as Change Category (QuickInputDialog): a box to pick or type, Add beside it, then the
-         buttons. What is added shows below as a chip per collection, since a game can be in several. -->
+    <!-- A box to pick or type, Add beside it, then the buttons. What is added shows below as a chip per collection,
+         since a game can be in several. It is also one game's Change Category (ForCategories), as a game can be in
+         several categories too; a selection's Change Category stays QuickInputDialog, which sets one for them all. -->
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Title & prompt -->
@@ -38,7 +39,8 @@
                        FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="2" MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+        <StackPanel Grid.Row="2" Margin="0,0,0,16">
+        <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Style="{StaticResource HintText}" x:Name="EmptyTextBlock"/>
                 <ItemsControl x:Name="ChosenList">
@@ -57,7 +59,7 @@
                                                FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                                Visibility="{Binding IsMixed, Converter={StaticResource BoolToVis}}"/>
                                     <Button Click="RemoveChip_Click" Style="{StaticResource ModernGhostButton}" Margin="4,0,0,0"
-                                            AutomationProperties.Name="Remove from this collection">
+                                            AutomationProperties.Name="{Binding RemoveChipName, RelativeSource={RelativeSource AncestorType=Window}}">
                                         <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
                                     </Button>
                                 </StackPanel>
@@ -67,11 +69,18 @@
                 </ItemsControl>
             </StackPanel>
         </ScrollViewer>
+        <!-- Change Category only: every genre the store lists for the game, added as chips in one go (remove the
+             ones you don't want). At the end of the chips it fills, in the compact size; shown while the game has
+             saved store details with a genre it can still add. -->
+        <Button x:Name="AddStoreGenresButton" Visibility="Collapsed" Click="AddStoreGenres_Click" KeyboardNavigation.TabIndex="3"
+                Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingCompact}"
+                HorizontalAlignment="Left" Margin="0,2,0,0"/>
+        </StackPanel>
 
         <DockPanel Grid.Row="3" LastChildFill="False">
-            <Button DockPanel.Dock="Left" AutomationProperties.Name="Learn more about collections" Style="{StaticResource HelpLinkButton}"
+            <Button x:Name="LearnMoreButton" DockPanel.Dock="Left" Style="{StaticResource HelpLinkButton}"
                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/collections"/>
-            <Button DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True"
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True"
                     Style="{StaticResource ModernAccentButton}" MinWidth="90" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True"
                     Style="{StaticResource ModernOutlineButton}" MinWidth="75"/>

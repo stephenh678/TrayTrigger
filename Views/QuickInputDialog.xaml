@@ -57,7 +57,7 @@
             <!-- Change Category's Learn more, where Collections has its own (the topic is set by whoever opens it). -->
             <Button x:Name="LearnMoreButton" DockPanel.Dock="Left" Visibility="Collapsed" Style="{StaticResource HelpLinkButton}"
                     Command="{x:Static services:HelpCommands.ShowTopic}"/>
-            <Button DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True" 
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True" 
                     Style="{StaticResource ModernAccentButton}" MinWidth="90" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True" 
                     Style="{StaticResource ModernOutlineButton}" MinWidth="75"/>

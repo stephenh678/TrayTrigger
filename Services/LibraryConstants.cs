@@ -26,6 +26,51 @@ public static class LibraryConstants
     public const string AmazonCategory = "Amazon";
     public const string ItchCategory = "itch.io";
 
+    /// <summary>
+    /// A game's categories in order: <see cref="GameEntry.Category"/> first (Uncategorized when it has none), then the
+    /// extra ones the player added, each once. Uncategorized is never an extra.
+    /// </summary>
+    public static IReadOnlyList<string> CategoriesOf(GameEntry game)
+    {
+        string first = NormalizeCategory(game.Category);
+        var list = new List<string> { first };
+        foreach (var extra in game.ExtraCategories ?? new List<string>())
+        {
+            string name = NormalizeCategory(extra);
+            if (string.Equals(name, Uncategorized, StringComparison.OrdinalIgnoreCase)) continue;
+            if (list.Exists(c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase))) continue;
+            list.Add(name);
+        }
+        return list;
+    }
+
+    /// <summary>The game is in <paramref name="category"/>: its first category or one of its extras.</summary>
+    public static bool IsInCategory(GameEntry game, string category)
+    {
+        foreach (var c in CategoriesOf(game))
+            if (string.Equals(c, category, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Sets a game's categories from a list in order: the first becomes <see cref="GameEntry.Category"/>, the rest its
+    /// extras. An empty list (every chip removed) leaves it Uncategorized. Repeats and Uncategorized are dropped.
+    /// </summary>
+    public static void SetCategories(GameEntry game, IEnumerable<string> categories)
+    {
+        var names = new List<string>();
+        foreach (var c in categories)
+        {
+            string name = NormalizeCategory(c);
+            if (string.Equals(name, Uncategorized, StringComparison.OrdinalIgnoreCase)) continue;
+            if (names.Exists(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))) continue;
+            names.Add(name);
+        }
+        game.Category = names.Count > 0 ? names[0] : Uncategorized;
+        // A new list, never an edit in place: the library is read on other threads (as collections are).
+        game.ExtraCategories = names.Count > 1 ? names.GetRange(1, names.Count - 1) : new List<string>();
+    }
+
     /// <summary>True when metadata enrichment may overwrite <paramref name="game"/>'s category with a genre.</summary>
     public static bool IsEnrichableCategory(GameEntry game) => IsEnrichableCategory(game.Category, game);
 

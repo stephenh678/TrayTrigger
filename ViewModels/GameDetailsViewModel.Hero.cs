@@ -115,6 +115,8 @@ public partial class GameDetailsViewModel
             _showLibraryTitle = true;
             _lastSessionRead = false;
         }
+        // The new editor opens on the tab this one was on, so Save or Discard leaves you where you were.
+        var section = _editor?.SelectedSection;
         if (_editor != null) _editor.RequestClose -= OnEditorClosed;
         _editor = null;
         // Shown as nothing for a moment first, so the Settings tab is built again for the new editor. A
@@ -122,6 +124,7 @@ public partial class GameDetailsViewModel
         // writes its emptied selection back, leaving the clean editor looking edited.
         OnPropertyChanged(nameof(EditViewModel));
         EnsureEditor();
+        if (_editor != null && section is { } s) _editor.SelectedSection = s;
         if (_editor != null) _editor.StatusMessage = saved ? "Changes saved." : null;
         if (!saved) return;
 

@@ -988,21 +988,11 @@
 
         <!-- ============================================================== -->
         <!-- 4. BOTTOM BAR                                                  -->
-        <!-- The game's path on the Overview; on Settings the editor's status and Save / Cancel. -->
+        <!-- The game's path on the Overview; on Settings the editor's status. Close alone, on every tab: edits in
+             Settings are saved when you leave, by the Save / Don't Save / Cancel prompt (GameDetailsDialog.ConfirmLeave). -->
         <!-- ============================================================== -->
         <DockPanel Grid.Row="3">
             <Button Content="_Close" Click="CloseButton_Click" IsCancel="True" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0"/>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsSettingsTab, Converter={StaticResource BoolToVis}}">
-                <!-- Only while there is something to throw away, so it never reads as a second Close. -->
-                <Button Content="_Discard Changes" Command="{Binding EditViewModel.CancelCommand}"
-                        Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="Throw away the changes and start again from the saved settings"
-                        Style="{StaticResource ModernOutlineButton}" MinWidth="85" Margin="0,0,8,0"/>
-                <!-- The default button only while the Settings tab is on show, so Enter on the Overview never saves. -->
-                <Button Content="_Save Changes" Command="{Binding EditViewModel.SaveCommand}"
-                        IsDefault="{Binding IsVisible, RelativeSource={RelativeSource Self}, Mode=OneWay}"
-                        Style="{StaticResource ModernAccentButton}" MinWidth="110"/>
-            </StackPanel>
             <Grid>
                 <TextBlock Text="{Binding Game.ExecutablePath}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"

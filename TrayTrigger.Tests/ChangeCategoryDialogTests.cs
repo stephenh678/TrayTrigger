@@ -33,6 +33,33 @@ public class ChangeCategoryDialogTests
     });
 
     [Fact]
+    public void FromAnEditor_TheButtonReadsDone_ElsewhereSave() => StartupSmokeTests.WithAppResources(_ =>
+    {
+        var quick = QuickInputDialog.ChangeCategory("\"Hades\"", "Action", ["Action"]);
+        Assert.Equal("_Save", ((Button)quick.FindName("SaveButton")).Content);
+        quick.ConfirmWithDone();
+        Assert.Equal("_Done", ((Button)quick.FindName("SaveButton")).Content);
+
+        var chips = CollectionsDialog.ForCategories("\"Hades\"", ["Action"], ["Action"], _ => null);
+        Assert.Equal("_Save", ((Button)chips.FindName("SaveButton")).Content);
+        chips.ConfirmWithDone();
+        Assert.Equal("_Done", ((Button)chips.FindName("SaveButton")).Content);
+    });
+
+    /// <summary>Edit Game and Edit Tool save with their own Save Changes, so every dialog they open reads Done.</summary>
+    [Fact]
+    public void EveryDialogAnEditorOpens_ReadsDone()
+    {
+        foreach (var file in new[] { "Views/GameEditPanel.xaml.cs", "Views/ToolEditDialog.xaml.cs" })
+        {
+            string text = Read(file);
+            int opened = System.Text.RegularExpressions.Regex.Matches(text, @"new CollectionsDialog\(|CollectionsDialog\.ForCategories\(|QuickInputDialog\.ChangeCategory\(").Count;
+            int done = System.Text.RegularExpressions.Regex.Matches(text, @"\.ConfirmWithDone\(\)").Count;
+            Assert.True(opened > 0 && opened == done, $"{file}: {opened} dialogs opened, {done} set to Done.");
+        }
+    }
+
+    [Fact]
     public void EveryChangeCategory_OpensThroughTheOneFactory()
     {
         var offenders = Sources("*.cs")

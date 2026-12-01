@@ -60,6 +60,7 @@ public partial class ToolEditDialog : Window
     {
         var vm = (ToolEditViewModel)DataContext;
         var dialog = QuickInputDialog.ChangeCategory($"\"{vm.Name}\"", vm.Category, vm.ExistingCategories, forTools: true);
+        dialog.ConfirmWithDone();
         dialog.Owner = this;
         if (dialog.ShowDialog() == true) vm.Category = dialog.ResultValue;
     }
@@ -77,6 +78,7 @@ public partial class ToolEditDialog : Window
             choices, validateNew: null,
             emptyText: "No collections yet. Put games in collections from the Library's right-click menu, then come back.",
             noneChosenText: "No limit: this tool applies to every game.");
+        dialog.ConfirmWithDone();
         dialog.Owner = this;
         if (dialog.ShowDialog() == true) vm.OnlyForCollections = dialog.Ticked;
     }

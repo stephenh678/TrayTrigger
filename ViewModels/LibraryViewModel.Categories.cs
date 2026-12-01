@@ -31,7 +31,7 @@ public partial class LibraryViewModel
         // leaving a clickable tab that always renders empty.
         var distinctCategories = Games
             .Where(g => !g.Game.IsHidden)
-            .Select(g => g.Category)
+            .SelectMany(g => LibraryConstants.CategoriesOf(g.Game))
             .Where(c => !string.IsNullOrWhiteSpace(c) && c != LibraryConstants.AllCategory && c != LibraryConstants.FavoritesCategory && c != LibraryConstants.HiddenCategory)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(c => c);
@@ -154,7 +154,7 @@ public partial class LibraryViewModel
                 if (!card.Game.IsFavorite) return false;
             }
             else if (SelectedCategory != LibraryConstants.AllCategory &&
-                !card.Category.Equals(SelectedCategory, StringComparison.OrdinalIgnoreCase))
+                !LibraryConstants.IsInCategory(card.Game, SelectedCategory))
             {
                 return false;
             }
@@ -171,7 +171,7 @@ public partial class LibraryViewModel
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             return card.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
-                   card.Category.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                   LibraryConstants.CategoriesOf(card.Game).Any(c => c.Contains(SearchText, StringComparison.OrdinalIgnoreCase)) ||
                    card.Game.ExecutablePath.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
         }
 

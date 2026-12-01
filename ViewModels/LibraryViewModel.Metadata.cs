@@ -178,6 +178,7 @@ public partial class LibraryViewModel
             {
                 card.Game.Category = details.PrimaryGenre;
             }
+            AddAllStoreGenres(card.Game);
             StatusMessage = $"Updated metadata and poster for \"{card.Name}\" (Steam App ID {trimmed})";
         }
         else
@@ -207,16 +208,24 @@ public partial class LibraryViewModel
             StatusMessage = $"Refreshing metadata for \"{card.Name}\"...";
             SteamMetadataService.InvalidateCache(card.Game.SteamAppId);
             var details = await _steamMetadataService.GetAppDetailsAsync(card.Game.SteamAppId, _getSteamGridDbApiKeyOrNull(), forceRefresh: true);
-            if (details != null && !string.IsNullOrWhiteSpace(details.CoverImagePath))
+            // A poster the player chose (Edit Game > Artwork) stays: Refresh brings fresh info, not different art.
+            if (details != null && !string.IsNullOrWhiteSpace(details.CoverImagePath) && !card.Game.HasCustomPoster)
             {
                 card.Game.CoverImagePath = details.CoverImagePath;
                 card.Game.HasCustomPoster = false;
+            }
+            // The same automatic category as when the game was added, for one still Uncategorized or on its store's name.
+            if (details != null && _settings.AutoCategorizeFromSteam && LibraryConstants.IsEnrichableCategory(card.Game)
+                && !string.IsNullOrWhiteSpace(details.PrimaryGenre))
+            {
+                card.Game.Category = details.PrimaryGenre;
             }
             // Same RAWG fallback as the background pass for a still-uncategorized game.
             if (_settings.AutoCategorizeFromSteam && LibraryConstants.IsEnrichableCategory(card.Game))
                 await TryEnrichFromRawgAsync(card.Game, forceRefresh: card.Game.RawgId > 0);
         }
 
+        AddAllStoreGenres(card.Game);
         card.RefreshProperties();
         RebuildCategories();
         SaveLibrary();
@@ -313,6 +322,11 @@ public partial class LibraryViewModel
         {
             LoggingService.Warn("Library", $"Enrichment error for {entry.Name}: {ex.Message}");
         }
+        finally
+        {
+            // Whichever way the pass above ended (its early returns included), the genres it saved join in.
+            AddAllStoreGenres(entry);
+        }
     }
 
     /// <summary>
@@ -367,6 +381,54 @@ public partial class LibraryViewModel
     /// "auto-categorize" setting and Uncategorized-only rule as Steam. A no-op unless RAWG is
     /// enabled with a key. Returns RAWG's canonical title for the poster search, or null.
     /// </summary>
+    /// <summary>
+    /// Settings' Refresh All Game Info, for one game: fresh Steam details (or RAWG's, for a game Steam doesn't list),
+    /// the automatic category for a game still without one, and every store genre with that setting on. Its posters,
+    /// banner and icon are never touched, and a category the player chose stays. True when the store answered.
+    /// </summary>
+    internal async Task<bool> RefreshGameInfoAsync(GameEntry entry)
+    {
+        try
+        {
+            bool found = false;
+            if (!string.IsNullOrWhiteSpace(entry.SteamAppId))
+            {
+                var details = await _steamMetadataService.GetAppDetailsAsync(entry.SteamAppId, _getSteamGridDbApiKeyOrNull(), forceRefresh: true);
+                if (details != null)
+                {
+                    found = true;
+                    if (_settings.AutoCategorizeFromSteam && LibraryConstants.IsEnrichableCategory(entry) && !string.IsNullOrWhiteSpace(details.PrimaryGenre))
+                        entry.Category = details.PrimaryGenre;
+                }
+            }
+            if (!found && (entry.RawgId > 0 || string.IsNullOrWhiteSpace(entry.SteamAppId)))
+            {
+                found = await TryEnrichFromRawgAsync(entry, forceRefresh: entry.RawgId > 0) != null;
+            }
+            AddAllStoreGenres(entry);
+            return found;
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Warn("Library", $"Refreshing game info for {entry.Name} failed: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Settings > Launchers "Add every store genre as a category": the genres Steam (or RAWG) lists for the game,
+    /// from the details just saved, join its categories after the ones it has, so its first category stays first.
+    /// Runs as a game is added and on Refresh, so a genre taken off comes back only when you refresh it.
+    /// </summary>
+    internal void AddAllStoreGenres(GameEntry entry)
+    {
+        if (!_settings.AutoCategorizeFromSteam || !_settings.AddAllStoreGenres) return;
+        if (StoreGenres.For(entry) is not { } genres) return;
+        var current = LibraryConstants.CategoriesOf(entry)
+            .Where(c => !string.Equals(c, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase));
+        LibraryConstants.SetCategories(entry, current.Concat(genres.Genres));
+    }
+
     private async Task<string?> TryEnrichFromRawgAsync(GameEntry entry, bool forceRefresh = false)
     {
         string? key = _getRawgApiKeyOrNull();

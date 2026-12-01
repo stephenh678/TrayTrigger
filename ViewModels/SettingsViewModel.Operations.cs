@@ -212,6 +212,7 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(SearchOfficialTitleOnline));
         OnPropertyChanged(nameof(OnlineMatchSensitivity));
         OnPropertyChanged(nameof(AutoCategorizeFromSteam));
+        OnPropertyChanged(nameof(AddAllStoreGenres));
         OnPropertyChanged(nameof(ShowCategoryTabs));
         OnPropertyChanged(nameof(ControllerNavigation));
         OnPropertyChanged(nameof(UseVerticalPosterArt));

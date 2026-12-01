@@ -146,9 +146,11 @@ public partial class GameEditPanel : UserControl
     private void ChangeCategory_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not GameEditViewModel vm) return;
-        var dialog = QuickInputDialog.ChangeCategory($"\"{vm.Name}\"", vm.Category, vm.ExistingCategories);
+        var dialog = CollectionsDialog.ForCategories($"\"{vm.Name}\"", vm.CategoryNames, vm.ExistingCategories, vm.ValidateNewCategory,
+            TrayTrigger.Services.StoreGenres.For(vm.SourceGame));
+        dialog.ConfirmWithDone();
         dialog.Owner = Window.GetWindow(this);
-        if (dialog.ShowDialog() == true) vm.Category = dialog.ResultValue;
+        if (dialog.ShowDialog() == true) vm.SetCategories(dialog.Ticked);
     }
 
     /// <summary>Change Collections...: the Library's Change Collections dialog for this game. The choice waits for Save.</summary>
@@ -159,6 +161,7 @@ public partial class GameEditPanel : UserControl
             vm.BuildCollectionChoices(), vm.ValidateNewCollection,
             emptyText: "No collections yet. Type a name in the box above and press Add to start one.",
             noneChosenText: "Not in any collection.") { Owner = Window.GetWindow(this) };
+        dialog.ConfirmWithDone();
         if (dialog.ShowDialog() == true) vm.Collections = dialog.Ticked;
     }
 

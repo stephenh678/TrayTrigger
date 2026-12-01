@@ -125,7 +125,7 @@
                                  beside it (Edit Tool's Which Games layout). Each opens the Library's own dialog; both wait for Save.
                                  The buttons share one width so the two rows of pills line up. -->
                             <StackPanel Grid.IsSharedSizeScope="True">
-                            <TextBlock Text="Category" FontSize="{DynamicResource FontSizeBody}"
+                            <TextBlock Text="Categories" FontSize="{DynamicResource FontSizeBody}"
                                        Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
@@ -135,19 +135,20 @@
                                 <Button Grid.Column="1" Content="Change Category..." Click="ChangeCategory_Click"
                                         AutomationProperties.Name="Change this game's category"
                                         Style="{StaticResource ModernOutlineButton}" Margin="12,0,0,0" VerticalAlignment="Top"/>
-                                <WrapPanel VerticalAlignment="Center" AutomationProperties.Name="{Binding Category, StringFormat='Category: {0}'}">
-                                    <Border Margin="0,2,6,2">
-                                        <Border.Style>
-                                            <Style TargetType="Border" BasedOn="{StaticResource SpecLivePill}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsUncategorized}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <TextBlock Text="{Binding Category}" TextWrapping="Wrap"/>
-                                    </Border>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <!-- One pill per category, the first (set when the game was added) first, as Collections shows its own. -->
+                                    <ItemsControl ItemsSource="{Binding CategoryNames}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource SpecLivePill}" Margin="0,2,6,2">
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                     <Border Style="{StaticResource SpecStaticPill}" Margin="0,2,6,2"
                                             Visibility="{Binding IsUncategorized, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="Uncategorized"/>

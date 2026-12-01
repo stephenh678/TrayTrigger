@@ -881,6 +881,15 @@
                             <TextBlock Style="{StaticResource HintText}" Text="New games get their store genre (Action, RPG, Strategy) as a category instead of Uncategorized. Uses Steam's genre when the game is on Steam, otherwise RAWG's if RAWG is set up under Art &amp; Info Sources."
                                        Margin="24,3,0,2"/>
 
+                            <!-- Under the setting it extends, and off while that one is off, as Matching sensitivity is under its own. -->
+                            <StackPanel Margin="24,8,0,0" IsEnabled="{Binding AutoCategorizeFromSteam}">
+                                <CheckBox Content="Add every store genre as a category"
+                                          IsChecked="{Binding AddAllStoreGenres}"
+                                          Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="Each genre the store lists (Action, Adventure, RPG) becomes a category too, after the game's own, when a game is added or you refresh it. A game then shows on each of those tabs. Remove one in Change Category; refreshing the game adds it again."
+                                           Margin="24,3,0,2"/>
+                            </StackPanel>
+
                             <CheckBox Content="Show category tabs" Margin="0,12,0,0"
                                       IsChecked="{Binding ShowCategoryTabs}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
@@ -982,22 +991,16 @@
                                 <TextBlock DataContext="{Binding RawgKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
                             </StackPanel>
 
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="Refresh All Game Posters" Command="{Binding RefreshAllPostersCommand}"
-                                        IsEnabled="{Binding CanRefreshAllPosters}"
-                                        Style="{StaticResource ModernOutlineButton}"
-                                        HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                                <TextBlock Text="{Binding PosterRefreshStatus}" Foreground="{DynamicResource BrushAccentText}"
-                                           FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,4"/>
-                            </StackPanel>
-                            <TextBlock Style="{StaticResource HintText}" Text="Re-checks every game for better art, including ones that already have a poster."
-                                       Margin="0,4,0,12"/>
-
-                            <!-- Freshness of the cached Steam / RAWG details behind Game Details. The window
-                                 always opens from the disk cache; this decides when it re-fetches behind it.
-                                 Same row style as "Library view mode" in Library View. The ComboBox is declared first so the
-                                 DockPanel reserves its width before the wrapping description is measured. -->
-                            <DockPanel Margin="0,0,0,8" LastChildFill="False">
+                            <!-- Refreshing: the option (how old saved game info may get) first, then the three refresh buttons together, each on
+                                 the left with its description beside it, rows close together. Refresh All Game Info first, as the one used most;
+                                 a refresh's progress shows under its description while it runs. -->
+                            <WrapPanel Margin="0,8,0,0">
+                                <TextBlock Style="{StaticResource CardSubLabel}" Text="Refreshing"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="·  Keeping posters and game info up to date" Margin="8,4,0,6"/>
+                            </WrapPanel>
+                            <!-- Freshness of the cached Steam / RAWG details behind Game Details: the window always opens from the disk cache, and
+                                 this decides when it re-fetches behind it. The ComboBox is declared first so the DockPanel reserves its width. -->
+                            <DockPanel Margin="0,0,0,12" LastChildFill="False">
                                 <ComboBox AutomationProperties.Name="Refresh game info" ItemsSource="{Binding MetadataRefreshOptions}"
                                           SelectedItem="{Binding MetadataRefreshOption, Mode=TwoWay}"
                                           Style="{StaticResource ModernComboBox}" Width="200" HorizontalAlignment="Right"
@@ -1007,12 +1010,37 @@
                                     <TextBlock Style="{StaticResource HintText}" Text="Game Details opens from a copy saved on disk and shows when it was last updated. This is how old that copy may get before it's refreshed in the background; Refresh in the details window always fetches fresh info." Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
-
-                            <Button Content="Clear Cached Game Info" Command="{Binding ClearMetadataCacheCommand}"
-                                    Style="{StaticResource ModernOutlineButton}"
-                                    HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Forgets every game's saved Steam and RAWG details so each fetches fresh info the next time you open it. Posters and banners are kept."
-                                       Margin="0,4,0,2"/>
+                            <Grid Margin="0,0,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Button Grid.Row="0" Content="Refresh All Game Info" Command="{Binding RefreshAllInfoCommand}" IsEnabled="{Binding CanRefreshAllInfo}"
+                                        Style="{StaticResource ModernOutlineButton}" MinWidth="200" VerticalAlignment="Center" Margin="0,0,14,8"/>
+                                <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,0,8">
+                                    <TextBlock Style="{StaticResource HintText}" Text="Fetches fresh Steam and RAWG details for every game now. A game still Uncategorized gets its store genre, and with Add every store genre as a category on (Launchers), every genre is added. Posters, banners and the categories you chose are left alone."/>
+                                    <TextBlock Text="{Binding InfoRefreshStatus}" Foreground="{DynamicResource BrushAccentText}"
+                                               FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0"
+                                               Visibility="{Binding HasInfoRefreshStatus, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <Button Grid.Row="1" Content="Refresh All Game Posters" Command="{Binding RefreshAllPostersCommand}" IsEnabled="{Binding CanRefreshAllPosters}"
+                                        Style="{StaticResource ModernOutlineButton}" MinWidth="200" VerticalAlignment="Center" Margin="0,0,14,8"/>
+                                <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,0,8">
+                                    <TextBlock Style="{StaticResource HintText}" Text="Re-checks every game for better art, including ones that already have a poster."/>
+                                    <TextBlock Text="{Binding PosterRefreshStatus}" Foreground="{DynamicResource BrushAccentText}"
+                                               FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0"
+                                               Visibility="{Binding HasPosterRefreshStatus, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <Button Grid.Row="2" Content="Clear Cached Game Info" Command="{Binding ClearMetadataCacheCommand}"
+                                        Style="{StaticResource ModernOutlineButton}" MinWidth="200" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource HintText}" VerticalAlignment="Center"
+                                           Text="Forgets every game's saved Steam and RAWG details so each fetches fresh info the next time you open it. Posters and banners are kept."/>
+                            </Grid>
                         </StackPanel>
                     </Border>
 
