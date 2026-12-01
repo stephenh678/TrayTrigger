@@ -38,7 +38,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## Categories, favorites and sorting
 
-- Tools have their own categories, separate from game categories. Set one with Change Category... or in Edit Tool; the picker suggests the categories your tools already use.
+- Tools have their own categories, separate from game categories. Set one with Change Category..., from the right-click menu or beside Category in Edit Tool: pick one your tools already use, or type a new one and press Add.
 - The tabs are All Tools, Favorites, then each category A to Z. A category tab disappears when its last tool leaves it. To see the tools that start with games or close for them, tick Starts with games or Closes for games in the filter button.
 - Click the heart on a tool to make it a favorite. In Large Icons and Small Icons the heart shows on a favorite, and on any other tool while you point at it.
 - Sort the page by Name, Type, Category, Favorites First, With Games First (tools that start with games, then those that close for them, then the rest), Recently Used (the tools TrayTrigger started last, from the page, the tray, a hotkey or with a game) Recently Added, or Hotkey (tools with a hotkey first). The arrow button beside the sort box turns the order round, as on the Library page: Z to A, or oldest first. Favorites and the tools that go with games stay at the top either way, and tools never used stay at the end. The tray's Tools submenu keeps its own order, set in Settings. Tools added before 2.0.0 have no added date, so Recently Added lists them after the newer ones, A to Z. Search matches a tool's name, category, program path or Store app ID.

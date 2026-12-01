@@ -1648,6 +1648,14 @@
                                            <TextBlock Text="Change Category..."/>
                                        </StackPanel>
                                    </Button>
+                                   <!-- Beside Change Category, as the two sit together in every menu. -->
+                                   <Button Command="{Binding BatchCollectionsCommand}" Style="{StaticResource SelectionBarButton}"
+                                           AutomationProperties.Name="Change Collections">
+                                       <StackPanel Orientation="Horizontal">
+                                           <TextBlock Text="&#xE8F1;" Style="{StaticResource SelectionBarGlyph}"/>
+                                           <TextBlock Text="Change Collections..."/>
+                                       </StackPanel>
+                                   </Button>
                                    <Button Command="{Binding BatchHideCommand}" Style="{StaticResource SelectionBarButton}"
                                            AutomationProperties.Name="{Binding BatchHideLabel}">
                                        <StackPanel Orientation="Horizontal">

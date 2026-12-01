@@ -961,16 +961,8 @@ public sealed class ToolsViewModel : ViewModelBase
 
     public void ChangeCategory(ToolCardViewModel card)
     {
-        var dialog = new QuickInputDialog(
-            "Change Category",
-            "Change Category",
-            $"Choose or type a category for \"{card.Name}\":",
-            card.Category,
-            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)),
-            showAdd: true)
-        {
-            Owner = WindowHelper.ActiveOwner()
-        };
+        var dialog = QuickInputDialog.ChangeCategory($"\"{card.Name}\"", card.Category, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
+        dialog.Owner = WindowHelper.ActiveOwner();
         if (dialog.ShowDialog() == true)
         {
             var before = ToolChanges.Capture(card.Tool);
@@ -1152,16 +1144,9 @@ public sealed class ToolsViewModel : ViewModelBase
     {
         var cards = _selectedTools.ToList();
         if (cards.Count == 0) return;
-        var dialog = new QuickInputDialog(
-            "Change Category",
-            "Change Category",
-            $"Choose or type a category for {cards.Count} tools:",
-            ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
-            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)),
-            showAdd: true)
-        {
-            Owner = WindowHelper.ActiveOwner()
-        };
+        var dialog = QuickInputDialog.ChangeCategory($"the {cards.Count} selected tools", ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
+            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
+        dialog.Owner = WindowHelper.ActiveOwner();
         if (dialog.ShowDialog() != true) return;
 
         string category = ToolCatalog.NormalizeCategory(dialog.ResultValue);

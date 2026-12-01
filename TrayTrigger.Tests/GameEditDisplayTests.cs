@@ -67,6 +67,7 @@ public sealed class GameEditDisplayTests : IDisposable
     public void WithTwoMonitors_TheCardShowsEveryPart() => StaThread.Run(() =>
     {
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
+        vm.SelectedSection = GameEditSection.Display;
 
         Assert.True(vm.ShowDisplayCard);
         Assert.True(vm.ShowMonitorChoice);
@@ -82,7 +83,7 @@ public sealed class GameEditDisplayTests : IDisposable
         var vm = Open(new GameEntry { Name = "Hades", Category = "Action" });
 
         Assert.Equal(
-            [GameEditSection.All, GameEditSection.Identity, GameEditSection.Artwork, GameEditSection.Launch, GameEditSection.Performance, GameEditSection.Display, GameEditSection.Scripts],
+            [GameEditSection.Identity, GameEditSection.Artwork, GameEditSection.Launch, GameEditSection.Performance, GameEditSection.Display, GameEditSection.Scripts],
             vm.AvailableSections);
 
         vm.SelectedSection = GameEditSection.Display;
@@ -91,8 +92,6 @@ public sealed class GameEditDisplayTests : IDisposable
 
         vm.SelectedSection = GameEditSection.Performance;
         Assert.False(vm.ShowDisplayCard);
-        vm.SelectedSection = GameEditSection.All;
-        Assert.True(vm.ShowDisplayCard);
     });
 
     [Fact]

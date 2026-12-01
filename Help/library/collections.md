@@ -4,8 +4,9 @@ A collection is a group of games you make yourself: "Co-op", "Kids", "Play with 
 
 ## Making a collection and putting games in it
 
-- Right-click a game, choose Change, then Collections... Pick a collection from the box, or type a new name, and press Add: it appears below as a chip, and the x on a chip takes the game out of it. Save applies it. Change Category has the same box and Add button.
-- Select several games (Select mode, or Ctrl+click), then right-click one and choose Collections..., or open More on the selection bar. A chip means every selected game is in that collection, and "some games" on a chip means only some are. Chips you leave alone change nothing, and the x removes the collection from all the selected games.
+- Right-click a game, choose Change, then Collections... Pick a collection from the box, or type a new name, and press Add: it appears below as a chip, and the x on a chip takes the game out of it. Save applies it. Change Category has the same box, Add button and chip, and both have a Learn more link at the bottom.
+- In Edit Game > Identity & Library (a game's Settings tab), Collections sits under Category: the game's collections show as chips, and **Change Collections...** opens the same box. Category works the same way with **Change Category...**. Both wait until you press Save Changes.
+- Select several games (Select mode, or Ctrl+click), then right-click one and choose Change Collections..., or click Change Collections... on the selection bar. A chip means every selected game is in that collection, and "some games" on a chip means only some are. Chips you leave alone change nothing, and the x removes the collection from all the selected games.
 - A collection exists only through the games in it. There is no empty collection to tidy up: when the last game leaves one, its chip goes.
 - A collection can't share a name with a category, All, Favorites or Hidden, so two chips never read as one thing. Names can be up to 40 characters.
 - When a collection chip is selected and you add a game by hand, the new game starts in that collection.

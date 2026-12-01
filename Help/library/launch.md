@@ -2,7 +2,7 @@
 
 Edit Game's Launch tab has two cards: **How It Starts** (which client, if any, starts the game, and the file to run) and **Run Options** (from where, with what, and as whom: the working folder, arguments, administrator and the hotkey). This is what each field does and, just as important, when it is ignored.
 
-Edit Game is the Settings tab of a game's Game Details window. It opens on its own All tab, with every card in one scrolling column. The Launch tab shows these cards on their own; Ctrl+Tab and Ctrl+Shift+Tab move between tabs, and nothing you type is lost when you switch.
+Edit Game is the Settings tab of a game's Game Details window. It shows one tab at a time and opens on Identity & Library; the Launch tab holds these cards; Ctrl+Tab and Ctrl+Shift+Tab move between tabs, and nothing you type is lost when you switch.
 
 Pressing Play (or the game's hotkey) on a game that is already running, starting or suspended does not launch it again: no scripts run, no profile is applied twice, and there is no "Launching" popup. The game's window comes forward (a suspended game resumes), and the status line says so.
 

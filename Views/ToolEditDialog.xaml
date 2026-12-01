@@ -30,7 +30,7 @@
                        FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0"/>
         </StackPanel>
 
-        <!-- The sections, in Edit Game's boxed row (its All / Identity & Library / ... strip): Launch (the tool, how it starts,
+        <!-- The sections, in Edit Game's boxed row (its Identity & Library / Artwork / ... strip): Launch (the tool, how it starts,
              its hotkey) and With Games. A script or Store app has nothing on With Games, so it gets no row, only the line. -->
         <StackPanel Grid.Row="1">
             <Rectangle Height="1" Fill="{DynamicResource BrushBorder}" Margin="0,0,0,14"/>
@@ -94,12 +94,32 @@
                                 <TextBox AutomationProperties.Name="Tool name" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"/>
 
+                                <!-- The category as a pill with Change Category... beside it, as in Edit Game; the choice waits for Save. -->
                                 <TextBlock Text="Category" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
-                                <ComboBox AutomationProperties.Name="Category" ItemsSource="{Binding ExistingCategories}"
-                                          Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"
-                                          IsEditable="True"
-                                          Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="Tool categories are separate from game categories. Leave it blank for Uncategorized." Margin="0,0,0,10"/>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Content="Change Category..." Click="ChangeCategory_Click"
+                                            AutomationProperties.Name="Change this tool's category"
+                                            Style="{StaticResource ModernOutlineButton}" Margin="12,0,0,0" VerticalAlignment="Top"/>
+                                    <WrapPanel VerticalAlignment="Center" AutomationProperties.Name="{Binding Category, StringFormat='Category: {0}'}">
+                                        <Border Margin="0,2,6,2">
+                                            <Border.Style>
+                                                <Style TargetType="Border" BasedOn="{StaticResource SpecLivePill}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUncategorized}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Category}" TextWrapping="Wrap"/>
+                                        </Border>
+                                        <Border Style="{StaticResource SpecStaticPill}" Margin="0,2,6,2"
+                                                Visibility="{Binding IsUncategorized, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Uncategorized"/>
+                                        </Border>
+                                    </WrapPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource HintText}" Text="Tool categories are separate from game categories." Margin="0,0,0,10"/>
 
                                 <CheckBox Content="Favorite" IsChecked="{Binding IsFavorite}" Style="{StaticResource ModernCheckBox}"/>
                             </StackPanel>

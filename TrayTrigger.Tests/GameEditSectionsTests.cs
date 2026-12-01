@@ -6,7 +6,7 @@ using TrayTrigger.ViewModels;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// Edit Game's tabs (All + one per card): which cards each tab shows, Ctrl+Tab order, the Scripts
+/// Edit Game's tabs (one per card): which cards each tab shows, Ctrl+Tab order, the Scripts
 /// tab following the scripts card, the Advanced launch options default, and where a value Save
 /// refuses is brought into view.
 /// </summary>
@@ -25,11 +25,14 @@ public class GameEditSectionsTests : IDisposable
             scriptsEnabled: scriptsEnabled);
 
     [Fact]
-    public void OpensOnAll_WithEveryCardShowing() => StaThread.Run(() =>
+    public void OpensOnIdentity_WithOnlyItsCardShowing_AndHasNoAllTab() => StaThread.Run(() =>
     {
         var vm = Create();
-        Assert.Equal(GameEditSection.All, vm.SelectedSection);
-        Assert.True(vm.ShowIdentityCard && vm.ShowLaunchCard && vm.ShowPerformanceCard && vm.ShowScriptsCardOnTab);
+        Assert.Equal(GameEditSection.Identity, vm.SelectedSection);
+        Assert.Equal(GameEditSection.Identity, vm.AvailableSections[0]);
+        Assert.DoesNotContain("All", Enum.GetNames<GameEditSection>());
+        Assert.True(vm.ShowIdentityCard);
+        Assert.False(vm.ShowArtworkCard || vm.ShowLaunchCard || vm.ShowPerformanceCard || vm.ShowDisplayCard || vm.ShowScriptsCardOnTab);
     });
 
     [Fact]
@@ -48,7 +51,7 @@ public class GameEditSectionsTests : IDisposable
         vm.SelectedSection = GameEditSection.Identity;
         vm.Name = "Hades II";
         vm.SelectedSection = GameEditSection.Performance;
-        vm.SelectedSection = GameEditSection.All;
+        vm.SelectedSection = GameEditSection.Identity;
         Assert.Equal("Hades II", vm.Name);
         Assert.True(vm.HasUnsavedChanges);
     });
@@ -58,12 +61,12 @@ public class GameEditSectionsTests : IDisposable
     {
         var vm = Create();
         vm.MoveSection(1);
-        Assert.Equal(GameEditSection.Identity, vm.SelectedSection);
+        Assert.Equal(GameEditSection.Artwork, vm.SelectedSection);
         vm.MoveSection(-1);
         vm.MoveSection(-1);
         Assert.Equal(GameEditSection.Scripts, vm.SelectedSection);
         vm.MoveSection(1);
-        Assert.Equal(GameEditSection.All, vm.SelectedSection);
+        Assert.Equal(GameEditSection.Identity, vm.SelectedSection);
     });
 
     [Fact]
@@ -72,8 +75,7 @@ public class GameEditSectionsTests : IDisposable
         var vm = Create(scriptsEnabled: false);
         Assert.Contains(GameEditSection.Scripts, vm.AvailableSections);
         Assert.False(vm.ShowScriptsCard);
-        // On All the note comes last, after the cards.
-        Assert.True(vm.ShowScriptsStubOnTab);
+        Assert.False(vm.ShowScriptsStubOnTab);
 
         vm.SelectedSection = GameEditSection.Scripts;
         Assert.Equal(GameEditSection.Scripts, vm.SelectedSection);
@@ -99,13 +101,12 @@ public class GameEditSectionsTests : IDisposable
     });
 
     [Fact]
-    public void RejectedSave_OnAll_StaysOnAll() => StaThread.Run(() =>
+    public void RejectedSave_OnTheFieldsTab_StaysThere() => StaThread.Run(() =>
     {
         var vm = Create();
-        vm.PreLaunchScriptTimeoutSeconds = "0";
-        vm.PreLaunchScriptPath = string.Empty;
+        vm.SteamAppId = "abc";
         vm.SaveCommand.Execute(null);
-        Assert.Equal(GameEditSection.All, vm.SelectedSection);
+        Assert.Equal(GameEditSection.Identity, vm.SelectedSection);
     });
 
     [Fact]

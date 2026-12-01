@@ -2680,7 +2680,8 @@ public partial class App
                 {
                     sampleGame = new GameEntry { Name = sampleGame.Name, Category = sampleGame.Category, ExecutablePath = sampleGame.ExecutablePath, DisplayWidth = shown[1].Width, DisplayHeight = shown[1].Height, DisplayRefreshHz = shown[1].RefreshHz, KeepMouseOnGameScreen = true, DimOtherScreens = true, DisplayMonitorId = DisplayModeService.Shared.AvailableMonitors().Select(m => m.Id).FirstOrDefault() ?? string.Empty, AudioOutputDeviceId = AudioOutputService.Shared.AvailableDevices().Select(d => d.Id).FirstOrDefault() ?? string.Empty };
                 }
-                var dlg = NewEditGameWindow(sampleGame);
+                // With "display" it opens on the Display & Sound tab, where those lists are.
+                var dlg = NewEditGameWindow(sampleGame, e.Args.Skip(i + 3).FirstOrDefault() == "display" ? GameEditSection.Display : GameEditSection.Identity);
                 dlg.Show();
                 dlg.UpdateLayout();
                 var sv = FindVisualChild<ScrollViewer>(dlg, s => s.Name == "EditScroll");
@@ -2720,7 +2721,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-edit-tab <All|Identity|Launch|Performance|Scripts> <out.png> [invalid|nodlss]: Edit Game
+            // --screenshot-edit-tab <Identity|Artwork|Launch|Performance|Display|Scripts> <out.png> [invalid|nodlss]: Edit Game
             // (scripts on) on one tab. With "invalid", a bad Steam App ID is typed on the Identity
             // tab, the dialog is switched to the given tab and Save is pressed, so the capture shows
             // where a refused value lands. With "nodlss", a game that ships no DLSS is picked, so
@@ -2744,7 +2745,7 @@ public partial class App
                 // Prefer a game that actually ships DLSS, so the Performance tab's DLSS card is in
                 // the capture. Falls back to the first entry when no game in the library has it.
                 // Looked for the way the card looks: in the game's folder, not the executable's.
-                var source = (section is GameEditSection.Performance or GameEditSection.All
+                var source = (section is GameEditSection.Performance
                         ? _mainViewModel.Games.FirstOrDefault(g =>
                             !string.IsNullOrEmpty(g.Game.ExecutablePath) &&
                             DlssProbeService.Locate(g.Game.ExecutablePath, g.Game.WorkingDirectory).Root is { Length: > 0 } root &&
@@ -5077,8 +5078,8 @@ public partial class App
         g => new GameEditViewModel(g, _mainViewModel.Categories, _iconExtractorService, scriptsEnabled: true, profileTweaks: _mainViewModel.SystemVM.EnabledTweaksFor),
         _ => { }, () => true, () => false);
 
-    /// <summary>Game Details on its Settings tab, as Edit Properties opens it, showing one of the editor's tabs (All by default).</summary>
-    private GameDetailsDialog NewEditGameWindow(GameEntry game, GameEditSection section = GameEditSection.All, bool withHero = false)
+    /// <summary>Game Details on its Settings tab, as Edit Properties opens it, showing one of the editor's tabs (Identity & Library by default).</summary>
+    private GameDetailsDialog NewEditGameWindow(GameEntry game, GameEditSection section = GameEditSection.Identity, bool withHero = false)
     {
         var details = new GameDetailsViewModel(game, new SteamMetadataService(), new SteamSearchService(), editHost: DiagnosticEditHost(),
             heroArt: withHero ? new HeroArtService() : null) { IsLoading = false };

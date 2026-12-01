@@ -873,7 +873,7 @@ public partial class MainWindow : Window
     private void OnRequestQuickCategory(GameCardViewModel card)
     {
         var suggestions = AssignableCategories();
-        var dialog = new QuickInputDialog("Change Category", "Change Category", $"Select or enter a category for \"{card.Name}\":", card.Category, suggestions, showAdd: true);
+        var dialog = QuickInputDialog.ChangeCategory($"\"{card.Name}\"", card.Category, suggestions);
         dialog.Owner = this;
         if (dialog.ShowDialog() == true)
         {
@@ -933,10 +933,8 @@ public partial class MainWindow : Window
         var suggestions = AssignableCategories();
         // Pre-fill only when every selected game already shares one category.
         string initial = cards.Select(c => c.Category).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1 ? cards[0].Category : string.Empty;
-        string prompt = cards.Count == 1
-            ? $"Select or enter a category for \"{cards[0].Name}\":"
-            : $"Select or enter a category for the {cards.Count} selected games:";
-        var dialog = new QuickInputDialog("Change Category", "Change Category", prompt, initial, suggestions, showAdd: true);
+        string subject = cards.Count == 1 ? $"\"{cards[0].Name}\"" : $"the {cards.Count} selected games";
+        var dialog = QuickInputDialog.ChangeCategory(subject, initial, suggestions);
         dialog.Owner = this;
         if (dialog.ShowDialog() == true)
         {
@@ -950,7 +948,7 @@ public partial class MainWindow : Window
         string prompt = cards.Count == 1
             ? $"Pick a collection for \"{cards[0].Name}\", or type a new one, and press Add."
             : $"Pick a collection for the {cards.Count} selected games, or type a new one, and press Add. A collection left as it is changes nothing.";
-        var dialog = new CollectionsDialog("Collections", prompt, library.BuildCollectionChoices(cards),
+        var dialog = new CollectionsDialog("Change Collections", prompt, library.BuildCollectionChoices(cards),
             library.ValidateNewCollectionName,
             emptyText: "No collections yet. Type a name in the box above and press Add to start one.",
             noneChosenText: cards.Count == 1 ? "Not in any collection." : "None of these games is in a collection yet.");

@@ -68,7 +68,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <DockPanel Grid.Row="3">
+        <DockPanel Grid.Row="3" LastChildFill="False">
             <Button DockPanel.Dock="Left" AutomationProperties.Name="Learn more about collections" Style="{StaticResource HelpLinkButton}"
                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/collections"/>
             <Button DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True"

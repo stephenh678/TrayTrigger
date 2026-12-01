@@ -92,10 +92,11 @@ public partial class App
         }
 
         var game = _mainViewModel.Games.FirstOrDefault()?.Game ?? new GameEntry { Name = "Audit Game" };
-        // Game Details has two tabs, and only the controls on show are asked: the Overview, then the Settings tab (all of the editor's cards).
+        // Game Details has two tabs, and only the controls on show are asked: the Overview, then each of the Settings tab's own tabs.
         Dialog("Game Details", new GameDetailsDialog(new GameDetailsViewModel(game, new SteamMetadataService(), new SteamSearchService(), editHost: DiagnosticEditHost()) { IsLoading = false }));
-        Dialog("Game Details Settings", NewEditGameWindow(game));
-        Dialog("Change Category", new QuickInputDialog("Change Category", "Change Category", "Select or enter a category:", "Action", new[] { "Action", "RPG" }, showAdd: true));
+        foreach (GameEditSection section in Enum.GetValues<GameEditSection>())
+            Dialog($"Game Details Settings ({section})", NewEditGameWindow(game, section));
+        Dialog("Change Category", QuickInputDialog.ChangeCategory("\"Audit Game\"", "Action", new[] { "Action", "RPG" }));
         Dialog("Collections", new CollectionsDialog("Collections", "Pick a collection, or type a new one, and press Add.", new[] { new TrayTrigger.ViewModels.CollectionChoice("Co-op", true), new TrayTrigger.ViewModels.CollectionChoice("Kids", null) }, _ => null, "No collections yet.", "Not in any collection."));
         Dialog("Edit Tool", new ToolEditDialog(new ToolEntry { Name = "Audit Tool", TargetPath = @"C:\Windows\notepad.exe" }, new[] { "Mods" }, _iconExtractorService));
         Dialog("Edit Theme", new ThemeEditDialog(new TrayTrigger.ViewModels.ThemeEditorViewModel(TrayTrigger.Services.Theming.ThemeService.Instance.Active, TrayTrigger.Services.Theming.ThemeService.Instance)));

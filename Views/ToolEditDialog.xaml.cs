@@ -55,6 +55,15 @@ public partial class ToolEditDialog : Window
         };
     }
 
+    /// <summary>Change Category...: the Tools page's Change Category dialog. The choice waits for Save.</summary>
+    private void ChangeCategory_Click(object sender, RoutedEventArgs e)
+    {
+        var vm = (ToolEditViewModel)DataContext;
+        var dialog = QuickInputDialog.ChangeCategory($"\"{vm.Name}\"", vm.Category, vm.ExistingCategories, forTools: true);
+        dialog.Owner = this;
+        if (dialog.ShowDialog() == true) vm.Category = dialog.ResultValue;
+    }
+
     private void ChooseCollections_Click(object sender, RoutedEventArgs e)
     {
         var vm = (ToolEditViewModel)DataContext;
@@ -64,7 +73,7 @@ public partial class ToolEditDialog : Window
             .OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
         var choices = names.Select(n => new CollectionChoice(n, vm.OnlyForCollections.Any(o => string.Equals(o, n, StringComparison.OrdinalIgnoreCase)))).ToList();
-        var dialog = new CollectionsDialog("Collections", "Limit this tool to games in the collections you add. Remove them all and it applies to every game.",
+        var dialog = new CollectionsDialog("Choose Collections", "Limit this tool to games in the collections you add. Remove them all and it applies to every game.",
             choices, validateNew: null,
             emptyText: "No collections yet. Put games in collections from the Library's right-click menu, then come back.",
             noneChosenText: "No limit: this tool applies to every game.");

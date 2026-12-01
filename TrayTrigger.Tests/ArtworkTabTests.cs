@@ -55,8 +55,6 @@ public class ArtworkTabTests : IDisposable
         Assert.False(vm.ShowIdentityCard || vm.ShowLaunchCard || vm.ShowPerformanceCard);
         vm.SelectedSection = GameEditSection.Launch;
         Assert.False(vm.ShowArtworkCard);
-        vm.SelectedSection = GameEditSection.All;
-        Assert.True(vm.ShowArtworkCard);
     });
 
     [Fact]
@@ -302,7 +300,7 @@ public class ArtworkTabTests : IDisposable
     });
 
     [Fact]
-    public void ShowingTheLaunchHotkey_OpensItsTab_UnlessAllIsOn_AndIsHandedOverOnce() => StaThread.Run(() =>
+    public void ShowingTheLaunchHotkey_OpensItsTab_AndIsHandedOverOnce() => StaThread.Run(() =>
     {
         var onTab = Create();
         onTab.SelectedSection = GameEditSection.Artwork;
@@ -310,12 +308,6 @@ public class ArtworkTabTests : IDisposable
         Assert.Equal(GameEditSection.Launch, onTab.SelectedSection);
         Assert.Equal(GameEditViewModel.EditField.LaunchHotkey, onTab.TakeFieldToShow());
         Assert.Null(onTab.TakeFieldToShow());
-
-        var onAll = Create();
-        onAll.SelectedSection = GameEditSection.All;
-        onAll.ShowField(GameEditViewModel.EditField.LaunchHotkey);
-        Assert.Equal(GameEditSection.All, onAll.SelectedSection);
-        Assert.True(onAll.HasFieldToShow);
     });
 
     [Fact]

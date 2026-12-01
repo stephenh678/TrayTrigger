@@ -18,9 +18,9 @@ namespace TrayTrigger.ViewModels;
 /// <summary>Edit Game: the tabs, and the per-field error messages.</summary>
 public partial class GameEditViewModel
 {
-    // --- Tabs (All + one per card, the same pattern as Settings and System) ---
+    // --- Tabs (one per card, shown one at a time, the same pattern as Settings and System) ---
 
-    private GameEditSection _selectedSection = GameEditSection.All;
+    private GameEditSection _selectedSection = GameEditSection.Identity;
 
     /// <summary>
     /// The tab on show. Every card stays in the visual tree and only its visibility follows this,
@@ -33,7 +33,6 @@ public partial class GameEditViewModel
         {
             if (SetProperty(ref _selectedSection, value))
             {
-                OnPropertyChanged(nameof(IsAllSection));
                 OnPropertyChanged(nameof(IsIdentitySection));
                 OnPropertyChanged(nameof(IsArtworkSection));
                 OnPropertyChanged(nameof(IsLaunchSection));
@@ -49,14 +48,13 @@ public partial class GameEditViewModel
                 OnPropertyChanged(nameof(ShowCoresAndHdrCard));
                 // The DLSS card shares the Performance tab; it owns its own visibility so the
                 // XAML needs one binding rather than a multi-binding across two view models.
-                Dlss.IsOnTab = IsAllSection || IsPerformanceSection;
+                Dlss.IsOnTab = IsPerformanceSection;
                 OnPropertyChanged(nameof(ShowScriptsCardOnTab));
                 OnPropertyChanged(nameof(ShowScriptsStubOnTab));
             }
         }
     }
 
-    public bool IsAllSection => SelectedSection == GameEditSection.All;
     public bool IsIdentitySection => SelectedSection == GameEditSection.Identity;
     public bool IsArtworkSection => SelectedSection == GameEditSection.Artwork;
     public bool IsLaunchSection => SelectedSection == GameEditSection.Launch;
@@ -64,10 +62,10 @@ public partial class GameEditViewModel
     public bool IsDisplaySection => SelectedSection == GameEditSection.Display;
     public bool IsScriptsSection => SelectedSection == GameEditSection.Scripts;
 
-    public bool ShowIdentityCard => IsAllSection || IsIdentitySection;
-    public bool ShowArtworkCard => IsAllSection || IsArtworkSection;
-    public bool ShowLaunchCard => IsAllSection || IsLaunchSection;
-    public bool ShowPerformanceCard => IsAllSection || IsPerformanceSection;
+    public bool ShowIdentityCard => IsIdentitySection;
+    public bool ShowArtworkCard => IsArtworkSection;
+    public bool ShowLaunchCard => IsLaunchSection;
+    public bool ShowPerformanceCard => IsPerformanceSection;
 
     /// <summary>CPU cores, HDR and Auto HDR each come and go with this PC; with none of them, the card is left out.</summary>
     public bool ShowCoresAndHdrCard => ShowPerformanceCard && (ShowCpuCores || ShowHdr || ShowAutoHdr);
@@ -75,15 +73,15 @@ public partial class GameEditViewModel
     /// <summary>The mouse and dimming options only exist with more than one monitor, so the Screens card does too.</summary>
     public bool ShowScreensCard => ShowDisplayCard && (ShowMouseLock || ShowDim);
 
-    public bool ShowScriptsCardOnTab => ShowScriptsCard && (IsAllSection || IsScriptsSection);
-    /// <summary>The "scripts are turned off" note shows on the Scripts tab, and last on All.</summary>
-    public bool ShowScriptsStubOnTab => ShowScriptsStub && (IsAllSection || IsScriptsSection);
+    public bool ShowScriptsCardOnTab => ShowScriptsCard && IsScriptsSection;
+    /// <summary>The "scripts are turned off" note shows on the Scripts tab.</summary>
+    public bool ShowScriptsStubOnTab => ShowScriptsStub && IsScriptsSection;
 
     public ICommand SelectSectionCommand { get; }
 
     /// <summary>The tabs in strip order. Scripts is always there: while scripts are off it holds the note about turning them on.</summary>
     public IReadOnlyList<GameEditSection> AvailableSections { get; } =
-        [GameEditSection.All, GameEditSection.Identity, GameEditSection.Artwork, GameEditSection.Launch, GameEditSection.Performance, GameEditSection.Display, GameEditSection.Scripts];
+        [GameEditSection.Identity, GameEditSection.Artwork, GameEditSection.Launch, GameEditSection.Performance, GameEditSection.Display, GameEditSection.Scripts];
 
     /// <summary>Ctrl+Tab and Ctrl+Shift+Tab: the next or previous tab, wrapping at the ends.</summary>
     public void MoveSection(int step)
@@ -108,13 +106,13 @@ public partial class GameEditViewModel
     public event Action? FieldRequested;
 
     /// <summary>
-    /// Puts a field on screen: the tab you are on if it shows it, otherwise the tab that holds it. The panel
+    /// Puts a field on screen: switches to the tab that holds it. The panel
     /// scrolls to it and outlines it (<see cref="TakeFieldToShow"/>), whether it is up yet or built a moment later.
     /// </summary>
     public void ShowField(EditField field)
     {
         var section = SectionOf(field);
-        if (!IsAllSection && SelectedSection != section) SelectedSection = section;
+        if (SelectedSection != section) SelectedSection = section;
         _fieldToShow = field;
         FieldRequested?.Invoke();
     }
@@ -146,8 +144,7 @@ public partial class GameEditViewModel
     };
 
     /// <summary>
-    /// Puts the refused field on screen: the tab you are on if it already shows it (All shows
-    /// everything), otherwise the tab that holds it. Then tells the dialog which field it was.
+    /// Puts the refused field on screen: switches to the tab that holds it. Then tells the dialog which field it was.
     /// </summary>
     private void RejectField(EditField field, string message)
     {
@@ -158,7 +155,7 @@ public partial class GameEditViewModel
         if (field == EditField.SteamAppId) ShowAppIdEntry = true;
         ShowProblem("Not saved: one field needs fixing. The reason is under it.");
         var section = SectionOf(field);
-        if (!IsAllSection && SelectedSection != section) SelectedSection = section;
+        if (SelectedSection != section) SelectedSection = section;
         ValidationFailed?.Invoke(field);
     }
 

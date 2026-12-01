@@ -15,10 +15,9 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
 
-/// <summary>Edit Game's tabs: All shows every card as before; the others show one card each.</summary>
+/// <summary>Edit Game's tabs, one card (or group of cards) each. It opens on Identity.</summary>
 public enum GameEditSection
 {
-    All,
     Identity,
     Artwork,
     Launch,
@@ -123,7 +122,10 @@ public partial class GameEditViewModel : ViewModelBase
         ScriptLibraryService? scriptLibrary = null,
         Func<PerformanceProfileMode, IReadOnlyList<ProfileTweakToggleViewModel>>? profileTweaks = null,
         Action? persistLibrary = null,
-        Action<bool>? setScriptsEnabled = null)
+        Action<bool>? setScriptsEnabled = null,
+        IReadOnlyList<string>? knownCollections = null,
+        Func<string, string?>? validateNewCollection = null,
+        Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections = null)
     {
         SourceGame = game;
         _scriptDefaults = scriptDefaults;
@@ -157,6 +159,7 @@ public partial class GameEditViewModel : ViewModelBase
         _workingDirectory = game.WorkingDirectory;
         _runAsAdmin = game.RunAsAdmin;
         _category = string.IsNullOrWhiteSpace(game.Category) ? LibraryConstants.Uncategorized : game.Category;
+        InitCollections(game, knownCollections, validateNewCollection, applyCollections);
         _hotkey = game.Hotkey;
         _isSteamGame = game.IsSteamGame;
         _forceSteamOverlayTag = game.ForceSteamOverlayTag;
@@ -254,7 +257,7 @@ public partial class GameEditViewModel : ViewModelBase
     /// <summary>Every value Save copies onto the game, joined into one comparable string.</summary>
     private string EditState() => string.Join("", new object?[]
     {
-        Name, ExecutablePath, Arguments, WorkingDirectory, RunAsAdmin, IsHidden, Category, Hotkey,
+        Name, ExecutablePath, Arguments, WorkingDirectory, RunAsAdmin, IsHidden, Category, CollectionsState(), Hotkey,
         IsSteamGame, ForceSteamOverlayTag, SteamAppId, LaunchDirectly, _convertToLocal,
         PerformanceProfile, CpuAffinity, CpuCoresDelaySeconds, Hdr, AutoHdr, SelectedDisplayMode?.ToString(), KeepMouseOnGameScreen,
         SelectedMonitor.Id, MakeMainDisplay, DimOtherScreens, SelectedAudio.Id, SelectedMicrophone.Id,
@@ -322,7 +325,7 @@ public partial class GameEditViewModel : ViewModelBase
     public string Category
     {
         get => _category;
-        set { _category = value; OnPropertyChanged(); }
+        set { _category = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsUncategorized)); }
     }
 
     public string Hotkey
@@ -681,6 +684,7 @@ public partial class GameEditViewModel : ViewModelBase
         }
 
         CommitHero();
+        SaveCollections();
 
         // Said last: the pictures are only in place once they have been committed.
         var edit = LibraryChanges.DescribeEdit(settingsBefore, LibraryChanges.Capture(SourceGame));

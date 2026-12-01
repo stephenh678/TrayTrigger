@@ -107,7 +107,15 @@ public sealed class ToolEditViewModel : ViewModelBase
 
     /// <summary>The dialog's heading: the tool being edited, or "New Tool" until it has a name.</summary>
     public string HeadingText => string.IsNullOrWhiteSpace(Name) ? "New Tool" : Name.Trim();
-    public string Category { get => _category; set => SetProperty(ref _category, value ?? string.Empty); }
+    public string Category
+    {
+        get => _category;
+        set { if (SetProperty(ref _category, value ?? string.Empty)) OnPropertyChanged(nameof(IsUncategorized)); }
+    }
+
+    /// <summary>No category of its own: the pill shows Uncategorized in the quiet style, as Edit Game's does.</summary>
+    public bool IsUncategorized =>
+        string.Equals(ToolCatalog.NormalizeCategory(_category), LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase);
     public string TargetPath
     {
         get => _targetPath;

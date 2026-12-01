@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:services="clr-namespace:TrayTrigger.Services"
         mc:Ignorable="d"
         Title="Edit Value"
         SizeToContent="Height" Width="440"
@@ -22,8 +23,8 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock x:Name="HeadingTextBlock" Text="Quick Edit" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Normal" 
                        Foreground="{DynamicResource BrushTextPrimary}" FontFamily="{DynamicResource AppFont}"/>
-            <TextBlock x:Name="PromptTextBlock" Text="Enter the new value:" FontSize="{DynamicResource FontSizeBody}" 
-                       Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+            <!-- Wraps, as Collections' does: a game's name in the prompt can be longer than the dialog is wide. -->
+            <TextBlock Style="{StaticResource DescriptionText}" x:Name="PromptTextBlock" Text="Enter the new value:" FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <!-- Either TextBox or Editable ComboBox -->
@@ -52,7 +53,10 @@
         </Border>
         </StackPanel>
 
-        <DockPanel Grid.Row="2">
+        <DockPanel Grid.Row="2" LastChildFill="False">
+            <!-- Change Category's Learn more, where Collections has its own (the topic is set by whoever opens it). -->
+            <Button x:Name="LearnMoreButton" DockPanel.Dock="Left" Visibility="Collapsed" Style="{StaticResource HelpLinkButton}"
+                    Command="{x:Static services:HelpCommands.ShowTopic}"/>
             <Button DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True" 
                     Style="{StaticResource ModernAccentButton}" MinWidth="90" Margin="10,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True" 
