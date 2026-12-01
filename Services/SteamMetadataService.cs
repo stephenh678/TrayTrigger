@@ -252,7 +252,11 @@ public partial class SteamMetadataService
     /// a different message for that case (rather than "check your internet connection") can pass
     /// this instead of the two outcomes being indistinguishable through the null return alone.
     /// </param>
-    public async Task<SteamAppDetails?> GetAppDetailsAsync(string appId, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken cancellationToken = default, Action<bool>? onNoStoreData = null)
+    /// <param name="keepPoster">
+    /// With <paramref name="forceRefresh"/>: fresh details, but the poster already saved is kept and nothing is downloaded
+    /// for it (Refresh All Game Info, which leaves art to Refresh All Game Posters).
+    /// </param>
+    public async Task<SteamAppDetails?> GetAppDetailsAsync(string appId, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken cancellationToken = default, Action<bool>? onNoStoreData = null, bool keepPoster = false)
     {
         if (string.IsNullOrWhiteSpace(appId))
             return null;
@@ -325,7 +329,9 @@ public partial class SteamMetadataService
                 await FetchNewsItemsAsync(trimmedId, details, cancellationToken).ConfigureAwait(false);
 
                 // 4. Download and cache Cover Image (Poster 600x900 or Header)
-                string? cachedCover = await DownloadAndCachePosterAsync(trimmedId, details.HeaderImageUrl ?? details.CapsuleImageUrl, steamGridDbApiKey, forceRefresh, cancellationToken).ConfigureAwait(false);
+                string? cachedCover = keepPoster
+                    ? KeptPosterPath(trimmedId)
+                    : await DownloadAndCachePosterAsync(trimmedId, details.HeaderImageUrl ?? details.CapsuleImageUrl, steamGridDbApiKey, forceRefresh, cancellationToken).ConfigureAwait(false);
                 details.CoverImagePath = cachedCover;
 
                 // Only cache genuinely successful lookups. A transient failure or a
@@ -660,6 +666,15 @@ public partial class SteamMetadataService
         {
             // Non-fatal
         }
+    }
+
+    /// <summary>The poster already saved for an App ID, untouched: its file, or the one the saved details name; null when there is none.</summary>
+    private static string? KeptPosterPath(string appId)
+    {
+        if (!UrlProtocolHelper.IsValidSteamAppId(appId)) return null;
+        string localPath = Path.Combine(CoversDirectory, $"{appId}.jpg");
+        if (File.Exists(localPath)) return localPath;
+        return TryGetCached(appId, out var previous) ? previous?.CoverImagePath : null;
     }
 
     public async Task<string?> DownloadAndCachePosterAsync(string appId, string? fallbackUrl = null, string? steamGridDbApiKey = null, bool forceRefresh = false, CancellationToken ct = default)

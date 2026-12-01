@@ -322,11 +322,8 @@ public partial class LibraryViewModel
         {
             LoggingService.Warn("Library", $"Enrichment error for {entry.Name}: {ex.Message}");
         }
-        finally
-        {
-            // Whichever way the pass above ended (its early returns included), the genres it saved join in.
-            AddAllStoreGenres(entry);
-        }
+        // No store genres here: the startup pass re-runs this for games it couldn't finish, and would bring back a genre
+        // the player took off. New games (ImportCoordinator.FinalizeNewEntryAsync) and the refreshes add them.
     }
 
     /// <summary>
@@ -391,9 +388,11 @@ public partial class LibraryViewModel
         try
         {
             bool found = false;
-            if (!string.IsNullOrWhiteSpace(entry.SteamAppId))
+            bool onSteam = !string.IsNullOrWhiteSpace(entry.SteamAppId);
+            if (onSteam)
             {
-                var details = await _steamMetadataService.GetAppDetailsAsync(entry.SteamAppId, _getSteamGridDbApiKeyOrNull(), forceRefresh: true);
+                // Fresh details, but the poster already saved stays: this is not Refresh All Game Posters.
+                var details = await _steamMetadataService.GetAppDetailsAsync(entry.SteamAppId!, _getSteamGridDbApiKeyOrNull(), forceRefresh: true, keepPoster: true);
                 if (details != null)
                 {
                     found = true;
@@ -401,9 +400,13 @@ public partial class LibraryViewModel
                         entry.Category = details.PrimaryGenre;
                 }
             }
-            if (!found && (entry.RawgId > 0 || string.IsNullOrWhiteSpace(entry.SteamAppId)))
+            // RAWG for a game Steam doesn't list, one Steam didn't answer for but RAWG matched, and - as a game's own
+            // Refresh does - one Steam left still uncategorized.
+            bool askRawg = !onSteam || (!found && entry.RawgId > 0)
+                || (_settings.AutoCategorizeFromSteam && LibraryConstants.IsEnrichableCategory(entry));
+            if (askRawg && await TryEnrichFromRawgAsync(entry, forceRefresh: entry.RawgId > 0) != null)
             {
-                found = await TryEnrichFromRawgAsync(entry, forceRefresh: entry.RawgId > 0) != null;
+                found = true;
             }
             AddAllStoreGenres(entry);
             return found;
@@ -418,7 +421,8 @@ public partial class LibraryViewModel
     /// <summary>
     /// Settings > Launchers "Add every store genre as a category": the genres Steam (or RAWG) lists for the game,
     /// from the details just saved, join its categories after the ones it has, so its first category stays first.
-    /// Runs as a game is added and on Refresh, so a genre taken off comes back only when you refresh it.
+    /// Runs as a game is added and on the refreshes (never the startup pass), so a genre taken off comes back only when
+    /// you refresh that game.
     /// </summary>
     internal void AddAllStoreGenres(GameEntry entry)
     {
@@ -426,7 +430,11 @@ public partial class LibraryViewModel
         if (StoreGenres.For(entry) is not { } genres) return;
         var current = LibraryConstants.CategoriesOf(entry)
             .Where(c => !string.Equals(c, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase));
-        LibraryConstants.SetCategories(entry, current.Concat(genres.Genres));
+        // A genre named like one of the player's collections is left out, as Change Category refuses it: a category
+        // tab and a collection chip must never read as one thing.
+        var collections = CollectionNames();
+        var genresToAdd = genres.Genres.Where(g => !collections.Any(c => string.Equals(c, g, StringComparison.OrdinalIgnoreCase)));
+        LibraryConstants.SetCategories(entry, current.Concat(genresToAdd));
     }
 
     private async Task<string?> TryEnrichFromRawgAsync(GameEntry entry, bool forceRefresh = false)

@@ -109,6 +109,34 @@ public class StoreGenresTests : IDisposable
     });
 
     [Fact]
+    public void TheStartupPass_NeverAddsGenres_SoOneTakenOffStaysOff() => StaThread.Run(() =>
+    {
+        var steam = new Dictionary<string, SteamAppDetails> { ["620"] = new SteamAppDetails { Name = "Portal 2", Genres = { "Action", "Puzzle" } } };
+        File.WriteAllText(SteamMetadataService.CacheFilePath, JsonSerializer.Serialize(steam, AppJsonContext.Default.DictionaryStringSteamAppDetails));
+        SteamMetadataService.UseCacheFileForTests(SteamMetadataService.CacheFilePath);
+
+        var library = CreateLibrary(new AppSettings { AddAllStoreGenres = true });
+        // Puzzle only: the player took Action off. The cached details answer without a network call.
+        var game = new GameEntry { Name = "Portal 2", SteamAppId = "620", Category = "Puzzle" };
+        library.EnrichGameWithSteamMetadataAsync(game).GetAwaiter().GetResult();
+        Assert.Equal(["Puzzle"], LibraryConstants.CategoriesOf(game));
+    });
+
+    [Fact]
+    public void AGenreNamedLikeACollection_IsNotAdded() => StaThread.Run(() =>
+    {
+        var steam = new Dictionary<string, SteamAppDetails> { ["620"] = new SteamAppDetails { Genres = { "Action", "Casual" } } };
+        File.WriteAllText(SteamMetadataService.CacheFilePath, JsonSerializer.Serialize(steam, AppJsonContext.Default.DictionaryStringSteamAppDetails));
+        SteamMetadataService.UseCacheFileForTests(SteamMetadataService.CacheFilePath);
+
+        var library = CreateLibrary(new AppSettings { AddAllStoreGenres = true });
+        library.Games.Add(library.CreateCardViewModel(new GameEntry { Name = "Other", Collections = ["casual"] }));
+        var game = new GameEntry { SteamAppId = "620", Category = "Puzzle" };
+        library.AddAllStoreGenres(game);
+        Assert.Equal(["Puzzle", "Action"], LibraryConstants.CategoriesOf(game));
+    });
+
+    [Fact]
     public void AddSteamGenres_AddsTheMissingOnes_AfterTheGamesOwn_ThenHides() => StartupSmokeTests.WithAppResources(_ =>
     {
         var dialog = CollectionsDialog.ForCategories("\"Portal 2\"", ["Puzzle"], ["Action", "Puzzle"],

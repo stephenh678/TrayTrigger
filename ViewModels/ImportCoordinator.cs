@@ -156,6 +156,8 @@ public partial class ImportCoordinator : ViewModelBase
         entry.IconPath = _iconExtractorService.ExtractAndCacheIcon(entry.Id, iconSourcePath, entry.Name);
         entry.PerformanceProfile = _settings.NewGameProfile;
         await _library.EnrichGameWithSteamMetadataAsync(entry);
+        // "Add every store genre as a category": a game newly added gets them here, once (not in the startup pass).
+        _library.AddAllStoreGenres(entry);
         // Stamp it like EnrichLibraryAsync does, or the next startup re-searches every game this
         // import just looked up and couldn't match (Xbox, Battle.net titles not on Steam). Only when a
         // lookup could run, though: with every source off nothing was tried, and a stamp would keep
