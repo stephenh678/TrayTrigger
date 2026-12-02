@@ -29,7 +29,9 @@ public enum NavSection
     Tools,
     /// <summary>Activity &amp; History, from the bell at the bottom of the sidebar. Last, so the
     /// values before it keep their numbers.</summary>
-    Activity
+    Activity,
+    /// <summary>Play Stats, in the sidebar. After Activity, so the values before it keep their numbers.</summary>
+    PlayStats
 }
 
 public enum AboutSubSection
@@ -321,6 +323,11 @@ public partial class MainViewModel : ViewModelBase
         {
             if (FindGameCard(name) is { } card) RequestEditGameDialog?.Invoke(card);
         };
+        // Play Stats reads the sessions the launcher records; a capture or test run gets one kept in memory.
+        PlayStatsVM = new PlayStatsViewModel(
+            PlaySessionLog.Current ?? new PlaySessionLog(_storageService.BaseDirectory, readOnly: true),
+            library: () => Library.Games.ToList(),
+            openGame: card => OpenGameDetails(card));
         // A snapshot taken on the UI thread; the per-drive count then runs off it.
         SystemVM.GetLibraryGames = () => Library.Games.Select(card => card.Game).ToList();
 
@@ -347,6 +354,7 @@ public partial class MainViewModel : ViewModelBase
         });
         SelectAboutCommand = new RelayCommand(() => CurrentSection = NavSection.About);
         SelectActivityCommand = new RelayCommand(() => CurrentSection = NavSection.Activity);
+        SelectPlayStatsCommand = new RelayCommand(() => CurrentSection = NavSection.PlayStats);
         GoToAboutTabCommand = new RelayCommand(tab =>
         {
             if (tab is AboutSubSection target) CurrentAboutSection = target;
@@ -502,7 +510,9 @@ public partial class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsAboutView));
                 OnPropertyChanged(nameof(IsToolsView));
                 OnPropertyChanged(nameof(IsActivityView));
+                OnPropertyChanged(nameof(IsPlayStatsView));
                 if (_currentSection == NavSection.Activity) ActivityVM.MarkViewed();
+                if (_currentSection == NavSection.PlayStats) PlayStatsVM.OnShown();
                 if (_currentSection == NavSection.About) RefreshThisInstall();
 
                 if (_currentSection == NavSection.System)
@@ -579,6 +589,9 @@ public partial class MainViewModel : ViewModelBase
             case NavSection.Activity:
                 if (ActivityVM.SearchText.Length > 0) ActivityVM.SearchText = string.Empty;
                 return;
+            case NavSection.PlayStats:
+                // The range you chose stays; the period goes back to today's when you return (PlayStatsViewModel.OnShown).
+                break;
             default:
                 return;
         }
@@ -592,6 +605,10 @@ public partial class MainViewModel : ViewModelBase
     public bool IsToolsView => CurrentSection == NavSection.Tools;
     public bool IsActivityView => CurrentSection == NavSection.Activity;
     public ICommand SelectActivityCommand { get; }
+    public bool IsPlayStatsView => CurrentSection == NavSection.PlayStats;
+    public ICommand SelectPlayStatsCommand { get; }
+    /// <summary>Play Stats: how much you played and what. See <see cref="PlayStatsViewModel"/>.</summary>
+    public PlayStatsViewModel PlayStatsVM { get; }
     /// <summary>Whether the main window is visible and in front. Set by App; Activity &amp; History
     /// treats what arrives while it's on screen as seen.</summary>
     public Func<bool>? IsWindowActive { get; set; }

@@ -163,6 +163,36 @@
                             </DockPanel>
                         </Button>
 
+                        <!-- 1c. Play Stats -->
+                        <Button Command="{Binding SelectPlayStatsCommand}" views:FocusGroup.IsCurrent="{Binding IsPlayStatsView}" AutomationProperties.Name="Play Stats" Margin="0,0,0,6">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPlayStatsView}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource BrushAccentWash}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeTitle}"
+                                           Width="26" Height="20" TextAlignment="Center" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                                <TextBlock Text="Play Stats" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSidebarExpanded}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DockPanel>
+                        </Button>
+
                         <!-- 2. System & Performance -->
                         <Button Command="{Binding SelectSystemCommand}" views:FocusGroup.IsCurrent="{Binding IsSystemView}" AutomationProperties.Name="System &amp; Performance" Margin="0,0,0,6">
                             <Button.Style>
@@ -501,6 +531,24 @@
                 </Grid.Style>
 
                 <views:ActivityView x:Name="ActivityPage" DataContext="{Binding ActivityVM}"/>
+            </Grid>
+
+            <!-- ========================================================== -->
+            <!-- PLAY STATS VIEW                                            -->
+            <!-- ========================================================== -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPlayStatsView}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+
+                <views:PlayStatsView x:Name="PlayStatsPage" DataContext="{Binding PlayStatsVM}"/>
             </Grid>
 
         </Grid>

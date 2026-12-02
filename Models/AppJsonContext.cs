@@ -23,6 +23,7 @@ namespace TrayTrigger.Models;
 [JsonSerializable(typeof(Dictionary<int, RawgGameDetails>))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 [JsonSerializable(typeof(ActivityLogFile))]
+[JsonSerializable(typeof(PlaySessionLogFile))]
 [JsonSerializable(typeof(Services.DisplaySessionRecord))]
 [JsonSerializable(typeof(Services.AudioSessionRecord))]
 public partial class AppJsonContext : JsonSerializerContext

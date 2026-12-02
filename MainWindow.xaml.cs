@@ -43,6 +43,7 @@ public partial class MainWindow : Window
                 case NavSection.Settings: SettingsPage.ScrollToTop(); break;
                 case NavSection.About: AboutPage.ScrollToTop(); break;
                 case NavSection.System: SystemPage.ScrollToTop(); break;
+                case NavSection.PlayStats: PlayStatsPage.ScrollToTop(); break;
             }
         };
 

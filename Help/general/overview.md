@@ -78,7 +78,7 @@ What it doesn't do:
 
 - **Nothing is read while a game, or any other program, is in front.** The controller is read only while the Library, Game Details or a window they opened (Change Category, Change Collections, a prompt) is the window in front, so a press in a game never reaches TrayTrigger. A button already held when TrayTrigger comes to the front does nothing until it is let go.
 - **It only moves around TrayTrigger.** It sends nothing to Windows or to other programs, and it doesn't stop Steam, Game Bar or a handheld's own software from seeing the controller too. Nothing is sent to a PlayStation controller either: its lights, rumble and mode are left as they are.
-- **The sidebar, other pages** (Tools, Activity, System, Settings, About) **and the tray menu** still need a mouse, touch or the keyboard. The D-pad never leaves the Library for the sidebar.
+- **The sidebar, other pages** (Tools, Play Stats, Activity, System, Settings, About) **and the tray menu** still need a mouse, touch or the keyboard. The D-pad never leaves the Library for the sidebar.
 - **Handhelds in a mouse mode.** A handheld set to make its controls work as a mouse and keyboard (a "desktop mode") may not appear to Windows as a controller, and then this setting has nothing to read; in that mode the D-pad may already work as the arrow keys above. Switch the handheld to its controller (gamepad) mode to use this setting.
 
 ## Full-screen Library
@@ -118,7 +118,7 @@ Settings, About and System each have a search box beside their tabs. Type a word
 - The list searches the page you are on. When it finds nothing it says so and points to Search everything (Ctrl+K), which looks in every page.
 - A setting your PC can't use (an NVIDIA option without an NVIDIA card, the monitor options with one monitor) is not listed.
 - Press Enter in the box again to bring the list back after choosing. Esc, or the x in the box, clears the search.
-- Leaving the page by the sidebar clears the search, puts the page back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity do the same for their filter box (the category tab, sort and view you chose stay).
+- Leaving the page by the sidebar clears the search, puts the page back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity do the same for their filter box (the category tab, sort and view you chose stay). Play Stats keeps the range you chose (Week, Month, Year, All Time) and opens on the current one.
 
 ## This Install
 

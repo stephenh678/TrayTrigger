@@ -1648,6 +1648,36 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
         </Style>
+        <!-- A hero's shading over its banner, one look wherever a banner sits behind text (Game Details, Play Stats): the
+             surface colour coming in from the left, under the title and the figures... -->
+        <Style x:Key="HeroShadeLeft" TargetType="Border">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+            <Setter Property="Opacity" Value="0.6"/>
+            <Setter Property="OpacityMask">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0.12"/>
+                        <GradientStop Color="Transparent" Offset="0.7"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- ...and up from the foot, fully the surface colour by the bottom, so the art meets what's under it with no edge. -->
+        <Style x:Key="HeroShadeFoot" TargetType="Border">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+            <Setter Property="OpacityMask">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                        <GradientStop Color="Transparent" Offset="0.35"/>
+                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0.97"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- The heading of a card that groups rows (tweak groups, profiles, settings cards): a tinted band across
              the card's top, then a line in the accent color. Inside it, in this order so the card search names the card by its title:
              an icon (CardHeaderIcon), the title (CardHeaderTitle), the description (CardHeaderDescription), and at

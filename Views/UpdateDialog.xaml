@@ -35,8 +35,9 @@
 
                 <!-- Title & Version Row -->
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Update Available" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" 
-                               Foreground="{DynamicResource BrushTextPrimary}"/>
+                    <!-- "TrayTrigger 2.1.0-beta.2 is ready": the window title already says Update Available. -->
+                    <TextBlock x:Name="HeadingText" Text="TrayTrigger is ready" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap"/>
 
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0" VerticalAlignment="Center">
                         <!-- Current Version Badge -->
@@ -61,23 +62,33 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- Release Name -->
-                    <TextBlock Style="{StaticResource CardLabel}" x:Name="ReleaseTitleText" Text="TrayTrigger Release" 
-                               Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Grid>
 
-            <!-- Row 1: Release Notes Viewer -->
-            <Border Grid.Row="1" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" 
-                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="12,10" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="RELEASE NOTES" Margin="0,0,0,6"/>
-                    <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <TextBlock Style="{StaticResource DescriptionText}" x:Name="ReleaseNotesText" 
-                                   Text="No release notes provided." LineHeight="17" FontFamily="{DynamicResource AppFont}"/>
-                    </ScrollViewer>
+            <!-- Row 1: What's new - each release-note bullet's bold title, a few of them, with the full notes a click away.
+                 The full notes (all the text) replace the list in the same box when asked for. -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                        BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="WHAT'S NEW" Margin="0,0,0,6"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" x:Name="WhatsNewText" LineHeight="20" FontFamily="{DynamicResource AppFont}"
+                                   Foreground="{DynamicResource BrushTextPrimary}"/>
+                        <TextBlock Style="{StaticResource HintText}" x:Name="MoreCountText" Margin="0,2,0,0" Visibility="Collapsed"/>
+                        <ScrollViewer x:Name="FullNotesScroller" MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource DescriptionText}" x:Name="ReleaseNotesText"
+                                       Text="No release notes provided." LineHeight="17" FontFamily="{DynamicResource AppFont}"/>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button x:Name="FullNotesLink" Style="{StaticResource HelpLinkButton}" Content="Full release notes" Click="OnFullNotesClick"/>
+                    <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="8,0" VerticalAlignment="Center"
+                               Visibility="{Binding Visibility, ElementName=FullNotesLink}"/>
+                    <Button x:Name="ViewOnGitHubBtn" Style="{StaticResource HelpLinkButton}" Content="View on GitHub" Click="OnViewOnGitHubClick"/>
                 </StackPanel>
-            </Border>
+            </StackPanel>
 
             <!-- Row 2: Download Progress & Status Area -->
             <StackPanel x:Name="ProgressContainer" Grid.Row="2" Margin="0,0,0,16" Visibility="Collapsed">
@@ -92,12 +103,9 @@
                              Foreground="{DynamicResource BrushAccentText}" Background="{DynamicResource BrushSurface}" BorderThickness="0"/>
             </StackPanel>
 
-            <!-- Row 3: Action Buttons Footer -->
-            <!-- A wrapping row: at a large text size the three buttons no longer fit side by side, and the last one dropped off the edge. -->
+            <!-- Row 3: Action Buttons Footer - Remind Me Later, then the main action last, on one row (View on GitHub is a
+                 link under the notes). Still a wrapping row, so a large text size drops a button to a second line rather than off the edge. -->
             <WrapPanel Grid.Row="3" HorizontalAlignment="Right">
-                <Button x:Name="ViewOnGitHubBtn" Content="View on GitHub"
-                        Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0" Click="OnViewOnGitHubClick"/>
-
                 <Button x:Name="RemindLaterBtn" Content="Remind Me Later"
                         Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"
                         IsCancel="True" Click="OnRemindLaterClick"/>

@@ -257,26 +257,11 @@
                 </Border.Background>
             </Border>
 
-            <!-- The window's own colour comes in from the left, so the name and the buttons read on any art and any theme... -->
-            <Border Background="{DynamicResource BrushSurface}" Opacity="0.9">
-                <Border.OpacityMask>
-                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0"/>
-                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0.12"/>
-                        <GradientStop Color="Transparent" Offset="0.7"/>
-                    </LinearGradientBrush>
-                </Border.OpacityMask>
-            </Border>
-            <!-- ...and up from the bottom, where the art fades into the page under the tabs: fully the window's colour
-                 by the time the cards start, so there is no edge. -->
-            <Border Background="{DynamicResource BrushSurface}">
-                <Border.OpacityMask>
-                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                        <GradientStop Color="Transparent" Offset="0.35"/>
-                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0.97"/>
-                    </LinearGradientBrush>
-                </Border.OpacityMask>
-            </Border>
+            <!-- The window's own colour comes in from the left, so the name and the buttons read on any art and any theme,
+                 and up from the bottom, where the art fades into the page under the tabs: fully the window's colour by the
+                 time the cards start, so there is no edge. The same shading as Play Stats' hero (App.xaml). -->
+            <Border Style="{StaticResource HeroShadeLeft}"/>
+            <Border Style="{StaticResource HeroShadeFoot}"/>
         </Grid>
 
         <!-- The hero's own content over the backdrop. A little taller as the window gets wider, between 210 and 300, so

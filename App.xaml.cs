@@ -469,6 +469,14 @@ public partial class App : Application
         // suspended game). A capture run reads the history but writes none of it.
         ActivityService.Current = new ActivityService(_storageService.BaseDirectory, readOnly: isScreenshot,
             retentionDays: () => (_mainViewModel?.Settings ?? startupSettings).ActivityRetentionDays);
+        // Play Stats' sessions, before anything can end a session (resuming a suspended game). A capture run writes none.
+        PlaySessionLog.Current = new PlaySessionLog(_storageService.BaseDirectory, readOnly: isScreenshot);
+        // Once: the plays Activity & History still remembers, so Play Stats doesn't start empty.
+        if (!isScreenshot)
+        {
+            try { PlaySessionLog.Current.AddFromActivityOnce(ActivityService.Current.Entries); }
+            catch (Exception ex) { LoggingService.Swallowed("PlayStats", ex, "adding plays from Activity & History"); }
+        }
         if (!isScreenshot) NoteVersionChange(startupSettings);
         _performanceProfileService = new PerformanceProfileService(
             _storageService,

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,16 +30,35 @@ public partial class UpdateDialog : Window
             LatestBadge.Visibility = Visibility.Collapsed;
             PrereleaseBadge.Visibility = Visibility.Visible;
         }
-        ReleaseTitleText.Text = string.IsNullOrWhiteSpace(release.Name) ? release.TagName : release.Name;
+        HeadingText.Text = $"TrayTrigger {release.TagName.TrimStart('v', 'V')} is ready";
 
         string body = release.Body;
         if (string.IsNullOrWhiteSpace(body))
         {
             ReleaseNotesText.Text = "No detailed release notes provided for this version. Visit GitHub for commit details.";
+            ShowFullNotes();
+            FullNotesLink.Visibility = Visibility.Collapsed;
         }
         else
         {
             ReleaseNotesText.Text = StripMarkdown(body.Trim());
+            var titles = ReleaseNoteTitles(body);
+            if (titles.Count == 0)
+            {
+                // Notes written without bold titles: show them in full, as before.
+                ShowFullNotes();
+                FullNotesLink.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                WhatsNewText.Text = string.Join("\n", titles.Take(ShownTitles).Select(t => "•  " + t));
+                int more = titles.Count - ShownTitles;
+                if (more > 0)
+                {
+                    MoreCountText.Text = $"...and {more} more";
+                    MoreCountText.Visibility = Visibility.Visible;
+                }
+            }
         }
 
         var installer = release.InstallerAsset;
@@ -71,6 +92,41 @@ public partial class UpdateDialog : Window
             _downloadCts?.Dispose();
             _downloadCts = null;
         };
+    }
+
+    /// <summary>How many of the release's headline titles the dialog lists before "...and N more".</summary>
+    internal const int ShownTitles = 6;
+
+    /// <summary>
+    /// The headline of each release-note bullet ("- **Media tab in Game Details** - ..." gives "Media tab in Game Details"),
+    /// in order, from the Highlights the release workflow copies out of CHANGELOG. The collapsible "All changes" commit list
+    /// after them is left out.
+    /// </summary>
+    internal static List<string> ReleaseNoteTitles(string body)
+    {
+        var titles = new List<string>();
+        foreach (var raw in body.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (raw.Contains("<details", StringComparison.OrdinalIgnoreCase)) break;
+            var m = System.Text.RegularExpressions.Regex.Match(raw, @"^\s*[-*]\s+\*\*(.+?)\*\*");
+            if (m.Success) titles.Add(m.Groups[1].Value.Trim());
+        }
+        return titles;
+    }
+
+    /// <summary>Full release notes: all the text in the box, in place of the list of titles.</summary>
+    private void ShowFullNotes()
+    {
+        WhatsNewText.Visibility = Visibility.Collapsed;
+        MoreCountText.Visibility = Visibility.Collapsed;
+        FullNotesScroller.Visibility = Visibility.Visible;
+    }
+
+    private void OnFullNotesClick(object sender, RoutedEventArgs e)
+    {
+        ShowFullNotes();
+        FullNotesLink.Visibility = Visibility.Collapsed;
+        FullNotesScroller.Focus();
     }
 
     /// <summary>

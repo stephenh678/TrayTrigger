@@ -102,6 +102,11 @@ public partial class App
             foreach (AboutSubSection tab in Enum.GetValues<AboutSubSection>())
                 Page(NavSection.About, () => _mainViewModel.CurrentAboutSection = tab, $" ({tab})");
             Page(NavSection.Activity);
+            // Play Stats as this PC has it (empty until a game has been played), then with sample sessions in each range.
+            Page(NavSection.PlayStats, null, PlaySessionLog.Current is { Sessions.Count: > 0 } ? " (this PC's sessions)" : " (nothing yet)");
+            SeedPlayStatsSamples();
+            foreach (PlayStatsRange range in Enum.GetValues<PlayStatsRange>())
+                Page(NavSection.PlayStats, () => _mainViewModel.PlayStatsVM.Range = range, $" ({range})");
 
             void Dialog(string label, Window dialog)
             {
@@ -152,6 +157,35 @@ public partial class App
             }
         }
         ExitApplication();
+    }
+
+    /// <summary>
+    /// Sample play sessions over the last 75 days for the library's first games (made-up names when it is empty), recorded
+    /// into the capture run's log, which is read-only, so nothing is written. For Play Stats' capture and the layout audit.
+    /// </summary>
+    private void SeedPlayStatsSamples()
+    {
+        if (PlaySessionLog.Current is not { } log || _mainViewModel == null) return;
+        var games = _mainViewModel.Library.Games.Take(7).Select(c => (c.Game.Id, c.Game.Name)).ToList();
+        string[] sample = ["Elden Ring", "Megabonk", "The Finals", "Cyberpunk 2077", "Hades II", "Portal 2", "Balatro"];
+        for (int g = games.Count; g < sample.Length; g++) games.Add(("sample-" + g, sample[g]));
+        var rng = new Random(7);
+        var today = DateTime.Now.Date;
+        for (int day = 75; day >= 0; day--)
+        {
+            if (rng.NextDouble() < 0.28) continue;
+            int count = 1 + rng.Next(3);
+            var at = today.AddDays(-day).AddHours(17 + rng.Next(3));
+            for (int s = 0; s < count; s++)
+            {
+                int pick = Math.Min(games.Count - 1, (int)Math.Floor(Math.Pow(rng.NextDouble(), 1.8) * games.Count));
+                long minutes = 15 + rng.Next(day % 7 is 5 or 6 ? 150 : 90);
+                var start = at.ToUniversalTime();
+                log.Record(games[pick].Id, games[pick].Name, start, start.AddMinutes(minutes), minutes);
+                at = at.AddMinutes(minutes + 10);
+            }
+        }
+        _mainViewModel.PlayStatsVM.Refresh();
     }
 
     /// <summary>Lets layout, bindings and pictures that load on idle finish before the screen is read.</summary>
