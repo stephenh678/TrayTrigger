@@ -138,6 +138,7 @@ To do it by hand, put the picture in the same folder as the theme file and name 
 | Favorite | Favorite hearts |
 | Gold | Gold text and badges (an Aggressive profile, Ubisoft) and the search line |
 | BadgePurple, BadgePurpleWash | The GOG and Admin badges |
+| Chart1 to Chart5, ChartOther | Play Stats' bars: a color for each of the five games played most, then every other game. Keep them apart from one another and from the card |
 | Scrim | The dark panel over a poster (a category tag) |
 | OverlayLine | The thin line around a badge |
 

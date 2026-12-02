@@ -5,7 +5,7 @@ TrayTrigger updates itself from GitHub Releases. Stable releases go to everyone.
 ## How updates work
 
 - With "Automatically check for updates on startup" on, TrayTrigger asks GitHub for the latest release a few seconds after it starts and once a day while it runs. Check for Updates Now does it on demand.
-- When there is a newer version, a dialog shows what changed. Download & Install fetches the installer and runs it; Remind Me Later asks again another day. While TrayTrigger is in the tray, or you are playing, a tray notification says so instead, so nothing takes over your screen.
+- When there is a newer version, a dialog lists what's new by headline; Full release notes shows them in full, and View on GitHub opens the release page. Download & Install fetches the installer and runs it; Remind Me Later asks again another day. While TrayTrigger is in the tray, or you are playing, a tray notification says so instead, so nothing takes over your screen.
 - Each new version found is also recorded once in Activity & History, so a notification you missed still leaves a note there. Install it with Check for Updates, on About > Overview.
 - A download is only installed when it matches the release's checksum file and that file carries TrayTrigger's signature, so a tampered release is refused.
 - Nothing is sent but the request for the release list. Untick the option to stop the checks altogether.

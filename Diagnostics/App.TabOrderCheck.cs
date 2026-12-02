@@ -128,6 +128,7 @@ public partial class App
             }
             Page(NavSection.Tools, () => { }, "Tools");
             Page(NavSection.Activity, () => { }, "Activity");
+            Page(NavSection.PlayStats, () => { }, "Play Stats");
             foreach (SystemSubSection tab in Enum.GetValues<SystemSubSection>())
                 Page(NavSection.System, () => main.SystemVM.CurrentSubSection = tab, tab.ToString());
             foreach (SettingsCategoryTab tab in Enum.GetValues<SettingsCategoryTab>())

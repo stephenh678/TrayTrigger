@@ -33,6 +33,7 @@ public class CardHeaderTests
     [InlineData("Views/SettingsView.xaml")]
     [InlineData("Views/SystemView.xaml")]
     [InlineData("Views/AboutView.xaml")]
+    [InlineData("Views/PlayStatsView.xaml")]
     public void EveryPageCard_StartsWithItsHeaderBand(string file)
     {
         var card = new Regex(@"<Border\b(?=[^>]*(?:Style=""\{StaticResource (?:SettingsCard|AboutCard)\}""|CornerRadius=""\{DynamicResource RadiusCard\}""[^>]*Background=""\{DynamicResource BrushSurface\}""[^>]*Margin=""\{StaticResource CardGap\}""))[^>]*>", RegexOptions.Singleline);

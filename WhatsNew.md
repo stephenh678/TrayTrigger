@@ -6,6 +6,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.1.0
 
+- **Play Stats** - A new page shows how much you played each day, week, month and year, and which games most.
 - **Trailers and screenshots** - Game Details has a Media tab with a game's Steam trailers and screenshots, played and shown right there, full screen with F or a controller's View button.
 - **New in Activity & History** - New entries have a dot until you read them, the bell shows how many, and Mark All as Read clears them.
 - **Cloud saves finish first** - When TrayTrigger closes a game's launcher after you play, it now waits 10 seconds so your cloud save can finish uploading.

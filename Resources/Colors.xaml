@@ -120,6 +120,14 @@
     <SolidColorBrush x:Key="BrushBadgePurple" Color="{StaticResource ColorBadgePurple}"/>
     <Color x:Key="ColorBadgePurpleWash">#FF2B2340</Color>
     <SolidColorBrush x:Key="BrushBadgePurpleWash" Color="{StaticResource ColorBadgePurpleWash}"/>
+    <!-- Play Stats' bars: the period's top five games in turn, then everything else. Apart from one another at a glance on a dark card,
+         and none of them a status color, so a game never reads as a warning or a problem. -->
+    <SolidColorBrush x:Key="BrushChart1" Color="#4C9AFF"/>
+    <SolidColorBrush x:Key="BrushChart2" Color="#F2994A"/>
+    <SolidColorBrush x:Key="BrushChart3" Color="#2EB88A"/>
+    <SolidColorBrush x:Key="BrushChart4" Color="#E06CC0"/>
+    <SolidColorBrush x:Key="BrushChart5" Color="#B9A6F0"/>
+    <SolidColorBrush x:Key="BrushChartOther" Color="#5A5A6A"/>
     <Color x:Key="ColorScrim">#CC000000</Color>
     <SolidColorBrush x:Key="BrushScrim" Color="{StaticResource ColorScrim}"/>
     <!-- Only the alpha of an OpacityMask is read, so this opaque black is never seen as a color: it is the "fully there" end of a fade. -->

@@ -51,7 +51,7 @@ public sealed class BackupService
 
     /// <summary>The files at the top of %AppData%\TrayTrigger that make up a backup. The rest there is
     /// this PC's state (an active profile session, a removal in its undo window) or a .bak.</summary>
-    internal static readonly string[] DataFiles = ["games.json", "settings.json", "tools.json", "battlenet-codes.json", ScriptLibraryService.ManifestFileName];
+    internal static readonly string[] DataFiles = ["games.json", "settings.json", "tools.json", "battlenet-codes.json", ScriptLibraryService.ManifestFileName, PlaySessionLog.FileName];
 
     /// <summary>Safety backups kept from before earlier restores; older ones are deleted.</summary>
     private const int SafetyBackupsKept = 5;
@@ -435,7 +435,7 @@ public sealed class BackupService
             string stagedTools = Path.Combine(stagedData, "tools.json");
             if (File.Exists(stagedTools)) CopyInto(stagedTools, Path.Combine(_storage.BaseDirectory, "tools.json"));
             else File.WriteAllText(Path.Combine(_storage.BaseDirectory, "tools.json"), "[]");
-            foreach (var name in new[] { "battlenet-codes.json", ScriptLibraryService.ManifestFileName })
+            foreach (var name in new[] { "battlenet-codes.json", ScriptLibraryService.ManifestFileName, PlaySessionLog.FileName })
             {
                 string staged = Path.Combine(stagedData, name);
                 if (File.Exists(staged)) CopyInto(staged, Path.Combine(_storage.BaseDirectory, name));

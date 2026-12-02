@@ -1,0 +1,484 @@
+<UserControl x:Class="TrayTrigger.Views.PlayStatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TrayTrigger.Views"
+             xmlns:services="clr-namespace:TrayTrigger.Services"
+             Background="Transparent">
+
+    <!-- Play Stats: how much you played and what, from the sessions TrayTrigger records. The same anatomy as
+         Activity & History and System: header with status top right, the segmented range strip, cards with a
+         header band. Read only: the one action is opening a game's Game Details. -->
+    <UserControl.Resources>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
+            <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
+            <Setter Property="Margin" Value="{StaticResource CardGap}"/>
+        </Style>
+
+        <!-- A figure under the time played in the hero: the number, and what it counts under it. -->
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        </Style>
+
+        <!-- The dark chip the posters' badges sit on, behind the header's text at the top right while the banner is behind it:
+             no shade reaches that corner, so on bright art the text would be lost. Without a banner, just the text. -->
+        <Style x:Key="HeroChip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasTopGameBanner}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource BrushScrim}"/>
+                    <Setter Property="Padding" Value="8,3"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- The help link on that chip: the light text drawn over art, as the posters' badges use. -->
+        <Style x:Key="HeroHelpLinkButton" TargetType="Button" BasedOn="{StaticResource HelpLinkButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasTopGameBanner}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource BrushArtText}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- The top game's poster in the hero, beside its name when it has no banner on this PC: the game glyph,
+             its icon over it, its poster over both: each covers the one under it once it has loaded. -->
+        <DataTemplate x:Key="TopGamePoster">
+            <Border Width="90" Height="120" CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource BrushSurfaceHover}" ClipToBounds="True">
+                <Grid>
+                    <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextMuted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Background="{DynamicResource BrushSurfaceHover}" Width="44" Height="44" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TopGameCard.IconImage}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Image Source="{Binding TopGameCard.IconImage}" Width="40" Height="40"/>
+                    </Border>
+                    <Image Source="{Binding TopGameCard.CoverImage}" Stretch="UniformToFill"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Range -->
+            <RowDefinition Height="Auto"/> <!-- Hero: the time played and the top game -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+        </Grid.RowDefinitions>
+
+        <!-- The hero's backdrop: rows 0 to 2, out to the page's edges past its margin, shaded exactly as Game Details' hero
+             (HeroShadeLeft and HeroShadeFoot in App.xaml). Game Details' page under it is the surface colour; this page's is
+             the window's wallpaper, so the backdrop also fades out over its last stretch to meet it with no edge. -->
+        <Grid x:Name="HeroArt" Grid.Row="0" Grid.RowSpan="3" Margin="-18,-18,-18,0" IsHitTestVisible="False"
+              Visibility="{Binding HasTopGameBanner, Converter={StaticResource BoolToVis}}">
+            <Grid.OpacityMask>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="{DynamicResource ColorMask}" Offset="0.9"/>
+                    <GradientStop Color="Transparent" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.OpacityMask>
+            <Border RenderOptions.BitmapScalingMode="HighQuality">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding TopGameBanner}" Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Top"/>
+                </Border.Background>
+            </Border>
+            <Border Style="{StaticResource HeroShadeLeft}"/>
+            <Border Style="{StaticResource HeroShadeFoot}"/>
+        </Grid>
+
+        <!-- 1. Header -->
+        <DockPanel x:Name="PageHeader" Grid.Row="0" Margin="0,0,0,14">
+            <Border DockPanel.Dock="Right" Style="{StaticResource HeroChip}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding HeaderStatus}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasTopGameBanner}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource BrushArtText}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Play Stats" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
+                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
+                <TextBlock Text="How much you played, when, and which games"
+                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
+                           FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 2. Range, and the period it shows with ‹ › to step through them -->
+        <DockPanel x:Name="RangeBar" Grid.Row="1" Margin="0,0,0,16">
+            <Border DockPanel.Dock="Right" Style="{StaticResource HeroChip}" VerticalAlignment="Center">
+                <Button Style="{StaticResource HeroHelpLinkButton}" Content="How Play Stats works"
+                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="general/play-stats"/>
+            </Border>
+            <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}" Margin="0,0,16,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+                    <Button Content="Week" Command="{Binding SelectRangeCommand}" CommandParameter="Week"
+                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsWeek}" Margin="0,0,2,0"/>
+                    <Button Content="Month" Command="{Binding SelectRangeCommand}" CommandParameter="Month"
+                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsMonth}" Margin="0,0,2,0"/>
+                    <Button Content="Year" Command="{Binding SelectRangeCommand}" CommandParameter="Year"
+                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsYear}" Margin="0,0,2,0"/>
+                    <Button Content="All Time" Command="{Binding SelectRangeCommand}" CommandParameter="AllTime"
+                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAllTime}"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding ShowStepper, Converter={StaticResource BoolToVis}}">
+                <Button Command="{Binding PreviousCommand}" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingCompact}"
+                        AutomationProperties.Name="Previous period" ToolTip="Previous period">
+                    <TextBlock Text="&#xE76B;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
+                </Button>
+                <TextBlock Text="{Binding PeriodLabel}" Style="{StaticResource StrongText}"
+                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" MinWidth="150" TextAlignment="Center" Margin="8,0"/>
+                <Button Command="{Binding NextCommand}" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingCompact}"
+                        AutomationProperties.Name="Next period" ToolTip="Next period">
+                    <TextBlock Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"/>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 3. Hero, as at the top of Game Details: the top game's banner behind the header, the range and the time played,
+             sharp on the right and melting into the page from the left and the foot, so there's no edge or box. Only a banner
+             already on this PC (chosen, or kept by Game Details); none is fetched. Without one, the same layout on the page. -->
+        <Grid x:Name="HeroContent" Grid.Row="2" Margin="0,0,0,18" Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- The total, how it compares with the period before, and the figures under it. -->
+            <StackPanel Grid.Column="0" Margin="0,0,24,0" VerticalAlignment="Bottom">
+                <TextBlock Style="{StaticResource HintText}" Text="Time played" FontFamily="{DynamicResource AppFont}" ToolTip="{Binding TimePlayedDescription}"/>
+                <TextBlock FontFamily="{DynamicResource AppFont}" Foreground="{DynamicResource BrushTextPrimary}"
+                           AutomationProperties.Name="{Binding TotalAccessibleName}">
+                    <Run Text="{Binding TotalHours, Mode=OneWay}" FontSize="{DynamicResource FontSizeDisplay}" FontWeight="SemiBold"/><Run Text="h" FontSize="{DynamicResource FontSizeDisplay}" FontWeight="SemiBold"/>
+                    <Run Text="{Binding TotalMinutesPart, Mode=OneWay}" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextSoft}"/>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ShowDelta, Converter={StaticResource BoolToVis}}">
+                    <Border CornerRadius="{DynamicResource RadiusSmall}" Padding="7,2" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DeltaIsUp}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource BrushAccentWash}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding DeltaText}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" FontFamily="{DynamicResource AppFont}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DeltaIsUp}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Style="{StaticResource HintText}" Text="{Binding DeltaVersus}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </StackPanel>
+                <WrapPanel Margin="0,16,0,0">
+                    <StackPanel Margin="0,0,28,6">
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding DaysValue}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding DaysLabel}" FontFamily="{DynamicResource AppFont}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,28,6">
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding StreakValue}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding StreakLabel}" FontFamily="{DynamicResource AppFont}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,28,6">
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding SessionsValue}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding SessionsLabel}" FontFamily="{DynamicResource AppFont}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,28,6">
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding GamesValue}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding GamesLabel}" FontFamily="{DynamicResource AppFont}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,28,6">
+                        <TextBlock Style="{StaticResource StatValue}" Text="{Binding AverageValue}"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding AverageLabel}" FontFamily="{DynamicResource AppFont}"/>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- The game played most, bottom right, with a way into its Game Details. Its poster only without a banner: the banner already shows the game. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom"
+                        Visibility="{Binding HasTopGame, Converter={StaticResource BoolToVis}}">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TopGamePoster}" Focusable="False" IsTabStop="False" Margin="0,0,14,0">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasTopGameBanner}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+                <StackPanel VerticalAlignment="Bottom" MaxWidth="320">
+                    <TextBlock Style="{StaticResource HintText}" Text="{Binding TopGameHeading}" FontFamily="{DynamicResource AppFont}"/>
+                    <TextBlock Text="{Binding TopGameName}" Style="{StaticResource CardTitle}"
+                               FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,3,0,2"/>
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding TopGameLine}" FontFamily="{DynamicResource AppFont}"/>
+                    <Button Content="Game Details" Command="{Binding OpenTopGameCommand}" Style="{StaticResource ModernOutlineButton}"
+                            HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- 4. Content -->
+        <ScrollViewer x:Name="PageScroller" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+
+                <!-- Only when this period starts before Play Stats did. -->
+                <views:NoteBar Kind="Info" Text="{Binding PartialNote}" Margin="0,0,0,12"
+                               Visibility="{Binding ShowPartialNote, Converter={StaticResource BoolToVis}}"/>
+
+                <StackPanel Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
+
+                    <!-- DAY BY DAY (MONTH BY MONTH for a year or all time) -->
+                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding PlayedInPeriod, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE9D2;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="{Binding ChartTitle}"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="{Binding ChartDescription}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource CardHeaderCount}" Text="{Binding BusiestText}"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- The chart: grid lines with their times at the left, and a bar per day or month, its games stacked. -->
+                            <Grid Margin="0,20,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{x:Static views:PlayStatsView.ChartRowHeight}"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Each line is a row centred on its time, so the line and its label sit on it. -->
+                                <!-- Raised by half a row so the top line's label has room above the chart. -->
+                                <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding GridLines}" Focusable="False" IsHitTestVisible="False" Margin="0,-12,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><Grid/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="{x:Static views:PlayStatsView.GridLineRowHeight}" VerticalAlignment="Bottom" Margin="{Binding Bottom, Converter={x:Static views:PlayStatsView.BottomMargin}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="36"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding Label}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Height="1" Background="{DynamicResource BrushBorder}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
+
+                                <ItemsControl Grid.Column="1" Grid.RowSpan="2" ItemsSource="{Binding Bars}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Background="Transparent" Focusable="True" FocusVisualStyle="{StaticResource KeyboardFocusRing}"
+                                                  AutomationProperties.Name="{Binding AccessibleName}" ToolTipService.InitialShowDelay="150">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="{x:Static views:PlayStatsView.ChartRowHeight}"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Grid.ToolTip>
+                                                    <ToolTip>
+                                                        <StackPanel MinWidth="170">
+                                                            <TextBlock Text="{Binding TipHeading}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                                            <TextBlock Text="Not played" Visibility="{Binding NotPlayed, Converter={StaticResource BoolToVis}}"/>
+                                                            <ItemsControl ItemsSource="{Binding TipLines}" Focusable="False">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <DockPanel Margin="0,1">
+                                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Margin="16,0,0,0"/>
+                                                                            <Border Width="9" Height="9" CornerRadius="{DynamicResource RadiusSmall}" Background="{Binding Swatch}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                                            <TextBlock Text="{Binding Name}"/>
+                                                                        </DockPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </ToolTip>
+                                                </Grid.ToolTip>
+                                                <Border x:Name="Stack" VerticalAlignment="Bottom" Margin="2,0" CornerRadius="{DynamicResource RadiusSmall}" ClipToBounds="True"
+                                                        MaxWidth="34" BorderThickness="1" BorderBrush="Transparent">
+                                                    <ItemsControl ItemsSource="{Binding Segments}" Focusable="False" IsHitTestVisible="False">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="{Binding Fill}" Height="{Binding Height}"/>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Border>
+                                                <TextBlock x:Name="DayLabel" Grid.Row="1" Text="{Binding Label}" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                                           FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"/>
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter TargetName="DayLabel" Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+                                                    <Setter TargetName="DayLabel" Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Stack" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                </Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+
+                            <!-- Legend: the colored games, then Other games. -->
+                            <ItemsControl ItemsSource="{Binding Legend}" Focusable="False" Margin="36,12,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                                            <Border Width="10" Height="10" CornerRadius="{DynamicResource RadiusSmall}" Background="{Binding Swatch}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Name}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- TOP GAMES -->
+                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding PlayedInPeriod, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Top Games"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="{Binding TopGamesDescription}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource CardHeaderCount}" Text="{Binding NewGamesText}"/>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding TopGames}" Focusable="False" Margin="-6,0,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ModernGhostButton}" Command="{Binding OpenCommand}" Padding="{StaticResource ButtonPaddingCompact}" Margin="0,0,6,6"
+                                                AutomationProperties.Name="{Binding AccessibleName}" ToolTip="{Binding Name}" Width="146" VerticalAlignment="Top"
+                                                HorizontalContentAlignment="Stretch">
+                                            <StackPanel Width="134">
+                                                <Border Height="190" CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource BrushSurfaceHover}" ClipToBounds="True">
+                                                    <Grid>
+                                                        <!-- As the hero's: the game glyph, its icon, its poster, each over the one before once loaded. -->
+                                                        <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextMuted}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <Border Background="{DynamicResource BrushSurfaceHover}" Width="52" Height="52" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Card.IconImage}" Value="{x:Null}">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Image Source="{Binding Card.IconImage}" Width="48" Height="48"/>
+                                                        </Border>
+                                                        <Image Source="{Binding Card.CoverImage}" Stretch="UniformToFill"/>
+                                                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6" Padding="7,1" CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource BrushScrim}">
+                                                            <TextBlock Text="{Binding Rank}" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushArtText}"/>
+                                                        </Border>
+                                                        <!-- First played in this period. -->
+                                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" Padding="7,1" CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource BrushAccent}"
+                                                                Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="New" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushTextOnSolid}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource StrongText}" TextWrapping="Wrap" Margin="0,7,0,1"
+                                                           FontFamily="{DynamicResource AppFont}"/>
+                                                <TextBlock Style="{StaticResource HintText}" FontFamily="{DynamicResource AppFont}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding TimeText, Mode=OneWay}" Foreground="{DynamicResource BrushTextSecondary}"/><Run Text="{Binding SessionsSuffix, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- Past the first eight: the rest, under the posters they add to. -->
+                            <Button Style="{StaticResource HelpLinkButton}" Content="{Binding ShowAllText}" Command="{Binding ToggleAllGamesCommand}"
+                                    HorizontalAlignment="Left" Margin="0,4,0,0" Visibility="{Binding HasMoreGames, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Nothing played in this period -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,40,0,0" Visibility="{Binding ShowEmptyPeriod, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
+                                   Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding EmptyPeriodText}" MaxWidth="520" TextAlignment="Center"
+                                   FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Nothing recorded yet -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="{Binding ShowNothingYet, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
+                               Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                    <TextBlock Text="Nothing to show yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
+                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource DescriptionText}" MaxWidth="520" TextAlignment="Center"
+                               Text="Play a game from TrayTrigger and it shows up here: how long you played, on which days, and which games most. Everything stays on this PC."
+                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

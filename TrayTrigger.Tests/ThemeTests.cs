@@ -185,7 +185,7 @@ public class ThemeTests
     {
         var dark = ThemeCatalog.DarkPalette();
         Assert.Equal(C("#121214"), dark["Background"]);
-        Assert.Equal(42, dark.Count);
+        Assert.Equal(48, dark.Count);
     }
 
     [Fact]

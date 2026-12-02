@@ -778,6 +778,7 @@ public partial class ProcessLauncherService
                 if (minutes > 0)
                 {
                     game.CumulativePlaytimeMinutes += minutes;
+                    PlaySessionLog.Add(game, session.StartedAtUtc, DateTime.UtcNow, minutes);
                     GameUpdated?.Invoke(game);
                 }
                 LoggingService.Info("Launcher", $"'{game.Name}' session ended ({reason}). +{minutes}m playtime recorded.");
@@ -940,6 +941,7 @@ public partial class ProcessLauncherService
             if (minutes <= 0) continue;
 
             session.Game.CumulativePlaytimeMinutes += minutes;
+            PlaySessionLog.Add(session.Game, session.StartedAtUtc, DateTime.UtcNow, minutes);
             LoggingService.Info("Launcher", $"'{session.Game.Name}' is still running at exit. +{minutes}m playtime recorded.");
             var (text, _) = DescribePlaySession(session.Game.Name, minutes, session.WithoutChanges ? PerformanceProfileMode.Off : session.Game.PerformanceProfile, default, default);
             ActivityService.Add(ActivityLevel.Activity, $"{text} · still running when TrayTrigger closed", subject: session.Game.Name,

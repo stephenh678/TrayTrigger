@@ -442,7 +442,11 @@ public partial class App
                 {
                     TagName = "v1.1.0",
                     Name = "TrayTrigger v1.1.0 - Windows Setup & Auto-Update Engine",
-                    Body = "### Highlights:\n• Automated GitHub release detection and self-upgrade workflow\n• Modern Windows Installer with custom directory and startup options\n• Seamless tray minimize and performance improvements",
+                    // The shape release.yml gives a release: Highlights bullets with bold titles, then the commit list folded away.
+                    Body = "## Highlights\n- **More than one category** - a game can now be in more than one category.\n- **Add Steam Genres** - every genre Steam lists, in one click.\n"
+                         + "- **Game Details has just Close** - closing asks Save, Don't Save or Cancel.\n- **Refresh All Game Info** - fresh details for every game.\n"
+                         + "- **A Media tab in Game Details** - trailers and screenshots.\n- **Cards act the same everywhere** - one hover lift.\n- **One Play button everywhere** - in every view.\n"
+                         + "\n<details><summary>All changes</summary>\n\n- abc1234 Some commit\n</details>",
                     HtmlUrl = "https://github.com/stephenh678/TrayTrigger/releases/tag/v1.1.0",
                     Assets = new List<GitHubReleaseAsset>
                     {
@@ -1883,6 +1887,42 @@ public partial class App
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 CaptureVisual(_mainWindow, narrow ? 720 : 960, 750, targetPng);
+                ExitApplication();
+                return;
+            }
+
+            // --screenshot-play-stats <out.png> [week|month|year|all] [empty] [scroll] [wide]: Play Stats with sample sessions for the
+            // library's first games (made-up names when the library is empty), recorded into the capture run's in-memory log.
+            if ((e.Args[i].Equals("--screenshot-play-stats", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("-screenshot-play-stats", StringComparison.OrdinalIgnoreCase)) &&
+                i + 1 < e.Args.Length)
+            {
+                string targetPng = e.Args[i + 1];
+                var rest = e.Args.Skip(i + 2).Select(a => a.ToLowerInvariant()).ToList();
+                bool empty = rest.Contains("empty");
+                bool scroll = rest.Contains("scroll");
+                bool wide = rest.Contains("wide"); // a wide window, for the hero's banner past its own shape
+                _skipSettingsSaveOnExit = true;
+                if (!empty) SeedPlayStatsSamples();
+                _mainViewModel.PlayStatsVM.Range = rest.FirstOrDefault(a => a is "week" or "year" or "all") switch
+                {
+                    "week" => PlayStatsRange.Week,
+                    "year" => PlayStatsRange.Year,
+                    "all" => PlayStatsRange.AllTime,
+                    _ => PlayStatsRange.Month,
+                };
+                _mainViewModel.CurrentSection = NavSection.PlayStats;
+                // Setting it saves settings.json, so it's put back after the capture, as --screenshot-sidebar-expanded does.
+                bool wasExpanded = _mainViewModel.IsSidebarExpanded;
+                _mainViewModel.IsSidebarExpanded = true;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                // The posters and icons load on another thread after startup; the page binds them live.
+                PumpDispatcher(TimeSpan.FromSeconds(3));
+                if (scroll) FindVisualChild<ScrollViewer>(_mainWindow.PlayStatsPage, s => s.ScrollableHeight > 0)?.ScrollToBottom();
+                _mainWindow.UpdateLayout();
+                CaptureVisual(_mainWindow, wide ? 1800 : 1100, 900, targetPng);
+                _mainViewModel.IsSidebarExpanded = wasExpanded;
                 ExitApplication();
                 return;
             }

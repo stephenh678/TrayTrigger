@@ -52,6 +52,13 @@
     "BadgePurple": "#5B3FB5",
     "BadgePurpleWash": "#E9E3FA",
 
+    "Chart1": "#1F6FD1",
+    "Chart2": "#D9731C",
+    "Chart3": "#1A8F63",
+    "Chart4": "#C2459E",
+    "Chart5": "#7B5FD6",
+    "ChartOther": "#A3A3B2",
+
     "Scrim": "#CC000000",
     "OverlayLine": "#40808090"
   }
