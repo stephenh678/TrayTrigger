@@ -55,7 +55,7 @@ public sealed class UndoCountdown
 
 /// <summary>
 /// Drives an <see cref="UndoCountdown"/> on the UI thread: calls back once when the window runs
-/// out, and pauses while the toast is held. One per toast (Library, Settings).
+/// out, and pauses while the toast is held. One per toast (Library, Settings, Tools).
 /// </summary>
 public sealed class UndoTimer
 {

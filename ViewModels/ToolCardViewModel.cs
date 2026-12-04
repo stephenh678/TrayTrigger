@@ -141,9 +141,12 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// The program isn't at its path, or the Store app isn't installed. Safe off the UI thread (the Tools page's check
     /// runs it there, since a path on a sleeping disk or a lost network share can take seconds to answer).
     /// </summary>
-    internal static bool IsGone(ToolEntry tool) => ToolCatalog.IsStoreApp(tool)
-        ? !PackagedApps.IsInstalled(tool.AppId)
-        : string.IsNullOrWhiteSpace(tool.TargetPath) || !File.Exists(tool.TargetPath);
+    internal static bool IsGone(ToolEntry tool) => IsGone(ToolCatalog.IsStoreApp(tool), tool.AppId, tool.TargetPath);
+
+    /// <summary>The same, from a Store app's ID or a program's path read earlier (the Tools page's background check).</summary>
+    internal static bool IsGone(bool storeApp, string? appId, string? targetPath) => storeApp
+        ? !PackagedApps.IsInstalled(appId)
+        : string.IsNullOrWhiteSpace(targetPath) || !File.Exists(targetPath);
 
     /// <summary>Marks the tool missing or present from a background check; only a change refreshes the card.</summary>
     internal void SetMissing(bool missing)

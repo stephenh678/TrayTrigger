@@ -964,7 +964,7 @@ public partial class MainViewModel : ViewModelBase
     public void SetCardSelected(GameCardViewModel card, bool selected) => Library.SetCardSelected(card, selected);
     public void DeleteGame(GameCardViewModel card) => Library.DeleteGame(card);
     public void UndoRemove() => Library.UndoRemove();
-    /// <summary>Ends the Library's and Tools' undo windows now: their cached files go, as when the windows lapse.</summary>
+    /// <summary>Ends the Library's and Tools' undo windows now, as when they lapse: the removed games' cached files go.</summary>
     public void FinalizePendingRemoval()
     {
         Library.FinalizePendingRemoval();

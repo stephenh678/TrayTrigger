@@ -55,7 +55,7 @@ internal static class FieldHighlight
         for (DependencyObject? up = VisualTreeHelper.GetParent(row); up != null; up = VisualTreeHelper.GetParent(up))
         {
             if (up is not ScrollViewer viewer) continue;
-            if (viewer.ViewportHeight <= 0 || !row.IsVisible)
+            if (viewer.ViewportHeight <= 0 || !row.IsVisible || ScrollsByItem(viewer, row))
             {
                 row.BringIntoView();
                 return;
@@ -67,4 +67,12 @@ internal static class FieldHighlight
         }
         row.BringIntoView();
     }
+
+    /// <summary>
+    /// A virtualizing list that scrolls by item (WPF's default for a VirtualizingStackPanel) counts its offset and
+    /// viewport in items, not pixels, so a row there is only brought into view.
+    /// </summary>
+    private static bool ScrollsByItem(ScrollViewer viewer, FrameworkElement row) =>
+        viewer.CanContentScroll && VisualTreeHelper.GetParent(row) is VirtualizingPanel panel
+        && VirtualizingPanel.GetScrollUnit(ItemsControl.GetItemsOwner(panel) ?? (DependencyObject)panel) == ScrollUnit.Item;
 }

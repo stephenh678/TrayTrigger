@@ -828,6 +828,8 @@ public partial class App : Application
                 window.Focus();
                 // Coming back to a window left on Activity & History: what's on it has now been seen.
                 if (_mainViewModel?.IsActivityView == true) _mainViewModel.ActivityVM.MarkViewed();
+                // And to one left on Tools: a tool uninstalled while TrayTrigger sat in the tray is marked now.
+                if (_mainViewModel?.IsToolsView == true) _mainViewModel.Tools.RecheckMissingInBackground().LogFailures("Tools");
             });
         }
         catch (Exception ex)

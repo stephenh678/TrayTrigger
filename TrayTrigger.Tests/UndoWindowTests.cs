@@ -7,7 +7,7 @@ namespace TrayTrigger.Tests;
 
 /// <summary>
 /// UX-11: the undo window is 10 seconds and pauses while the toast is held, and removing a scan
-/// location or an ignored game / folder in Settings can be undone the same way.
+/// location or an ignored game / folder in Settings, or a tool, can be undone the same way.
 /// </summary>
 public class UndoWindowTests : IDisposable
 {
@@ -136,17 +136,17 @@ public class UndoWindowTests : IDisposable
         Assert.DoesNotContain(storage.LoadTools(), t => t.Name == "OBS");
         Assert.True(tools.IsUndoToastVisible);
         Assert.Equal("Removed \"OBS\"", tools.UndoToastMessage);
-        Assert.True(File.Exists(icon));   // kept until the window ends
+        Assert.False(File.Exists(icon));   // gone with the removal, held in memory: ending inside the window leaves none behind
 
         tools.UndoRemoveCommand.Execute(null);
         Assert.Same(obs, tools.Tools[index]);
         Assert.Contains(storage.LoadTools(), t => t.Name == "OBS");
         Assert.False(tools.IsUndoToastVisible);
-        Assert.True(File.Exists(icon));
+        Assert.Equal("png", File.ReadAllText(icon));
     });
 
     [Fact]
-    public void TheToolsUndoWindowEnding_DeletesTheIcon_AndUndoThenDoesNothing() => WpfTestHost.Run(() =>
+    public void DismissingTheToolsToast_EndsTheWindow_SoUndoPutsNothingBack() => WpfTestHost.Run(() =>
     {
         var (tools, storage) = CreateTools("Discord", "OBS");
         var obs = tools.Tools.Single(c => c.Name == "OBS");

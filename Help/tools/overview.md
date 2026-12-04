@@ -22,7 +22,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 - Apps from the Microsoft Store, like Xbox or Windows Terminal, can be tools too. Choose Browse Start Menu in the menu beside Add Tool (it opens Windows' list of every app in the Start menu, shell:AppsFolder), then drag the app onto the Tools page. A desktop shortcut made by dragging an app out of that folder works too.
 - A Store app is started the way its Start menu entry starts it. If it's already open, most apps come to the front; apps that allow several windows, like Windows Terminal, open another one.
 - Edit Tool shows the app's ID instead of a program path. Store apps have no working folder or file location and can't run as administrator, so those options aren't shown for them, and a batch Run as Administrator leaves them out.
-- If the app is uninstalled, the tool shows MISSING. Install it again from the Microsoft Store, or remove the tool. Tools are checked each time you open the page, so an app uninstalled while TrayTrigger is running is marked then.
+- If the app is uninstalled, the tool shows MISSING. Install it again from the Microsoft Store, or remove the tool. Tools are checked each time you open the page, or bring TrayTrigger back from the tray on it, so an app uninstalled while TrayTrigger is running is marked then.
 - Games aren't tools. A Game Pass or Microsoft Store game (or its .exe), or a Steam game's shortcut, dropped here isn't added: Scan for Games puts it in your Library instead.
 
 ## Scripts
@@ -59,7 +59,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 - A tool gets the same launch notice and launch popup as a game, and starts after the same short delay. The popup settings under Settings > Launching > Launching Games cover games and tools together.
 - If the tool is already running, its window comes to the front instead of a second copy starting. A tool that only lives in the system tray has no window to show, so you get a short "already running" notice instead.
 - For a tool with arguments, "already running" means the copy TrayTrigger started for that tool. Two tools that share a program, like Command Prompt running two different scripts, each start their own copy.
-- If the program has moved or been uninstalled, the tool shows MISSING and launching it offers to locate the program. Tools are checked each time you open the page, so one uninstalled while TrayTrigger is running is marked then, and the tag goes once the program is back.
+- If the program has moved or been uninstalled, the tool shows MISSING and launching it offers to locate the program. Tools are checked each time you open the page, or bring TrayTrigger back from the tray on it, so one uninstalled while TrayTrigger is running is marked then, and the tag goes once the program is back.
 
 ## Run as administrator
 

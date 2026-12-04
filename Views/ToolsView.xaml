@@ -624,9 +624,12 @@
                 </Grid>
             </Border>
 
+            <!-- The List view scrolls by pixel, as the Library's Details List does, so a tool found by the window's
+                 search lands in the upper part of the list as a setting does (FieldHighlight). -->
             <ListBox Grid.Row="1" x:Name="ToolsList"
                      ItemsSource="{Binding FilteredTools}"
                      SelectionMode="Extended" SelectionChanged="OnToolsSelectionChanged"
+                     VirtualizingPanel.ScrollUnit="Pixel"
                      KeyboardNavigation.TabNavigation="Once"
                      Background="Transparent" BorderThickness="0" Padding="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"

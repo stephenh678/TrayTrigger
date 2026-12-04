@@ -33,11 +33,21 @@ public static class ButtonMenu
         {
             // The callback's sizes are in device pixels, so the room to the window's edge and the gap are too.
             var dpi = VisualTreeHelper.GetDpi(target);
-            double room = RoomToTheRight(target) * dpi.DpiScaleX;
-            double x = popup.Width > room ? targetSize.Width - popup.Width : 0;
-            double y = above ? -popup.Height - gap * dpi.DpiScaleY : targetSize.Height + gap * dpi.DpiScaleY;
-            return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.Horizontal)];
+            return Placements(popup, targetSize, RoomToTheRight(target) * dpi.DpiScaleX, gap * dpi.DpiScaleY, above);
         };
+
+    /// <summary>
+    /// Where the popup may go, best first: on the side asked for, then on the other side, which WPF takes when the
+    /// screen has no room on the first (as Placement="Bottom" opened above). Lined up with the target's left edge, or
+    /// with its right edge when the popup is wider than the <paramref name="room"/> to the window's right.
+    /// </summary>
+    internal static CustomPopupPlacement[] Placements(Size popup, Size target, double room, double gap, bool above)
+    {
+        double x = popup.Width > room ? target.Width - popup.Width : 0;
+        var under = new CustomPopupPlacement(new Point(x, target.Height + gap), PopupPrimaryAxis.Horizontal);
+        var over = new CustomPopupPlacement(new Point(x, -popup.Height - gap), PopupPrimaryAxis.Horizontal);
+        return above ? [over, under] : [under, over];
+    }
 
     /// <summary>How far, in DIPs, from the element's left edge to the right edge of its window's content.</summary>
     private static double RoomToTheRight(FrameworkElement element)

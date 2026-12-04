@@ -554,8 +554,19 @@
                             AutomationProperties.Name="Preview of the colors and corners">
                         <StackPanel>
                             <DockPanel LastChildFill="False">
-                                <Button DockPanel.Dock="Right" Content="Add Game" Style="{StaticResource ModernAccentButton}" Focusable="False" IsTabStop="False"/>
-                                <Button DockPanel.Dock="Right" Content="Add Folder" Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0" Focusable="False" IsTabStop="False"/>
+                                <!-- The Library's Add Game split button. -->
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SplitAccentHalf}" Focusable="False" IsTabStop="False" AutomationProperties.Name="Add Game">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Add Game" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource SplitAccentDropHalf}" views:SplitButtonMenu.IsDrop="True" Focusable="False" IsTabStop="False"
+                                            AutomationProperties.Name="More ways to add games">
+                                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                    </Button>
+                                </StackPanel>
                                 <!-- The library's own tab strip: same container and the app's own SegmentedTabButton. -->
                                 <Border DockPanel.Dock="Left" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
                                         CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}">
