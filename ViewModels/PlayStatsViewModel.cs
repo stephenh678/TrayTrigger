@@ -107,7 +107,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
         Refresh();
     }
 
-    protected override void OnThemeChanged() => Refresh();
+    // On the page's own thread, as a recorded session is: the theme is changed on whichever thread applies it.
+    protected override void OnThemeChanged() => QueueRefresh();
 
     public ICommand SelectRangeCommand { get; }
     public ICommand PreviousCommand { get; }
