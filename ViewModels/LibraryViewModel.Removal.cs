@@ -25,8 +25,8 @@ public partial class LibraryViewModel
         bool confirmed = DialogHost.Current.ConfirmDelete(
             owner,
             "Remove from Library",
-            $"Are you sure you want to remove \"{card.Name}\" from your library?",
-            "This will only remove the shortcut from TrayTrigger. Your installed game files will not be deleted. You can undo this for 10 seconds.",
+            $"Remove \"{card.Name}\" from the library?",
+            "Only the shortcut in TrayTrigger is removed. The game's files aren't touched. You can undo this for 10 seconds.",
             confirmText: "Remove",
             cancelText: "Cancel");
 

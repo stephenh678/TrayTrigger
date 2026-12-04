@@ -283,14 +283,16 @@ public class WordingGuardTests
 
     /// <summary>
     /// A status line is a sentence: it ends with a full stop, or "..." while something is still running. A game,
-    /// tool or collection it names is in quotes ("Launched "Hades"."), as the failures are.
+    /// tool or collection it names is in quotes ("Launched "Hades"."), as the failures are. The Tools page sets its
+    /// line through CommitChanges, and a line built first and shown later (the DLSS Override's) is held to the same:
+    /// any message naming a card quotes it, except a Windows file dialog's title.
     /// </summary>
     [Fact]
     public void StatusLines_AreSentences()
     {
-        var unfinished = UserText(new Regex(@"(StatusMessage = |ShowProblem\()\$?""[^""]*[^.!?""]""\)?;"))
+        var unfinished = UserText(new Regex(@"(StatusMessage = |ShowProblem\()\$?""[^""]*[^.!?""]""\)?;|CommitChanges\(.*(?:[^.!?""\\]|\\"")""\s*[):]"))
             .Where(line => !line.Contains("\"Ready\"")).ToList();
-        var bareName = UserText(new Regex(@"(StatusMessage = |ShowProblem\()\$?""[^""]*[ (]\{(card|cards\[0\])\.Name\}"));
+        var bareName = UserText(new Regex(@"(?<!Title = )\$""[^""]*[ (:]\{(card|cards\[0\])\.Name\}"));
         Assert.True(unfinished.Count == 0 && bareName.Count == 0,
             "End a status line with a full stop and quote the name. Found:\n" + string.Join('\n', unfinished.Concat(bareName)));
     }

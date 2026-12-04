@@ -212,7 +212,8 @@ public partial class LibraryViewModel : StatusPageViewModel
 
         RefreshCategoriesCommand = new RelayCommand(RebuildCategories);
         UndoRemoveCommand = new RelayCommand(UndoRemove);
-        DismissUndoToastCommand = new RelayCommand(() => IsUndoToastVisible = false);
+        // Dismiss ends the undo window, as Settings' and Tools' do: the removal is final from then on.
+        DismissUndoToastCommand = new RelayCommand(FinalizePendingRemoval);
         DismissLaunchToastCommand = new RelayCommand(() => IsLaunchToastVisible = false);
     }
 

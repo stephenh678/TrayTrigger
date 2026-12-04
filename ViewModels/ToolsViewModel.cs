@@ -423,7 +423,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             changed = true;
         }
         if (!changed) return;
-        CommitChanges(turnedOff.Count == 0 ? null : $"Collection \"{name}\" was deleted, so {string.Join(", ", turnedOff)} no longer start or close with games");
+        CommitChanges(turnedOff.Count == 0 ? null : $"Collection \"{name}\" was deleted, so {string.Join(", ", turnedOff)} no longer start or close with games.");
         // In Activity too: a tool that stops starting or closing with games is the change a player looks for there.
         RecordBatchEdit(edits, goneCollection: name);
     }
@@ -655,7 +655,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
         if (added.Count > 0)
         {
-            CommitChanges(added.Count == 1 ? $"Added \"{added[0].Name}\"" : $"Added {added.Count} tools");
+            CommitChanges(added.Count == 1 ? $"Added \"{added[0].Name}\"." : $"Added {added.Count} tools.");
             // A quiet Activity line, as for games added; its own group each time, as two adds are two things that happened.
             var (text, detail) = ToolChanges.DescribeAdded(added);
             ActivityService.Add(ActivityLevel.Activity, text, subject: added.Count == 1 ? added[0].Name : null, detail: detail,
@@ -916,7 +916,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         card.Tool.WorkingDirectory = ToolCatalog.WorkingDirectoryAfterRetarget(card.Tool.WorkingDirectory, card.Tool.TargetPath, dialog.FileName);
         card.Tool.TargetPath = dialog.FileName;
         card.RefreshState();
-        CommitChanges($"Updated the program for \"{card.Name}\"");
+        CommitChanges($"Updated the program for \"{card.Name}\".");
         RecordEdit(card, before);
     }
 
@@ -958,7 +958,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         if (DialogHost.Current.EditTool(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke()))
         {
             card.Refresh();
-            CommitChanges($"Saved \"{card.Name}\"");
+            CommitChanges($"Saved \"{card.Name}\".");
             // A new icon is cached over the same file, so it shows as the file being written again.
             bool iconChanged = card.Tool.IconPath != iconBefore || IconFileTime(card.Tool.IconPath) != iconTimeBefore;
             RecordEdit(card, before, iconChanged);
@@ -974,7 +974,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             var before = ToolChanges.Capture(card.Tool);
             card.Tool.Name = name.Trim();
             card.RefreshState();
-            CommitChanges($"Renamed to \"{card.Name}\"");
+            CommitChanges($"Renamed to \"{card.Name}\".");
             RecordEdit(card, before);
         }
     }
@@ -987,7 +987,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             var before = ToolChanges.Capture(card.Tool);
             card.Tool.Category = ToolCatalog.NormalizeCategory(picked);
             card.RefreshState();
-            CommitChanges($"Moved \"{card.Name}\" to {card.Category}");
+            CommitChanges($"Moved \"{card.Name}\" to {card.Category}.");
             RecordEdit(card, before);
         }
     }
@@ -1008,7 +1008,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             var before = ToolChanges.Capture(card.Tool);
             card.Tool.IconPath = cached;
             card.Refresh();
-            CommitChanges($"Updated icon for \"{card.Name}\"");
+            CommitChanges($"Updated the icon for \"{card.Name}\".");
             RecordEdit(card, before, iconChanged: true);
         }
     }
@@ -1034,9 +1034,9 @@ public sealed class ToolsViewModel : StatusPageViewModel
     {
         bool confirmed = DialogHost.Current.ConfirmDelete(
             WindowHelper.ActiveOwner(),
-            "Remove Tool",
+            "Remove from Tools",
             $"Remove \"{card.Name}\" from Tools?",
-            "Only the shortcut in TrayTrigger is removed. The program itself isn't touched. You can undo this for 10 seconds.");
+            "Only the shortcut in TrayTrigger is removed. The program's files aren't touched. You can undo this for 10 seconds.");
         if (!confirmed) return;
 
         RemoveTools([card]);
@@ -1085,7 +1085,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         }
 
         string what = cards.Count == 1 ? $"\"{cards[0].Name}\"" : $"{cards.Count} tools";
-        CommitChanges($"Removed {what}");
+        CommitChanges($"Removed {what}.");
         RecordRemoved(cards.Select(c => c.Name).ToList());
         NotifySelection();
 
@@ -1113,7 +1113,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
         string what = restored.Count == 1 ? $"\"{restored[0].Name}\"" : $"{restored.Count} tools";
         LoggingService.Info("Tools", $"Undid removal of {what}.");
-        CommitChanges($"Put {what} back in Tools");
+        CommitChanges($"Put {what} back in Tools.");
         var names = restored.Select(c => c.Name).ToList();
         ActivityService.Add(ActivityLevel.Change, ToolChanges.DescribeRestored(names), subject: names.Count == 1 ? names[0] : null);
     }
@@ -1191,7 +1191,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         var before = ToolChanges.Capture(card.Tool);
         card.Tool.RunAsAdmin = !card.Tool.RunAsAdmin;
         card.RefreshState();
-        CommitChanges(card.RunAsAdmin ? $"\"{card.Name}\" now runs as administrator" : $"\"{card.Name}\" no longer runs as administrator");
+        CommitChanges(card.RunAsAdmin ? $"\"{card.Name}\" now runs as administrator." : $"\"{card.Name}\" no longer runs as administrator.");
         RecordEdit(card, before);
     }
 
@@ -1243,7 +1243,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             card.Tool.IsFavorite = favorite;
             card.RefreshState();
         }
-        CommitChanges(favorite ? $"Added {cards.Count} tools to Favorites" : $"Removed {cards.Count} tools from Favorites");
+        CommitChanges(favorite ? $"Added {cards.Count} tools to Favorites." : $"Removed {cards.Count} tools from Favorites.");
         NotifySelection();
     }
 
@@ -1262,7 +1262,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             card.Tool.Category = category;
             card.RefreshState();
         }
-        CommitChanges($"Moved {cards.Count} tools to {category}");
+        CommitChanges($"Moved {cards.Count} tools to {category}.");
         RecordBatchEdit(edits);
         NotifySelection();
     }
@@ -1278,7 +1278,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             card.Tool.RunAsAdmin = runAsAdmin;
             card.RefreshState();
         }
-        CommitChanges(runAsAdmin ? $"{cards.Count} tools now run as administrator" : $"{cards.Count} tools no longer run as administrator");
+        CommitChanges(runAsAdmin ? $"{cards.Count} tools now run as administrator." : $"{cards.Count} tools no longer run as administrator.");
         RecordBatchEdit(edits);
         NotifySelection();
     }
@@ -1295,9 +1295,10 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
         bool confirmed = DialogHost.Current.ConfirmDelete(
             WindowHelper.ActiveOwner(),
-            "Remove Tools",
-            $"Remove {cards.Count} tools from Tools?",
-            "Only the shortcuts in TrayTrigger are removed. The programs themselves aren't touched. You can undo this for 10 seconds.");
+            "Remove from Tools",
+            $"Remove these {cards.Count} tools from Tools?",
+            "Only the shortcuts in TrayTrigger are removed. The programs' files aren't touched. You can undo this for 10 seconds.",
+            confirmText: $"Remove {cards.Count}");
         if (!confirmed) return;
 
         RemoveTools(cards);

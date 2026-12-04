@@ -268,6 +268,21 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     [Fact]
+    public void DismissingTheUndoToast_EndsTheWindow_SoUndoPutsNothingBack() => StaThread.Run(() =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo");
+        library.ConfirmBatchRemove = _ => true;
+        Card(library, "Alpha").ToggleSelectCommand.Execute(null);
+        library.BatchRemoveCommand.Execute(null);
+
+        library.DismissUndoToastCommand.Execute(null);
+        library.UndoRemove();
+
+        Assert.Equal(new[] { "Bravo" }, library.Games.Select(c => c.Name));
+        Assert.False(library.IsUndoToastVisible);
+    });
+
+    [Fact]
     public void BatchRemove_DeclinedConfirmation_ChangesNothing() => StaThread.Run(() =>
     {
         var library = CreateLibrary("Alpha", "Bravo");

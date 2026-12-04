@@ -40,7 +40,7 @@
                                TextWrapping="Wrap" LineHeight="20"/>
 
                     <TextBlock Style="{StaticResource DescriptionText}" x:Name="DetailMessageText" 
-                               Text="This will only remove the shortcut from TrayTrigger. Your installed game files will not be deleted." LineHeight="17" 
+                               LineHeight="17" 
                                Margin="0,8,0,0"/>
                 </StackPanel>
             </Grid>

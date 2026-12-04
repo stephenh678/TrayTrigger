@@ -401,8 +401,10 @@ public partial class LibraryViewModel
         return DialogHost.Current.ConfirmDelete(
             owner,
             "Remove from Library",
-            $"Are you sure you want to remove {what} from your library?",
-            "This will only remove the shortcuts from TrayTrigger. Your installed game files will not be deleted. You can undo this for 10 seconds.",
+            $"Remove {what} from the library?",
+            cards.Count == 1
+                ? "Only the shortcut in TrayTrigger is removed. The game's files aren't touched. You can undo this for 10 seconds."
+                : "Only the shortcuts in TrayTrigger are removed. The games' files aren't touched. You can undo this for 10 seconds.",
             confirmText: cards.Count == 1 ? "Remove" : $"Remove {cards.Count}",
             cancelText: "Cancel");
     };

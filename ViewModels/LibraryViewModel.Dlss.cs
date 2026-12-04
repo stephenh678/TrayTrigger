@@ -35,8 +35,8 @@ public partial class LibraryViewModel
         if (card.IsDlssOverrideBusy) return;
         bool turningOn = !card.DlssOverrideOn;
         StatusMessage = turningOn
-            ? $"Looking for DLSS in {card.Name}..."
-            : $"Restoring NVIDIA's settings for {card.Name}...";
+            ? $"Looking for DLSS in \"{card.Name}\"..."
+            : $"Putting back NVIDIA's settings for \"{card.Name}\"...";
 
         var (outcome, line) = await SetDlssOverrideAsync(card, turningOn).ConfigureAwait(true);
         if (outcome == DlssChange.Failed) ShowProblem(line);
@@ -88,16 +88,16 @@ public partial class LibraryViewModel
             card.NotifyDlssOverrideChanged();
             var outcome = card.DlssOverrideOn == turnOn ? DlssChange.Done : DlssChange.Failed;
             string line = dlss.Status is { Length: > 0 } problem
-                ? $"{card.Name}: {problem}"
+                ? $"\"{card.Name}\": {problem}"
                 : card.DlssOverrideOn
-                    ? $"DLSS Override is on for {card.Name}."
-                    : $"DLSS Override is off for {card.Name}; NVIDIA's settings are back as they were.";
+                    ? $"DLSS Override is on for \"{card.Name}\"."
+                    : $"DLSS Override is off for \"{card.Name}\"; NVIDIA's settings are back as they were.";
             return (outcome, line);
         }
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Switching the DLSS Override for '{game.Name}' from the card menu failed: {ex.Message}", ex);
-            return (DlssChange.Failed, $"Couldn't change the DLSS Override for {card.Name}. The log has the details.");
+            return (DlssChange.Failed, $"Couldn't change the DLSS Override for \"{card.Name}\". The log has the details.");
         }
         finally
         {
@@ -145,8 +145,8 @@ public partial class LibraryViewModel
             {
                 var card = todo[i];
                 StatusMessage = turnOn
-                    ? $"Turning on DLSS Override ({i + 1} of {todo.Count}): looking for DLSS in {card.Name}..."
-                    : $"Turning off DLSS Override ({i + 1} of {todo.Count}): restoring NVIDIA's settings for {card.Name}...";
+                    ? $"Turning on DLSS Override ({i + 1} of {todo.Count}): looking for DLSS in \"{card.Name}\"..."
+                    : $"Turning off DLSS Override ({i + 1} of {todo.Count}): putting back NVIDIA's settings for \"{card.Name}\"...";
 
                 var (outcome, line) = await SetDlssOverrideAsync(card, turnOn, recordActivity: false).ConfigureAwait(true);
                 switch (outcome)
