@@ -271,6 +271,26 @@ public class PlayStatsTests : IDisposable
     }
 
     [Fact]
+    public void AThemeChangeOnAnotherThread_DoesNotWorkThePageOutThere()
+    {
+        // The theme is changed on whichever thread applies it, which in the tests is another test's. The page works
+        // itself out on its own thread, as a recorded session does, so a pick in progress isn't rebuilt under it.
+        var log = new PlaySessionLog(_dir);
+        log.Record("hades", "Hades", new DateTime(2026, 11, 11, 18, 0, 0).ToUniversalTime(), new DateTime(2026, 11, 11, 18, 45, 0).ToUniversalTime(), 45);
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => new DateTime(2026, 11, 30, 20, 0, 0));
+        vm.OnShown();
+        int ownThread = Environment.CurrentManagedThreadId;
+        var foreign = new List<string?>();
+        vm.PropertyChanged += (_, e) => { if (Environment.CurrentManagedThreadId != ownThread) lock (foreign) foreign.Add(e.PropertyName); };
+
+        var other = new Thread(() => TrayTrigger.Services.Theming.ThemeState.Instance.Bump());
+        other.Start();
+        other.Join();
+
+        Assert.Empty(foreign);
+    }
+
+    [Fact]
     public void SeveralGames_AddUp_AndKeepTopGames()
     {
         var log = new PlaySessionLog(_dir);
