@@ -68,7 +68,7 @@ public partial class App
 
         if (!result.Succeeded)
         {
-            ModernDialog.ShowWarning(owner, "Restore from Backup", "The restore didn't finish.",
+            ModernDialog.ShowWarning(owner, "Couldn't Finish the Restore", "Couldn't finish the restore.",
                 $"{result.Error?.TrimEnd('.')}. Some of your data may be from the backup and some from before.{safety}");
             return;
         }
@@ -82,12 +82,12 @@ public partial class App
         if (result.Paths is { } paths)
         {
             int found = paths.Relinked + paths.Moved;
-            if (found > 0) detail.Append($"{found} path(s) were found in a new place - another drive letter, user folder or launcher folder. ");
+            if (found > 0) detail.Append($"{EnglishText.Count(found, "path")} {(found == 1 ? "was" : "were")} found in a new place - another drive letter, user folder or launcher folder. ");
             if (paths.StillMissing.Count > 0)
             {
                 var names = paths.StillMissing.Take(5).ToList();
                 string more = paths.StillMissing.Count > names.Count ? $" and {paths.StillMissing.Count - names.Count} more" : "";
-                detail.Append($"{paths.StillMissing.Count} game(s) in the backup aren't installed on this PC ({string.Join(", ", names)}{more}). They're kept, greyed out in the library: reinstall them, or use Locate Executable. ");
+                detail.Append($"{EnglishText.Count(paths.StillMissing.Count, "game")} in the backup {(paths.StillMissing.Count == 1 ? "isn't" : "aren't")} installed on this PC ({string.Join(", ", names)}{more}). {(paths.StillMissing.Count == 1 ? "It's kept, greyed out in the library: reinstall it" : "They're kept, greyed out in the library: reinstall them")}, or use Locate Executable. ");
             }
         }
         if (result.ApiKeysNeedReentry)
@@ -96,10 +96,10 @@ public partial class App
         }
         detail.Append(safety.TrimStart());
 
-        ActivityService.Add(ActivityLevel.Activity, $"Restored {games} game(s) and {tools} tool(s) from a backup{made}",
+        ActivityService.Add(ActivityLevel.Activity, $"Restored {EnglishText.Count(games, "game")} and {EnglishText.Count(tools, "tool")} from a backup{made}",
             detail: detail.ToString().Trim(), groupKey: $"backup.restored|{manifest?.CreatedUtc:o}");
         ModernDialog.ShowInfo(owner, "Restore Complete",
-            $"Restored {games} game(s) and {tools} tool(s) from the backup{made}.",
+            $"Restored {EnglishText.Count(games, "game")} and {EnglishText.Count(tools, "tool")} from the backup{made}.",
             detail.ToString().Trim());
     }
 }

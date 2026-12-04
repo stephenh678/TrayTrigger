@@ -23,11 +23,8 @@
 
         <!-- Header -->
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="New Games Found" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
-                       FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-            <TextBlock Text="{Binding SubtitleText}"
-                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                       FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"/>
+            <TextBlock Style="{StaticResource DialogTitle}" Text="New Games Found"/>
+            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding SubtitleText}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- Filter & Selection Bar -->
@@ -135,10 +132,10 @@
                 <Button Style="{StaticResource HelpLinkButton}" Content="How scanning works" VerticalAlignment="Center" Margin="0,0,14,0"
                         Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scanner/overview"/>
                 <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
-                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
+                        Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"/>
                 <!-- "Add", not "Install": this adds library entries, it installs nothing. -->
                 <Button Content="{Binding ImportButtonLabel}" Command="{Binding ImportCommand}" IsDefault="True"
-                        Style="{StaticResource ModernAccentButton}"/>
+                        Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
             </StackPanel>
         </DockPanel>
     </Grid>

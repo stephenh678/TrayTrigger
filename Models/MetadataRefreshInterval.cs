@@ -8,7 +8,7 @@ namespace TrayTrigger.Models;
 /// How long cached game info (Steam and RAWG details) is trusted before the Game Details window
 /// re-fetches it in the background. The window always paints from the disk cache first; this
 /// only decides whether a fresh copy is requested behind it. Manual actions (Refresh now,
-/// Refresh metadata, Change match) always bypass it.
+/// Refresh Poster & Game Info, Change match) always bypass it.
 /// </summary>
 public enum MetadataRefreshInterval
 {

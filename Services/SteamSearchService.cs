@@ -23,17 +23,7 @@ public partial class SteamSearchService
 {
     public const double DefaultMinConfidence = 0.60;
 
-    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15),
-        EnableMultipleHttp2Connections = true
-    })
-    {
-        // Everything these calls fetch is buffered in memory. JSON is kilobytes and a poster a few
-        // megabytes, so a response past this is a broken or hostile server, not a bigger image.
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = TimeSpan.FromSeconds(5)
-    };
+    private static readonly HttpClient HttpClient = MetadataHttpLimits.CreateClient(TimeSpan.FromSeconds(5));
 
     private static readonly ConcurrentDictionary<string, List<SteamGameMatch>> Cache = new(StringComparer.OrdinalIgnoreCase);
 

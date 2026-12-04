@@ -24,7 +24,7 @@
                 Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorderStrong}"
                 BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="10">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
             </Border.Effect>
             <StackPanel>
                 <Grid>

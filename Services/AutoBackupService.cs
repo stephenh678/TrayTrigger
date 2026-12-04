@@ -70,8 +70,8 @@ public sealed class AutoBackupService
             int removed = Prune(Math.Max(1, settings.AutoBackupKeep));
             ActivityService.Current?.ClearState(ProblemKey);
             ActivityService.Add(ActivityLevel.Activity, "Automatic backup made",
-                detail: $"{manifest.Games} game(s), {manifest.Tools} tool(s) and your settings{(manifest.HasActivity ? ", with Activity & History" : "")}, saved to {path}."
-                    + (removed > 0 ? $" {removed} older automatic backup(s) deleted." : ""));
+                detail: $"{EnglishText.Count(manifest.Games, "game")}, {EnglishText.Count(manifest.Tools, "tool")} and your settings{(manifest.HasActivity ? ", with Activity & History" : "")}, saved to {path}."
+                    + (removed > 0 ? $" {EnglishText.Count(removed, "older automatic backup")} deleted." : ""));
             LoggingService.Info("Backup", $"Automatic backup made: '{path}'.");
             return null;
         }
@@ -113,7 +113,7 @@ public sealed class AutoBackupService
     {
         UnauthorizedAccessException => "TrayTrigger isn't allowed to write to its backup folder.",
         IOException io when io.HResult == unchecked((int)0x80070070) => "The disk is full.",
-        IOException io => $"The backup couldn't be written: {io.Message}",
-        _ => $"The backup couldn't be made: {ex.Message}",
+        IOException => "The backup couldn't be written. The log has the details.",
+        _ => "The backup couldn't be made. The log has the details.",
     };
 }

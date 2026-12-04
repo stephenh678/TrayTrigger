@@ -101,36 +101,12 @@ public partial class LibraryView : UserControl
 
     private void CollectionRename_Click(object sender, RoutedEventArgs e)
     {
-        if (ChipOf(sender) is not { } tab) return;
-        var library = ViewModel.Library;
-        string initial = tab.Name;
-        while (true)
-        {
-            var dialog = new QuickInputDialog("Rename Collection", "Rename Collection", $"New name for \"{tab.Name}\":", initial);
-            dialog.Owner = Window.GetWindow(this);
-            if (dialog.ShowDialog() != true) return;
-            string? problem = library.RenameCollection(tab.Name, dialog.ResultValue);
-            if (problem == null) return;
-            ModernDialog.ShowInfo(Window.GetWindow(this), "Rename Collection", problem);
-            initial = dialog.ResultValue;
-        }
+        if (ChipOf(sender) is { } tab) ViewModel.AskRenameCollection(tab.Name);
     }
 
     private void CollectionDelete_Click(object sender, RoutedEventArgs e)
     {
-        if (ChipOf(sender) is not { } tab) return;
-        var tools = ViewModel.Tools.ToolsLimitedTo(tab.Name);
-        string detail = "The games stay in your library; they are only taken out of this collection.";
-        if (tools.Count > 0)
-        {
-            detail += tools.Count == 1
-                ? $" {tools[0]} is limited to it and will stop starting or closing with games, unless it has another collection."
-                : $" {string.Join(", ", tools)} are limited to it and will stop starting or closing with games, unless they have another collection.";
-        }
-        bool ok = ModernDialog.ConfirmDelete(Window.GetWindow(this), "Delete Collection",
-            $"Delete the collection \"{tab.Name}\"?", detail,
-            confirmText: "Delete", cancelText: "Cancel");
-        if (ok) ViewModel.Library.DeleteCollection(tab.Name);
+        if (ChipOf(sender) is { } tab) ViewModel.AskDeleteCollection(tab.Name);
     }
 
     /// <summary>

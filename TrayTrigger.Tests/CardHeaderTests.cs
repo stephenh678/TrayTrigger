@@ -26,7 +26,7 @@ public class CardHeaderTests
 
     /// <summary>
     /// Every card on the Settings, System and About pages starts with its header band. A card that opens on plain text, as
-    /// Performance Profiles' first card did, reads as a stray note. A card is the SettingsCard or AboutCard style, or Settings'
+    /// Performance Profiles' first card did, reads as a stray note. A card is the PageCard style, or Settings'
     /// own card border (RadiusCard corners on BrushSurface with the card gap); the live tiles and the floating toasts aren't cards.
     /// </summary>
     [Theory]
@@ -34,9 +34,10 @@ public class CardHeaderTests
     [InlineData("Views/SystemView.xaml")]
     [InlineData("Views/AboutView.xaml")]
     [InlineData("Views/PlayStatsView.xaml")]
+    [InlineData("Views/ActivityView.xaml")]
     public void EveryPageCard_StartsWithItsHeaderBand(string file)
     {
-        var card = new Regex(@"<Border\b(?=[^>]*(?:Style=""\{StaticResource (?:SettingsCard|AboutCard)\}""|CornerRadius=""\{DynamicResource RadiusCard\}""[^>]*Background=""\{DynamicResource BrushSurface\}""[^>]*Margin=""\{StaticResource CardGap\}""))[^>]*>", RegexOptions.Singleline);
+        var card = new Regex(@"<Border\b(?=[^>]*(?:Style=""\{StaticResource PageCard\}""|CornerRadius=""\{DynamicResource RadiusCard\}""[^>]*Background=""\{DynamicResource BrushSurface\}""[^>]*Margin=""\{StaticResource CardGap\}""))[^>]*>", RegexOptions.Singleline);
         var startsWithBand = new Regex(@"^\s*<(StackPanel|Grid)\b[^>]*>\s*<Border Style=""\{StaticResource CardHeaderBand\}""");
         string text = Read(file);
         var found = new List<string>();

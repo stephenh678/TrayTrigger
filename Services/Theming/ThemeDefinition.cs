@@ -63,7 +63,8 @@ internal static class ThemeFileReader
         }
         catch (Exception ex)
         {
-            return Fail($"Could not read {System.IO.Path.GetFileName(path)}: {ex.Message}");
+            LoggingService.Warn("Theme", $"Reading the theme file '{path}' failed: {ex.Message}");
+            return Fail($"Couldn't read {System.IO.Path.GetFileName(path)}. The log has the details.");
         }
     }
 
@@ -179,7 +180,9 @@ internal static class ThemeFileReader
         }
         catch (JsonException ex)
         {
-            return Fail($"Not valid JSON: {ex.Message}");
+            // .NET's parser text is for the log; the person editing the file needs the line (LineNumber counts from 0).
+            LoggingService.Info("Theme", $"'{fileName}' isn't valid JSON: {ex.Message}");
+            return Fail(ex.LineNumber is long line ? $"Line {line + 1} isn't valid JSON." : "It isn't valid JSON.");
         }
     }
 

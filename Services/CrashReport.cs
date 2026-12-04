@@ -35,7 +35,7 @@ internal static class CrashReport
         }
     }
 
-    /// <summary>Test seam, like <see cref="LoggingService.UseLogFileForTests"/>: a test run must not write the developer's own crash.log.</summary>
+    /// <summary>Test seam: like <see cref="LoggingService.UseLogFileForTests"/>: a test run must not write the developer's own crash.log.</summary>
     internal static void UseFileForTests(string path) => _filePath = path;
 
     /// <summary>
@@ -67,9 +67,9 @@ internal static class CrashReport
 
     /// <summary>What the message box says: that it stopped, and where the details are.</summary>
     internal static string Message(bool atStart, string? file) =>
-        (atStart ? "TrayTrigger could not start." : "TrayTrigger stopped unexpectedly.")
+        (atStart ? "TrayTrigger couldn't start." : "TrayTrigger stopped unexpectedly.")
         + (file == null
-            ? "\n\nThe details could not be saved."
+            ? "\n\nThe details couldn't be saved."
             : "\n\nThe details were saved to:\n" + file + "\n\nIf it keeps happening, please send that file with your report.");
 
     /// <summary>Tells the person it failed. Does nothing for a capture or a test run (<see cref="Quiet"/>).</summary>

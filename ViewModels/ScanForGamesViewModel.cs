@@ -53,17 +53,18 @@ public class ScannedGameItemViewModel : ViewModelBase
     /// <summary>Pack URI to the same launcher logo used on poster cards and the first-launch
     /// picker - a folder-scanned candidate has no launcher, so it gets the generic "Local Games"
     /// mark instead.</summary>
-    public string SourceLogoUri => SteamGame != null ? "pack://application:,,,/Assets/LauncherLogos/steam.png"
-        : GogGame != null ? "pack://application:,,,/Assets/LauncherLogos/gog_galaxy.png"
-        : EaGame != null ? "pack://application:,,,/Assets/LauncherLogos/ea_app.png"
-        : EpicGame != null ? "pack://application:,,,/Assets/LauncherLogos/epic_games.png"
-        : UbisoftGame != null ? "pack://application:,,,/Assets/LauncherLogos/ubisoft_connect.png"
-        : XboxGame != null ? "pack://application:,,,/Assets/LauncherLogos/xbox.png"
-        : BattleNetGame != null ? "pack://application:,,,/Assets/LauncherLogos/battlenet.png"
-        : RockstarGame != null ? "pack://application:,,,/Assets/LauncherLogos/rockstar_games.png"
-        : AmazonGame != null ? "pack://application:,,,/Assets/LauncherLogos/amazon_games.png"
-        : ItchGame != null ? "pack://application:,,,/Assets/LauncherLogos/itchio.png"
-        : "pack://application:,,,/Assets/LauncherLogos/local_games.png";
+    public string SourceLogoUri => LauncherLogos.PackUriFor(
+        SteamGame != null ? LauncherBadge.Steam
+        : GogGame != null ? LauncherBadge.Gog
+        : EaGame != null ? LauncherBadge.Ea
+        : EpicGame != null ? LauncherBadge.Epic
+        : UbisoftGame != null ? LauncherBadge.Ubisoft
+        : XboxGame != null ? LauncherBadge.Xbox
+        : BattleNetGame != null ? LauncherBadge.BattleNet
+        : RockstarGame != null ? LauncherBadge.Rockstar
+        : AmazonGame != null ? LauncherBadge.Amazon
+        : ItchGame != null ? LauncherBadge.Itch
+        : LauncherBadge.Local);
 
     /// <summary>Raised when the user clicks "Ignore" - the parent VM removes this row and persists the ignore.</summary>
     public event Action<ScannedGameItemViewModel>? IgnoreRequested;
@@ -169,7 +170,7 @@ public class ScannedGameItemViewModel : ViewModelBase
     // while every icon decodes synchronously. See M-24 (same reasoning in SteamImportItemViewModel).
     private void LoadIconAsync(Func<ImageSource?> loadIcon)
     {
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             try
             {
@@ -183,7 +184,7 @@ public class ScannedGameItemViewModel : ViewModelBase
             {
                 LoggingService.Warn("ScanForGames", $"Failed to load icon for '{Name}': {ex.Message}");
             }
-        });
+        }).LogFailures("ScanForGames");
     }
 }
 

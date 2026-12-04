@@ -127,6 +127,23 @@ public class GlobalSearchTests
     }
 
     [Fact]
+    public void PlayStats_IsFoundByItsWords_AndAGameWithTimeByItsName()
+    {
+        NamedItem[] played = [new("Elden Ring", "", "elden"), new("Hades", "", "hades")];
+
+        var page = GlobalSearch.Find("stats", [], [], null, null, null, 0, played).Single();
+        Assert.Equal("Play Stats", page.Name);
+        Assert.Equal(GlobalHitKind.PlayStats, page.Hits.Single().Kind);
+        Assert.Null(page.Hits.Single().Target);
+
+        var game = GlobalSearch.Find("elden", [], [], null, null, null, 0, played).Single().Hits.Single();
+        Assert.Equal("Elden Ring in Play Stats", game.Title);
+        Assert.Equal("elden", game.Target);
+
+        Assert.Empty(GlobalSearch.Find("doom", [], [], null, null, null, 0, played));
+    }
+
+    [Fact]
     public void ACardWithASentenceForATitle_IsNamedByItsTab()
     {
         WpfTestHost.Run(() =>

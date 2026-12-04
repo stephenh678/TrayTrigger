@@ -1,6 +1,6 @@
 # Where game info comes from
 
-The Game Details window (click a game card) is the page for one game. It opens on a header with the game's hero banner behind its name, running the width of the window and fading into the page under the tabs (Steam's wide hero banner art, or SteamGridDB's when you have given TrayTrigger a key and Steam has none; a blurred poster until it arrives or if there is none), its store and genres on one quiet line (with a small tag for how Steam's players rated it, such as 91% positive, and a Playing tag while the game runs), with a **Play** button (the arrow beside it has Play Without Changes), a heart that adds the game to your Favorites or takes it out, and a **...** menu (Open in the game's launcher for its Verify, Repair and Uninstall, the store pages, an itch.io game's page on itch.io, and Remove from library). Under it are the tabs, **Overview**, **Media** and **Settings**, with how long you have played, when you last played and the game's performance profile on the right of the same line.
+The Game Details window (click a game card) is the page for one game. It opens on a header with the game's hero banner behind its name, running the width of the window and fading into the page under the tabs (Steam's wide hero banner art, or SteamGridDB's when you have given TrayTrigger a key and Steam has none; a blurred poster until it arrives or if there is none), its store and genres on one quiet line (with a small tag for how Steam's players rated it, such as 91% positive, and a Playing tag while the game runs), with a **Play** button (the arrow beside it has Play Without Changes), a heart that adds the game to your Favorites or takes it out, and a **...** menu (Open in the game's launcher for its Verify, Repair and Uninstall, the store pages, an itch.io game's page on itch.io, and Remove from library). Under it are the tabs, **Overview**, **Media** and **Settings**, with how long you have played, when you last played and the game's performance profile on the right of the same line. The time played is a link: it opens Play Stats on this game, all its playtime month by month.
 
 - **Overview** is what the game is and what TrayTrigger does for it; see The Overview below.
 - **Media** is the game's trailers and screenshots from its Steam store page; see Media below.
@@ -30,8 +30,8 @@ Your PC's parts are read on this PC and never sent anywhere: the hardware once p
 On the right, in this order:
 
 - **Details** is the developer and publisher (one row when they are the same company), release date, the drive the game is installed on and **Size on disk**, then the scores, the play modes and the links: the store page, PCGamingWiki, SteamDB and the developer's website, each only when the game has one. Size on disk is counted on this PC from the game's own folder, once in the background for the Library's Size on Disk sort or when the page opens, and counted again after you play the game or once a week. It is left out when the folder cannot be found or is too big to be one game; nothing is sent anywhere. The links open in your browser.
-- **Your setup** is one card with a row for each area TrayTrigger changes for the game: Performance (always), DLSS while TrayTrigger holds an override, and Display and sound, Scripts and Launch when something is set for the game. Each row says what it is doing now and has a link that opens the settings for it, scrolled to the right card and outlined. Anything not listed is at its default: an area left alone has no row, and its tab on Settings is still there. The rows read the game as it is saved.
-- **Last session** is the game's most recent session as Activity & History wrote it, kept to three lines (when it ran, the profile, and that everything was put back). **See this game in Activity** closes the page and opens Activity & History with the game's name in the filter box, so the list shows just this game. It is left out for a game with no session on record.
+- **Your Setup** is one card with a row for each area TrayTrigger changes for the game: Performance (always), DLSS while TrayTrigger holds an override, and Display and sound, Scripts and Launch when something is set for the game. Each row says what it is doing now and has a button (**Edit Performance**, **Edit Scripts** ...) that opens the settings for it, scrolled to the right card and outlined. Anything not listed is at its default: an area left alone has no row, and its tab on Settings is still there. The rows read the game as it is saved.
+- **Last Session** is the game's most recent session as Activity & History wrote it, kept to three lines (when it ran, the profile, and that everything was put back). **See This Game in Activity** closes the page and opens Activity & History with the game's name in the filter box, so the list shows just this game; **See It in Play Stats**, under it, opens Play Stats on this game. It is left out for a game with no session on record.
 
 The text on the Overview can come from one of two sources. Which one, and how fresh it is, are on the About card: its **Steam** or **RAWG** menu switches the source (RAWG only with a key), refreshes the info now, changes which listing the game is matched to, and opens this help.
 
@@ -41,7 +41,7 @@ Used for any game linked to a Steam App ID. Steam is the richer source: it alone
 
 ## RAWG
 
-RAWG (rawg.io) is a community games database that covers titles Steam doesn't list: Game Pass exclusives, Epic exclusives, Battle.net games such as Hearthstone and StarCraft II, Roblox, Fortnite, console ports and many indies. When enabled, it supplies developer, publisher, release date, synopsis, genres, play modes, Metacritic, an ESRB rating, RAWG's own community rating, and an "Open on RAWG" button to the game's rawg.io page.
+RAWG (rawg.io) is a community games database that covers titles Steam doesn't list: Game Pass exclusives, Epic exclusives, Battle.net games such as Hearthstone and StarCraft II, Roblox, Fortnite, console ports and many indies. When enabled, it supplies developer, publisher, release date, synopsis, genres, play modes, Metacritic, an ESRB rating, RAWG's own community rating, and a link to the game's rawg.io page: "Data from RAWG" under the text, and Open the RAWG Page in the details window's ... menu.
 
 - Paste a free API key into the RAWG box in Settings > Library & Art, or in the Welcome when TrayTrigger first opens. Pasting it switches "Use RAWG for non-Steam game info" on. See SteamGridDB and RAWG keys.
 - Until RAWG is enabled, the details window has no source switch and every game shows Steam.
@@ -52,7 +52,7 @@ With RAWG enabled, a Steam | RAWG switch sits above the "About the Game" section
 
 - Games with no Steam App ID open on RAWG automatically. Games with one open on Steam.
 - Click either side to switch. The choice is remembered for that game and used the next time you open its details.
-- The window title, text fields, play-mode chips and score badges follow the selected source, and so does the store button: "Steam Store" while Steam is selected, "Open on RAWG" (the game's rawg.io page) while RAWG is selected. Steam-only sections (review summary, PC requirements, news) hide while RAWG is selected.
+- The window title, text fields, play-mode chips and score badges follow the selected source, and so do the store links: Steam Store Page and Open the Steam Store Page while Steam is selected, Open the RAWG Page (the game's rawg.io page) while RAWG is selected. Steam-only sections (review summary, PC requirements, news) hide while RAWG is selected.
 - Cover art and sorting never change with the switch.
 
 ## PCGamingWiki
@@ -70,7 +70,7 @@ After you launch a game, its details window shows an **Anti-cheat: Name** tag be
 ## What RAWG adds to the library
 
 - Category. When "Automatically categorize games from store genres" is on, a game Steam cannot categorize gets RAWG's main genre instead: one with no Steam listing, one whose Steam page has been delisted, or one whose Steam page lists no genre. This only fills a game that is still Uncategorized; a category you set yourself is never overwritten. A new RAWG key runs this pass over the library as soon as it checks out.
-- Background enrichment. Games with no Steam App ID are matched to RAWG in the background, the same pass that matches Steam games, so categories fill in without opening each game. Right-click > Refresh metadata re-fetches a game's RAWG entry.
+- Background enrichment. Games with no Steam App ID are matched to RAWG in the background, the same pass that matches Steam games, so categories fill in without opening each game. Right-click > Refresh Poster & Game Info re-fetches a game's RAWG entry.
 - Poster art. RAWG's official title is used as the SteamGridDB search term for games with no Steam poster, which finds art the scanner's folder name often misses.
 - Ambient art. While RAWG is selected, its screenshot is the blurred backdrop behind the poster, and stands in for a game that has no poster at all. It is never saved as the poster.
 
@@ -90,7 +90,7 @@ Both sources are saved to disk beside the poster cache, so Game Details opens in
 - Settings > Library & Art > "Refresh game info" sets how old a saved copy may get before the window quietly fetches a new one in the background. The default is every 3 days. "Every time details open" is the old behaviour; "Never" leaves it to you.
 - Steam news, review counts and RAWG ratings change over time, so a longer interval means fewer requests and slightly older numbers. Text, genres and art rarely change.
 - If a background refresh fails (offline, quota, bad key) the saved copy stays on screen.
-- Right-click > Refresh metadata and Change Match always fetch fresh info.
+- Right-click > Refresh Poster & Game Info and Change Match always fetch fresh info.
 - "Clear Cached Game Info" under the setting forgets every game's saved details. Posters and banners are kept.
 - Removing a game from the library also deletes its saved details, poster and icon once the ten-second undo has passed. Anything another game in the library still uses, such as a second entry for the same Steam game, is kept.
 

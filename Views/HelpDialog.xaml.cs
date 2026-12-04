@@ -34,8 +34,15 @@ public partial class HelpDialog : Window
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
     }
 
+    /// <summary>
+    /// Opens a topic. "general/overview#setting-a-hotkey" opens the page at its "Setting a hotkey" heading, so a link
+    /// that names one part of a long page lands on that part.
+    /// </summary>
     public static void ShowTopic(Window? owner, string topicId)
     {
+        string? section = null;
+        int hash = topicId.IndexOf('#');
+        if (hash >= 0) { section = topicId[(hash + 1)..]; topicId = topicId[..hash]; }
         var topic = HelpContentService.GetTopic(topicId);
 
         if (_current == null)
@@ -55,6 +62,29 @@ public partial class HelpDialog : Window
             if (_current.WindowState == WindowState.Minimized) _current.WindowState = WindowState.Normal;
             _current.Activate();
         }
+        _current.ScrollToSection(section);
+    }
+
+    /// <summary>A heading's name in a link: "Setting a hotkey" is "setting-a-hotkey".</summary>
+    public static string SectionSlug(string heading) =>
+        System.Text.RegularExpressions.Regex.Replace(heading.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+
+    /// <summary>Scrolls to the heading the link names, once the page is laid out; the top of the page without one.</summary>
+    private void ScrollToSection(string? section)
+    {
+        BodyScroller.ScrollToTop();
+        if (string.IsNullOrEmpty(section)) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            foreach (var child in BodyPanel.Children)
+            {
+                if (child is TextBlock { Tag: "heading" } heading && SectionSlug(heading.Text) == section)
+                {
+                    BodyScroller.ScrollToVerticalOffset(heading.TranslatePoint(new Point(0, 0), BodyPanel).Y);
+                    return;
+                }
+            }
+        });
     }
 
     private HelpTopic? _topic;
@@ -121,7 +151,8 @@ public partial class HelpDialog : Window
     private TextBlock MakeHeading(string text, bool isFirst) => Body(new TextBlock
     {
         Text = text,
-        FontWeight = FontWeights.Bold,
+        Tag = "heading",
+        FontWeight = FontWeights.SemiBold,
         Foreground = Res("BrushAccentText"),
         Margin = new Thickness(0, isFirst ? 0 : 14, 0, 6)
     });

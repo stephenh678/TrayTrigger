@@ -38,8 +38,9 @@ public partial class LibraryViewModel
             ? $"Looking for DLSS in {card.Name}..."
             : $"Restoring NVIDIA's settings for {card.Name}...";
 
-        var (_, line) = await SetDlssOverrideAsync(card, turningOn).ConfigureAwait(true);
-        StatusMessage = line;
+        var (outcome, line) = await SetDlssOverrideAsync(card, turningOn).ConfigureAwait(true);
+        if (outcome == DlssChange.Failed) ShowProblem(line);
+        else StatusMessage = line;
     }
 
     /// <summary>What switching one game's DLSS Override came to, for the batch summary.</summary>
@@ -96,7 +97,7 @@ public partial class LibraryViewModel
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Switching the DLSS Override for '{game.Name}' from the card menu failed: {ex.Message}", ex);
-            return (DlssChange.Failed, $"{card.Name}: the DLSS Override could not be changed - see the log.");
+            return (DlssChange.Failed, $"Couldn't change the DLSS Override for {card.Name}. The log has the details.");
         }
         finally
         {
@@ -154,7 +155,7 @@ public partial class LibraryViewModel
                     case DlssChange.NotAvailable: noDlss.Add(card.Name); break;
                     default:
                         failed.Add(card.Name);
-                        LoggingService.Warn("Dlss", $"Batch DLSS Override: {line}");
+                        LoggingService.Error("Dlss", $"Batch DLSS Override: {line}");
                         break;
                 }
             }
@@ -168,7 +169,9 @@ public partial class LibraryViewModel
 
         PerformanceActivity.DlssChanged(changedGames, turnOn);
         LoggingService.Info("Dlss", $"Batch DLSS Override {(turnOn ? "on" : "off")}: {changed} changed, {alreadyThere} already {(turnOn ? "on" : "off")}, {noDlss.Count} without DLSS, {notInstalled.Count} not installed, {failed.Count} failed.");
-        StatusMessage = BatchDlssSummary(turnOn, changed, alreadyThere, noDlss, notInstalled.Select(c => c.Name).ToList(), failed);
+        string summary = BatchDlssSummary(turnOn, changed, alreadyThere, noDlss, notInstalled.Select(c => c.Name).ToList(), failed);
+        if (failed.Count > 0) ShowProblem(summary);
+        else StatusMessage = summary;
     }
 
     /// <summary>The status-bar line a batch DLSS Override ends on: what changed, then each reason
@@ -176,7 +179,7 @@ public partial class LibraryViewModel
     internal static string BatchDlssSummary(bool turnOn, int changed, int alreadyThere,
         IReadOnlyList<string> noDlss, IReadOnlyList<string> notInstalled, IReadOnlyList<string> failed)
     {
-        static string Games(int n) => n == 1 ? "1 game" : $"{n} games";
+        static string Games(int n) => EnglishText.Count(n, "game");
         static string Names(IReadOnlyList<string> names) => names.Count <= 3
             ? string.Join(", ", names)
             : $"{string.Join(", ", names.Take(3))} and {names.Count - 3} more";
@@ -195,7 +198,7 @@ public partial class LibraryViewModel
         if (notInstalled.Count > 0)
             parts.Add($"Not installed: {Names(notInstalled)}.");
         if (failed.Count > 0)
-            parts.Add($"Couldn't change {Names(failed)} - see the log.");
+            parts.Add($"Couldn't change {Names(failed)}. The log has the details.");
         return string.Join(" ", parts);
     }
 
@@ -206,14 +209,14 @@ public partial class LibraryViewModel
         if (result.Games == 0) return "No game has the DLSS Override on.";
 
         SaveGamesOnly();
-        string games = result.Games == 1 ? "1 game" : $"{result.Games} games";
+        string games = EnglishText.Count(result.Games, "game");
         int putBack = result.Games - result.Failed;
         if (putBack > 0)
-            ActivityService.Add(ActivityLevel.Change, $"Put Back All turned DLSS Override off for {(putBack == 1 ? "1 game" : $"{putBack} games")}",
+            ActivityService.Add(ActivityLevel.Change, $"Put Back All turned DLSS Override off for {EnglishText.Count(putBack, "game")}",
                 detail: "NVIDIA's settings are back as they were.", groupKey: $"dlss.restoreall|{DateTime.UtcNow.Ticks}");
         return result.Failed == 0
             ? $"DLSS Override put back for {games}."
-            : $"DLSS Override put back for {result.Games - result.Failed} of {games}. The rest could not be changed - see the log.";
+            : $"DLSS Override put back for {result.Games - result.Failed} of {games}. Couldn't change the rest. The log has the details.";
     }
 
     /// <summary>

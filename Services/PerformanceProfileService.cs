@@ -211,7 +211,7 @@ public partial class PerformanceProfileService
         // Removed only once a copy is safe; without one it stays, and is reported again next start.
         if (kept) _store.DeleteProfileSessionSnapshot();
         LoggingService.Error("PerformanceProfile", "The crash-recovery snapshot is damaged; nothing was restored from it."
-                                                   + (kept ? $" A copy was kept at '{copy}'." : " It could not be copied, so it was left in place."));
+                                                   + (kept ? $" A copy was kept at '{copy}'." : " It couldn't be copied, so it was left in place."));
         ActivityService.Add(ActivityLevel.Critical,
             "Couldn't read what a Performance Profile changed, so it may not all have been put back",
             detail: "TrayTrigger closed during a game and its record of the changes was damaged. Check the power plan "

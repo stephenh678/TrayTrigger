@@ -1,7 +1,71 @@
-# Card standard (Settings, System & Performance, About)
+# Card standard (every page and dialog)
 
-One look for every card on these pages. The rules marked *(test)* fail the build when broken
-(`TrayTrigger.Tests/CardHeaderTests.cs`, `NoteBarTests.cs`).
+One look for every card on Settings, System & Performance, About, Activity & History and Play Stats, and one set of
+rules for pages and dialogs as a whole (the 2.1.0 consistency baseline). The rules marked *(test)* fail the build when
+broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `NoteBarTests.cs`).
+
+## Pages and dialogs
+
+- A page's title and the line under it are `PageTitle` and `PageSubtitle`; a dialog window's title is `DialogTitle`.
+  A message box (`ModernDialog`) has its question in `CardTitle` beside its icon. *(test)*
+- A card on a page is `PageCard`: one look and one gap between cards, kept in App.xaml, not copied into a page. *(test)*
+- A card in a dialog (Game Details, Edit Game, Edit Tool, the theme editor) is `DialogCard`. *(test)*
+- Every checkbox, dropdown and text box has a style (`ModernCheckBox`, `ModernComboBox`, `ModernTextBox` or one based
+  on them). App.xaml has no default for them, so one without is drawn as Windows' plain control. *(test)*
+- Grey text that wraps, and the line under a dialog's title, is `DescriptionText` (secondary) or `HintText` (muted).
+  *(test)* A view's own text style is based on the shared role it extends (`BasedOn`), not a copy of its setters.
+- A tag or badge (Playing, Not installed, a count, a status) has `TagPadding`, or `TagPaddingCompact` on a small
+  poster. *(test)*
+- A divider between rows inside a card is `RowDivider`, in the card's hover shade.
+- An empty page or list ("No games match", "Nothing to show yet", "Hidden by your filters") is `EmptyStateIcon`,
+  `EmptyStateTitle` and `EmptyStateText`, with a button under them when there is something to do. *(test)*
+- A big figure in a tile or hero (Hardware Specs' live readings, Play Stats' top game) is `TileValue`; a figure in a
+  row of figures is `StatValue`, a size down.
+- Every floating panel (flyouts, menus, toasts, the search) casts the one shadow, 16 / 4 / 0.5. *(test)*
+- A toast at the bottom of a page is `FloatingToast`, with `FloatingToastIcon` and `FloatingToastText` (one line, cut
+  short past 420). A page sets only its Visibility, and its Margin where it doesn't sit 14 above the bottom. *(test)*
+- A progress bar is `MeterBar` (how full or busy: Hardware Specs' tiles, a drive, the update download), `LoadingBar`
+  (under a message while something loads) or `LoadingBarCompact` (beside a line of text). *(test)*
+- A Details List's pinned column header (Library, Tools) is `ListHeaderBar`, whose padding lines each heading up with
+  its column. *(test)*
+- An icon set from code is a name in `Views/Glyphs.cs`, by its Segoe name, never the character or an escape. *(test)*
+- A dialog's footer buttons (the ones Enter and Esc press) are one size, `ButtonPaddingDialog`, as wide as their words
+  (no `MinWidth`), 8 apart. *(test)*
+- A card's title inside a dialog (Edit Game, Edit Tool, the theme editor, Game Details' Overview) is `CardTitle` in
+  Title Case, never a capitals `CardLabel`. A smaller heading inside one of those cards is `CardSubLabel`.
+- Text is `Normal` or `SemiBold`; never Bold or Medium. A badge's words are `BadgeText`. *(test)*
+- A label ends in "..." only when it opens something in TrayTrigger that asks for more before it acts (a dialog, a
+  file picker: Browse..., Save Report..., Change Match...). A button that opens a web page, Windows Settings or another
+  page of TrayTrigger has none (Get Free Key, Display Settings, App Hotkeys), nor do the icon buttons on a page's
+  toolbar (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Remove from Library, Delete Collection
+  and Delete Theme have none; a window that only shows something (Game Details) has none either.
+- A count in a message is a real plural ("1 game", "3 games": `EnglishText.Count`), never "game(s)", and a message
+  ends in a full stop, never "!". *(test)*
+- Steam's number for a game is "Steam App ID" in everything a user reads. *(test)*
+- What says an action found nothing fits how it started: a toast when the work ran on its own or in the background
+  (Scan for Games: "No new games found."), a message box when the user's own action needs advice to try again
+  (dropping a folder with no games in it says to drop the game's own folder).
+- A row that says a menu or list is empty is plain words, no brackets ("No games match", "No recently played games").
+- One action has one name everywhere: Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
+  menu or as a button; "Steam Store Page" in Game Details' list of links).
+
+## Where Help links go
+
+- **Pages made of cards** (Settings, System, About): in each card's header line (below).
+- **Other pages** (Library, Tools, Activity & History, Play Stats): at the end of the line under the page's title, and
+  not repeated in a card or an empty state. *(test)*
+- **Edit Game and Edit Tool**: in a line right under each card's title, "·" between several. A card whose links
+  depend on what it shows (Cores and HDR) shows a link only with its setting.
+- **Inside a flyout or a dialog's footer**: the filter flyout's own link, the selection bar's "How selecting works",
+  and every dialog with a Help page: Collections, Change Category, Change Match, Choose Game Executable, Game
+  Launchers Found, Add Games from Folder, Scan for Games and Script Test Run. The theme editor, laid out like a page,
+  has its link under its title.
+- A Help link names what it opens: "How Tools work", "About HDR", "Getting the free keys", never "Learn more"
+  (only the tweak and profile rows on System keep their own "Learn more"). One Help page has one "How ..." label
+  wherever it is linked. *(test)* An "About ..." label uses the name as the app shows it ("About Display and
+  Sound", "About CPU Cores"; "About restore points" for Windows' own feature).
+- A link that names one part of a long page opens there: `CommandParameter="general/overview#setting-a-hotkey"`
+  opens the page at its "Setting a hotkey" heading. *(test: the heading must exist)*
 
 ## Header band
 
@@ -63,7 +127,11 @@ One look for every card on these pages. The rules marked *(test)* fail the build
 
 - Link-style text opens Help or a web page and sits in the card's header line ("Get more scripts").
 - Anything that does something is a button (`ModernOutlineButton`, Title Case label): Open Scripts
-  Folder, New Script..., Open in Editor, Reset to 100%, Open Backups Folder. *(test, Settings)*
+  Folder, New Script..., Open in Editor, Reset to 100%, Open Backups Folder, Copy Details, Refresh, Show All,
+  Randomize, the filter's Clear, Game Details' Edit Performance and See It in Play Stats, the launch popup's
+  Locate Executable.... Link style is `HelpLinkButton`, a style based on it, or accent-coloured words on a ghost
+  button. *(test, every page and dialog)* The other links: a hotkey's name on About, which opens it, and a game's
+  time played in Game Details, which opens its Play Stats.
 
 ## Notes and warnings
 
@@ -77,6 +145,35 @@ One look for every card on these pages. The rules marked *(test)* fail the build
 - Plain warning-coloured text is kept only for badges and two short lines that sit right beside
   what they're about: a hotkey that couldn't be registered (About) and a requirement this PC falls
   short of (Game Details). *(test)*
+
+## When something doesn't work
+
+- A failure reads one way: it starts "Couldn't ..." ("Couldn't create the shortcut."), and a
+  message-box title the same ("Couldn't Delete the Theme"). "Can't" is for what isn't possible at
+  all ("Can't Use This Picture", "Built-in themes can't be deleted"). Never "Could not", "Failed
+  to", "Unable to", "Cannot" or "Something went wrong". *(test)*
+- It is in TrayTrigger's own words, never .NET's exception text. The log line beside it keeps the
+  exception; the message ends "The log has the details." when there is more there. A network
+  failure says "Check your internet connection and try again." *(test)*
+- On a page's status line (Library, Tools, System, Settings) a failure is shown with `ShowProblem`,
+  so the `StatusLine` style puts it in the problem colour, as Edit Game's footer does. Every status
+  line takes that style. *(test)*
+- Nothing a person pressed fails silently. A link, folder or Windows page opens through `ShellOpen`,
+  which says "Couldn't Open It" when Windows won't open it (pass `quiet: true` only for a first try
+  that has a fallback). Other failure lines, such as the update window's, are in the problem colour
+  too. Driver and parser text (an NVAPI status, a JSON error) goes to the log, not on screen.
+- A name or number that can't be used is said under its box in the `FieldErrorText` style, and the
+  dialog stays open with what was typed: "Type a title for the game.", "A Steam App ID is a number,
+  like 1245620. ..." Prompts start "Type ...". The style hides itself when empty and a screen reader
+  announces the text when it appears (`LiveText.Announce`, which the `StatusLine` style also sets).
+  A hotkey box's "already in use" line takes the same style, with an amber foreground for a warning.
+  *(test)*
+- A status line is a sentence: it ends with a full stop, or "..." while something is running, and a
+  game, tool or collection it names is in quotes ("Launched "Hades"."). *(test)*
+- A game's store details are its **game info** ("Refresh Poster & Game Info", "Refresh All Game
+  Info"), never "metadata". *(test)*
+- A message box that refuses something is titled for what happened ("Can't Restore Right Now"),
+  not with the action's name.
 
 ## Text size
 

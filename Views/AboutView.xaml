@@ -10,15 +10,6 @@
              d:DesignHeight="900" d:DesignWidth="1100">
 
     <UserControl.Resources>
-        <!-- A card on this page: the same surface, border, padding and gap as the cards on Settings and System. -->
-        <Style x:Key="AboutCard" TargetType="Border">
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
-            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
-            <Setter Property="Margin" Value="{StaticResource CardGap}"/>
-        </Style>
         <!-- A This Install figure that opens the setting it counts: a tile, the whole of it the button, a chevron on the right,
              the app's hover (BrushSurfaceHover) and keyboard focus ring (KeyboardFocusRing). -->
         <Style x:Key="InstallFigure" TargetType="Button">
@@ -53,14 +44,13 @@
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}"/>
             <Setter Property="Padding" Value="13,11"/>
         </Style>
-        <Style x:Key="InstallDetail" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <Style x:Key="InstallDetail" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Margin" Value="0,1,0,0"/>
         </Style>
-        <!-- A Key Features tile (Overview): a card, its gap below it (SpecGridPanel puts the gap between the two columns). -->
-        <Style x:Key="FeatureTile" TargetType="Border" BasedOn="{StaticResource AboutCard}">
+        <!-- A Key Features tile: a card, its gap below it (SpecGridPanel puts the gap between the two columns). -->
+        <Style x:Key="FeatureTile" TargetType="Border" BasedOn="{StaticResource PageCard}">
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
         <!-- The square behind a feature tile's icon, in the tint of the card headings. -->
@@ -79,11 +69,8 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        <Style x:Key="FeatureText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <Style x:Key="FeatureText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
             <Setter Property="Margin" Value="0,3,0,0"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <!-- A shortcut table's key pill, and the text beside it. -->
         <Style x:Key="KeyPill" TargetType="Border">
@@ -91,17 +78,13 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
         </Style>
-        <Style x:Key="ShortcutText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+        <Style x:Key="ShortcutText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
-        <Style x:Key="ShortcutWhere" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+        <Style x:Key="ShortcutWhere" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
             <Setter Property="Margin" Value="4,0,0,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -126,11 +109,8 @@
 
             <!-- Left: Title & Subtitle matching Settings -->
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="About" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                <TextBlock Text="Application overview, key features, keyboard shortcuts, and support links"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+                <TextBlock Style="{StaticResource PageTitle}" Text="About"/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, keyboard shortcuts, and support links."/>
             </StackPanel>
         </DockPanel>
 
@@ -152,6 +132,8 @@
             <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
                 <Button Content="Overview" Command="{Binding SelectAboutOverviewTabCommand}"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutOverviewTab}"/>
+                <Button Content="Key Features" Command="{Binding SelectAboutKeyFeaturesTabCommand}" Margin="2,0,0,0"
+                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutKeyFeaturesTab}"/>
                 <Button Content="Shortcuts" Command="{Binding SelectAboutShortcutsTabCommand}" Margin="2,0,0,0"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutShortcutsTab}"/>
                 <Button Content="Support &amp; Links" Command="{Binding SelectAboutSupportTabCommand}" Margin="2,0,0,0"
@@ -172,15 +154,13 @@
                 <!-- ============================================== -->
                 <!-- CATEGORY 1: APPLICATION OVERVIEW               -->
                 <!-- ============================================== -->
-                <!-- Who TrayTrigger is, this install, then the key features: fourteen tiles, two to a row (one in a
-                     narrow window), most useful first. SpecGridPanel lays it out, as on System > Hardware Specs; the
-                     tiles stay direct children of the section, so the card search finds each one by its name. -->
+                <!-- Who TrayTrigger is, then this install. The key features have their own tab below. -->
                 <views:SpecGridPanel Visibility="{Binding ShowAboutOverviewSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                                      views:CardSearch.Tab="{x:Static vm:AboutSubSection.Overview}" views:CardSearch.TabLabel="Overview">
 
                     <!-- Hero Identity Card. The wordmark comes first in the XAML, before the buttons, so the card
                          search names the card "TrayTrigger" (CardSearchTitleGuardTests). -->
-                    <Border Style="{StaticResource AboutCard}" views:SpecGridPanel.IsWide="True">
+                    <Border Style="{StaticResource PageCard}" views:SpecGridPanel.IsWide="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -196,7 +176,7 @@
                                     <!-- The wordmark: "Trigger" in the logo's blue. Runs on one line, so no space creeps in. -->
                                     <TextBlock Style="{StaticResource CardHeaderTitle}" FontSize="{DynamicResource FontSizeHeading}" FontFamily="{DynamicResource AppFont}"
                                                TextWrapping="NoWrap"><Run Text="Tray"/><Run Text="Trigger" Foreground="{DynamicResource BrushBrand}"/></TextBlock>
-                                    <Border Background="{DynamicResource BrushAccentWash}" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <Border Background="{DynamicResource BrushAccentWash}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="10,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding AppVersionDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}" FontWeight="SemiBold"/>
                                     </Border>
                                 </StackPanel>
@@ -215,7 +195,7 @@
 
                     <!-- This Install: what TrayTrigger is set to do on this PC, as counts of what is set. Each figure opens the
                          setting that changes it; the last row copies all of it, and more, for a bug report. -->
-                    <Border Style="{StaticResource AboutCard}" views:SpecGridPanel.IsWide="True">
+                    <Border Style="{StaticResource PageCard}" views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -330,11 +310,11 @@
                             </Grid>
 
                             <!-- The bug report: everything above and more, a row of its own under a thin line, its buttons on the right. -->
-                            <Border BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
+                            <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                                         <Button Content="Copy Diagnostic Info" Command="{Binding CopySystemInfoCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Margin="12,0,6,0"
+                                                Style="{StaticResource ModernOutlineButton}" Margin="12,0,8,0"
                                                 ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
                                         <Button Content="Save Report..." Command="{Binding SaveDiagnosticReportCommand}"
                                                 Style="{StaticResource ModernOutlineButton}"
@@ -350,9 +330,16 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Key Features: a sub-heading across the width; the search skips it (IsHeader) and finds each tile. -->
-                    <TextBlock Style="{StaticResource CardSubLabel}" Text="Key Features" Margin="0,6,0,8"
-                               views:CardSearch.IsHeader="True" views:SpecGridPanel.IsWide="True"/>
+                </views:SpecGridPanel>
+
+                <!-- ============================================== -->
+                <!-- CATEGORY 2: KEY FEATURES                       -->
+                <!-- ============================================== -->
+                <!-- Sixteen tiles, two to a row (one in a narrow window), most useful first. SpecGridPanel lays them
+                     out, as on System > Hardware Specs; the tiles stay direct children of the section, so the card
+                     search finds each one by its name. -->
+                <views:SpecGridPanel Visibility="{Binding ShowAboutKeyFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                                     views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
 
                     <Border Style="{StaticResource FeatureTile}">
                         <DockPanel>
@@ -476,6 +463,16 @@
 
                     <Border Style="{StaticResource FeatureTile}">
                         <DockPanel>
+                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE9D2;"/></Border>
+                            <StackPanel VerticalAlignment="Top">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Play Stats"/>
+                                <TextBlock Style="{StaticResource FeatureText}" Text="How much you played in a week, month, year or all time: the total against the period before, days played and your streak, a day-by-day chart by game, and your top games. Filter to one game or several. Kept on your PC, in your backups."/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource FeatureTile}">
+                        <DockPanel>
                             <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE777;"/></Border>
                             <StackPanel VerticalAlignment="Top">
                                 <TextBlock Style="{StaticResource CardTitle}" Text="Backup &amp; Restore"/>
@@ -506,12 +503,12 @@
                 </views:SpecGridPanel>
 
                 <!-- ============================================== -->
-                <!-- CATEGORY 2: SHORTCUTS                          -->
+                <!-- CATEGORY 3: SHORTCUTS                          -->
                 <!-- ============================================== -->
                 <StackPanel Visibility="{Binding ShowAboutShortcutsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:AboutSubSection.Shortcuts}" views:CardSearch.TabLabel="Shortcuts">
 
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -531,7 +528,7 @@
                                  the configured ones, not hard-coded. -->
                             <DockPanel LastChildFill="False" Margin="0,0,0,6">
                                 <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardSubLabel}" Text="App Hotkeys" Margin="0" VerticalAlignment="Center"/>
-                                <Button DockPanel.Dock="Right" Content="App Hotkeys..."
+                                <Button DockPanel.Dock="Right" Content="App Hotkeys"
                                         Command="{Binding ShowHotkeySettingsCommand}"
                                         Style="{StaticResource ModernOutlineButton}"
                                         VerticalAlignment="Center"/>
@@ -675,7 +672,7 @@
                     </Border>
 
                     <!-- Game and tool hotkeys: each opens the editor where it is set. A card of its own, so the search finds it. -->
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -738,7 +735,7 @@
                             views:CardSearch.Tab="{x:Static vm:AboutSubSection.Support}" views:CardSearch.TabLabel="Support &amp; Links">
 
                     <!-- Help Topics index (every embedded Help/**.md, grouped by section) -->
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -749,7 +746,7 @@
                                     <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE897;"/>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Help Topics"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="The explanations behind every Learn more link."/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Every Help page, by topic: the same pages the Help links open."/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -757,8 +754,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,0,0,8">
-                                            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBody}" FontWeight="Bold"
-                                                       Foreground="{DynamicResource BrushTextPrimary}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource StrongText}" Margin="0,0,0,4"/>
                                             <ItemsControl ItemsSource="{Binding Topics}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -782,7 +778,7 @@
                     </Border>
 
                     <!-- Diagnostics & Storage: a link to the Settings tab -->
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -811,7 +807,7 @@
                     </Border>
 
                     <!-- Community & Issues -->
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -837,7 +833,7 @@
 
                     <!-- Online: the project's own pages, whatever the update repository is set to. "Release Notes", not
                          "What's New": that name is the in-app window on the Overview tab. -->
-                    <Border Style="{StaticResource AboutCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>

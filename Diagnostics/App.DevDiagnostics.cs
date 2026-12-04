@@ -1891,7 +1891,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-play-stats <out.png> [week|month|year|all] [empty] [scroll] [wide]: Play Stats with sample sessions for the
+            // --screenshot-play-stats <out.png> [week|month|year|all] [empty] [scroll] [wide] [game|games] [filter]: Play Stats with sample sessions for the
             // library's first games (made-up names when the library is empty), recorded into the capture run's in-memory log.
             if ((e.Args[i].Equals("--screenshot-play-stats", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-play-stats", StringComparison.OrdinalIgnoreCase)) &&
@@ -1912,6 +1912,20 @@ public partial class App
                     _ => PlayStatsRange.Month,
                 };
                 _mainViewModel.CurrentSection = NavSection.PlayStats;
+                // "game": only the period's second game; "games": its second and third, as ticked in the filter.
+                var picks = _mainViewModel.PlayStatsVM.Filter.Groups.SelectMany(g => g.Options).Skip(1).Take(rest.Contains("games") ? 2 : 1).Select(o => o.Key).ToArray();
+                if (rest.Contains("game") || rest.Contains("games")) _mainViewModel.PlayStatsVM.ShowGames(picks);
+                // "filter": the filter flyout open, captured from the screen (a popup is a window of its own).
+                bool openFilter = rest.Contains("filter");
+                if (openFilter)
+                {
+                    _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                    _mainWindow.Left = 0;
+                    _mainWindow.Top = 0;
+                    _mainWindow.Width = 1100;
+                    _mainWindow.Height = 900;
+                    _mainWindow.Topmost = true;
+                }
                 // Setting it saves settings.json, so it's put back after the capture, as --screenshot-sidebar-expanded does.
                 bool wasExpanded = _mainViewModel.IsSidebarExpanded;
                 _mainViewModel.IsSidebarExpanded = true;
@@ -1921,7 +1935,13 @@ public partial class App
                 PumpDispatcher(TimeSpan.FromSeconds(3));
                 if (scroll) FindVisualChild<ScrollViewer>(_mainWindow.PlayStatsPage, s => s.ScrollableHeight > 0)?.ScrollToBottom();
                 _mainWindow.UpdateLayout();
-                CaptureVisual(_mainWindow, wide ? 1800 : 1100, 900, targetPng);
+                if (openFilter)
+                {
+                    _mainViewModel.PlayStatsVM.Filter.IsOpen = true;
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    CaptureScreen(_mainWindow, targetPng);
+                }
+                else CaptureVisual(_mainWindow, wide ? 1800 : 1100, 900, targetPng);
                 _mainViewModel.IsSidebarExpanded = wasExpanded;
                 ExitApplication();
                 return;
@@ -2367,18 +2387,15 @@ public partial class App
             {
                 string targetPng = e.Args[i + 1];
                 _mainViewModel.CurrentSection = NavSection.About;
-                // The key features are on Overview, below This Install: scrolled down to them.
-                _mainViewModel.CurrentAboutSection = AboutSubSection.Overview;
+                _mainViewModel.CurrentAboutSection = AboutSubSection.KeyFeatures;
                 _mainWindow.Show();
-                _mainWindow.UpdateLayout();
-                FindVisualChild<ScrollViewer>(_mainWindow, s => s.ScrollableHeight > 0)?.ScrollToVerticalOffset(330);
                 _mainWindow.UpdateLayout();
                 CaptureVisual(_mainWindow, 960, 750, targetPng);
                 ExitApplication();
                 return;
             }
 
-            // About > Shortcuts' "App Hotkeys...": Settings on its Hotkeys card, outlined.
+            // About > Shortcuts' "App Hotkeys": Settings on its Hotkeys card, outlined.
             if (e.Args[i].Equals("--screenshot-app-hotkeys", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
@@ -2872,6 +2889,8 @@ public partial class App
                 Views.HelpDialog.ShowTopic(_mainWindow, topicId);
                 var helpWindow = Current.Windows.OfType<Views.HelpDialog>().First();
                 helpWindow.UpdateLayout();
+                // A "topic#section" scrolls once the page is laid out; let that run before the picture is taken.
+                helpWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 CaptureVisual(helpWindow, (int)helpWindow.Width, (int)helpWindow.Height, targetPng);
                 ExitApplication();
                 return;
@@ -3118,7 +3137,7 @@ public partial class App
                 if (!testVm.IsSettingsTab || testVm.EditViewModel == null || closeCount != 1) throw new Exception("Edit didn't open the Settings tab in place!");
 
                 // Test Delete
-                testVm.DeleteGameCommand.Execute(null);
+                testVm.RemoveGameCommand.Execute(null);
                 if (!deleted || closeCount != 2) throw new Exception("Delete failed or didn't request close!");
 
                 // Test Properties
@@ -3935,6 +3954,13 @@ public partial class App
                 if (!_mainViewModel.IsAboutOverviewTab) throw new Exception("Expected IsAboutOverviewTab=true");
                 if (!_mainViewModel.ShowAboutOverviewSection) throw new Exception("Expected ShowAboutOverviewSection=true on Overview tab");
                 if (_mainViewModel.ShowAboutShortcutsSection) throw new Exception("Expected ShowAboutShortcutsSection=false on Overview tab");
+                if (_mainViewModel.ShowAboutKeyFeaturesSection) throw new Exception("Expected ShowAboutKeyFeaturesSection=false on Overview tab");
+
+                _mainViewModel.SelectAboutKeyFeaturesTabCommand.Execute(null);
+                if (_mainViewModel.CurrentAboutSection != AboutSubSection.KeyFeatures) throw new Exception("Expected Key Features sub-section");
+                if (!_mainViewModel.IsAboutKeyFeaturesTab) throw new Exception("Expected IsAboutKeyFeaturesTab=true");
+                if (!_mainViewModel.ShowAboutKeyFeaturesSection) throw new Exception("Expected ShowAboutKeyFeaturesSection=true on Key Features tab");
+                if (_mainViewModel.ShowAboutOverviewSection) throw new Exception("Expected ShowAboutOverviewSection=false on Key Features tab");
 
 
                 _mainViewModel.SelectAboutShortcutsTabCommand.Execute(null);
@@ -3948,7 +3974,7 @@ public partial class App
                 if (!_mainViewModel.ShowAboutSupportSection) throw new Exception("Expected ShowAboutSupportSection=true on Support tab");
 
                 // No All tab: one tab at a time, so only the chosen one shows.
-                if (_mainViewModel.ShowAboutOverviewSection || _mainViewModel.ShowAboutShortcutsSection)
+                if (_mainViewModel.ShowAboutOverviewSection || _mainViewModel.ShowAboutKeyFeaturesSection || _mainViewModel.ShowAboutShortcutsSection)
                     throw new Exception("Expected only the Support section on the Support tab");
 
                 Console.WriteLine("TEST_ABOUT_NAVIGATION_PASSED");
@@ -4217,7 +4243,7 @@ public partial class App
                 if (e.Args.Any(a => a.Equals("settings", StringComparison.OrdinalIgnoreCase))) dlg.ShowSettings();
                 // "--screenshot-details <out.png> hotkey": the Settings tab at the launch hotkey, outlined (About's list of hotkeys).
                 if (e.Args.Any(a => a.Equals("hotkey", StringComparison.OrdinalIgnoreCase))) vm.ShowSettings(field: GameEditViewModel.EditField.LaunchHotkey);
-                // "--screenshot-details <out.png> scripts-link": the Overview's "Edit scripts" link, which lands on the Scripts card.
+                // "--screenshot-details <out.png> scripts-link": the Overview's "Edit Scripts" button, which lands on the Scripts card.
                 if (e.Args.Any(a => a.Equals("scripts-link", StringComparison.OrdinalIgnoreCase))) vm.EditSectionCommand.Execute(GameEditViewModel.EditField.ScriptsCard);
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.
                 if (e.Args.Any(a => a.Equals("scroll", StringComparison.OrdinalIgnoreCase)))

@@ -29,7 +29,7 @@ public sealed class DlssSettingsViewModel : ViewModelBase
         IsAvailable = SystemTweaksService.HasNvidiaNgx();
         _indicatorOn = IsAvailable && SystemTweaksService.IsDlssIndicatorOn();
 
-        RestoreAllCommand = new RelayCommand(RestoreAll, () => !IsBusy && _overrideGameCount() > 0);
+        PutBackAllCommand = new RelayCommand(PutBackAll, () => !IsBusy && _overrideGameCount() > 0);
     }
 
     /// <summary>False on a PC with no NVIDIA driver, where the card is hidden.</summary>
@@ -48,7 +48,7 @@ public sealed class DlssSettingsViewModel : ViewModelBase
         set
         {
             if (value == _indicatorOn || IsBusy) return;
-            _ = SetIndicatorAsync(value);
+            SetIndicatorAsync(value).LogFailures("Dlss");
         }
     }
 
@@ -59,7 +59,7 @@ public sealed class DlssSettingsViewModel : ViewModelBase
         int n => $"On for {n} games"
     };
 
-    public ICommand RestoreAllCommand { get; }
+    public ICommand PutBackAllCommand { get; }
 
     /// <summary>Why the last change did not work. Null otherwise: the controls say the rest.</summary>
     public string? Status
@@ -108,9 +108,9 @@ public sealed class DlssSettingsViewModel : ViewModelBase
         }
     }
 
-    private void RestoreAll()
+    private void PutBackAll()
     {
-        if (!ModernDialog.Confirm(null, "Put Back All DLSS Settings",
+        if (!DialogHost.Current.Confirm(null, "Put Back All DLSS Settings",
                 "This turns the DLSS Override off for every game and puts NVIDIA's settings back the way they were.",
                 "Games will run on their own DLSS files again. You can switch it back on per game in Edit Game.",
                 confirmText: "Put Back All", cancelText: "Cancel"))

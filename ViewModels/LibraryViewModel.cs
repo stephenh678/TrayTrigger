@@ -49,7 +49,7 @@ public class CategoryTabItem : ViewModelBase
 /// entries, check duplicates, and trigger the shared post-mutation refresh), not the other way
 /// around.
 /// </summary>
-public partial class LibraryViewModel : ViewModelBase
+public partial class LibraryViewModel : StatusPageViewModel
 {
     private readonly StorageService _storageService;
     private readonly IconExtractorService _iconExtractorService;
@@ -67,7 +67,6 @@ public partial class LibraryViewModel : ViewModelBase
     private string _searchText = string.Empty;
     private string _selectedCategory = LibraryConstants.AllCategory;
     private string _selectedSortOption = SortAlphabetical;
-    private string _statusMessage = string.Empty;
 
     // Undo toast state
     private bool _isUndoToastVisible = false;
@@ -119,7 +118,7 @@ public partial class LibraryViewModel : ViewModelBase
     /// can never read as a library that lost its games.
     /// </summary>
     public bool IsEmptyBecauseOfFilters =>
-        HasAnyGames && Filter.HasActiveFilters && !FilteredGames.Cast<object>().Any();
+        HasAnyGames && Filter.HasActiveFilters && !FilteredGames.Cast<object>().Any() && CountForFilterSummary().InView > 0;
 
     private void OnFilterChanged()
     {
@@ -144,6 +143,8 @@ public partial class LibraryViewModel : ViewModelBase
     public event Action<GameCardViewModel>? GameEdited;
     /// <summary>Game Details' "See this game in Activity" was pressed: the window shows Activity &amp; History, narrowed to the game's name.</summary>
     public event Action<string>? RequestShowActivity;
+    /// <summary>Game Details asked for Play Stats on this game (its id).</summary>
+    public event Action<string>? RequestShowPlayStats;
     public event Action<GameCardViewModel>? RequestQuickRename;
     public event Action<GameCardViewModel>? RequestQuickCategory;
     public event Action<GameCardViewModel>? RequestEditSteamAppId;
@@ -164,6 +165,7 @@ public partial class LibraryViewModel : ViewModelBase
         Func<bool> getUseVerticalPosterArt,
         Func<string?> getSteamGridDbApiKeyOrNull,
         Func<string?>? getRawgApiKeyOrNull = null)
+        : base("Library")
     {
         _getRawgApiKeyOrNull = getRawgApiKeyOrNull ?? (() => null);
         _storageService = storageService;
@@ -209,7 +211,7 @@ public partial class LibraryViewModel : ViewModelBase
         };
 
         RefreshCategoriesCommand = new RelayCommand(RebuildCategories);
-        UndoDeleteCommand = new RelayCommand(UndoDelete);
+        UndoRemoveCommand = new RelayCommand(UndoRemove);
         DismissUndoToastCommand = new RelayCommand(() => IsUndoToastVisible = false);
         DismissLaunchToastCommand = new RelayCommand(() => IsLaunchToastVisible = false);
     }
@@ -299,7 +301,7 @@ public partial class LibraryViewModel : ViewModelBase
         set { _launchToastMessage = value; OnPropertyChanged(); }
     }
 
-    private string _launchToastIcon = "";
+    private string _launchToastIcon = Glyphs.Play;
     /// <summary>Segoe MDL2 glyph shown at the left of the floating toast: Play (E768) for a launch,
     /// Accept (E8FB) for an import result.</summary>
     public string LaunchToastIcon
@@ -308,27 +310,16 @@ public partial class LibraryViewModel : ViewModelBase
         set { _launchToastIcon = value; OnPropertyChanged(); }
     }
 
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set
-        {
-            // Every status line the user is shown, at the one place it is set. See LoggingService.Shown.
-            if (_statusMessage != value) LoggingService.Shown("Status", value);
-            _statusMessage = value;
-            OnPropertyChanged();
-        }
-    }
 
     public int TotalGameCount => Games.Count;
-    public string TotalGameCountDisplay => Games.Count == 1 ? "1 game" : $"{Games.Count} games";
+    public string TotalGameCountDisplay => EnglishText.Count(Games.Count, "game");
 
     /// <summary>False only when the library itself is empty. Lets the view tell "add your first
     /// game" apart from "nothing matches this search or category tab".</summary>
     public bool HasAnyGames => Games.Count > 0;
 
     public ICommand RefreshCategoriesCommand { get; }
-    public ICommand UndoDeleteCommand { get; }
+    public ICommand UndoRemoveCommand { get; }
     public ICommand DismissUndoToastCommand { get; }
     public ICommand DismissLaunchToastCommand { get; }
 
@@ -536,7 +527,7 @@ public partial class LibraryViewModel : ViewModelBase
             onViewDetails: c => OpenGameDetails(c),
             onChangeMatch: c => OpenGameDetails(c, openMatchPicker: true),
             onEditSteamAppId: EditSteamAppId,
-            onRefreshMetadata: card => _ = RefreshGameMetadataAsync(card),
+            onRefreshMetadata: card => RefreshGameMetadataAsync(card).LogFailures("Library"),
             onToggleFavorite: ToggleFavorite,
             onToggleHidden: ToggleHidden,
             getUseVerticalPosterArt: () => _getUseVerticalPosterArt(),
@@ -555,7 +546,7 @@ public partial class LibraryViewModel : ViewModelBase
                 SaveGamesOnly();
                 RefreshAfterQuickSetting();
             },
-            onToggleDlssOverride: card => _ = ToggleDlssOverrideAsync(card),
+            onToggleDlssOverride: card => ToggleDlssOverrideAsync(card).LogFailures("Library"),
             onLaunchWithoutChanges: card => { if (!HasSelection) LaunchGame(card, withoutChanges: true); },
             onCreateShortcut: CreateGameShortcut,
             onChangeCollections: card => RequestCollections?.Invoke(new List<GameCardViewModel> { card })
@@ -586,13 +577,13 @@ public partial class LibraryViewModel : ViewModelBase
     {
         string gameId = card.Game.Id;
         bool resume = card.IsSuspended;
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             var outcome = resume ? _launcherService.ResumeGame(gameId) : _launcherService.SuspendGame(gameId);
             RunOnUiThread(() => StatusMessage = outcome.Result == ProcessLauncherService.SuspendResult.Suspended
                 ? $"{outcome.Message} Resume it from here or the tray menu."
                 : outcome.Message);
-        });
+        }).LogFailures("Library");
     }
 
     /// <summary>Fired by ProcessLauncherService (background thread) when a tracked session starts.</summary>
@@ -622,14 +613,14 @@ public partial class LibraryViewModel : ViewModelBase
     /// </summary>
     private void CloseGame(GameCardViewModel card)
     {
-        StatusMessage = $"Closing {card.Name}...";
+        StatusMessage = $"Closing \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             var result = _launcherService.CloseGameNow(gameId);
             RunOnUiThread(() => StatusMessage = DescribeCloseGame(result, name));
-        });
+        }).LogFailures("Library");
     }
 
     /// <summary>What Close Game did, for the status bar and the tray's notification.</summary>
@@ -646,7 +637,7 @@ public partial class LibraryViewModel : ViewModelBase
     /// ends the session. Off the UI thread, as above.</summary>
     private void ForceCloseGame(GameCardViewModel card)
     {
-        bool confirmed = ModernDialog.Confirm(
+        bool confirmed = DialogHost.Current.Confirm(
             WindowHelper.ActiveOwner(),
             "Force Close Game",
             $"Force close \"{card.Name}\"?",
@@ -655,28 +646,28 @@ public partial class LibraryViewModel : ViewModelBase
             cancelText: "Cancel");
         if (!confirmed) return;
 
-        StatusMessage = $"Force closing {card.Name}...";
+        StatusMessage = $"Force closing \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             bool ended = _launcherService.EndSessionNow(gameId, forceCloseGame: true);
             RunOnUiThread(() => StatusMessage = ended ? $"Force closed {name}; tweaks restored." : $"{name} has no active session.");
-        });
+        }).LogFailures("Library");
     }
 
     /// <summary>"Put Back Settings Now": puts Windows back as it was and stops tracking, but leaves the
     /// game running. Off the UI thread, as above.</summary>
     private void RestoreSettingsNow(GameCardViewModel card)
     {
-        StatusMessage = $"Restoring settings for {card.Name}...";
+        StatusMessage = $"Putting back settings for \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             bool ended = _launcherService.EndSessionNow(gameId, forceCloseGame: false);
             RunOnUiThread(() => StatusMessage = ended ? $"Settings restored for {name}." : $"{name} has no active session.");
-        });
+        }).LogFailures("Library");
     }
 
     /// <summary>
@@ -717,6 +708,7 @@ public partial class LibraryViewModel : ViewModelBase
         bool requestedCloseGame = false;
         bool requestedForceClose = false;
         bool requestedActivity = false;
+        bool requestedPlayStats = false;
 
         var vm = new GameDetailsViewModel(
             card.Game,
@@ -742,15 +734,12 @@ public partial class LibraryViewModel : ViewModelBase
                 () => _settings.ScriptDefaults is { Enabled: true, HasAny: true }),
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
-            launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true);
+            launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,
+            openPlayStatsAction: () => requestedPlayStats = true);
         if (startOnSettings) vm.ShowSettings(field: showField);
 
-        var dlg = new Views.GameDetailsDialog(vm);
-        dlg.Owner = WindowHelper.ActiveOwner();
-        dlg.ApplySavedSize(_settings.GameDetailsWidth, _settings.GameDetailsHeight);
-        if (openMatchPicker) dlg.OpenMatchPickerWhenReady();
-        dlg.ShowDialog();
-        RememberGameDetailsSize(dlg);
+        var size = DialogHost.Current.ShowGameDetails(vm, _settings.GameDetailsWidth, _settings.GameDetailsHeight, openMatchPicker);
+        RememberGameDetailsSize(size);
 
         if (requestedLaunch)
         {
@@ -775,6 +764,10 @@ public partial class LibraryViewModel : ViewModelBase
         else if (requestedActivity)
         {
             RequestShowActivity?.Invoke(card.Name);
+        }
+        else if (requestedPlayStats)
+        {
+            RequestShowPlayStats?.Invoke(card.Game.Id);
         }
 
         card.RefreshProperties();
@@ -805,7 +798,7 @@ public partial class LibraryViewModel : ViewModelBase
         SaveLibrary();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"Renamed \"{oldName}\" to \"{card.Name}\".");
-        StatusMessage = $"Renamed to \"{card.Name}\"";
+        StatusMessage = $"Renamed to \"{card.Name}\".";
     }
 
     /// <summary>A game's categories from Change Category (one game): the first, then any extras, in order.</summary>
@@ -820,7 +813,7 @@ public partial class LibraryViewModel : ViewModelBase
         SaveLibrary();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"'{card.Name}' categories changed: '{before}' -> '{after}'.");
-        StatusMessage = $"Updated categories for \"{card.Name}\" to {after}";
+        StatusMessage = $"Updated categories for \"{card.Name}\" to {after}.";
     }
 
     /// <summary>
@@ -852,7 +845,7 @@ public partial class LibraryViewModel : ViewModelBase
         SaveLibrary();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"'{card.Name}' category changed: '{oldCategory}' -> '{card.Category}'.");
-        StatusMessage = $"Updated category for \"{card.Name}\" to {card.Category}";
+        StatusMessage = $"Updated category for \"{card.Name}\" to {card.Category}.";
     }
 
     /// <summary>
@@ -867,9 +860,8 @@ public partial class LibraryViewModel : ViewModelBase
     }
 
     /// <summary>Keeps the size the player left the details window at, for the next one to open at.</summary>
-    private void RememberGameDetailsSize(Views.GameDetailsDialog dlg)
+    private void RememberGameDetailsSize((double Width, double Height)? size)
     {
-        var size = dlg.SizeToRemember;
         double? width = size?.Width, height = size?.Height;
         if (_settings.GameDetailsWidth == width && _settings.GameDetailsHeight == height) return;
         _settings.GameDetailsWidth = width;

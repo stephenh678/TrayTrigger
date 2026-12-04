@@ -20,7 +20,6 @@ public class SteamAppDetails
     public string ShortDescription { get; set; } = string.Empty;
     public string? HeaderImageUrl { get; set; }
     public string? CapsuleImageUrl { get; set; }
-    public string? PosterImageUrl { get; set; }
     public string? CoverImagePath { get; set; }
     [JsonIgnore]
     public string StoreUrl => !string.IsNullOrWhiteSpace(AppId) ? $"https://store.steampowered.com/app/{AppId}" : string.Empty;

@@ -170,7 +170,7 @@ public partial class GameEditViewModel
         }
     }
 
-    public string SteamAppIdDisplay => !string.IsNullOrEmpty(SteamAppId) ? $"Steam AppID: {SteamAppId}" : string.Empty;
+    public string SteamAppIdDisplay => !string.IsNullOrEmpty(SteamAppId) ? $"Steam App ID: {SteamAppId}" : string.Empty;
     public bool HasSteamAppId => !string.IsNullOrWhiteSpace(SteamAppId);
 
     public bool IsRefreshingMetadata

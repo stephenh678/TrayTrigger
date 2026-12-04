@@ -100,7 +100,7 @@ public partial class ModernDialog : Window
             case DialogIconType.Delete:
                 IconBadge.Background = AppPalette.Brush("BrushDangerWash");
                 IconBadge.BorderBrush = AppPalette.Brush("BrushDangerBorder");
-                IconGlyph.Text = "";
+                IconGlyph.Text = Glyphs.Delete;
                 IconGlyph.Foreground = AppPalette.Brush("BrushDanger");
                 if (Application.Current?.TryFindResource("ModernDangerButton") is Style dangerStyle)
                 {
@@ -111,7 +111,7 @@ public partial class ModernDialog : Window
             case DialogIconType.Warning:
                 IconBadge.Background = AppPalette.Brush("BrushWarningWash");
                 IconBadge.BorderBrush = AppPalette.Brush("BrushWarningBorder");
-                IconGlyph.Text = "";
+                IconGlyph.Text = Glyphs.Warning;
                 IconGlyph.Foreground = AppPalette.Brush("BrushWarning");
                 if (Application.Current?.TryFindResource("ModernAccentButton") is Style warnStyle)
                 {
@@ -122,7 +122,7 @@ public partial class ModernDialog : Window
             case DialogIconType.Info:
                 IconBadge.Background = AppPalette.Brush("BrushAccentWash");
                 IconBadge.BorderBrush = AppPalette.Brush("BrushBorderAccent");
-                IconGlyph.Text = "";
+                IconGlyph.Text = Glyphs.Info;
                 IconGlyph.Foreground = (Brush)Application.Current.FindResource("BrushAccentText");
                 if (Application.Current?.TryFindResource("ModernAccentButton") is Style infoStyle)
                 {
@@ -133,7 +133,7 @@ public partial class ModernDialog : Window
             case DialogIconType.Power:
                 IconBadge.Background = AppPalette.Brush("BrushDangerWash");
                 IconBadge.BorderBrush = AppPalette.Brush("BrushDangerBorder");
-                IconGlyph.Text = "";
+                IconGlyph.Text = Glyphs.PowerButton;
                 IconGlyph.Foreground = AppPalette.Brush("BrushDanger");
                 if (Application.Current?.TryFindResource("ModernDangerButton") is Style powerDangerStyle)
                 {
@@ -145,7 +145,7 @@ public partial class ModernDialog : Window
             default:
                 IconBadge.Background = AppPalette.Brush("BrushAccentWash");
                 IconBadge.BorderBrush = AppPalette.Brush("BrushBorderAccent");
-                IconGlyph.Text = "";
+                IconGlyph.Text = Glyphs.Unknown;
                 IconGlyph.Foreground = (Brush)Application.Current.FindResource("BrushAccentText");
                 if (Application.Current?.TryFindResource("ModernAccentButton") is Style questStyle)
                 {

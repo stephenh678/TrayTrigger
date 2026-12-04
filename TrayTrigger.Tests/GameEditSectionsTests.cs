@@ -153,7 +153,7 @@ public class GameEditSectionsTests : IDisposable
         vm.SaveCommand.Execute(null);
 
         // Under the field that was refused, and only that one.
-        Assert.Contains("numeric", vm.SteamAppIdError);
+        Assert.Contains("is a number", vm.SteamAppIdError);
         Assert.Null(vm.PreLaunchScriptError);
         Assert.Null(vm.PreLaunchTimeoutError);
 
@@ -221,11 +221,11 @@ public class GameEditSectionsTests : IDisposable
 
         Assert.True(vm.CanExpandProfileSummary);
         Assert.Equal(GameEditViewModel.ProfileSummaryCollapsedLines, vm.VisibleProfileSummaryLines.Count);
-        Assert.Equal("Show 5 more", vm.ProfileSummaryToggleText);
+        Assert.Equal("Show 5 More", vm.ProfileSummaryToggleText);
 
         vm.ToggleProfileSummaryCommand.Execute(null);
         Assert.Equal(9, vm.VisibleProfileSummaryLines.Count);
-        Assert.Equal("Show fewer", vm.ProfileSummaryToggleText);
+        Assert.Equal("Show Fewer", vm.ProfileSummaryToggleText);
     });
 
 }

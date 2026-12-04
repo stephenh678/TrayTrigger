@@ -29,7 +29,7 @@ public static class HelpCommands
     {
         if (p is string url && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            ShellOpen.Open(url, "Help", url);
+            ShellOpen.Open(url, "Help", "the web page");
         }
     });
 }

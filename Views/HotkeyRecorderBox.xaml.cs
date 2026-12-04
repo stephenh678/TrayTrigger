@@ -130,6 +130,7 @@ public partial class HotkeyRecorderBox : UserControl
     {
         Message = string.Empty;
         HasMessage = false;
+        InlineMessage.Text = string.Empty;
         InlineMessage.Visibility = Visibility.Collapsed;
     }
 

@@ -103,7 +103,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
         {
             // Not "no profile": the lookup itself failed. Creating one now could shadow a profile
             // that is there, and everything captured against it would be wrong.
-            return new WriteOutcome("", noDetails, noRecords, $"Could not look up the driver profile for {exeName}: {findError}");
+            return new WriteOutcome("", noDetails, noRecords, $"Couldn't look up the driver profile for {exeName}: {findError}");
         }
 
         bool created = false;
@@ -113,7 +113,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
             // how the driver is told about an executable it has never seen.
             profile = session.CreateProfileForExecutable(ProfileNameFor(gameName, exeName), exeName, out string? createError);
             if (profile == null)
-                return new WriteOutcome("", noDetails, noRecords, $"Could not create a driver profile for {exeName}: {createError}");
+                return new WriteOutcome("", noDetails, noRecords, $"Couldn't create a driver profile for {exeName}: {createError}");
             created = true;
         }
 
@@ -176,7 +176,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
         {
             // Nothing reached disk, so the records describe a write that did not happen. Returning
             // them would leave the game claiming an override it does not have.
-            LoggingService.Warn("Dlss", $"Saving DLSS settings for {exeName} failed: {saveError}");
+            LoggingService.Error("Dlss", $"Saving DLSS settings for {exeName} failed: {saveError}");
             return new WriteOutcome("", noDetails, noRecords, $"The driver refused to save the settings: {saveError}");
         }
 
@@ -352,7 +352,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
 
         if (anythingChanged && !session.Save(out string? saveError))
         {
-            LoggingService.Warn("Dlss", $"Saving the DLSS undo failed: {saveError}");
+            LoggingService.Error("Dlss", $"Saving the DLSS undo failed: {saveError}");
             return new DlssOperationResult(false, $"The driver refused to save the change: {saveError}", details, records);
         }
 
@@ -459,7 +459,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
         {
             var profile = FindProfile(session, group.First(), out string? findError);
             if (profile == null && findError != null)
-                return DlssOperationResult.Failure($"Could not look up the driver profile for {group.Key}: {findError}");
+                return DlssOperationResult.Failure($"Couldn't look up the driver profile for {group.Key}: {findError}");
             profiles[group.Key] = profile;
 
             foreach (var record in group)
@@ -475,7 +475,7 @@ public sealed class DlssOverrideService(IDrsBackend backend)
 
                 var current = session.GetSetting(profile, record.SettingId, out string? readError);
                 if (current == null && readError != null)
-                    return DlssOperationResult.Failure($"Could not read setting 0x{record.SettingId:X8} for {group.Key}: {readError}");
+                    return DlssOperationResult.Failure($"Couldn't read setting 0x{record.SettingId:X8} for {group.Key}: {readError}");
 
                 planned.Add((record,
                     StillOursToUndo(current, record) ? DlssSettingOutcome.AlreadyCorrect

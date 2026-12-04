@@ -42,9 +42,9 @@ The Saved section at the top of the flyout keeps combinations you use again, exa
 
 ## Clearing, and what the filter did
 
-- **Clear**, at the top, resets every group. **clear** beside a group's heading resets just that group.
+- **Clear**, at the top, resets every group. **Clear** beside a group's heading resets just that group.
 - Under the count at the top, the flyout says what the ticks did: "Showing 3 of 9" is 3 tools out of the 9 the current tab and filter box would show.
-- The ticks are kept between sessions, so a filter you set stays on until you clear it. The button shows how many are on, and a list the filter has emptied says so and offers **Clear Filters**.
+- The ticks are kept between sessions, so a filter you set stays on until you clear it. The button shows how many are on, and a list the filter has emptied says "Hidden by your filters", as the Library does, and offers **Clear Filters**. When the search box alone finds nothing, it says "No tools match" instead.
 - Leaving the Tools page clears the filter box, but not the ticks.
 
 The Library's filter is the same flyout; see Filtering the library.

@@ -30,7 +30,6 @@
         </Border>
         <!-- Shown here unless the host sets ShowInlineMessage="False" and places its own TextBlock
              bound to Message / MessageBrush / HasMessage - a 160 px box wraps a sentence badly. -->
-        <TextBlock x:Name="InlineMessage" FontSize="{DynamicResource FontSizeBody}" Margin="0,3,0,0" TextWrapping="Wrap" Visibility="Collapsed"
-                   Foreground="{DynamicResource BrushDanger}"/>
+        <TextBlock x:Name="InlineMessage" Style="{StaticResource FieldErrorText}" Margin="0,3,0,0" Visibility="Collapsed"/>
     </StackPanel>
 </UserControl>

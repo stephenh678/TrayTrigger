@@ -59,16 +59,7 @@ public class RawgService
     /// the "Get free key" buttons open it.</summary>
     public const string KeyPageUrl = "https://rawg.io/apidocs";
 
-    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15)
-    })
-    {
-        // Everything these calls fetch is buffered in memory. JSON is kilobytes and a poster a few
-        // megabytes, so a response past this is a broken or hostile server, not a bigger image.
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = TimeSpan.FromSeconds(10)
-    };
+    private static readonly HttpClient HttpClient = MetadataHttpLimits.CreateClient(TimeSpan.FromSeconds(10));
 
     private static readonly string DefaultCacheFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -181,7 +172,7 @@ public class RawgService
 
     /// <summary>
     /// Fetches a game's RAWG detail by its RAWG id - the remembered-match path. Served from the
-    /// disk cache unless <paramref name="forceRefresh"/> (the manual "Refresh metadata" action).
+    /// disk cache unless <paramref name="forceRefresh"/> (the manual "Refresh Poster & Game Info" action).
     /// </summary>
     public async Task<RawgLookupResult> GetByIdAsync(int rawgId, string apiKey, bool forceRefresh = false, CancellationToken ct = default)
     {

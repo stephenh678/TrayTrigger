@@ -94,7 +94,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushWarningBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="5,1"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
             <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMissing}" Value="True">
@@ -344,7 +344,7 @@
                     </Border>
 
                     <Border Grid.Column="3" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                            CornerRadius="{DynamicResource RadiusSmall}" Padding="7,2" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBadge}" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}"/>
                     </Border>
@@ -388,11 +388,11 @@
                            FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Tools" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                <TextBlock Text="Launch the programs you use alongside your games, like Discord, Vortex or MSI Afterburner"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+                <TextBlock Style="{StaticResource PageTitle}" Text="Tools"/>
+                <TextBlock Style="{StaticResource PageSubtitle}">
+                    <Run Text="Launch the programs you use alongside your games, like Discord, Vortex or MSI Afterburner."/>
+                    <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tools/overview">How Tools work</Hyperlink>
+                </TextBlock>
             </StackPanel>
         </DockPanel>
 
@@ -516,8 +516,7 @@
             <!-- List header, pinned above the rows: click a column to sort by it, again to reverse it; drag a column's right edge
                  to resize it, double-click it to fit; right-click for Size Column to Fit, Size All Columns to Fit and Reset
                  Column Widths. As the Library's Details List (ToolsView.Columns.cs, ListColumnHeader). -->
-            <Border Grid.Row="0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                    BorderThickness="0,0,0,1" Padding="10,8" Margin="0,0,16,6" CornerRadius="{DynamicResource RadiusSmall}"
+            <Border Grid.Row="0" Style="{StaticResource ListHeaderBar}" Margin="0,0,16,6"
                     ContextMenuOpening="ToolsHeader_ContextMenuOpening"
                     Visibility="{Binding ShowListHeader, Converter={StaticResource BoolToVis}}">
                 <Border.ContextMenu>
@@ -721,12 +720,9 @@
                     BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1.5" Background="{DynamicResource BrushDialogCard}"
                     Visibility="{Binding ShowEmptyLibrary, Converter={StaticResource BoolToVis}}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                               Foreground="{DynamicResource BrushAccentText}" HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                    <TextBlock Text="No tools yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                    <TextBlock Style="{StaticResource DescriptionText}" Text="Drop a program (.exe), a script (.bat, .cmd, .ps1) or a shortcut anywhere on this page, or use Add Tool. For a Microsoft Store app, use Browse Start Menu and drag the app here. Nothing is scanned: a tool is just a saved shortcut you can launch from here, the tray or a hotkey." MaxWidth="520" TextAlignment="Center"
-                               FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,18"/>
+                    <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE90F;" Foreground="{DynamicResource BrushAccentText}"/>
+                    <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No tools yet"/>
+                    <TextBlock Style="{StaticResource EmptyStateText}" Text="Drop a program (.exe), a script (.bat, .cmd, .ps1) or a shortcut anywhere on this page, or use Add Tool. For a Microsoft Store app, use Browse Start Menu and drag the app here. Nothing is scanned: a tool is just a saved shortcut you can launch from here, the tray or a hotkey." Margin="0,6,0,18"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button AutomationProperties.Name="Add Tool" Command="{Binding AddToolCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0">
                             <StackPanel Orientation="Horizontal">
@@ -748,36 +744,32 @@
             <!-- Favorites tab with no favorites yet -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Visibility="{Binding ShowFavoritesEmpty, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="&#xE006;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                           Foreground="{DynamicResource BrushFavorite}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                <TextBlock Text="No favorites yet" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Click the heart on any tool to add it to your Favorites."
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE006;" Foreground="{DynamicResource BrushFavorite}"/>
+                <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No favorites yet"/>
+                <TextBlock Style="{StaticResource EmptyStateText}" Text="Click the heart on any tool to add it to your Favorites."/>
             </StackPanel>
 
             <!-- Tools exist, but this search / tab shows none -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                           Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                <TextBlock Text="No tools match" FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing in this tab matches your filter. Press Esc to clear the filter box, or pick another tab." MaxWidth="520" TextAlignment="Center"
-                           FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-                <!-- A filter kept from an earlier run can empty the list on its own: say so, and offer the way out. -->
-                <StackPanel Visibility="{Binding IsEmptyBecauseOfFilters, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center">
-                    <TextBlock Style="{StaticResource DescriptionText}" Text="The filters you have set hide your tools. Filters stay put between sessions; the filter button shows how many are on." MaxWidth="520" TextAlignment="Center"
-                               FontFamily="{DynamicResource AppFont}" Margin="0,6,0,10"/>
-                    <Button Content="Clear Filters" Command="{Binding Filter.ClearCommand}" HorizontalAlignment="Center"
-                            Style="{StaticResource ModernAccentButton}"/>
-                </StackPanel>
+                <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE721;"/>
+                <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No tools match"/>
+                <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing in this tab matches your filter. Press Esc to clear the filter box, or pick another tab."/>
+            </StackPanel>
+
+            <!-- Filtered to nothing, as on the Library: a filter kept from an earlier run can empty the list on its own,
+                 so say so, and offer the way out. -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsEmptyBecauseOfFilters, Converter={StaticResource BoolToVis}}">
+                <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE71C;" Foreground="{DynamicResource BrushAccentText}"/>
+                <TextBlock Style="{StaticResource EmptyStateTitle}" Text="Hidden by your filters"/>
+                <TextBlock Style="{StaticResource EmptyStateText}" Text="You have tools, but none of them match the filters you have set. Filters stay put between sessions - the filter button shows how many are on." Margin="0,6,0,16"/>
+                <Button Content="Clear Filters" Command="{Binding Filter.ClearCommand}" HorizontalAlignment="Center"
+                        Style="{StaticResource ModernAccentButton}"/>
             </StackPanel>
         </Grid>
 
         <!-- 5. Status Bar -->
-        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                   FontFamily="{DynamicResource AppFont}" TextTrimming="CharacterEllipsis" Margin="2,8,0,0"/>
+        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}" Margin="2,8,0,0"/>
     </Grid>
 </UserControl>

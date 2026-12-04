@@ -398,27 +398,10 @@
                  Sits at the content-area level (not inside any one section's grid) so it renders
                  over whichever section is visible. Offset above the undo toast's anchor point so
                  the two don't overlap if both happen to be visible at once. -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,70"
-                    Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5"
-                    CornerRadius="{DynamicResource RadiusCard}" Padding="16,10" Panel.ZIndex="100">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                </Border.Effect>
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsLaunchToastVisible}" Value="True">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
+            <Border Style="{StaticResource FloatingToast}" Margin="0,0,0,70" Visibility="{Binding IsLaunchToastVisible, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding LaunchToastIcon}" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}" Margin="0,0,10,0" VerticalAlignment="Center"
-                               Foreground="{DynamicResource BrushAccent}"/>
-                    <TextBlock Text="{Binding LaunchToastMessage}" Foreground="{DynamicResource BrushTextPrimary}"
-                               FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <TextBlock Style="{StaticResource FloatingToastIcon}" Text="{Binding LaunchToastIcon}"/>
+                    <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding LaunchToastMessage}"/>
                     <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissLaunchToastCommand}"
                             Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
  AutomationProperties.Name="Dismiss"/>

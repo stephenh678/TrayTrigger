@@ -153,7 +153,7 @@ public sealed partial class ThemeService
         catch (Exception ex)
         {
             // A theme must never stop the app starting: whatever is on screen stays, and Settings says why.
-            FallbackReason = $"The theme could not be applied ({ex.Message}).";
+            FallbackReason = "The theme couldn't be applied. The log has the details.";
             LoggingService.Error("Theme", $"Applying theme '{id}' failed: {ex.Message}", ex);
             return false;
         }
@@ -467,7 +467,7 @@ public sealed partial class ThemeService
         catch (Exception ex)
         {
             LoggingService.Warn("Theme", $"Deleting the theme {name} failed: {ex.Message}");
-            return new DeleteOutcome(false, $"The theme could not be deleted: {ex.Message}", removed);
+            return new DeleteOutcome(false, "The theme couldn't be deleted. The log has the details.", removed);
         }
 
         LoggingService.Info("Theme", $"Deleted the theme {name} ({removed} file(s), {(kept ? "to the Recycle Bin" : "for good: the Recycle Bin is off")}).");

@@ -25,9 +25,8 @@
 
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <!-- The tool's name, live as it is edited; the title bar already says "Edit Tool". -->
-            <TextBlock Text="{Binding HeadingText}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource BrushTextPrimary}"/>
-            <TextBlock Text="Its name, category and icon, and how the program starts"
-                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,2,0,0"/>
+            <TextBlock Style="{StaticResource DialogTitle}" Text="{Binding HeadingText}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Style="{StaticResource DescriptionText}" Text="Its name, category and icon, and how the program starts" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- The sections, in Edit Game's boxed row (its Identity & Library / Artwork / ... strip): Launch (the tool, how it starts,
@@ -51,8 +50,7 @@
                       Visibility="{Binding IsLaunchTab, Converter={StaticResource BoolToVis}}">
             <StackPanel Margin="0,0,6,0">
                 <!-- CARD 1: IDENTITY -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="Tool" Margin="0,0,0,10"/>
 
@@ -128,8 +126,7 @@
                 </Border>
 
                 <!-- CARD 2: LAUNCH -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="Launch" Margin="0,0,0,2"/>
                         <Button Style="{StaticResource HelpLinkButton}" Content="How Tools work" Margin="0,0,0,10"
@@ -191,8 +188,7 @@
                 </Border>
 
                 <!-- CARD 3: HOTKEY -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="Hotkey" Margin="0,0,0,10"/>
                         <StackPanel x:Name="ToolHotkeyRow">
@@ -204,9 +200,8 @@
                                     <TextBlock Style="{StaticResource HintText}" Text="Click the box and press the keys (Ctrl, Alt or Shift plus a key, or F1-F24 alone). Works anywhere in Windows. Clear it for none."/>
                                 </StackPanel>
                             </DockPanel>
-                            <TextBlock Text="{Binding Message, ElementName=ToolHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=ToolHotkeyBox}"
-                                       Visibility="{Binding HasMessage, ElementName=ToolHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding Message, ElementName=ToolHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=ToolHotkeyBox}" Margin="0,6,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -219,10 +214,11 @@
             <StackPanel Margin="0,0,6,0">
                 <!-- A program only: a script has pre-launch scripts, and a Store app can't be told apart when it's already running.
                      One choice of three, in the app's checkboxes: ticking one clears the others, and clearing an action falls back to Do nothing. -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="With Games" Margin="0,0,0,10"/>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="With Games" Margin="0,0,0,2"/>
+                        <Button Style="{StaticResource HelpLinkButton}" Content="How starting and closing tools works" Margin="0,0,0,10"
+                                Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="tools/start_with_games"/>
                         <TextBlock Text="When I launch a game" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                         <CheckBox Content="Do nothing (default)" IsChecked="{Binding LeaveAlone}"
                                   Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
@@ -256,16 +252,13 @@
                                       Style="{StaticResource ModernCheckBox}"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Started again once your last game has closed, unless you've opened it yourself in the meantime." Margin="24,3,0,6"/>
                         </StackPanel>
-                        <Button AutomationProperties.Name="Learn more about starting and closing tools with games" Style="{StaticResource HelpLinkButton}"
-                                Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="tools/start_with_games"/>
                     </StackPanel>
                 </Border>
 
                 <!-- WHICH GAMES: every game, or only those in the collections picked. A card of its own, so the limit is seen
                      rather than found at the foot of the With Games text. The collections show as pills (the app's accent
                      pill), so a limited tool reads as limited at a glance. Greyed out until Start or Close is chosen. -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource CardTitle}" Text="Which Games" Margin="0,0,0,4"/>
                         <TextBlock Style="{StaticResource HintText}" Text="Every game, or only the games in the collections you choose." Margin="0,0,0,10"/>
@@ -317,13 +310,11 @@
         <DockPanel Grid.Row="3" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
-                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0" MinWidth="90"/>
+                        Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"/>
                 <Button Content="_Save Changes" Command="{Binding SaveCommand}" IsDefault="True"
-                        Style="{StaticResource ModernAccentButton}" MinWidth="120"/>
+                        Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
             </StackPanel>
-            <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource BrushDanger}" FontSize="{DynamicResource FontSizeBody}"
-                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
-                       Visibility="{Binding HasValidationMessage, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource FieldErrorText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
         </DockPanel>
     </Grid>
 </Window>

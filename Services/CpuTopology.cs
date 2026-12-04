@@ -151,7 +151,7 @@ public sealed class CpuTopology
     /// <summary>The menu wording of a choice, Title Case, as the library's right-click menu shows it.</summary>
     public static string MenuLabel(CpuAffinityMode mode) => mode switch
     {
-        CpuAffinityMode.Default => "All Cores (Windows default)",
+        CpuAffinityMode.Default => "All Cores (Windows Default)",
         CpuAffinityMode.Auto => "Auto (Recommended)",
         CpuAffinityMode.PerformanceCoresOnly => "Performance Cores Only",
         CpuAffinityMode.VCacheCores => "3D V-Cache Cores",

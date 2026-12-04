@@ -17,6 +17,8 @@ public partial class GameDetailsViewModel
 {
     private readonly ActivityService? _activity;
     private readonly Action? _openActivityAction;
+    private readonly Action? _openPlayStatsAction;
+    private ICommand? _openPlayStats;
     private readonly CancellationTokenSource _backgroundWork = new();
 
     // --- Developer and publisher, as one row when they are the same company ---
@@ -201,4 +203,15 @@ public partial class GameDetailsViewModel
         RequestClose?.Invoke();
         _openActivityAction?.Invoke();
     }, () => _openActivityAction != null);
+
+    /// <summary>Play Stats has this game to show: it has playtime. A game never played isn't in Play Stats' list, so it would open on every game.</summary>
+    public bool CanSeeInPlayStats => _openPlayStatsAction != null && Game.CumulativePlaytimeMinutes > 0;
+
+    /// <summary>Closes the page and opens Play Stats on this game, all its playtime.</summary>
+    public ICommand OpenPlayStatsCommand => _openPlayStats ??= new RelayCommand(() =>
+    {
+        if (!CanLeave()) return;
+        RequestClose?.Invoke();
+        _openPlayStatsAction?.Invoke();
+    }, () => CanSeeInPlayStats);
 }

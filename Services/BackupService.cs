@@ -243,7 +243,7 @@ public sealed class BackupService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            throw new InvalidDataException($"This backup can't be read: {ex.Message}", ex);
+            throw new InvalidDataException("This backup can't be read. The log has the details.", ex);
         }
 
         using (zip)
@@ -257,7 +257,7 @@ public sealed class BackupService
             }
             catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException)
             {
-                throw new InvalidDataException($"This backup is damaged and can't be read: {ex.Message}", ex);
+                throw new InvalidDataException("This backup is damaged and can't be read.", ex);
             }
             if (manifest == null) throw new InvalidDataException(NotABackup);
             if (manifest.FormatVersion > BackupManifest.CurrentFormatVersion)
@@ -470,7 +470,7 @@ public sealed class BackupService
             WriteSettings(restoredSettings, Path.Combine(_storage.BaseDirectory, "settings.json"));
 
             LoggingService.Info("Restore", $"Restored {games.Count} game(s), {tools.Count} tool(s), {scripts} script file(s) and {art} art file(s) from the backup made {manifest?.CreatedUtc.ToLocalTime():g} on {manifest?.MachineName}. "
-                + $"{report.Relinked} game(s) re-linked through their launcher, {report.Moved} path(s) moved, {report.StillMissing.Count} game(s) not found{(keysLost ? "; API keys need entering again" : "")}.");
+                + $"{EnglishText.Count(report.Relinked, "game")} re-linked through their launcher, {EnglishText.Count(report.Moved, "path")} moved, {EnglishText.Count(report.StillMissing.Count, "game")} not found{(keysLost ? "; API keys need entering again" : "")}.");
             if (report.StillMissing.Count > 0 && LoggingService.IsVerboseEnabled)
             {
                 LoggingService.Verbose("Restore", $"Not found on this PC: {string.Join(", ", report.StillMissing)}.");
@@ -480,7 +480,7 @@ public sealed class BackupService
         catch (Exception ex)
         {
             LoggingService.Error("Restore", $"Restoring from the backup failed: {ex.Message}", ex);
-            return new RestoreResult(false, manifest, safety, null, false, ex.Message);
+            return new RestoreResult(false, manifest, safety, null, false, ex is InvalidDataException ? ex.Message : "The log has the details.");
         }
         finally
         {

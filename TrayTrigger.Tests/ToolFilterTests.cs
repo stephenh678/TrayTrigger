@@ -208,6 +208,23 @@ public class ToolFilterTests : IDisposable
     }
 
     [Fact]
+    public void ASearchThatFindsNothing_IsNoMatches_EvenWithATickOn()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var vm = NewTools(new AppSettings(), Program("A", t => t.IsFavorite = true), Program("B"));
+            Option(vm, "status:favorite").IsChecked = true;
+
+            // The box alone empties the list: clearing the ticks wouldn't bring anything back.
+            vm.SearchText = "zzz";
+
+            Assert.Empty(Shown(vm));
+            Assert.False(vm.IsEmptyBecauseOfFilters);
+            Assert.True(vm.ShowNoMatches);
+        });
+    }
+
+    [Fact]
     public void AFilterThatHidesTheFavorites_IsNotReadAsNoFavoritesYet()
     {
         WpfTestHost.Run(() =>
@@ -221,7 +238,7 @@ public class ToolFilterTests : IDisposable
 
             Assert.Empty(Shown(vm));
             Assert.False(vm.ShowFavoritesEmpty);
-            Assert.True(vm.ShowNoMatches);
+            Assert.False(vm.ShowNoMatches);
             Assert.True(vm.IsEmptyBecauseOfFilters);
         });
     }

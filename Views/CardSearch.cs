@@ -195,7 +195,7 @@ public static class CardSearch
         terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Everything a person can read in an element: TextBlock text, string content and headers (check
+    /// Exposed for tests: everything a person can read in an element, as the search reads it: TextBlock text, string content and headers (check
     /// boxes, buttons, radio buttons), and string tooltips. Walks the logical tree, so collapsed rows
     /// count too. What's typed into a TextBox isn't included - an API key shouldn't match a search.
     /// </summary>

@@ -375,8 +375,8 @@ public class ScriptLibraryService
         }
 
         // The file type's own editor, else Notepad.
-        if (ShellOpen.Open(p, "Scripts", $"{p} with its editor", verb: "edit", quiet: true)) return;
-        ShellOpen.Open(SystemExecutables.Notepad, "Scripts", $"{p} in Notepad", arguments: $"\"{p}\"");
+        if (ShellOpen.Open(p, "Scripts", $"{Path.GetFileName(p)} in its editor", verb: "edit", quiet: true)) return;
+        ShellOpen.Open(SystemExecutables.Notepad, "Scripts", $"{Path.GetFileName(p)} in Notepad", arguments: $"\"{p}\"");
     }
 
     /// <summary>Opens the scripts folder in Explorer, creating and populating it first if needed.</summary>
@@ -386,5 +386,5 @@ public class ScriptLibraryService
         ShellOpen.OpenFolder(ScriptsDirectory, "Scripts", "the scripts folder");
     }
 
-    private static void RevealInExplorer(string path) => ShellOpen.Reveal(path, "Scripts", $"{path} in Explorer");
+    private static void RevealInExplorer(string path) => ShellOpen.Reveal(path, "Scripts", $"{Path.GetFileName(path)} in Explorer");
 }

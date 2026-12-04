@@ -25,7 +25,7 @@ public class SystemTweakToggleTests
             IsAvailable = available
         },
         new SystemTweaksService(() => new AppSettings(), () => { }),
-        _ => { });
+        (_, _) => { });
 
     [Fact]
     public void BusyRow_KeepsItsButtonEnabled()

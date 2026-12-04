@@ -19,7 +19,7 @@ internal static class GameFolder
             string? targetPath = game.ExecutablePath;
             if (File.Exists(targetPath))
             {
-                ShellOpen.Reveal(targetPath, category, $"the folder for '{game.Name}'");
+                ShellOpen.Reveal(targetPath, category, $"the folder for \"{game.Name}\"");
             }
             else if (Directory.Exists(game.WorkingDirectory))
             {
@@ -28,20 +28,22 @@ internal static class GameFolder
                 // still passes Directory.Exists, and Explorer shows Documents for it instead.
                 if (LinkedDirectory.Resolve(game.WorkingDirectory, out string folder) == LinkedDirectoryState.BrokenLink)
                 {
-                    LoggingService.Warn(category, $"Cannot open the folder for '{game.Name}': '{game.WorkingDirectory}' links to a folder or drive that no longer exists.");
-                    Views.ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "Folder Not Found",
+                    LoggingService.Error(category, $"Cannot open the folder for '{game.Name}': '{game.WorkingDirectory}' links to a folder or drive that no longer exists.");
+                    DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Folder Not Found",
                         $"The folder for \"{game.Name}\" no longer exists.",
                         $"{game.WorkingDirectory} points to a folder or drive that has been removed or isn't connected.");
                 }
                 else
                 {
-                    ShellOpen.OpenFolder(folder, category, $"the folder for '{game.Name}'");
+                    ShellOpen.OpenFolder(folder, category, $"the folder for \"{game.Name}\"");
                 }
             }
         }
         catch (Exception ex)
         {
-            LoggingService.Warn(category, $"Error opening folder: {ex.Message}");
+            LoggingService.Error(category, $"Couldn't open the folder for '{game.Name}'", ex);
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Open It",
+                $"Couldn't open the folder for \"{game.Name}\".", "The log has the details.");
         }
     }
 }

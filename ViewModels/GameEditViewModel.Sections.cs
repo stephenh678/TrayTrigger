@@ -94,7 +94,7 @@ public partial class GameEditViewModel
     /// <summary>The fields Save can reject, so the dialog can bring the right one into view.</summary>
     public enum EditField
     {
-        SteamAppId, PreLaunchScript, PostExitScript, PreLaunchTimeout, CpuCoresDelay,
+        SteamAppId, PreLaunchScript, PostExitScript, PreLaunchTimeout, CpuCoresDelay, Title,
         // Where a link from elsewhere in the app lands (ShowField): the setting itself, or the card that holds the area.
         LaunchHotkey, RunOptionsCard, ProfileCard, DlssCard, DisplayCard, ScriptsCard
     }
@@ -125,8 +125,6 @@ public partial class GameEditViewModel
         return field;
     }
 
-    internal bool HasFieldToShow => _fieldToShow != null;
-
     /// <summary>The field <see cref="ShowField"/> asked for, until the panel has shown it (see <see cref="TakeFieldToShow"/>).</summary>
     internal EditField? PendingField => _fieldToShow;
 
@@ -135,7 +133,7 @@ public partial class GameEditViewModel
 
     internal static GameEditSection SectionOf(EditField field) => field switch
     {
-        EditField.SteamAppId => GameEditSection.Identity,
+        EditField.SteamAppId or EditField.Title => GameEditSection.Identity,
         EditField.CpuCoresDelay => GameEditSection.Performance,
         EditField.LaunchHotkey or EditField.RunOptionsCard => GameEditSection.Launch,
         EditField.ProfileCard or EditField.DlssCard => GameEditSection.Performance,
@@ -167,6 +165,7 @@ public partial class GameEditViewModel
     public string? PostExitScriptError => ErrorFor(EditField.PostExitScript);
     public string? PreLaunchTimeoutError => ErrorFor(EditField.PreLaunchTimeout);
     public string? CpuCoresDelayError => ErrorFor(EditField.CpuCoresDelay);
+    public string? TitleError => ErrorFor(EditField.Title);
 
     private string? ErrorFor(EditField field) => _fieldError is { } e && e.Field == field ? e.Message : null;
 
@@ -190,6 +189,7 @@ public partial class GameEditViewModel
         EditField.PreLaunchScript => nameof(PreLaunchScriptError),
         EditField.PostExitScript => nameof(PostExitScriptError),
         EditField.PreLaunchTimeout => nameof(PreLaunchTimeoutError),
+        EditField.Title => nameof(TitleError),
         _ => nameof(CpuCoresDelayError),
     };
 

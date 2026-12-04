@@ -218,7 +218,7 @@ public static class StutterCheckService
         }
         var d = slow[0];
         items.Add(new("refresh_rate", $"{d.Title} is running at {d.RefreshRateHz} Hz, offers {d.MaxRefreshRateHz} Hz",
-            "A driver update or a new cable can leave a monitor at a lower rate than it offers. Windows lets you set it under Display > Advanced display." + (slow.Count > 1 ? $" {slow.Count - 1} more display(s) are below their best too." : ""),
+            "A driver update or a new cable can leave a monitor at a lower rate than it offers. Windows lets you set it under Display > Advanced display." + (slow.Count > 1 ? $" {EnglishText.Count(slow.Count - 1, "more display")} {(slow.Count == 2 ? "is" : "are")} below their best too." : ""),
             StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Display Settings", "ms-settings:display-advanced"));
     }
 
@@ -286,7 +286,7 @@ public static class StutterCheckService
         var d = full[0];
         string what = d.DriveLetter.Equals(inputs.WindowsDriveLetter, StringComparison.OrdinalIgnoreCase) ? "the Windows drive" : "a game drive";
         items.Add(new("drive_space", $"{d.DriveLetter} is nearly full: {d.FreeGigabytes:0} GB of {d.TotalGigabytes:0} GB free",
-            $"That's {what}. Shader caches, the pagefile and game patches all write there, and a drive this full makes an SSD slower and leaves Windows juggling. Free up 10 % or so: Settings > System > Storage shows what's taking the space." + (full.Count > 1 ? $" {full.Count - 1} more drive(s) are nearly full too." : ""),
+            $"That's {what}. Shader caches, the pagefile and game patches all write there, and a drive this full makes an SSD slower and leaves Windows juggling. Free up 10 % or so: Settings > System > Storage shows what's taking the space." + (full.Count > 1 ? $" {EnglishText.Count(full.Count - 1, "more drive")} {(full.Count == 2 ? "is" : "are")} nearly full too." : ""),
             StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Storage Settings", "ms-settings:storagesense"));
     }
 

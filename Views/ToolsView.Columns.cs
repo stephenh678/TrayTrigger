@@ -78,7 +78,7 @@ public partial class ToolsView
     {
         // The star (16 + 6), the name, the admin icon and MISSING tag beside it, 10 at the end, and a little over.
         ToolListColumns.Title => 22 + Text(t.Name, "FontSizeBody", FontWeights.SemiBold) + 10 + 12
-            + (t.RunAsAdmin ? 8 + Text("", "FontSizeBody", FontWeights.Normal) + 4 : 0) + (t.IsMissing ? ListColumnHeader.Badge(this, "MISSING") : 0),
+            + (t.RunAsAdmin ? 8 + Text(Glyphs.Shield, "FontSizeBody", FontWeights.Normal) + 4 : 0) + (t.IsMissing ? ListColumnHeader.Badge(this, "MISSING") : 0),
         ToolListColumns.Type => Text(t.TypeLabel, "FontSizeBody", FontWeights.Normal) + 8,
         ToolListColumns.Category => Text(t.Category, "FontSizeBadge", FontWeights.Normal) + 14 + 2 + 8,
         ToolListColumns.WithGames => Text(t.WithGamesColumn, "FontSizeBody", FontWeights.Normal) + 8,

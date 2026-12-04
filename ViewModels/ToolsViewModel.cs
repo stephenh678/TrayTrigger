@@ -23,7 +23,7 @@ namespace TrayTrigger.ViewModels;
 /// three views. Follows the Library's look and workflow where it applies, and none of its game
 /// features (no sessions, profiles, scripts, playtime or metadata). See docs/apps-section-plan.md.
 /// </summary>
-public sealed class ToolsViewModel : ViewModelBase
+public sealed class ToolsViewModel : StatusPageViewModel
 {
     private readonly StorageService _storage;
     private readonly IconExtractorService _icons;
@@ -37,9 +37,9 @@ public sealed class ToolsViewModel : ViewModelBase
 
     private string _selectedCategory;
     private string _searchText = string.Empty;
-    private string _statusMessage = string.Empty;
 
     public ToolsViewModel(StorageService storage, IconExtractorService icons, ShortcutService shortcuts, ToolLauncherService launcher, XboxScannerService xboxScanner, AppSettings settings)
+        : base("Tools")
     {
         _storage = storage;
         _icons = icons;
@@ -117,7 +117,7 @@ public sealed class ToolsViewModel : ViewModelBase
     /// would show some, but a tick box is hiding them. Drives the "Clear Filters" button in the empty
     /// state, so a filter kept from an earlier run can never read as tools that went missing.
     /// </summary>
-    public bool IsEmptyBecauseOfFilters => HasAnyTools && Filter.HasActiveFilters && IsFilteredEmpty;
+    public bool IsEmptyBecauseOfFilters => HasAnyTools && Filter.HasActiveFilters && IsFilteredEmpty && CountForFilterSummary().InView > 0;
 
     /// <summary>Clears every filter tick: the empty state's escape hatch and the flyout's button.</summary>
     public void ClearFilters() => Filter.ClearAll();
@@ -259,7 +259,7 @@ public sealed class ToolsViewModel : ViewModelBase
 
     /// <summary>The order runs A to Z or oldest first: what the Up arrow means, as on the Library page.</summary>
     public bool IsSortAscending => ToolCatalog.IsNaturallyAscending(SelectedSortOption) ^ IsSortReversed;
-    public string SortDirectionGlyph => IsSortAscending ? "" : "";
+    public string SortDirectionGlyph => IsSortAscending ? Glyphs.Up : Glyphs.Down;
     public string SortDirectionToolTip => IsSortAscending ? "Ascending order. Click to reverse it" : "Descending order. Click to reverse it";
 
     private ICommand? _reverseSortCommand;
@@ -298,11 +298,6 @@ public sealed class ToolsViewModel : ViewModelBase
     public bool IsSmallIconsView => ViewMode == ToolCatalog.ViewSmallIcons;
     public bool IsListView => ViewMode == ToolCatalog.ViewList;
 
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set { if (SetProperty(ref _statusMessage, value ?? string.Empty)) LoggingService.Shown("Tools status", value); }
-    }
 
     public bool HasAnyTools => Tools.Count > 0;
     public bool IsFilteredEmpty => FilteredTools.IsEmpty;
@@ -310,9 +305,10 @@ public sealed class ToolsViewModel : ViewModelBase
     public bool ShowFavoritesEmpty => HasAnyTools && IsFilteredEmpty && SearchText.Trim().Length == 0
         && !Filter.HasActiveFilters
         && string.Equals(SelectedCategory, LibraryConstants.FavoritesCategory, StringComparison.OrdinalIgnoreCase);
-    public bool ShowNoMatches => HasAnyTools && IsFilteredEmpty && !ShowFavoritesEmpty;
+    /// <summary>The search or tab shows none. Not when the filters alone empty the list: that has its own "Hidden by your filters", as on the Library.</summary>
+    public bool ShowNoMatches => HasAnyTools && IsFilteredEmpty && !ShowFavoritesEmpty && !IsEmptyBecauseOfFilters;
     public bool ShowListHeader => IsListView && !IsFilteredEmpty;
-    public string ToolCountDisplay => Tools.Count == 1 ? "1 tool" : $"{Tools.Count} tools";
+    public string ToolCountDisplay => EnglishText.Count(Tools.Count, "tool");
 
     /// <summary>Every tool's launch hotkey, for MainViewModel's single registration pass.</summary>
     public IEnumerable<HotkeyBinding> HotkeyBindings => Tools.Select(c => ToolCatalog.HotkeyBindingFor(c.Tool));
@@ -369,7 +365,7 @@ public sealed class ToolsViewModel : ViewModelBase
         RefreshView();
         if (!string.IsNullOrWhiteSpace(_storage.ToolsLoadWarning))
         {
-            StatusMessage = _storage.ToolsLoadWarning;
+            ShowProblem(_storage.ToolsLoadWarning);
         }
     }
 
@@ -527,11 +523,7 @@ public sealed class ToolsViewModel : ViewModelBase
     /// Opens Windows' Applications folder (shell:AppsFolder), every app in the Start menu, so one can be
     /// dragged onto the page. The only way to add a Store app, which has no .exe for Add Tool to pick.
     /// </summary>
-    private void OpenAppsFolder()
-    {
-        if (!ShellOpen.OpenFolder("shell:AppsFolder", "Tools", "the Applications folder"))
-            StatusMessage = "Couldn't open the Applications folder.";
-    }
+    private void OpenAppsFolder() => ShellOpen.OpenFolder("shell:AppsFolder", "Tools", "the Applications folder");
 
     /// <summary>Files dropped on the Tools page (or anywhere on the window while it is showing).</summary>
     public void HandleDrop(string[] files) => AddFiles(files.Where(f => !string.IsNullOrWhiteSpace(f)));
@@ -611,7 +603,7 @@ public sealed class ToolsViewModel : ViewModelBase
 
             // The same program with other arguments is a different tool (cmd.exe running another script).
             var duplicate = Tools.FirstOrDefault(c => ToolCatalog.IsSameLaunch(c.Tool, tool));
-            if (duplicate != null && !ModernDialog.Confirm(
+            if (duplicate != null && !DialogHost.Current.Confirm(
                     owner,
                     "Tool Already Added",
                     $"\"{duplicate.Name}\" is already in Tools.",
@@ -641,7 +633,7 @@ public sealed class ToolsViewModel : ViewModelBase
 
         if (skipped.Count > 0)
         {
-            ModernDialog.ShowWarning(
+            DialogHost.Current.ShowWarning(
                 owner,
                 "Not Added",
                 skipped.Count == 1 ? "This wasn't added to Tools:" : "These weren't added to Tools:",
@@ -757,7 +749,7 @@ public sealed class ToolsViewModel : ViewModelBase
                 LoggingService.Info("Tools", $"'{card.Name}' was removed or Tools was turned off before it launched; not launching.");
                 return;
             }
-            _ = DispatchAsync(card, target);
+            DispatchAsync(card, target).LogFailures("Tools");
         };
         timer.Start();
     }
@@ -773,7 +765,7 @@ public sealed class ToolsViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Error("Tools", $"Launch of tool '{card.Name}' threw: {ex.Message}", ex);
-            result = new ToolLaunchResult(ToolLaunchOutcome.Failed, ex.Message);
+            result = new ToolLaunchResult(ToolLaunchOutcome.Failed, "Windows couldn't start it. The log has the details.");
         }
         finally
         {
@@ -789,7 +781,7 @@ public sealed class ToolsViewModel : ViewModelBase
             case ToolLaunchOutcome.Started:
             case ToolLaunchOutcome.ActivatedRunning:
                 RecordUsed(card.Id);
-                StatusMessage = $"Launched {card.Name}";
+                StatusMessage = $"Launched \"{card.Name}\".";
                 LaunchPopup?.LaunchDispatched(card.Id);
                 break;
 
@@ -825,11 +817,11 @@ public sealed class ToolsViewModel : ViewModelBase
             default:
             {
                 HideLaunchNotice?.Invoke();
-                string message = result.Error ?? "The tool couldn't be started.";
-                StatusMessage = $"Error: {message}";
+                string message = result.Error ?? "Windows couldn't start it. The log has the details.";
+                ShowProblem($"Couldn't launch \"{card.Name}\". {message}");
                 if (LaunchPopup?.TryShowFailure(target, message, "Open TrayTrigger", action: null) != true)
                 {
-                    ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "Launch Error", message);
+                    DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Launch the Tool", message);
                 }
                 break;
             }
@@ -843,7 +835,7 @@ public sealed class ToolsViewModel : ViewModelBase
             // Nothing to locate: a Store app lives where Windows installs it, or not at all.
             if (LaunchPopup?.TryShowFailure(target, "Its Store app isn't installed any more.", "Open TrayTrigger", action: null) != true)
             {
-                ModernDialog.ShowWarning(
+                DialogHost.Current.ShowWarning(
                     WindowHelper.ActiveOwner(),
                     "Store App Not Installed",
                     $"\"{card.Name}\" isn't installed for this Windows user any more.",
@@ -852,7 +844,7 @@ public sealed class ToolsViewModel : ViewModelBase
             return;
         }
 
-        if (LaunchPopup?.TryShowFailure(target, "Its program wasn't found.", "Locate program...", () => Locate(card)) != true)
+        if (LaunchPopup?.TryShowFailure(target, "Its program wasn't found.", "Locate Program...", () => Locate(card)) != true)
         {
             PromptLocate(card);
         }
@@ -860,7 +852,7 @@ public sealed class ToolsViewModel : ViewModelBase
 
     private void PromptLocate(ToolCardViewModel card)
     {
-        bool locate = ModernDialog.Confirm(
+        bool locate = DialogHost.Current.Confirm(
             WindowHelper.ActiveOwner(),
             "Tool Program Missing",
             $"The program for \"{card.Name}\" was not found.",
@@ -885,7 +877,7 @@ public sealed class ToolsViewModel : ViewModelBase
         string? problem = ToolCatalog.ValidateTarget(dialog.FileName);
         if (problem != null)
         {
-            ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "Can't Use This File", $"This file can't be used because {problem}.");
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Can't Use This File", $"This file can't be used because {problem}.");
             return;
         }
 
@@ -932,8 +924,7 @@ public sealed class ToolsViewModel : ViewModelBase
         var before = ToolChanges.Capture(card.Tool);
         string iconBefore = card.Tool.IconPath;
         DateTime? iconTimeBefore = IconFileTime(iconBefore);
-        var dialog = new ToolEditDialog(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke());
-        if (dialog.ShowDialog() == true)
+        if (DialogHost.Current.EditTool(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke()))
         {
             card.Refresh();
             CommitChanges($"Saved \"{card.Name}\"");
@@ -945,14 +936,12 @@ public sealed class ToolsViewModel : ViewModelBase
 
     public void Rename(ToolCardViewModel card)
     {
-        var dialog = new QuickInputDialog("Rename Tool", "Rename Tool", $"Enter a new name for \"{card.Name}\":", card.Name)
-        {
-            Owner = WindowHelper.ActiveOwner()
-        };
-        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.ResultValue))
+        string? name = DialogHost.Current.AskText("Rename Tool", "Rename Tool", $"Type a new name for \"{card.Name}\":", card.Name,
+            validate: typed => typed.Length == 0 ? "Type a name for the tool." : null);
+        if (!string.IsNullOrWhiteSpace(name))
         {
             var before = ToolChanges.Capture(card.Tool);
-            card.Tool.Name = dialog.ResultValue.Trim();
+            card.Tool.Name = name.Trim();
             card.RefreshState();
             CommitChanges($"Renamed to \"{card.Name}\"");
             RecordEdit(card, before);
@@ -961,12 +950,11 @@ public sealed class ToolsViewModel : ViewModelBase
 
     public void ChangeCategory(ToolCardViewModel card)
     {
-        var dialog = QuickInputDialog.ChangeCategory($"\"{card.Name}\"", card.Category, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
-        dialog.Owner = WindowHelper.ActiveOwner();
-        if (dialog.ShowDialog() == true)
+        string? picked = DialogHost.Current.AskCategory($"\"{card.Name}\"", card.Category, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
+        if (picked != null)
         {
             var before = ToolChanges.Capture(card.Tool);
-            card.Tool.Category = ToolCatalog.NormalizeCategory(dialog.ResultValue);
+            card.Tool.Category = ToolCatalog.NormalizeCategory(picked);
             card.RefreshState();
             CommitChanges($"Moved \"{card.Name}\" to {card.Category}");
             RecordEdit(card, before);
@@ -999,21 +987,21 @@ public sealed class ToolsViewModel : ViewModelBase
         if (card.IsStoreApp) return;
         if (File.Exists(card.TargetPath))
         {
-            ShellOpen.Reveal(card.TargetPath, "Tools", $"the folder for '{card.Name}'");
+            ShellOpen.Reveal(card.TargetPath, "Tools", $"the folder for \"{card.Name}\"");
             return;
         }
         string? folder = Path.GetDirectoryName(card.TargetPath);
         if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
         {
-            ShellOpen.OpenFolder(folder, "Tools", $"the folder for '{card.Name}'");
+            ShellOpen.OpenFolder(folder, "Tools", $"the folder for \"{card.Name}\"");
             return;
         }
-        StatusMessage = $"The folder for \"{card.Name}\" no longer exists.";
+        ShowProblem($"Couldn't open the folder for \"{card.Name}\": it no longer exists.");
     }
 
     public void Remove(ToolCardViewModel card)
     {
-        bool confirmed = ModernDialog.ConfirmDelete(
+        bool confirmed = DialogHost.Current.ConfirmDelete(
             WindowHelper.ActiveOwner(),
             "Remove Tool",
             $"Remove \"{card.Name}\" from Tools?",
@@ -1144,12 +1132,11 @@ public sealed class ToolsViewModel : ViewModelBase
     {
         var cards = _selectedTools.ToList();
         if (cards.Count == 0) return;
-        var dialog = QuickInputDialog.ChangeCategory($"the {cards.Count} selected tools", ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
+        string? picked = DialogHost.Current.AskCategory($"the {cards.Count} selected tools", ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
             ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
-        dialog.Owner = WindowHelper.ActiveOwner();
-        if (dialog.ShowDialog() != true) return;
+        if (picked == null) return;
 
-        string category = ToolCatalog.NormalizeCategory(dialog.ResultValue);
+        string category = ToolCatalog.NormalizeCategory(picked);
         var edits = cards.Select(c => (c, ToolChanges.Capture(c.Tool))).ToList();
         foreach (var card in cards)
         {
@@ -1187,7 +1174,7 @@ public sealed class ToolsViewModel : ViewModelBase
             return;
         }
 
-        bool confirmed = ModernDialog.ConfirmDelete(
+        bool confirmed = DialogHost.Current.ConfirmDelete(
             WindowHelper.ActiveOwner(),
             "Remove Tools",
             $"Remove {cards.Count} tools from Tools?",

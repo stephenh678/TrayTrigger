@@ -119,9 +119,9 @@ public partial class GameEditViewModel
 
     public ICommand ChooseHeroCommand => _chooseHero ??= new RelayCommand(ChooseHero);
     public ICommand UseAutomaticHeroCommand => _useAutoHero ??= new RelayCommand(UseAutomaticHero, () => _heroCustom);
-    public ICommand FindHeroAgainCommand => _findHero ??= new RelayCommand(() => _ = FindHeroAgainAsync(), () => !IsRefreshingMetadata && !_heroCustom);
+    public ICommand FindHeroAgainCommand => _findHero ??= new AsyncRelayCommand(() => FindHeroAgainAsync(), () => !IsRefreshingMetadata && !_heroCustom);
     public ICommand UseAutomaticPosterCommand => _useAutoPoster ??= new RelayCommand(UseAutomaticPoster, () => _posterCustom);
-    public ICommand FindPosterAgainCommand => _findPoster ??= new RelayCommand(() => _ = FindPosterAgainAsync(), () => !IsRefreshingMetadata && !_posterCustom);
+    public ICommand FindPosterAgainCommand => _findPoster ??= new AsyncRelayCommand(FindPosterAgainAsync, () => !IsRefreshingMetadata && !_posterCustom);
     public ICommand UseAutomaticIconCommand => _useAutoIcon ??= new RelayCommand(UseAutomaticIcon, () => _iconCustom);
     private ICommand? _chooseHero, _useAutoHero, _findHero, _useAutoPoster, _findPoster, _useAutoIcon;
 
@@ -145,7 +145,7 @@ public partial class GameEditViewModel
         _heroCustom = false;
         UpdateHeroPreview();
         // Nothing found yet for the game: look, so the card shows what Automatic gives.
-        if (!HasHeroPreview) _ = FindHeroAgainAsync();
+        if (!HasHeroPreview) FindHeroAgainAsync().LogFailures("GameEdit");
     }
 
     /// <summary>Looks again for the automatic banner (Steam's, then SteamGridDB's), whatever was found or not found before.</summary>
@@ -162,8 +162,8 @@ public partial class GameEditViewModel
         }
         catch (Exception ex)
         {
-            ShowProblem($"Could not look for a hero banner: {ex.Message}");
-            LoggingService.Warn("GameEdit", $"Banner look-up failed: {ex.Message}");
+            ShowProblem("Couldn't look for a hero banner. Check your internet connection and try again.");
+            LoggingService.Error("GameEdit", $"Banner look-up failed: {ex.Message}");
         }
         finally
         {
@@ -177,7 +177,7 @@ public partial class GameEditViewModel
     {
         ResetCover();
         if (UrlProtocolHelper.IsValidSteamAppId(SteamAppId?.Trim()) || !string.IsNullOrWhiteSpace(Name))
-            _ = FindPosterAgainAsync();
+            FindPosterAgainAsync().LogFailures("GameEdit");
     }
 
     /// <summary>Fetches the poster again: from Steam for a game with an App ID, otherwise from SteamGridDB by name (with a key).</summary>

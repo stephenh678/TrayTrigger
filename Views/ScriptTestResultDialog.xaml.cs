@@ -21,7 +21,7 @@ public partial class ScriptTestResultDialog : Window
         var r = report.Result;
         string which = report.IsPreLaunch ? "Pre-launch" : "Post-exit";
 
-        HeadingText.Text = !r.Started ? $"{which} script could not be run"
+        HeadingText.Text = !r.Started ? $"{which} script couldn't be run"
             : r.TimedOut ? $"{which} script timed out and was stopped"
             : r.ExitCode == 0 ? $"{which} script finished with exit code 0"
             : $"{which} script exited with code {r.ExitCode}";
@@ -51,8 +51,8 @@ public partial class ScriptTestResultDialog : Window
         }
         if (notes.Count > 0)
         {
-            NoteText.Text = string.Join("\n\n", notes);
-            NoteBorder.Visibility = Visibility.Visible;
+            Note.Text = string.Join("\n\n", notes);
+            Note.Visibility = Visibility.Visible;
         }
 
         OutputBox.Text = string.IsNullOrEmpty(r.Output) ? "(no output)" : r.Output;

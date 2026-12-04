@@ -115,7 +115,7 @@ public partial class ProcessLauncherService
                 LoggingService.Warn("Launcher", $"Could not re-apply DLSS settings for '{game.Name}': {result.Error ?? "the driver refused"}.");
                 if (_dlssProblemNoted.TryAdd(game.Id, 0))
                     ActivityService.Add(ActivityLevel.Problem, $"{game.Name}: the NVIDIA driver refused DLSS Override",
-                        subject: game.Name, detail: result.Error, groupKey: $"dlss.refused|{game.Id}");
+                        subject: game.Name, detail: "The game started without it. The log has the details.", groupKey: $"dlss.refused|{game.Id}");
             }
             else if (!result.WasAlreadyCorrect)
             {

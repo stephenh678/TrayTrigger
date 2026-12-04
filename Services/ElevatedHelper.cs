@@ -137,7 +137,7 @@ internal static class ElevatedHelper
         catch (Exception ex)
         {
             LoggingService.Warn("Elevated", $"The elevated step failed: {ex.Message}");
-            return new ElevatedResult(false, false, "The elevated step could not be run.");
+            return new ElevatedResult(false, false, "The elevated step couldn't be run.");
         }
     }
 
@@ -145,7 +145,7 @@ internal static class ElevatedHelper
     internal static ElevatedResult Interpret(int registryCount, ElevatedExit run)
     {
         if (!run.Started)
-            return new ElevatedResult(registryCount == 0, false, "The administrator prompt was declined, or the elevated step could not be started.");
+            return new ElevatedResult(registryCount == 0, false, "The administrator prompt was declined, or the elevated step couldn't be started.");
         if (run.Code is not int code)
         {
             // Started and still running when the wait ended: it may yet make its changes, so nothing is known.
@@ -256,7 +256,7 @@ internal static class ElevatedHelper
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             LoggingService.Swallowed("Elevated", ex, "reading the .reg file; the step refuses it");
-            error = "could not be read";
+            error = "couldn't be read";
             return false;
         }
     }

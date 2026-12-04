@@ -1,6 +1,7 @@
 ﻿<Window x:Class="TrayTrigger.Views.ThemeEditDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:TrayTrigger.Services"
         xmlns:views="clr-namespace:TrayTrigger.Views"
         Title="{Binding WindowTitle}"
         Height="792" Width="940"
@@ -12,14 +13,6 @@
         FontFamily="{DynamicResource AppFont}">
 
     <Window.Resources>
-        <Style x:Key="DialogCardBorder" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
-            <Setter Property="Padding" Value="{StaticResource DialogCardPadding}"/>
-            <Setter Property="Margin" Value="{StaticResource DialogCardGap}"/>
-        </Style>
         <!-- The States strip in the preview: the shape of a small button, a row, and the caption under each. The colors are set where they are used. -->
         <Style x:Key="StateChip" TargetType="Border">
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
@@ -32,22 +25,16 @@
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
-        <Style x:Key="StateCaption" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+        <Style x:Key="StateCaption" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
             <Setter Property="Margin" Value="0,4,0,0"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style x:Key="PreviewBadge" TargetType="Border">
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
             <Setter Property="Margin" Value="8,0,0,0"/>
         </Style>
         <!-- A small caption above a group in the preview. -->
-        <Style x:Key="PreviewHeading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <Style x:Key="PreviewHeading" TargetType="TextBlock" BasedOn="{StaticResource CardSubLabel}">
             <Setter Property="Margin" Value="0,16,0,6"/>
         </Style>
         <!-- A game card in the preview, the library's own: 184 x 276, the cover cut to the poster's corners, the top and bottom shades,
@@ -77,7 +64,7 @@
                             </Border.Clip>
                             <Grid>
                                 <Border Background="{Binding ArtBrush}"/>
-                                <Image Source="{Binding Cover}" Stretch="UniformToFill" Opacity="0.45" RenderOptions.BitmapScalingMode="LowQuality"/>
+                                <Image Source="{Binding Cover}" Stretch="UniformToFill" Opacity="{StaticResource OpacityAmbientArt}" RenderOptions.BitmapScalingMode="LowQuality"/>
                                 <Border Background="{DynamicResource BrushScrim}"/>
                                 <Image Source="{Binding Cover}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -101,10 +88,10 @@
                         </Border>
                         <!-- As in the library: the launcher's logo, then the category pill. -->
                         <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Orientation="Horizontal" Margin="10,10,0,0">
-                            <Image Source="pack://application:,,,/Assets/LauncherLogos/local_games.png" Height="22.5" Stretch="Uniform" VerticalAlignment="Center"
+                            <Image Source="{views:LauncherLogo Local}" Height="22.5" Stretch="Uniform" VerticalAlignment="Center"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Border Background="{DynamicResource BrushScrim}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Height="19" Margin="5,0,0,0" VerticalAlignment="Center">
+                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextSecondary}" VerticalAlignment="Center"/>
                             </Border>
                         </StackPanel>
@@ -229,14 +216,21 @@
                 <RowDefinition Height="Auto"/> <!-- Footer -->
             </Grid.RowDefinitions>
 
+            <!-- The title and the line under it take the width the buttons leave, which grows with the text size and with
+                 Undo Randomize: a fixed gap kept for the buttons was overrun. -->
             <Grid Grid.Row="0" Margin="0,0,0,12">
-                <StackPanel HorizontalAlignment="Left" Margin="0,0,380,0">
-                    <TextBlock Text="{Binding HeadingText}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource BrushTextPrimary}"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" HorizontalAlignment="Left" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource DialogTitle}" Text="{Binding HeadingText}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Subtitle}" Margin="0,2,0,0"/>
+                    <Button Style="{StaticResource HelpLinkButton}" Content="How themes work, and how to make your own" HorizontalAlignment="Left" Margin="0,3,0,0"
+                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="general/themes"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                    <Button Content="Undo Randomize" Command="{Binding UndoRandomizeCommand}" Style="{StaticResource HelpLinkButton}" VerticalAlignment="Center" Margin="0,0,12,0"
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <Button Content="Undo Randomize" Command="{Binding UndoRandomizeCommand}" Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="0,0,8,0"
                             Visibility="{Binding CanUndoRandomize, Converter={StaticResource BoolToVis}}"
                             ToolTip="Put back everything from before the last Randomize" AutomationProperties.Name="Undo Randomize"/>
                     <Button Command="{Binding RandomizeCommand}" Style="{StaticResource ModernOutlineButton}"
@@ -266,9 +260,9 @@
 
                     <!-- LEFT: the name, and the picture -->
                     <StackPanel Grid.Column="0">
-                        <Border Style="{StaticResource DialogCardBorder}">
+                        <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
-                                <TextBlock Text="NAME" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
+                                <TextBlock Text="Name" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                                 <TextBox AutomationProperties.Name="Theme name" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" MaxLength="60"/>
                                 <TextBlock Text="Starts from" Margin="0,12,0,4" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
                                 <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
@@ -282,9 +276,9 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource DialogCardBorder}">
+                        <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
-                                <TextBlock Text="BACKGROUND PICTURE" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
+                                <TextBlock Text="Background Picture" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                                 <Border Height="110" CornerRadius="{DynamicResource RadiusControl}" Background="{DynamicResource BrushBackground}"
                                         BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1" ClipToBounds="True">
                                     <Grid>
@@ -343,11 +337,11 @@
 
                         <!-- Font and text size: both are the theme's own or follow Settings. Each has its own "From Settings" box, and the card's
                              Reset puts both back to following Settings. The slider waits a moment after it stops before the preview changes. -->
-                        <Border Style="{StaticResource DialogCardBorder}" Margin="0">
+                        <Border Style="{StaticResource DialogCard}" Margin="0">
                             <StackPanel>
                                 <Grid>
-                                    <TextBlock Text="FONT AND TEXT SIZE" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
-                                    <Button Content="Reset" Command="{Binding ResetTypeCommand}" Style="{StaticResource HelpLinkButton}"
+                                    <TextBlock Text="Font and Text Size" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+                                    <Button Content="Reset" Command="{Binding ResetTypeCommand}" Style="{StaticResource ModernOutlineButton}"
                                             HorizontalAlignment="Right" VerticalAlignment="Top"
                                             ToolTip="Both follow the font and the size from Settings again"
                                             Visibility="{Binding CanResetType, Converter={StaticResource BoolToVis}}"/>
@@ -406,14 +400,14 @@
 
                     <!-- RIGHT: the colors, and the corners -->
                     <StackPanel Grid.Column="2">
-                        <Border Style="{StaticResource DialogCardBorder}">
+                        <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
                                 <Grid>
-                                    <TextBlock Text="MAIN COLORS" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Main Colors" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                        <Button Content="Randomize" Command="{Binding RandomizeColorsCommand}" Style="{StaticResource HelpLinkButton}"
+                                        <Button Content="Randomize" Command="{Binding RandomizeColorsCommand}" Style="{StaticResource ModernOutlineButton}"
                                                 ToolTip="Try a random set of main colors. The text stays easy to read." AutomationProperties.Name="Randomize the colors"/>
-                                        <Button Content="Reset" Command="{Binding ResetColorsCommand}" Style="{StaticResource HelpLinkButton}" Margin="12,0,0,0"
+                                        <Button Content="Reset" Command="{Binding ResetColorsCommand}" Style="{StaticResource ModernOutlineButton}" Margin="8,0,0,0"
                                                 Visibility="{Binding ColorsDiffer, Converter={StaticResource BoolToVis}}"
                                                 ToolTip="Put the main colors back to how they were when this window opened" AutomationProperties.Name="Reset the colors"/>
                                     </StackPanel>
@@ -437,7 +431,7 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="OPTIONAL" Style="{StaticResource CardLabel}" Margin="0,12,0,4"/>
+                                <TextBlock Text="Optional" Style="{StaticResource CardSubLabel}" Margin="0,12,0,4"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -458,14 +452,14 @@
                         </Border>
 
                         <!-- The corner shapes: one shape and roundness for the theme, and under Customize one for each kind of corner. -->
-                        <Border Style="{StaticResource DialogCardBorder}" Margin="0">
+                        <Border Style="{StaticResource DialogCard}" Margin="0">
                             <StackPanel DataContext="{Binding Corners}">
                                 <Grid>
-                                    <TextBlock Text="CORNERS" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Corners" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                        <Button Content="Randomize" Command="{Binding DataContext.RandomizeCornersCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource HelpLinkButton}"
+                                        <Button Content="Randomize" Command="{Binding DataContext.RandomizeCornersCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource ModernOutlineButton}"
                                                 ToolTip="Try a random shape and size for the corners" AutomationProperties.Name="Randomize the corners"/>
-                                        <Button Content="Reset" Command="{Binding ResetCommand}" Style="{StaticResource HelpLinkButton}" Margin="12,0,0,0"
+                                        <Button Content="Reset" Command="{Binding ResetCommand}" Style="{StaticResource ModernOutlineButton}" Margin="8,0,0,0"
                                                 Visibility="{Binding DiffersFromDefault, Converter={StaticResource BoolToVis}}"
                                                 ToolTip="Put every corner back to the app's own" AutomationProperties.Name="Reset the corners"/>
                                     </StackPanel>
@@ -488,7 +482,7 @@
                                             AutomationProperties.Name="How round the corners are"/>
                                     <TextBlock Grid.Column="3" Text="{Binding RoundnessText}" IsEnabled="{Binding RoundnessEnabled}" Style="{StaticResource CornerNumber}"/>
                                 </Grid>
-                                <Button Content="{Binding CustomizeText}" Command="{Binding ToggleCustomizeCommand}" Style="{StaticResource HelpLinkButton}" Margin="0,10,0,0"
+                                <Button Content="{Binding CustomizeText}" Command="{Binding ToggleCustomizeCommand}" Style="{StaticResource ModernOutlineButton}" Margin="0,10,0,0" HorizontalAlignment="Left"
                                         AutomationProperties.Name="Choose a shape and size for each kind of corner"/>
                                 <StackPanel Visibility="{Binding ShowCustomize, Converter={StaticResource BoolToVis}}">
                                     <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False">
@@ -532,16 +526,15 @@
             <DockPanel Grid.Row="3" LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
-                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0" MinWidth="90"/>
+                            Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"/>
                     <Button Content="_Save Changes" Command="{Binding SaveCommand}" IsDefault="True" Click="SaveButton_Click"
-                            Style="{StaticResource ModernAccentButton}" MinWidth="120"/>
+                            Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
                 </StackPanel>
-                <Button DockPanel.Dock="Left" Content="Open File" Command="{Binding OpenFileCommand}" Style="{StaticResource ModernOutlineButton}" Margin="0,0,14,0"
+                <Button DockPanel.Dock="Left" Content="Open File" Command="{Binding OpenFileCommand}" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,14,0"
                         Visibility="{Binding CanOpenFile, Converter={StaticResource BoolToVis}}"
                         ToolTip="Show the theme file in Explorer, to change the colors this window does not cover"/>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource BrushDanger}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"
-                               Visibility="{Binding HasValidationMessage, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource FieldErrorText}"/>
                 </StackPanel>
             </DockPanel>
         </Grid>
@@ -550,7 +543,7 @@
         <Border x:Name="PreviewPanel" Grid.Column="1" Visibility="Collapsed" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1,0,0,0" Padding="18,18,22,18">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                    <TextBlock Text="LIVE PREVIEW" Style="{StaticResource CardLabel}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Live Preview" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
                     <TextBlock Style="{StaticResource HintText}" Text="Shows your colors, corners, text size and font. The app changes when you save."/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -594,13 +587,13 @@
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <TextBlock Text="A link" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center"/>
                                         <!-- The library's own badges: Playing, and the two readings of "isn't there" (Missing, Not installed). -->
-                                        <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="4,0" Margin="14,0,0,0">
+                                        <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPaddingCompact}" Margin="14,0,0,0">
                                             <TextBlock Style="{StaticResource BadgeText}" Text="▶ PLAYING" Foreground="{DynamicResource BrushSuccessText}"/>
                                         </Border>
-                                        <Border Background="{DynamicResource BrushWarningWash}" BorderBrush="{DynamicResource BrushWarningBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Margin="8,0,0,0">
+                                        <Border Background="{DynamicResource BrushWarningWash}" BorderBrush="{DynamicResource BrushWarningBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0">
                                             <TextBlock Style="{StaticResource BadgeText}" Text="MISSING" Foreground="{DynamicResource BrushWarning}"/>
                                         </Border>
-                                        <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Margin="8,0,0,0">
+                                        <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0">
                                             <TextBlock Style="{StaticResource BadgeText}" Text="NOT INSTALLED" Foreground="{DynamicResource BrushInfoText}"/>
                                         </Border>
                                     </StackPanel>
@@ -608,7 +601,7 @@
                             </Border>
 
                             <!-- Game cards at the library's own size: a card at rest, one under the mouse and one selected. -->
-                            <TextBlock Text="GAME CARDS" Style="{StaticResource PreviewHeading}"/>
+                            <TextBlock Text="Game Cards" Style="{StaticResource PreviewHeading}"/>
                             <ItemsControl ItemsSource="{Binding Samples}" ItemTemplate="{StaticResource PreviewPosterCard}" Focusable="False" IsTabStop="False">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -617,7 +610,7 @@
                                 </ItemsControl.ItemsPanel>
                             </ItemsControl>
 
-                            <TextBlock Text="IN A DIALOG" Style="{StaticResource PreviewHeading}"/>
+                            <TextBlock Text="In a Dialog" Style="{StaticResource PreviewHeading}"/>
                             <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="12">
                                 <StackPanel>
@@ -628,7 +621,7 @@
 
                             <!-- The looks a control takes on that cannot all be shown at once with a mouse: side by side, so the
                                  colors can be compared, and so a keyboard user sees them too. -->
-                            <TextBlock Text="STATES" Style="{StaticResource PreviewHeading}"/>
+                            <TextBlock Text="States" Style="{StaticResource PreviewHeading}"/>
                             <UniformGrid Columns="3">
                                 <StackPanel Margin="0,0,8,8">
                                     <StackPanel Orientation="Horizontal">

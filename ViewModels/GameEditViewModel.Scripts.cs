@@ -57,7 +57,7 @@ public partial class GameEditViewModel
         try
         {
             var result = await Task.Run(() => GameScriptService.TestRun(path, probe, phase, playtime));
-            StatusMessage = null;
+            StatusMessage = string.Empty;
             ScriptTestCompleted?.Invoke(new ScriptTestReport(isPreLaunch, path, result, RunScriptsAsAdmin, RunScriptsHidden));
         }
         finally
@@ -309,7 +309,8 @@ public partial class GameEditViewModel
         }
         catch (Exception ex)
         {
-            ShowProblem($"Could not create the script: {ex.Message}");
+            LoggingService.Error("GameEdit", $"Creating the script '{path}' failed: {ex.Message}", ex);
+            ShowProblem("Couldn't create the script. The log has the details.");
             return;
         }
 

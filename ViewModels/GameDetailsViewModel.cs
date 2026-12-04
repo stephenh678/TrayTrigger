@@ -103,7 +103,7 @@ public partial class GameDetailsViewModel : ViewModelBase
             return _rawgStatus switch
             {
                 RawgLookupStatus.Unauthorized => "RAWG rejected the API key. Check the key in Settings › Library & Art.",
-                RawgLookupStatus.Failed => "Could not reach RAWG. Check your internet connection and try again.",
+                RawgLookupStatus.Failed => "Couldn't reach RAWG. Check your internet connection and try again.",
                 _ => $"RAWG has no entry matching \"{RawgSearchName}\". Use Change Match to search RAWG yourself, or switch back to Steam.",
             };
         }
@@ -194,7 +194,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(ShowFreshness));
                 OnMediaDetailsChanged();
                 // Steam may only have linked the game now: a banner looked for by name is looked for by id.
-                if (value != null && _heroImage == null) _ = LoadHeroAsync();
+                if (value != null && _heroImage == null) LoadHeroAsync().LogFailures("GameDetails");
             }
         }
     }
@@ -447,7 +447,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         return tags;
     }
 
-    /// <summary>"Open on RAWG" - the RAWG counterpart of the Steam Store button, shown while
+    /// <summary>"Open the RAWG Page" - the RAWG counterpart of the Steam store links, shown while
     /// RAWG is the active source. Targets the game's own rawg.io page (the same as the
     /// attribution link), so it always lands on the page the data came from rather than on
     /// whichever storefront RAWG happens to list first.</summary>
@@ -577,7 +577,7 @@ public partial class GameDetailsViewModel : ViewModelBase
     public ICommand LaunchWithoutChangesCommand { get; }
     private readonly Action<GameEntry>? _launchWithoutChangesAction;
     public ICommand EditGameCommand { get; }
-    public ICommand DeleteGameCommand { get; }
+    public ICommand RemoveGameCommand { get; }
 
     /// <summary>
     /// A session is being tracked for this game (the card's PLAYING badge) as the dialog opens.
@@ -639,8 +639,10 @@ public partial class GameDetailsViewModel : ViewModelBase
         HeroArtService? heroArt = null,
         ActivityService? activity = null,
         Action? openActivityAction = null,
-        Action<GameEntry>? launchWithoutChangesAction = null)
+        Action<GameEntry>? launchWithoutChangesAction = null,
+        Action? openPlayStatsAction = null)
     {
+        _openPlayStatsAction = openPlayStatsAction;
         _launchWithoutChangesAction = launchWithoutChangesAction;
         _activity = activity;
         _openActivityAction = openActivityAction;
@@ -675,13 +677,13 @@ public partial class GameDetailsViewModel : ViewModelBase
         SelectRawgSourceCommand = new RelayCommand(() => SetSource(MetadataSource.Rawg), () => CanToggleSource);
         ChangeMatchCommand = new RelayCommand(ChangeMatch, () => CanChangeMatch);
         OpenRawgPageCommand = new RelayCommand(() => ExecuteOpenUrl(RawgUrl));
-        RefreshNowCommand = new RelayCommand(() => _ = RefreshNowAsync(), () => !IsRefreshingNow);
+        RefreshNowCommand = new AsyncRelayCommand(RefreshNowAsync, () => !IsRefreshingNow);
         ToggleFavoriteCommand = new RelayCommand(() => IsFavorite = !IsFavorite);
         LaunchGameCommand = new RelayCommand(ExecuteLaunch);
         LaunchWithoutChangesCommand = new RelayCommand(ExecuteLaunchWithoutChanges, () => _launchWithoutChangesAction != null);
         EditGameCommand = new RelayCommand(() => ShowSettings(), () => CanEdit);
         SelectTabCommand = new RelayCommand(p => { if (p is GameDetailsTab tab) SelectedTab = tab; else if (p is string name && Enum.TryParse(name, out GameDetailsTab parsed)) SelectedTab = parsed; });
-        DeleteGameCommand = new RelayCommand(ExecuteDelete);
+        RemoveGameCommand = new RelayCommand(ExecuteRemove);
         CloseGameCommand = new RelayCommand(() => { if (!CanLeave()) return; RequestClose?.Invoke(); _closeGameAction?.Invoke(Game); }, () => IsPlaying);
         ForceCloseCommand = new RelayCommand(() => { if (!CanLeave()) return; RequestClose?.Invoke(); _forceCloseAction?.Invoke(Game); }, () => IsPlaying);
         OpenStorePageCommand = new RelayCommand(ExecuteOpenStorePage, () => !string.IsNullOrWhiteSpace(StoreUrl));
@@ -698,14 +700,14 @@ public partial class GameDetailsViewModel : ViewModelBase
 
         // Paint from the cache (above), then re-fetch behind it only when the entry is older
         // than the configured refresh interval (or missing).
-        _ = LoadDetailsAsync();
+        LoadDetailsAsync().LogFailures("GameDetails");
 
-        _ = LoadHeroAsync();
+        LoadHeroAsync().LogFailures("GameDetails");
 
         // When RAWG is the active source on open (a non-Steam game preferring it), fetch it too.
         if (IsRawgActive)
         {
-            _ = EnsureRawgLoadedAsync();
+            EnsureRawgLoadedAsync().LogFailures("GameDetails");
         }
     }
 
@@ -745,7 +747,7 @@ public partial class GameDetailsViewModel : ViewModelBase
 
         if (IsRawgActive)
         {
-            _ = EnsureRawgLoadedAsync();
+            EnsureRawgLoadedAsync().LogFailures("GameDetails");
         }
 
         RaiseSourceDependentChanged();
@@ -771,7 +773,7 @@ public partial class GameDetailsViewModel : ViewModelBase
             return;
 
         string key = _rawgApiKey;
-        var dialog = new Views.GameMatchPickerDialog(
+        var hit = DialogHost.Current.PickMatch(
             "Change RAWG Match",
             $"Pick the RAWG entry for “{Game.Name}”. The choice is remembered for this game.",
             Game.Name,
@@ -782,27 +784,27 @@ public partial class GameDetailsViewModel : ViewModelBase
                 string? empty = status switch
                 {
                     RawgLookupStatus.Unauthorized => "RAWG rejected the API key. Check it in Settings › Library & Art.",
-                    RawgLookupStatus.Failed => "Could not reach RAWG. Check your internet connection and try again.",
+                    RawgLookupStatus.Failed => "Couldn't reach RAWG. Check your internet connection and try again.",
                     _ => null,
                 };
-                return new Views.MatchPickerResult(
-                    hits.Select(h => new Views.MatchPickerHit(h.Id.ToString(), h.Name, h.Subtitle)).ToList(), empty);
+                return new MatchPickerResult(
+                    hits.Select(h => new MatchPickerHit(h.Id.ToString(), h.Name, h.Subtitle)).ToList(), empty);
             },
             attributionLabel: "Data from RAWG",
             attributionUrl: "https://rawg.io");
 
-        if (dialog.ShowDialog() != true || dialog.SelectedHit == null || !int.TryParse(dialog.SelectedHit.Id, out int rawgId))
+        if (hit == null || !int.TryParse(hit.Id, out int rawgId))
             return;
 
         Game.RawgId = rawgId;
         _saveGame?.Invoke(Game);
-        LoggingService.Info("GameDetails", $"'{Game.Name}' manually matched to RAWG id {rawgId} ('{dialog.SelectedHit.Name}').");
+        LoggingService.Info("GameDetails", $"'{Game.Name}' manually matched to RAWG id {rawgId} ('{hit.Name}').");
 
         _rawgDetails = null;
         _rawgAttempted = false;
         _rawgManualPick = true;
         RaiseSourceDependentChanged();
-        _ = EnsureRawgLoadedAsync();
+        EnsureRawgLoadedAsync().LogFailures("GameDetails");
     }
 
     /// <summary>
@@ -813,7 +815,7 @@ public partial class GameDetailsViewModel : ViewModelBase
     /// </summary>
     private void ChangeSteamMatch()
     {
-        var dialog = new Views.GameMatchPickerDialog(
+        var hit = DialogHost.Current.PickMatch(
             "Change Steam Match",
             $"Pick the Steam store listing for “{Game.Name}”. Its details and poster art will be used for this game.",
             Game.Name,
@@ -821,25 +823,25 @@ public partial class GameDetailsViewModel : ViewModelBase
             async (query, ct) =>
             {
                 var matches = await _steamSearchService.SearchGamesAsync(query, ct);
-                return new Views.MatchPickerResult(
-                    matches.Select(m => new Views.MatchPickerHit(m.AppId, m.Name, $"App ID {m.AppId}")).ToList(),
+                return new MatchPickerResult(
+                    matches.Select(m => new MatchPickerHit(m.AppId, m.Name, $"App ID {m.AppId}")).ToList(),
                     null);
             });
 
-        if (dialog.ShowDialog() != true || dialog.SelectedHit == null || string.IsNullOrWhiteSpace(dialog.SelectedHit.Id))
+        if (hit == null || string.IsNullOrWhiteSpace(hit.Id))
             return;
 
-        string appId = dialog.SelectedHit.Id;
+        string appId = hit.Id;
         if (appId == Game.SteamAppId)
             return;
 
-        LoggingService.Info("GameDetails", $"'{Game.Name}' manually matched to Steam App ID {appId} ('{dialog.SelectedHit.Name}').");
+        LoggingService.Info("GameDetails", $"'{Game.Name}' manually matched to Steam App ID {appId} ('{hit.Name}').");
 
         // A previously cached (possibly wrong) result for this id must not be served back.
         SteamMetadataService.InvalidateCache(appId);
         Game.SteamAppId = appId;
         // The banner behind the name is the old listing's until it is looked for again under the new App ID.
-        _ = LoadHeroAsync(replace: true);
+        LoadHeroAsync(replace: true).LogFailures("GameDetails");
 
         // The Steam listing is the game's identity, so the RAWG side must describe the same
         // game: drop the old RAWG match and let it re-resolve from the new Steam title.
@@ -851,7 +853,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         Details = null;
         _replaceCoverOnNextLoad = true;
         _resyncRawgAfterSteamLoad = true;
-        _ = LoadDetailsAsync();
+        LoadDetailsAsync().LogFailures("GameDetails");
     }
 
     /// <summary>Set by a Steam rematch: once the new Steam title is known, re-resolve RAWG from
@@ -887,7 +889,7 @@ public partial class GameDetailsViewModel : ViewModelBase
             SteamMetadataService.InvalidateCache(match.AppId);
             Game.SteamAppId = match.AppId;
             _saveGame?.Invoke(Game);
-            _ = LoadHeroAsync(replace: true);
+            LoadHeroAsync(replace: true).LogFailures("GameDetails");
 
             Details = null;
             _replaceCoverOnNextLoad = true;
@@ -1129,7 +1131,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 {
                     _resyncRawgAfterSteamLoad = false;
                     if (CanToggleSource)
-                        _ = EnsureRawgLoadedAsync();
+                        EnsureRawgLoadedAsync().LogFailures("GameDetails");
                 }
                 return;
             }
@@ -1195,26 +1197,26 @@ public partial class GameDetailsViewModel : ViewModelBase
                 {
                     _resyncRawgAfterSteamLoad = false;
                     if (CanToggleSource)
-                        _ = EnsureRawgLoadedAsync();
+                        EnsureRawgLoadedAsync().LogFailures("GameDetails");
                 }
                 else if (_autoCategorize && CanToggleSource && LibraryConstants.IsEnrichableCategory(Game))
                 {
                     // Steam listed no genre: let RAWG's fill the category in the background,
                     // the same as the library's enrichment pass does.
-                    _ = EnsureRawgLoadedAsync();
+                    EnsureRawgLoadedAsync().LogFailures("GameDetails");
                 }
             }
             else if (_details == null && _activeSource == MetadataSource.Steam)
             {
                 // No Steam store page for this App ID. RAWG can still categorise it.
                 if (_autoCategorize && CanToggleSource && LibraryConstants.IsEnrichableCategory(Game))
-                    _ = EnsureRawgLoadedAsync();
+                    EnsureRawgLoadedAsync().LogFailures("GameDetails");
 
                 // Distinguish a real "Steam has no store data for this AppId" (delisted /
                 // region-locked) response from an actual transport/network failure.
                 ErrorMessage = noStoreData
                     ? $"Steam has no store page for App ID {targetAppId}. It may have been delisted or is region-locked."
-                    : $"Could not retrieve metadata from Steam for App ID {targetAppId}. Check internet connection.";
+                    : $"Couldn't get Steam's details for App ID {targetAppId}. Check your internet connection and try again.";
             }
         }
         catch (Exception ex)
@@ -1222,7 +1224,7 @@ public partial class GameDetailsViewModel : ViewModelBase
             LoggingService.Warn("GameDetails", $"Error loading Steam details for '{Game.Name}': {ex.Message}");
             if (loadVersion == _steamLoadVersion && _details == null && _activeSource == MetadataSource.Steam)
             {
-                ErrorMessage = $"Error loading Steam information: {ex.Message}";
+                ErrorMessage = "Couldn't load Steam's details. The log has the details.";
             }
         }
         finally
@@ -1247,7 +1249,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         _launchWithoutChangesAction?.Invoke(Game);
     }
 
-    private void ExecuteDelete()
+    private void ExecuteRemove()
     {
         if (!CanLeave()) return;
         RequestClose?.Invoke();
@@ -1277,6 +1279,6 @@ public partial class GameDetailsViewModel : ViewModelBase
             return;
         }
 
-        ShellOpen.Open(uri.AbsoluteUri, "GameDetails", $"the URL '{url}'");
+        ShellOpen.Open(uri.AbsoluteUri, "GameDetails", "the link");
     }
 }

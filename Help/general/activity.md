@@ -4,9 +4,9 @@ TrayTrigger changes things for your games and puts them back afterwards: a Perfo
 
 ## The bell and what's new
 
-- Anything TrayTrigger notes is new until you've read it, like mail in an inbox. A new row has a small dot at its left, and the RECENT heading says how many are new ("3 new").
+- Anything TrayTrigger notes is new until you've read it, like mail in an inbox. A new row has a small dot at its left, and the right of the Recent card's header says how many are new ("3 new").
 - The bell shows how many things are new. A game's rows from one play (Played, its display and sound) count as one. The number is red when one of them is a problem, or something under Needs attention is waiting; otherwise it's in the accent colour.
-- Click a new row to read it: its dot goes and the count drops. **Mark All as Read**, at the right of the RECENT heading, reads everything at once; it stays there, greyed out, while nothing is new. Neither touches Needs attention; those items go when they're fixed.
+- Click a new row to read it: its dot goes and the count drops. **Mark All as Read**, beside Clear History at the end of the filter box's row, reads everything at once. Neither touches Needs attention; those items go when they're fixed.
 - Opening the page doesn't read anything by itself.
 - Rather not see a count? Set the dropdown beside Keep to **Bell shows problems only**: the bell then shows only a red dot while a problem needs you, and opening the page clears it for problems you've now seen. New rows still get their dot on the page.
 - When the window is hidden, the tray icon's tooltip and a first row in the tray menu say how many things need attention. That row opens the page. These count problems only, so a normal game doesn't add one.
@@ -20,7 +20,7 @@ What's wrong right now, each with a button to fix it. It's shown only when there
 
 ## Recent
 
-Everything TrayTrigger noted in the last 90 days, newest first. Older entries go by themselves; the Keep dropdown beside the filter box makes that 15 days, 30 days or a year instead, and the heading says which. Clear History, next to it, empties the list after a confirmation; Needs Attention stays, since those are live problems, not history. Each row has a badge saying what kind it is: **CRITICAL** in solid red (your PC was left changed), **PROBLEM** in amber (something didn't do what you asked), **CHANGE** in blue and **ACTIVITY** in grey.
+Everything TrayTrigger noted in the last 90 days, newest first. Older entries go by themselves; the Keep dropdown beside the filter box makes that 15 days, 30 days or a year instead, and the line under Recent's title says which. Clear History, at the end of that row, empties the list after a confirmation; Needs Attention stays, since those are live problems, not history. Each row has a badge saying what kind it is: **CRITICAL** in solid red (your PC was left changed), **PROBLEM** in amber (something didn't do what you asked), **CHANGE** in blue and **ACTIVITY** in grey.
 
 - **Critical**: a setting a Performance Profile couldn't put back after a game, when TrayTrigger closed, or after it closed unexpectedly; and a damaged record of what a profile changed, so TrayTrigger can't tell what to put back - the entry says what to check by hand.
 
@@ -44,7 +44,7 @@ Right-click a row for more:
 
 - **Copy Details** and **Copy This Line**: the whole entry for a bug report, or just its one-line title to paste into a chat.
 - **Show Only This Game**: puts the row's game or tool in the filter box, so the list shows only that.
-- **Open this game**: opens the game's Game Details on its Settings tab, when it is still in your library. Game Details' Last session card shows the newest of a game's Played rows, and its See this game in Activity link comes back here with the game's name in the filter box.
+- **Open this game**: opens the game's Game Details on its Settings tab, when it is still in your library. Game Details' Last Session card shows the newest of a game's Played rows, and its **See This Game in Activity** button comes back here with the game's name in the filter box.
 - **Open the log**: opens debug.log in your editor. It opens the file, not the place the entry is in; the log is cleared and rolls over, so an old entry may have no lines left, and some lines only appear with Verbose logging on.
 - **Remove This Entry**: after a confirmation, removes the row and every time it happened (a row that says 7 TIMES removes all seven). It isn't offered for a Critical row while its setting is still under Needs attention, because that is a PC left changed; once the setting is back, the row can go, even if an older entry in it was never marked FIXED. Only the entries the row shows go: with a search or tab narrowing the list, the times it hides stay. Removing can't be undone.
 

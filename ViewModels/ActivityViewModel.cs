@@ -44,8 +44,9 @@ public sealed class ActivityViewModel : ViewModelBase
         {
             if (Enum.TryParse(p?.ToString(), out ActivityTab tab)) Tab = tab;
         });
-        ClearHistoryCommand = new RelayCommand(ClearHistory, () => HasAnyEntries);
-        MarkAllReadCommand = new RelayCommand(_service.MarkAllRead, () => _service.NewCount > 0);
+        ClearHistoryCommand = new RelayCommand(ClearHistory);
+        // Never greyed out: with nothing new (or no history) a press does nothing.
+        MarkAllReadCommand = new RelayCommand(_service.MarkAllRead);
         _service.Changed += QueueRefresh;
         Refresh();
     }
@@ -75,7 +76,7 @@ public sealed class ActivityViewModel : ViewModelBase
         }
     }
 
-    /// <summary>How many things are new: the bell's count and the "3 new" beside RECENT.</summary>
+    /// <summary>How many things are new: the bell's count and the "3 new" at the right of Recent's header.</summary>
     public int NewCount => _service.NewCount;
     public bool HasNew => NewCount > 0;
     public string NewCountLabel => $"{NewCount} new";
@@ -104,7 +105,6 @@ public sealed class ActivityViewModel : ViewModelBase
         OnPropertyChanged(nameof(BellCountIsAlarm));
         OnPropertyChanged(nameof(ShowBellDot));
         OnPropertyChanged(nameof(BellStatus));
-        ((RelayCommand)MarkAllReadCommand).RaiseCanExecuteChanged();
     }
 
     /// <summary>Clear history, the button beside the Keep dropdown: asks first, then empties Recent (<see cref="ActivityService.Clear"/>).</summary>
@@ -141,7 +141,7 @@ public sealed class ActivityViewModel : ViewModelBase
             _settings.ActivityRetentionDays = days;
             _saveSettings();
             OnPropertyChanged();
-            OnPropertyChanged(nameof(RecentWindowLabel));
+            OnPropertyChanged(nameof(RecentDescription));
             _service.ApplyRetention();
         }
     }
@@ -152,39 +152,35 @@ public sealed class ActivityViewModel : ViewModelBase
     /// <summary>Opens Edit Game for the game of this name; set by the main view model.</summary>
     public Action<string>? OpenGameNamed { get; set; }
 
-    /// <summary>The confirmation a row's Remove shows, given how many entries it holds. Replaced in tests, where there's no window.</summary>
-    internal Func<int, bool> ConfirmRemove { get; set; } = count => ModernDialog.ConfirmDelete(
-        WindowHelper.ActiveOwner(),
-        "Remove from History",
-        count > 1 ? $"Remove all {count} entries in this row?" : "Remove this entry?",
-        "This can't be undone.");
-
     /// <summary>Removes the row's entries after asking: every time the same thing happened, not just the latest.</summary>
     internal void RemoveRow(ActivityGroupViewModel row)
     {
-        if (!row.CanRemove || !ConfirmRemove(row.Count)) return;
+        if (!row.CanRemove) return;
+        if (!DialogHost.Current.ConfirmDelete(null, "Remove from History",
+                row.Count > 1 ? $"Remove all {row.Count} entries in this row?" : "Remove this entry?",
+                "This can't be undone."))
+            return;
         _service.RemoveEntries(row.Group.EntryIds ?? []);
     }
 
-    /// <summary>The confirmation Clear history shows. Replaced in tests, where there's no window.</summary>
-    internal Func<bool> ConfirmClear { get; set; } = () => ModernDialog.ConfirmDelete(
-        WindowHelper.ActiveOwner(),
-        "Clear History",
-        "Clear everything under Recent?",
-        "Needs Attention is kept: those are live problems with a fix, not history. This can't be undone.");
-
     private void ClearHistory()
     {
-        if (!HasAnyEntries || !ConfirmClear()) return;
+        if (!HasAnyEntries) return;
+        if (!DialogHost.Current.ConfirmDelete(null, "Clear History", "Clear everything under Recent?",
+                "Needs Attention is kept: those are live problems with a fix, not history. This can't be undone."))
+            return;
         _service.Clear();
     }
 
-    /// <summary>"last 90 days", after the RECENT heading: the window the Keep dropdown says.</summary>
-    public string RecentWindowLabel => _service.RetentionDays switch
+    /// <summary>The line under Recent's title, with the window the Keep dropdown says.</summary>
+    public string RecentDescription => _service.RetentionDays switch
     {
-        365 => "·  last year",
-        int days => $"·  last {days} days",
+        365 => "What TrayTrigger did in the last year, newest first.",
+        int days => $"What TrayTrigger did in the last {days} days, newest first.",
     };
+
+    /// <summary>"1 open" at the right of Needs Attention's header.</summary>
+    public string AttentionCountLabel => $"{AttentionCount} open";
 
     public ObservableCollection<AttentionItemViewModel> NeedsAttention { get; } = new();
     public ObservableCollection<ActivityGroupViewModel> Groups { get; } = new();
@@ -274,11 +270,12 @@ public sealed class ActivityViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasAttention));
         OnPropertyChanged(nameof(HasCriticalAttention));
         OnPropertyChanged(nameof(AttentionCount));
+        OnPropertyChanged(nameof(AttentionCountLabel));
         OnPropertyChanged(nameof(HeaderStatus));
         OnPropertyChanged(nameof(ShowNeedsAttention));
         OnPropertyChanged(nameof(HasAnyEntries));
         OnPropertyChanged(nameof(ShowNothingYet));
-        OnPropertyChanged(nameof(RecentWindowLabel));
+        OnPropertyChanged(nameof(RecentDescription));
         NotifyBell();
     }
 
@@ -387,7 +384,12 @@ public sealed class AttentionItemViewModel
         FixCommand = new RelayCommand(() =>
         {
             try { item.Action?.Invoke(); }
-            catch (Exception ex) { LoggingService.Warn("Activity", $"The fix for \"{item.Text}\" failed: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                LoggingService.Error("Activity", $"The fix for \"{item.Text}\" failed", ex);
+                DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Fix It",
+                    $"Couldn't fix \"{item.Text}\".", "The log has the details.");
+            }
         });
     }
 
@@ -515,10 +517,10 @@ public sealed class ActivityGroupViewModel : ViewModelBase
 
     public string LevelGlyph => Group.Latest.Level switch
     {
-        ActivityLevel.Critical => "",
-        ActivityLevel.Problem => "",
-        ActivityLevel.Change => "",
-        _ => "",
+        ActivityLevel.Critical => Glyphs.ErrorBadge,
+        ActivityLevel.Problem => Glyphs.Warning,
+        ActivityLevel.Change => Glyphs.Equalizer,
+        _ => Glyphs.Recent,
     };
     protected override void OnThemeChanged()
     {
@@ -599,7 +601,7 @@ public sealed class ActivityGroupViewModel : ViewModelBase
     private static void CopyToClipboard(string text, string what)
     {
         try { Clipboard.SetText(text); }
-        catch (Exception ex) { LoggingService.Warn("Activity", $"Could not copy the {what} to the clipboard: {ex.Message}"); }
+        catch (Exception ex) { LoggingService.Error("Activity", $"Could not copy the {what} to the clipboard: {ex.Message}"); }
     }
 }
 

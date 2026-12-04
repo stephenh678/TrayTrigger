@@ -64,7 +64,7 @@ public sealed partial class ThemeService
                     string image = PlacePicture(directory, name, picture, made);
                     string? withImage = ThemeFileEditor.SetImage(text, image) ?? AddBackground(text, image);
                     if (withImage != null && ThemeFileReader.Parse(withImage, name, ThemeOrigin.User, path).Theme?.Background?.Image == image) text = withImage;
-                    else note = " Its picture could not be added to the theme file.";
+                    else note = " Its picture couldn't be added to the theme file.";
                 }
             }
             else if (!string.IsNullOrEmpty(wanted) && wanted != ThemeBackground.None)
@@ -73,7 +73,7 @@ public sealed partial class ThemeService
             if (ThemeFileReader.Parse(text, name, ThemeOrigin.User, path).Theme == null)
             {
                 Undo(made.ToArray());
-                return new ThemeImportOutcome(false, "The theme file could not be imported.", null);
+                return new ThemeImportOutcome(false, "The theme file couldn't be imported.", null);
             }
 
             WriteWhole(path, text);
@@ -85,7 +85,7 @@ public sealed partial class ThemeService
         {
             Undo(made.ToArray());
             LoggingService.Warn("Theme", $"Importing a theme failed: {ex.Message}");
-            return new ThemeImportOutcome(false, "The theme could not be imported: " + ex.Message, null);
+            return new ThemeImportOutcome(false, "The theme couldn't be imported. The log has the details.", null);
         }
     }
 

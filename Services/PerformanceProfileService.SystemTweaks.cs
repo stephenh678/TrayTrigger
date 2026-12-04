@@ -464,7 +464,7 @@ public partial class PerformanceProfileService
                 LoggingService.Warn("PerformanceProfile", $"Failed to enable HDR on display target {s.TargetId}.");
             }
         }
-        if (refused > 0) Skipped($"HDR couldn't be turned on on {refused} display(s)");
+        if (refused > 0) Skipped($"HDR couldn't be turned on on {EnglishText.Count(refused, "display")}");
         else if (turnedOn == 0) Skipped("HDR already on");
         else Note("HDR on");
 
@@ -504,7 +504,7 @@ public partial class PerformanceProfileService
             string restoredTo = s.WasWcg ? "WCG" : "SDR";
             LoggingService.Info("PerformanceProfile", ok
                 ? $"Restored display target {s.TargetId} to {restoredTo}."
-                : $"Failed to restore display target {s.TargetId} to {restoredTo}.");
+                : $"Couldn't restore display target {s.TargetId} to {restoredTo}.");
         }
     }
 }

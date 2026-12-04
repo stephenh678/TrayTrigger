@@ -273,7 +273,8 @@ public partial class SettingsViewModel
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Could not create the script: {ex.Message}";
+            LoggingService.Error("Settings", $"Creating the default script '{path}' failed: {ex.Message}", ex);
+            ShowProblem("Couldn't create the script. The log has the details.");
             return;
         }
 
@@ -336,7 +337,7 @@ public partial class SettingsViewModel
             var report = new ScriptTestReport(isPreLaunch, path, result, DefaultRunScriptsAsAdmin, DefaultRunScriptsHidden,
                 ProbeDescription: $"placeholder values (name \"{probeName}\", game ID \"default\", empty exe) and " +
                     (arguments.Length == 0 ? "no script arguments" : $"the default script arguments \"{arguments}\""));
-            new ScriptTestResultDialog(report).ShowDialog();
+            DialogHost.Current.ShowScriptTestResult(report);
         }
         finally
         {

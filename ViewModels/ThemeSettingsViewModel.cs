@@ -248,15 +248,15 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
         var source = _themes.SelectedId == ThemeService.AutoId ? _themes.Active : ThemeCatalog.Find(_themes.SelectedId);
         if (source == null)
         {
-            ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "This Theme Cannot Be Opened",
-                _themes.FallbackReason ?? "Its theme file could not be read. Open the themes folder to fix it or remove it.");
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Open This Theme",
+                _themes.FallbackReason ?? "Its theme file couldn't be read. Open the Themes folder to fix it or remove it.");
             return;
         }
 
-        var dialog = new ThemeEditDialog(new ThemeEditorViewModel(source, _themes));
-        if (dialog.ShowDialog() != true || dialog.SavedPath == null) return;
+        string? savedPath = DialogHost.Current.EditTheme(new ThemeEditorViewModel(source, _themes));
+        if (savedPath == null) return;
 
-        string id = ThemeCatalog.UserThemeId(dialog.SavedPath);
+        string id = ThemeCatalog.UserThemeId(savedPath);
         Reload();
         // A new theme becomes the chosen one; one that was edited is put on screen again, with its changes.
         if (id != _settings.ThemeId) SelectedThemeId = id;
@@ -278,7 +278,7 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
         var outcome = _themes.ImportThemeFiles(dialog.FileNames);
         if (!outcome.Ok)
         {
-            ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "The Theme Was Not Imported", outcome.Message);
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Import the Theme", outcome.Message);
             return;
         }
 
@@ -306,12 +306,12 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
         string name = ThemeCatalog.Find(id)?.Name ?? ThemeFileReader.FileBaseName(file);
         int files = ThemeService.FilesOfTheme(file).Count;
         string detail = DeleteDetail(files, ThemeService.RecycleBinIsOn(file));
-        if (!ModernDialog.ConfirmDelete(WindowHelper.ActiveOwner(), "Delete Theme", $"Delete the theme \"{name}\"?", detail, "Delete")) return;
+        if (!DialogHost.Current.ConfirmDelete(WindowHelper.ActiveOwner(), "Delete Theme", $"Delete the theme \"{name}\"?", detail, "Delete")) return;
 
         var outcome = _themes.DeleteTheme(id);
         if (!outcome.Ok)
         {
-            ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), "Could Not Delete the Theme", outcome.Message);
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Delete the Theme", outcome.Message);
             return;
         }
 
@@ -340,6 +340,6 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
             _themes.WatchUserThemes();
             ShellOpen.OpenFolder(ThemeCatalog.UserThemesDirectory, "Theme", "the Themes folder");
         }
-        catch (Exception ex) { LoggingService.Warn("Theme", $"Could not open the Themes folder: {ex.Message}"); }
+        catch (Exception ex) { LoggingService.Error("Theme", $"Could not open the Themes folder: {ex.Message}"); }
     }
 }

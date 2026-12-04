@@ -426,7 +426,7 @@ public class SteamMediaTests : IDisposable
         vm.SelectedTab = GameDetailsTab.Media;
 
         Assert.False(vm.IsMediaLoading);
-        Assert.StartsWith("Steam couldn't be reached", vm.MediaMessage);
+        Assert.StartsWith("Couldn't reach Steam", vm.MediaMessage);
     });
 
     [Fact]

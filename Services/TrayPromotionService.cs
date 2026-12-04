@@ -100,7 +100,7 @@ public class TrayPromotionService
         string? exePath = Environment.ProcessPath;
         if (string.IsNullOrEmpty(exePath))
         {
-            statusMessage = "Cannot determine process path.";
+            statusMessage = "Couldn't find TrayTrigger's own program.";
             return Outcome.Failed;
         }
 
@@ -185,7 +185,7 @@ public class TrayPromotionService
         catch (Exception ex)
         {
             LoggingService.Warn("TrayPromotion", $"Error writing to NotifyIconSettings: {ex.Message}");
-            statusMessage = $"Couldn't write the setting: {ex.Message}";
+            statusMessage = "Couldn't write the setting. The log has the details.";
             return Outcome.Failed;
         }
     }

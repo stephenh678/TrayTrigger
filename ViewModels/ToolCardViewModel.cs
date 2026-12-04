@@ -3,6 +3,7 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
+using TrayTrigger.Views;
 
 namespace TrayTrigger.ViewModels;
 
@@ -51,8 +52,8 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// <summary>" in Voice, Co-op" for a tool limited to collections: the card must not read as every game.</summary>
     private string WithGamesLimit => Tool.OnlyForCollections is { Count: > 0 } only ? " in " + string.Join(", ", only) : string.Empty;
     /// <summary>The Library's controller for a tool that starts with games; the power symbol for one that is closed for them. Also on their tabs.</summary>
-    public const string StartsWithGamesGlyph = "\uE7FC";
-    public const string ClosesForGamesGlyph = "\uE7E8";
+    public const string StartsWithGamesGlyph = Glyphs.Game;
+    public const string ClosesForGamesGlyph = Glyphs.PowerButton;
     public string WithGamesGlyph => StartsWithGames ? StartsWithGamesGlyph : ClosesForGames ? ClosesForGamesGlyph : string.Empty;
     /// <summary>What Narrator reads for the card: the controller icon can't be seen, so its meaning is spoken.</summary>
     public string AccessibleName => IsWithGames ? $"{Name}, {WithGamesBase.ToLowerInvariant()}{WithGamesLimit}" : Name;

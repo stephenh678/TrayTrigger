@@ -4,6 +4,12 @@
 
 TrayTrigger writes debug.log to its local cache folder under %LocalAppData%\TrayTrigger. Settings > Diagnostics & Storage shows the exact path and has buttons to open, clear, or reveal it. When the log grows large it is archived as debug.old.log and a fresh one starts.
 
+## When something you pressed didn't work
+
+The page's status line says so in red, starting "Couldn't", for example "Couldn't create the shortcut." A message box says the same in its title. When the message ends "The log has the details.", debug.log holds Windows' own error for it: look for the Error line written at that time.
+
+A folder, web page or Windows settings page that Windows won't open (no browser or program is set up for it, or it was blocked) is said in a "Couldn't Open It" box rather than nothing happening. A failed update download says so in red in the update window, with Retry Download.
+
 ## When TrayTrigger will not start, or stops
 
 If TrayTrigger cannot start, or stops on its own, it says so in a message box and writes what happened to crash.log, in the same folder as debug.log. The message shows the full path. crash.log is written whatever the logging setting is, so there is nothing to turn on first. Each entry has the same banner as the log (version, Windows build, machine, .NET runtime) followed by the error and where it happened. A file that grows past 256 KB starts again.

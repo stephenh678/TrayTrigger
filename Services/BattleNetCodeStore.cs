@@ -62,8 +62,8 @@ public sealed class BattleNetCodeStore
         }
     }
 
-    /// <summary>The display name recorded for an installed <paramref name="uid"/>, or null.</summary>
-    public string? GetInstalledName(string? uid)
+    /// <summary>Exposed for tests: the display name recorded for an installed <paramref name="uid"/>, or null.</summary>
+    internal string? GetInstalledName(string? uid)
     {
         if (string.IsNullOrWhiteSpace(uid)) return null;
         lock (_lock)

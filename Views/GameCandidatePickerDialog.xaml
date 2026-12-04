@@ -1,6 +1,7 @@
 ﻿<Window x:Class="TrayTrigger.Views.GameCandidatePickerDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:TrayTrigger.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
@@ -22,12 +23,9 @@
         <!-- Header -->
         <DockPanel Grid.Row="0" Margin="0,0,0,16">
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Choose Game Executable" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                <TextBlock x:Name="SubtitleTextBlock" 
-                           Text="Multiple candidates were found. Select the game's executable:" 
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" 
-                           FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"/>
+                <TextBlock Style="{StaticResource DialogTitle}" Text="Choose Game Executable"/>
+                <TextBlock Style="{StaticResource DescriptionText}" x:Name="SubtitleTextBlock" 
+                           Text="Multiple candidates were found. Select the game's executable:" Margin="0,2,0,0"/>
             </StackPanel>
         </DockPanel>
 
@@ -96,9 +94,9 @@
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
                                 <TextBlock Text="{Binding DisplaySize}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" 
                                            HorizontalAlignment="Right"/>
-                                <Border Background="{DynamicResource BrushAccentWash}" CornerRadius="{DynamicResource RadiusSmall}" Padding="5,1.5" Margin="0,3,0,0"
+                                <Border Background="{DynamicResource BrushAccentWash}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="0,3,0,0"
                                         HorizontalAlignment="Right"
-                                        Visibility="{Binding IsRecommendedVisibility}">
+                                        Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}">
                                     <TextBlock Style="{StaticResource BadgeText}" Text="RECOMMENDED" Foreground="{DynamicResource BrushAccentText}"/>
                                 </Border>
                             </StackPanel>
@@ -116,10 +114,12 @@
 
         <!-- Buttons -->
         <DockPanel Grid.Row="2" LastChildFill="False">
+            <Button Style="{StaticResource HelpLinkButton}" Content="How scanning works" DockPanel.Dock="Left" VerticalAlignment="Center"
+                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scanner/overview"/>
             <Button DockPanel.Dock="Right" Content="_Add Selected Game" Click="AddButton_Click" IsDefault="True" 
-                    Style="{StaticResource ModernAccentButton}" MinWidth="130" Margin="10,0,0,0"/>
+                    Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="8,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True" 
-                    Style="{StaticResource ModernOutlineButton}" MinWidth="80"/>
+                    Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
         </DockPanel>
     </Grid>
 </Window>

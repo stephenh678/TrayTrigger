@@ -686,8 +686,8 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     /// <summary>How the window asks for a picture file: the file picker. A test replaces it. Null when cancelled.</summary>
     internal Func<string?> PickPictureFile { get; set; } = DefaultPickPictureFile;
 
-    /// <summary>How the window says a picture cannot be used. A test replaces it.</summary>
-    internal Action<string, string> ShowProblem { get; set; } = (title, message) => ModernDialog.ShowWarning(WindowHelper.ActiveOwner(), title, message);
+    /// <summary>How the window says a picture cannot be used.</summary>
+    private static void ShowProblem(string title, string message) => DialogHost.Current.ShowWarning(null, title, message);
 
     private static string? DefaultPickPictureFile()
     {
@@ -710,7 +710,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
         var check = ThemePictureCheck.Inspect(file);
         if (!check.Ok)
         {
-            ShowProblem("That picture cannot be used", check.Message);
+            ShowProblem("Can't Use This Picture", check.Message);
             return;
         }
 
@@ -851,7 +851,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(_name))
         {
-            ValidationMessage = "Give the theme a name.";
+            ValidationMessage = "Type a name for the theme.";
             return;
         }
         if (Rows.FirstOrDefault(r => r.HasError) is { } bad)

@@ -80,7 +80,7 @@ public sealed class ApiKeyCheckViewModel : ViewModelBase
             return;
 
         var cts = _cts = new CancellationTokenSource();
-        _ = RunAfterDelayAsync(cts.Token);
+        RunAfterDelayAsync(cts.Token).LogFailures("Settings");
     }
 
     private async Task RunAfterDelayAsync(CancellationToken ct)

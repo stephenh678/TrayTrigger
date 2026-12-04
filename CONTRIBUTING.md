@@ -48,7 +48,9 @@ Open a [Feature Request](https://github.com/stephenh678/TrayTrigger/issues/new?t
   the sidebar, shows one page at a time and owns what spans them (drag-and-drop, global keys, the
   launch toast)
 - `Help/` — in-app "Learn more" content, embedded as resources
-- `TrayTrigger.Tests/` — unit tests
+- `TrayTrigger.Tests/` — unit tests. App code that only tests call says so at the start of its summary:
+  **"Exposed for tests:"** for a method or factory nothing in the app calls, **"Test seam:"** for a settable
+  hook a test replaces (such as `TrailerPage.OpenPage`)
 - `docs/` — developer-facing playbooks not tied to any single file (e.g. [adding a new game-platform integration](docs/adding-a-platform-integration.md))
 
 ## Logging
@@ -58,7 +60,8 @@ A tester's `debug.log` is usually the only evidence there is: the bug is on some
 Everything goes through `LoggingService`. The levels:
 
 - **`Info`** — something the user did, or that changed their data, once per action: a launch, an import, a removal, a tweak applied, an override written. Written whether or not verbose logging is on, so keep it to one line per action.
-- **`Warn` / `Error`** — something failed that the user would notice or that loses something. Say what was being attempted and on what, not only the exception message.
+- **`Warn` / `Error`** — something failed that the user would notice or that loses something. Say what was being attempted and on what, not only the exception message. **`Error`** when what the user asked for didn't happen (a launch, opening a folder, a save, a restore); **`Warn`** when a step TrayTrigger took on its own failed and it carried on (a background lookup, closing a tool after a game, reading a cache).
+- **Work started and not awaited** logs its own failure: `LoadDetailsAsync().LogFailures("GameDetails")`, never `_ = LoadDetailsAsync()`. A discarded task's exception is otherwise lost (`DiscardedTaskGuardTests`).
 - **`Verbose`** — every decision the app makes on its own, and why. Only written when the user turns verbose logging on (Settings → Troubleshooting), so it can be generous.
 
 What must be logged at `Verbose`:

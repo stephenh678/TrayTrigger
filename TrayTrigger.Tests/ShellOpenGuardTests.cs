@@ -41,4 +41,25 @@ public class ShellOpenGuardTests
     [InlineData("shell:AppsFolder", "shell:AppsFolder")]
     public void OpenFolder_QuotesAPath_ButPassesAShellLocationAsItIs(string folder, string expected) =>
         Assert.Equal(expected, TrayTrigger.Services.ShellOpen.ExplorerTarget(folder));
+
+    /// <summary>Something the user asked to open that Windows won't is told to them; a quiet first try isn't.</summary>
+    [Fact]
+    public void ARefusedOpen_IsToldToTheUser_UnlessQuiet()
+    {
+        var told = new List<string>();
+        var before = TrayTrigger.Services.ShellOpen.ShowFailure;
+        TrayTrigger.Services.ShellOpen.ShowFailure = told.Add;
+        try
+        {
+            string missing = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tt-" + Guid.NewGuid().ToString("N"), "missing.tt-none");
+            Assert.False(TrayTrigger.Services.ShellOpen.Open(missing, "Test", "the test file", quiet: true));
+            Assert.Empty(told);
+            Assert.False(TrayTrigger.Services.ShellOpen.Open(missing, "Test", "the test file"));
+            Assert.Equal(["the test file"], told);
+        }
+        finally
+        {
+            TrayTrigger.Services.ShellOpen.ShowFailure = before;
+        }
+    }
 }

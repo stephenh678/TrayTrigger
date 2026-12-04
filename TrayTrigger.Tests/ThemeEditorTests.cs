@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using TrayTrigger.Services.Theming;
@@ -488,14 +488,15 @@ public class ThemeEditorTests : IDisposable
     public void APictureThatCannotBeUsed_IsReported_AndChangesNothing() => WpfTestHost.Run(() =>
     {
         var vm = Open("Dark");
-        string? title = null, message = null;
-        vm.ShowProblem = (t, m) => { title = t; message = m; };
+        var host = new FakeDialogHost();
+        using var _ = DialogHost.Use(host);
         vm.PickPictureFile = () => Picture("tiny.png", 640, 360);
 
         vm.ChoosePictureCommand.Execute(null);
 
-        Assert.NotNull(title);
-        Assert.Contains("1280", message);
+        var shown = Assert.Single(host.Shown);
+        Assert.NotEmpty(shown.Title);
+        Assert.Contains("1280", shown.Message);
         Assert.False(vm.HasUnsavedChanges);
     });
 

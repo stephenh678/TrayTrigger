@@ -16,6 +16,11 @@
     <Thickness x:Key="DialogCardPadding">14,12</Thickness>
     <Thickness x:Key="DialogCardGap">0,0,0,12</Thickness>
 
+    <!-- A tag or badge (Playing, Not installed, a count, a status): one size, and a tighter one for the tags on
+         a small poster, where a full tag would not fit. ConsistencyGuardTests holds it. -->
+    <Thickness x:Key="TagPadding">6,2</Thickness>
+    <Thickness x:Key="TagPaddingCompact">4,0</Thickness>
+
     <!-- Button sizes. A Modern button keeps its style's own padding (the one size for buttons on pages and in cards),
          or takes one of these by name; ButtonSizeGuardTests holds that. Padding="0" stays for a button drawn as a link. -->
     <!-- The footer of a dialog: Cancel, OK, Close, Next. -->

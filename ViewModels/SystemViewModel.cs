@@ -26,7 +26,7 @@ public enum SystemSubSection
 public class SystemTweakViewModel : ViewModelBase
 {
     private readonly SystemTweaksService _service;
-    private readonly Action<string> _notifyParent;
+    private readonly Action<string, bool> _notifyParent; // (message, isProblem)
     private readonly Action<SystemTweakViewModel, bool>? _onToggled;
 
     public SystemTweakItem Model { get; }
@@ -116,7 +116,7 @@ public class SystemTweakViewModel : ViewModelBase
         get => IsOptimal;
         set
         {
-            if (value != IsOptimal && CanExecuteToggle) _ = FlipAsync();
+            if (value != IsOptimal && CanExecuteToggle) FlipAsync().LogFailures("System");
         }
     }
 
@@ -134,7 +134,7 @@ public class SystemTweakViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Error("System", $"Switching '{Name}' ({Id}) failed: {ex.Message}", ex);
-            _notifyParent($"Failed to update '{Name}'.");
+            _notifyParent($"Couldn't change '{Name}'. The log has the details.", true);
         }
         finally
         {
@@ -217,7 +217,7 @@ public class SystemTweakViewModel : ViewModelBase
     public ICommand ToggleCommand { get; }
     public ICommand CustomActionCommand { get; }
 
-    public SystemTweakViewModel(SystemTweakItem model, SystemTweaksService service, Action<string> notifyParent, Action<SystemTweakViewModel, bool>? onToggled = null)
+    public SystemTweakViewModel(SystemTweakItem model, SystemTweaksService service, Action<string, bool> notifyParent, Action<SystemTweakViewModel, bool>? onToggled = null)
     {
         ListenForThemeChanges();
         Model = model;
@@ -263,12 +263,12 @@ public class SystemTweakViewModel : ViewModelBase
 
         if (actualState == targetState)
         {
-            _notifyParent($"Toggled '{Name}' to {(targetState ? "Optimal" : "Default")}.");
+            _notifyParent($"Toggled '{Name}' to {(targetState ? "Optimal" : "Default")}.", false);
             if (changed) _onToggled?.Invoke(this, actualState);
 
             if (RequiresReboot && changed)
             {
-                bool restartNow = ModernDialog.PromptRestart(null,
+                bool restartNow = DialogHost.Current.PromptRestart(null,
                     $"\"{Name}\" has been updated, but Windows won't apply it until you restart your PC.");
                 if (restartNow)
                 {
@@ -280,8 +280,8 @@ public class SystemTweakViewModel : ViewModelBase
         {
             LoggingService.Warn("System", $"Toggle '{Name}' ({Id}) to {(targetState ? "Optimal" : "Default")} did not take effect - actual state read back as {(actualState ? "Optimal" : "Default")}.");
             _notifyParent(RequiresAdmin
-                ? $"Failed to update '{Name}'. The administrator prompt was cancelled or the change was rejected."
-                : $"Failed to update '{Name}'.");
+                ? $"Couldn't change '{Name}'. The administrator prompt was cancelled or the change was rejected."
+                : $"Couldn't change '{Name}'. The log has the details.", true);
         }
     }
 
@@ -293,7 +293,9 @@ public class SystemTweakViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("System", $"Failed to initiate restart: {ex.Message}");
+            LoggingService.Error("System", "Couldn't start the restart", ex);
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Restart",
+                "Couldn't restart the PC.", "Restart it from the Start menu instead; the changes take effect then. The log has the details.");
         }
     }
 
@@ -428,7 +430,7 @@ public class ProfileTweakToggleViewModel : ViewModelBase
     }
 }
 
-public class SystemViewModel : ViewModelBase
+public class SystemViewModel : StatusPageViewModel
 {
     private readonly SystemInfoService _infoService;
     private readonly SystemTweaksService _tweaksService;
@@ -1043,20 +1045,6 @@ public class SystemViewModel : ViewModelBase
     /// <summary>"Last read 2:02:11 PM" in the Hardware Specs heading; empty, and hidden with <see cref="HasSpecs"/>, until the first read.</summary>
     public string SpecsRefreshedDisplay => _specsRefreshedAt is DateTime t ? $"Last read {t:T}" : "";
 
-    private string _statusMessage = "Ready";
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set
-        {
-            if (_statusMessage != value)
-            {
-                _statusMessage = value;
-                LoggingService.Shown("System status", value);
-                OnPropertyChanged();
-            }
-        }
-    }
 
     // Commands
     /// <summary>Search results take System to a card's tab (see Views/CardSearch).</summary>
@@ -1067,7 +1055,7 @@ public class SystemViewModel : ViewModelBase
     public ICommand SelectStutterTabCommand { get; }
     public ICommand RefreshSpecsCommand { get; }
     public ICommand ApplyRecommendedPresetCommand { get; }
-    public ICommand ResetDefaultsCommand { get; }
+    public ICommand PutBackPresetCommand { get; }
 
     // --- Stutter Check (Services/StutterCheckService) ---
 
@@ -1227,8 +1215,8 @@ public class SystemViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("StutterCheck", $"Stutter Check failed: {ex.Message}");
-            if (!afterAction) StatusMessage = "Stutter Check couldn't finish; the log has the details.";
+            LoggingService.Error("StutterCheck", "Stutter Check failed", ex);
+            if (!afterAction) ShowProblem("Stutter Check couldn't finish. The log has the details.");
         }
         finally
         {
@@ -1257,7 +1245,9 @@ public class SystemViewModel : ViewModelBase
     }
 
     /// <summary>Fix it applies the named tweak the same way its own button does, prompt and all, then checks again.</summary>
-    private async void OnStutterAction(StutterCheckItem item)
+    private void OnStutterAction(StutterCheckItem item) => RunStutterActionAsync(item).LogFailures("StutterCheck");
+
+    private async Task RunStutterActionAsync(StutterCheckItem item)
     {
         try
         {
@@ -1267,7 +1257,7 @@ public class SystemViewModel : ViewModelBase
                     HelpCommands.ShowTopic.Execute(item.ActionArg);
                     break;
                 case StutterAction.OpenSetting:
-                    SafeLaunchProcess(item.ActionArg);
+                    SafeLaunchProcess(item.ActionArg, "the Windows setting");
                     break;
                 case StutterAction.ApplyTweak:
                     var tweak = Tweaks.FirstOrDefault(t => t.Id == item.ActionArg);
@@ -1279,7 +1269,8 @@ public class SystemViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("StutterCheck", $"The action for \"{item.Title}\" failed: {ex.Message}");
+            LoggingService.Error("StutterCheck", $"The action for \"{item.Title}\" failed", ex);
+            ShowProblem($"Couldn't do that for \"{item.Title}\". The log has the details.");
         }
     }
 
@@ -1293,7 +1284,7 @@ public class SystemViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("StutterCheck", $"Could not copy the results: {ex.Message}");
+            LoggingService.Error("StutterCheck", $"Could not copy the results: {ex.Message}");
         }
     }
 
@@ -1373,6 +1364,7 @@ public class SystemViewModel : ViewModelBase
     public bool NewGameProfileIsAggressive => NewGameProfile == PerformanceProfileMode.Aggressive;
 
     public SystemViewModel(SystemInfoService infoService, SystemTweaksService tweaksService, AppSettings settings, StorageService storageService)
+        : base("System", "Ready")
     {
         ListenForThemeChanges();
         _infoService = infoService;
@@ -1410,16 +1402,16 @@ public class SystemViewModel : ViewModelBase
         SelectStutterTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.StutterCheck);
         RefreshSpecsCommand = new AsyncRelayCommand(LoadHardwareSpecsAsync, () => CanRefreshSpecs);
         ApplyRecommendedPresetCommand = new AsyncRelayCommand(ExecuteApplyPresetAsync, () => CanRunBulkAction);
-        ResetDefaultsCommand = new AsyncRelayCommand(ExecuteResetDefaultsAsync, () => CanRunBulkAction);
+        PutBackPresetCommand = new AsyncRelayCommand(ExecutePutBackPresetAsync, () => CanRunBulkAction);
         RunStutterCheckCommand = new AsyncRelayCommand(RunStutterCheckAsync, () => !IsRunningStutterCheck && CanRunBulkAction);
         CopyStutterResultsCommand = new RelayCommand(CopyStutterResults);
 
-        OpenTaskManagerCommand = new RelayCommand(() => SafeLaunchProcess("taskmgr.exe"));
-        OpenDeviceManagerCommand = new RelayCommand(() => SafeLaunchProcess("devmgmt.msc"));
-        OpenStartupAppsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:startupapps"));
-        OpenGraphicsSettingsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:display-advancedgraphics"));
-        OpenDxDiagCommand = new RelayCommand(() => SafeLaunchProcess("dxdiag.exe"));
-        OpenAdvancedDisplaySettingsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:display-advanced"));
+        OpenTaskManagerCommand = new RelayCommand(() => SafeLaunchProcess("taskmgr.exe", "Task Manager"));
+        OpenDeviceManagerCommand = new RelayCommand(() => SafeLaunchProcess("devmgmt.msc", "Device Manager"));
+        OpenStartupAppsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:startupapps", "Startup apps in Windows Settings"));
+        OpenGraphicsSettingsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:display-advancedgraphics", "Windows graphics settings"));
+        OpenDxDiagCommand = new RelayCommand(() => SafeLaunchProcess("dxdiag.exe", "DirectX Diagnostic"));
+        OpenAdvancedDisplaySettingsCommand = new RelayCommand(() => SafeLaunchProcess("ms-settings:display-advanced", "the advanced display settings"));
 
         // Setup background telemetry ticker (every 3 seconds)
         _telemetryTimer = new DispatcherTimer
@@ -1466,7 +1458,7 @@ public class SystemViewModel : ViewModelBase
                 Ram.UsagePercent = ram.UsagePercent;
                 OnPropertyChanged(nameof(Ram));
             }
-            _ = SampleGpusAsync();
+            SampleGpusAsync().LogFailures("System");
         }
         catch
         {
@@ -1521,13 +1513,13 @@ public class SystemViewModel : ViewModelBase
             // The cards' text changed under any search in progress.
             OnPropertyChanged(nameof(SearchScope));
             // The load counter is a rate: this first read sets the baseline the next tick measures from.
-            _ = SampleGpusAsync();
+            SampleGpusAsync().LogFailures("System");
             StatusMessage = $"Hardware refreshed at {DateTime.Now:T}.";
         }
         catch (Exception ex)
         {
             LoggingService.Error("System", "Error loading specs", ex);
-            StatusMessage = "Failed to refresh hardware specifications.";
+            ShowProblem("Couldn't refresh the hardware specs. The log has the details.");
         }
         finally
         {
@@ -1550,9 +1542,10 @@ public class SystemViewModel : ViewModelBase
         Tweaks.Clear();
         foreach (var item in all)
         {
-            Tweaks.Add(new SystemTweakViewModel(item, _tweaksService, msg =>
+            Tweaks.Add(new SystemTweakViewModel(item, _tweaksService, (msg, problem) =>
             {
-                StatusMessage = msg;
+                if (problem) ShowProblem(msg);
+                else StatusMessage = msg;
                 NotifyTweakStateChanged();
             }, OnTweakToggled));
         }
@@ -1581,8 +1574,8 @@ public class SystemViewModel : ViewModelBase
         UpdateAppliedTweaks(changed.Select(t => (t.Id, t.IsOptimal)));
         string names = string.Join(", ", changed.Select(t => t.Name));
         ActivityService.Add(ActivityLevel.Change,
-            applying ? $"Applied the Performance Preset ({changed.Count} {(changed.Count == 1 ? "setting" : "settings")})"
-                     : $"Restored previous settings ({changed.Count} {(changed.Count == 1 ? "setting" : "settings")})",
+            applying ? $"Applied the Performance Preset ({EnglishText.Count(changed.Count, "setting")})"
+                     : $"Put back previous settings ({EnglishText.Count(changed.Count, "setting")})",
             detail: names);
     }
 
@@ -1690,7 +1683,7 @@ public class SystemViewModel : ViewModelBase
         if (HasStutterReport) await RunStutterCheckAsync(afterAction: true);
     }
 
-    private async Task ExecuteResetDefaultsAsync()
+    private async Task ExecutePutBackPresetAsync()
     {
         // Put Back Preset reverts what Apply Performance Preset turns on: the recommended tweaks
         // that are applied. An opt-in tweak the user switched on themselves is theirs, and has its
@@ -1745,8 +1738,8 @@ public class SystemViewModel : ViewModelBase
         if (!created)
         {
             LoggingService.Warn("System", "Could not create a System Restore Point (System Restore may be disabled, throttled by Windows to one per 24h, or elevation was cancelled). Continuing anyway.");
-            BusyToastMessage = "Could not create a restore point - continuing...";
-            StatusMessage = "Could not create a restore point (may be disabled or already created recently). Continuing...";
+            BusyToastMessage = "Couldn't create a restore point. Continuing...";
+            ShowProblem("Couldn't create a restore point (System Restore may be off, or one was made in the last 24 hours). Continuing...");
             return RestorePointOutcome.Failed;
         }
         return RestorePointOutcome.Created;
@@ -1766,7 +1759,7 @@ public class SystemViewModel : ViewModelBase
     {
         if (changingTweakNames.Count == 0) return true;
         string detail = BulkActionDetail(changingTweakNames, _settings.CreateRestorePointBeforeTweaks);
-        return ModernDialog.Confirm(null, title, message, detail, confirmText: "Continue", cancelText: "Cancel");
+        return DialogHost.Current.Confirm(null, title, message, detail, confirmText: "Continue", cancelText: "Cancel");
     }
 
     /// <summary>
@@ -1792,7 +1785,7 @@ public class SystemViewModel : ViewModelBase
 
         if (affected.Count == 0) return;
 
-        bool restartNow = ModernDialog.PromptRestart(null,
+        bool restartNow = DialogHost.Current.PromptRestart(null,
             $"Some of the applied settings ({string.Join(", ", affected)}) only take effect after a restart.");
         if (restartNow)
         {
@@ -1800,7 +1793,7 @@ public class SystemViewModel : ViewModelBase
         }
     }
 
-    private static void SafeLaunchProcess(string target) => ShellOpen.Open(target, "System", $"the utility '{target}'");
+    private static void SafeLaunchProcess(string target, string what) => ShellOpen.Open(target, "System", what);
 }
 
 /// <summary>One Stutter Check row that needs attention: what was found, its badge, and its one button.</summary>

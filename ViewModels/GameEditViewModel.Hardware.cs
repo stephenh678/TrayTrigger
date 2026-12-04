@@ -138,6 +138,11 @@ public partial class GameEditViewModel
     /// <summary>Auto HDR is a Windows 11 feature: left out on Windows 10, and on a PC with no HDR display, unless the game already has a choice.</summary>
     public bool ShowAutoHdr => _initialAutoHdr != HdrMode.ProfileDefault || (SystemTweaksService.IsWindows11 && HdrDisplayPresent());
 
+    /// <summary>The "·" before About HDR in the card's Help line: only between two links that are both shown.</summary>
+    public bool ShowHdrLinkDot => ShowHdr && ShowCpuCores;
+    /// <summary>The "·" before About Auto HDR in the card's Help line.</summary>
+    public bool ShowAutoHdrLinkDot => ShowAutoHdr && (ShowCpuCores || ShowHdr);
+
     public string AutoHdrHint => AutoHdr switch
     {
         HdrMode.On => "Auto HDR is switched on for this game while it runs and put back when it exits, whatever its profile. It needs Windows' HDR and the global Auto HDR switch to be on, and covers DirectX 11 and 12 games.",

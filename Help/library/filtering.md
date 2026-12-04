@@ -48,7 +48,7 @@ The other groups have no opposite. They are choices between values, so ticking t
 
 The Saved section at the top of the flyout keeps combinations you use again.
 
-- **Save Current...** names the ticks on screen and saves them. Only the ticks are saved: the category tab and the filter box are not, so a saved filter works on any tab. Saving under a name you already used asks first, showing what is saved and what you are about to save, and then replaces it.
+- **Save Current...** names the ticks on screen and saves them. Only the ticks are saved: the category tab and the filter box are not, so a saved filter works on any tab. Saving with the name box empty says so under the box and keeps the dialog open. Saving under a name you already used asks first, showing what is saved and what you are about to save, and then replaces it.
 - Pressing a saved filter puts exactly its ticks, opposites included, on screen, replacing the ones there. It shows a check while the ticks on screen match it. Change a tick and it reads "edited"; **Save Current...** under the same name saves the change.
 - The x beside a saved filter deletes it, after asking. Your games are not affected.
 - A saved launcher that has left your library is skipped when you apply the filter.
@@ -56,12 +56,12 @@ The Saved section at the top of the flyout keeps combinations you use again.
 
 ## Clearing, and what the filter did
 
-- **Clear**, at the top, resets every group. **clear** beside a group's heading resets just that group, and shows only while something in it is on.
+- **Clear**, at the top, resets every group. **Clear** beside a group's heading resets just that group, and shows only while something in it is on.
 - Under the count at the top, the flyout says what the ticks did: "Showing 31 of 112" is 31 games out of the 112 the current tab and search would show. With nothing ticked it just says how many games are in view.
 
 ## The count badge
 
-Filters stay set between sessions, the same as the category tab and the sort order. Unlike those two, the filter is invisible once the flyout closes, so the button carries a badge showing how many filters are on. It disappears when none are. If a filter hides everything, the library says so and offers a Clear Filters button rather than showing the empty-library message.
+Filters stay set between sessions, the same as the category tab and the sort order. Unlike those two, the filter is invisible once the flyout closes, so the button carries a badge showing how many filters are on. It disappears when none are. If a filter hides everything the tab and search would show, the library says so and offers a Clear Filters button rather than showing the empty-library message. When the search box alone finds nothing, it says "No games match", since clearing the filters wouldn't bring anything back.
 
 Clear in the flyout, or Clear Filters in that message, removes every tick at once. Clear leaves the flyout open, so you can pick a different filter straight away.
 

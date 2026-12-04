@@ -159,8 +159,8 @@ public class GameScriptService
         return SupportedExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>The effective wait for a game's own pre-launch script, clamped to the supported range.</summary>
-    public static TimeSpan EffectivePreLaunchTimeout(GameEntry game) => ClampPreLaunchTimeout(game.PreLaunchScriptTimeoutSeconds);
+    /// <summary>Exposed for tests: the effective wait for a game's own pre-launch script, clamped to the supported range.</summary>
+    internal static TimeSpan EffectivePreLaunchTimeout(GameEntry game) => ClampPreLaunchTimeout(game.PreLaunchScriptTimeoutSeconds);
 
     /// <summary>Clamps a configured wait to the supported range, falling back to the default when out of range.</summary>
     public static TimeSpan ClampPreLaunchTimeout(int seconds)
@@ -358,7 +358,7 @@ public class GameScriptService
                 RecordScriptProblem(game, script.Value, PhasePreLaunch, "couldn't run", abortOnFailure);
             else
                 NoteScript(game, script.Value, PhasePreLaunch, "wasn't run: the administrator prompt was declined");
-            return abortOnFailure ? PreLaunchScriptResult.Abort($"the pre-launch script failed to run ({ex.Message})") : PreLaunchScriptResult.Proceed;
+            return abortOnFailure ? PreLaunchScriptResult.Abort("the pre-launch script couldn't run") : PreLaunchScriptResult.Proceed;
         }
         finally
         {
@@ -547,7 +547,7 @@ public class GameScriptService
         var psi = BuildStartInfo(trimmed, game, phase, hidden: true, elevated: false, playedMinutes);
         if (psi == null)
         {
-            return new ScriptTestResult(false, null, false, string.Empty, "The script could not be prepared to run.", sw.Elapsed);
+            return new ScriptTestResult(false, null, false, string.Empty, "The script couldn't be prepared to run.", sw.Elapsed);
         }
 
         var lines = new List<string>();
@@ -594,7 +594,7 @@ public class GameScriptService
         catch (Exception ex)
         {
             LoggingService.Warn("GameScript", $"Test run of {phase} script for '{game.Name}' failed: {ex.Message}");
-            return new ScriptTestResult(false, null, false, JoinOutput(), ex.Message, sw.Elapsed);
+            return new ScriptTestResult(false, null, false, JoinOutput(), "Windows couldn't run it. The log has the details.", sw.Elapsed);
         }
 
         string JoinOutput()
@@ -602,7 +602,7 @@ public class GameScriptService
             lock (outputLock)
             {
                 var all = new List<string>(lines);
-                if (dropped > 0) all.Add($"... ({dropped} more line(s) not shown)");
+                if (dropped > 0) all.Add($"... ({EnglishText.Count(dropped, "more line")} not shown)");
                 return string.Join(Environment.NewLine, all);
             }
         }

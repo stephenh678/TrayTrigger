@@ -22,7 +22,7 @@ public partial class LibraryViewModel
     public void DeleteGame(GameCardViewModel card)
     {
         Window? owner = WindowHelper.ActiveOwner();
-        bool confirmed = ModernDialog.ConfirmDelete(
+        bool confirmed = DialogHost.Current.ConfirmDelete(
             owner,
             "Remove from Library",
             $"Are you sure you want to remove \"{card.Name}\" from your library?",
@@ -88,7 +88,7 @@ public partial class LibraryViewModel
             FinalizePendingRemoval();
         });
 
-        StatusMessage = $"Removed {what}";
+        StatusMessage = $"Removed {what}.";
         NotifyGameCountChanged();
     }
 
@@ -266,7 +266,7 @@ public partial class LibraryViewModel
     /// <summary>The pointer is over the undo toast, or it has keyboard focus: hold the window open.</summary>
     public void SetUndoToastHeld(bool held) => _undoTimer.Hold(held);
 
-    public void UndoDelete()
+    public void UndoRemove()
     {
         _undoTimer.Stop();
         IsUndoToastVisible = false;

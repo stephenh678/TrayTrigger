@@ -189,7 +189,7 @@ public class UpdateService
                 var list = JsonSerializer.Deserialize(json, AppJsonContext.Default.ListGitHubReleaseInfo);
                 if (list == null)
                 {
-                    return new UpdateCheckResult(UpdateStatus.Error, null, "Failed to parse release list from GitHub.");
+                    return new UpdateCheckResult(UpdateStatus.Error, null, "Couldn't read the list of releases from GitHub.");
                 }
                 if (list.Count == 0)
                 {
@@ -208,7 +208,7 @@ public class UpdateService
 
             if (release == null || string.IsNullOrWhiteSpace(release.TagName))
             {
-                return new UpdateCheckResult(UpdateStatus.Error, null, "Failed to parse release information from GitHub.");
+                return new UpdateCheckResult(UpdateStatus.Error, null, "Couldn't read the release information from GitHub.");
             }
 
             var remoteVersion = release.SemVer;
@@ -235,7 +235,7 @@ public class UpdateService
         catch (HttpRequestException ex)
         {
             LoggingService.Warn("Update", $"Network error checking for updates: {ex.Message}");
-            return new UpdateCheckResult(UpdateStatus.Error, null, "Network connection issue: Unable to reach GitHub.");
+            return new UpdateCheckResult(UpdateStatus.Error, null, "Couldn't reach GitHub. Check your internet connection and try again.");
         }
         catch (TaskCanceledException)
         {
@@ -245,7 +245,7 @@ public class UpdateService
         catch (Exception ex)
         {
             LoggingService.Error("Update", "Unexpected error during update check", ex);
-            return new UpdateCheckResult(UpdateStatus.Error, null, $"Update check failed: {ex.Message}");
+            return new UpdateCheckResult(UpdateStatus.Error, null, "Couldn't check for updates. The log has the details.");
         }
     }
 
@@ -284,7 +284,7 @@ public class UpdateService
         if (checksums == null || string.IsNullOrWhiteSpace(checksums.BrowserDownloadUrl))
         {
             throw new UpdateVerificationException(
-                $"The release does not include {GitHubReleaseInfo.ChecksumsAssetName}, so the installer cannot be verified.");
+                $"The release does not include {GitHubReleaseInfo.ChecksumsAssetName}, so the installer can't be verified.");
         }
 
         // Fetch the manifest first: if it's unreachable there's no point pulling 50 MB.
@@ -295,7 +295,7 @@ public class UpdateService
             if (checksumsSignature == null || string.IsNullOrWhiteSpace(checksumsSignature.BrowserDownloadUrl))
             {
                 throw new UpdateVerificationException(
-                    $"The release does not include {GitHubReleaseInfo.ChecksumsSignatureAssetName}, so its checksums cannot be trusted.");
+                    $"The release does not include {GitHubReleaseInfo.ChecksumsSignatureAssetName}, so its checksums can't be trusted.");
             }
 
             byte[] signature = await FetchSmallAssetAsync(checksumsSignature.BrowserDownloadUrl, GitHubReleaseInfo.ChecksumsSignatureAssetName, cancellationToken).ConfigureAwait(false);

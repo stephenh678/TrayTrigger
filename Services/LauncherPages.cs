@@ -39,7 +39,7 @@ public static class LauncherPages
         string? name = LauncherName(game);
         var target = ClientTarget(game);
         if (name == null || target == null) return false;
-        return ShellOpen.Open(target.Value.Target, "LauncherPages", $"'{game.Name}' in {name}", arguments: target.Value.Arguments);
+        return ShellOpen.Open(target.Value.Target, "LauncherPages", $"\"{game.Name}\" in {name}", arguments: target.Value.Arguments);
     }
 
     /// <summary>What to open for the game's launcher - a link to its page, or the launcher's program and its

@@ -23,25 +23,25 @@ public partial class ImportCoordinator
     /// instances <see cref="ScanForGamesCoreAsync"/> uses, so this doubles up on that work when
     /// the user goes on to confirm the picker, but it's a one-time cost on the very first press.
     /// </summary>
-    private List<Views.DetectedLauncherOption> DetectInstalledLaunchers()
+    private List<DetectedLauncherOption> DetectInstalledLaunchers()
     {
-        var detected = new List<Views.DetectedLauncherOption>();
-        var probed = new HashSet<Views.DetectedLauncher>();
+        var detected = new List<DetectedLauncherOption>();
+        var probed = new HashSet<DetectedLauncher>();
 
         // Each probe is isolated: one platform's scanner throwing must not stop the others,
         // and - more importantly - must not make that platform look "not installed" to the
         // picker, which would silently turn its toggle off. LastProbedLaunchers records which
         // probes completed so ApplyDetectedLauncherChoices leaves the rest untouched.
-        Probe(Views.DetectedLauncher.Steam, "Steam", () => _steamScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Gog, "GOG Galaxy", () => _gogScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Ea, "EA App", () => _eaScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Epic, "Epic Games", () => _epicScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Ubisoft, "Ubisoft Connect", () => _ubisoftScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Xbox, "Xbox / PC Game Pass", () => _xboxScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.BattleNet, "Battle.net", () => _battleNetScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Rockstar, "Rockstar Games Launcher", () => _rockstarScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Amazon, "Amazon Games", () => _amazonScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
-        Probe(Views.DetectedLauncher.Itch, "itch.io", () => _itchScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Steam, "Steam", () => _steamScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Gog, "GOG Galaxy", () => _gogScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Ea, "EA App", () => _eaScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Epic, "Epic Games", () => _epicScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Ubisoft, "Ubisoft Connect", () => _ubisoftScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Xbox, "Xbox / PC Game Pass", () => _xboxScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.BattleNet, "Battle.net", () => _battleNetScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Rockstar, "Rockstar Games Launcher", () => _rockstarScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Amazon, "Amazon Games", () => _amazonScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
+        Probe(DetectedLauncher.Itch, "itch.io", () => _itchScannerService.ScanInstalledGames(Array.Empty<string>()).Count);
 
         LastProbedLaunchers = probed;
         LoggingService.Info("ImportCoordinator", detected.Count == 0
@@ -49,7 +49,7 @@ public partial class ImportCoordinator
             : $"First 'Scan for Games' press: detected {string.Join(", ", detected.Select(d => $"{d.DisplayName} ({d.GameCount})"))}.");
         return detected;
 
-        void Probe(Views.DetectedLauncher launcher, string displayName, Func<int> countGames)
+        void Probe(DetectedLauncher launcher, string displayName, Func<int> countGames)
         {
             try
             {
@@ -60,7 +60,7 @@ public partial class ImportCoordinator
                     // Pre-ticked from the toggle's *current* value, so a platform the user has
                     // already turned off by hand in Settings isn't silently re-enabled by
                     // confirming the picker.
-                    detected.Add(new Views.DetectedLauncherOption(launcher, displayName, count) { IsSelected = IsIntegrationEnabled(launcher) });
+                    detected.Add(new DetectedLauncherOption(launcher, displayName, count) { IsSelected = IsIntegrationEnabled(launcher) });
                 }
             }
             catch (Exception ex)
@@ -72,26 +72,26 @@ public partial class ImportCoordinator
 
     /// <summary>The launchers whose probe completed in the most recent
     /// <see cref="DetectInstalledLaunchers"/> run - see SettingsViewModel.ApplyDetectedLauncherChoices.</summary>
-    public IReadOnlySet<Views.DetectedLauncher> LastProbedLaunchers { get; private set; } = new HashSet<Views.DetectedLauncher>();
+    public IReadOnlySet<DetectedLauncher> LastProbedLaunchers { get; private set; } = new HashSet<DetectedLauncher>();
 
-    private bool IsIntegrationEnabled(Views.DetectedLauncher launcher) => launcher switch
+    private bool IsIntegrationEnabled(DetectedLauncher launcher) => launcher switch
     {
-        Views.DetectedLauncher.Steam => _settings.SteamIntegrationEnabled,
-        Views.DetectedLauncher.Gog => _settings.GogIntegrationEnabled,
-        Views.DetectedLauncher.Ea => _settings.EaIntegrationEnabled,
-        Views.DetectedLauncher.Epic => _settings.EpicIntegrationEnabled,
-        Views.DetectedLauncher.Ubisoft => _settings.UbisoftIntegrationEnabled,
-        Views.DetectedLauncher.Xbox => _settings.XboxIntegrationEnabled,
-        Views.DetectedLauncher.BattleNet => _settings.BattleNetIntegrationEnabled,
-        Views.DetectedLauncher.Rockstar => _settings.RockstarIntegrationEnabled,
-        Views.DetectedLauncher.Amazon => _settings.AmazonIntegrationEnabled,
-        Views.DetectedLauncher.Itch => _settings.ItchIntegrationEnabled,
+        DetectedLauncher.Steam => _settings.SteamIntegrationEnabled,
+        DetectedLauncher.Gog => _settings.GogIntegrationEnabled,
+        DetectedLauncher.Ea => _settings.EaIntegrationEnabled,
+        DetectedLauncher.Epic => _settings.EpicIntegrationEnabled,
+        DetectedLauncher.Ubisoft => _settings.UbisoftIntegrationEnabled,
+        DetectedLauncher.Xbox => _settings.XboxIntegrationEnabled,
+        DetectedLauncher.BattleNet => _settings.BattleNetIntegrationEnabled,
+        DetectedLauncher.Rockstar => _settings.RockstarIntegrationEnabled,
+        DetectedLauncher.Amazon => _settings.AmazonIntegrationEnabled,
+        DetectedLauncher.Itch => _settings.ItchIntegrationEnabled,
         _ => false
     };
 
     /// <summary>
     /// Called after the user confirms <see cref="Views.LauncherDetectionDialog"/> with at least
-    /// one platform checked. The caller (MainWindow) must already have applied the chosen
+    /// one platform checked. The caller (MainViewModel.AskLaunchers) must already have applied the chosen
     /// toggles via SettingsViewModel.ApplyDetectedLauncherChoices *before* calling this - not
     /// here, because this class mutates the shared AppSettings object directly and has no way to
     /// raise the property-changed notification SettingsViewModel's own bindings need (setting
@@ -116,7 +116,7 @@ public partial class ImportCoordinator
             SyncSteamScanLocationsOnStartup();
         }
 
-        _ = ScanForGamesCoreAsync(silent: false);
+        ScanForGamesCoreAsync(silent: false).LogFailures("ScanForGames");
     }
 
     /// <summary>Called if the user closes/skips the first-time launcher-detection prompt without
@@ -162,7 +162,7 @@ public partial class ImportCoordinator
             {
                 Window? owner = WindowHelper.ActiveOwner();
                 bool steamOnButNoLibraries = _settings.SteamIntegrationEnabled;
-                ModernDialog.ShowInfo(
+                DialogHost.Current.ShowInfo(
                     owner,
                     "Nothing to Scan",
                     steamOnButNoLibraries
@@ -467,12 +467,12 @@ public partial class ImportCoordinator
             }
 
             int foundCount = steamGames.Count + gogGames.Count + eaGames.Count + epicGames.Count + ubisoftGames.Count + xboxGames.Count + battleNetGames.Count + rockstarGames.Count + amazonGames.Count + itchGames.Count + folderCandidates.Count;
-            _library.StatusMessage = $"Found {foundCount} new game(s).";
+            _library.StatusMessage = $"Found {EnglishText.Count(foundCount, "new game")}.";
             // Only the scan TrayTrigger ran by itself: a scan the user started shows its results.
             if (silent)
             {
                 ActivityService.Add(ActivityLevel.Activity,
-                    $"The startup scan found {foundCount} new {(foundCount == 1 ? "game" : "games")}",
+                    $"The startup scan found {EnglishText.Count(foundCount, "new game")}",
                     detail: "Add them with Scan for Games on the Library page.", groupKey: ScanFoundActivityKey);
             }
             RequestScanResultsPicker?.Invoke(steamGames, gogGames, eaGames, epicGames, ubisoftGames, xboxGames, battleNetGames, rockstarGames, amazonGames, itchGames, folderCandidates);
@@ -485,7 +485,7 @@ public partial class ImportCoordinator
             // above runs this, "No new games found" most of all - that is the scan most likely to
             // be the one where something went away rather than arrived. Fire and forget: the
             // cards re-mark themselves when it lands.
-            _ = _library.RefreshAvailabilityInBackground();
+            _library.RefreshAvailabilityInBackground().LogFailures("ScanForGames");
         }
     }
 

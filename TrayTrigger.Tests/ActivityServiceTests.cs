@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -95,20 +95,24 @@ public class ActivityServiceTests : IDisposable
     }
 
     [Fact]
-    public void ClearHistory_AsksFirst_AndOnlyOffersItWhenThereIsSomething()
+    public void ClearHistory_AsksFirst_AndIsNeverGreyedOut()
     {
         var service = Service();
         var page = new ActivityViewModel(service);
-        Assert.False(page.ClearHistoryCommand.CanExecute(null));
+        var host = new FakeDialogHost { Answer = (_, _) => false };
+        using var _ = DialogHost.Use(host);
+        Assert.True(page.ClearHistoryCommand.CanExecute(null)); // with nothing to clear, a press does nothing
+        page.ClearHistoryCommand.Execute(null);
+        Assert.Empty(host.Asked); // nothing to clear, so no question
 
         service.Record(ActivityLevel.Activity, "Played Hades · 48m", subject: "Hades");
         Assert.True(page.ClearHistoryCommand.CanExecute(null));
 
-        page.ConfirmClear = () => false;
         page.ClearHistoryCommand.Execute(null);
+        Assert.Equal("Clear History", Assert.Single(host.Asked).Title);
         Assert.Single(service.Entries);
 
-        page.ConfirmClear = () => true;
+        host.Answer = (_, _) => true;
         page.ClearHistoryCommand.Execute(null);
         Assert.Empty(service.Entries);
         Assert.True(page.ShowNothingYet);
@@ -125,22 +129,22 @@ public class ActivityServiceTests : IDisposable
         service.Record(ActivityLevel.Activity, "today");
         var page = new ActivityViewModel(service, settings: settings, saveSettings: () => saved++);
         Assert.Equal(ActivityViewModel.Keep90Days, page.RetentionOption);
-        Assert.Equal("·  last 90 days", page.RecentWindowLabel);
+        Assert.Equal("What TrayTrigger did in the last 90 days, newest first.", page.RecentDescription);
 
         page.RetentionOption = ActivityViewModel.Keep30Days;
 
         Assert.Equal(30, settings.ActivityRetentionDays);
         Assert.Equal(1, saved);
-        Assert.Equal("·  last 30 days", page.RecentWindowLabel);
+        Assert.Equal("What TrayTrigger did in the last 30 days, newest first.", page.RecentDescription);
         Assert.Equal(["today"], service.Entries.Select(e => e.Text));
 
         page.RetentionOption = ActivityViewModel.Keep15Days;
         Assert.Equal(15, settings.ActivityRetentionDays);
-        Assert.Equal("·  last 15 days", page.RecentWindowLabel);
+        Assert.Equal("What TrayTrigger did in the last 15 days, newest first.", page.RecentDescription);
 
         page.RetentionOption = ActivityViewModel.KeepAYear;
         Assert.Equal(365, settings.ActivityRetentionDays);
-        Assert.Equal("·  last year", page.RecentWindowLabel);
+        Assert.Equal("What TrayTrigger did in the last year, newest first.", page.RecentDescription);
         // The same choice again: nothing to save.
         page.RetentionOption = ActivityViewModel.KeepAYear;
         Assert.Equal(3, saved);
@@ -749,7 +753,7 @@ public class ActivityServiceTests : IDisposable
         var now = DateTime.UtcNow;
 
         var cpu = PerformanceActivity.DescribeGamesChanged([(er, CpuAffinityMode.Default)], CpuAffinityMode.Auto, now);
-        Assert.Equal("Elden Ring's CPU Cores changed from All Cores (Windows default) to Auto (Recommended)", cpu.Text);
+        Assert.Equal("Elden Ring's CPU Cores changed from All Cores (Windows Default) to Auto (Recommended)", cpu.Text);
         Assert.Equal("cpu.game|er", cpu.GroupKey);
         Assert.Equal("CPU Cores set to Auto (Recommended) for 2 games",
             PerformanceActivity.DescribeGamesChanged([(er, CpuAffinityMode.Default), (hades, CpuAffinityMode.OneCcd)], CpuAffinityMode.Auto, now).Text);
@@ -852,7 +856,7 @@ public class ActivityServiceTests : IDisposable
         var service = Service();
         service.Record(ActivityLevel.Problem, "alpha failed", subject: "Hades", groupKey: "k");
         service.Record(ActivityLevel.Problem, "beta failed", subject: "Hades", groupKey: "k");
-        var page = new ActivityViewModel(service) { ConfirmRemove = _ => true };
+        var page = new ActivityViewModel(service); // the tests' dialog host says yes
 
         // The search shows one of the row's two entries; Remove takes that one.
         page.SearchText = "alpha";
@@ -874,13 +878,13 @@ public class ActivityServiceTests : IDisposable
         var row = Assert.Single(page.Groups);
         Assert.Equal(3, row.Count);
 
-        int asked = 0;
-        page.ConfirmRemove = count => { asked = count; return false; };
+        var host = new FakeDialogHost { Answer = (_, _) => false };
+        using var _ = DialogHost.Use(host);
         row.RemoveCommand.Execute(null);
-        Assert.Equal(3, asked);
+        Assert.Equal("Remove all 3 entries in this row?", Assert.Single(host.Asked).Message);
         Assert.Equal(3, service.Entries.Count);
 
-        page.ConfirmRemove = _ => true;
+        host.Answer = (_, _) => true;
         row.RemoveCommand.Execute(null);
         Assert.Empty(service.Entries);
     }

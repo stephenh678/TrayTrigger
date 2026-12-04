@@ -198,7 +198,7 @@ public partial class ProcessLauncherService
             session.IsSuspended = true;
             PersistSuspended();
 
-            string minimizedNote = windows.Count == 0 ? ", no window to minimize" : forced > 0 ? $", {forced} window(s) minimized by force" : ", minimized";
+            string minimizedNote = windows.Count == 0 ? ", no window to minimize" : forced > 0 ? $", {EnglishText.Count(forced, "window")} minimized by force" : ", minimized";
             LoggingService.Info("Suspend", $"Suspended '{name}' ({suspended.Count} process(es){minimizedNote}{(muted.Count > 0 ? ", sound muted" : "")}); its playtime clock is stopped.");
         }
 

@@ -462,21 +462,21 @@ public partial class SteamScannerService
     public static void OpenStorePage(string appId)
     {
         if (!UrlProtocolHelper.IsValidSteamAppId(appId)) { LoggingService.Warn("SteamScanner", $"Not opening a store page: '{appId}' is not a Steam App ID."); return; }
-        if (ShellOpen.Open($"https://store.steampowered.com/app/{appId}", "SteamScanner", $"the store page for App ID {appId}"))
+        if (ShellOpen.Open($"https://store.steampowered.com/app/{appId}", "SteamScanner", "the Steam store page"))
             LoggingService.Verbose("SteamScanner", $"Opened store page for App ID {appId}.");
     }
 
     public static void OpenInSteamLibrary(string appId)
     {
         if (!UrlProtocolHelper.IsValidSteamAppId(appId)) { LoggingService.Warn("SteamScanner", $"Not opening Steam: '{appId}' is not a Steam App ID."); return; }
-        if (ShellOpen.Open($"steam://nav/games/details/{appId}", "SteamScanner", $"the Steam library for App ID {appId} (is Steam installed?)"))
+        if (ShellOpen.Open($"steam://nav/games/details/{appId}", "SteamScanner", "the game in Steam"))
             LoggingService.Verbose("SteamScanner", $"Opened Steam library page for App ID {appId}.");
     }
 
     public static void VerifyGameFiles(string appId)
     {
         if (!UrlProtocolHelper.IsValidSteamAppId(appId)) { LoggingService.Warn("SteamScanner", $"Not verifying files: '{appId}' is not a Steam App ID."); return; }
-        if (ShellOpen.Open($"steam://validate/{appId}", "SteamScanner", $"Steam's file verification for App ID {appId} (is Steam installed?)"))
+        if (ShellOpen.Open($"steam://validate/{appId}", "SteamScanner", "Steam's file check"))
             LoggingService.Info("SteamScanner", $"Requested file verification via Steam for App ID {appId}.");
     }
 }

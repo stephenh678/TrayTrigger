@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
+using TrayTrigger.Views;
 
 namespace TrayTrigger;
 
@@ -75,7 +76,7 @@ public partial class App
         {
             Header = header,
             Style = TrayItemStyle,
-            Icon = CreateTrayGlyph("", (Brush)FindResource("BrushTextMuted")),
+            Icon = CreateTrayGlyph(Glyphs.Search, (Brush)FindResource("BrushTextMuted")),
         };
         AutomationProperties.SetName(row, "Search games");
 

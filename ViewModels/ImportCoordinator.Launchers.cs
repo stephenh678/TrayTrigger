@@ -51,7 +51,7 @@ public partial class ImportCoordinator
         // announceProgress: false on every leg - each one's own "Importing N..."/"Imported N!"
         // status would otherwise stomp over the others' as they run one after another (e.g.
         // "Importing 1..." followed by "Importing 2...") instead of one steady running total.
-        _library.StatusMessage = $"Importing {total} game(s)...";
+        _library.StatusMessage = $"Importing {EnglishText.Count(total, "game")}...";
 
         int steamAdded, gogAdded, eaAdded, epicAdded, ubisoftAdded, xboxAdded, battleNetAdded, rockstarAdded, amazonAdded, itchAdded, folderAdded;
 
@@ -78,14 +78,14 @@ public partial class ImportCoordinator
         {
             int addedSoFar = Math.Max(steamAdded, 0) + Math.Max(gogAdded, 0) + Math.Max(eaAdded, 0) + Math.Max(epicAdded, 0) + Math.Max(ubisoftAdded, 0) + Math.Max(xboxAdded, 0) + Math.Max(battleNetAdded, 0) + Math.Max(rockstarAdded, 0) + Math.Max(amazonAdded, 0) + Math.Max(itchAdded, 0) + Math.Max(folderAdded, 0);
             _library.AnnounceImportResult(addedSoFar > 0
-                ? $"Imported {addedSoFar} game(s), but part of the import failed - check the log for details."
-                : "Import failed - check the log for details.");
+                ? $"Imported {EnglishText.Count(addedSoFar, "game")}, but couldn't import the rest. The log has the details."
+                : "Couldn't import the games. The log has the details.", problem: true);
             return;
         }
 
         int addedTotal = steamAdded + gogAdded + eaAdded + epicAdded + ubisoftAdded + xboxAdded + battleNetAdded + rockstarAdded + amazonAdded + itchAdded + folderAdded;
         _library.AnnounceImportResult(addedTotal > 0
-            ? $"Imported {addedTotal} game(s)!"
+            ? $"Imported {EnglishText.Count(addedTotal, "game")}."
             : "All selected games are already in your library.");
     }
 
@@ -151,7 +151,7 @@ public partial class ImportCoordinator
 
             if (announceProgress)
             {
-                _library.StatusMessage = $"Importing {toProcess.Count} {label} game(s)...";
+                _library.StatusMessage = $"Importing {EnglishText.Count(toProcess.Count, $"{label} game")}...";
             }
 
             using var throttle = new SemaphoreSlim(MaxConcurrentEnrichments);
@@ -194,8 +194,8 @@ public partial class ImportCoordinator
                 if (announceProgress)
                 {
                     status = skippedDuplicates > 0
-                        ? $"Imported {preparedEntries.Count} {label} game(s)! ({skippedDuplicates} already in library, skipped)"
-                        : $"Imported {preparedEntries.Count} {label} game(s)!";
+                        ? $"Imported {EnglishText.Count(preparedEntries.Count, $"{label} game")} ({skippedDuplicates} already in the library, skipped)."
+                        : $"Imported {EnglishText.Count(preparedEntries.Count, $"{label} game")}.";
                 }
                 CommitImportedEntries(preparedEntries, status);
             }
@@ -220,7 +220,7 @@ public partial class ImportCoordinator
 
     private static string IconSourceOf(string? iconPath, string? exePath) => !string.IsNullOrEmpty(iconPath) ? iconPath : (exePath ?? string.Empty);
 
-    public void ImportSteamGames(List<DiscoveredSteamGame> discoveredGames) => _ = ImportSteamGamesAsync(discoveredGames);
+    public void ImportSteamGames(List<DiscoveredSteamGame> discoveredGames) => ImportSteamGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -241,7 +241,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportGogGames(List<DiscoveredGogGame> discoveredGames) => _ = ImportGogGamesAsync(discoveredGames);
+    public void ImportGogGames(List<DiscoveredGogGame> discoveredGames) => ImportGogGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -264,7 +264,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportEaGames(List<DiscoveredEaGame> discoveredGames) => _ = ImportEaGamesAsync(discoveredGames);
+    public void ImportEaGames(List<DiscoveredEaGame> discoveredGames) => ImportEaGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -283,7 +283,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportEpicGames(List<DiscoveredEpicGame> discoveredGames) => _ = ImportEpicGamesAsync(discoveredGames);
+    public void ImportEpicGames(List<DiscoveredEpicGame> discoveredGames) => ImportEpicGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -302,7 +302,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportUbisoftGames(List<DiscoveredUbisoftGame> discoveredGames) => _ = ImportUbisoftGamesAsync(discoveredGames);
+    public void ImportUbisoftGames(List<DiscoveredUbisoftGame> discoveredGames) => ImportUbisoftGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -321,7 +321,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportXboxGames(List<DiscoveredXboxGame> discoveredGames) => _ = ImportXboxGamesAsync(discoveredGames);
+    public void ImportXboxGames(List<DiscoveredXboxGame> discoveredGames) => ImportXboxGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>
@@ -346,7 +346,7 @@ public partial class ImportCoordinator
             }, IconSourceOf(d.IconPath, d.ExePath)),
             d => d.Name, announceProgress);
 
-    public void ImportBattleNetGames(List<DiscoveredBattleNetGame> discoveredGames) => _ = ImportBattleNetGamesAsync(discoveredGames);
+    public void ImportBattleNetGames(List<DiscoveredBattleNetGame> discoveredGames) => ImportBattleNetGamesAsync(discoveredGames).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">See the matching parameter on <see cref="ImportBatchGamesAsync"/>.</param>
     /// <returns>The number of games actually added; 0 if none (e.g. all were duplicates); -1 if the import itself threw (logged separately - callers should not treat this the same as "0, all duplicates").</returns>

@@ -17,7 +17,8 @@ public sealed class UndoCountdown
     private DateTime? _runningSince;
 
     public bool IsActive { get; private set; }
-    public bool IsPaused => IsActive && _runningSince == null;
+    /// <summary>Exposed for tests: counting down has stopped while the pointer or focus holds the toast.</summary>
+    internal bool IsPaused => IsActive && _runningSince == null;
 
     public void Start(DateTime now, TimeSpan? window = null)
     {

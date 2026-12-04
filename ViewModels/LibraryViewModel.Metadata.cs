@@ -49,7 +49,7 @@ public partial class LibraryViewModel
             SaveLibrary();
             UpdateHotkeys();
             LoggingService.Info("Library", $"'{card.Name}' relocated to '{dialog.FileName}'.");
-            StatusMessage = $"Updated location for {card.Name}";
+            StatusMessage = $"Updated the location for \"{card.Name}\".";
         }
     }
 
@@ -74,7 +74,7 @@ public partial class LibraryViewModel
                 card.RefreshProperties();
                 SaveLibrary();
                 LoggingService.Info("Library", $"'{card.Name}' icon updated from '{dialog.FileName}'.");
-                StatusMessage = $"Updated icon for \"{card.Name}\"";
+                StatusMessage = $"Updated the icon for \"{card.Name}\".";
             }
         }
     }
@@ -110,12 +110,12 @@ public partial class LibraryViewModel
                 card.ReloadCover();
                 SaveLibrary();
                 LoggingService.Info("Library", $"'{card.Name}' poster artwork updated from '{dialog.FileName}'.");
-                StatusMessage = $"Updated poster artwork for \"{card.Name}\"";
+                StatusMessage = $"Updated the poster for \"{card.Name}\".";
             }
             catch (Exception ex)
             {
                 LoggingService.Error("Library", $"Failed to set poster artwork for '{card.Name}' from '{dialog.FileName}'", ex);
-                ModernDialog.ShowWarning(null, "Poster Artwork", "That image couldn't be used as the poster.", ex.Message);
+                DialogHost.Current.ShowWarning(null, "Couldn't Set the Poster", "That picture couldn't be used as the poster.", "It may be damaged, or not a picture Windows can read. The log has the details.");
             }
         }
     }
@@ -142,13 +142,13 @@ public partial class LibraryViewModel
             card.RefreshProperties();
             SaveLibrary();
             LoggingService.Info("Library", $"'{card.Name}' Steam App ID cleared.");
-            StatusMessage = $"Cleared Steam App ID for \"{card.Name}\"";
+            StatusMessage = $"Cleared the Steam App ID for \"{card.Name}\".";
             return;
         }
 
         if (!UrlProtocolHelper.IsValidSteamAppId(trimmed))
         {
-            ModernDialog.ShowWarning(Application.Current?.MainWindow, "Invalid App ID", "Steam App ID must be a numeric ID (e.g. 1245620).");
+            DialogHost.Current.ShowWarning(Application.Current?.MainWindow, "Invalid Steam App ID", "A Steam App ID is a number, like 1245620.");
             return;
         }
 
@@ -158,7 +158,7 @@ public partial class LibraryViewModel
         // and a Steam game set to launch its executable directly (a real path, not steam://)
         // must not be demoted to Local by re-linking its ID.
 
-        StatusMessage = $"Fetching Steam metadata for App ID {trimmed}...";
+        StatusMessage = $"Fetching Steam's details for App ID {trimmed}...";
         SteamMetadataService.InvalidateCache(trimmed);
         var details = await _steamMetadataService.GetAppDetailsAsync(trimmed, _getSteamGridDbApiKeyOrNull(), forceRefresh: true);
         if (details != null)
@@ -179,11 +179,11 @@ public partial class LibraryViewModel
                 card.Game.Category = details.PrimaryGenre;
             }
             AddAllStoreGenres(card.Game);
-            StatusMessage = $"Updated metadata and poster for \"{card.Name}\" (Steam App ID {trimmed})";
+            StatusMessage = $"Updated the game info and poster for \"{card.Name}\" (Steam App ID {trimmed}).";
         }
         else
         {
-            StatusMessage = $"Linked Steam App ID {trimmed} to \"{card.Name}\"";
+            StatusMessage = $"Linked Steam App ID {trimmed} to \"{card.Name}\".";
         }
 
         card.RefreshProperties();
@@ -205,7 +205,7 @@ public partial class LibraryViewModel
         }
         else
         {
-            StatusMessage = $"Refreshing metadata for \"{card.Name}\"...";
+            StatusMessage = $"Refreshing game info for \"{card.Name}\"...";
             SteamMetadataService.InvalidateCache(card.Game.SteamAppId);
             var details = await _steamMetadataService.GetAppDetailsAsync(card.Game.SteamAppId, _getSteamGridDbApiKeyOrNull(), forceRefresh: true);
             // A poster the player chose (Edit Game > Artwork) stays: Refresh brings fresh info, not different art.
@@ -229,7 +229,7 @@ public partial class LibraryViewModel
         card.RefreshProperties();
         RebuildCategories();
         SaveLibrary();
-        StatusMessage = $"Refreshed metadata for \"{card.Name}\"";
+        StatusMessage = $"Refreshed game info for \"{card.Name}\".";
     }
 
     /// <summary>

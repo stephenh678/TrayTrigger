@@ -28,15 +28,7 @@ public sealed class HeroArtService
     // A real banner is far wider than tall (Steam's is 1920x620); anything near square is some other picture.
     private const double MinAspect = 1.8;
 
-    private static readonly HttpClient Http = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15),
-        EnableMultipleHttp2Connections = true
-    })
-    {
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = Timeout.InfiniteTimeSpan
-    };
+    private static readonly HttpClient Http = MetadataHttpLimits.CreateClient();
 
     private static readonly TimeSpan DownloadTimeout = TimeSpan.FromSeconds(30);
     private static readonly SteamGridDbService GridDb = new();

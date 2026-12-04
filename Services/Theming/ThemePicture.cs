@@ -67,7 +67,7 @@ internal static class ThemePictureCheck
         {
             // Whatever the picture decoder throws for a damaged or mislabeled file (it is not one exception type).
             LoggingService.Warn("Theme", $"Could not read the picture {path}: {ex.Message}");
-            return Refuse("That picture could not be read. It may be damaged, or not really a JPG or PNG.");
+            return Refuse("That picture couldn't be read. It may be damaged, or not really a JPG or PNG.");
         }
     }
 

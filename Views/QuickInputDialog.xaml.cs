@@ -17,22 +17,30 @@ public partial class QuickInputDialog : Window
     /// </summary>
     public void ConfirmWithDone() => SaveButton.Content = "_Done";
 
+    /// <summary>
+    /// Checks the text on Save: what's wrong with it, or null when it will do. A problem shows under the box, and the
+    /// dialog stays open with the text kept, as Collections does, instead of closing and leaving the user to start over.
+    /// </summary>
+    public Func<string, string?>? Validate { get; set; }
+
 
     /// <summary>
     /// Change Category, for a game or a tool: worded and laid out like Collections (pick or type, Add, the chip below,
-    /// Learn more in the footer), so the two read as one pair wherever they open.
+    /// About categories in the footer), so the two read as one pair wherever they open.
     /// </summary>
     /// <param name="subject">Who it is for: a quoted name, or "the 3 selected games".</param>
     public static QuickInputDialog ChangeCategory(string subject, string initial, IEnumerable<string> categories, bool forTools = false) =>
         new("Change Category", "Change Category", $"Pick a category for {subject}, or type a new one, and press Add.",
             // Uncategorized is always offered, so the box is the pick-or-type list even before any category exists.
             initial, categories.Append(LibraryConstants.Uncategorized).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), showAdd: true,
-            helpTopic: forTools ? "tools/overview" : "library/collections", helpName: "Learn more about categories");
+            help: (forTools ? "tools/overview" : "library/collections", "About categories"));
 
-    /// <param name="helpTopic">A Help topic for a Learn more link in the footer (Change Category, as Collections has); none when null.</param>
-    /// <param name="helpName">What the link is read out as, for example "Learn more about categories".</param>
+    /// <param name="help">
+    /// A Help link in the footer (Change Category, as Collections has): its topic and its words, which name the topic
+    /// ("About categories"). Given together, since the link has no words of its own. None when null.
+    /// </param>
     public QuickInputDialog(string title, string heading, string prompt, string initialValue, IEnumerable<string>? suggestions = null, bool showAdd = false,
-        string? helpTopic = null, string? helpName = null)
+        (string Topic, string Label)? help = null)
     {
         InitializeComponent();
         WindowThemeService.PrepareForFirstShow(this);
@@ -40,11 +48,11 @@ public partial class QuickInputDialog : Window
         Title = title;
         HeadingTextBlock.Text = heading;
         PromptTextBlock.Text = prompt;
-        if (helpTopic != null)
+        if (help is { } link)
         {
-            LearnMoreButton.CommandParameter = helpTopic;
+            LearnMoreButton.CommandParameter = link.Topic;
+            LearnMoreButton.Content = link.Label;
             LearnMoreButton.Visibility = Visibility.Visible;
-            if (helpName != null) System.Windows.Automation.AutomationProperties.SetName(LearnMoreButton, helpName);
         }
 
         Owner = WindowHelper.ActiveOwner();
@@ -73,6 +81,7 @@ public partial class QuickInputDialog : Window
             ValueTextBox.Visibility = Visibility.Visible;
             ValueComboBox.Visibility = Visibility.Collapsed;
             ValueTextBox.Text = initialValue;
+            ValueTextBox.TextChanged += (_, _) => ErrorTextBlock.Visibility = Visibility.Collapsed;
         }
 
         Loaded += (s, e) =>
@@ -144,6 +153,15 @@ public partial class QuickInputDialog : Window
         else
         {
             ResultValue = ValueTextBox.Text?.Trim() ?? string.Empty;
+            if (Validate?.Invoke(ResultValue) is { } problem)
+            {
+                ErrorTextBlock.Text = problem;
+                ErrorTextBlock.Visibility = Visibility.Visible;
+                LoggingService.Shown("Dialog", $"\"{Title}\" - {problem}");
+                ValueTextBox.Focus();
+                ValueTextBox.SelectAll();
+                return;
+            }
         }
 
         DialogResult = true;

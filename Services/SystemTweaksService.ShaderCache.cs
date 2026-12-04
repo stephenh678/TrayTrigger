@@ -36,7 +36,7 @@ public partial class SystemTweaksService
             RequiresReboot = false,
             IsAvailable = state.IsAvailable,
             UnavailableReason = state.IsAvailable ? ""
-                : state.Error != null ? $"The NVIDIA driver's settings could not be read: {state.Error}"
+                : state.Error != null ? $"The NVIDIA driver's settings couldn't be read: {state.Error}"
                 : "Needs an NVIDIA GPU and driver. AMD and Intel drivers manage their own shader caches."
         };
     }

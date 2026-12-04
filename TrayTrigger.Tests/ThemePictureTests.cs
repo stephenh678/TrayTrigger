@@ -123,7 +123,7 @@ public class ThemePictureTests : IDisposable
         var check = ThemePictureCheck.Inspect(damaged);
 
         Assert.False(check.Ok);
-        Assert.Contains("could not be read", check.Message);
+        Assert.Contains("couldn't be read", check.Message);
     }
 
     [Fact]

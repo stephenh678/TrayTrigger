@@ -422,7 +422,6 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Focusable" Value="True"/>
-            <Setter Property="Content" Value="Learn more"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -1187,7 +1186,7 @@
                                 CornerRadius="{DynamicResource RadiusCard}" Padding="{TemplateBinding Padding}"
                                 MinWidth="{TemplateBinding MinWidth}">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.65" Color="{DynamicResource ColorFloatingShadow}"/>
+                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
                             </Border.Effect>
                             <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{DynamicResource MenuMaxHeight}">
                                 <StackPanel IsItemsHost="True"/>
@@ -1300,6 +1299,78 @@
             </Setter>
         </Style>
 
+        <!-- A floating toast at the bottom of a page: launching, importing, applying a preset, an Undo after a removal.
+             An icon (FloatingToastIcon), the message (FloatingToastText, one line, cut short past 420) and any
+             buttons. A page sets Visibility and, where it sits somewhere other than 14 above the bottom, Margin. -->
+        <Style x:Key="FloatingToast" TargetType="Border">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="Panel.ZIndex" Value="100"/>
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FloatingToastIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeSubhead}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="FloatingToastText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+            <Setter Property="MaxWidth" Value="420"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- The pinned column header over a Details List (Library, Tools). Its left padding is a row's border (1) plus the
+             row's padding (10), so each heading sits over its column. The right margin matches the list's own. -->
+        <Style x:Key="ListHeaderBar" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+            <Setter Property="Padding" Value="11,8"/>
+        </Style>
+
+        <!-- Progress bars. A meter shows how full or busy something is (Hardware Specs' load tiles, a drive, the update
+             download): accent on the DialogCard track, as it sits on a Surface card or window. A loading bar runs while
+             something loads: LoadingBar under a message in the middle of a panel, LoadingBarCompact beside a line of text. -->
+        <Style x:Key="MeterBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+            <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="LoadingBar" TargetType="ProgressBar">
+            <Setter Property="IsIndeterminate" Value="True"/>
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+            <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="AutomationProperties.Name" Value="Loading"/>
+        </Style>
+        <Style x:Key="LoadingBarCompact" TargetType="ProgressBar" BasedOn="{StaticResource LoadingBar}">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="3"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
         <!-- The floating selection bar over the Library and Tools grids (UX-06), and its
              compact buttons: icon plus label, ghost until hovered. -->
         <Style x:Key="SelectionBarStyle" TargetType="Border">
@@ -1333,7 +1404,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushSurfaceHover}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushSuccessText}"/>
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeBody}"/>
@@ -1544,7 +1615,7 @@
                                        Placement="Right" VerticalOffset="-5" HorizontalOffset="4">
                                     <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="6,6" MinWidth="220">
                                         <Border.Effect>
-                                            <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.65" Color="{DynamicResource ColorFloatingShadow}"/>
+                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
                                         </Border.Effect>
                                         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{DynamicResource MenuMaxHeight}">
                                             <StackPanel IsItemsHost="True"/>
@@ -1637,6 +1708,8 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
         </Style>
+        <!-- A row's name inside a card ("Debug log", a tweak's name), in sentence case. A heading over several rows is
+             CardSubLabel, which is this with room above and below. -->
         <Style x:Key="CardLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -1678,6 +1751,26 @@
             </Setter>
         </Style>
 
+        <!-- A card on a page (Settings, System & Performance, About, Activity & History, Play Stats): one look, one gap
+             between cards. Each page used to keep its own copy of this, and Activity's had a wider gap. -->
+        <Style x:Key="PageCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
+            <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
+            <Setter Property="Margin" Value="{StaticResource CardGap}"/>
+        </Style>
+        <!-- A card inside a dialog (Game Details, Edit Game, Edit Tool, the theme editor): a shade lighter than the
+             dialog, closer together than page cards. Each of them used to write it out. -->
+        <Style x:Key="DialogCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
+            <Setter Property="Padding" Value="{StaticResource DialogCardPadding}"/>
+            <Setter Property="Margin" Value="{StaticResource DialogCardGap}"/>
+        </Style>
         <!-- The heading of a card that groups rows (tweak groups, profiles, settings cards): a tinted band across
              the card's top, then a line in the accent color. Inside it, in this order so the card search names the card by its title:
              an icon (CardHeaderIcon), the title (CardHeaderTitle), the description (CardHeaderDescription), and at
@@ -1723,6 +1816,109 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
+        <!-- Why what was typed can't be used, under the box (or by the dialog's buttons): Edit Game's fields, Quick
+             Input, Collections, Edit Tool, Edit Theme and the hotkey boxes (which set an amber Foreground for a warning). Collapsed while there is nothing to say, and read out by a
+             screen reader the moment it appears. ConsistencyGuardTests: red text in a dialog uses it. -->
+        <Style x:Key="FieldErrorText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
+            <Setter Property="views:LiveText.Announce" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+                <Trigger Property="Text" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- A page's status line: what the last thing pressed did, bound to the view model's StatusMessage. When it
+             says something didn't happen (ShowProblem, StatusIsProblem) it is in the problem colour, as Edit Game's
+             footer is. Library, Tools, System and Settings use it. Hidden while there is nothing to say. -->
+        <Style x:Key="StatusLine" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+            <Setter Property="views:LiveText.Announce" Value="True"/>
+            <!-- One line: a long message is cut short, and the whole of it is the tooltip. -->
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusIsProblem}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                </DataTrigger>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+                <Trigger Property="Text" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- What a page or list shows when it has nothing to show: a big icon, a title and a line or two, centred
+             (No games match, No tools yet, Nothing to show yet). A button to act, if any, goes under them. -->
+        <Style x:Key="EmptyStateIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="EmptyStateTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="EmptyStateText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="MaxWidth" Value="520"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <!-- A page's own title and the line under it (Library, Tools, Play Stats, Activity & History, Settings, System, About).
+             The line wraps rather than cut off. On the pages that aren't made of cards (Library, Tools, Activity & History,
+             Play Stats) the page's Help link ends that line, as a card's ends the line under its title. -->
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        </Style>
+        <!-- A dialog window's own title (Add Games from Folder, Edit Tool, Help), the same as a page's. A message box
+             (ModernDialog) has its question in CardTitle beside its icon instead. -->
+        <Style x:Key="DialogTitle" TargetType="TextBlock" BasedOn="{StaticResource PageTitle}"/>
+        <!-- A big figure in a tile or a hero: a live reading on Hardware Specs, the top game's name on Play Stats. -->
+        <!-- A figure in a row of figures (Play Stats' days, streak and sessions; Game Details' Played, Last played
+             and Profile): a size under TileValue, so the row reads as one line of facts. -->
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        </Style>
+        <!-- A row divider inside a card: a thin line in the card's hover shade, 10 above and below. -->
+        <Style x:Key="RowDivider" TargetType="Separator">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+            <Setter Property="Margin" Value="0,10"/>
+        </Style>
+        <Style x:Key="TileValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        </Style>
+        <Style x:Key="PageSubtitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
         <!-- The count at the right of a card heading ("4 of 6 optimal"). -->
         <Style x:Key="CardHeaderCount" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
@@ -1731,12 +1927,9 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="12,0,0,0"/>
         </Style>
-        <!-- A heading inside a card, over a few of its rows ("IN THE PRESET", "WHAT IT LISTS"): small capitals in
-             the secondary color, quieter than the card heading and louder than a row. Written in capitals. -->
-        <Style x:Key="CardSubLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <!-- A heading inside a card, over a few of its rows ("In the Performance Preset", "What It Lists"): the row
+             label's look with room around it, quieter than the card's title. Written in Title Case. -->
+        <Style x:Key="CardSubLabel" TargetType="TextBlock" BasedOn="{StaticResource CardLabel}">
             <Setter Property="Margin" Value="0,4,0,6"/>
         </Style>
         <!-- "Learn more" at the end of a description, in the same line: a Hyperlink in the description's TextBlock. -->

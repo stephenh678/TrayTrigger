@@ -1,76 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
 using System.IO;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 using TrayTrigger.Services;
+using TrayTrigger.ViewModels;
 
 namespace TrayTrigger.Views;
-
-public class CandidatePickerItem : INotifyPropertyChanged
-{
-    private System.Windows.Media.ImageSource? _iconImage;
-
-    public GameCandidate Candidate { get; }
-    public System.Windows.Media.ImageSource? IconImage
-    {
-        get => _iconImage;
-        private set
-        {
-            if (_iconImage != value)
-            {
-                _iconImage = value;
-                OnPropertyChanged();
-            }
-        }
-    }
-    public string DisplaySize => Candidate.DisplaySize;
-    public string DisplayPath => Candidate.DisplayPath;
-    public bool IsRecommended { get; }
-    public Visibility IsRecommendedVisibility => IsRecommended ? Visibility.Visible : Visibility.Collapsed;
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public CandidatePickerItem(GameCandidate candidate, bool isRecommended = false)
-    {
-        Candidate = candidate;
-        IsRecommended = isRecommended;
-
-        _ = Task.Run(() =>
-        {
-            try
-            {
-                var img = ExtractExeIcon(candidate.ExePath);
-                if (img != null)
-                {
-                    System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
-                    {
-                        IconImage = img;
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                LoggingService.Warn("GameCandidatePickerDialog", $"Failed to extract icon for '{candidate.ExePath}': {ex.Message}");
-            }
-        });
-    }
-
-    private static System.Windows.Media.ImageSource? ExtractExeIcon(string path)
-    {
-        return IconExtractorService.ExtractAssociatedBitmapSource(path);
-    }
-
-    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-}
 
 public partial class GameCandidatePickerDialog : Window
 {

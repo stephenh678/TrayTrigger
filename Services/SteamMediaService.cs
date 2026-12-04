@@ -23,15 +23,7 @@ public sealed class SteamMediaService
     public static readonly string MediaDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrayTrigger", "Media");
 
-    private static readonly HttpClient Http = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15),
-        EnableMultipleHttp2Connections = true
-    })
-    {
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = Timeout.InfiniteTimeSpan
-    };
+    private static readonly HttpClient Http = MetadataHttpLimits.CreateClient();
 
     private static readonly TimeSpan DownloadTimeout = TimeSpan.FromSeconds(30);
 

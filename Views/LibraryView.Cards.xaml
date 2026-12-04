@@ -47,8 +47,9 @@
 
     <!-- Where the details should be: hidden while the setting is on and the card is at
          rest, shown otherwise. Tag is the card's "in use" flag (see DetailsFade in the
-         card template). Shared by DetailsFade, whose animations start from it, and
-         DetailsTarget, which is never animated. -->
+         card template). DetailsTarget, which is never animated, takes it; DetailsFade
+         starts hidden instead, so a card that has just been made doesn't flash its
+         details while its first fade-out runs. -->
     <Style x:Key="PosterDetailsTarget" TargetType="FrameworkElement">
         <Setter Property="Opacity" Value="1"/>
         <Style.Triggers>
@@ -301,7 +302,7 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
         <!-- The same padding with or without a background, so Off lines up with the pills. -->
-        <Setter Property="Padding" Value="7,2"/>
+        <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding PerformanceProfile}" Value="{x:Static models:PerformanceProfileMode.Optimized}">
                 <Setter Property="Background" Value="{DynamicResource BrushAccentWash}"/>

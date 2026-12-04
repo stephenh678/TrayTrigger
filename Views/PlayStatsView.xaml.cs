@@ -31,8 +31,11 @@ public partial class PlayStatsView : UserControl
 
     /// <summary>The page's margin, which the hero's art reaches past to the page's edges.</summary>
     private const double PageMargin = 18;
-    /// <summary>The hero's art at most this tall, so the cards still start well up the page on a wide window.</summary>
-    private const double HeroMaxHeight = 440;
+    /// <summary>
+    /// The hero's art at most this tall: past it the figures, at the hero's foot, drift away from the range above them and leave an
+    /// empty band of art. The banner is cropped from its foot instead, where it fades out anyway.
+    /// </summary>
+    private const double HeroMaxHeight = 300;
     /// <summary>The wide banners' shape (Steam's are about 3.1:1).</summary>
     private const double BannerShape = 3.1;
 

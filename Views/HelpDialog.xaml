@@ -40,15 +40,14 @@
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource SectionLabel}" x:Name="BreadcrumbText" Text="TRAYTRIGGER HELP" Margin="0,0,0,3"/>
-                    <TextBlock x:Name="TitleText" Text="Topic" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold"
-                               Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" LineHeight="20"/>
+                    <TextBlock Style="{StaticResource DialogTitle}" x:Name="TitleText" Text="Topic" TextWrapping="Wrap"/>
                 </StackPanel>
             </Grid>
 
             <Border Grid.Row="1" Height="1" Background="{DynamicResource BrushBorder}" Margin="0,0,0,12"/>
 
             <!-- Body: blocks are added from code-behind so each kind gets the right theme styling -->
-            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,14">
+            <ScrollViewer x:Name="BodyScroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,14">
                 <StackPanel x:Name="BodyPanel" Margin="0,0,10,0"/>
             </ScrollViewer>
 

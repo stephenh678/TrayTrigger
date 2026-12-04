@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <!-- Every color the app uses, by name. Views reference these names and never a literal value;
          docs/style-guide.html is generated from this file (python tools/Build-StyleGuide.py). -->
 
@@ -59,6 +60,9 @@
     <!-- Edit dialogs (Edit Game, Edit Tool): the cards on the dialog background, and the
      panels inside them. -->
     <SolidColorBrush x:Key="BrushDialogCard" Color="#16161D"/>
+
+    <!-- How strongly a game's poster shows through behind its card's blur and scrim (Library cards, the theme editor's preview of them). -->
+    <sys:Double x:Key="OpacityAmbientArt">0.45</sys:Double>
 
     <!-- Shadow under the floating bars, menus and toasts. -->
     <Color x:Key="ColorFloatingShadow">#000000</Color>

@@ -262,7 +262,7 @@ public class LibraryViewModelSelectionTests : IDisposable
         Assert.Equal(0, library.SelectedCount);
         Assert.True(File.Exists(Path.Combine(_root, "roaming", "games.json")));
 
-        library.UndoDelete();
+        library.UndoRemove();
         Assert.Equal(new[] { "Alpha", "Bravo", "Charlie", "Delta" }, library.Games.Select(c => c.Name));
         Assert.False(library.IsUndoToastVisible);
     });

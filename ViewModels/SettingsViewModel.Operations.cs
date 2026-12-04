@@ -48,7 +48,7 @@ public partial class SettingsViewModel
         if (promptConfirm)
         {
             Window? owner = WindowHelper.ActiveOwner();
-            var confirmed = ModernDialog.Confirm(
+            var confirmed = DialogHost.Current.Confirm(
                 owner,
                 "Reset Settings",
                 "Are you sure you want to reset all settings to their recommended default values?",
@@ -324,12 +324,12 @@ public partial class SettingsViewModel
             _settings.LastBackupUtc = DateTime.UtcNow;
             _storageService.SaveSettings(_settings);
             OnPropertyChanged(nameof(AutoBackupStatus));
-            StatusMessage = $"Backed up {manifest.Games} game(s), {manifest.Tools} tool(s), your settings, {manifest.Scripts} script(s) and {manifest.ArtFiles} artwork file(s){(manifest.HasActivity ? ", with Activity & History," : "")} to {path}";
+            StatusMessage = $"Backed up {EnglishText.Count(manifest.Games, "game")}, {EnglishText.Count(manifest.Tools, "tool")}, your settings, {EnglishText.Count(manifest.Scripts, "script")} and {EnglishText.Count(manifest.ArtFiles, "artwork file")}{(manifest.HasActivity ? ", with Activity & History," : "")} to {path}.";
         }
         catch (Exception ex)
         {
             LoggingService.Error("Backup", $"Backing up to '{path}' failed: {ex.Message}", ex);
-            StatusMessage = $"The backup failed: {ex.Message}";
+            ShowProblem("Couldn't back up. The log has the details.");
         }
         finally
         {
@@ -357,7 +357,7 @@ public partial class SettingsViewModel
         var owner = WindowHelper.ActiveOwner();
         if (RunningGameName?.Invoke() is { } running)
         {
-            ModernDialog.ShowWarning(owner, "Restore from Backup", $"Close {running} first.",
+            DialogHost.Current.ShowWarning(owner, "Can't Restore Right Now", $"Close {running} first.",
                 "Restoring restarts TrayTrigger, and a game it launched would be left without its Performance Profile put back or its post-exit script run.");
             return;
         }
@@ -378,15 +378,15 @@ public partial class SettingsViewModel
         }
         catch (InvalidDataException ex)
         {
-            LoggingService.Info("Restore", $"'{path}' wasn't restored: {ex.Message}");
-            ModernDialog.ShowWarning(owner, "Restore from Backup", "This file can't be restored.", ex.Message);
+            LoggingService.Info("Restore", $"'{path}' wasn't restored: {ex.Message}{(ex.InnerException != null ? $" ({ex.InnerException.Message})" : "")}");
+            DialogHost.Current.ShowWarning(owner, "Can't Restore This File", "This file can't be restored.", ex.Message);
             return;
         }
 
         string from = string.IsNullOrWhiteSpace(manifest.MachineName) ? "" : $" on {manifest.MachineName}";
-        bool confirmed = ModernDialog.Confirm(owner, "Restore from Backup",
+        bool confirmed = DialogHost.Current.Confirm(owner, "Restore from Backup",
             $"Replace your library, settings, tools and scripts with the backup made {manifest.CreatedUtc.ToLocalTime():MMM d, yyyy h:mm tt}{from}?",
-            $"It holds {manifest.Games} game(s), {manifest.Tools} tool(s), {manifest.Scripts} script(s) and {manifest.ArtFiles} artwork file(s), from TrayTrigger {manifest.AppVersion}"
+            $"It holds {EnglishText.Count(manifest.Games, "game")}, {EnglishText.Count(manifest.Tools, "tool")}, {EnglishText.Count(manifest.Scripts, "script")} and {EnglishText.Count(manifest.ArtFiles, "artwork file")}, from TrayTrigger {manifest.AppVersion}"
                 + (manifest.HasActivity ? ", and its Activity & History, which replaces yours. " : ". ")
                 + $"What you have now is backed up first, to the Backups folder in {_storageService.BaseDirectory}, so you can go back. "
                 + "TrayTrigger restarts to finish. Game saves aren't touched.",
@@ -401,7 +401,7 @@ public partial class SettingsViewModel
         // Asked again: a game hotkey or the tray can start one while the dialogs are open.
         if (RunningGameName?.Invoke() is { } startedSince)
         {
-            ModernDialog.ShowWarning(owner, "Restore from Backup", $"Close {startedSince} first.",
+            DialogHost.Current.ShowWarning(owner, "Can't Restore Right Now", $"Close {startedSince} first.",
                 "It started while the restore was being chosen. Restoring restarts TrayTrigger, and a game it launched would be left without its Performance Profile put back or its post-exit script run.");
             return;
         }
@@ -421,7 +421,7 @@ public partial class SettingsViewModel
         catch (Exception ex)
         {
             LoggingService.Error("Restore", $"Restoring from '{path}' failed before anything was changed: {ex.Message}", ex);
-            StatusMessage = $"The restore failed, and nothing was changed: {ex.Message}";
+            ShowProblem("Couldn't restore. Nothing was changed. The log has the details.");
             IsBackupBusy = false;
             return;
         }

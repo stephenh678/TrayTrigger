@@ -264,7 +264,7 @@ public sealed class GpuCardViewModel : ViewModelBase
             DriverCheckOutcome.GpuNotListed => (DriverCheckState.Problem,
                 "NVIDIA's driver service doesn't list this GPU by that name. Get Driver opens NVIDIA's driver page to pick it by hand."),
             _ => (DriverCheckState.Problem,
-                "Couldn't reach NVIDIA's driver service. Check your connection and try again.")
+                "Couldn't reach NVIDIA's driver service. Check your internet connection and try again.")
         };
     }
 }

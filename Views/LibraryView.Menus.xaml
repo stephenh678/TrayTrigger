@@ -57,7 +57,7 @@
             <MenuItem Header="Auto (Recommended)" IsCheckable="True" IsChecked="{Binding BatchCpuAffinityIsAuto, Mode=OneWay}"
                       Command="{Binding BatchSetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.Auto}"
                       Visibility="{Binding CpuCores.ShowAuto, Converter={StaticResource BoolToVis}}"/>
-            <MenuItem Header="All Cores (Windows default)" IsCheckable="True" IsChecked="{Binding BatchCpuAffinityIsDefault, Mode=OneWay}"
+            <MenuItem Header="All Cores (Windows Default)" IsCheckable="True" IsChecked="{Binding BatchCpuAffinityIsDefault, Mode=OneWay}"
                       Command="{Binding BatchSetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.Default}"/>
             <MenuItem Header="Performance Cores Only" IsCheckable="True" IsChecked="{Binding BatchCpuAffinityIsPerformanceCores, Mode=OneWay}"
                       Command="{Binding BatchSetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.PerformanceCoresOnly}"
@@ -80,7 +80,7 @@
             <MenuItem Header="Close Launcher After Game Exits" IsCheckable="True" IsChecked="{Binding BatchAllCloseLauncher, Mode=OneWay}"
                       Command="{Binding BatchCloseLauncherCommand}"/>
         </MenuItem>
-        <MenuItem Header="Refresh Poster &amp; Metadata" Command="{Binding BatchRefreshMetadataCommand}"/>
+        <MenuItem Header="Refresh Poster &amp; Game Info" Command="{Binding BatchRefreshMetadataCommand}"/>
         <Separator/>
         <MenuItem Header="Remove from Library" Command="{Binding BatchRemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>
     </ContextMenu>
@@ -97,7 +97,7 @@
         </MenuItem>
         <MenuItem Header="Play Without Changes" Command="{Binding LaunchWithoutChangesCommand}"
                   ToolTip="Starts the game once with none of TrayTrigger's settings for it: no profile, display or sound change, CPU cores, scripts or tools. Use it to see whether a problem is TrayTrigger's."/>
-        <MenuItem Header="Game Details..." Command="{Binding ViewDetailsCommand}">
+        <MenuItem Header="Game Details" Command="{Binding ViewDetailsCommand}">
             <MenuItem.Icon><TextBlock Text="&#xE946;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
         </MenuItem>
         <!-- The same page on its Settings tab, right under Game Details so it reads as the other half of it; named and
@@ -129,7 +129,7 @@
                       ToolTip="Asks the game to quit, as its own close button does. Once it exits, TrayTrigger restores the Performance Profile and runs the post-exit script.">
                 <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Put Back Settings Now" Command="{Binding RestoreSettingsCommand}"
+            <MenuItem Header="Put Back Settings Now" Command="{Binding PutBackSettingsCommand}"
                       ToolTip="Leaves the game running and puts Windows back the way it was: the Performance Profile is restored, the post-exit script runs and tools set to close after the game close. The game is no longer tracked, so its playtime stops counting.">
                 <MenuItem.Icon><TextBlock Text="&#xE72C;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
             </MenuItem>
@@ -187,7 +187,7 @@
             <MenuItem Header="Auto (Recommended)" IsCheckable="True" IsChecked="{Binding CpuAffinityIsAuto, Mode=OneWay}"
                       Command="{Binding SetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.Auto}"
                       Visibility="{Binding CpuCores.ShowAuto, Converter={StaticResource BoolToVis}}"/>
-            <MenuItem Header="All Cores (Windows default)" IsCheckable="True" IsChecked="{Binding CpuAffinityIsDefault, Mode=OneWay}"
+            <MenuItem Header="All Cores (Windows Default)" IsCheckable="True" IsChecked="{Binding CpuAffinityIsDefault, Mode=OneWay}"
                       Command="{Binding SetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.Default}"/>
             <MenuItem Header="Performance Cores Only" IsCheckable="True" IsChecked="{Binding CpuAffinityIsPerformanceCores, Mode=OneWay}"
                       Command="{Binding SetCpuAffinityCommand}" CommandParameter="{x:Static models:CpuAffinityMode.PerformanceCoresOnly}"
@@ -231,7 +231,7 @@
             <!-- The manual escape hatch, below the picker that supersedes it for most users. -->
             <MenuItem Header="Steam App ID..." Command="{Binding EditSteamAppIdCommand}"/>
         </MenuItem>
-        <MenuItem Header="Refresh Poster &amp; Metadata" Command="{Binding RefreshMetadataCommand}"/>
+        <MenuItem Header="Refresh Poster &amp; Game Info" Command="{Binding RefreshMetadataCommand}"/>
         <MenuItem Header="PCGamingWiki" Command="{Binding OpenPcGamingWikiCommand}"/>
 
         <!-- Steam-specific actions. One cascading item rather than three top-level ones and a
@@ -247,12 +247,12 @@
                     </Style.Triggers>
                 </Style>
             </MenuItem.Style>
-            <MenuItem Header="Store Page" Command="{Binding OpenStoreCommand}"/>
+            <MenuItem Header="Open the Steam Store Page" Command="{Binding OpenStoreCommand}"/>
             <MenuItem Header="Open in Steam" Command="{Binding OpenInSteamLibraryCommand}"/>
             <MenuItem Header="Verify Game Files" Command="{Binding VerifyFilesCommand}"/>
         </MenuItem>
 
         <Separator/>
-        <MenuItem Header="Remove from Library" Command="{Binding DeleteCommand}" Foreground="{DynamicResource BrushDanger}"/>
+        <MenuItem Header="Remove from Library" Command="{Binding RemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>
     </ContextMenu>
 </ResourceDictionary>

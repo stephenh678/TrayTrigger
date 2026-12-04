@@ -17,16 +17,7 @@
         <!-- One key row: what the site gives you, its key box, Check and Get Free Key, then the
              Check result. DataContext is SettingsViewModel, so the keys save, switch their source
              on and check themselves exactly as they do in Settings > Library & Art. -->
-        <Style x:Key="KeyRowTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
-        </Style>
-        <Style x:Key="KeyRowDescription" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="LineHeight" Value="17"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <Style x:Key="KeyRowDescription" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
             <Setter Property="Margin" Value="0,2,0,8"/>
         </Style>
     </Window.Resources>
@@ -55,8 +46,7 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource SectionLabel}" x:Name="StepText" Text="GETTING STARTED · STEP 1 OF 2" Margin="0,0,0,3"/>
                     <!-- The wordmark: "Trigger" in the logo's blue. Runs on one line, so no space creeps in. -->
-                    <TextBlock FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold"
-                               Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" LineHeight="20"><Run Text="Welcome to Tray"/><Run Text="Trigger" Foreground="{DynamicResource BrushBrand}"/></TextBlock>
+                    <TextBlock Style="{StaticResource DialogTitle}" TextWrapping="Wrap"><Run Text="Welcome to Tray"/><Run Text="Trigger" Foreground="{DynamicResource BrushBrand}"/></TextBlock>
                 </StackPanel>
             </Grid>
 
@@ -72,7 +62,7 @@
                            Text="Steam's posters and game info need no setup. Two free sites fill in what Steam doesn't have, each with a key from a free account: click Get Free Key, sign in, then copy the key and paste it here."/>
 
                 <!-- SteamGridDB -->
-                <TextBlock Style="{StaticResource KeyRowTitle}" Text="SteamGridDB: poster art"/>
+                <TextBlock Style="{StaticResource StrongText}" Text="SteamGridDB: poster art"/>
                 <TextBlock Style="{StaticResource KeyRowDescription}"
                            Text="Community posters for games Steam has none for: new releases, indies, Game Pass and other non-Steam games."/>
                 <Grid>
@@ -88,7 +78,7 @@
                     <Button Grid.Column="1" Content="Check" Command="{Binding SteamGridDbKeyCheck.CheckCommand}"
                             AutomationProperties.Name="Check the SteamGridDB API key"
                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
-                    <Button Grid.Column="2" Content="_Get Free Key..."
+                    <Button Grid.Column="2" Content="_Get Free Key"
                             Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="{x:Static services:SteamGridDbService.KeyPageUrl}"
                             AutomationProperties.Name="Get a free SteamGridDB key"
                             Style="{StaticResource ModernOutlineButton}"/>
@@ -96,7 +86,7 @@
                 <TextBlock DataContext="{Binding SteamGridDbKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
 
                 <!-- RAWG -->
-                <TextBlock Style="{StaticResource KeyRowTitle}" Text="RAWG: game info" Margin="0,16,0,0"/>
+                <TextBlock Style="{StaticResource StrongText}" Text="RAWG: game info" Margin="0,16,0,0"/>
                 <TextBlock Style="{StaticResource KeyRowDescription}"
                            Text="Developer, release date, synopsis and genre for games that aren't on Steam, such as Game Pass and Epic exclusives."/>
                 <Grid>
@@ -112,7 +102,7 @@
                     <Button Grid.Column="1" Content="Check" Command="{Binding RawgKeyCheck.CheckCommand}"
                             AutomationProperties.Name="Check the RAWG API key"
                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
-                    <Button Grid.Column="2" Content="Get Free Key..."
+                    <Button Grid.Column="2" Content="Get Free Key"
                             Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="{x:Static services:RawgService.KeyPageUrl}"
                             AutomationProperties.Name="Get a free RAWG key"
                             Style="{StaticResource ModernOutlineButton}"/>
@@ -127,7 +117,7 @@
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock Style="{StaticResource HintText}"
                                    Text="Leave them blank to skip. You can add them later in Settings &gt; Library &amp; Art."/>
-                        <Button Style="{StaticResource HelpLinkButton}" Content="More about the keys" Margin="0,3,0,0"
+                        <Button Style="{StaticResource HelpLinkButton}" Content="Getting the free keys" Margin="0,3,0,0"
                                 Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/api_keys"/>
                     </StackPanel>
                     <Button x:Name="NextButton" Grid.Column="1" Content="_Next" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}"

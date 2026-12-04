@@ -12,6 +12,7 @@ public class FilterFlyoutGuardTests
     [Theory]
     [InlineData("Views/LibraryView.xaml", "library/filtering")]
     [InlineData("Views/ToolsView.xaml", "tools/filtering")]
+    [InlineData("Views/PlayStatsView.xaml", "general/play-stats")]
     public void ThePage_UsesTheSharedFlyout_AndDrawsNoFilterPopupOfItsOwn(string view, string helpTopic)
     {
         string xaml = Read(view);
@@ -27,5 +28,6 @@ public class FilterFlyoutGuardTests
     {
         Assert.Contains(": FilterFlyoutViewModel", Read("ViewModels/LibraryFilterViewModel.cs"));
         Assert.Contains(": FilterFlyoutViewModel", Read("ViewModels/ToolFilterViewModel.cs"));
+        Assert.Contains(": FilterFlyoutViewModel", Read("ViewModels/PlayStatsGameFilter.cs"));
     }
 }

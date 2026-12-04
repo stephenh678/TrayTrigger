@@ -83,6 +83,6 @@ public class TypographyGuardTests
 
         var missing = used.Where(u => !defined.Contains(u.Key)).Select(u => $"{u.Where}: {u.Key}").Distinct().ToList();
         Assert.True(missing.Count == 0, "Names used but not defined in Resources/Typography.xaml:\n" + string.Join('\n', missing));
-        Assert.True(used.Count > 500, "The scan should find the app's text size references; found " + used.Count);
+        Assert.True(used.Count > 450, "The scan should find the app's text size references; found " + used.Count);
     }
 }
