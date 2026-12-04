@@ -5,7 +5,7 @@ Capture first, with a Debug build and TRAYTRIGGER_CAPTURE_DATA pointing at a cop
 
   TrayTrigger.exe --screenshot-library "Poster Grid" <shots>\\library.png collections
   TrayTrigger.exe --screenshot-tray-menu <shots>\\tray.png
-  TrayTrigger.exe --screenshot-tools <shots>\\tools.png "Large Icons"
+  TrayTrigger.exe --screenshot-tools <shots>\\tools.png "Large Icons" real
   TrayTrigger.exe --screenshot-activity <shots>\\activity.png
   TrayTrigger.exe --screenshot-play-stats <shots>\\playstats.png month prev
   TrayTrigger.exe --screenshot-campaign <shots>\\campaign 292030 "The Witcher 3: Wild Hunt — Remastered"
@@ -101,7 +101,7 @@ def main(shots: Path):
 
     # Stills for the page.
     library = crop(shots / "library.png", (9, 0, 1698, 1071), "library-current.png")
-    crop(shots / "tools.png", (104, 128, 1152, 445), "closeup-tools.png")
+    crop(shots / "tools.png", (104, 128, 1152, 632), "closeup-tools.png")
     crop(shots / "activity.png", (104, 195, 1152, 830), "closeup-activity.png")
     stats = crop(shots / "playstats.png", (252, 45, 1322, 866), "play-stats.png")
     media = crop(c / "details-media.png", (9, 38, 1173, 955), "game-details-media.png")
