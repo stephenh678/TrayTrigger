@@ -19,10 +19,10 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## Store apps
 
-- Apps from the Microsoft Store, like Xbox or Windows Terminal, can be tools too. Click Browse Start Menu next to Add Tool (it opens Windows' list of every app in the Start menu, shell:AppsFolder), then drag the app onto the Tools page. A desktop shortcut made by dragging an app out of that folder works too.
+- Apps from the Microsoft Store, like Xbox or Windows Terminal, can be tools too. Choose Browse Start Menu in the menu beside Add Tool (it opens Windows' list of every app in the Start menu, shell:AppsFolder), then drag the app onto the Tools page. A desktop shortcut made by dragging an app out of that folder works too.
 - A Store app is started the way its Start menu entry starts it. If it's already open, most apps come to the front; apps that allow several windows, like Windows Terminal, open another one.
 - Edit Tool shows the app's ID instead of a program path. Store apps have no working folder or file location and can't run as administrator, so those options aren't shown for them, and a batch Run as Administrator leaves them out.
-- If the app is uninstalled, the tool shows MISSING. Install it again from the Microsoft Store, or remove the tool.
+- If the app is uninstalled, the tool shows MISSING. Install it again from the Microsoft Store, or remove the tool. Tools are checked each time you open the page, or bring TrayTrigger back from the tray on it, so an app uninstalled while TrayTrigger is running is marked then.
 - Games aren't tools. A Game Pass or Microsoft Store game (or its .exe), or a Steam game's shortcut, dropped here isn't added: Scan for Games puts it in your Library instead.
 
 ## Scripts
@@ -50,7 +50,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 - Ctrl+click or Shift+click tools to select several, or press Ctrl+A to select every tool on the page.
 - Click anywhere that isn't a tool, or press Esc, to clear the selection. Changing the search or the category tab clears it too, so a tool you can no longer see is never changed by mistake.
 - With two or more tools selected, a selection bar appears over the bottom of the list with Favorites, Change Category, More and Clear. Right-click any selected tool, or click More, for the batch menu: add or remove them from Favorites, change their category, or turn Run as Administrator on or off for all of them.
-- Remove from Tools (or the Delete key) removes every selected tool after one confirmation.
+- Remove from Tools (or the Delete key) removes every selected tool after one confirmation. It is undoable for ten seconds from the toast at the bottom, the same as removing one tool.
 - The favorite and Run as Administrator items add or tick all of them, unless every selected tool already has it, in which case they remove or untick it for all.
 
 ## Launching
@@ -59,7 +59,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 - A tool gets the same launch notice and launch popup as a game, and starts after the same short delay. The popup settings under Settings > Launching > Launching Games cover games and tools together.
 - If the tool is already running, its window comes to the front instead of a second copy starting. A tool that only lives in the system tray has no window to show, so you get a short "already running" notice instead.
 - For a tool with arguments, "already running" means the copy TrayTrigger started for that tool. Two tools that share a program, like Command Prompt running two different scripts, each start their own copy.
-- If the program has moved or been uninstalled, the tool shows MISSING and launching it offers to locate the program.
+- If the program has moved or been uninstalled, the tool shows MISSING and launching it offers to locate the program. Tools are checked each time you open the page, or bring TrayTrigger back from the tray on it, so one uninstalled while TrayTrigger is running is marked then, and the tag goes once the program is back.
 
 ## Run as administrator
 
@@ -88,7 +88,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 Unticking "Enable Tools" hides the Tools page and the tray submenu, turns off tool hotkeys, and stops tools starting with your games. Your tools are kept in tools.json next to your game library, so turning it back on brings every tool back as it was. Resetting settings to defaults turns Tools back on and never deletes your tools.
 
-> Removing a tool only removes TrayTrigger's shortcut to it. The program itself is never touched.
+> Removing a tool only removes TrayTrigger's shortcut to it. The program itself is never touched. For ten seconds afterwards, Undo on the toast at the bottom of the page puts it back where it was, as in the Library; the time stops while the pointer is over the toast or it has keyboard focus.
 
 ## If a tool fails to start
 

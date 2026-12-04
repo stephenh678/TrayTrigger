@@ -4041,8 +4041,8 @@ public partial class App
                 string targetPng = e.Args[i + 1];
                 var dlg = new ModernDialog(
                     "Remove from Library",
-                    "Are you sure you want to remove \"The Blood of Dawnwalker\" from your library?",
-                    "This will only remove the shortcut from TrayTrigger. Your installed game files will not be deleted.",
+                    "Remove \"The Blood of Dawnwalker\" from the library?",
+                    "Only the shortcut in TrayTrigger is removed. The game's files aren't touched. You can undo this for 10 seconds.",
                     "Remove",
                     "Cancel",
                     DialogIconType.Delete);

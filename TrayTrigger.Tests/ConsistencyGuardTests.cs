@@ -357,6 +357,65 @@ public class ConsistencyGuardTests
     }
 
     /// <summary>
+    /// A split button's ▾ half (Game Details' Play, the Library's Add Game, Tools' Add Tool) opens its menu through
+    /// SplitButtonMenu, so each opens under the whole button and answers Alt+Down and F4 the same way.
+    /// </summary>
+    [Fact]
+    public void SplitButtons_OpenTheirMenuOneWay()
+    {
+        // A button's start tag runs over several lines, so each tag is read whole.
+        var offenders = Sources("*.xaml").Where(f => f.StartsWith("Views/"))
+            .SelectMany(f => Regex.Matches(Read(f), @"<Button\b[^>]*StaticResource SplitAccentDropHalf[^>]*>")
+                .Where(m => !m.Value.Contains("SplitButtonMenu.IsDrop=\"True\""))
+                .Select(m => f + ": " + Regex.Replace(m.Value, @"\s+", " ")))
+            .ToList();
+        Assert.True(offenders.Count == 0, "Give the drop half views:SplitButtonMenu.IsDrop=\"True\". Found:\n" + string.Join('\n', offenders));
+        Assert.True(Regex.Matches(Read("Views/LibraryView.xaml") + Read("Views/ToolsView.xaml"), "SplitButtonMenu.IsDrop").Count == 2,
+            "The Library and Tools each have one Add split button.");
+    }
+
+    /// <summary>
+    /// A menu a button opens (a split button's ▾, Game Details' ... and info source, a selection bar's More) goes through
+    /// ButtonMenu.Open, which keeps it inside the window. Placing one by hand under or above a button let it run past the
+    /// window's edge. A right-click menu opens at the mouse and is not this.
+    /// </summary>
+    [Fact]
+    public void ButtonMenus_OpenOneWay()
+    {
+        var offenders = Offenders(Sources("*.cs").Where(f => f.StartsWith("Views/") && f != "Views/ButtonMenu.cs"),
+                new Regex(@"\.Placement\s*=\s*[\w.]*PlacementMode\.(Bottom|Top|Custom)\s*;"))
+            .ToList();
+        Assert.True(offenders.Count == 0, "Open a button's menu with ButtonMenu.Open(menu, button). Found:\n" + string.Join('\n', offenders));
+
+        // A popup that opens under something is placed in code too (ButtonMenu.InsideTheWindow, or FilterFlyout's own
+        // right-aligned callback). A ComboBox template's PART_Popup is as wide as its box and stays as WPF places it.
+        var popups = Sources("*.xaml").Where(f => f.StartsWith("Views/"))
+            .SelectMany(f => Regex.Matches(Read(f), @"<Popup\b[^>]*>")
+                .Where(m => !m.Value.Contains("Placement=\"Custom\"") && !m.Value.Contains("x:Name=\"PART_Popup\""))
+                .Select(m => f + ": " + Regex.Replace(m.Value, @"\s+", " ")))
+            .ToList();
+        Assert.True(popups.Count == 0,
+            "Give the popup Placement=\"Custom\" and ButtonMenu.InsideTheWindow(...) as its CustomPopupPlacementCallback. Found:\n" + string.Join('\n', popups));
+    }
+
+    /// <summary>
+    /// Every page's header has one shape (ui-card-standard.md): the title line holds the title and, on its right, the
+    /// page's action or status; the subtitle runs under them across the width. So the title line ends before the subtitle.
+    /// </summary>
+    [Fact]
+    public void PageHeaders_HaveOneShape()
+    {
+        var pages = Sources("*.xaml").Where(f => f.StartsWith("Views/") && Read(f).Contains("StaticResource PageTitle}")).ToList();
+        Assert.True(pages.Count >= 7, "Expected the seven sidebar pages to have a PageTitle.");
+        var offenders = pages
+            .Where(f => Regex.Match(Read(f), @"StaticResource PageTitle\}(?<between>[\s\S]*?)StaticResource PageSubtitle\}") is not { Success: true } m
+                        || !m.Groups["between"].Value.Contains("</DockPanel>"))
+            .ToList();
+        Assert.True(offenders.Count == 0,
+            "Put the title and its right-hand item in one DockPanel, with the subtitle under it, as on the Library. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
     /// A page's status line (Library, Tools, System, Settings) takes the StatusLine style, so they look alike and a
     /// failure (ShowProblem) shows in the problem colour on every page. Edit Game's footer has its own, which does the same.
     /// </summary>

@@ -341,13 +341,13 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,0,10,6">
                                     <Button x:Name="PlayButton" AutomationProperties.Name="Play" Command="{Binding LaunchGameCommand}"
                                             Style="{StaticResource SplitAccentHalf}" Padding="22,8"
-                                            FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}" PreviewKeyDown="PlayButton_PreviewKeyDown">
+                                            FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}" views:SplitButtonMenu.OpensMenu="True">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Play" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="PlayOptionsButton" AutomationProperties.Name="More ways to play" Click="OpenMenu_Click"
+                                    <Button x:Name="PlayOptionsButton" AutomationProperties.Name="More ways to play" views:SplitButtonMenu.IsDrop="True"
                                             Style="{StaticResource SplitAccentDropHalf}" Padding="11,8" FontSize="{DynamicResource FontSizeSubhead}"
                                             ToolTip="More ways to play: without TrayTrigger's settings">
                                         <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>

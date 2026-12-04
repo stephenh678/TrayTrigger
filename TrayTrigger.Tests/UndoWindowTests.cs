@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -7,7 +7,7 @@ namespace TrayTrigger.Tests;
 
 /// <summary>
 /// UX-11: the undo window is 10 seconds and pauses while the toast is held, and removing a scan
-/// location or an ignored game / folder in Settings can be undone the same way.
+/// location or an ignored game / folder in Settings, or a tool, can be undone the same way.
 /// </summary>
 public class UndoWindowTests : IDisposable
 {
@@ -111,5 +111,55 @@ public class UndoWindowTests : IDisposable
 
         Assert.Empty(settings.IgnoredGamePaths);
         Assert.False(vm.IsUndoToastVisible);
+    });
+
+    private (ToolsViewModel Tools, StorageService Storage) CreateTools(params string[] names)
+    {
+        var storage = new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"));
+        var tools = new ToolsViewModel(storage, new IconExtractorService(storage), new ShortcutService(), new ToolLauncherService(), new XboxScannerService(), new AppSettings());
+        tools.ReplaceToolsForCapture(names.Select(n => new ToolEntry { Name = n, TargetPath = $@"C:\Tools\{n}.exe" }).ToList());
+        return (tools, storage);
+    }
+
+    [Fact]
+    public void RemovingATool_CanBeUndoneInPlace_WithItsIcon() => WpfTestHost.Run(() =>
+    {
+        var (tools, storage) = CreateTools("Discord", "OBS", "Afterburner");
+        var obs = tools.Tools.Single(c => c.Name == "OBS");
+        int index = tools.Tools.IndexOf(obs);
+        Directory.CreateDirectory(storage.IconsDirectory);
+        string icon = Path.Combine(storage.IconsDirectory, $"{obs.Tool.Id}.png");
+        File.WriteAllText(icon, "png");
+
+        tools.Remove(obs);
+        Assert.DoesNotContain(obs, tools.Tools);
+        Assert.DoesNotContain(storage.LoadTools(), t => t.Name == "OBS");
+        Assert.True(tools.IsUndoToastVisible);
+        Assert.Equal("Removed \"OBS\"", tools.UndoToastMessage);
+        Assert.False(File.Exists(icon));   // gone with the removal, held in memory: ending inside the window leaves none behind
+
+        tools.UndoRemoveCommand.Execute(null);
+        Assert.Same(obs, tools.Tools[index]);
+        Assert.Contains(storage.LoadTools(), t => t.Name == "OBS");
+        Assert.False(tools.IsUndoToastVisible);
+        Assert.Equal("png", File.ReadAllText(icon));
+    });
+
+    [Fact]
+    public void DismissingTheToolsToast_EndsTheWindow_SoUndoPutsNothingBack() => WpfTestHost.Run(() =>
+    {
+        var (tools, storage) = CreateTools("Discord", "OBS");
+        var obs = tools.Tools.Single(c => c.Name == "OBS");
+        Directory.CreateDirectory(storage.IconsDirectory);
+        string icon = Path.Combine(storage.IconsDirectory, $"{obs.Tool.Id}.png");
+        File.WriteAllText(icon, "png");
+
+        tools.Remove(obs);
+        tools.DismissUndoToastCommand.Execute(null);
+        tools.UndoRemoveCommand.Execute(null);
+
+        Assert.False(File.Exists(icon));
+        Assert.DoesNotContain(obs, tools.Tools);
+        Assert.False(tools.IsUndoToastVisible);
     });
 }

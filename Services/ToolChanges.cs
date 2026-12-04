@@ -143,9 +143,14 @@ internal static class ToolChanges
         string text = one ? $"{names[0]} was removed from Tools" : $"{names.Count} tools were removed from Tools";
         string detail = (one ? "" : string.Join(", ", names) + ". ")
             + (one ? "Only its shortcut in TrayTrigger was removed; the program itself wasn't touched."
-                   : "Only their shortcuts in TrayTrigger were removed; the programs themselves weren't touched.");
+                   : "Only their shortcuts in TrayTrigger were removed; the programs themselves weren't touched.")
+            + " The removal could be undone for a few seconds.";
         return (text, detail);
     }
+
+    /// <summary>"Discord was put back in Tools" or "3 tools were put back in Tools".</summary>
+    public static string DescribeRestored(IReadOnlyList<string> names)
+        => names.Count == 1 ? $"{names[0]} was put back in Tools" : $"{names.Count} tools were put back in Tools";
 
     private static string Shown(string value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
 

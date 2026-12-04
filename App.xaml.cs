@@ -828,6 +828,8 @@ public partial class App : Application
                 window.Focus();
                 // Coming back to a window left on Activity & History: what's on it has now been seen.
                 if (_mainViewModel?.IsActivityView == true) _mainViewModel.ActivityVM.MarkViewed();
+                // And to one left on Tools: a tool uninstalled while TrayTrigger sat in the tray is marked now.
+                if (_mainViewModel?.IsToolsView == true) _mainViewModel.Tools.RecheckMissingInBackground().LogFailures("Tools");
             });
         }
         catch (Exception ex)
@@ -1021,7 +1023,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("App", $"Failed to finish a pending game removal during shutdown: {ex.Message}");
+            LoggingService.Warn("App", $"Failed to finish a pending game or tool removal during shutdown: {ex.Message}");
         }
     }
 

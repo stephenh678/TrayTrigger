@@ -133,5 +133,13 @@ public class ToolChangesTests
         var (text, detail) = ToolChanges.DescribeRemoved(["Discord", "OBS Studio"]);
         Assert.Equal("2 tools were removed from Tools", text);
         Assert.StartsWith("Discord, OBS Studio.", detail);
+        Assert.Contains("undone", detail);
+    }
+
+    [Fact]
+    public void Restored_NamesTheToolOrCountsThem()
+    {
+        Assert.Equal("Discord was put back in Tools", ToolChanges.DescribeRestored(["Discord"]));
+        Assert.Equal("3 tools were put back in Tools", ToolChanges.DescribeRestored(["a", "b", "c"]));
     }
 }

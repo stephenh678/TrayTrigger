@@ -40,7 +40,7 @@
 
         <!-- The results list of a page's search (ResultsHost): under the box, over the page, and never
              taking the cursor from it - Up, Down, Enter and Escape are handled in the box. -->
-        <Popup x:Name="Results" PlacementTarget="{Binding ElementName=Box}" Placement="Bottom" VerticalOffset="4"
+        <Popup x:Name="Results" PlacementTarget="{Binding ElementName=Box}" Placement="Custom"
                StaysOpen="True" AllowsTransparency="True" Focusable="False">
             <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorderStrong}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Width="440" Padding="4" Margin="0,0,12,12">

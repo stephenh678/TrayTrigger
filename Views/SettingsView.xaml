@@ -96,14 +96,16 @@
 
         <!-- Header -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                           Foreground="{DynamicResource BrushSuccessText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBlock Text="Saved in real time" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" 
-                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                   Foreground="{DynamicResource BrushSuccessText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="Saved in real time" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" 
+                                   FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Settings" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}" Text="Startup and updates, launchers and scanning, art and the library view, the tray menu, launching and launch scripts, and diagnostics."/>
             </StackPanel>
         </DockPanel>

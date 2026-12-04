@@ -129,9 +129,7 @@ public partial class LibraryView : UserControl
     {
         var menu = (ContextMenu)FindResource("GameBatchContextMenu");
         menu.DataContext = ViewModel;
-        menu.PlacementTarget = (UIElement)sender;
-        menu.Placement = PlacementMode.Top;
-        menu.IsOpen = true;
+        ButtonMenu.Open(menu, (FrameworkElement)sender, above: true);
     }
 
     /// <summary>

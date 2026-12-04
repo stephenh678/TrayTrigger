@@ -28,11 +28,11 @@ How each launcher is started, and how to keep it out of the way, is under How a 
 ## Scan Locations
 
 - Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
-- Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds.
+- Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds (the time stops while the pointer is over the toast or it has keyboard focus).
 
 ## Running a scan
 
-- Click "Scan for Games" (Library page, or Settings > Launchers) for a single-click scan: it runs immediately, with no extra prompts.
+- Click "Scan for Games" (on the Library page, in the menu beside Add Game; or in Settings > Launchers) for a single-click scan: it runs immediately, with no extra prompts.
 - If it finds one or more new games, the New Games Found picker opens so you can choose which to add - even a single result goes through that picker, since a scan can just as easily turn up several at once.
 - If nothing new turns up, or no integrations or scan locations are configured, you just get a status message - no dialog.
 - Turn on "Automatically scan on startup" to run this quietly every time TrayTrigger opens. It stays quiet unless it actually finds something new.
@@ -66,4 +66,4 @@ A scan location often holds folders that aren't games: Utilities, Mods, an emula
 
 ## Add Folder vs. Scan Locations
 
-The Library page's "Add Folder" button is a separate, one-off way to add games from a folder you don't want to track permanently. If it turns out to hold multiple games, you'll be offered a checkbox to also remember that folder as a Scan Location - so future scans pick up new installs there too, without a separate trip to Settings.
+The Library page's "Add Folder" (in the menu beside Add Game) is a separate, one-off way to add games from a folder you don't want to track permanently. If it turns out to hold multiple games, you'll be offered a checkbox to also remember that folder as a Scan Location - so future scans pick up new installs there too, without a separate trip to Settings.

@@ -161,25 +161,10 @@ public partial class GameDetailsDialog : Window
     /// <summary>Opens the Settings tab, on one of its own tabs when given: what Edit and the card menu's Edit do.</summary>
     public void ShowSettings(GameEditSection? section = null) => _viewModel.ShowSettings(section);
 
-    /// <summary>Opens the menu a button carries (the ... menu, the info-source menu) beneath it.</summary>
+    /// <summary>Opens the menu a button carries (the ... menu, the info-source menu) beneath it, inside the dialog.</summary>
     private void OpenMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { ContextMenu: { } menu } button)
-        {
-            // Play's options open under the whole split button, lined up with Play, as a launcher's do.
-            menu.PlacementTarget = button == PlayOptionsButton && button.Parent is UIElement split ? split : button;
-            menu.Placement = PlacementMode.Bottom;
-            menu.IsOpen = true;
-        }
-    }
-
-    /// <summary>Alt+Down or F4 on Play opens its options, as on any split button.</summary>
-    private void PlayButton_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        bool altDown = e.Key == System.Windows.Input.Key.System && e.SystemKey == System.Windows.Input.Key.Down;
-        if (!altDown && e.Key != System.Windows.Input.Key.F4) return;
-        OpenMenu_Click(PlayOptionsButton, e);
-        e.Handled = true;
+        if (sender is Button { ContextMenu: { } menu } button) ButtonMenu.Open(menu, button);
     }
 
     /// <summary>

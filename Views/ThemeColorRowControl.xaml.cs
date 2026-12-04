@@ -7,7 +7,11 @@ namespace TrayTrigger.Views;
 
 public partial class ThemeColorRowControl : UserControl
 {
-    public ThemeColorRowControl() => InitializeComponent();
+    public ThemeColorRowControl()
+    {
+        InitializeComponent();
+        PickerPopup.CustomPopupPlacementCallback = ButtonMenu.InsideTheWindow(SwatchButton, gap: 6);
+    }
 
     private void HexBox_LostFocus(object sender, RoutedEventArgs e) => (DataContext as ThemeColorRow)?.CommitHex();
 

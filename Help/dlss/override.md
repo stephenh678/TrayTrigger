@@ -52,5 +52,5 @@ DLSS Swapper, RHI, NVIDIA App and NVIDIA Profile Inspector all write to the same
 
 - Writes six values to the game's profile in NVIDIA's driver settings: for each of the three features, "Enable DLL Override" and, unless the preset is Default, "Forced Preset Letter" set to NVIDIA's recommended preset. In NVIDIA App that is the game's **DLSS Override - Model Presets** set to **Recommended**: NVIDIA chooses the preset for each mode, rather than the game's own choice ("Use the 3D application setting"). If NVIDIA has no profile for the game, TrayTrigger creates one and removes it again on Put Back.
 - Only that game's profile is written. NVIDIA App's Global settings are left as they are, so a game without the override keeps choosing its own model.
-- Before writing, TrayTrigger records what each value was and where it came from. Restore only touches a value that is still exactly as TrayTrigger left it.
+- Before writing, TrayTrigger records what each value was and where it came from. Putting them back only touches a value that is still exactly as TrayTrigger left it.
 - For a game started through a launcher, the setting goes on the program that actually draws the game, which TrayTrigger finds by looking through the game's folder for its DLSS files and the program that goes with them.

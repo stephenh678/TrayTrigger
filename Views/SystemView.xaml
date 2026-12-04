@@ -143,18 +143,19 @@
 
         <!-- 1. HEADER -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <!-- Right: Live Telemetry Indicator - only where the live readings are (Hardware Specs) -->
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                        Visibility="{Binding ShowSpecsSection, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBlock Text="Live Hardware Telemetry" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
-            </StackPanel>
+            <StackPanel>
+                <DockPanel>
+                    <!-- Right: Live Telemetry Indicator - only where the live readings are (Hardware Specs) -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding ShowSpecsSection, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                   Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="Live Hardware Telemetry" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                   FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                    </StackPanel>
 
-            <!-- Left: Title & Subtitle matching Settings -->
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="System &amp; Performance"/>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="System &amp; Performance" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, always-on performance tweaks, and per-game performance profiles."/>
             </StackPanel>
         </DockPanel>

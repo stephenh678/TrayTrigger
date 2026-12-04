@@ -10,7 +10,8 @@ namespace TrayTrigger.Views;
 /// <summary>
 /// Brings one setting in a dialog on screen and outlines it, as the settings search does for a card. A link
 /// from another page that points at a setting (About's list of game and tool hotkeys) uses it, so it lands
-/// on the setting and not only on the dialog. The outline goes at the next click or key press.
+/// on the setting and not only on the dialog, and so does a tool chosen in Search everything. The outline goes at
+/// the next click or key press.
 /// </summary>
 internal static class FieldHighlight
 {
@@ -54,7 +55,7 @@ internal static class FieldHighlight
         for (DependencyObject? up = VisualTreeHelper.GetParent(row); up != null; up = VisualTreeHelper.GetParent(up))
         {
             if (up is not ScrollViewer viewer) continue;
-            if (viewer.ViewportHeight <= 0 || !row.IsVisible)
+            if (viewer.ViewportHeight <= 0 || !row.IsVisible || ScrollsByItem(viewer, row))
             {
                 row.BringIntoView();
                 return;
@@ -66,4 +67,12 @@ internal static class FieldHighlight
         }
         row.BringIntoView();
     }
+
+    /// <summary>
+    /// A virtualizing list that scrolls by item (WPF's default for a VirtualizingStackPanel) counts its offset and
+    /// viewport in items, not pixels, so a row there is only brought into view.
+    /// </summary>
+    private static bool ScrollsByItem(ScrollViewer viewer, FrameworkElement row) =>
+        viewer.CanContentScroll && VisualTreeHelper.GetParent(row) is VirtualizingPanel panel
+        && VirtualizingPanel.GetScrollUnit(ItemsControl.GetItemsOwner(panel) ?? (DependencyObject)panel) == ScrollUnit.Item;
 }

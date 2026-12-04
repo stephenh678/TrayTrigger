@@ -170,6 +170,50 @@ public class ToolFilterTests : IDisposable
     }
 
     [Fact]
+    public void ThePageOpeningCheck_MarksAToolUninstalledSinceStart_AndClearsOnePutBack()
+    {
+        WpfTestHost.Run(() =>
+        {
+            string real = Path.Combine(_root, "itch.exe");
+            Directory.CreateDirectory(_root);
+            File.WriteAllText(real, "x");
+            var vm = NewTools(new AppSettings(), new ToolEntry { Name = "itch", TargetPath = real }, Program("Gone"));
+            var itch = vm.Tools.Single(c => c.Name == "itch");
+            var gone = vm.Tools.Single(c => c.Name == "Gone");
+            Option(vm, "status:missing").IsChecked = true;
+            Assert.False(itch.IsMissing);
+
+            // itch is uninstalled while TrayTrigger runs, and Gone's program comes back.
+            File.Delete(real);
+            gone.Tool.TargetPath = Path.Combine(_root, "gone.exe");
+            File.WriteAllText(gone.Tool.TargetPath, "x");
+            vm.ApplyMissing(vm.Tools.Select(c => (c, c.Tool.TargetPath, c.Tool.AppId, ToolCardViewModel.IsGone(c.Tool))).ToList());
+
+            Assert.True(itch.IsMissing);
+            Assert.False(gone.IsMissing);
+            Assert.Equal(["itch"], Shown(vm));
+        });
+    }
+
+    [Fact]
+    public void ACheckOfAnOldPath_IsNotApplied_OnceTheToolWasLocatedElsewhere()
+    {
+        WpfTestHost.Run(() =>
+        {
+            Directory.CreateDirectory(_root);
+            string old = Path.Combine(_root, "old.exe"), moved = Path.Combine(_root, "moved.exe");
+            File.WriteAllText(moved, "x");
+            var vm = NewTools(new AppSettings(), new ToolEntry { Name = "Discord", TargetPath = moved });
+            var discord = vm.Tools.Single();
+
+            // A slow check read the old path, found it gone, and answers after the tool was pointed at the new one.
+            vm.ApplyMissing([(discord, old, discord.Tool.AppId, true)]);
+
+            Assert.False(discord.IsMissing);
+        });
+    }
+
+    [Fact]
     public void ResultSummary_SaysHowManyTheTicksKept_OutOfWhatTheTabAndBoxShow()
     {
         WpfTestHost.Run(() =>

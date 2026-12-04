@@ -10,11 +10,11 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Trailers and screenshots** - Game Details has a Media tab with a game's Steam trailers and screenshots, played and shown right there, full screen with F or a controller's View button.
 - **New in Activity & History** - New entries have a dot until you read them, the bell shows how many, and Mark All as Read clears them.
 - **Cloud saves finish first** - When TrayTrigger closes a game's launcher after you play, it now waits 10 seconds so your cloud save can finish uploading.
-- **Tools, like your games** - The Tools page's List view sorts and sizes its columns like the Details List, and every tool you add, change or remove shows in Activity & History.
+- **Tools, like your games** - The Tools page's List view sorts and sizes its columns like the Details List, every tool you add, change or remove shows in Activity & History, and a removed tool can be put back with Undo.
 - **More than one category** - Add a game to more categories with Change Category, and it shows on each of their tabs.
 - **Collections from Game Details** - A game's Settings show its category and collections, with a button beside each to change them.
 - **Your setup at a glance** - About > This Install shows what TrayTrigger is set to do on this PC, and each figure takes you to its setting.
-- **A more consistent look** - Buttons, hearts, list columns and wording now match across every page and dialog, with one Play button everywhere, and a game's Settings show one tab at a time.
+- **A more consistent look** - Buttons, hearts, list columns and wording now match across every page and dialog, with one Play button everywhere, one Add button at the top of the Library and Tools, and a game's Settings show one tab at a time.
 - **Clearer when something goes wrong** - A problem shows in red on the page's status line, in plain words, and a name or number that can't be used is explained under the box without losing what you typed.
 - **Safer put-back and restore** - A game's Defender exclusion that couldn't be removed is offered again after a restart, and a damaged backup is refused instead of half-restored.
 

@@ -498,6 +498,7 @@ public partial class MainViewModel : ViewModelBase
                 if (_currentSection == NavSection.Activity) ActivityVM.MarkViewed();
                 if (_currentSection == NavSection.PlayStats) PlayStatsVM.OnShown();
                 if (_currentSection == NavSection.About) RefreshThisInstall();
+                if (_currentSection == NavSection.Tools) Tools.RecheckMissingInBackground().LogFailures("Tools");
 
                 if (_currentSection == NavSection.System)
                 {
@@ -963,7 +964,12 @@ public partial class MainViewModel : ViewModelBase
     public void SetCardSelected(GameCardViewModel card, bool selected) => Library.SetCardSelected(card, selected);
     public void DeleteGame(GameCardViewModel card) => Library.DeleteGame(card);
     public void UndoRemove() => Library.UndoRemove();
-    public void FinalizePendingRemoval() => Library.FinalizePendingRemoval();
+    /// <summary>Ends the Library's and Tools' undo windows now, as when they lapse: the removed games' cached files go.</summary>
+    public void FinalizePendingRemoval()
+    {
+        Library.FinalizePendingRemoval();
+        Tools.FinalizePendingRemoval();
+    }
 
     // --- Forwarded to ImportCoordinator ---
     public bool IsRefreshingAllPosters => Import.IsRefreshingAllPosters;
