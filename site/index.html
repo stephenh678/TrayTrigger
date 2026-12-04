@@ -345,7 +345,7 @@
 <section id="how">
   <div class="wrap">
     <div class="section-head"><div class="kicker">How it works</div><h2>One click starts it all</h2><p>The launch is the trigger. Pick a game, and everything you chose for it happens around it.</p></div>
-    <figure class="walkthrough"><video id="walkthrough" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-label="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its profile, cores and HDR; the hero banner, poster and icon; the launch popup; the Activity row showing what changed and that it was put back; and the full-screen Library for a TV"><source src="assets/walkthrough.mp4" type="video/mp4"><picture><source srcset="assets/walkthrough.webp" type="image/webp"><img loading="lazy" src="assets/walkthrough.gif" width="1280" height="720" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its profile, cores and HDR; the hero banner, poster and icon; the launch popup; the Activity row showing what changed and that it was put back; and the full-screen Library for a TV"></picture></video></figure>
+    <figure class="walkthrough"><video id="walkthrough" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" aria-label="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its trailers and screenshots on the Media tab; its profile, cores and HDR; the launch popup; the Activity row showing what changed and that it was put back; Play Stats for the month; and the full-screen Library for a TV"><source src="assets/walkthrough.mp4" type="video/mp4"><picture><source srcset="assets/walkthrough.webp" type="image/webp"><img loading="lazy" src="assets/walkthrough.gif" width="1024" height="576" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its trailers and screenshots on the Media tab; its profile, cores and HDR; the launch popup; the Activity row showing what changed and that it was put back; Play Stats for the month; and the full-screen Library for a TV"></picture></video></figure>
     <div class="grid steps">
       <div class="step"><div class="n">01 · Launch</div><p>Pick a game from the <strong>tray menu</strong>, the library or its own hotkey. It starts through its store's client, or directly.</p></div>
       <div class="step"><div class="n">02 · Set up</div><p>TrayTrigger notes how Windows is set, then applies the game's <strong>profile</strong>: power plan, HDR, GPU preference, CPU cores, DLSS Override. Your <strong>tools</strong> close or start; your <strong>script</strong> runs.</p></div>
@@ -356,7 +356,7 @@
     <div class="section-head" style="margin:64px 0 0">
       <div class="kicker">Every launch, on the record</div>
       <h3 style="font-size:24px">See exactly what a launch did</h3>
-      <p>Each game's Played row in <strong>Activity &amp; History</strong> lists what the profile changed, what it skipped and why, the cores the game ran on, what your script said it did, and the tools it closed and started. <a href="https://github.com/stephenh678/TrayTrigger/wiki/Activity-%26-History">How Activity &amp; History works →</a></p>
+      <p>Each game's Played row in <strong>Activity &amp; History</strong> lists what the profile changed, what it skipped and why, the cores the game ran on, what your script said it did, and the tools it closed and started. New entries have a dot until you read them, and the bell shows how many. <a href="https://github.com/stephenh678/TrayTrigger/wiki/Activity-%26-History">How Activity &amp; History works →</a></p>
     </div>
     <figure class="closeup proof-shot"><img loading="lazy" src="assets/closeup-played.png" width="825" height="161" alt="A Played The Witcher 3 row in Activity and History: launched through Steam; the Aggressive profile's changes including HDR on; put back: everything; exempt from Windows power throttling; the pre-launch script closed Dropbox and Google Drive; MSI Afterburner started and closed after"></figure>
   </div>
@@ -383,7 +383,7 @@
       <ul>
         <li><strong>Ten stores, one scan.</strong> Steam, GOG, EA, Epic, Ubisoft Connect, Xbox / PC Game Pass, Battle.net, Rockstar, Amazon and itch.io games arrive with their real titles and art. Drop any exe or shortcut for the rest.</li>
         <li><strong>A right-click, or Ctrl+Alt+T.</strong> Now Playing, Recent, Favorites and your categories in the tray menu; type a few letters and press Enter. Give any game its own launch hotkey.</li>
-        <li><strong>Clients out of the way.</strong> Games still start through their store, so cloud saves and achievements work, but Steam, GOG Galaxy and Epic start in the background, and any launcher can close after the game.</li>
+        <li><strong>Clients out of the way.</strong> Games still start through their store, so cloud saves and achievements work, but Steam, GOG Galaxy and Epic start in the background, and any launcher can close after the game, 10 seconds later so your cloud save finishes uploading.</li>
       </ul>
       <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/How-the-tray-menu-works">How the tray menu works →</a><a href="https://github.com/stephenh678/TrayTrigger/wiki/How-a-game-is-launched">How a game is launched →</a></div>
     </div>
@@ -393,16 +393,33 @@
 
 <section id="game-page">
   <div class="wrap">
-    <div class="section-head"><div class="kicker">Game Details</div><h2>A page for every game</h2><p>A hero banner, your play time and the Steam rating (for games on Steam) at the top. Below it, what the game is, your PC beside its requirements, what TrayTrigger changes for it, and the Settings tab to change it, all in one window.</p></div>
+    <div class="section-head"><div class="kicker">Game Details</div><h2>A page for every game</h2><p>A hero banner, your play time and the Steam rating (for games on Steam) at the top. Below it, what the game is, your PC beside its requirements, what TrayTrigger changes for it, its trailers and screenshots, and the Settings tab to change it, all in one window.</p></div>
     <div class="closeup-stack" style="justify-items:center">
       <figure class="closeup"><img loading="lazy" src="assets/game-details-overview.png" width="931" height="1126" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, the latest news, its PC requirements with this PC's processor, memory, graphics card and free space under each, its details, its setup and its last session"><figcaption>Overview: the game's details and news, your PC beside its requirements, what TrayTrigger changes for it, and its last session.</figcaption></figure>
+      <figure class="closeup"><img loading="lazy" src="assets/game-details-media.png" width="931" height="734" alt="The Media tab of Game Details for The Witcher 3: two Steam trailers with Watch buttons, then a grid of the game's screenshots, 20 from Steam"><figcaption><span class="accent">New in 2.1.</span> Media: the game's Steam trailers and screenshots, played and shown right there. F or a controller's View button goes full screen.</figcaption></figure>
     </div>
+  </div>
+</section>
+
+<section id="play-stats">
+  <div class="wrap pillar wide">
+    <div>
+      <div class="kicker">New in 2.1 · Play Stats</div>
+      <h2>See how much you played</h2>
+      <ul>
+        <li><strong>A week, a month, a year or all time.</strong> Your time played and how it compares with the period before, days played, your streak, sessions and the average session.</li>
+        <li><strong>Day by day, game by game.</strong> A chart of each day's play with your five most played games in their own color, and your top games as posters that open their Game Details.</li>
+        <li><strong>Kept on your PC.</strong> Sessions are recorded when you play through TrayTrigger and kept with your library, in its backups too. Nothing is uploaded.</li>
+      </ul>
+      <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Play-Stats">How Play Stats works →</a></div>
+    </div>
+    <figure class="closeup"><img loading="lazy" src="assets/play-stats.png" width="856" height="657" alt="Play Stats for November: 35 hours 51 minutes played, 13% less than October, 18 of 30 days played, a 6-day streak, 44 sessions and 11 games; STAR WARS Jedi: Fallen Order as the most played game over its banner; and a Day by Day chart with each day's play split by game"></figure>
   </div>
 </section>
 
 <section id="couch">
   <div class="wrap">
-    <div class="section-head"><div class="kicker">New in 2.0 · Couch &amp; TV</div><h2>Play from the couch</h2><p>The full-screen Library shows only your games, as big posters with bigger text, for a TV or a handheld. Turn it on with <strong>F11</strong>, from the tray menu, or with the controller's <strong>View</strong> button once the controller is turned on in Settings &gt; Library &amp; Art.</p></div>
+    <div class="section-head"><div class="kicker">Couch &amp; TV</div><h2>Play from the couch</h2><p>The full-screen Library shows only your games, as big posters with bigger text, for a TV or a handheld. Turn it on with <strong>F11</strong>, from the tray menu, or with the controller's <strong>View</strong> button once the controller is turned on in Settings &gt; Library &amp; Art.</p></div>
     <div class="closeup-stack" style="justify-items:center">
       <figure class="closeup"><img loading="lazy" src="assets/fullscreen.jpg" width="1280" height="720" alt="The full-screen Library at 1080p: category tabs and collections along the top, then large game posters with launcher badges, play time and last played, the first game selected for the controller"><figcaption>The full-screen Library on a 1080p screen.</figcaption></figure>
       <figure class="closeup"><img loading="lazy" src="assets/fullscreen-details.jpg" width="1280" height="720" alt="Game Details for The Witcher 3 as a card over the full-screen Library, which is dimmed behind it: the hero banner, Play, the description, the latest news and the game's details"><figcaption>Game Details opens as a card over the Library. Close, Esc or B takes you back.</figcaption></figure>
@@ -419,7 +436,7 @@
   <div class="wrap">
     <div class="section-head"><div class="kicker">Your library, your way</div><h2>Organize it, find it, start it</h2><p>However you like to reach a game: a group you made, a search, a hotkey, or a button on a Stream Deck.</p></div>
     <div class="grid grid-3">
-      <div class="card"><h3>Collections</h3><p>Group games your own way: Co-op, Kids, Play with Discord. A game can be in as many as you like, and a strip beside the category tabs narrows the library to one. A tool such as Discord can start or close only for the games in a collection.</p></div>
+      <div class="card"><h3>Collections</h3><p>Group games your own way: Co-op, Kids, Play with Discord. A game can be in as many as you like, and in more than one category, and a strip beside the category tabs narrows the library to one. A tool such as Discord can start or close only for the games in a collection.</p></div>
       <div class="card"><h3>Search everything</h3><p><strong>Ctrl+K</strong> searches your games, tools and settings from any page. Pick a result and TrayTrigger takes you there.</p></div>
       <div class="card"><h3>Play your last game</h3><p><strong>Ctrl+Alt+L</strong> plays the game you played most recently, with its profile, tools and scripts, or brings it forward if it is already running.</p></div>
       <div class="card"><h3>From a shortcut or Stream Deck</h3><p>Right-click a game and choose <strong>Create Shortcut</strong>, or run <code>TrayTrigger.exe --play "Game"</code> from Task Scheduler or a streaming host. The game starts through TrayTrigger, with its profile and the put-back after.</p></div>
@@ -477,7 +494,7 @@
       <ul>
         <li><strong>Tools that start with your games.</strong> SimHub, CrewChief, TrackIR or Afterburner start when a game launches and close after the last one exits. One that was already running is left alone.</li>
         <li><strong>Tools closed for your games.</strong> Discord, OneDrive or a browser close just before the game and open again after it, unless you opened it yourself in the meantime.</li>
-        <li><strong>On the record.</strong> The game's Played row lists which tools were closed, started, or left as they were.</li>
+        <li><strong>On the record.</strong> The game's Played row lists which tools were closed, started, or left as they were. Adding, changing or removing a tool shows in Activity &amp; History, and a removed tool can be put back with Undo.</li>
       </ul>
       <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Starting-and-closing-tools-with-your-games">Tools and your games →</a></div>
     </div>

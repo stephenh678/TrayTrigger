@@ -1912,6 +1912,8 @@ public partial class App
                     _ => PlayStatsRange.Month,
                 };
                 _mainViewModel.CurrentSection = NavSection.PlayStats;
+                // "prev": the period before this one (last month, last week), a whole period for the site.
+                if (rest.Contains("prev") && _mainViewModel.PlayStatsVM.PreviousCommand.CanExecute(null)) _mainViewModel.PlayStatsVM.PreviousCommand.Execute(null);
                 // "game": only the period's second game; "games": its second and third, as ticked in the filter.
                 var picks = _mainViewModel.PlayStatsVM.Filter.Groups.SelectMany(g => g.Options).Skip(1).Take(rest.Contains("games") ? 2 : 1).Select(o => o.Key).ToArray();
                 if (rest.Contains("game") || rest.Contains("games")) _mainViewModel.PlayStatsVM.ShowGames(picks);
@@ -4114,6 +4116,12 @@ public partial class App
                 Frame("details-performance.png", 860);
                 campaign.ShowSettings(GameEditSection.Identity);
                 Frame("details-match.png", 860);
+                // The Media tab: the game's Steam trailers and screenshots, once their thumbnails have loaded.
+                campaignVm.SelectedTab = GameDetailsTab.Media;
+                PumpDispatcher(TimeSpan.FromSeconds(30), () => campaignVm.HasMedia && !campaignVm.IsMediaLoading);
+                PumpDispatcher(TimeSpan.FromSeconds(6));
+                Frame("details-media.png", 860);
+                campaignVm.SelectedTab = GameDetailsTab.Overview;
 
                 // The launch popup, with what the pre-launch script said in it.
                 var target = LaunchTarget.ForGame(game) with { PerformanceProfile = PerformanceProfileMode.Aggressive };
