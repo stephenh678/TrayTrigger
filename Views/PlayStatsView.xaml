@@ -66,13 +66,16 @@
 
         <!-- 1. Header -->
         <DockPanel x:Name="PageHeader" Grid.Row="0" Margin="0,0,0,14">
-            <!-- The games to count: the Library's filter flyout (Views/FilterFlyout), with the games as its options. It draws its
-                 own container, so it reads on any banner. -->
-            <Border DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
-                <views:FilterFlyout x:Name="GameFilter" DataContext="{Binding Filter}" HelpTopic="general/play-stats" HelpLabel="How Play Stats works"/>
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="Play Stats"/>
+            <StackPanel>
+                <DockPanel>
+                    <!-- The games to count: the Library's filter flyout (Views/FilterFlyout), with the games as its options. It draws its
+                         own container, so it reads on any banner. It is a tab strip's height, taller than the other pages' header buttons,
+                         so it hangs over the title line by a few pixels rather than push the subtitle down. -->
+                    <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,-5" Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
+                        <views:FilterFlyout x:Name="GameFilter" DataContext="{Binding Filter}" HelpTopic="general/play-stats" HelpLabel="How Play Stats works"/>
+                    </Border>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Play Stats" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}">
                     <Run Text="How much you played, when, and which games."/>
                     <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/play-stats">How Play Stats works</Hyperlink>

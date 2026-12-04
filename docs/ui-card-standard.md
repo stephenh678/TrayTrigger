@@ -7,6 +7,11 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 ## Pages and dialogs
 
 - A page's title and the line under it are `PageTitle` and `PageSubtitle`; a dialog window's title is `DialogTitle`.
+- A page's header has one shape: the title line holds the title (and a count beside it, as on the Library and Tools)
+  with the page's action or status on its right; the subtitle runs under them across the width. *(test)*
+- A split button (Game Details' Play, the Library's Add Game, Tools' Add Tool) is `SplitAccentHalf` beside
+  `SplitAccentDropHalf`: the main half does the usual thing, the ▾ half opens a menu of the other ways, under the
+  whole button, and Alt+Down or F4 on the main half opens it too (`SplitButtonMenu`). *(test)*
   A message box (`ModernDialog`) has its question in `CardTitle` beside its icon. *(test)*
 - A card on a page is `PageCard`: one look and one gap between cards, kept in App.xaml, not copied into a page. *(test)*
 - A card in a dialog (Game Details, Edit Game, Edit Tool, the theme editor) is `DialogCard`. *(test)*
@@ -36,8 +41,8 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - Text is `Normal` or `SemiBold`; never Bold or Medium. A badge's words are `BadgeText`. *(test)*
 - A label ends in "..." only when it opens something in TrayTrigger that asks for more before it acts (a dialog, a
   file picker: Browse..., Save Report..., Change Match...). A button that opens a web page, Windows Settings or another
-  page of TrayTrigger has none (Get Free Key, Display Settings, App Hotkeys), nor do the icon buttons on a page's
-  toolbar (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Remove from Library, Delete Collection
+  page of TrayTrigger has none (Get Free Key, Display Settings, App Hotkeys), nor does the main half of a split
+  button (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Remove from Library, Delete Collection
   and Delete Theme have none; a window that only shows something (Game Details) has none either.
 - A count in a message is a real plural ("1 game", "3 games": `EnglishText.Count`), never "game(s)", and a message
   ends in a full stop, never "!". *(test)*

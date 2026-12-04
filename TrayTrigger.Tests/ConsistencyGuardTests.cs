@@ -375,6 +375,23 @@ public class ConsistencyGuardTests
     }
 
     /// <summary>
+    /// Every page's header has one shape (ui-card-standard.md): the title line holds the title and, on its right, the
+    /// page's action or status; the subtitle runs under them across the width. So the title line ends before the subtitle.
+    /// </summary>
+    [Fact]
+    public void PageHeaders_HaveOneShape()
+    {
+        var pages = Sources("*.xaml").Where(f => f.StartsWith("Views/") && Read(f).Contains("StaticResource PageTitle}")).ToList();
+        Assert.True(pages.Count >= 7, "Expected the seven sidebar pages to have a PageTitle.");
+        var offenders = pages
+            .Where(f => Regex.Match(Read(f), @"StaticResource PageTitle\}(?<between>[\s\S]*?)StaticResource PageSubtitle\}") is not { Success: true } m
+                        || !m.Groups["between"].Value.Contains("</DockPanel>"))
+            .ToList();
+        Assert.True(offenders.Count == 0,
+            "Put the title and its right-hand item in one DockPanel, with the subtitle under it, as on the Library. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
     /// A page's status line (Library, Tools, System, Settings) takes the StatusLine style, so they look alike and a
     /// failure (ShowProblem) shows in the problem colour on every page. Edit Game's footer has its own, which does the same.
     /// </summary>

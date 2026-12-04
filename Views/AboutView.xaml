@@ -99,17 +99,18 @@
 
         <!-- 1. Header matching Settings, System, Library -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <!-- Right: Version & Status Indicator Badge -->
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{Binding UpdateStatusIcon}" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                           Foreground="{Binding UpdateStatusBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBlock Text="{Binding UpdateStatusBadgeText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
-            </StackPanel>
+            <StackPanel>
+                <DockPanel>
+                    <!-- Right: Version & Status Indicator Badge -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding UpdateStatusIcon}" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                   Foreground="{Binding UpdateStatusBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding UpdateStatusBadgeText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                   FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                    </StackPanel>
 
-            <!-- Left: Title & Subtitle matching Settings -->
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="About"/>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="About" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, keyboard shortcuts, and support links."/>
             </StackPanel>
         </DockPanel>

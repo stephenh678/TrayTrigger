@@ -398,7 +398,7 @@
                             <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
                             <Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                    <MenuItem Header="Browse Start Menu..." Command="{Binding OpenAppsFolderCommand}" ToolTip="Opens Windows&apos; list of every app in the Start menu (shell:AppsFolder). Drag an app from it onto this page to add it, Microsoft Store apps included."/>
+                                    <MenuItem Header="Browse Start Menu" Command="{Binding OpenAppsFolderCommand}" ToolTip="Opens Windows&apos; list of every app in the Start menu (shell:AppsFolder). Drag an app from it onto this page to add it, Microsoft Store apps included."/>
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>

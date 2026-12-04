@@ -86,36 +86,38 @@
 
         <!-- 1. Header -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="0,0,5,0">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Text" Value="&#xE73E;"/>
-                            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasAttention}" Value="True">
-                                    <Setter Property="Text" Value="&#xE7BA;"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <TextBlock Text="{Binding HeaderStatus}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasAttention}" Value="True">
-                                    <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </StackPanel>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="Activity &amp; History"/>
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="0,0,5,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="&#xE73E;"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasAttention}" Value="True">
+                                            <Setter Property="Text" Value="&#xE7BA;"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding HeaderStatus}" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasAttention}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="Activity &amp; History" VerticalAlignment="Center"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}">
                     <Run Text="What needs your attention, and what TrayTrigger changed and put back."/>
                     <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/activity">How Activity &amp; History works</Hyperlink>
