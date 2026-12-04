@@ -133,9 +133,23 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// <summary>Re-checks the program's (or Store app's) presence and refreshes every binding, for a change that leaves the icon alone.</summary>
     public void RefreshState()
     {
-        IsMissing = IsStoreApp
-            ? !PackagedApps.IsInstalled(Tool.AppId)
-            : string.IsNullOrWhiteSpace(Tool.TargetPath) || !File.Exists(Tool.TargetPath);
+        IsMissing = IsGone(Tool);
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>
+    /// The program isn't at its path, or the Store app isn't installed. Safe off the UI thread (the Tools page's check
+    /// runs it there, since a path on a sleeping disk or a lost network share can take seconds to answer).
+    /// </summary>
+    internal static bool IsGone(ToolEntry tool) => ToolCatalog.IsStoreApp(tool)
+        ? !PackagedApps.IsInstalled(tool.AppId)
+        : string.IsNullOrWhiteSpace(tool.TargetPath) || !File.Exists(tool.TargetPath);
+
+    /// <summary>Marks the tool missing or present from a background check; only a change refreshes the card.</summary>
+    internal void SetMissing(bool missing)
+    {
+        if (IsMissing == missing) return;
+        IsMissing = missing;
         OnPropertyChanged(string.Empty);
     }
 }

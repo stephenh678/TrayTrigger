@@ -49,6 +49,20 @@ public partial class ToolsView : UserControl
     /// of the window's search), as a setting result is. One selected tool has no outline of its own, so without this
     /// the page opened with nothing to say which tool was found.
     /// </summary>
+    /// <summary>
+    /// The undo toast is held while the pointer is over it or keyboard focus is inside it, and its 10-second window
+    /// pauses. Also re-read when the toast shows or hides, as the Library's: a hidden toast can keep keyboard focus.
+    /// </summary>
+    private void OnUndoToastHoldChanged(object sender, RoutedEventArgs e) => UpdateUndoToastHold(sender);
+
+    private void OnUndoToastFocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateUndoToastHold(sender);
+
+    private void UpdateUndoToastHold(object sender)
+    {
+        if (sender is not FrameworkElement toast) return;
+        ViewModel?.SetUndoToastHeld(toast.IsVisible && (toast.IsMouseOver || toast.IsKeyboardFocusWithin));
+    }
+
     public void ShowTool(ToolCardViewModel tool)
     {
         ToolsList.SelectedItem = tool;

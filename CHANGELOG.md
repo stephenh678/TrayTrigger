@@ -23,7 +23,7 @@ Also new:
 
 - **Game Details** - Play is a split button with Play Without Changes beside it; a game's Settings show one tab at a time, with its category and collections as chips you can change there; and there is just Close, which asks to save if you changed something.
 - **Details List and Tools list** - a Launcher column, columns that fit their contents with a double-click as in File Explorer, and the Tools page's List view sorts and sizes its columns the same way.
-- **Tools** - Edit Tool has Launch and With Games sections, and every tool you add, change or remove shows in Activity & History.
+- **Tools** - Edit Tool has Launch and With Games sections, and every tool you add, change or remove shows in Activity & History. A removed tool can be put back for ten seconds with Undo, as a removed game can, and a tool uninstalled while TrayTrigger runs shows MISSING when you next open Tools.
 - **This Install on About** - what TrayTrigger is set to do on this PC, each figure opening the setting that changes it. The key features moved to their own Key Features tab beside it.
 - **One Add button** - the Library and Tools have an Add Game or Add Tool split button at the top right, with Add Folder, Scan for Games and Browse Start Menu in its menu, so the Library's categories and collections keep their row. The arrows on a row of tabs move a whole tab at a time.
 - **A clearer update prompt** - what's new as short headlines, and a newer version you missed is noted in Activity & History.

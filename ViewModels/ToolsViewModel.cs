@@ -452,6 +452,37 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     private void SaveSettings() => _storage.SaveSettings(_settings, source: "ToolsViewModel");
 
+    /// <summary>
+    /// Each time the page opens: checks again, in the background, whether each tool's program or Store app is still
+    /// there, so one uninstalled while TrayTrigger was running shows MISSING (and one put back loses it) without a
+    /// restart. Only a card whose answer changed is touched, so the list doesn't redraw.
+    /// </summary>
+    public Task RecheckMissingInBackground()
+    {
+        var snapshot = Tools.Select(c => (Card: c, c.Tool)).ToList();
+        if (snapshot.Count == 0) return Task.CompletedTask;
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        return Task.Run(() =>
+        {
+            var results = snapshot.Select(s => (s.Card, Missing: ToolCardViewModel.IsGone(s.Tool))).ToList();
+            dispatcher.Invoke(() => ApplyMissing(results));
+        });
+    }
+
+    /// <summary>The background check's answers, on the UI thread. A tool removed meanwhile is skipped.</summary>
+    internal void ApplyMissing(IReadOnlyList<(ToolCardViewModel Card, bool Missing)> results)
+    {
+        var changed = results.Where(r => r.Card.IsMissing != r.Missing && Tools.Contains(r.Card)).ToList();
+        if (changed.Count == 0) return;
+        foreach (var (card, missing) in changed)
+        {
+            card.SetMissing(missing);
+            LoggingService.Info("Tools", missing ? $"'{card.Name}' is missing: its program is no longer there." : $"'{card.Name}' is back: its program is there again.");
+        }
+        Filter.RefreshAvailability(Tools);
+        if (Filter.HasActiveFilters) RefreshView();
+    }
+
     /// <summary>After any change to the tools: tabs, view, disk, then hotkeys and tray.</summary>
     private void CommitChanges(string? status = null)
     {
@@ -1005,15 +1036,103 @@ public sealed class ToolsViewModel : StatusPageViewModel
             WindowHelper.ActiveOwner(),
             "Remove Tool",
             $"Remove \"{card.Name}\" from Tools?",
-            "Only the shortcut in TrayTrigger is removed. The program itself isn't touched.");
+            "Only the shortcut in TrayTrigger is removed. The program itself isn't touched. You can undo this for 10 seconds.");
         if (!confirmed) return;
 
-        Tools.Remove(card);
-        DeleteCachedIcon(card.Tool);
-        LoggingService.Info("Tools", $"Removed tool '{card.Name}'.");
-        CommitChanges($"Removed \"{card.Name}\"");
-        RecordRemoved([card.Name]);
+        RemoveTools([card]);
     }
+
+    // --- Undo for removed tools, as the Library's for removed games ---
+    // The removal is saved at once and the toast offers to put the tools back for 10 seconds (held
+    // while hovered or focused). Only their cached icons wait for the window to end, so Undo brings
+    // each tool back with its icon; a second removal, or TrayTrigger closing, ends the window early.
+
+    private readonly UndoTimer _undoTimer = new();
+    private readonly List<(ToolCardViewModel Card, int Index)> _lastRemoved = new();
+    private bool _isUndoToastVisible;
+    private string _undoToastMessage = string.Empty;
+
+    public bool IsUndoToastVisible
+    {
+        get => _isUndoToastVisible;
+        private set => SetProperty(ref _isUndoToastVisible, value);
+    }
+
+    public string UndoToastMessage
+    {
+        get => _undoToastMessage;
+        private set => SetProperty(ref _undoToastMessage, value);
+    }
+
+    private ICommand? _undoRemoveCommand;
+    private ICommand? _dismissUndoToastCommand;
+    public ICommand UndoRemoveCommand => _undoRemoveCommand ??= new RelayCommand(UndoRemove);
+    public ICommand DismissUndoToastCommand => _dismissUndoToastCommand ??= new RelayCommand(FinalizePendingRemoval);
+
+    /// <summary>Takes the tools out as one undoable step (Remove and the selection's Remove land here). The caller has confirmed.</summary>
+    private void RemoveTools(IReadOnlyList<ToolCardViewModel> cards)
+    {
+        if (cards.Count == 0) return;
+        FinalizePendingRemoval();
+
+        // Positions before anything moves, so Undo puts every tool back where it was.
+        foreach (var card in cards.OrderBy(c => Tools.IndexOf(c))) _lastRemoved.Add((card, Tools.IndexOf(card)));
+        foreach (var card in cards)
+        {
+            _selectedTools.Remove(card);
+            Tools.Remove(card);
+            LoggingService.Info("Tools", $"Removed tool '{card.Name}'.");
+        }
+
+        string what = cards.Count == 1 ? $"\"{cards[0].Name}\"" : $"{cards.Count} tools";
+        CommitChanges($"Removed {what}");
+        RecordRemoved(cards.Select(c => c.Name).ToList());
+        NotifySelection();
+
+        UndoToastMessage = $"Removed {what}";
+        IsUndoToastVisible = true;
+        _undoTimer.Start(FinalizePendingRemoval);
+    }
+
+    /// <summary>Puts the removed tools back where they were, while the undo window is open.</summary>
+    public void UndoRemove()
+    {
+        _undoTimer.Stop();
+        IsUndoToastVisible = false;
+        if (_lastRemoved.Count == 0) return;
+
+        // Ascending index order, so each lands at its old slot relative to those put back before it.
+        var restored = new List<ToolCardViewModel>();
+        foreach (var (card, index) in _lastRemoved.OrderBy(r => r.Index))
+        {
+            if (index >= 0 && index <= Tools.Count) Tools.Insert(index, card);
+            else Tools.Add(card);
+            restored.Add(card);
+        }
+        _lastRemoved.Clear();
+
+        string what = restored.Count == 1 ? $"\"{restored[0].Name}\"" : $"{restored.Count} tools";
+        LoggingService.Info("Tools", $"Undid removal of {what}.");
+        CommitChanges($"Put {what} back in Tools");
+        var names = restored.Select(c => c.Name).ToList();
+        ActivityService.Add(ActivityLevel.Change, ToolChanges.DescribeRestored(names), subject: names.Count == 1 ? names[0] : null);
+    }
+
+    /// <summary>
+    /// Ends the undo window and deletes the removed tools' cached icons. Called when the window lapses, when the toast
+    /// is dismissed, before another removal, and when TrayTrigger closes.
+    /// </summary>
+    public void FinalizePendingRemoval()
+    {
+        _undoTimer.Stop();
+        IsUndoToastVisible = false;
+        if (_lastRemoved.Count == 0) return;
+        foreach (var (card, _) in _lastRemoved) DeleteCachedIcon(card.Tool);
+        _lastRemoved.Clear();
+    }
+
+    /// <summary>The pointer is over the undo toast, or it has keyboard focus: hold the window open.</summary>
+    public void SetUndoToastHeld(bool held) => _undoTimer.Hold(held);
 
     /// <summary>A Change line in Activity for an edit to one tool, when something recorded changed (see <see cref="ToolChanges"/>).</summary>
     private static void RecordEdit(ToolCardViewModel card, ToolChanges.ToolSettings before, bool iconChanged = false)
@@ -1178,19 +1297,10 @@ public sealed class ToolsViewModel : StatusPageViewModel
             WindowHelper.ActiveOwner(),
             "Remove Tools",
             $"Remove {cards.Count} tools from Tools?",
-            "Only the shortcuts in TrayTrigger are removed. The programs themselves aren't touched.");
+            "Only the shortcuts in TrayTrigger are removed. The programs themselves aren't touched. You can undo this for 10 seconds.");
         if (!confirmed) return;
 
-        foreach (var card in cards)
-        {
-            Tools.Remove(card);
-            DeleteCachedIcon(card.Tool);
-            LoggingService.Info("Tools", $"Removed tool '{card.Name}'.");
-        }
-        _selectedTools.Clear();
-        CommitChanges($"Removed {cards.Count} tools");
-        RecordRemoved(cards.Select(c => c.Name).ToList());
-        NotifySelection();
+        RemoveTools(cards);
     }
 
     private sealed class CardComparer(ToolsViewModel owner) : IComparer

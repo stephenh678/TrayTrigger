@@ -682,9 +682,10 @@
 
             <!-- Selection bar (UX-06), as in the Library: floats over the bottom of the list, so the
                  list never moves, while two or more tools are selected (one is just a click). Tools
-                 have no Hide. Named for MainWindow's click-away, which must not drop the selection. -->
-            <Border x:Name="ToolsSelectionBar" Grid.Row="1" Style="{StaticResource SelectionBarStyle}"
-                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" Panel.ZIndex="100"
+                 have no Hide. Named for MainWindow's click-away, which must not drop the selection. The
+                 undo toast for removed tools sits under it, as the Library's does. -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" Panel.ZIndex="100">
+            <Border x:Name="ToolsSelectionBar" Style="{StaticResource SelectionBarStyle}" HorizontalAlignment="Center"
                     Visibility="{Binding HasMultipleSelection, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0"
@@ -720,6 +721,21 @@
                     </Button>
                 </StackPanel>
             </Border>
+
+            <!-- Undo toast for removed tools, the Library's: the 10-second window pauses while the
+                 pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
+            <Border Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                    <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
+                    <Button Content="Undo" Command="{Binding UndoRemoveCommand}"
+                            Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissUndoToastCommand}"
+                            Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
+                            AutomationProperties.Name="Dismiss"/>
+                </StackPanel>
+            </Border>
+            </StackPanel>
 
             <!-- Empty: no tools yet. The whole page is the drop target. -->
             <Border Grid.Row="1" Margin="0,20,0,20" CornerRadius="{DynamicResource RadiusCard}"

@@ -1021,7 +1021,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("App", $"Failed to finish a pending game removal during shutdown: {ex.Message}");
+            LoggingService.Warn("App", $"Failed to finish a pending game or tool removal during shutdown: {ex.Message}");
         }
     }
 
