@@ -10,7 +10,8 @@ namespace TrayTrigger.Views;
 /// <summary>
 /// Brings one setting in a dialog on screen and outlines it, as the settings search does for a card. A link
 /// from another page that points at a setting (About's list of game and tool hotkeys) uses it, so it lands
-/// on the setting and not only on the dialog. The outline goes at the next click or key press.
+/// on the setting and not only on the dialog, and so does a tool chosen in Search everything. The outline goes at
+/// the next click or key press.
 /// </summary>
 internal static class FieldHighlight
 {
