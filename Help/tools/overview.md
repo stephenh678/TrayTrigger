@@ -19,7 +19,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 
 ## Store apps
 
-- Apps from the Microsoft Store, like Xbox or Windows Terminal, can be tools too. Click Browse Start Menu next to Add Tool (it opens Windows' list of every app in the Start menu, shell:AppsFolder), then drag the app onto the Tools page. A desktop shortcut made by dragging an app out of that folder works too.
+- Apps from the Microsoft Store, like Xbox or Windows Terminal, can be tools too. Choose Browse Start Menu in the menu beside Add Tool (it opens Windows' list of every app in the Start menu, shell:AppsFolder), then drag the app onto the Tools page. A desktop shortcut made by dragging an app out of that folder works too.
 - A Store app is started the way its Start menu entry starts it. If it's already open, most apps come to the front; apps that allow several windows, like Windows Terminal, open another one.
 - Edit Tool shows the app's ID instead of a program path. Store apps have no working folder or file location and can't run as administrator, so those options aren't shown for them, and a batch Run as Administrator leaves them out.
 - If the app is uninstalled, the tool shows MISSING. Install it again from the Microsoft Store, or remove the tool.

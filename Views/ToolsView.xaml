@@ -379,16 +379,38 @@
             <RowDefinition Height="Auto"/> <!-- Status Bar -->
         </Grid.RowDefinitions>
 
-        <!-- 1. Header -->
+        <!-- 1. Header, as on the Library: the title with the tool count beside it and the Add Tool split button on the
+             right; the subtitle under them across the width. -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                           Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBlock Text="{Binding ToolCountDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource PageTitle}" Text="Tools"/>
+            <StackPanel>
+                <DockPanel>
+                    <!-- One split button, as Game Details' Play: Add Tool itself, and beside it the page's other ways to add. -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button AutomationProperties.Name="Add Tool" Command="{Binding AddToolCommand}" Style="{StaticResource SplitAccentHalf}"
+                                views:SplitButtonMenu.OpensMenu="True">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Add Tool" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button AutomationProperties.Name="More ways to add tools" Style="{StaticResource SplitAccentDropHalf}" views:SplitButtonMenu.IsDrop="True"
+                                ToolTip="More ways to add tools: from the Start menu">
+                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                            <Button.ContextMenu>
+                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="Browse Start Menu..." Command="{Binding OpenAppsFolderCommand}" ToolTip="Opens Windows&apos; list of every app in the Start menu (shell:AppsFolder). Drag an app from it onto this page to add it, Microsoft Store apps included."/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource PageTitle}" Text="Tools" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                   Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="14,0,5,0"/>
+                        <TextBlock Text="{Binding ToolCountDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                   FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}">
                     <Run Text="Launch the programs you use alongside your games, like Discord, Vortex or MSI Afterburner."/>
                     <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="tools/overview">How Tools work</Hyperlink>
@@ -396,24 +418,8 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- 2. Category Tabs & Add Tool -->
+        <!-- 2. Category Tabs -->
         <DockPanel Grid.Row="1" Margin="0,0,0,16">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button AutomationProperties.Name="Add Tool" Command="{Binding AddToolCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Add Tool" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button AutomationProperties.Name="Browse Start Menu" Command="{Binding OpenAppsFolderCommand}" Style="{StaticResource ModernOutlineButton}"
-                        ToolTip="Opens Windows' list of every app in the Start menu (shell:AppsFolder). Drag an app from it onto this page to add it, Microsoft Store apps included.">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE71D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Browse Start Menu" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-
             <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}" Margin="0,0,16,0"
                     HorizontalAlignment="Left" VerticalAlignment="Center">

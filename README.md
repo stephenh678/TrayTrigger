@@ -139,7 +139,7 @@ Game controller support and a full-screen Library for the TV, a hardware readout
 ## Quick start
 
 1. **Install.** Run the installer from the [latest release](https://github.com/stephenh678/TrayTrigger/releases/latest), or unzip the portable build anywhere. Windows 10/11, 64-bit; no .NET install needed. See [signing status](#verifying-a-download).
-2. **Scan.** Press **Scan for Games** in the library. Drop an executable or shortcut onto the window for anything it doesn't find.
+2. **Scan.** Choose **Scan for Games** from the menu beside Add Game in the library. Drop an executable or shortcut onto the window for anything it doesn't find.
 3. **Play.** Right-click the tray icon and pick a game. Leave its profile **Off** to just launch, and add a profile when you want one.
 
 [See how it works](https://stephenh678.github.io/TrayTrigger/#how) · [Give feedback](https://github.com/stephenh678/TrayTrigger/discussions) · [Report a bug](https://github.com/stephenh678/TrayTrigger/issues/new/choose)

@@ -166,20 +166,10 @@ public partial class GameDetailsDialog : Window
     {
         if (sender is Button { ContextMenu: { } menu } button)
         {
-            // Play's options open under the whole split button, lined up with Play, as a launcher's do.
-            menu.PlacementTarget = button == PlayOptionsButton && button.Parent is UIElement split ? split : button;
+            menu.PlacementTarget = button;
             menu.Placement = PlacementMode.Bottom;
             menu.IsOpen = true;
         }
-    }
-
-    /// <summary>Alt+Down or F4 on Play opens its options, as on any split button.</summary>
-    private void PlayButton_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        bool altDown = e.Key == System.Windows.Input.Key.System && e.SystemKey == System.Windows.Input.Key.Down;
-        if (!altDown && e.Key != System.Windows.Input.Key.F4) return;
-        OpenMenu_Click(PlayOptionsButton, e);
-        e.Handled = true;
     }
 
     /// <summary>

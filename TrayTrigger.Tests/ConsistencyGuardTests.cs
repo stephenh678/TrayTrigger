@@ -357,6 +357,24 @@ public class ConsistencyGuardTests
     }
 
     /// <summary>
+    /// A split button's ▾ half (Game Details' Play, the Library's Add Game, Tools' Add Tool) opens its menu through
+    /// SplitButtonMenu, so each opens under the whole button and answers Alt+Down and F4 the same way.
+    /// </summary>
+    [Fact]
+    public void SplitButtons_OpenTheirMenuOneWay()
+    {
+        // A button's start tag runs over several lines, so each tag is read whole.
+        var offenders = Sources("*.xaml").Where(f => f.StartsWith("Views/"))
+            .SelectMany(f => Regex.Matches(Read(f), @"<Button\b[^>]*StaticResource SplitAccentDropHalf[^>]*>")
+                .Where(m => !m.Value.Contains("SplitButtonMenu.IsDrop=\"True\""))
+                .Select(m => f + ": " + Regex.Replace(m.Value, @"\s+", " ")))
+            .ToList();
+        Assert.True(offenders.Count == 0, "Give the drop half views:SplitButtonMenu.IsDrop=\"True\". Found:\n" + string.Join('\n', offenders));
+        Assert.True(Regex.Matches(Read("Views/LibraryView.xaml") + Read("Views/ToolsView.xaml"), "SplitButtonMenu.IsDrop").Count == 2,
+            "The Library and Tools each have one Add split button.");
+    }
+
+    /// <summary>
     /// A page's status line (Library, Tools, System, Settings) takes the StatusLine style, so they look alike and a
     /// failure (ShowProblem) shows in the problem colour on every page. Edit Game's footer has its own, which does the same.
     /// </summary>
