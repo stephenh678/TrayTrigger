@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its profile, cores and HDR; the hero banner, poster and icon; the launch popup; the Activity row showing what changed and that it was put back; and the full-screen Library for a TV">
+  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its trailers and screenshots on the Media tab; its profile, cores and HDR; the launch popup; the Activity row showing what changed and that it was put back; Play Stats for the month; and the full-screen Library for a TV">
 </p>
 
 <p align="center">
