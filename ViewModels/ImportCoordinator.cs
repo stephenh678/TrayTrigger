@@ -75,7 +75,7 @@ public partial class ImportCoordinator : ViewModelBase
     /// result back via <see cref="CompleteFirstTimeLauncherDetection"/> or
     /// <see cref="SkipFirstTimeLauncherDetection"/>.
     /// </summary>
-    public event Action<List<Views.DetectedLauncherOption>>? RequestLauncherDetectionPrompt;
+    public event Action<List<DetectedLauncherOption>>? RequestLauncherDetectionPrompt;
 
     public ICommand AddGameCommand { get; }
     public ICommand AddFolderCommand { get; }
@@ -340,7 +340,7 @@ public partial class ImportCoordinator : ViewModelBase
         {
             Report(canSearchByName
                 ? "Every game already has a poster, and none is linked to Steam to re-check."
-                : "No games with a linked Steam AppId to refresh.");
+                : "No games with a linked Steam App ID to refresh.");
             return;
         }
 
@@ -402,7 +402,7 @@ public partial class ImportCoordinator : ViewModelBase
                 _library.SaveLibrary();
             }
 
-            Report($"Poster refresh complete: {updated} of {candidates.Count} game(s) refreshed.");
+            Report($"Poster refresh complete: {updated} of {EnglishText.Count(candidates.Count, "game")} refreshed.");
         }
         finally
         {
@@ -465,7 +465,7 @@ public partial class ImportCoordinator : ViewModelBase
             _library.RebuildCategories();
             _library.SaveLibrary();
             LoggingService.Info("Library", $"Refresh All Game Info: {found} of {candidates.Count} game(s) found on Steam or RAWG.");
-            Report($"Game info refreshed: {found} of {candidates.Count} game(s) found on Steam or RAWG.");
+            Report($"Game info refreshed: {found} of {EnglishText.Count(candidates.Count, "game")} found on Steam or RAWG.");
         }
         finally
         {
@@ -563,7 +563,7 @@ public partial class ImportCoordinator : ViewModelBase
         if (localAdded > 0) parts.Add($"{localAdded} local");
         if (platform.Description.Length > 0) parts.Add(platform.Description);
 
-        string head = added > 0 ? $"Added {added} game(s)" : "Nothing new to add";
+        string head = added > 0 ? $"Added {EnglishText.Count(added, "game")}" : "Nothing new to add";
         if (platform.Upgraded > 0) head += $"{(added > 0 ? " and" : ", but")} linked {platform.Upgraded} existing";
         return $"{head}! ({string.Join(", ", parts)})";
     }
@@ -605,7 +605,7 @@ public partial class ImportCoordinator : ViewModelBase
 
             if (announceProgress)
             {
-                _library.StatusMessage = $"Importing {toProcess.Count} game(s)...";
+                _library.StatusMessage = $"Importing {EnglishText.Count(toProcess.Count, "game")}...";
             }
 
             using var throttle = new SemaphoreSlim(MaxConcurrentEnrichments);
@@ -680,8 +680,8 @@ public partial class ImportCoordinator : ViewModelBase
                 if (announceProgress)
                 {
                     status = skippedDuplicates > 0
-                        ? $"Added {preparedEntries.Count} games from folder! ({skippedDuplicates} already in library, skipped)"
-                        : $"Added {preparedEntries.Count} games from folder!";
+                        ? $"Added {EnglishText.Count(preparedEntries.Count, "game")} from the folder ({skippedDuplicates} already in the library, skipped)."
+                        : $"Added {EnglishText.Count(preparedEntries.Count, "game")} from the folder.";
                 }
                 CommitImportedEntries(preparedEntries, status);
             }
@@ -699,7 +699,7 @@ public partial class ImportCoordinator : ViewModelBase
         }
     }
 
-    public void AddCandidate(GameCandidate candidate) => _ = AddCandidateAsync(candidate);
+    public void AddCandidate(GameCandidate candidate) => AddCandidateAsync(candidate).LogFailures("ImportCoordinator");
 
     public async Task AddCandidateAsync(GameCandidate candidate)
     {
@@ -721,11 +721,11 @@ public partial class ImportCoordinator : ViewModelBase
             var result = await ImportPlatformBucketsAsync(buckets);
             _library.AnnounceImportResult(result switch
             {
-                { Added: > 0 } => $"Added \"{platformMatch.Name}\" to library as a {platformMatch.Platform} game!",
+                { Added: > 0 } => $"Added \"{platformMatch.Name}\" to the library as a {platformMatch.Platform} game.",
                 { Upgraded: > 0 } => $"\"{platformMatch.Name}\" was already in your library - linked it to {platformMatch.Platform}.",
                 { Added: 0 } => $"\"{platformMatch.Name}\" is already in your library.",
-                _ => "Import failed - check the log for details."
-            });
+                _ => "Couldn't import the game. The log has the details."
+            }, problem: result is { Added: < 0 });
             return;
         }
 
@@ -745,7 +745,7 @@ public partial class ImportCoordinator : ViewModelBase
             if (existingDuplicate != null)
             {
                 Window? dupOwner = WindowHelper.ActiveOwner();
-                bool addAnyway = ModernDialog.Confirm(
+                bool addAnyway = DialogHost.Current.Confirm(
                     dupOwner,
                     "Game Already in Library",
                     $"\"{existingDuplicate.Name}\" is already in your library.",
@@ -792,7 +792,7 @@ public partial class ImportCoordinator : ViewModelBase
             };
 
             await FinalizeNewEntryAsync(entry, entry.ExecutablePath);
-            CommitImportedEntries([entry], $"Added \"{entry.Name}\" to library!");
+            CommitImportedEntries([entry], $"Added \"{entry.Name}\" to the library.");
         }
         catch (Exception ex)
         {

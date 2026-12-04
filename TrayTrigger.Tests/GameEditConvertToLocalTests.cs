@@ -190,7 +190,7 @@ public sealed class GameEditConvertToLocalTests : IDisposable
     });
 
     [Fact]
-    public void ASaveRefusedForAFieldValue_LeavesABlankNameAsItWasTyped() => StaThread.Run(() =>
+    public void ABlankTitle_IsRefusedUnderTheBox() => StaThread.Run(() =>
     {
         var game = new GameEntry { Name = "Hades", Category = "Action" };
         var vm = Open(game);
@@ -202,9 +202,15 @@ public sealed class GameEditConvertToLocalTests : IDisposable
         Assert.Equal("  ", vm.Name);
         Assert.Equal("Hades", game.Name);
 
+        Assert.Equal("Type a title for the game.", vm.TitleError);
+
         vm.SteamAppId = string.Empty;
         vm.SaveCommand.Execute(null);
 
-        Assert.Equal("Unnamed Game", game.Name);
+        Assert.Equal("Hades", game.Name);
+        Assert.Equal("Type a title for the game.", vm.TitleError);
+
+        vm.Name = "Hades II";
+        Assert.Null(vm.TitleError);
     });
 }

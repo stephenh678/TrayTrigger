@@ -49,7 +49,7 @@ public partial class LibraryViewModel
             else
             {
                 // From a hotkey or the tray there's no window for the dialog to sit on.
-                if (LaunchPopup?.TryShowFailure(LaunchTarget.ForGame(card.Game), "Its executable wasn't found.", "Locate executable...",
+                if (LaunchPopup?.TryShowFailure(LaunchTarget.ForGame(card.Game), "Its executable wasn't found.", "Locate Executable...",
                         () => PromptLocateMissingExecutable(card, WindowHelper.ActiveOwner())) != true)
                 {
                     PromptLocateMissingExecutable(card, owner);
@@ -113,7 +113,7 @@ public partial class LibraryViewModel
         string? exe = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe))
         {
-            StatusMessage = "Couldn't create the shortcut: TrayTrigger's own program wasn't found.";
+            ShowProblem("Couldn't create the shortcut: TrayTrigger's own program wasn't found.");
             return;
         }
 
@@ -134,13 +134,13 @@ public partial class LibraryViewModel
         try
         {
             ShortcutService.CreateGameShortcut(dialog.FileName, exe, card.Game.Id, card.Name, card.Game.ExecutablePath);
-            StatusMessage = $"Created a shortcut for {card.Name}";
+            StatusMessage = $"Created a shortcut for \"{card.Name}\".";
             LoggingService.Info("Library", $"Created a play shortcut for '{card.Name}' at '{dialog.FileName}'.");
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("Library", $"Could not create a shortcut for '{card.Name}': {ex.Message}");
-            StatusMessage = $"Couldn't create the shortcut: {ex.Message}";
+            LoggingService.Error("Library", $"Could not create a shortcut for '{card.Name}': {ex.Message}");
+            ShowProblem("Couldn't create the shortcut. The log has the details.");
         }
     }
 
@@ -160,11 +160,11 @@ public partial class LibraryViewModel
     {
         LoggingService.Info("Library", $"Play on '{card.Name}', which is already {state.ToString().ToLowerInvariant()}: switching to it, not launching.");
         StatusMessage = AlreadyTrackedMessage(card.Name, state);
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             try { _launcherService.LaunchGame(card.Game, out _, out _); }
-            catch (Exception ex) { LoggingService.Warn("Library", $"Switching to '{card.Name}' failed: {ex.Message}"); }
-        });
+            catch (Exception ex) { LoggingService.Error("Library", $"Switching to '{card.Name}' failed: {ex.Message}"); }
+        }).LogFailures("Library");
     }
 
     /// <summary>
@@ -195,7 +195,7 @@ public partial class LibraryViewModel
         // back to the active owner itself.
         if (canOpenInSteam)
         {
-            if (ModernDialog.Confirm(owner, "Game Not Installed", message,
+            if (DialogHost.Current.Confirm(owner, "Game Not Installed", message,
                     $"Reinstall it in {launcher} and it goes back to normal on the next scan.\n\nOpen it in Steam now?",
                     "Open in Steam", "Close"))
             {
@@ -204,7 +204,7 @@ public partial class LibraryViewModel
             return;
         }
 
-        ModernDialog.ShowInfo(owner, "Game Not Installed", message,
+        DialogHost.Current.ShowInfo(owner, "Game Not Installed", message,
             $"Reinstall it in {launcher} and it goes back to normal on the next scan. Its playtime, hotkey, scripts and performance profile are kept in the meantime.");
     }
 
@@ -224,7 +224,7 @@ public partial class LibraryViewModel
 
     private void PromptLocateMissingExecutable(GameCardViewModel card, Window? owner)
     {
-        var res = ModernDialog.Confirm(
+        var res = DialogHost.Current.Confirm(
             owner,
             "Game Executable Missing",
             $"The executable for \"{card.Name}\" was not found.",
@@ -243,7 +243,7 @@ public partial class LibraryViewModel
         // LaunchGame can block for a long time - a UAC prompt plus an elevated Defender cmdlet
         // for an Aggressive profile, then a pre-launch script wait - so it runs off the UI
         // thread. The launcher's events already marshal back here on their own.
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             bool ok;
             string? err;
@@ -260,7 +260,7 @@ public partial class LibraryViewModel
                 LoggingService.Error("Library", $"Launch of '{card.Name}' threw: {ex.Message}", ex);
             }
             RunOnUiThread(() => OnLaunchDispatched(card, owner, ok, err, isMissing));
-        });
+        }).LogFailures("Library");
     }
 
     private void OnLaunchDispatched(GameCardViewModel card, Window? owner, bool launched, string? err, bool isMissing)
@@ -272,7 +272,7 @@ public partial class LibraryViewModel
             // synchronously (LastPlayed change), which OnGameUpdatedFromLauncher just handled -
             // doing it again here was a redundant second full games.json + settings.json rewrite
             // on every launch.
-            StatusMessage = $"Launched {card.Name}";
+            StatusMessage = $"Launched \"{card.Name}\".";
             LaunchPopup?.LaunchDispatched(card.Game.Id);
 
             if (_settings.MinimizeOnGameLaunch)
@@ -289,7 +289,7 @@ public partial class LibraryViewModel
             RecordFailedLaunch(card, err, executableMissing: true);
             IsLaunchToastVisible = false;
             card.RefreshProperties();
-            if (LaunchPopup?.TryShowFailure(LaunchTarget.ForGame(card.Game), "Its executable wasn't found.", "Locate executable...",
+            if (LaunchPopup?.TryShowFailure(LaunchTarget.ForGame(card.Game), "Its executable wasn't found.", "Locate Executable...",
                     () => PromptLocateMissingExecutable(card, WindowHelper.ActiveOwner())) != true)
             {
                 PromptLocateMissingExecutable(card, owner);
@@ -299,11 +299,11 @@ public partial class LibraryViewModel
         {
             RecordFailedLaunch(card, err, executableMissing: false);
             IsLaunchToastVisible = false;
-            StatusMessage = $"Error: {err}";
-            string message = err ?? "Failed to launch game.";
+            string message = err ?? "Windows couldn't start it. The log has the details.";
+            ShowProblem($"Couldn't launch \"{card.Name}\". {message}");
             if (LaunchPopup?.TryShowFailure(LaunchTarget.ForGame(card.Game), message, "Open TrayTrigger", action: null) != true)
             {
-                ModernDialog.ShowWarning(owner, "Launch Error", message);
+                DialogHost.Current.ShowWarning(owner, "Couldn't Launch the Game", message);
             }
         }
     }
@@ -329,12 +329,13 @@ public partial class LibraryViewModel
     /// on another section (Settings, System, About) where that status bar is collapsed - a drop
     /// onto the Settings page or "Scan for Games" from Settings would otherwise finish silently.
     /// </summary>
-    public void AnnounceImportResult(string message)
+    public void AnnounceImportResult(string message, bool problem = false)
     {
-        StatusMessage = message;
+        if (problem) ShowProblem(message);
+        else StatusMessage = message;
         if (IsLibraryVisible?.Invoke() == false)
         {
-            ShowLaunchToast(message, icon: "", seconds: 5);
+            ShowLaunchToast(message, icon: problem ? Glyphs.Warning : Glyphs.Accept, seconds: 5);
         }
     }
 
@@ -345,7 +346,7 @@ public partial class LibraryViewModel
     public void ShowLaunchNotice(string message) =>
         ShowLaunchToast(message, seconds: (int)Math.Ceiling((LaunchDispatchDelay + LaunchToastAfterDispatch).TotalSeconds));
 
-    private void ShowLaunchToast(string message, string icon = "", int seconds = 3)
+    private void ShowLaunchToast(string message, string icon = Glyphs.Play, int seconds = 3)
     {
         LoggingService.Shown("Toast", message);
         _launchToastTimer?.Stop();

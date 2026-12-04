@@ -82,7 +82,7 @@ public partial class SettingsViewModel
             }
             if (!string.IsNullOrEmpty(_settings.AutoBackupLastError))
             {
-                lines.Add($"The last automatic backup failed: {_settings.AutoBackupLastError}");
+                lines.Add($"The last automatic backup didn't work: {_settings.AutoBackupLastError}");
             }
             else if (_settings.AutoBackupEnabled && AutoBackupService.NextDueLocal(_settings) is { } next)
             {
@@ -111,7 +111,9 @@ public partial class SettingsViewModel
     /// Takes an automatic backup when one is due: at startup, once a day and after the last game exits.
     /// Waits while a game runs or another backup or restore is going on. Safe to call at any time, on the UI thread.
     /// </summary>
-    public async void RunAutoBackupIfDue()
+    public void RunAutoBackupIfDue() => RunAutoBackupIfDueAsync().LogFailures("Backup");
+
+    private async Task RunAutoBackupIfDueAsync()
     {
         try
         {
@@ -206,7 +208,7 @@ public partial class SettingsViewModel
             return;
 
         LoggingService.Info("Settings", "SteamGridDB key confirmed; filling in posters for the library.");
-        _ = RefreshAllPostersAsync();
+        RefreshAllPostersAsync().LogFailures("Library");
     }
 
     /// <summary>
@@ -221,7 +223,7 @@ public partial class SettingsViewModel
         _rawgKeyCaughtUp = key;
 
         LoggingService.Info("Settings", "RAWG key confirmed; matching the library's non-Steam games.");
-        _ = _onRequestEnrichLibrary?.Invoke(true);
+        _onRequestEnrichLibrary?.Invoke(true).LogFailures("Library");
     }
 
     private async Task RefreshAllPostersAsync()

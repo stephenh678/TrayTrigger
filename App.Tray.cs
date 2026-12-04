@@ -207,7 +207,7 @@ public partial class App
             // Activity & History first, while something needs attention: the one row that is about TrayTrigger itself.
             if (AttentionMenuRow() is { } attention)
             {
-                menu.Items.Add(CreateNavMenuItem(attention.Header, "", attention.OnClick, (Brush)FindResource("BrushDanger")));
+                menu.Items.Add(CreateNavMenuItem(attention.Header, Glyphs.Warning, attention.OnClick, (Brush)FindResource("BrushDanger")));
                 menu.Items.Add(new Separator());
             }
 
@@ -254,24 +254,24 @@ public partial class App
                         // can't be switched to while it's frozen.
                         if (session.IsSuspended)
                         {
-                            var resume = CreateNavMenuItem("Resume Game", "", () => ResumeFromTray(gameId), (Brush)FindResource("BrushAccentText"));
+                            var resume = CreateNavMenuItem("Resume Game", Glyphs.Play, () => ResumeFromTray(gameId), (Brush)FindResource("BrushAccentText"));
                             resume.ToolTip = "Unfreezes the game where it stopped, unmutes it and brings it back to the front. Its playtime clock starts again.";
                             sessionItem.Items.Add(resume);
                         }
                         else if (session.GameStarted)
                         {
-                            var suspend = CreateNavMenuItem("Suspend Game", "", () => SuspendFromTray(gameId));
+                            var suspend = CreateNavMenuItem("Suspend Game", Glyphs.Pause, () => SuspendFromTray(gameId));
                             suspend.ToolTip = "Minimizes the game, freezes it where it is and mutes it, and stops its playtime clock until you resume it. Online games disconnect; games with anti-cheat are never suspended.";
                             sessionItem.Items.Add(suspend);
                         }
-                        var closeGame = CreateNavMenuItem("Close Game", "", () => CloseGameFromTray(gameId, gameName));
+                        var closeGame = CreateNavMenuItem("Close Game", Glyphs.PowerButton, () => CloseGameFromTray(gameId, gameName));
                         closeGame.ToolTip = "Asks the game to quit, as its own close button does. Once it exits, TrayTrigger restores the Performance Profile and runs the post-exit script.";
                         sessionItem.Items.Add(closeGame);
                         var restoreNow = CreateNavMenuItem("Put Back Settings Now", "", () =>
                             Task.Run(() => _launcherService!.EndSessionNow(gameId, forceCloseGame: false)));
                         restoreNow.ToolTip = "Leaves the game running and puts Windows back the way it was: the Performance Profile is restored, the post-exit script runs and tools set to close after the game close. The game is no longer tracked, so its playtime stops counting.";
                         sessionItem.Items.Add(restoreNow);
-                        var forceClose = CreateNavMenuItem("Force Close Game", "", () =>
+                        var forceClose = CreateNavMenuItem("Force Close Game", Glyphs.Cancel, () =>
                         {
                             if (card != null)
                             {
@@ -331,7 +331,7 @@ public partial class App
                     {
                         menu.Items.Add(new MenuItem
                         {
-                            Header = "(No recently played games)",
+                            Header = "No recently played games",
                             Style = TrayItemStyle,
                             IsEnabled = false,
                             IsHitTestVisible = false,
@@ -432,7 +432,7 @@ public partial class App
                             };
                             if (_mainViewModel.Settings.ShowTrayMenuIcons)
                             {
-                                categoryMenu.Icon = CreateTrayGlyph("\uED25");
+                                categoryMenu.Icon = CreateTrayGlyph(Glyphs.OpenFolderHorizontal);
                             }
 
                             foreach (var card in ApplyTraySort(group))
@@ -460,7 +460,7 @@ public partial class App
                     };
                     if (_mainViewModel.Settings.ShowTrayMenuIcons)
                     {
-                        toolsMenu.Icon = CreateTrayGlyph("");
+                        toolsMenu.Icon = CreateTrayGlyph(Glyphs.Repair);
                     }
                     foreach (var tool in tools)
                     {
@@ -476,19 +476,19 @@ public partial class App
 
             // Navigation & exit items. A tray-first launcher should reach its two most common
             // non-launch tasks from the tray too, not only after opening the window.
-            menu.Items.Add(CreateNavMenuItem("Library", "\uE7FC", () => OpenSection(NavSection.Library), (Brush)FindResource("BrushAccentText")));
-            menu.Items.Add(CreateNavMenuItem("Full-Screen Library", "\uE740", OpenFullScreenLibrary));
-            menu.Items.Add(CreateNavMenuItem("Scan for Games", "\uE721", () =>
+            menu.Items.Add(CreateNavMenuItem("Library", Glyphs.Game, () => OpenSection(NavSection.Library), (Brush)FindResource("BrushAccentText")));
+            menu.Items.Add(CreateNavMenuItem("Full-Screen Library", Glyphs.FullScreen, OpenFullScreenLibrary));
+            menu.Items.Add(CreateNavMenuItem("Scan for Games", Glyphs.Search, () =>
             {
                 OpenSection(NavSection.Library);
                 _mainViewModel.OpenScanForGamesCommand.Execute(null);
             }));
-            menu.Items.Add(CreateNavMenuItem("Settings", "\uE713", () => OpenSection(NavSection.Settings)));
+            menu.Items.Add(CreateNavMenuItem("Settings", Glyphs.Setting, () => OpenSection(NavSection.Settings)));
 
             menu.Items.Add(new Separator());
 
             var exitBrush = (Brush)FindResource("BrushDanger");
-            var exitItem = CreateNavMenuItem("Exit TrayTrigger", "\uE7E8", RequestExit, exitBrush, exitBrush);
+            var exitItem = CreateNavMenuItem("Exit TrayTrigger", Glyphs.PowerButton, RequestExit, exitBrush, exitBrush);
             menu.Items.Add(exitItem);
 
             // The optional search row at the very top (UX-16); with the setting off the menu is
@@ -583,7 +583,7 @@ public partial class App
         }
         else
         {
-            item.Icon = CreateTrayGlyph("\uE7FC", (Brush)FindResource("BrushTextMuted"));
+            item.Icon = CreateTrayGlyph(Glyphs.Game, (Brush)FindResource("BrushTextMuted"));
         }
 
         // The icon carries most of a row's weight, so the label alone going grey barely reads.
@@ -615,7 +615,7 @@ public partial class App
         }
         else
         {
-            item.Icon = CreateTrayGlyph("", (Brush)FindResource("BrushTextMuted"));
+            item.Icon = CreateTrayGlyph(Glyphs.Repair, (Brush)FindResource("BrushTextMuted"));
         }
 
         return item;

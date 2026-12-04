@@ -203,7 +203,7 @@ public sealed class DlssCardViewModel : ViewModelBase
     public DlssPresetChoice SelectedPreset
     {
         get => _game?.DlssPreset ?? DlssPresetChoice.Recommended;
-        set => _ = SetPresetAsync(value);
+        set => SetPresetAsync(value).LogFailures("Dlss");
     }
 
     public string PresetHint => SelectedPreset == DlssPresetChoice.Recommended
@@ -245,7 +245,7 @@ public sealed class DlssCardViewModel : ViewModelBase
                 _records.AddRange(StillOwned(undone, before));
                 ClearDerivedState();
                 _persist?.Invoke();
-                Status = undone.Error ?? "NVIDIA would not undo the change.";
+                Status = Refused(undone, "Couldn't change the DLSS preset");
                 return;
             }
 
@@ -271,7 +271,7 @@ public sealed class DlssCardViewModel : ViewModelBase
             {
                 // The undo went through and the write did not: the override is off, and the switch says so.
                 _records.AddRange(remaining);
-                Status = applied.Error ?? "NVIDIA would not accept the change.";
+                Status = Refused(applied, "Couldn't change the DLSS preset");
             }
 
             ClearDerivedState();
@@ -281,7 +281,7 @@ public sealed class DlssCardViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Changing the DLSS preset failed: {ex.Message}", ex);
-            Status = $"Something went wrong: {ex.Message}";
+            Status = "Couldn't change the DLSS preset. The log has the details.";
         }
         finally
         {
@@ -422,7 +422,7 @@ public sealed class DlssCardViewModel : ViewModelBase
 
             if (!result.Succeeded)
             {
-                Status = result.Error ?? "NVIDIA would not accept the change.";
+                Status = Refused(result, "Couldn't apply the DLSS Override");
                 return;
             }
 
@@ -445,13 +445,23 @@ public sealed class DlssCardViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Applying the DLSS override failed: {ex.Message}", ex);
-            Status = $"Something went wrong: {ex.Message}";
+            Status = "Couldn't apply the DLSS Override. The log has the details.";
         }
         finally
         {
             IsBusy = false;
             RaiseAll();
         }
+    }
+
+    /// <summary>
+    /// The card's line when NVIDIA's driver didn't take a change: the driver's own reason (a status such as
+    /// NVAPI_INVALID_USER_PRIVILEGE) goes to the log, and the card says it in TrayTrigger's words.
+    /// </summary>
+    private static string Refused(DlssOperationResult result, string couldnt)
+    {
+        LoggingService.Error("Dlss", $"{couldnt}: {result.Error ?? "the driver gave no reason"}");
+        return $"{couldnt}. The log has the details.";
     }
 
     private void RecordSwitch(bool on)
@@ -486,14 +496,14 @@ public sealed class DlssCardViewModel : ViewModelBase
             _persist?.Invoke();
             if (result.Succeeded) RecordSwitch(on: false);
 
-            Status = result.Succeeded ? null : result.Error ?? "NVIDIA would not undo the change.";
+            Status = result.Succeeded ? null : Refused(result, "Couldn't put back the DLSS settings");
 
             await ReloadAsync().ConfigureAwait(true);
         }
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Restoring the DLSS settings failed: {ex.Message}", ex);
-            Status = $"Something went wrong: {ex.Message}";
+            Status = "Couldn't put back the DLSS settings. The log has the details.";
         }
         finally
         {

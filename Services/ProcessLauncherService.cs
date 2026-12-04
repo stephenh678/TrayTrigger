@@ -156,7 +156,7 @@ public partial class ProcessLauncherService
     /// <summary>Games whose LaunchGame call in progress was asked to apply none of their settings (Play Without Changes). Guarded by <see cref="_sessionsLock"/>.</summary>
     private readonly HashSet<string> _withoutChangesLaunches = new(StringComparer.Ordinal);
 
-    /// <summary>The next <see cref="BeginSession"/> for this game applies none of its settings. A test seam: LaunchGame sets it itself.</summary>
+    /// <summary>Exposed for tests: the next <see cref="BeginSession"/> for this game applies none of its settings, as LaunchGame arranges for Play Without Changes.</summary>
     internal void MarkWithoutChanges(string gameId)
     {
         lock (_sessionsLock) { _withoutChangesLaunches.Add(gameId); }
@@ -1145,7 +1145,7 @@ public partial class ProcessLauncherService
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            errorMessage = "Windows couldn't start it. The log has the details.";
             LoggingService.Error("Launcher", $"Failed to launch '{game.Name}': {ex.Message}", ex);
             var stray = GetSession(game.Id);
             if (stray != null) RollbackSession(stray);

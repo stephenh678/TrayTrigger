@@ -62,7 +62,7 @@ public class UpdateCoordinator : ViewModelBase
         }
     }
 
-    private string _updateStatusIcon = ""; // Segoe checkmark
+    private string _updateStatusIcon = Glyphs.CheckMark;
     public string UpdateStatusIcon
     {
         get => _updateStatusIcon;
@@ -98,7 +98,7 @@ public class UpdateCoordinator : ViewModelBase
         try
         {
             UpdateStatusBadgeText = "Checking for updates...";
-            UpdateStatusIcon = "";
+            UpdateStatusIcon = Glyphs.Download;
             SetStatusBrush("BrushAccentText");
 
             var result = await UpdateService.Instance.CheckForUpdatesAsync(_settings.IncludePrereleaseUpdates);
@@ -106,9 +106,9 @@ public class UpdateCoordinator : ViewModelBase
             if (result.IsUpdateAvailable && result.LatestRelease != null)
             {
                 UpdateStatusBadgeText = result.LatestRelease.Prerelease
-                    ? $"{result.LatestRelease.TagName} pre-release available!"
-                    : $"{result.LatestRelease.TagName} available!";
-                UpdateStatusIcon = "";
+                    ? $"{result.LatestRelease.TagName} pre-release available"
+                    : $"{result.LatestRelease.TagName} available";
+                UpdateStatusIcon = Glyphs.Download;
                 SetStatusBrush("BrushAccentText");
                 RecordUpdateInActivity(result.LatestRelease);
 
@@ -124,7 +124,7 @@ public class UpdateCoordinator : ViewModelBase
                     // visible - a silently-updated badge alone is easy to miss in that case. A
                     // "Remind Later" snooze still holds for those background checks.
                     Window? owner = WindowHelper.ActiveOwner();
-                    bool remindLater = UpdateDialog.ShowUpdateDialog(owner, result.LatestRelease);
+                    bool remindLater = DialogHost.Current.ShowUpdate(owner, result.LatestRelease);
                     if (remindLater)
                     {
                         _settings.SkippedUpdateVersion = result.LatestRelease.TagName;
@@ -145,13 +145,13 @@ public class UpdateCoordinator : ViewModelBase
             else if (result.IsUpToDate)
             {
                 UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Up to date";
-                UpdateStatusIcon = "";
+                UpdateStatusIcon = Glyphs.CheckMark;
                 SetStatusBrush("BrushSuccessText");
 
                 if (interactive)
                 {
                     Window? owner = WindowHelper.ActiveOwner();
-                    ModernDialog.ShowInfo(
+                    DialogHost.Current.ShowInfo(
                         owner,
                         "Check for Updates",
                         "TrayTrigger is Up to Date",
@@ -161,13 +161,13 @@ public class UpdateCoordinator : ViewModelBase
             else if (result.Status == UpdateStatus.NoReleasesFound)
             {
                 UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Up to date";
-                UpdateStatusIcon = "";
+                UpdateStatusIcon = Glyphs.CheckMark;
                 SetStatusBrush("BrushSuccessText");
 
                 if (interactive)
                 {
                     Window? owner = WindowHelper.ActiveOwner();
-                    ModernDialog.ShowInfo(
+                    DialogHost.Current.ShowInfo(
                         owner,
                         "Check for Updates",
                         "No Releases Found on GitHub",
@@ -176,36 +176,36 @@ public class UpdateCoordinator : ViewModelBase
             }
             else
             {
-                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Check failed";
-                UpdateStatusIcon = "";
+                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Couldn't check";
+                UpdateStatusIcon = Glyphs.Error;
                 SetStatusBrush("BrushDanger");
 
                 if (interactive)
                 {
                     Window? owner = WindowHelper.ActiveOwner();
-                    ModernDialog.ShowWarning(
+                    DialogHost.Current.ShowWarning(
                         owner,
-                        "Check for Updates",
-                        "Unable to Check for Updates",
-                        result.ErrorMessage ?? "Please verify your internet connection and GitHub repository setting.");
+                        "Couldn't Check for Updates",
+                        "Couldn't check for updates.",
+                        result.ErrorMessage ?? "Check your internet connection and try again.");
                 }
             }
         }
         catch (Exception ex)
         {
             LoggingService.Error("UpdateCoordinator", "CheckForUpdatesAsync error", ex);
-            UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Check failed";
-            UpdateStatusIcon = "";
+            UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Couldn't check";
+            UpdateStatusIcon = Glyphs.Error;
             SetStatusBrush("BrushDanger");
 
             if (interactive)
             {
                 Window? owner = WindowHelper.ActiveOwner();
-                ModernDialog.ShowWarning(
+                DialogHost.Current.ShowWarning(
                     owner,
-                    "Check for Updates",
-                    "Error Checking for Updates",
-                    ex.Message);
+                    "Couldn't Check for Updates",
+                    "Couldn't check for updates.",
+                    "The log has the details.");
             }
         }
     }
@@ -216,7 +216,7 @@ public class UpdateCoordinator : ViewModelBase
     /// </summary>
     public void StartBackgroundChecks()
     {
-        _ = Task.Run(async () =>
+        Task.Run(async () =>
         {
             try
             {
@@ -237,6 +237,6 @@ public class UpdateCoordinator : ViewModelBase
             {
                 LoggingService.Warn("UpdateCoordinator", $"Background update check loop terminated unexpectedly: {ex.Message}");
             }
-        });
+        }).LogFailures("UpdateCoordinator");
     }
 }

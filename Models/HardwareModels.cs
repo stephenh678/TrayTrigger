@@ -191,10 +191,6 @@ public class DisplayHardwareInfo
     /// <summary>"HDR on" / "HDR off", or empty for a screen with no HDR mode.</summary>
     public string HdrDisplay => !HdrSupported ? "" : HdrEnabled ? "HDR on" : "HDR off";
     public bool HasHdr => HdrSupported;
-    /// <summary>"1920 × 1080 @ 144Hz". EnumDisplaySettings reports 0 or 1 for "the default refresh
-    /// rate" (remote-desktop and virtual displays), and then the rate is left off.</summary>
-    public string ResolutionDisplay =>
-        RefreshRateHz > 1 ? $"{Width} × {Height} @ {RefreshRateHz}Hz" : $"{Width} × {Height}";
 
     /// <summary>"3440 × 1440 · 120 Hz (max 240 Hz)": the rate it runs at and the fastest it offers,
     /// always both, so a screen below its best shows at a glance.</summary>
@@ -311,5 +307,4 @@ public class SystemHardwareReport
     public OsEnvironmentInfo Os { get; set; } = new();
     public PowerBatteryInfo Power { get; set; } = new();
     public NetworkTelemetryInfo Network { get; set; } = new();
-    public DateTime CapturedAt { get; set; } = DateTime.Now;
 }

@@ -248,12 +248,12 @@ public partial class GameEditViewModel
 
             ApplySteamDetails(details, id);
             matched = true;
-            StatusMessage = $"Successfully matched with \"{details.Name}\"!";
+            StatusMessage = $"Matched with \"{details.Name}\".";
         }
         catch (Exception ex)
         {
-            ShowProblem($"Error fetching from Steam: {ex.Message}");
-            LoggingService.Warn("GameEdit", $"Failed to fetch Steam details for AppID '{id}': {ex.Message}");
+            ShowProblem("Couldn't reach Steam. Check your internet connection and try again.");
+            LoggingService.Error("GameEdit", $"Failed to fetch Steam details for AppID '{id}': {ex.Message}");
         }
         finally
         {
@@ -265,7 +265,7 @@ public partial class GameEditViewModel
         if (matched && !_heroCustom) await FindHeroAgainAsync(quiet: true);
     }
 
-    public void FetchBySteamId() => _ = FetchBySteamIdAsync();
+    public void FetchBySteamId() => FetchBySteamIdAsync().LogFailures("GameEdit");
 
     /// <summary>What Look Up and Fetch by ID can replace, kept from before the last one that did, for Undo.</summary>
     private sealed record LookUpState(string Name, string? SteamAppId, string Category, string? FetchedCoverPath, string? CustomCoverPath, bool PosterCustom);
@@ -314,7 +314,7 @@ public partial class GameEditViewModel
         string id = SteamAppId?.Trim() ?? string.Empty;
         if (!UrlProtocolHelper.IsValidSteamAppId(id))
         {
-            StatusMessage = "Cannot refresh poster: no valid numeric Steam App ID set.";
+            ShowProblem("Couldn't refresh the poster: the game has no Steam App ID.");
             LoggingService.Warn("GameEdit", "Cannot refresh poster: no valid numeric Steam AppID set for this game.");
             return;
         }
@@ -338,8 +338,8 @@ public partial class GameEditViewModel
         }
         catch (Exception ex)
         {
-            ShowProblem($"Failed to refresh poster: {ex.Message}");
-            LoggingService.Warn("GameEdit", $"Failed to refresh poster for AppID '{id}': {ex.Message}");
+            ShowProblem("Couldn't refresh the poster. Check your internet connection and try again.");
+            LoggingService.Error("GameEdit", $"Failed to refresh poster for AppID '{id}': {ex.Message}");
         }
         finally
         {
@@ -347,7 +347,7 @@ public partial class GameEditViewModel
         }
     }
 
-    public void RefreshPoster() => _ = RefreshPosterAsync();
+    public void RefreshPoster() => RefreshPosterAsync().LogFailures("GameEdit");
 
     internal void ApplyFetchedCover(string? coverPath)
     {

@@ -37,8 +37,8 @@ public class SpacingGuardTests
     [Fact]
     public void CardStyles_TakeTheirPaddingByName()
     {
-        // The card styles kept in a view's resources (System's SettingsCard, Edit Theme's DialogCardBorder).
-        var styles = new[] { ("Views/SystemView.xaml", "SettingsCard"), ("Views/ThemeEditDialog.xaml", "DialogCardBorder") };
+        // The card styles: every page's PageCard and every dialog's DialogCard (App.xaml).
+        var styles = new[] { ("App.xaml", "PageCard"), ("App.xaml", "DialogCard") };
         foreach (var (file, key) in styles)
         {
             string text = Read(file);

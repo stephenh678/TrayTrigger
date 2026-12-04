@@ -27,7 +27,7 @@ public class WordingGuardTests
     private static readonly HashSet<string> NotCommands = new(StringComparer.Ordinal)
     {
         "RAWG needs a key in Settings",
-        "Where this info comes from",
+        "Where game info comes from",
     };
 
     // Names their owners write in lower case, which stay that way in a Title Case label.
@@ -36,7 +36,7 @@ public class WordingGuardTests
     [Fact]
     public void OldNamesForPuttingBack_AreGone()
     {
-        var retired = new Regex(@"Restore Previous|Undo Preset|Restore Settings Now|""Restore Defaults""|Open Containing Folder|Restore All");
+        var retired = new Regex(@"Restore Previous|Restored previous|Undo Preset|Restore Settings Now|""Restore Defaults""|Open Containing Folder|Restore All");
         var files = Sources("*.cs").Concat(Sources("*.xaml")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")));
         var offenders = Offenders(files, retired);
 
@@ -56,16 +56,17 @@ public class WordingGuardTests
 
     /// <summary>
     /// One name for one thing: leaving the app is Exit TrayTrigger (the sidebar and the tray menu), and the launcher's
-    /// own page for a game is Open in &lt;launcher&gt; (Game Details and the right-click menu open the same Steam page).
+    /// own page for a game is Open in &lt;launcher&gt; (Game Details and the right-click menu open the same Steam page). A
+    /// game's store details are its game info, as Settings' Refresh All Game Info says, never its "metadata".
     /// </summary>
     [Fact]
     public void RetiredNames_AreGone()
     {
-        var retired = new Regex(@"Quit TrayTrigger|Open in Steam Library|window's Exit button");
+        var retired = new Regex(@"Quit TrayTrigger|Open in Steam Library|window's Exit button|Poster (&|&amp;) Metadata|\b[Rr]efresh(ing|ed)? metadata\b|poster & metadata|re-match metadata|metadata and poster");
         var files = Sources("*.cs").Concat(Sources("*.xaml")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")));
         var offenders = Offenders(files, retired);
         Assert.True(offenders.Count == 0,
-            "Write Exit TrayTrigger and Open in <launcher>. Found:\n" + string.Join('\n', offenders));
+            "Write Exit TrayTrigger, Open in <launcher> and game info. Found:\n" + string.Join('\n', offenders));
     }
 
     /// <summary>
@@ -208,7 +209,7 @@ public class WordingGuardTests
     [Theory]
     [InlineData("Put Back Settings Now", true)]
     [InlineData("Open the Steam Store Page", true)]
-    [InlineData("All Cores (Windows default)", true)]
+    [InlineData("All Cores (Windows Default)", true)]
     [InlineData("S_kip for Now", true)]
     [InlineData("Change match...", false)]
     [InlineData("Close anyway", false)]
@@ -225,6 +226,93 @@ public class WordingGuardTests
         string command = Regex.Replace(label, @"\([^)]*\)", string.Empty).Replace("_", string.Empty);
         var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return words.Skip(1).All(w => SmallWords.Contains(w) || LowerCaseNames.Contains(w) || !char.IsLower(w[0]));
+    }
+
+    // Lines that write to the debug log, which a user reads only when sending it in: not held to the app's wording.
+    private static readonly Regex LogLine = new(@"LoggingService|\.(Info|Warn|Error|Verbose|Swallowed)\(");
+
+    private static List<string> UserText(Regex pattern) =>
+        Offenders(Sources("*.cs").Concat(Sources("*.xaml")), pattern).Where(line => !LogLine.IsMatch(line)).ToList();
+
+    /// <summary>A count is a real plural ("1 game", "3 games": EnglishText.Count), never "game(s)".</summary>
+    [Fact]
+    public void Counts_AreRealPlurals()
+    {
+        var offenders = UserText(new Regex(@"""[^""]*\w\(e?s\)"));
+        Assert.True(offenders.Count == 0, "Use EnglishText.Count(n, \"game\") instead of \"game(s)\". Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>A message ends in a full stop, never "!".</summary>
+    [Fact]
+    public void Messages_HaveNoExclamationMarks()
+    {
+        var offenders = UserText(new Regex(@"[A-Za-z)]!(""|\s\()"));
+        Assert.True(offenders.Count == 0, "End the message with a full stop. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>Steam's number for a game is "Steam App ID" in everything a user reads.</summary>
+    [Fact]
+    public void SteamAppId_IsSpelledOneWay()
+    {
+        // A message box's title is user text too: "Invalid App ID" got past the label check once.
+        var offenders = UserText(new Regex(@"""[^""]*Steam AppI[Dd]\b|(Text|Content|Header|ToolTip|Title)=""[^""{]*\bAppI[Dd]\b|(Show(Warning|Info)|Confirm\w*|PromptChoice)\([^,]+, ""[^""]*(?<!Steam )App ID"));
+        Assert.True(offenders.Count == 0, "Write \"Steam App ID\". Found:\n" + string.Join('\n', offenders));
+    }
+
+    // Text these files build goes only to the log or the diagnostic report; it isn't held to the failure wording below.
+    private static readonly string[] LogOnlyText =
+    [
+        "Services/ShellOpen.cs", "Services/DlssProbeService.cs", "Services/BattleNetScannerService.cs", "Services/NvApi.cs",
+    ];
+
+    /// <summary>
+    /// A failure reads one way (ui-card-standard.md, Wording): it starts "Couldn't ..." (or "can't" for what isn't
+    /// possible), points to the log as "The log has the details." and is in TrayTrigger's own words, never .NET's
+    /// exception text: the log line beside it keeps that. "X failed." is the old form too, and a network failure says
+    /// "Check your internet connection", not "Check your connection".
+    /// </summary>
+    [Fact]
+    public void Failures_ReadOneWay()
+    {
+        var offenders = UserText(new Regex(@"""[^""]*\b(Could not|could not|Cannot|cannot|Failed to|failed to|Unable to|unable to)\b|""[^""]*(see the log|check the log|\(see log\)|Something went wrong:|[Ff]ailed[.:]|Check your connection)|\{(ex|io)\.Message\}|\+ ex\.Message|detail: ex\.Message"))
+            .Where(line => !LogOnlyText.Any(f => line.StartsWith(f + (f.Contains(':') ? " " : ":"))))
+            // App's own startup log, and exceptions for code: TrayTrigger's InvalidDataExceptions are written for the user and checked by eye.
+            .Where(line => !Regex.IsMatch(line, @"\bLog\(|throw new (Argument|InvalidOperation)\w*Exception\(")).ToList();
+        Assert.True(offenders.Count == 0, "Write \"Couldn't ...\" and \"The log has the details.\", in TrayTrigger's words. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// A status line is a sentence: it ends with a full stop, or "..." while something is still running. A game,
+    /// tool or collection it names is in quotes ("Launched "Hades"."), as the failures are.
+    /// </summary>
+    [Fact]
+    public void StatusLines_AreSentences()
+    {
+        var unfinished = UserText(new Regex(@"(StatusMessage = |ShowProblem\()\$?""[^""]*[^.!?""]""\)?;"))
+            .Where(line => !line.Contains("\"Ready\"")).ToList();
+        var bareName = UserText(new Regex(@"(StatusMessage = |ShowProblem\()\$?""[^""]*[ (]\{(card|cards\[0\])\.Name\}"));
+        Assert.True(unfinished.Count == 0 && bareName.Count == 0,
+            "End a status line with a full stop and quote the name. Found:\n" + string.Join('\n', unfinished.Concat(bareName)));
+    }
+
+    /// <summary>A failure on a page's status line is shown with ShowProblem, so it is in the problem colour (the StatusLine style).</summary>
+    [Fact]
+    public void StatusLineFailures_UseShowProblem()
+    {
+        var offenders = UserText(new Regex(@"StatusMessage = \$?""Couldn't"));
+        Assert.True(offenders.Count == 0, "Use ShowProblem(...) for a failure. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// A command is named for the label that runs it, so code and screen say the same thing: a "Put Back ..." or
+    /// "Remove ..." button or menu item binds a PutBack... or Remove... command, never Restore, Reset or Delete.
+    /// </summary>
+    [Fact]
+    public void Commands_AreNamedLikeTheirLabels()
+    {
+        var mismatched = new Regex(@"(Header|Content)=""(Put Back|Remove)[^""]*""[^>]*Command=""\{Binding (\w+\.)*(Restore|Reset|Delete)\w*Command\}""");
+        var offenders = Offenders(Sources("*.xaml"), mismatched);
+        Assert.True(offenders.Count == 0, "Name the command for its label (PutBack..., Remove...). Found:\n" + string.Join('\n', offenders));
     }
 
     private static int LineOf(string text, int index) => text.AsSpan(0, index).Count('\n') + 1;

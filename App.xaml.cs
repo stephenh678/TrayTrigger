@@ -179,6 +179,18 @@ public partial class App : Application
             LoggingService.Info("App", $"Application.Exit triggered! Code={args.ApplicationExitCode}");
         };
 
+        // A task nobody awaited, whose failure would otherwise go unseen (TaskLogging.LogFailures covers the known ones).
+        TaskScheduler.UnobservedTaskException += (s, args) =>
+        {
+            LoggingService.Error("App", "A background task failed and nothing was waiting for it", args.Exception);
+            args.SetObserved();
+        };
+
+        // A link, folder or Windows page the user asked for that Windows wouldn't open is said, not only logged.
+        ShellOpen.ShowFailure = what => Dispatcher.Invoke(() =>
+            DialogHost.Current.ShowWarning(WindowHelper.ActiveOwner(), "Couldn't Open It", $"Couldn't open {what}.",
+                "Windows didn't open it: nothing may be set up to open it, or it was blocked. The log has the details."));
+
         DispatcherUnhandledException += (s, args) =>
         {
             LoggingService.Error("App", $"FATAL Dispatcher Exception: {args.Exception}");
@@ -216,7 +228,7 @@ public partial class App : Application
             }
             else
             {
-                ShowTrayNotification("TrayTrigger", "An error was logged. The app is still running - check the log if something looks wrong.");
+                ShowTrayNotification("TrayTrigger", "An error was logged. The app is still running; the log has the details.");
             }
             args.Handled = true;
         };

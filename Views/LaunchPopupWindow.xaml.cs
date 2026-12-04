@@ -56,7 +56,7 @@ public partial class LaunchPopupWindow : Window
 
         // Progress shows the game's icon; a failure or notice shows a warning sign instead.
         GameIcon.Source = content.ShowsProgress ? content.Icon : null;
-        IconGlyph.Text = content.IsInteractive ? "" : "";
+        IconGlyph.Text = content.IsInteractive ? Glyphs.Warning : Glyphs.Game;
         IconGlyph.Foreground = content.IsInteractive ? accent : secondary;
         IconGlyph.Visibility = GameIcon.Source == null ? Visibility.Visible : Visibility.Collapsed;
 

@@ -43,11 +43,7 @@ public class NvidiaDriverService
     public const string DriversPageUrl = "https://www.nvidia.com/en-us/drivers/";
     private static readonly TimeSpan ProductListMaxAge = TimeSpan.FromDays(7);
 
-    private static readonly HttpClient HttpClient = new()
-    {
-        Timeout = TimeSpan.FromSeconds(15),
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes
-    };
+    private static readonly HttpClient HttpClient = MetadataHttpLimits.CreateClient(TimeSpan.FromSeconds(15));
 
     private static readonly string DefaultProductListPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrayTrigger", "nvidia-products.xml");

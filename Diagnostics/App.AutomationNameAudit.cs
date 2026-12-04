@@ -53,7 +53,7 @@ public partial class App
                 bool accessMarker = name.Contains('_');
                 if (string.IsNullOrWhiteSpace(name) || glyphOnly || accessMarker)
                 {
-                    string hint = string.Join(" ", Descendants(element).OfType<TextBlock>().Select(t => t.Text).Where(t => !string.IsNullOrWhiteSpace(t) && !t.All(c => c >= '' && c <= '')));
+                    string hint = string.Join(" ", Descendants(element).OfType<TextBlock>().Select(t => t.Text).Where(t => !string.IsNullOrWhiteSpace(t) && !t.All(c => c >= '\uE000' && c <= '\uF8FF')));
                     missing.Add($"  - {element.GetType().Name} \"{hint}\"");
                 }
             }

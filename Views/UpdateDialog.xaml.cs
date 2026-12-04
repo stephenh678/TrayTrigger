@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 
@@ -165,6 +166,14 @@ public partial class UpdateDialog : Window
         Close();
     }
 
+    /// <summary>The line above the download bar; a failure is in the problem colour, as on the pages' status lines.</summary>
+    private void ShowProgress(string text, bool problem = false)
+    {
+        ProgressStatusText.Text = text;
+        if (problem) ProgressStatusText.SetResourceReference(TextBlock.ForegroundProperty, "BrushDanger");
+        else ProgressStatusText.ClearValue(TextBlock.ForegroundProperty);
+    }
+
     private async void OnInstallClick(object sender, RoutedEventArgs e)
     {
         var installer = _release.InstallerAsset;
@@ -186,7 +195,7 @@ public partial class UpdateDialog : Window
         InstallBtn.IsEnabled = false;
         RemindLaterBtn.IsEnabled = false;
         ProgressContainer.Visibility = Visibility.Visible;
-        ProgressStatusText.Text = $"Downloading {installer.Name}...";
+        ShowProgress($"Downloading {installer.Name}...");
         DownloadProgressBar.Value = 0;
         ProgressPercentText.Text = "0%";
 
@@ -209,7 +218,7 @@ public partial class UpdateDialog : Window
                 _release.ChecksumsSignatureAsset,
                 _release.TagName);
 
-            ProgressStatusText.Text = "Launching installer...";
+            ShowProgress("Launching installer...");
             ProgressPercentText.Text = "100%";
             DownloadProgressBar.Value = 100;
 
@@ -220,7 +229,7 @@ public partial class UpdateDialog : Window
         catch (OperationCanceledException)
         {
             // The user cancelled the download.
-            ProgressStatusText.Text = "Download cancelled.";
+            ShowProgress("Download cancelled.");
             InstallBtn.IsEnabled = true;
             RemindLaterBtn.IsEnabled = true;
         }
@@ -229,14 +238,14 @@ public partial class UpdateDialog : Window
             // Not a flaky connection: the file on GitHub doesn't match what the release
             // published, so don't offer a retry - point at the release page instead.
             LoggingService.Error("UpdateDialog", "Update installer failed verification", ex);
-            ProgressStatusText.Text = "The download couldn't be verified and was discarded. Use \"View on GitHub\" to download manually.";
+            ShowProgress("Couldn't verify the download, so it was discarded. Use \"View on GitHub\" to download it yourself.", problem: true);
             InstallBtn.Visibility = Visibility.Collapsed;
             RemindLaterBtn.IsEnabled = true;
         }
         catch (Exception ex)
         {
             LoggingService.Error("UpdateDialog", "Failed to download update installer", ex);
-            ProgressStatusText.Text = "Download failed. Check your internet connection.";
+            ShowProgress("Couldn't download the update. Check your internet connection and try again.", problem: true);
             InstallBtn.Content = "Retry Download";
             InstallBtn.IsEnabled = true;
             RemindLaterBtn.IsEnabled = true;

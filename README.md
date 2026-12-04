@@ -124,7 +124,7 @@ Press **F11**, choose Full-Screen Library from the tray menu, or press **View** 
 
 ### Also in the box
 
-Game controller support and a full-screen Library for the TV, a hardware readout, library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Game controller support and a full-screen Library for the TV, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 
@@ -199,7 +199,7 @@ Per-game profile settings restore on exit, with recovery on the next start after
 
 ## Wiki
 
-Every tweak, profile option, script feature, and library setting has a page at the [TrayTrigger wiki](https://github.com/stephenh678/TrayTrigger/wiki). It's the same text the app shows under **Learn more**, generated from the same source files, so it's always current.
+Every tweak, profile option, script feature, and library setting has a page at the [TrayTrigger wiki](https://github.com/stephenh678/TrayTrigger/wiki). It's the same text the app's Help links open, generated from the same source files, so it's always current.
 
 ## Tech Stack
 

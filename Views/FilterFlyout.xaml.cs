@@ -19,11 +19,22 @@ public partial class FilterFlyout : UserControl
         nameof(HelpTopic), typeof(string), typeof(FilterFlyout),
         new PropertyMetadata(string.Empty, (d, e) => ((FilterFlyout)d).HelpLink.CommandParameter = e.NewValue));
 
-    /// <summary>The Help topic the flyout's "Learn more" link opens (a path such as "library/filtering").</summary>
+    /// <summary>The Help topic the flyout's Help link opens (a path such as "library/filtering").</summary>
     public string HelpTopic
     {
         get => (string)GetValue(HelpTopicProperty);
         set => SetValue(HelpTopicProperty, value);
+    }
+
+    public static readonly DependencyProperty HelpLabelProperty = DependencyProperty.Register(
+        nameof(HelpLabel), typeof(string), typeof(FilterFlyout),
+        new PropertyMetadata("How filtering works", (d, e) => ((FilterFlyout)d).HelpLink.Content = e.NewValue));
+
+    /// <summary>The Help link's words, naming its topic: "How filtering works", "How Play Stats works".</summary>
+    public string HelpLabel
+    {
+        get => (string)GetValue(HelpLabelProperty);
+        set => SetValue(HelpLabelProperty, value);
     }
 
     public FilterFlyout()
@@ -32,10 +43,6 @@ public partial class FilterFlyout : UserControl
 
         // Not settable from XAML - it's a delegate, not a value.
         FilterPopup.CustomPopupPlacementCallback = PlaceFilterPopup;
-
-        // The data context arrives after construction.
-        DataContextChanged += (_, _) => WirePrompts();
-        Loaded += (_, _) => WirePrompts();
     }
 
     /// <summary>True while the flyout is open, so the window can leave Escape to it.</summary>
@@ -43,24 +50,6 @@ public partial class FilterFlyout : UserControl
 
     internal Button Button => FilterButton;
     internal Border Badge => FilterBadge;
-
-    private void WirePrompts()
-    {
-        if (DataContext is not FilterFlyoutViewModel filter) return;
-        string things = filter.NounPlural;
-        filter.PromptForName = () =>
-        {
-            var dialog = new QuickInputDialog("Save Filter", "Save this filter",
-                "Name it. The ticked options are saved; the category tab and filter text are not.", string.Empty);
-            return dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.ResultValue) ? dialog.ResultValue : null;
-        };
-        filter.ConfirmReplace = (name, saved, now) => ModernDialog.Confirm(
-            WindowHelper.ActiveOwner(), "Replace Saved Filter", $"Replace the saved filter \"{name}\"?",
-            $"Saved: {saved}.\nNow: {now}.", confirmText: "Replace", cancelText: "Cancel");
-        filter.ConfirmDelete = name => ModernDialog.ConfirmDelete(
-            WindowHelper.ActiveOwner(), "Delete Saved Filter", $"Delete the saved filter \"{name}\"?",
-            $"Your {things} and your other filters are not affected.", confirmText: "Delete");
-    }
 
     private FilterFlyoutViewModel? Filter => DataContext as FilterFlyoutViewModel;
 
@@ -93,6 +82,12 @@ public partial class FilterFlyout : UserControl
     /// </summary>
     private void FilterPopup_Opened(object? sender, EventArgs e)
     {
+        // A list with a find box opens with the cursor in it, so typing a name finds it.
+        if (Filter is { CanFind: true })
+        {
+            FindBox.FocusBox();
+            return;
+        }
         if (FilterPopup.Child is FrameworkElement child)
         {
             child.Focus();

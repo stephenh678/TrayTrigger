@@ -71,11 +71,13 @@
                            </StackPanel>
 
                            <StackPanel VerticalAlignment="Center">
-                               <TextBlock Text="Library" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}"
-                                          FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                               <TextBlock Text="Launch and organize your games from every launcher and local folders"
-                                          FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"
-                                          FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+                               <TextBlock Style="{StaticResource PageTitle}" Text="Library"/>
+                               <TextBlock Style="{StaticResource PageSubtitle}">
+                                   <Run Text="Launch and organize your games from every launcher and local folders."/>
+                                   <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/launch">How a game is launched</Hyperlink>
+                                   <Run Text=" · " Foreground="{DynamicResource BrushTextMuted}"/>
+                                   <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/context_menu">The game right-click menu</Hyperlink>
+                               </TextBlock>
                            </StackPanel>
                        </DockPanel>
 
@@ -158,7 +160,7 @@
                                                    <Button.ContextMenu>
                                                        <ContextMenu>
                                                            <MenuItem Header="Rename..." Click="CollectionRename_Click"/>
-                                                           <MenuItem Header="Delete Collection..." Click="CollectionDelete_Click"/>
+                                                           <MenuItem Header="Delete Collection" Click="CollectionDelete_Click"/>
                                                        </ContextMenu>
                                                    </Button.ContextMenu>
                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
@@ -373,11 +375,8 @@
                                    </StackPanel.Style>
                                    <Image Source="pack://application:,,,/Assets/app_icon.png" Width="64" Height="64"
                                           HorizontalAlignment="Center" Margin="0,0,0,14" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                   <TextBlock Text="Your library is empty"
-                                              FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                                   <TextBlock Style="{StaticResource DescriptionText}" Text="Scan for Games imports what's installed from Steam, GOG, EA, Epic, Ubisoft Connect, Xbox (PC Game Pass), Battle.net, Rockstar, Amazon Games and itch.io. Or drop a game's exe, shortcut, or install folder anywhere on this window." MaxWidth="520" TextAlignment="Center"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,18"/>
+                                   <TextBlock Style="{StaticResource EmptyStateTitle}" Text="Your library is empty"/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Scan for Games imports what's installed from Steam, GOG, EA, Epic, Ubisoft Connect, Xbox (PC Game Pass), Battle.net, Rockstar, Amazon Games and itch.io. Or drop a game's exe, shortcut, or install folder anywhere on this window." Margin="0,6,0,18"/>
                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                        <Button AutomationProperties.Name="Scan for Games" Command="{Binding OpenScanForGamesCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0">
                                            <StackPanel Orientation="Horizontal">
@@ -427,15 +426,10 @@
                                            </Style.Triggers>
                                        </Style>
                                    </StackPanel.Style>
-                                   <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                                              Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                                   <TextBlock Text="No games match"
-                                              FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                                   <TextBlock Style="{StaticResource DescriptionText}" Text="Nothing here matches your search, category or collection. Press Esc to clear the search, or pick another tab or collection." MaxWidth="520" TextAlignment="Center"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-                                   <TextBlock Style="{StaticResource HintText}" Text="Adding a game instead? Drop its exe, shortcut, or install folder anywhere on this window, or use Add Game / Add Folder above." MaxWidth="520" TextAlignment="Center"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                   <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE721;"/>
+                                   <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No games match"/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing here matches your search, category or collection. Press Esc to clear the search, or pick another tab or collection."/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Foreground="{DynamicResource BrushTextMuted}" Text="Adding a game instead? Drop its exe, shortcut, or install folder anywhere on this window, or use Add Game / Add Folder above." Margin="0,10,0,0"/>
                                </StackPanel>
 
                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -461,14 +455,9 @@
                                            </Style.Triggers>
                                        </Style>
                                    </StackPanel.Style>
-                                   <TextBlock Text="&#xE006;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                                              Foreground="{DynamicResource BrushFavorite}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                                   <TextBlock Text="No favorites yet"
-                                              FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                                   <TextBlock Text="Click the heart on any game to add it to your Favorites."
-                                              FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                   <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE006;" Foreground="{DynamicResource BrushFavorite}"/>
+                                   <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No favorites yet"/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Click the heart on any game to add it to your Favorites."/>
                                </StackPanel>
 
                                <!-- Filtered to nothing. The filter flyout persists across restarts, so
@@ -486,13 +475,9 @@
                                            </Style.Triggers>
                                        </Style>
                                    </StackPanel.Style>
-                                   <TextBlock Text="&#xE71C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
-                                              Foreground="{DynamicResource BrushAccentText}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                                   <TextBlock Text="Hidden by your filters"
-                                              FontSize="{DynamicResource FontSizeTitle}" Foreground="{DynamicResource BrushTextPrimary}"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center"/>
-                                   <TextBlock Style="{StaticResource DescriptionText}" Text="Your library has games, but none of them match the filters you have set. Filters stay put between sessions - the filter button shows how many are on." MaxWidth="520" TextAlignment="Center"
-                                              FontFamily="{DynamicResource AppFont}" HorizontalAlignment="Center" Margin="0,6,0,16"/>
+                                   <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE71C;" Foreground="{DynamicResource BrushAccentText}"/>
+                                   <TextBlock Style="{StaticResource EmptyStateTitle}" Text="Hidden by your filters"/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Your library has games, but none of them match the filters you have set. Filters stay put between sessions - the filter button shows how many are on." Margin="0,6,0,16"/>
                                    <Button Content="Clear Filters" Command="{Binding Library.Filter.ClearCommand}"
                                            Style="{StaticResource ModernAccentButton}" HorizontalAlignment="Center"/>
                                </StackPanel>
@@ -636,7 +621,7 @@
 
                                                                    <!-- Ambient Blurred Background Fill (Fills entire card with game colors, zero black voids) -->
                                                                    <Image Source="{Binding CoverImage}" Stretch="UniformToFill"
-                                                                          Opacity="0.45"
+                                                                          Opacity="{StaticResource OpacityAmbientArt}"
                                                                           RenderOptions.BitmapScalingMode="LowQuality"/>
                                                                    <Border Background="{DynamicResource BrushScrim}"/>
 
@@ -747,7 +732,7 @@
                                                                           MaxWidth="160" HorizontalAlignment="Center"/>
 
                                                                <!-- PLAYING for a card without art: under the name, where the centred overlay tag below would sit on top of it. -->
-                                                               <Border BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2"
+                                                               <Border BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}"
                                                                        HorizontalAlignment="Center" Margin="0,8,0,0" Background="{DynamicResource BrushSuccessWash}"
                                                                        views:PosterDetailFade.Part="PlayingTag">
                                                                    <Border.Style>
@@ -846,7 +831,7 @@
                                                                         Always preceded by exactly one visible platform/local badge above, so
                                                                         its left margin is unconditional. -->
                                                                    <Border Background="{DynamicResource BrushScrim}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
                                                                            views:PosterDetailFade.Part="Category">
                                                                        <Border.Style>
                                                                            <Style TargetType="Border">
@@ -865,7 +850,7 @@
 
                                                                    <!-- Hidden Pill -->
                                                                    <Border Background="{DynamicResource BrushBorder}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
                                                                            views:PosterDetailFade.Part="HiddenTag">
                                                                        <Border.Style>
                                                                            <Style TargetType="Border">
@@ -887,7 +872,7 @@
 
                                                            <Border Style="{StaticResource UnavailableBadgeBorder}"
                                                                    views:PosterDetailFade.Part="NotInstalledTag"
-                                                                   CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2" Margin="0,5,0,0" HorizontalAlignment="Center">
+                                                                   CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="0,5,0,0" HorizontalAlignment="Center">
                                                                <TextBlock Style="{StaticResource UnavailableBadgeText}"
                                                                           FontSize="{DynamicResource FontSizeBadge}" FontFamily="{DynamicResource AppFont}"/>
                                                            </Border>
@@ -897,7 +882,7 @@
                                                             button appears (46 high, centred), so it never competes with the icon,
                                                             category and star for room in the top row at a large text size. The
                                                             offset keeps it clear of the button. -->
-                                                       <Border BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,2"
+                                                       <Border BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,84,0,0"
                                                                views:PosterDetailFade.Part="PlayingTag">
                                                            <Border.Style>
@@ -947,11 +932,14 @@
                                                        <!-- 5. Never drawn: the details' opacity, worked out once for every element that
                                                             fades (see PosterDetailsFadeIn). DetailsFade's Tag is whether the card is in use -
                                                             pointed at, keyboard-focused, or its right-click menu open - so the triggers can
-                                                            test a single value; its Opacity is animated by the fade trigger below.
-                                                            DetailsTarget has the same style and is never animated, so it is always exactly
-                                                            where the details should be. DetailsOpacity is what the details bind to: the
-                                                            animated value with Animation effects on, the target with them off. -->
-                                                       <FrameworkElement x:Name="DetailsFade" Visibility="Collapsed" Style="{StaticResource PosterDetailsTarget}">
+                                                            test a single value; its Opacity is animated by the fade trigger below, and it
+                                                            starts at 0. A card is made at rest (every card is made again when the Library
+                                                            refreshes, as it does after Game Details closes), so its first fade-out starts
+                                                            from hidden: starting from shown flashed every card's details at once.
+                                                            DetailsTarget is never animated, so it is always exactly where the details
+                                                            should be. DetailsOpacity is what the details bind to: the animated value while
+                                                            "Show details on hover" and Animation effects are both on, the target otherwise. -->
+                                                       <FrameworkElement x:Name="DetailsFade" Visibility="Collapsed" Opacity="0">
                                                            <FrameworkElement.Tag>
                                                                <MultiBinding Converter="{StaticResource AnyTrueConverter}">
                                                                    <Binding Path="IsMouseOver" ElementName="CardBorder"/>
@@ -966,6 +954,7 @@
                                                            <FrameworkElement.Opacity>
                                                                <MultiBinding Converter="{StaticResource PickByFlagConverter}">
                                                                    <Binding Path="(views:Motion.IsEnabled)"/>
+                                                                   <Binding Path="DataContext.SettingsVM.PosterDetailsOnHover" RelativeSource="{RelativeSource AncestorType=Window}"/>
                                                                    <Binding Path="Opacity" ElementName="DetailsFade"/>
                                                                    <Binding Path="Opacity" ElementName="DetailsTarget"/>
                                                                </MultiBinding>
@@ -1165,12 +1154,12 @@
                                                             whole tag fits. Beside the star and the launcher pill in the top row there
                                                             was room for "NOT IN" at best. Only one of the two ever shows. -->
                                                        <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3">
-                                                           <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="4,0" HorizontalAlignment="Center">
+                                                           <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPaddingCompact}" HorizontalAlignment="Center">
                                                                <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding PlayingTagText}" Foreground="{DynamicResource BrushSuccessText}"/>
                                                            </Border>
                                                            <Border Style="{StaticResource UnavailableBadgeBorder}"
-                                                                   CornerRadius="{DynamicResource RadiusSmall}" Padding="4,0" HorizontalAlignment="Center">
+                                                                   CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPaddingCompact}" HorizontalAlignment="Center">
                                                                <TextBlock Style="{StaticResource UnavailableBadgeText}" FontSize="{DynamicResource FontSizeBadge}"/>
                                                            </Border>
                                                        </StackPanel>
@@ -1187,7 +1176,7 @@
                                                                       Foreground="{DynamicResource BrushTextMuted}"
                                                                       FontFamily="{DynamicResource AppFont}"
                                                                       TextTrimming="CharacterEllipsis"/>
-                                                           <TextBlock Text=" &#x2022; HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="Bold"
+                                                           <TextBlock Text=" &#x2022; HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                                                       Foreground="{DynamicResource BrushTextSoft}" FontFamily="{DynamicResource AppFont}"
                                                                       Visibility="{Binding IsHidden, Converter={StaticResource BoolToVis}}"/>
                                                        </StackPanel>
@@ -1293,8 +1282,7 @@
                                </Grid.RowDefinitions>
 
                                <!-- Header Bar (Fixed, never scrolls out of view) -->
-                               <Border Grid.Row="0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" 
-                                       BorderThickness="0,0,0,1" Padding="11,8" Margin="0,0,6,6" CornerRadius="{DynamicResource RadiusSmall}"
+                               <Border Grid.Row="0" Style="{StaticResource ListHeaderBar}" Margin="0,0,6,6"
                                        ContextMenuOpening="DetailsHeader_ContextMenuOpening">
                                    <!-- Right-click the header row, as in File Explorer: fit the column under the mouse or all of them to
                                         what is in them, or put every column back to its usual width (LibraryView.Columns.cs). -->
@@ -1497,12 +1485,12 @@
                                                        <Button Style="{StaticResource FavoriteToggleButtonSmall}" Command="{Binding ToggleFavoriteCommand}" Margin="0,0,6,0"
         AutomationProperties.Name="{Binding FavoriteMenuLabel}"/>
                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                                       <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                       <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center">
                                                            <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                                            <TextBlock Style="{StaticResource BadgeText}" Text="{Binding PlayingTagText}" Foreground="{DynamicResource BrushSuccessText}" FontFamily="{DynamicResource AppFont}"/>
                                                        </Border>
                                                        <Border Style="{StaticResource UnavailableBadgeBorder}"
-                                                               CornerRadius="{DynamicResource RadiusSmall}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                               CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center">
                                                            <TextBlock Style="{StaticResource UnavailableBadgeText}"
                                                                       FontSize="{DynamicResource FontSizeBadge}" FontFamily="{DynamicResource AppFont}"/>
                                                        </Border>
@@ -1512,7 +1500,7 @@
                                                                <TextBlock Style="{StaticResource LauncherBadgeText}" FontFamily="{DynamicResource AppFont}"/>
                                                            </StackPanel>
                                                        </Border>
-                                                       <Border Background="{DynamicResource BrushBorder}" CornerRadius="{DynamicResource RadiusSmall}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                       <Border Background="{DynamicResource BrushBorder}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center">
                                                            <Border.Style>
                                                                <Style TargetType="Border">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
@@ -1546,7 +1534,7 @@
 
                                                    <!-- Category Pill -->
                                                    <Border Grid.Column="3" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="7,2" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="0,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBadge}" TextTrimming="CharacterEllipsis" 
                                                                   Foreground="{DynamicResource BrushTextSecondary}" 
                                                                   FontFamily="{DynamicResource AppFont}"/>
@@ -1685,30 +1673,11 @@
 
                            <!-- Floating Non-Blocking Undo Toast. The 10-second window pauses while the
                                 pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
-                           <Border HorizontalAlignment="Center" Margin="0,8,0,0"
-                                   Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5"
-                                   CornerRadius="{DynamicResource RadiusCard}" Padding="16,10"
-                                   MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged"
-                                   IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged">
-                               <Border.Effect>
-                                   <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                               </Border.Effect>
-                               <Border.Style>
-                                   <Style TargetType="Border">
-                                       <Setter Property="Visibility" Value="Collapsed"/>
-                                       <Style.Triggers>
-                                           <DataTrigger Binding="{Binding IsUndoToastVisible}" Value="True">
-                                               <Setter Property="Visibility" Value="Visible"/>
-                                           </DataTrigger>
-                                       </Style.Triggers>
-                                   </Style>
-                               </Border.Style>
+                           <Border Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                   <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}" Margin="0,0,10,0" VerticalAlignment="Center"
-                                              Foreground="{DynamicResource BrushAccent}"/>
-                                   <TextBlock Text="{Binding UndoToastMessage}" Foreground="{DynamicResource BrushTextPrimary}"
-                                              FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                   <Button Content="Undo" Command="{Binding UndoDeleteCommand}"
+                                   <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                                   <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
+                                   <Button Content="Undo" Command="{Binding UndoRemoveCommand}"
                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                    <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissUndoToastCommand}"
                                            Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
@@ -1746,12 +1715,10 @@
                                <TextBlock Text="{Binding SelectionHint}" FontSize="{DynamicResource FontSizeBody}"
                                           Foreground="{DynamicResource BrushAccentText}"
                                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
-                               <Button Style="{StaticResource HelpLinkButton}" Content="Learn more" Margin="10,0,0,0" VerticalAlignment="Center"
+                               <Button Style="{StaticResource HelpLinkButton}" Content="How selecting works" Margin="10,0,0,0" VerticalAlignment="Center"
                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/select_mode"/>
                            </StackPanel>
-                           <TextBlock Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSizeBody}" TextTrimming="CharacterEllipsis"
-                                      Foreground="{DynamicResource BrushTextSecondary}"
-                                      FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                           <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}"/>
                        </DockPanel>
     </Grid>
 </UserControl>

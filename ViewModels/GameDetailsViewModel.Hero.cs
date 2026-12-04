@@ -125,7 +125,7 @@ public partial class GameDetailsViewModel
         OnPropertyChanged(nameof(EditViewModel));
         EnsureEditor();
         if (_editor != null && section is { } s) _editor.SelectedSection = s;
-        if (_editor != null) _editor.StatusMessage = saved ? "Changes saved." : null;
+        if (_editor != null) _editor.StatusMessage = saved ? "Changes saved." : string.Empty;
         if (!saved) return;
 
         InvalidateCoverImageCache();
@@ -133,7 +133,7 @@ public partial class GameDetailsViewModel
         // Convert to Local Game, or a new link, changes which launcher the ... menu offers to open.
         OpenInLauncherLabel = LauncherPages.OpenLabel(Game);
         // The banner may have been chosen, or put back to automatic, in Settings.
-        _ = LoadHeroAsync(replace: true);
+        LoadHeroAsync(replace: true).LogFailures("GameDetails");
         // Everything the page shows can have changed: the title, the category, the poster, the figures.
         OnPropertyChanged(string.Empty);
     }

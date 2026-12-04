@@ -18,20 +18,10 @@ namespace TrayTrigger.Services;
 
 public partial class SteamMetadataService
 {
-    // No client-wide Timeout: it would apply to image downloads too (a 600x900 2x poster over a
-    // slow connection needs much longer than a JSON API call does). Each call below applies its
-    // own appropriately-sized per-request timeout via a linked CancellationTokenSource instead.
-    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15),
-        EnableMultipleHttp2Connections = true
-    })
-    {
-        // Everything these calls fetch is buffered in memory. JSON is kilobytes and a poster a few
-        // megabytes, so a response past this is a broken or hostile server, not a bigger image.
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = Timeout.InfiniteTimeSpan
-    };
+    // Each call below applies its own per-request timeout via a linked CancellationTokenSource (a 600x900 2x
+    // poster over a slow connection needs much longer than a JSON API call does); the client's own is only the
+    // backstop, MetadataHttpLimits.MaxRequestTime.
+    private static readonly HttpClient HttpClient = MetadataHttpLimits.CreateClient();
 
     private static readonly TimeSpan JsonCallTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ImageDownloadTimeout = TimeSpan.FromSeconds(30);

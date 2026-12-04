@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -163,6 +163,19 @@ public class LibraryFilterTests : IDisposable
         library.ClearFilters();
         Assert.False(library.IsEmptyBecauseOfFilters);
         Assert.Equal(2, Visible(library).Count);
+    });
+
+    [Fact]
+    public void ASearchThatFindsNothing_IsNotBlamedOnTheFilters() => Sta(() =>
+    {
+        var library = NewLibrary(null, Steam("A"), Steam("B"));
+        Option(library.Filter, "status:missing").IsChecked = true;
+
+        // The box alone empties the list: "No games match", not "Hidden by your filters".
+        library.SearchText = "Zorblax";
+
+        Assert.Empty(Visible(library));
+        Assert.False(library.IsEmptyBecauseOfFilters);
     });
 
     [Fact]
@@ -451,15 +464,16 @@ public class LibraryFilterTests : IDisposable
         filter.SaveAs("Steam");
         var saved = filter.SavedFilters[0];
 
-        filter.ConfirmDelete = _ => false;
+        var host = new FakeDialogHost { Answer = (_, _) => false };
+        using var _ = DialogHost.Use(host);
         saved.DeleteCommand.Execute(null);
         Assert.Single(filter.SavedFilters);
         Assert.Single(settings.SavedLibraryFilters);
 
-        string? asked = null;
-        filter.ConfirmDelete = name => { asked = name; return true; };
+        host.Answer = (_, _) => true;
         saved.DeleteCommand.Execute(null);
-        Assert.Equal("Steam", asked);
+        Assert.All(host.Asked, a => Assert.Equal("Delete the saved filter \"Steam\"?", a.Message));
+        Assert.Equal(2, host.Asked.Count);
         Assert.Empty(filter.SavedFilters);
         Assert.Empty(settings.SavedLibraryFilters);
         Assert.False(filter.HasSavedFilters);
@@ -665,17 +679,16 @@ public class LibraryFilterTests : IDisposable
         filter.SaveAs("Mine");
 
         Option(filter, "status:hotkey").IsExcluded = true;
-        filter.PromptForName = () => "mine";
-        string? asked = null, saved = null, now = null;
+        var host = new FakeDialogHost { Text = _ => "mine", Answer = (_, _) => false };
+        using var _ = DialogHost.Use(host);
 
-        filter.ConfirmReplace = (name, was, will) => { asked = name; saved = was; now = will; return false; };
         filter.SaveCurrentCommand.Execute(null);
-        Assert.Equal("Mine", asked);
-        Assert.Equal("Steam", saved);
-        Assert.Equal("Steam, No hotkey", now);
+        var asked = Assert.Single(host.Asked);
+        Assert.Equal("Replace the saved filter \"Mine\"?", asked.Message);
+        Assert.Equal("Saved: Steam.\nNow: Steam, No hotkey.", asked.Detail);
         Assert.Equal(["launcher:steam"], settings.SavedLibraryFilters[0].Keys);
 
-        filter.ConfirmReplace = (_, _, _) => true;
+        host.Answer = (_, _) => true;
         filter.SaveCurrentCommand.Execute(null);
         Assert.Single(filter.SavedFilters);
         Assert.Equal(["launcher:steam", "!status:hotkey"], settings.SavedLibraryFilters[0].Keys.Order(StringComparer.Ordinal).Reverse().ToList());
@@ -691,19 +704,18 @@ public class LibraryFilterTests : IDisposable
         filter.SaveAs("Unplayed Steam games");
 
         Option(filter, "launcher:epic").IsChecked = true;
-        int asked = 0;
-        filter.ConfirmReplace = (_, _, _) => { asked++; return false; };
+        var host = new FakeDialogHost { Text = _ => "  unplayed    STEAM   games ", Answer = (_, _) => false };
+        using var _ = DialogHost.Use(host);
 
-        filter.PromptForName = () => "  unplayed    STEAM   games ";
         filter.SaveCurrentCommand.Execute(null);
-        Assert.Equal(1, asked);
+        Assert.Single(host.Asked);
         Assert.Equal(["launcher:steam"], filter.SavedFilters.Single().Keys);
 
         // Forty characters is the limit: a longer name that is cut back to an existing one is that one.
         filter.SaveAs(new string('x', 40));
-        filter.PromptForName = () => new string('x', 55);
+        host.Text = _ => new string('x', 55);
         filter.SaveCurrentCommand.Execute(null);
-        Assert.Equal(2, asked);
+        Assert.Equal(2, host.Asked.Count);
         Assert.Equal(2, filter.SavedFilters.Count);
     });
 
@@ -811,11 +823,17 @@ public class LibraryFilterTests : IDisposable
         var filter = library.Filter;
         Option(filter, "launcher:steam").IsChecked = true;
 
-        filter.PromptForName = () => null;
+        var host = new FakeDialogHost(); // types nothing: Cancel
+        using var _ = DialogHost.Use(host);
         filter.SaveCurrentCommand.Execute(null);
         Assert.Empty(filter.SavedFilters);
 
-        filter.PromptForName = () => "Steam only";
+        host.Text = _ => "   "; // a blank name keeps the dialog open
+        filter.SaveCurrentCommand.Execute(null);
+        Assert.Equal("Type a name for the filter.", Assert.Single(host.Problems));
+        Assert.Empty(filter.SavedFilters);
+
+        host.Text = _ => "Steam only";
         filter.SaveCurrentCommand.Execute(null);
         Assert.Equal("Steam only", Assert.Single(filter.SavedFilters).Name);
 

@@ -409,9 +409,9 @@ public sealed partial class CompanionToolService
         {
             LoggingService.Warn("Tools", $"Could not start '{tool.Name}' with '{game.Name}': {ex.Message}");
             Note(game, $"{tool.Name} didn't start");
-            Report($"\"{tool.Name}\" didn't start with the game: {ex.Message}");
+            Report($"\"{tool.Name}\" didn't start with the game. The log has the details.");
             ActivityService.Add(ActivityLevel.Problem, $"{tool.Name} didn't start with {game.Name}", subject: tool.Name,
-                detail: ex.Message, groupKey: $"tool.start|{tool.Id}");
+                detail: "Windows couldn't start it. The log has the details.", groupKey: $"tool.start|{tool.Id}");
             return false;
         }
     }
@@ -514,7 +514,7 @@ public sealed partial class CompanionToolService
             {
                 LoggingService.Warn("Tools", $"Could not open '{tool.Name}' again: {ex.Message}");
                 ActivityService.Add(ActivityLevel.Problem, $"{tool.Name} wasn't opened again after your game", subject: tool.Name,
-                    detail: ex.Message, groupKey: $"tool.reopen|{tool.Id}");
+                    detail: "Windows couldn't start it. The log has the details.", groupKey: $"tool.reopen|{tool.Id}");
                 Settle(closed.Row, pending, $"{tool.Name} closed, couldn't be opened again");
             }
         }
@@ -558,7 +558,7 @@ public sealed partial class CompanionToolService
 
             var result = EndTargets(tool, targets, announcePrompt: true);
 
-            string also = startedBy.Count > 0 ? $" and {startedBy.Count} program(s) it started" : string.Empty;
+            string also = startedBy.Count > 0 ? $" and {EnglishText.Count(startedBy.Count, "program")} it started" : string.Empty;
             if (result == EndResult.Ended)
             {
                 // Not a row of its own in Activity & History: the game's Played row carries it; only a failure is.

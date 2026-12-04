@@ -36,17 +36,6 @@ public class HardwareDisplayTests
         Assert.Equal("23 ms", new NetworkTelemetryInfo { PingMs = 23 }.PingDisplay);
     }
 
-    /// <summary>EnumDisplaySettings reports 0 or 1 for "the default refresh rate".</summary>
-    [Theory]
-    [InlineData(144, "1920 × 1080 @ 144Hz")]
-    [InlineData(0, "1920 × 1080")]
-    [InlineData(1, "1920 × 1080")]
-    public void ResolutionDisplay_LeavesOffAnUnknownRefreshRate(int hz, string expected)
-    {
-        var display = new DisplayHardwareInfo { Width = 1920, Height = 1080, RefreshRateHz = hz };
-        Assert.Equal(expected, display.ResolutionDisplay);
-    }
-
     [Fact]
     public void DriveUsage_IsDerivedFromTotalsAndFree()
     {

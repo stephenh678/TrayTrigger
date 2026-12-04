@@ -229,6 +229,139 @@ public class PlayStatsTests : IDisposable
     public void TheGrid_HasAtMostFourLines(double max, double step) => Assert.Equal(step, PlayStatsViewModel.NiceStep(max));
 
     [Fact]
+    public void OneGame_NarrowsThePage_AndTheFilterListsThePeriodsGamesFirst()
+    {
+        var log = new PlaySessionLog(_dir);
+        DateTime Utc(int month, int day) => new DateTime(2026, month, day, 18, 0, 0).ToUniversalTime();
+        log.Record("elden", "Elden Ring", Utc(11, 10), Utc(11, 10).AddMinutes(120), 120);
+        log.Record("hades", "Hades", Utc(11, 11), Utc(11, 11).AddMinutes(45), 45);
+        log.Record("hades", "Hades", Utc(10, 20), Utc(10, 20).AddMinutes(30), 30); // October: Hades only
+        log.Record("tunic", "Tunic", Utc(10, 21), Utc(10, 21).AddMinutes(20), 20);  // October only
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => new DateTime(2026, 11, 30, 20, 0, 0));
+        vm.OnShown();
+
+        Assert.Equal(["Played this month", "Not played this month"], vm.Filter.Groups.Select(g => g.Title));
+        Assert.Equal(["elden", "hades"], vm.Filter.Groups[0].Options.Select(o => o.Key));
+        Assert.Equal("2h 00m", vm.Filter.Groups[0].Options[0].Detail);
+        Assert.Equal(["tunic"], vm.Filter.Groups[1].Options.Select(o => o.Key));
+        Assert.True(vm.Filter.Groups[1].IsVisible); // one game is enough to show its group
+        Assert.False(vm.Filter.CanSave);
+        Assert.StartsWith("Counting since ", vm.Filter.ResultSummary);
+        Assert.Equal("All games", vm.Filter.ActiveFilterSummary);
+        Assert.Equal("2", vm.TotalHours);
+        Assert.True(vm.ShowTopGames);
+
+        // A tick in the flyout narrows the page to that game.
+        vm.Filter.Groups[0].Options[1].IsChecked = true;
+        Assert.True(vm.IsFiltered);
+        Assert.True(vm.IsSingleGame);
+        Assert.Equal("Hades", vm.Filter.ActiveFilterSummary);
+        Assert.Equal("0", vm.TotalHours);
+        Assert.Equal("45m", vm.TotalMinutesPart);
+        Assert.False(vm.ShowTopGames);
+        Assert.Equal("1h 15m", vm.TopGameTime); // all its playtime
+        Assert.Equal("2", vm.TopGameSessionsValue);
+
+        // Kept as the range changes; leaving the page goes back to all games.
+        vm.Range = PlayStatsRange.AllTime;
+        Assert.True(vm.IsFiltered);
+        vm.OnShown();
+        Assert.False(vm.IsFiltered);
+        Assert.False(vm.Filter.HasActiveFilters);
+    }
+
+    [Fact]
+    public void SeveralGames_AddUp_AndKeepTopGames()
+    {
+        var log = new PlaySessionLog(_dir);
+        DateTime Utc(int day) => new DateTime(2026, 11, day, 18, 0, 0).ToUniversalTime();
+        log.Record("elden", "Elden Ring", Utc(10), Utc(10).AddMinutes(120), 120);
+        log.Record("hades", "Hades", Utc(11), Utc(11).AddMinutes(45), 45);
+        log.Record("tunic", "Tunic", Utc(12), Utc(12).AddMinutes(30), 30);
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => new DateTime(2026, 11, 30, 20, 0, 0));
+        vm.OnShown();
+
+        vm.ShowGames("hades", "tunic");
+        Assert.True(vm.IsFiltered);
+        Assert.False(vm.IsSingleGame);
+        Assert.Equal(2, vm.Filter.ActiveFilterCount);
+        Assert.Equal("2 games", vm.Filter.ActiveFilterSummary);
+        Assert.Equal("Time played · 2 games", vm.TimePlayedTitle);
+        Assert.Equal("1", vm.TotalHours);
+        Assert.Equal("15m", vm.TotalMinutesPart);
+        Assert.True(vm.ShowTopGames);
+        Assert.Equal(["Hades", "Tunic"], vm.TopGames.Select(g => g.Name));
+        Assert.Equal("Hades", vm.TopGameName);
+        Assert.Equal("of their time", vm.TopGameShareLabel);
+        // Each keeps the colour all games gave it; none of them is Other.
+        Assert.Equal(2, vm.Legend.Count);
+        Assert.DoesNotContain(vm.Legend, l => l.IsOther);
+
+        // A poster's click shows only that game.
+        vm.TopGames[1].ShowOnlyCommand!.Execute(null);
+        Assert.True(vm.IsSingleGame);
+        Assert.Equal("Tunic", vm.TopGameName);
+    }
+
+    [Fact]
+    public void AGamePickedInTheFirstPeriod_IsNotSentToADisabledPrevious()
+    {
+        var log = new PlaySessionLog(_dir);
+        DateTime Utc(int month, int day) => new DateTime(2026, month, day, 18, 0, 0).ToUniversalTime();
+        log.Record("tunic", "Tunic", Utc(10, 21), Utc(10, 21).AddMinutes(20), 20); // the first session: counting began in October
+        log.Record("elden", "Elden Ring", Utc(11, 10), Utc(11, 10).AddMinutes(120), 120);
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => new DateTime(2026, 11, 30, 20, 0, 0));
+        vm.OnShown();
+
+        // November has October before it.
+        vm.ShowGame("tunic");
+        Assert.True(vm.ShowEmptyPeriod);
+        Assert.True(vm.CanGoPrevious);
+        Assert.EndsWith("Use ‹ to look at an earlier month, or All Time.", vm.EmptyPeriodText);
+
+        // October is the first month counted: ‹ is greyed out, so the page doesn't point at it.
+        vm.PreviousCommand.Execute(null);
+        vm.ShowGame("elden");
+        Assert.True(vm.ShowEmptyPeriod);
+        Assert.False(vm.CanGoPrevious);
+        Assert.DoesNotContain("‹", vm.EmptyPeriodText);
+        Assert.EndsWith("Choose All Time to see all its playtime.", vm.EmptyPeriodText);
+    }
+
+    [Fact]
+    public void TheFilter_FindsAGameByName_AndKeepsTicksItHides()
+    {
+        var log = new PlaySessionLog(_dir);
+        DateTime Utc(int day) => new DateTime(2026, 11, day, 18, 0, 0).ToUniversalTime();
+        log.Record("elden", "Elden Ring", Utc(10), Utc(10).AddMinutes(120), 120);
+        log.Record("hades", "Hades", Utc(11), Utc(11).AddMinutes(45), 45);
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => new DateTime(2026, 11, 30, 20, 0, 0));
+        vm.OnShown();
+        vm.ShowGame("hades");
+
+        vm.Filter.FindText = "eld";
+        Assert.True(vm.Filter.Groups[0].Options.Single(o => o.Key == "elden").IsListed);
+        Assert.False(vm.Filter.Groups[0].Options.Single(o => o.Key == "hades").IsListed);
+        Assert.True(vm.IsSingleGame); // Hades is still ticked, though hidden
+
+        vm.Filter.FindText = "zzz";
+        Assert.True(vm.Filter.FindsNothing);
+        Assert.False(vm.Filter.Groups[0].IsListed);
+
+        // Closing the flyout empties the box.
+        vm.Filter.IsOpen = true;
+        vm.Filter.IsOpen = false;
+        Assert.Equal(string.Empty, vm.Filter.FindText);
+        Assert.True(vm.Filter.Groups[0].Options.All(o => o.IsListed));
+
+        // Search and Game Details open a game's All Time.
+        vm.ShowGameAllTime("elden");
+        Assert.True(vm.IsAllTime);
+        Assert.Equal("Elden Ring", vm.TopGameName);
+        Assert.Contains(("elden", "Elden Ring"), vm.GamesWithPlay);
+    }
+
+    [Fact]
     public void TheLog_KeepsSessionsAcrossARestart()
     {
         var end = new DateTime(2026, 11, 30, 20, 0, 0, DateTimeKind.Utc);

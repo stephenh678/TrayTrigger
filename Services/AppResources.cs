@@ -19,11 +19,35 @@ internal static class AppResources
     /// <summary>The resource with this key, looked up in the running app first and in <paramref name="file"/> if that has none.</summary>
     internal static object? Find(string key, string file)
     {
-        var found = Application.Current?.TryFindResource(key) ?? Standalone.GetOrAdd(file, Load)[key];
-        // A brush read from a resource file belongs to the thread that first asked for it until it is
-        // frozen, and a second thread reading its Color then throws. Nothing here changes a palette brush.
-        if (found is Freezable { IsFrozen: false, CanFreeze: true } freezable) freezable.Freeze();
+        if (Application.Current?.TryFindResource(key) is not { } found) return FindStandalone(key, file);
+        FreezeIfAble(found);
         return found;
+    }
+
+    /// <summary>
+    /// The unit tests' copy of the file, read one thread at a time. A ResourceDictionary builds each entry the first time
+    /// it's asked for and isn't safe to read from two threads at once: tests running side by side asking for chart
+    /// colours sometimes threw. The entry is frozen before the lock is let go, so no other thread is ever handed one that
+    /// still belongs to this thread. The running app never comes here.
+    /// </summary>
+    private static object? FindStandalone(string key, string file)
+    {
+        var dictionary = Standalone.GetOrAdd(file, Load);
+        lock (dictionary)
+        {
+            var found = dictionary[key];
+            FreezeIfAble(found);
+            return found;
+        }
+    }
+
+    /// <summary>
+    /// A brush read from a resource file belongs to the thread that first asked for it until it is frozen, and a second
+    /// thread reading its Color then throws. Nothing here changes a palette brush.
+    /// </summary>
+    private static void FreezeIfAble(object? found)
+    {
+        if (found is Freezable { IsFrozen: false, CanFreeze: true } freezable) freezable.Freeze();
     }
 
     /// <summary>A new copy of the file, not the shared one: the theme code reads it to learn the built-in colors and must not see a swapped theme.</summary>

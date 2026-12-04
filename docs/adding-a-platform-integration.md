@@ -308,7 +308,7 @@ catches the rest.
 | Routing + launch | `LaunchRoute` values, a `LaunchClientAvailability` field, the `Resolve` branch, `LaunchGame` switch case, `LauncherClientCloser` list |
 | Import | `ImportCoordinator`: scan branch, `Import<Platform>GamesAsync`, `Ignore<Platform>Game`, `PlatformImportBuckets`, `PlatformKey`; `MainViewModel` forwarding; `App.xaml.cs` construction |
 | Manual import | `PlatformLookupService` (`PlatformMatch.For<Platform>` + lookup) |
-| Scan dialog | `ScanForGamesViewModel` (constructor lists, ignore callbacks, `SourceLogoUri`), `ScanForGamesDialog.xaml.cs`, `MainWindow.xaml.cs` (`OnRequestScanResultsPicker`) |
+| Scan dialog | `ScanForGamesViewModel` (constructor lists, ignore callbacks, `SourceLogoUri`), `ScanForGamesDialog.xaml.cs`, `ViewModels/MainViewModel.Dialogs.cs` (`WireDialogs`, which opens it through `IDialogHost.ShowScanResults`) |
 | Library UI | Platform badge in all three views (`Views/LibraryView.xaml`), `GameCardViewModel`, `LibraryFilterViewModel`, `GameEditViewModel` |
 | Detection + logos | `Views/LauncherDetectionDialog.xaml.cs` (`DetectedLauncher`), `FolderBatchImportViewModel` logo switch, `Assets/LauncherLogos/` |
 | Category | `LibraryConstants.<Platform>Category` + its `PlatformCategoryFor` branch (a game's placeholder is only its own platform's, so a user's category of the same name is never replaced) |

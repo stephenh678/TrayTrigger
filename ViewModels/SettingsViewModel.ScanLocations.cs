@@ -104,7 +104,7 @@ public partial class SettingsViewModel
     {
         if (!_settings.SteamIntegrationEnabled)
         {
-            StatusMessage = "Steam integration is disabled - enable it first.";
+            StatusMessage = "Steam is off. Tick it above first.";
             return;
         }
 
@@ -237,6 +237,6 @@ public partial class SettingsViewModel
         AutoSaveSettings();
         RebuildIgnoredGamePathRows();
         LoggingService.Info("Settings", $"Ignored folder '{path}' - folder scans skip it and everything under it.");
-        StatusMessage = $"Ignoring {path}";
+        StatusMessage = $"Ignoring {path}.";
     }
 }

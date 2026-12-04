@@ -45,7 +45,7 @@
             <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorderStrong}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Width="440" Padding="4" Margin="0,0,12,12">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.4"/>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
                 </Border.Effect>
                 <StackPanel>
                     <TextBlock Style="{StaticResource HintText}" x:Name="NoResults" Text="No matches" Margin="10,8"/>
@@ -77,11 +77,10 @@
                                                            FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
                                                 <TextBlock Style="{StaticResource StrongText}" Text="{Binding Hit.Title}" TextTrimming="CharacterEllipsis"/>
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Hit.Snippet}" TextWrapping="Wrap" MaxHeight="48" Margin="0,2,0,0"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}">
+                                            <TextBlock Text="{Binding Hit.Snippet}" MaxHeight="48" Margin="0,2,0,0"
+                                                       TextTrimming="CharacterEllipsis">
                                                 <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Hit.Snippet}" Value="">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>

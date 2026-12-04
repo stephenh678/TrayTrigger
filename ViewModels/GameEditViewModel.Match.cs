@@ -52,7 +52,7 @@ public partial class GameEditViewModel
         OnPropertyChanged(nameof(PosterChip));
     }
 
-    public ICommand ChangeMatchCommand => _changeMatch ??= new RelayCommand(() => _ = ChangeMatchAsync(), () => !IsRefreshingMetadata);
+    public ICommand ChangeMatchCommand => _changeMatch ??= new AsyncRelayCommand(ChangeMatchAsync, () => !IsRefreshingMetadata);
     public ICommand EnterAppIdCommand => _enterAppId ??= new RelayCommand(() => ShowAppIdEntry = !ShowAppIdEntry);
     public ICommand RemoveMatchCommand => _removeMatch ??= new RelayCommand(RemoveMatch, () => HasMatch);
     private ICommand? _changeMatch, _enterAppId, _removeMatch;
@@ -61,7 +61,7 @@ public partial class GameEditViewModel
     private async Task ChangeMatchAsync()
     {
         var search = new SteamSearchService();
-        var dialog = new Views.GameMatchPickerDialog(
+        var hit = DialogHost.Current.PickMatch(
             "Change Steam Match",
             $"Pick the Steam store listing for “{Name}”. What is ticked under Online Match is replaced with what it has.",
             Name,
@@ -69,10 +69,10 @@ public partial class GameEditViewModel
             async (query, ct) =>
             {
                 var matches = await search.SearchGamesAsync(query, ct);
-                return new Views.MatchPickerResult(matches.Select(m => new Views.MatchPickerHit(m.AppId, m.Name, $"App ID {m.AppId}")).ToList(), null);
+                return new MatchPickerResult(matches.Select(m => new MatchPickerHit(m.AppId, m.Name, $"App ID {m.AppId}")).ToList(), null);
             });
 
-        if (dialog.ShowDialog() != true || dialog.SelectedHit is not { Id: { Length: > 0 } appId }) return;
+        if (hit is not { Id: { Length: > 0 } appId }) return;
 
         // Before the App ID changes, so Undo can put it back.
         var before = CurrentLookUpState();

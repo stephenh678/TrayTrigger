@@ -21,27 +21,29 @@ public enum LauncherBadge
 /// <summary>
 /// The launcher logo for a library entry, as a pack URI into Assets/LauncherLogos. Used where a
 /// game has no icon of its own (the tray menu's fallback), so a game still reads as "the Steam
-/// one" or "the Battle.net one" rather than as a generic controller, and for the Library's
-/// launcher badges.
+/// one" or "the Battle.net one" rather than as a generic controller, for the Library's launcher
+/// badges, and in XAML through {views:LauncherLogo Steam}. The file names are only here.
 /// </summary>
 public static class LauncherLogos
 {
-    private const string Folder = "pack://application:,,,/Assets/LauncherLogos/";
+    // The assembly is named so the URI also resolves where TrayTrigger isn't the entry assembly (the tests).
+    private const string Folder = "pack://application:,,,/TrayTrigger;component/Assets/LauncherLogos/";
 
     /// <summary>The logo of the platform the entry belongs to, or null for a plain local game.</summary>
     public static string? PackUriFor(GameEntry game)
     {
-        if (game.IsSteamGame) return Folder + "steam.png";
-        if (game.IsGogGame) return Folder + "gog_galaxy.png";
-        if (game.IsEaGame) return Folder + "ea_app.png";
-        if (game.IsEpicGame) return Folder + "epic_games.png";
-        if (game.IsUbisoftGame) return Folder + "ubisoft_connect.png";
-        if (game.IsXboxGame) return Folder + "xbox.png";
-        if (game.IsBattleNetGame) return Folder + "battlenet.png";
-        if (game.IsRockstarGame) return Folder + "rockstar_games.png";
-        if (game.IsAmazonGame) return Folder + "amazon_games.png";
-        if (game.IsItchGame) return Folder + "itchio.png";
-        return null;
+        LauncherBadge? badge = game.IsSteamGame ? LauncherBadge.Steam
+            : game.IsGogGame ? LauncherBadge.Gog
+            : game.IsEaGame ? LauncherBadge.Ea
+            : game.IsEpicGame ? LauncherBadge.Epic
+            : game.IsUbisoftGame ? LauncherBadge.Ubisoft
+            : game.IsXboxGame ? LauncherBadge.Xbox
+            : game.IsBattleNetGame ? LauncherBadge.BattleNet
+            : game.IsRockstarGame ? LauncherBadge.Rockstar
+            : game.IsAmazonGame ? LauncherBadge.Amazon
+            : game.IsItchGame ? LauncherBadge.Itch
+            : null;
+        return badge is { } b ? PackUriFor(b) : null;
     }
 
     /// <summary>
@@ -76,6 +78,22 @@ public static class LauncherLogos
         LauncherBadge.Amazon => "amazon_games.png",
         LauncherBadge.Itch => "itchio.png",
         _ => "local_games.png"
+    };
+
+    /// <summary>The badge for a folder-scan candidate's platform name (GameCandidate.PlatformName); Local when none.</summary>
+    public static LauncherBadge BadgeForPlatformName(string? platformName) => platformName switch
+    {
+        "Steam" => LauncherBadge.Steam,
+        "GOG" => LauncherBadge.Gog,
+        "EA" => LauncherBadge.Ea,
+        "Epic" => LauncherBadge.Epic,
+        "Ubisoft" => LauncherBadge.Ubisoft,
+        "Xbox" => LauncherBadge.Xbox,
+        "Battle.net" => LauncherBadge.BattleNet,
+        "Rockstar" => LauncherBadge.Rockstar,
+        "Amazon" => LauncherBadge.Amazon,
+        "itch.io" => LauncherBadge.Itch,
+        _ => LauncherBadge.Local
     };
 
     /// <summary>The short name on the Library's badge pills.</summary>

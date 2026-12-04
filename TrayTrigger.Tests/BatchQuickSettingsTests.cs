@@ -402,7 +402,7 @@ vngx_dlss.dll", "310.1.0") }
     {
         Assert.Equal("DLSS Override is on for 1 game.",
             LibraryViewModel.BatchDlssSummary(true, 1, 0, [], [], []));
-        Assert.Equal("DLSS Override is on for 2 games. 1 game already had it on. No DLSS in A, B, C and 2 more. Not installed: D. Couldn't change E - see the log.",
+        Assert.Equal("DLSS Override is on for 2 games. 1 game already had it on. No DLSS in A, B, C and 2 more. Not installed: D. Couldn't change E. The log has the details.",
             LibraryViewModel.BatchDlssSummary(true, 2, 1, ["A", "B", "C", "X", "Y"], ["D"], ["E"]));
         Assert.Equal("DLSS Override wasn't turned on for any game. No DLSS in A.",
             LibraryViewModel.BatchDlssSummary(true, 0, 0, ["A"], [], []));

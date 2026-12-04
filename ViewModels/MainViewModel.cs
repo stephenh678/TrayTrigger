@@ -37,6 +37,7 @@ public enum NavSection
 public enum AboutSubSection
 {
     Overview,
+    KeyFeatures,
     Shortcuts,
     Support
 }
@@ -99,22 +100,6 @@ public partial class MainViewModel : ViewModelBase
     public AppSettings Settings => _settings;
     public IconExtractorService IconExtractorService => _iconExtractorService;
     public StorageService StorageService => _storageService;
-    public event Action<List<DiscoveredSteamGame>, List<DiscoveredGogGame>, List<DiscoveredEaGame>, List<DiscoveredEpicGame>, List<DiscoveredUbisoftGame>, List<DiscoveredXboxGame>, List<DiscoveredBattleNetGame>, List<DiscoveredRockstarGame>, List<DiscoveredAmazonGame>, List<DiscoveredItchGame>, List<GameCandidate>>? RequestScanResultsPicker;
-    /// <summary>
-    /// Forwarded from <see cref="ImportCoordinator.RequestLauncherDetectionPrompt"/>: raised the
-    /// first time the user ever presses "Scan for Games", if at least one platform's own scanner
-    /// found an installed game. See <see cref="Views.LauncherDetectionDialog"/>.
-    /// </summary>
-    public event Action<List<DetectedLauncherOption>>? RequestLauncherDetectionPrompt;
-    public event Action<GameCardViewModel>? RequestEditGameDialog;
-    public event Action<string, List<GameCandidate>>? RequestCandidatePicker;
-    public event Action<string, List<GameCandidate>>? RequestFolderBatchImport;
-    public event Action<GameCardViewModel>? RequestQuickRename;
-    public event Action<GameCardViewModel>? RequestQuickCategory;
-    public event Action<List<GameCardViewModel>>? RequestBatchCategory;
-    /// <summary>A card's or the selection bar's "Collections...": the window shows the dialog for these games.</summary>
-    public event Action<List<GameCardViewModel>>? RequestCollections;
-    public event Action<GameCardViewModel>? RequestEditSteamAppId;
     public event Action? LibraryUpdated;
     public event Action? RequestMinimizeToTray;
     public event Action? RequestExitApplication;
@@ -225,7 +210,7 @@ public partial class MainViewModel : ViewModelBase
             onRequestEnrichLibrary: retryForRawg => Import.EnrichLibraryAsync(retryForRawg),
             onRequestRefreshAllPosters: progress => Import.RefreshAllPostersAsync(progress),
             onRequestRefreshAllInfo: progress => Import.RefreshAllGameInfoAsync(progress),
-            onRequestOpenScanForGames: () => _ = Import.ScanForGamesAsync(),
+            onRequestOpenScanForGames: () => Import.ScanForGamesAsync().LogFailures("ScanForGames"),
             onCheckForUpdates: () => Update.CheckForUpdatesAsync(true),
             getUpdateStatusText: () => Update.UpdateStatusBadgeText,
             getPlatformGameCount: Library.CountPlatformGames,
@@ -239,7 +224,7 @@ public partial class MainViewModel : ViewModelBase
         SettingsVM.FlushData = () => Library.SaveGamesOnly("BackUp", "SettingsViewModel");
         SettingsVM.RunningGameName = () => _launcherService.GetActiveSessions().FirstOrDefault()?.Game.Name;
 
-        Library.RequestEditGameDialog += card => RequestEditGameDialog?.Invoke(card);
+        WireDialogs();
         // Game Details' Settings tab: the editor is built here, where settings and the System page are known.
         Library.CreateGameEditor = CreateGameEditViewModel;
         Library.GameEdited += card =>
@@ -250,14 +235,9 @@ public partial class MainViewModel : ViewModelBase
             UpdateHotkeys();
             FilteredGames.Refresh();
         };
-        Library.RequestQuickRename += card => RequestQuickRename?.Invoke(card);
-        Library.RequestQuickCategory += card => RequestQuickCategory?.Invoke(card);
-        Library.RequestBatchCategory += cards => RequestBatchCategory?.Invoke(cards);
-        Library.RequestCollections += cards => RequestCollections?.Invoke(cards);
         Library.CollectionRenamed += (oldName, newName) => Tools.RenameCollection(oldName, newName);
         Library.CollectionDeleted += name => Tools.DeleteCollection(name);
         Tools.GetCollectionNames = () => Library.CollectionNames();
-        Library.RequestEditSteamAppId += card => RequestEditSteamAppId?.Invoke(card);
         Library.RequestMinimizeToTray += () => RequestMinimizeToTray?.Invoke();
         Library.LibraryUpdated += () => LibraryUpdated?.Invoke();
         Tools.ShowLaunchNotice = Library.ShowLaunchNotice;
@@ -281,10 +261,6 @@ public partial class MainViewModel : ViewModelBase
             }
         };
 
-        Import.RequestScanResultsPicker += (steamGames, gogGames, eaGames, epicGames, ubisoftGames, xboxGames, battleNetGames, rockstarGames, amazonGames, itchGames, folderCandidates) => RequestScanResultsPicker?.Invoke(steamGames, gogGames, eaGames, epicGames, ubisoftGames, xboxGames, battleNetGames, rockstarGames, amazonGames, itchGames, folderCandidates);
-        Import.RequestLauncherDetectionPrompt += detected => RequestLauncherDetectionPrompt?.Invoke(detected);
-        Import.RequestCandidatePicker += (path, candidates) => RequestCandidatePicker?.Invoke(path, candidates);
-        Import.RequestFolderBatchImport += (path, candidates) => RequestFolderBatchImport?.Invoke(path, candidates);
 
         // XAML binds these forwarded property names (SearchText, StatusMessage, TotalGameCount,
         // CanRefreshAllPosters, etc.) against MainViewModel directly - relay Library's/Import's
@@ -321,13 +297,18 @@ public partial class MainViewModel : ViewModelBase
         };
         ActivityVM.OpenGameNamed = name =>
         {
-            if (FindGameCard(name) is { } card) RequestEditGameDialog?.Invoke(card);
+            if (FindGameCard(name) is { } card) OpenEditGame(card);
         };
         // Play Stats reads the sessions the launcher records; a capture or test run gets one kept in memory.
         PlayStatsVM = new PlayStatsViewModel(
             PlaySessionLog.Current ?? new PlaySessionLog(_storageService.BaseDirectory, readOnly: true),
             library: () => Library.Games.ToList(),
             openGame: card => OpenGameDetails(card));
+        Library.RequestShowPlayStats += gameId =>
+        {
+            CurrentSection = NavSection.PlayStats;
+            PlayStatsVM.ShowGameAllTime(gameId);
+        };
         // A snapshot taken on the UI thread; the per-drive count then runs off it.
         SystemVM.GetLibraryGames = () => Library.Games.Select(card => card.Game).ToList();
 
@@ -360,6 +341,7 @@ public partial class MainViewModel : ViewModelBase
             if (tab is AboutSubSection target) CurrentAboutSection = target;
         });
         SelectAboutOverviewTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Overview);
+        SelectAboutKeyFeaturesTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.KeyFeatures);
         SelectAboutShortcutsTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Shortcuts);
         SelectAboutSupportTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Support);
         ShowHotkeySettingsCommand = new RelayCommand(() =>
@@ -383,6 +365,7 @@ public partial class MainViewModel : ViewModelBase
             catch (Exception ex)
             {
                 LoggingService.Error("Main", "Failed to copy the diagnostic report to the clipboard", ex);
+                ReportDiagnosticsStatus("Couldn't copy the diagnostic report. The log has the details.", problem: true);
             }
         });
         SaveDiagnosticReportCommand = new RelayCommand(() =>
@@ -403,10 +386,11 @@ public partial class MainViewModel : ViewModelBase
             catch (Exception ex)
             {
                 LoggingService.Error("Main", "Failed to save the diagnostic report", ex);
+                ReportDiagnosticsStatus("Couldn't save the diagnostic report. The log has the details.", problem: true);
             }
         });
         ExitApplicationCommand = new RelayCommand(PromptExitApplication);
-        ShowWhatsNewCommand = new RelayCommand(() => WhatsNewDialog.ShowFor(null, afterUpdate: false));
+        ShowWhatsNewCommand = new RelayCommand(() => DialogHost.Current.ShowWhatsNew(null, afterUpdate: false));
 
         OpenSettingsCommand = new RelayCommand(OpenSettings);
         OpenTaskbarSettingsCommand = new RelayCommand(TrayPromotionService.OpenWindowsTaskbarSettings);
@@ -435,11 +419,11 @@ public partial class MainViewModel : ViewModelBase
         Tools.Load();
 
         Library.LoadLibrary();
-        _ = Import.EnrichLibraryAsync();
+        Import.EnrichLibraryAsync().LogFailures("Library");
 
         if (_settings.AutoScanForGamesOnStartup)
         {
-            _ = Import.ScanForGamesAsync(silent: true);
+            Import.ScanForGamesAsync(silent: true).LogFailures("ScanForGames");
         }
 
         if (_storageService.SettingsLoadWarning != null || _storageService.GamesLoadWarning != null || _storageService.ToolsLoadWarning != null)
@@ -450,7 +434,7 @@ public partial class MainViewModel : ViewModelBase
             RecordDataFileProblem("Your settings file couldn't be read", _storageService.SettingsLoadWarning, "settings");
             RecordDataFileProblem("Your game library file couldn't be read", _storageService.GamesLoadWarning, "games");
             RecordDataFileProblem("Your tools file couldn't be read", _storageService.ToolsLoadWarning, "tools");
-            ModernDialog.ShowWarning(null, "Data File Recovered", warning);
+            DialogHost.Current.ShowWarning(null, "Data File Recovered", warning);
         }
 
         Update.StartBackgroundChecks();
@@ -523,17 +507,17 @@ public partial class MainViewModel : ViewModelBase
                     bool gameRunning = _launcherService.GetActiveSessions().Count > 0;
                     if (SystemViewModel.ShouldRunStutterCheck(SystemVM.LastStutterRunUtc, DateTime.UtcNow, gameRunning, SystemViewModel.StutterCheckMaxAge))
                     {
-                        _ = SystemVM.RunStutterCheckIfDueAsync(gameRunning);
+                        SystemVM.RunStutterCheckIfDueAsync(gameRunning).LogFailures("StutterCheck");
                     }
                     else
                     {
                         if (!SystemVM.HasSpecs)
                         {
-                            _ = SystemVM.LoadHardwareSpecsAsync();
+                            SystemVM.LoadHardwareSpecsAsync().LogFailures("System");
                         }
                         if (SystemVM.TotalTweakCount == 0)
                         {
-                            _ = SystemVM.LoadTweaksAsync();
+                            SystemVM.LoadTweaksAsync().LogFailures("System");
                         }
                     }
                 }
@@ -648,7 +632,7 @@ public partial class MainViewModel : ViewModelBase
 
     public double SidebarWidth => IsSidebarExpanded ? 190 : 60;
     public string SidebarToggleName => IsSidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar";
-    public string SidebarToggleChevron => IsSidebarExpanded ? "\uE76B" : "\uE76C";
+    public string SidebarToggleChevron => IsSidebarExpanded ? Glyphs.ChevronLeft : Glyphs.ChevronRight;
 
     public ICommand ToggleSidebarCommand { get; }
     public ICommand SelectLibraryCommand { get; }
@@ -688,6 +672,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Search results take About to a card's tab (see Views/CardSearch); on All the card is already on screen.</summary>
     public ICommand GoToAboutTabCommand { get; }
     public ICommand SelectAboutOverviewTabCommand { get; }
+    public ICommand SelectAboutKeyFeaturesTabCommand { get; }
     public ICommand SelectAboutShortcutsTabCommand { get; }
     public ICommand SelectAboutSupportTabCommand { get; }
     /// <summary>About > Shortcuts' "App Hotkeys...": Settings on the card that holds TrayTrigger's own hotkeys, not just its tab.</summary>
@@ -710,8 +695,14 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>The report buttons are on About and on Settings > Diagnostics &amp; Storage, and
     /// each page has its own status line: say it on both, so whichever is showing has it.</summary>
-    private void ReportDiagnosticsStatus(string message)
+    private void ReportDiagnosticsStatus(string message, bool problem = false)
     {
+        if (problem)
+        {
+            Library.ShowProblem(message);
+            SettingsVM.ShowProblem(message);
+            return;
+        }
         Library.StatusMessage = message;
         SettingsVM.StatusMessage = message;
     }
@@ -795,9 +786,11 @@ public partial class MainViewModel : ViewModelBase
                 _currentAboutSection = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsAboutOverviewTab));
+                OnPropertyChanged(nameof(IsAboutKeyFeaturesTab));
                 OnPropertyChanged(nameof(IsAboutShortcutsTab));
                 OnPropertyChanged(nameof(IsAboutSupportTab));
                 OnPropertyChanged(nameof(ShowAboutOverviewSection));
+                OnPropertyChanged(nameof(ShowAboutKeyFeaturesSection));
                 OnPropertyChanged(nameof(ShowAboutShortcutsSection));
                 OnPropertyChanged(nameof(ShowAboutSupportSection));
             }
@@ -816,10 +809,12 @@ public partial class MainViewModel : ViewModelBase
     }
 
     public bool IsAboutOverviewTab => CurrentAboutSection == AboutSubSection.Overview;
+    public bool IsAboutKeyFeaturesTab => CurrentAboutSection == AboutSubSection.KeyFeatures;
     public bool IsAboutShortcutsTab => CurrentAboutSection == AboutSubSection.Shortcuts;
     public bool IsAboutSupportTab => CurrentAboutSection == AboutSubSection.Support;
 
     public bool ShowAboutOverviewSection => CurrentAboutSection == AboutSubSection.Overview;
+    public bool ShowAboutKeyFeaturesSection => CurrentAboutSection == AboutSubSection.KeyFeatures;
     public bool ShowAboutShortcutsSection => CurrentAboutSection == AboutSubSection.Shortcuts;
     public bool ShowAboutSupportSection => CurrentAboutSection == AboutSubSection.Support;
 
@@ -887,6 +882,9 @@ public partial class MainViewModel : ViewModelBase
         set => Library.StatusMessage = value;
     }
 
+    /// <summary>The Library status line says something didn't happen (relayed from Library.PropertyChanged).</summary>
+    public bool StatusIsProblem => Library.StatusIsProblem;
+
     public int TotalGameCount => Library.TotalGameCount;
     public string TotalGameCountDisplay => Library.TotalGameCountDisplay;
 
@@ -897,7 +895,7 @@ public partial class MainViewModel : ViewModelBase
     public ICommand OpenSettingsCommand { get; }
     public ICommand OpenTaskbarSettingsCommand { get; }
     public ICommand RefreshCategoriesCommand => Library.RefreshCategoriesCommand;
-    public ICommand UndoDeleteCommand => Library.UndoDeleteCommand;
+    public ICommand UndoRemoveCommand => Library.UndoRemoveCommand;
     public ICommand DismissUndoToastCommand => Library.DismissUndoToastCommand;
     public ICommand DismissLaunchToastCommand => Library.DismissLaunchToastCommand;
 
@@ -964,7 +962,7 @@ public partial class MainViewModel : ViewModelBase
     public void SelectAllVisible() => Library.SelectAllVisible();
     public void SetCardSelected(GameCardViewModel card, bool selected) => Library.SetCardSelected(card, selected);
     public void DeleteGame(GameCardViewModel card) => Library.DeleteGame(card);
-    public void UndoDelete() => Library.UndoDelete();
+    public void UndoRemove() => Library.UndoRemove();
     public void FinalizePendingRemoval() => Library.FinalizePendingRemoval();
 
     // --- Forwarded to ImportCoordinator ---
@@ -1102,7 +1100,7 @@ public partial class MainViewModel : ViewModelBase
     private void PromptExitApplication()
     {
         Window? owner = WindowHelper.ActiveOwner();
-        var choice = ModernDialog.PromptExitAction(owner);
+        var choice = DialogHost.Current.PromptExitAction(owner);
 
         if (choice == DialogResultOption.Primary)
         {
@@ -1177,7 +1175,7 @@ public partial class MainViewModel : ViewModelBase
         };
         if (warning != null)
         {
-            Tools.StatusMessage = warning;
+            Tools.ShowProblem(warning);
         }
         else if (_toolHotkeyWarning != null && Tools.StatusMessage == _toolHotkeyWarning)
         {

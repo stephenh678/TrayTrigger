@@ -5,17 +5,24 @@ namespace TrayTrigger.Services;
 
 /// <summary>
 /// Hands a link, a file, a folder or a Windows page (ms-settings:, windowsdefender:, steam:) to the shell, the one
-/// way the app does it: the process handle is disposed, and a failure is logged naming what was being opened, then
-/// reported as false instead of thrown. Launching a game or a tool is not this: ProcessLauncherService and
-/// ToolLauncherService need the process they start.
+/// way the app does it: the process handle is disposed, and a failure is logged naming what was being opened, told
+/// to the user (<see cref="ShowFailure"/>), then reported as false instead of thrown. Launching a game or a tool is
+/// not this: ProcessLauncherService and ToolLauncherService need the process they start.
 /// </summary>
 internal static class ShellOpen
 {
     /// <summary>
+    /// Tells the user that something they asked to open didn't open, given <c>what</c> ("the data folder"). App sets it
+    /// to a "Couldn't Open It" message box; unset (tests), a failure is only logged.
+    /// </summary>
+    internal static Action<string>? ShowFailure { get; set; }
+
+    /// <summary>
     /// Opens <paramref name="target"/> with whatever Windows has for it, or with its <paramref name="verb"/> (such as
-    /// "edit"), passing <paramref name="arguments"/> when given. <paramref name="what"/> reads in the log as "Could not
-    /// open {what}". A failure is a warning, except with <paramref name="quiet"/>: a first try that has a fallback after
-    /// it is expected to fail on some PCs, and a warning there would only add noise to a bug report.
+    /// "edit"), passing <paramref name="arguments"/> when given. <paramref name="what"/> is said to the user as
+    /// "Couldn't open {what}.", so it is in their words ("the data folder", "the Steam store page"); the log line adds
+    /// the target. A failure is an error the user is told about, except with <paramref name="quiet"/>: a first try that
+    /// has a fallback after it is expected to fail on some PCs, so it is only a verbose log line and the caller goes on.
     /// </summary>
     public static bool Open(string target, string category, string what, string? verb = null, string? arguments = null, bool quiet = false) =>
         Start(new ProcessStartInfo(target, arguments ?? string.Empty) { UseShellExecute = true, Verb = verb ?? string.Empty }, category, what, quiet);
@@ -43,9 +50,17 @@ internal static class ShellOpen
         }
         catch (Exception ex)
         {
-            string message = $"Could not open {what}: {ex.Message}";
-            if (quiet) LoggingService.Verbose(category, message);
-            else LoggingService.Warn(category, message);
+            string target = string.IsNullOrEmpty(info.Arguments) ? info.FileName : $"{info.FileName} {info.Arguments}";
+            string message = $"Couldn't open {what} ({target}): {ex.Message}";
+            if (quiet)
+            {
+                LoggingService.Verbose(category, message);
+            }
+            else
+            {
+                LoggingService.Error(category, message);
+                ShowFailure?.Invoke(what);
+            }
             return false;
         }
     }

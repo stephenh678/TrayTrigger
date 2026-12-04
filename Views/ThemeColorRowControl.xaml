@@ -75,9 +75,8 @@
             </TextBox.Style>
         </TextBox>
 
-        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Error}" Margin="0,3,0,0" TextWrapping="Wrap"
-                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}" AutomationProperties.LiveSetting="Polite"
-                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Error}" Style="{StaticResource FieldErrorText}"
+                   Margin="0,3,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
 
         <!-- The picker opens under the swatch and closes when you click anywhere else or press Esc. -->
         <Popup x:Name="PickerPopup" PlacementTarget="{Binding ElementName=SwatchButton}" Placement="Bottom" VerticalOffset="6"

@@ -31,7 +31,7 @@ public static class GameDataCleanup
     public readonly record struct Result(int FilesDeleted, int SteamEntriesRemoved, int RawgEntriesRemoved)
     {
         public override string ToString() =>
-            $"{FilesDeleted} file(s), {SteamEntriesRemoved} Steam and {RawgEntriesRemoved} RAWG cache entr{(SteamEntriesRemoved + RawgEntriesRemoved == 1 ? "y" : "ies")}";
+            $"{EnglishText.Count(FilesDeleted, "file")}, {SteamEntriesRemoved} Steam and {RawgEntriesRemoved} RAWG cache entr{(SteamEntriesRemoved + RawgEntriesRemoved == 1 ? "y" : "ies")}";
     }
 
     /// <summary>Deletes the files and cache entries that belonged only to <paramref name="removed"/>.</summary>

@@ -212,7 +212,7 @@ internal static class ThemeCatalog
         }
         catch (Exception ex)
         {
-            problems.Add($"The Themes folder could not be read: {ex.Message}");
+            problems.Add("The Themes folder couldn't be read. The log has the details.");
             LoggingService.Warn("Theme", $"Reading the Themes folder failed: {ex.Message}");
         }
         return (themes, problems);

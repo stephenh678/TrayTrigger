@@ -32,19 +32,27 @@ public sealed class FilterOption : ViewModelBase
     /// <summary>The label while the option is a "not": "No hotkey", "DLSS Override off".</summary>
     public string NegatedLabel { get; }
 
+    /// <summary>Muted text after the label: Play Stats' time for each game. Null for none.</summary>
+    public string? Detail { get; }
+    public bool HasDetail => !string.IsNullOrEmpty(Detail);
+
     public FilterOption(string key, string label, Func<object, bool> match, Action onChanged,
-        string? negatedLabel = null)
+        string? negatedLabel = null, string? detail = null)
     {
         Key = key;
         Label = label;
+        Detail = detail;
         Match = match;
         _onChanged = onChanged;
         AllowExclude = negatedLabel != null;
         NegatedLabel = negatedLabel ?? label;
     }
 
-    /// <summary>What the row says now, and what a screen reader says: the label, or its opposite once pressed twice.</summary>
+    /// <summary>What the row says now: the label, or its opposite once pressed twice.</summary>
     public string DisplayLabel => _isExcluded ? NegatedLabel : Label;
+
+    /// <summary>What a screen reader says: the row's label and, when it shows one, its detail (a game's time in Play Stats).</summary>
+    public string AccessibleLabel => HasDetail ? $"{DisplayLabel}, {Detail}" : DisplayLabel;
 
     public string? ToolTipText => AllowExclude ? "Click to include, again for the opposite, a third time to clear" : null;
 
@@ -98,6 +106,7 @@ public sealed class FilterOption : ViewModelBase
         OnPropertyChanged(nameof(IsActive));
         OnPropertyChanged(nameof(State));
         OnPropertyChanged(nameof(DisplayLabel));
+        OnPropertyChanged(nameof(AccessibleLabel));
     }
 
     /// <summary>The key that saves this option's state: the plain key when ticked, "!" and the key when excluded.</summary>
@@ -116,8 +125,29 @@ public sealed class FilterOption : ViewModelBase
             if (_isAvailable == value) return;
             _isAvailable = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsListed));
         }
     }
+
+    private bool _matchesFind = true;
+    /// <summary>
+    /// False while the flyout's find box (where it has one) holds words the label doesn't. Only hides the row: a tick on it
+    /// still counts, so finding one game doesn't drop the others already ticked.
+    /// </summary>
+    public bool MatchesFind
+    {
+        get => _matchesFind;
+        internal set
+        {
+            if (_matchesFind == value) return;
+            _matchesFind = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsListed));
+        }
+    }
+
+    /// <summary>Shown in the flyout: on offer here, and not hidden by the find box.</summary>
+    public bool IsListed => _isAvailable && _matchesFind;
 
     /// <summary>Sets the box without running the filter - for restoring saved state during construction.</summary>
     internal void SetSilently(bool include, bool exclude = false)
@@ -149,10 +179,14 @@ public sealed class FilterGroup : ViewModelBase
     /// <summary>True: a game must satisfy every ticked option. False: any one is enough.</summary>
     public bool MatchAll { get; }
 
-    public FilterGroup(string title, bool matchAll = false)
+    /// <summary>How many options the group needs before the flyout shows it (see <see cref="IsVisible"/>).</summary>
+    private readonly int _minimumOptions;
+
+    public FilterGroup(string title, bool matchAll = false, int minimumOptions = 2)
     {
         Title = title;
         MatchAll = matchAll;
+        _minimumOptions = minimumOptions;
         ClearCommand = new RelayCommand(() => ClearAction?.Invoke());
     }
 
@@ -170,9 +204,10 @@ public sealed class FilterGroup : ViewModelBase
     /// False when this group cannot narrow anything. That covers an empty group - the Launcher
     /// group on a library imported entirely by hand - and also a group down to a single option,
     /// which is worse than useless: a library of nothing but Steam games showed a lone "Steam"
-    /// tickbox whose only effect was to hide nothing.
+    /// tickbox whose only effect was to hide nothing. A group whose ticks pick things rather than
+    /// narrow them (Play Stats' games) asks for one.
     /// </summary>
-    public bool IsVisible => Options.Count(o => o.IsAvailable) > 1;
+    public bool IsVisible => Options.Count(o => o.IsAvailable) >= _minimumOptions;
 
     internal bool Matches(object card)
     {
@@ -207,7 +242,14 @@ public sealed class FilterGroup : ViewModelBase
         return MatchAll || !anyIncluded || anyIncludedMatches;
     }
 
-    internal void NotifyVisibilityChanged() => OnPropertyChanged(nameof(IsVisible));
+    /// <summary>Shown in the flyout: it can narrow something, and the find box leaves an option in it.</summary>
+    public bool IsListed => IsVisible && Options.Any(o => o.IsListed);
+
+    internal void NotifyVisibilityChanged()
+    {
+        OnPropertyChanged(nameof(IsVisible));
+        OnPropertyChanged(nameof(IsListed));
+    }
 
     internal void NotifyCountChanged()
     {
@@ -289,21 +331,56 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
     public ObservableCollection<SavedFilterItem> SavedFilters { get; } = new();
     public bool HasSavedFilters => SavedFilters.Count > 0;
 
+    /// <summary>False where saving a set of ticks has no use (Play Stats' games): the flyout leaves out its Saved section.</summary>
+    public virtual bool CanSave => true;
+
+    /// <summary>True where the list can be long (Play Stats' games): the flyout has a box at the top to find an option by name.</summary>
+    public virtual bool CanFind => false;
+    public string FindPlaceholder => $"Find a {NounSingular}...";
+
+    private string _findText = string.Empty;
+    /// <summary>The find box's words: options whose label lacks one are hidden (ticks stay). Emptied when the flyout closes.</summary>
+    public string FindText
+    {
+        get => _findText;
+        set
+        {
+            if (!SetProperty(ref _findText, value ?? string.Empty)) return;
+            ApplyFind();
+        }
+    }
+
+    /// <summary>The find box holds words no option has.</summary>
+    public bool FindsNothing => _findText.Trim().Length > 0 && !Groups.Any(g => g.IsListed);
+
+    /// <summary>Hides the options the find box's words leave out; called again when the options are rebuilt.</summary>
+    protected void ApplyFind()
+    {
+        string[] words = _findText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var option in AllOptions)
+            option.MatchesFind = words.All(w => option.Label.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+        foreach (var group in Groups) group.NotifyVisibilityChanged();
+        OnPropertyChanged(nameof(FindsNothing));
+    }
+
     /// <summary>One thing the list holds, as the flyout counts it: "game" / "tool".</summary>
     public abstract string NounSingular { get; }
     public abstract string NounPlural { get; }
 
-    /// <summary>Asks the player for a name. Set by the view; null result means cancelled.</summary>
-    public Func<string?>? PromptForName { get; set; }
+    /// <summary>Asks the player for the saved filter's name: null when cancelled.</summary>
+    private static string? PromptForName() => DialogHost.Current.AskText("Save Filter", "Save Filter",
+        "Name it. The ticked options are saved; the category tab and filter text are not.", string.Empty,
+        validate: typed => typed.Length == 0 ? "Type a name for the filter." : null);
 
-    /// <summary>
-    /// Asks before a saved filter is replaced: the name, what it holds now, and what it would hold. Set by
-    /// the view; unset means yes.
-    /// </summary>
-    public Func<string, string, string, bool>? ConfirmReplace { get; set; }
+    /// <summary>Asks before a saved filter is replaced: the name, what it holds now, and what it would hold.</summary>
+    private static bool ConfirmReplace(string name, string saved, string now) => DialogHost.Current.Confirm(null,
+        "Replace Saved Filter", $"Replace the saved filter \"{name}\"?", $"Saved: {saved}.\nNow: {now}.",
+        confirmText: "Replace", cancelText: "Cancel");
 
-    /// <summary>Asks before a saved filter is deleted. Set by the view; unset means yes.</summary>
-    public Func<string, bool>? ConfirmDelete { get; set; }
+    /// <summary>Asks before a saved filter is deleted.</summary>
+    private bool ConfirmDelete(string name) => DialogHost.Current.ConfirmDelete(null,
+        "Delete Saved Filter", $"Delete the saved filter \"{name}\"?", $"Your {NounPlural} and your other filters are not affected.",
+        confirmText: "Delete");
 
     private bool _isOpen;
     /// <summary>Whether the flyout is showing - bound two-way to the popup.</summary>
@@ -315,6 +392,8 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
             if (!SetProperty(ref _isOpen, value)) return;
             // Opened after a tab or search change: the total is worked out now, not when the ticks last moved.
             if (value) OnPropertyChanged(nameof(ResultSummary));
+            // Reopened, the whole list again.
+            else FindText = string.Empty;
         }
     }
 
@@ -325,7 +404,7 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
     /// "Showing 31 of 112": what the ticks did. One number worked out when it is asked for, not a count on
     /// every option, so it can't be misread as a different group's total and costs one pass over the list.
     /// </summary>
-    public string ResultSummary
+    public virtual string ResultSummary
     {
         get
         {
@@ -419,7 +498,7 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
     /// count has to travel on the button's own automation name instead.
     /// </summary>
     public string AccessibleName => $"Filter {NounPlural}. {ActiveFilterSummary}.";
-    public string ActiveFilterSummary => ActiveFilterCount switch
+    public virtual string ActiveFilterSummary => ActiveFilterCount switch
     {
         0 => "No filters",
         1 => "1 filter active",
@@ -500,11 +579,11 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
     private void SaveCurrent()
     {
         if (!HasActiveFilters) return;
-        string name = NormalizeName(PromptForName?.Invoke());
+        string name = NormalizeName(PromptForName());
         if (name.Length == 0) return;
 
         var existing = SavedFilters.FirstOrDefault(s => SameName(s.Name, name));
-        if (existing != null && ConfirmReplace != null &&
+        if (existing != null &&
             !ConfirmReplace(existing.Name, Describe(existing.Keys), Describe(KeysOf(ReachableOptions))))
         {
             return;
@@ -564,7 +643,7 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
 
     private void DeleteSaved(SavedFilterItem item)
     {
-        if (ConfirmDelete != null && !ConfirmDelete(item.Name)) return;
+        if (!ConfirmDelete(item.Name)) return;
         if (!SavedFilters.Remove(item)) return;
         if (SameName(_appliedSavedName ?? string.Empty, item.Name)) _appliedSavedName = null;
         RefreshSavedState();

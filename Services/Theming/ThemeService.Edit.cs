@@ -67,7 +67,7 @@ public sealed partial class ThemeService
         {
             Undo(made.ToArray());
             LoggingService.Warn("Theme", $"Saving the theme failed: {ex.Message}");
-            return new ThemeSaveOutcome(false, "The theme could not be saved: " + ex.Message, null);
+            return new ThemeSaveOutcome(false, "The theme couldn't be saved. The log has the details.", null);
         }
     }
 
@@ -136,7 +136,7 @@ public sealed partial class ThemeService
 
         // The edit has to read back as exactly what was asked, or nothing is written.
         if (edited == null || !ReadsBackAs(edited, baseName, path, r, image))
-            return new ThemeSaveOutcome(false, "The theme file could not be changed safely, so nothing was changed. You can edit the file yourself.", null);
+            return new ThemeSaveOutcome(false, "The theme file couldn't be changed safely, so nothing was changed. You can edit the file yourself.", null);
 
         WriteWhole(path, edited);
         WatchUserThemes();
@@ -147,7 +147,7 @@ public sealed partial class ThemeService
     private ThemeSaveOutcome SaveNew(ThemeEditRequest r, List<string> made)
     {
         string? name = CleanThemeName(r.Name, out string? error);
-        if (name == null) return new ThemeSaveOutcome(false, error ?? "Give the theme a name.", null);
+        if (name == null) return new ThemeSaveOutcome(false, error ?? "Type a name for the theme.", null);
 
         string directory = ThemeCatalog.UserThemesDirectory;
         Directory.CreateDirectory(directory);
@@ -165,7 +165,7 @@ public sealed partial class ThemeService
                 string target = Path.Combine(directory, kept);
                 // The editor showed this picture, so a theme saved without it would not be what was asked for.
                 if (!CopyPicture(resolved, target))
-                    return new ThemeSaveOutcome(false, "The theme's picture could not be copied, so nothing was saved. Remove the picture or choose another, then save again.", null);
+                    return new ThemeSaveOutcome(false, "The theme's picture couldn't be copied, so nothing was saved. Remove the picture or choose another, then save again.", null);
                 made.Add(target);
                 background = (kept, r.Strength);
                 break;
@@ -173,7 +173,7 @@ public sealed partial class ThemeService
 
         string text = ThemeFileTemplate.Write(name, r.Palette, r.IsDark, background, r.Position, r.ShapeSet, r.TextSize, r.Font);
         if (!ReadsBackAs(text, name, path, r with { Name = name }, background?.Image ?? ThemeBackground.None))
-            return new ThemeSaveOutcome(false, "The theme file could not be written safely, so nothing was saved.", null);
+            return new ThemeSaveOutcome(false, "The theme file couldn't be written safely, so nothing was saved.", null);
 
         WriteWhole(path, text);
         WatchUserThemes();
@@ -241,7 +241,7 @@ public sealed partial class ThemeService
     {
         error = null;
         name = new string(name.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).ToArray()).Trim();
-        if (name.Length == 0) { error = "Give the theme a name."; return null; }
+        if (name.Length == 0) { error = "Type a name for the theme."; return null; }
         // CON, NUL, COM1 ... (with any extension) are devices to Windows: the file would be "saved" nowhere.
         if (System.Text.RegularExpressions.Regex.IsMatch(name.Split('.')[0].TrimEnd(), "^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
         { error = $"Windows reserves \"{name}\" for a device; choose another name."; return null; }

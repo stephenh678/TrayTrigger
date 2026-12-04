@@ -97,7 +97,7 @@ public class ToolLauncherService
                 return new ToolLaunchResult(ToolLaunchOutcome.Cancelled);
             }
             LoggingService.Error("ToolLauncher", $"Failed to start tool '{tool.Name}': {ex.Message}", ex);
-            return new ToolLaunchResult(ToolLaunchOutcome.Failed, ex.Message);
+            return new ToolLaunchResult(ToolLaunchOutcome.Failed, "Windows couldn't start it. The log has the details.");
         }
     }
 
@@ -125,7 +125,7 @@ public class ToolLauncherService
         catch (Exception ex)
         {
             LoggingService.Error("ToolLauncher", $"Failed to start Store app tool '{tool.Name}': {ex.Message}", ex);
-            return new ToolLaunchResult(ToolLaunchOutcome.Failed, ex.Message);
+            return new ToolLaunchResult(ToolLaunchOutcome.Failed, "Windows couldn't start it. The log has the details.");
         }
     }
 

@@ -100,7 +100,7 @@ public class CrashReportTests : IDisposable
         string start = CrashReport.Message(atStart: true, @"C:\Users\me\AppData\Local\TrayTrigger\crash.log");
         string stop = CrashReport.Message(atStart: false, @"C:\Users\me\AppData\Local\TrayTrigger\crash.log");
 
-        Assert.Contains("could not start", start);
+        Assert.Contains("couldn't start", start);
         Assert.Contains("stopped unexpectedly", stop);
         Assert.Contains(@"C:\Users\me\AppData\Local\TrayTrigger\crash.log", start);
         Assert.Contains("send that file", start);
@@ -127,7 +127,7 @@ public class CrashReportTests : IDisposable
     {
         string message = CrashReport.Message(atStart: true, null);
 
-        Assert.Contains("could not be saved", message);
+        Assert.Contains("couldn't be saved", message);
         Assert.DoesNotContain("send that file", message);
     }
 }

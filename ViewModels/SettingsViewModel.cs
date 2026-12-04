@@ -32,7 +32,7 @@ public enum SettingsCategoryTab
 /// Dedicated ViewModel encapsulating all application settings, diagnostic logging,
 /// and external integration preferences.
 /// </summary>
-public partial class SettingsViewModel : ViewModelBase
+public partial class SettingsViewModel : StatusPageViewModel
 {
     private readonly AppSettings _settings;
     private readonly StorageService _storageService;
@@ -111,12 +111,6 @@ public partial class SettingsViewModel : ViewModelBase
     public bool ShowPerformanceTweaksSection => SelectedTab == SettingsCategoryTab.PerformanceTweaks;
     public bool ShowDiagnosticsSection => SelectedTab == SettingsCategoryTab.Diagnostics;
 
-    private string _statusMessage = string.Empty;
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set { if (SetProperty(ref _statusMessage, value)) LoggingService.Shown("Settings status", value); }
-    }
 
     public ObservableCollection<string> TraySortOptions { get; } = new()
     {
@@ -279,6 +273,7 @@ public partial class SettingsViewModel : ViewModelBase
         Func<DetectedLauncher, (int Total, int Hidden)>? getPlatformGameCount = null,
         Func<DetectedLauncher, int>? removePlatformGames = null,
         Action? onProfileTweaksReset = null)
+        : base("Settings")
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
@@ -836,7 +831,7 @@ public partial class SettingsViewModel : ViewModelBase
                 AutoSaveSettings();
                 if (value)
                 {
-                    _ = _onRequestEnrichLibrary?.Invoke(false);
+                    _onRequestEnrichLibrary?.Invoke(false).LogFailures("Settings");
                 }
             }
         }
@@ -1109,7 +1104,7 @@ public partial class SettingsViewModel : ViewModelBase
                 OnPropertyChanged();
                 AutoSaveSettings();
                 // First time on: put the examples and README where Browse will land.
-                if (value) _ = Task.Run(() => ScriptLibrary.EnsureInstalled());
+                if (value) Task.Run(() => ScriptLibrary.EnsureInstalled()).LogFailures("Settings");
             }
         }
     }

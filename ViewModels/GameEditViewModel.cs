@@ -26,7 +26,7 @@ public enum GameEditSection
     Scripts
 }
 
-public partial class GameEditViewModel : ViewModelBase
+public partial class GameEditViewModel : StatusPageViewModel
 {
     private readonly IconExtractorService _iconExtractorService;
     private readonly Func<PerformanceProfileMode, IReadOnlyList<ProfileTweakToggleViewModel>>? _profileTweaks;
@@ -66,42 +66,7 @@ public partial class GameEditViewModel : ViewModelBase
     private string? _customCoverPath;
     private string? _fetchedCoverPath;
     private BitmapImage? _coverPreview;
-    private string? _statusMessage;
 
-    public string? StatusMessage
-    {
-        get => _statusMessage;
-        set
-        {
-            if (_statusMessage != value)
-            {
-                _statusMessage = value;
-                LoggingService.Shown("Edit Game status", value);
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasStatusMessage));
-            }
-            // Any new message is news until ShowProblem says otherwise.
-            if (_statusIsProblem)
-            {
-                _statusIsProblem = false;
-                OnPropertyChanged(nameof(StatusIsProblem));
-            }
-        }
-    }
-
-    public bool HasStatusMessage => !string.IsNullOrWhiteSpace(_statusMessage);
-
-    private bool _statusIsProblem;
-
-    /// <summary>The footer's message is a failure (a refused save, a look-up that errored), shown in the problem colour, not the accent.</summary>
-    public bool StatusIsProblem => _statusIsProblem;
-
-    private void ShowProblem(string message)
-    {
-        StatusMessage = message;
-        _statusIsProblem = true;
-        OnPropertyChanged(nameof(StatusIsProblem));
-    }
 
     public GameEntry SourceGame { get; }
     public bool IsNewGame { get; }
@@ -127,6 +92,7 @@ public partial class GameEditViewModel : ViewModelBase
         Func<string, string?>? validateNewCollection = null,
         Action<GameEntry, IReadOnlyList<string>, IReadOnlyList<string>>? applyCollections = null,
         Func<string, string?>? validateNewCategory = null)
+        : base("Edit Game")
     {
         SourceGame = game;
         _scriptDefaults = scriptDefaults;
@@ -274,7 +240,7 @@ public partial class GameEditViewModel : ViewModelBase
     public string Name
     {
         get => _name;
-        set { _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeadingText)); }
+        set { _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(HeadingText)); ClearFieldError(EditField.Title); }
     }
 
     public string ExecutablePath
@@ -384,8 +350,8 @@ public partial class GameEditViewModel : ViewModelBase
     public bool CanExpandProfileSummary => ProfileSummaryLines.Count > ProfileSummaryCollapsedLines + 1;
 
     public string ProfileSummaryToggleText => _showAllProfileLines
-        ? "Show fewer"
-        : $"Show {ProfileSummaryLines.Count - ProfileSummaryCollapsedLines} more";
+        ? "Show Fewer"
+        : $"Show {ProfileSummaryLines.Count - ProfileSummaryCollapsedLines} More";
 
     public ICommand ToggleProfileSummaryCommand => _toggleProfileSummaryCommand ??= new RelayCommand(() =>
     {
@@ -498,6 +464,13 @@ public partial class GameEditViewModel : ViewModelBase
     {
         SetFieldError(null);
 
+        // A game needs a title to be found by: the same answer Rename Game gives.
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            RejectField(EditField.Title, "Type a title for the game.");
+            return;
+        }
+
         // Scripts are validated at save time rather than silently skipped at launch, so a typo
         // or an unsupported file type is caught while the user is still looking at the field.
         string? preLaunchProblem = ValidateScriptPath(PreLaunchScriptPath, "Pre-launch");
@@ -516,7 +489,7 @@ public partial class GameEditViewModel : ViewModelBase
         string trimmedAppId = SteamAppId?.Trim() ?? string.Empty;
         if (trimmedAppId.Length > 0 && !UrlProtocolHelper.IsValidSteamAppId(trimmedAppId))
         {
-            RejectField(EditField.SteamAppId, "Steam App ID must be numeric (e.g. 1245620), or leave it blank.");
+            RejectField(EditField.SteamAppId, "A Steam App ID is a number, like 1245620. Leave the box empty for none.");
             return;
         }
 
@@ -540,12 +513,6 @@ public partial class GameEditViewModel : ViewModelBase
                 RejectField(EditField.CpuCoresDelay, $"The wait before setting CPU cores must be a whole number of seconds between 0 and {CpuTopologyService.MaxDelaySeconds}.");
                 return;
             }
-        }
-
-        // Only now that nothing can refuse the save: a refused one leaves the box as it was typed.
-        if (string.IsNullOrWhiteSpace(Name))
-        {
-            Name = "Unnamed Game";
         }
 
         var settingsBefore = LibraryChanges.Capture(SourceGame);

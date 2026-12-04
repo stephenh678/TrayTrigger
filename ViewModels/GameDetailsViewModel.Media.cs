@@ -120,7 +120,7 @@ public partial class GameDetailsViewModel
     {
         if (MediaAppId == null || !IsMediaOutdated || IsLoading || _steamRevalidations > 0) return;
         _forceSteamRefresh = true;
-        _ = LoadDetailsAsync();
+        LoadDetailsAsync().LogFailures("GameDetails");
     }
 
     /// <summary>The tab has nothing to show yet, or at all: it shows <see cref="MediaMessage"/> instead of the cards.</summary>
@@ -135,7 +135,7 @@ public partial class GameDetailsViewModel
             if (IsMediaLoading) return "Getting trailers and screenshots from Steam...";
             // A copy saved before the Media tab that Steam couldn't be asked to replace: it says nothing about Steam's media.
             if (MediaAppId != null && IsMediaOutdated)
-                return "Steam couldn't be reached for this game's trailers and screenshots. Check your connection, then open this tab again.";
+                return "Couldn't reach Steam for this game's trailers and screenshots. Check your internet connection, then open this tab again.";
             if (MediaAppId != null) return "Steam has no trailers or screenshots for this game.";
             // No Steam listing on show: not matched to one, or Steam couldn't be reached. The Overview's notice says which,
             // with Steam as its source (with RAWG it shows no Steam notice, and its Change Match searches RAWG).
@@ -292,7 +292,7 @@ public partial class GameDetailsViewModel
         foreach (var tile in tiles.ToList())
         {
             shown.Add(tile);
-            if (appId != null) _ = LoadThumbnailAsync(appId, tile);
+            if (appId != null) LoadThumbnailAsync(appId, tile).LogFailures("GameDetails");
         }
     }
 
@@ -450,7 +450,7 @@ public partial class GameDetailsViewModel
         var tile = _allScreenshots[_viewerIndex];
         ViewerImage = tile.Thumbnail;
         OnPropertyChanged(nameof(ViewerCaption));
-        _ = LoadViewerImageAsync(tile, ++_viewerLoad);
+        LoadViewerImageAsync(tile, ++_viewerLoad).LogFailures("GameDetails");
     }
 
     private async Task LoadViewerImageAsync(MediaTileViewModel tile, int load)

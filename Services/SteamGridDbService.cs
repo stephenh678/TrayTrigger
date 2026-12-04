@@ -24,19 +24,9 @@ public class SteamGridDbService
     /// <summary>Where a signed-in user finds their API key - the "Get free key" buttons open it.</summary>
     public const string KeyPageUrl = "https://www.steamgriddb.com/profile/preferences/api";
 
-    // No client-wide Timeout: it would also cap the grid image download below, which needs
-    // longer than the JSON lookup call. Each call applies its own per-request timeout instead.
-    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(15),
-        EnableMultipleHttp2Connections = true
-    })
-    {
-        // Everything these calls fetch is buffered in memory. JSON is kilobytes and a poster a few
-        // megabytes, so a response past this is a broken or hostile server, not a bigger image.
-        MaxResponseContentBufferSize = MetadataHttpLimits.MaxResponseBytes,
-        Timeout = Timeout.InfiniteTimeSpan
-    };
+    // Each call applies its own per-request timeout (the JSON lookup is shorter than the grid image download);
+    // the client's own is only the backstop, MetadataHttpLimits.MaxRequestTime.
+    private static readonly HttpClient HttpClient = MetadataHttpLimits.CreateClient();
 
     private static readonly TimeSpan JsonCallTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ImageDownloadTimeout = TimeSpan.FromSeconds(30);

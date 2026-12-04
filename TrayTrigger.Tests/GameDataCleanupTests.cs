@@ -256,7 +256,7 @@ public class GameDataCleanupTests : IDisposable
         Assert.True(FilesExist(alpha), "Undo must still be able to bring the art back.");
         Assert.True(FilesExist(bravo));
 
-        library.UndoDelete();
+        library.UndoRemove();
         Assert.Equal(3, library.Games.Count);
         Assert.True(FilesExist(alpha));
 
@@ -275,7 +275,7 @@ public class GameDataCleanupTests : IDisposable
         Assert.False(library.IsUndoToastVisible);
 
         // Nothing left to undo, and finalizing again is harmless.
-        library.UndoDelete();
+        library.UndoRemove();
         library.FinalizePendingRemoval();
         Assert.Single(library.Games);
     });
@@ -324,7 +324,7 @@ public class GameDataCleanupTests : IDisposable
         int saves = driver.SaveCount;
 
         RemoveSelected(library, alpha);
-        library.UndoDelete();
+        library.UndoRemove();
         library.FinalizePendingRemoval();
 
         Assert.Equal(saves, driver.SaveCount);
@@ -410,7 +410,7 @@ public class GameDataCleanupTests : IDisposable
         RemoveSelected(library, alpha);
         Assert.Single(storage.LoadPendingRemoval());
 
-        library.UndoDelete();
+        library.UndoRemove();
         Assert.Empty(storage.LoadPendingRemoval());
 
         RemoveSelected(library, library.Games.Single());

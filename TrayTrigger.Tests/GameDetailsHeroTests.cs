@@ -545,6 +545,29 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
+    public void SeeItInPlayStats_ClosesThePageThenOpensIt() => StaThread.Run(() =>
+    {
+        int opened = 0, closed = 0;
+        var played = Game();
+        played.CumulativePlaytimeMinutes = 90;
+        var vm = new GameDetailsViewModel(played, new SteamMetadataService(), new CatalogueSteamSearchService(), openPlayStatsAction: () => opened++);
+        vm.RequestClose += () => closed++;
+
+        Assert.True(vm.CanSeeInPlayStats);
+        Assert.True(vm.OpenPlayStatsCommand.CanExecute(null));
+        vm.OpenPlayStatsCommand.Execute(null);
+
+        Assert.Equal(1, closed);
+        Assert.Equal(1, opened);
+        Assert.False(Page(Game()).OpenPlayStatsCommand.CanExecute(null));
+
+        // Never played: Play Stats has nothing of it (it would open on every game), so there's no link.
+        var neverPlayed = new GameDetailsViewModel(Game(), new SteamMetadataService(), new CatalogueSteamSearchService(), openPlayStatsAction: () => opened++);
+        Assert.False(neverPlayed.CanSeeInPlayStats);
+        Assert.False(neverPlayed.OpenPlayStatsCommand.CanExecute(null));
+    });
+
+    [Fact]
     public void TheLastSession_IsKeptShort_TheRestIsInActivity() => StaThread.Run(() =>
     {
         Directory.CreateDirectory(_root);

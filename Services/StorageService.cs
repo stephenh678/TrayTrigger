@@ -240,7 +240,7 @@ public class StorageService : IProfileSnapshotStore
                     LoggingService.Warn("Storage", $"Primary games.json failed to parse: {ex.Message}. Attempting backup recovery...");
                     string archivePath = ArchiveCorruptFile(_gamesFilePath);
                     _gamesPrimaryUnreadableThisSession = true;
-                    GamesLoadWarning = $"Your game library file could not be read and a copy was kept at '{archivePath}'.";
+                    GamesLoadWarning = $"Your game library file couldn't be read and a copy was kept at '{archivePath}'.";
                 }
             }
 
@@ -268,14 +268,14 @@ public class StorageService : IProfileSnapshotStore
                     // rolling-backup copy.
                     string bakArchive = ArchiveCorruptFile(_gamesBakFilePath);
                     GamesLoadWarning = (GamesLoadWarning ?? string.Empty) +
-                        $" The backup could not be read either; a copy was kept at '{bakArchive}'.";
+                        $" The backup couldn't be read either; a copy was kept at '{bakArchive}'.";
                 }
             }
 
             LoggingService.Info("Storage", "No existing games library found. Initializing empty library.");
             if (_gamesPrimaryUnreadableThisSession)
             {
-                GamesLoadWarning += " Your library could not be recovered and was reset to empty.";
+                GamesLoadWarning += " Your library couldn't be recovered and was reset to empty.";
             }
             return new List<GameEntry>();
         }
@@ -424,7 +424,7 @@ public class StorageService : IProfileSnapshotStore
                     LoggingService.Warn("Storage", $"Primary tools.json failed to parse: {ex.Message}. Attempting backup recovery...");
                     string archivePath = ArchiveCorruptFile(ToolsFilePath);
                     _toolsPrimaryUnreadableThisSession = true;
-                    ToolsLoadWarning = $"Your tools file could not be read and a copy was kept at '{archivePath}'.";
+                    ToolsLoadWarning = $"Your tools file couldn't be read and a copy was kept at '{archivePath}'.";
                 }
             }
 
@@ -444,13 +444,13 @@ public class StorageService : IProfileSnapshotStore
                     LoggingService.Error("Storage", $"Backup tools.json.bak failed to parse: {ex.Message}", ex);
                     string bakArchive = ArchiveCorruptFile(ToolsBakFilePath);
                     ToolsLoadWarning = (ToolsLoadWarning ?? string.Empty) +
-                        $" The backup could not be read either; a copy was kept at '{bakArchive}'.";
+                        $" The backup couldn't be read either; a copy was kept at '{bakArchive}'.";
                 }
             }
 
             if (_toolsPrimaryUnreadableThisSession)
             {
-                ToolsLoadWarning += " Your tools could not be recovered and the list was reset to empty.";
+                ToolsLoadWarning += " Your tools couldn't be recovered and the list was reset to empty.";
             }
             return new List<ToolEntry>();
         }
@@ -540,7 +540,7 @@ public class StorageService : IProfileSnapshotStore
                     LoggingService.Warn("Storage", $"Primary settings.json failed to parse: {ex.Message}. Attempting backup recovery...");
                     string archivePath = ArchiveCorruptFile(_settingsFilePath);
                     _settingsPrimaryUnreadableThisSession = true;
-                    SettingsLoadWarning = $"Your settings file could not be read and a copy was kept at '{archivePath}'.";
+                    SettingsLoadWarning = $"Your settings file couldn't be read and a copy was kept at '{archivePath}'.";
                 }
             }
 
@@ -566,13 +566,13 @@ public class StorageService : IProfileSnapshotStore
                     // overwrites the last trace of the user's settings.
                     string bakArchive = ArchiveCorruptFile(_settingsBakFilePath);
                     SettingsLoadWarning = (SettingsLoadWarning ?? string.Empty) +
-                        $" The backup could not be read either; a copy was kept at '{bakArchive}'.";
+                        $" The backup couldn't be read either; a copy was kept at '{bakArchive}'.";
                 }
             }
 
             if (_settingsPrimaryUnreadableThisSession)
             {
-                SettingsLoadWarning += " Your settings could not be recovered and were reset to defaults.";
+                SettingsLoadWarning += " Your settings couldn't be recovered and were reset to defaults.";
             }
             var defaultSettings = new AppSettings();
             SaveSettings(defaultSettings);

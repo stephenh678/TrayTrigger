@@ -8,30 +8,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using TrayTrigger.Services;
+using TrayTrigger.ViewModels;
 
 namespace TrayTrigger.Views;
-
-/// <summary>One search result in the match picker, source-agnostic: a stable id (Steam App ID or
-/// RAWG id as a string), the title, and a one-line subtitle (year/platforms, or the App ID).</summary>
-public sealed record MatchPickerHit(string Id, string Name, string Subtitle);
-
-/// <summary>Outcome of one picker search: the hits, plus a message to show when there are none
-/// (bad key, offline, nothing found).</summary>
-public sealed record MatchPickerResult(List<MatchPickerHit> Hits, string? EmptyMessage);
-
-/// <summary>Row wrapper: a hit plus whether it is the game's current match.</summary>
-public sealed class MatchPickerItem
-{
-    public MatchPickerHit Hit { get; }
-    public bool IsCurrent { get; }
-    public Visibility CurrentVisibility => IsCurrent ? Visibility.Visible : Visibility.Collapsed;
-
-    public MatchPickerItem(MatchPickerHit hit, bool isCurrent)
-    {
-        Hit = hit;
-        IsCurrent = isCurrent;
-    }
-}
 
 /// <summary>
 /// "Change Match" - a live title search the user drives by hand when the automatic name match
@@ -128,7 +107,7 @@ public partial class GameMatchPickerDialog : Window
             catch (Exception ex)
             {
                 LoggingService.Warn("GameMatchPickerDialog", $"Search for '{query}' failed: {ex.Message}");
-                result = new MatchPickerResult(new List<MatchPickerHit>(), "Search failed. Check your internet connection and try again.");
+                result = new MatchPickerResult(new List<MatchPickerHit>(), "Couldn't search. Check your internet connection and try again.");
             }
 
             if (cts.IsCancellationRequested)

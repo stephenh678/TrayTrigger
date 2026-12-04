@@ -64,9 +64,9 @@ public partial class NoteBar : UserControl
     /// <summary>The icon (Segoe MDL2: info, light bulb, warning) and the text color for the kind.</summary>
     internal static (string Glyph, string Brush) Look(NoteKind kind) => kind switch
     {
-        NoteKind.Tip => ("", "BrushWarning"),
-        NoteKind.Warning => ("", "BrushWarning"),
-        _ => ("", "BrushAccentText"),
+        NoteKind.Tip => (Glyphs.Lightbulb, "BrushWarning"),
+        NoteKind.Warning => (Glyphs.Warning, "BrushWarning"),
+        _ => (Glyphs.Info, "BrushAccentText"),
     };
 
     private void ShowKind(NoteKind kind)

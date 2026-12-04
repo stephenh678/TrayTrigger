@@ -31,7 +31,7 @@ public static class TrailerPage
     public const string KeyEscape = "Escape", KeyPrevious = "ArrowLeft", KeyNext = "ArrowRight", KeyFullScreen = "f";
 
     /// <summary>Test seam: opens the written page. The real one is the default browser, through ShellOpen.</summary>
-    internal static Func<string, bool> OpenPage { get; set; } = path => ShellOpen.Open(path, "SteamMedia", "a trailer page");
+    internal static Func<string, bool> OpenPage { get; set; } = path => ShellOpen.Open(path, "SteamMedia", "the trailer page", quiet: true);
 
     /// <summary>
     /// Writes the trailer's page and opens it in the browser. False, and nothing opened, for a stream that isn't on

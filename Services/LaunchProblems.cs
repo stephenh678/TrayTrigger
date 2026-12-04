@@ -32,7 +32,7 @@ internal static class LaunchProblems
             "Steam never reported the game running" => "Steam never reported it running",
             "game process never appeared" => "its process never appeared",
             "no process handle returned" => "Windows gave TrayTrigger no process to follow",
-            "no Steam AppId to track" => "it has no Steam App ID to follow",
+            "no Steam App ID to track" => "it has no Steam App ID to follow",
             "no install directory to track" => "TrayTrigger has no install folder to follow it in",
             _ => null,
         };

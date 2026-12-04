@@ -3,6 +3,7 @@ using System.Collections;
 using System.Windows.Data;
 using System.Windows.Input;
 using TrayTrigger.Models;
+using TrayTrigger.Views;
 
 namespace TrayTrigger.ViewModels;
 
@@ -76,7 +77,7 @@ public partial class LibraryViewModel
     public bool IsSortAscending => IsNaturallyAscending(SelectedSortOption) ^ IsSortReversed;
 
     /// <summary>The button beside the sort box: Segoe's Up or Down arrow for the order as it runs now.</summary>
-    public string SortDirectionGlyph => IsSortAscending ? "" : "";
+    public string SortDirectionGlyph => IsSortAscending ? Glyphs.Up : Glyphs.Down;
     public string SortDirectionToolTip => IsSortAscending ? "Ascending order. Click to reverse it" : "Descending order. Click to reverse it";
 
     public string TitleSortArrow => ArrowFor(ColumnTitle);

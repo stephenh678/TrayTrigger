@@ -187,7 +187,7 @@ public class AmazonScannerService
         return match.Success ? match.Groups["id"].Value : null;
     }
 
-    /// <summary>The exe <c>fuel.json</c> names (see <see cref="ReadFuel"/>), or null.</summary>
+    /// <summary>Exposed for tests: the exe <c>fuel.json</c> names (see <see cref="ReadFuel"/>), or null.</summary>
     internal static string? ReadFuelExe(string installDir) => ReadFuel(installDir)?.Exe;
 
     /// <summary>

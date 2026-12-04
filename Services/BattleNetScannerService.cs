@@ -222,7 +222,7 @@ public partial class BattleNetScannerService
 
             detail = ambiguous
                 ? $"claimed by several products in Battle.net's catalog ({string.Join(", ", catalog.Owners[uid])})"
-                : $"not in Battle.net's catalog ({catalog.CatalogFiles} catalog file(s) read)";
+                : $"not in Battle.net's catalog ({EnglishText.Count(catalog.CatalogFiles, "catalog file")} read)";
         }
         else
         {

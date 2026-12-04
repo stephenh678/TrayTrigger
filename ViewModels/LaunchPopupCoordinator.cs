@@ -433,7 +433,7 @@ public sealed class LaunchPopupCoordinator : ILaunchPopup, IDisposable
         }
         catch (Exception ex)
         {
-            LoggingService.Warn("LaunchPopup", $"Launch popup action failed: {ex.Message}");
+            LoggingService.Error("LaunchPopup", $"Launch popup action failed: {ex.Message}");
         }
     }
 

@@ -218,7 +218,7 @@ public partial class HotkeyManager : IDisposable
             }
         }
 
-        string tools = toolCount > 0 ? $", {toolCount} tool hotkey(s)" : string.Empty;
+        string tools = toolCount > 0 ? $", {EnglishText.Count(toolCount, "tool hotkey")}" : string.Empty;
         LoggingService.Info("HotkeyManager", $"Hotkey registration complete: window={(_isManageHotkeyRegistered ? "on" : "off")}, {gameCount} game hotkey(s){tools} active.");
     }
 

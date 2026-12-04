@@ -75,7 +75,7 @@ public partial class LibraryViewModel
         if (p is PerformanceProfileMode mode) BatchSetProfile(mode);
     });
     private ICommand? _cmdBatchRefreshMetadataCommand;
-    public ICommand BatchRefreshMetadataCommand => _cmdBatchRefreshMetadataCommand ??= new RelayCommand(() => _ = BatchRefreshMetadataAsync());
+    public ICommand BatchRefreshMetadataCommand => _cmdBatchRefreshMetadataCommand ??= new AsyncRelayCommand(BatchRefreshMetadataAsync);
     private ICommand? _cmdBatchRunAsAdminCommand;
     public ICommand BatchRunAsAdminCommand => _cmdBatchRunAsAdminCommand ??= new RelayCommand(BatchToggleRunAsAdmin);
     private ICommand? _cmdBatchCloseLauncherCommand;
@@ -83,7 +83,7 @@ public partial class LibraryViewModel
     private ICommand? _cmdBatchDlssOverrideCommand;
     /// <summary>The batch menu's DLSS Override; refuses a second click while a batch is running.</summary>
     public ICommand BatchDlssOverrideCommand => _cmdBatchDlssOverrideCommand ??= new RelayCommand(
-        () => _ = BatchToggleDlssOverrideAsync(), () => !_isBatchDlssRunning);
+        () => BatchToggleDlssOverrideAsync().LogFailures("Library"), () => !_isBatchDlssRunning);
     private ICommand? _cmdBatchSetCpuAffinityCommand;
     /// <summary>Parameter: a <see cref="CpuAffinityMode"/> (from the batch menu's radio items).</summary>
     public ICommand BatchSetCpuAffinityCommand => _cmdBatchSetCpuAffinityCommand ??= new RelayCommand(p =>
@@ -176,7 +176,7 @@ public partial class LibraryViewModel
         RefreshAfterQuickSetting();
         LoggingService.Info("Library", $"{cards.Count} game(s) performance profile set to {mode} (batch).");
         PerformanceActivity.GamesChanged(changed, mode);
-        StatusMessage = $"Set Performance Profile of {cards.Count} game(s) to {mode}";
+        StatusMessage = $"Set the Performance Profile of {EnglishText.Count(cards.Count, "game")} to {mode}.";
         NotifySelectionChanged();
     }
 
@@ -199,8 +199,8 @@ public partial class LibraryViewModel
         LoggingService.Info("Library", $"{cards.Count} game(s) CPU cores set to {mode} (batch).");
         PerformanceActivity.GamesChanged(changed, mode);
         StatusMessage = mode == CpuAffinityMode.Default
-            ? $"Set {cards.Count} game(s) back to all cores"
-            : $"Set CPU Cores of {cards.Count} game(s) to {CpuTopology.MenuLabel(mode)}";
+            ? $"Set {EnglishText.Count(cards.Count, "game")} back to all cores"
+            : $"Set CPU Cores of {EnglishText.Count(cards.Count, "game")} to {CpuTopology.MenuLabel(mode)}";
         NotifySelectionChanged();
     }
 
@@ -223,8 +223,8 @@ public partial class LibraryViewModel
         SaveGamesOnly();
         LoggingService.Info("Library", $"{cards.Count} game(s) set to {(target ? "run elevated" : "run normally")} (batch).");
         StatusMessage = target
-            ? $"{cards.Count} game(s) will now run as administrator"
-            : $"{cards.Count} game(s) will no longer run as administrator";
+            ? $"{EnglishText.Count(cards.Count, "game")} will now run as administrator"
+            : $"{EnglishText.Count(cards.Count, "game")} will no longer run as administrator";
         NotifySelectionChanged();
     }
 
@@ -241,8 +241,8 @@ public partial class LibraryViewModel
         SaveGamesOnly();
         LoggingService.Info("Library", $"{cards.Count} game(s) set to {(target ? "close" : "leave")} their launcher after exit (batch).");
         StatusMessage = target
-            ? $"{cards.Count} game(s) will close their launcher after exit"
-            : $"{cards.Count} game(s) will leave their launcher running";
+            ? $"{EnglishText.Count(cards.Count, "game")} will close their launcher after exit"
+            : $"{EnglishText.Count(cards.Count, "game")} will leave their launcher running";
         NotifySelectionChanged();
     }
 
@@ -257,7 +257,7 @@ public partial class LibraryViewModel
         foreach (var card in cards)
         {
             done++;
-            StatusMessage = $"Refreshing poster & metadata ({done} of {cards.Count}): {card.Name}...";
+            StatusMessage = $"Refreshing poster & game info ({done} of {cards.Count}): \"{card.Name}\"...";
             try
             {
                 await RefreshGameMetadataAsync(card);
@@ -265,13 +265,12 @@ public partial class LibraryViewModel
             catch (Exception ex)
             {
                 failed++;
-                LoggingService.Warn("Library", $"Batch refresh failed for '{card.Name}': {ex.Message}");
+                LoggingService.Error("Library", $"Batch refresh failed for '{card.Name}': {ex.Message}");
             }
         }
         LoggingService.Info("Library", $"Batch refresh finished: {cards.Count - failed} of {cards.Count} game(s) refreshed.");
-        StatusMessage = failed == 0
-            ? $"Refreshed poster & metadata for {cards.Count} game(s)"
-            : $"Refreshed {cards.Count - failed} of {cards.Count} game(s); {failed} failed (see log)";
+        if (failed == 0) StatusMessage = $"Refreshed poster & game info for {EnglishText.Count(cards.Count, "game")}.";
+        else ShowProblem($"Refreshed {cards.Count - failed} of {EnglishText.Count(cards.Count, "game")}. Couldn't refresh {failed}. The log has the details.");
     }
 
     /// <summary>Plain click: Details, as always - and, Explorer-style, it drops any multi-selection.</summary>
@@ -349,7 +348,7 @@ public partial class LibraryViewModel
         SaveLibrary();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"{cards.Count} game(s) favorite: {(makeFavorite ? "on" : "off")} (batch).");
-        StatusMessage = makeFavorite ? $"Added {cards.Count} game(s) to Favorites" : $"Removed {cards.Count} game(s) from Favorites";
+        StatusMessage = makeFavorite ? $"Added {EnglishText.Count(cards.Count, "game")} to Favorites." : $"Removed {EnglishText.Count(cards.Count, "game")} from Favorites.";
         NotifySelectionChanged();
     }
 
@@ -368,7 +367,7 @@ public partial class LibraryViewModel
         RebuildCategories();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"{cards.Count} game(s) hidden: {(hide ? "on" : "off")} (batch).");
-        StatusMessage = hide ? $"Hid {cards.Count} game(s)" : $"Unhid {cards.Count} game(s)";
+        StatusMessage = hide ? $"Hid {EnglishText.Count(cards.Count, "game")}." : $"Unhid {EnglishText.Count(cards.Count, "game")}.";
         NotifySelectionChanged();
     }
 
@@ -390,7 +389,7 @@ public partial class LibraryViewModel
         SaveLibrary();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"{cards.Count} game(s) category changed to '{newCategory}' (batch).");
-        StatusMessage = $"Set category of {cards.Count} game(s) to {newCategory}";
+        StatusMessage = $"Set the category of {EnglishText.Count(cards.Count, "game")} to {newCategory}.";
         NotifySelectionChanged();
     }
 
@@ -399,7 +398,7 @@ public partial class LibraryViewModel
     {
         Window? owner = WindowHelper.ActiveOwner();
         string what = cards.Count == 1 ? $"\"{cards[0].Name}\"" : $"these {cards.Count} games";
-        return ModernDialog.ConfirmDelete(
+        return DialogHost.Current.ConfirmDelete(
             owner,
             "Remove from Library",
             $"Are you sure you want to remove {what} from your library?",

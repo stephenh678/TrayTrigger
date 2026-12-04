@@ -22,8 +22,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock x:Name="HeadingTextBlock" Text="Collections" FontSize="{DynamicResource FontSizeTitle}" FontWeight="Normal"
-                       Foreground="{DynamicResource BrushTextPrimary}" FontFamily="{DynamicResource AppFont}"/>
+            <TextBlock Style="{StaticResource DialogTitle}" x:Name="HeadingTextBlock" Text="Collections"/>
             <TextBlock Style="{StaticResource DescriptionText}" x:Name="PromptTextBlock" FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
         </StackPanel>
 
@@ -35,8 +34,7 @@
                 <ComboBox x:Name="NameComboBox" Style="{StaticResource ModernComboBox}" IsEditable="True" KeyboardNavigation.TabIndex="1"
                           AutomationProperties.Name="Collection name" PreviewKeyDown="NameComboBox_PreviewKeyDown"/>
             </DockPanel>
-            <TextBlock x:Name="ErrorTextBlock" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0"
-                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}"/>
+            <TextBlock x:Name="ErrorTextBlock" Style="{StaticResource FieldErrorText}" Margin="0,6,0,0"/>
         </StackPanel>
 
         <StackPanel Grid.Row="2" Margin="0,0,0,16">
@@ -81,9 +79,9 @@
             <Button x:Name="LearnMoreButton" DockPanel.Dock="Left" Style="{StaticResource HelpLinkButton}"
                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/collections"/>
             <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="_Save" Click="SaveButton_Click" IsDefault="True"
-                    Style="{StaticResource ModernAccentButton}" MinWidth="90" Margin="10,0,0,0"/>
+                    Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="8,0,0,0"/>
             <Button DockPanel.Dock="Right" Content="_Cancel" Click="CancelButton_Click" IsCancel="True"
-                    Style="{StaticResource ModernOutlineButton}" MinWidth="75"/>
+                    Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
         </DockPanel>
     </Grid>
 </Window>

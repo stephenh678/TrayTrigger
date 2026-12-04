@@ -93,7 +93,8 @@ public class ActivityNewTests : IDisposable
         page.MarkAllReadCommand.Execute(null);
 
         Assert.False(page.HasNew);
-        Assert.False(page.MarkAllReadCommand.CanExecute(null)); // stays on the page, greyed out
+        Assert.True(page.MarkAllReadCommand.CanExecute(null)); // never greyed out; another press does nothing
+        page.MarkAllReadCommand.Execute(null);
         Assert.All(page.Groups, g => Assert.False(g.IsNew));
         Assert.Single(page.NeedsAttention);
         Assert.Equal(0, Service().NewCount); // saved

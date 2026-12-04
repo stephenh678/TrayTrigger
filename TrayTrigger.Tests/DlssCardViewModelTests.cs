@@ -296,7 +296,7 @@ public class DlssCardViewModelTests
     }
 
     [Fact]
-    public async Task WhenTheDriverRefuses_NothingIsRecordedAndTheReasonIsShown()
+    public async Task WhenTheDriverRefuses_NothingIsRecordedAndItIsSaidInTrayTriggersWords()
     {
         var driver = new FakeDrsBackend { SaveError = "NVAPI_ACCESS_DENIED" };
         driver.AddProfile("game.exe", "Test Game");
@@ -309,7 +309,9 @@ public class DlssCardViewModelTests
 
         Assert.False(card.OverrideEnabled);
         Assert.Empty(records);
-        Assert.Contains("NVAPI_ACCESS_DENIED", card.Status);
+        // The driver's own status goes to the log; the card says what didn't happen.
+        Assert.Equal("Couldn't apply the DLSS Override. The log has the details.", card.Status);
+        Assert.DoesNotContain("NVAPI", card.Status);
     }
 
     [Fact]

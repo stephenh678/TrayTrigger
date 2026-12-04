@@ -88,7 +88,7 @@ public partial class LibraryViewModel
         }
     }
 
-    /// <summary>Select mode's "Collections...", and a card's menu item: the window shows the dialog for these cards.</summary>
+    /// <summary>Select mode's "Collections...", and a card's menu item: MainViewModel opens Change Collections for these cards.</summary>
     public event Action<List<GameCardViewModel>>? RequestCollections;
 
     /// <summary>A collection was renamed (old name, new name): tools limited to it follow.</summary>
@@ -224,7 +224,7 @@ public partial class LibraryViewModel
         RebuildCollectionTabs();
         FilteredGames.Refresh();
         LoggingService.Info("Library", $"Collections changed for {cards.Count} game(s): added {toAdd.Count}, removed {toRemove.Count}.");
-        StatusMessage = cards.Count == 1 ? $"Updated collections for {cards[0].Name}" : $"Updated collections for {cards.Count} games";
+        StatusMessage = cards.Count == 1 ? $"Updated collections for \"{cards[0].Name}\"." : $"Updated collections for {cards.Count} games.";
         NotifySelectionChanged();
 
         // A collection exists while a game is in it: taking out its last game ends it, the same as deleting it. Tools
@@ -238,7 +238,9 @@ public partial class LibraryViewModel
     }
 
     /// <summary>Renames a collection on every game in it; returns what is wrong, or null when it was renamed.</summary>
-    public string? RenameCollection(string oldName, string newName)
+    /// <summary>What's wrong with renaming <paramref name="oldName"/> to <paramref name="newName"/>, or null when it can be:
+    /// Rename Collection shows it under the box before anything changes.</summary>
+    public string? RenameCollectionProblem(string oldName, string newName)
     {
         newName = newName?.Trim() ?? string.Empty;
         if (string.Equals(oldName, newName, StringComparison.Ordinal)) return null;
@@ -252,11 +254,16 @@ public partial class LibraryViewModel
             {
                 return $"There is already a collection called \"{newName}\".";
             }
+            return null;
         }
-        else if (newName.Length == 0 || newName.Length > MaxCollectionNameLength)
-        {
-            return ValidateNewCollectionName(newName);
-        }
+        return newName.Length == 0 || newName.Length > MaxCollectionNameLength ? ValidateNewCollectionName(newName) : null;
+    }
+
+    public string? RenameCollection(string oldName, string newName)
+    {
+        newName = newName?.Trim() ?? string.Empty;
+        if (string.Equals(oldName, newName, StringComparison.Ordinal)) return null;
+        if (RenameCollectionProblem(oldName, newName) is { } problem) return problem;
 
         foreach (var card in Games)
         {
@@ -280,7 +287,7 @@ public partial class LibraryViewModel
         FilteredGames.Refresh();
         CollectionRenamed?.Invoke(oldName, newName);
         LoggingService.Info("Library", $"Collection '{oldName}' renamed to '{newName}'.");
-        StatusMessage = $"Renamed collection to {newName}";
+        StatusMessage = $"Renamed the collection to \"{newName}\".";
         return null;
     }
 
@@ -299,6 +306,6 @@ public partial class LibraryViewModel
         FilteredGames.Refresh();
         CollectionDeleted?.Invoke(name);
         LoggingService.Info("Library", $"Collection '{name}' deleted; its games stay in the library.");
-        StatusMessage = $"Deleted collection {name}";
+        StatusMessage = $"Deleted the collection \"{name}\".";
     }
 }

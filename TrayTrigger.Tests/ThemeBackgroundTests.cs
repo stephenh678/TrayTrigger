@@ -303,7 +303,7 @@ public class ThemeBackgroundTests : IDisposable
         File.WriteAllText(Path.Combine(dir, "bad.png"), "this is not an image");
         var picture = ThemeBackgroundLoader.Load(new ResolvedBackground("bad.png", false, dir, 0.5), out string? problem);
         Assert.Null(picture);
-        Assert.Contains("could not be read", problem);
+        Assert.Contains("couldn't be read", problem);
     }
 
     [Fact]

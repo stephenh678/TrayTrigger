@@ -106,31 +106,11 @@ public partial class MainWindow : Window
             MaybeShowWhatsNew();
         };
 
-        _viewModel.RequestScanResultsPicker += OnRequestScanResultsPicker;
-        _viewModel.RequestLauncherDetectionPrompt += OnRequestLauncherDetectionPrompt;
-        _viewModel.RequestEditGameDialog += OnRequestEditGameDialog;
-        _viewModel.RequestCandidatePicker += OnRequestCandidatePicker;
-        _viewModel.RequestFolderBatchImport += OnRequestFolderBatchImport;
-        _viewModel.RequestQuickRename += OnRequestQuickRename;
-        _viewModel.RequestQuickCategory += OnRequestQuickCategory;
-        _viewModel.RequestBatchCategory += OnRequestBatchCategory;
-        _viewModel.RequestCollections += OnRequestCollections;
-        _viewModel.RequestEditSteamAppId += OnRequestEditSteamAppId;
         _viewModel.RequestMinimizeToTray += OnRequestMinimizeToTray;
         WireFullScreen();
 
         Closed += (s, e) =>
         {
-            _viewModel.RequestScanResultsPicker -= OnRequestScanResultsPicker;
-            _viewModel.RequestLauncherDetectionPrompt -= OnRequestLauncherDetectionPrompt;
-            _viewModel.RequestEditGameDialog -= OnRequestEditGameDialog;
-            _viewModel.RequestCandidatePicker -= OnRequestCandidatePicker;
-            _viewModel.RequestFolderBatchImport -= OnRequestFolderBatchImport;
-            _viewModel.RequestQuickRename -= OnRequestQuickRename;
-            _viewModel.RequestQuickCategory -= OnRequestQuickCategory;
-            _viewModel.RequestBatchCategory -= OnRequestBatchCategory;
-            _viewModel.RequestCollections -= OnRequestCollections;
-            _viewModel.RequestEditSteamAppId -= OnRequestEditSteamAppId;
             _viewModel.RequestMinimizeToTray -= OnRequestMinimizeToTray;
         };
     }
@@ -226,35 +206,6 @@ public partial class MainWindow : Window
         if (WindowState != WindowState.Minimized)
         {
             settings.MainWindowMaximized = WindowState == WindowState.Maximized;
-        }
-    }
-
-    /// <summary>
-    /// The first time the user ever presses "Scan for Games" (see
-    /// ImportCoordinator.ScanForGamesAsync), and only if at least one platform's own scanner
-    /// found an installed game: lets the user confirm which of them TrayTrigger should manage,
-    /// then reports the choice back so the real scan can run - or does nothing further if they
-    /// close/skip the dialog, since HasSeenLauncherDetectionPrompt is already marked seen either
-    /// way and every later press just scans normally.
-    /// </summary>
-    private void OnRequestLauncherDetectionPrompt(List<DetectedLauncherOption> detected)
-    {
-        var dialog = new LauncherDetectionDialog(detected) { Owner = this };
-        bool? shown = dialog.ShowDialog();
-
-        if (shown == true && dialog.Confirmed)
-        {
-            // Applied through SettingsVM (not ImportCoordinator) so the toggles' own setters
-            // fire property-changed and Settings > Launchers' checkboxes don't show a stale
-            // value - see ImportCoordinator.CompleteFirstTimeLauncherDetection's doc comment.
-            // Confirming with nothing ticked is honoured too (every probed launcher off), and
-            // reported, instead of being treated as a silent skip.
-            _viewModel.SettingsVM.ApplyDetectedLauncherChoices(dialog.EnabledLaunchers, _viewModel.Import.LastProbedLaunchers);
-            _viewModel.Import.CompleteFirstTimeLauncherDetection(anyLauncherEnabled: dialog.EnabledLaunchers.Count > 0);
-        }
-        else
-        {
-            _viewModel.Import.SkipFirstTimeLauncherDetection();
         }
     }
 
@@ -595,7 +546,8 @@ public partial class MainWindow : Window
         settings: SettingsPage.CardsPanel,
         system: SystemPage.CardsPanel,
         about: AboutPage.CardsPanel,
-        activityMatches: _viewModel.ActivityVM.CountMatches(query));
+        activityMatches: _viewModel.ActivityVM.CountMatches(query),
+        playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)));
 
 #if DEBUG
     /// <summary>For dev checks: what the search lists for a query, and where choosing the first line of each group lands.</summary>
@@ -682,6 +634,10 @@ public partial class MainWindow : Window
                 _viewModel.ActivityVM.Tab = ActivityTab.All;
                 _viewModel.ActivityVM.SearchText = query;
                 _viewModel.CurrentSection = NavSection.Activity;
+                break;
+            case GlobalHitKind.PlayStats:
+                _viewModel.CurrentSection = NavSection.PlayStats;
+                if (hit.Target is string gameId) _viewModel.PlayStatsVM.ShowGameAllTime(gameId);
                 break;
             case GlobalHitKind.Setting when hit.Target is CardHit card:
                 _viewModel.CurrentSection = NavSection.Settings;
@@ -797,13 +753,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnRequestScanResultsPicker(List<DiscoveredSteamGame> steamGames, List<DiscoveredGogGame> gogGames, List<DiscoveredEaGame> eaGames, List<DiscoveredEpicGame> epicGames, List<DiscoveredUbisoftGame> ubisoftGames, List<DiscoveredXboxGame> xboxGames, List<DiscoveredBattleNetGame> battleNetGames, List<DiscoveredRockstarGame> rockstarGames, List<DiscoveredAmazonGame> amazonGames, List<DiscoveredItchGame> itchGames, List<GameCandidate> folderCandidates)
-    {
-        var dialog = new ScanForGamesDialog(_viewModel, steamGames, gogGames, eaGames, epicGames, ubisoftGames, xboxGames, battleNetGames, rockstarGames, amazonGames, itchGames, folderCandidates);
-        dialog.Owner = this;
-        dialog.ShowDialog();
-    }
-
     private void OnRequestMinimizeToTray()
     {
         // A tray-menu or hotkey launch while the window is already hidden has nothing to hide and
@@ -819,69 +768,6 @@ public partial class MainWindow : Window
     }
 
 
-
-    /// <summary>Edit, from the card menu, the tray or Activity: the game's page, on its Settings tab.</summary>
-    private void OnRequestEditGameDialog(GameCardViewModel card) =>
-        _viewModel.Library.OpenGameDetails(card, startOnSettings: true);
-
-    private void OnRequestCandidatePicker(string folderPath, List<GameCandidate> candidates)
-    {
-        var picker = new GameCandidatePickerDialog(folderPath, candidates);
-        picker.Owner = this;
-        if (picker.ShowDialog() == true && picker.SelectedCandidate != null)
-        {
-            _viewModel.AddCandidate(picker.SelectedCandidate);
-        }
-    }
-
-    private void OnRequestFolderBatchImport(string folderPath, List<GameCandidate> candidates)
-    {
-        var existingPaths = new HashSet<string>(_viewModel.Games.Select(g => g.Game.ExecutablePath), StringComparer.OrdinalIgnoreCase);
-        bool isAlreadyScanLocation = _viewModel.IsScanLocation(folderPath);
-        // "Already in library" by exe path for a local candidate, by platform ID for one that
-        // resolved to a launcher game (a Steam entry's ExecutablePath is a steam:// URL, so the
-        // path comparison alone would pre-select every already-imported Steam game).
-        var dialog = new FolderBatchImportDialog(folderPath, candidates,
-            isAlreadyImported: c => existingPaths.Contains(c.ExePath) || _viewModel.Library.IsPlatformGameInLibrary(c.Platform),
-            isAlreadyScanLocation,
-            onIgnoreCandidate: _viewModel.IgnoreCandidate);
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true && dialog.SelectedGames != null && dialog.SelectedGames.Count > 0)
-        {
-            _viewModel.ImportBatchGames(dialog.SelectedGames);
-            if (dialog.RememberAsScanLocation)
-            {
-                _viewModel.AddManualScanLocationIfNew(folderPath);
-            }
-        }
-    }
-
-    private void OnRequestQuickRename(GameCardViewModel card)
-    {
-        var dialog = new QuickInputDialog("Rename Game", "Rename Game", $"Enter a new title for \"{card.Name}\":", card.Name);
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.ResultValue))
-        {
-            _viewModel.ApplyRename(card, dialog.ResultValue);
-        }
-    }
-
-    /// <summary>Categories a game can be put in: the library's category tabs minus All, Favorites and
-    /// Hidden, which are views rather than categories.</summary>
-    private IEnumerable<string> AssignableCategories() =>
-        _viewModel.Categories.Where(c => c is not (LibraryConstants.AllCategory or LibraryConstants.FavoritesCategory or LibraryConstants.HiddenCategory));
-
-    /// <summary>One game's Change Category: its categories as chips, any number, the first one first.</summary>
-    private void OnRequestQuickCategory(GameCardViewModel card)
-    {
-        var dialog = CollectionsDialog.ForCategories($"\"{card.Name}\"", LibraryConstants.CategoriesOf(card.Game),
-            AssignableCategories(), _viewModel.Library.ValidateNewCategoryName, StoreGenres.For(card.Game));
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true)
-        {
-            _viewModel.Library.ApplyCategories(card, dialog.Ticked);
-        }
-    }
 
     /// <summary>
     /// Explorer-style click-away: a mouse press that lands outside every game card (empty
@@ -930,53 +816,4 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void OnRequestBatchCategory(List<GameCardViewModel> cards)
-    {
-        // One game selected is one game: its own Change Category, with its extra categories.
-        if (cards.Count == 1)
-        {
-            OnRequestQuickCategory(cards[0]);
-            return;
-        }
-        var suggestions = AssignableCategories();
-        // Pre-fill only when every selected game already shares one category.
-        string initial = cards.Select(c => c.Category).Distinct(StringComparer.OrdinalIgnoreCase).Count() == 1 ? cards[0].Category : string.Empty;
-        var dialog = QuickInputDialog.ChangeCategory($"the {cards.Count} selected games", initial, suggestions);
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true)
-        {
-            _viewModel.ApplyCategoryToMany(cards, dialog.ResultValue);
-        }
-    }
-
-    private void OnRequestCollections(List<GameCardViewModel> cards)
-    {
-        var library = _viewModel.Library;
-        string prompt = cards.Count == 1
-            ? $"Pick a collection for \"{cards[0].Name}\", or type a new one, and press Add."
-            : $"Pick a collection for the {cards.Count} selected games, or type a new one, and press Add. A collection left as it is changes nothing.";
-        var dialog = new CollectionsDialog("Change Collections", prompt, library.BuildCollectionChoices(cards),
-            library.ValidateNewCollectionName,
-            emptyText: "No collections yet. Type a name in the box above and press Add to start one.",
-            noneChosenText: cards.Count == 1 ? "Not in any collection." : "None of these games is in a collection yet.");
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true)
-        {
-            library.ApplyCollections(cards, dialog.ToAdd, dialog.ToRemove);
-        }
-    }
-
-    private void OnRequestEditSteamAppId(GameCardViewModel card)
-    {
-        var dialog = new QuickInputDialog(
-            "Link Steam App ID",
-            "Link Steam App ID",
-            $"Enter numeric Steam App ID for \"{card.Name}\":\n(Found in store.steampowered.com/app/<id>/ - does not require Steam to run)",
-            card.Game.SteamAppId ?? "");
-        dialog.Owner = this;
-        if (dialog.ShowDialog() == true)
-        {
-            _ = _viewModel.UpdateGameSteamAppIdAsync(card, dialog.ResultValue);
-        }
-    }
 }

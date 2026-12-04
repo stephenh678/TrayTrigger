@@ -132,6 +132,7 @@ public partial class GameEditPanel : UserControl
             GameEditViewModel.EditField.PreLaunchScript => PreLaunchScriptBox,
             GameEditViewModel.EditField.PostExitScript => PostExitScriptBox,
             GameEditViewModel.EditField.CpuCoresDelay => CpuCoresDelayBox,
+            GameEditViewModel.EditField.Title => TitleBox,
             _ => PreLaunchTimeoutBox,
         };
         Dispatcher.BeginInvoke(() =>

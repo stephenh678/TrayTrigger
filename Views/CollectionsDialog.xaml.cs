@@ -45,7 +45,7 @@ public partial class CollectionsDialog : Window
             choices, validateNew,
             emptyText: "No categories yet. Type a name in the box above and press Add.",
             noneChosenText: "Uncategorized: add a category above, or leave it with none.",
-            learnMoreName: "Learn more about categories", removeChipName: "Remove this category");
+            helpLabel: "About categories", removeChipName: "Remove this category");
         System.Windows.Automation.AutomationProperties.SetName(dialog.NameComboBox, "Category name");
         if (storeGenres is { } genres && genres.Genres.Count > 0)
         {
@@ -102,11 +102,11 @@ public partial class CollectionsDialog : Window
 
     public CollectionsDialog(string heading, string prompt, IEnumerable<CollectionChoice> choices,
         Func<string, string?>? validateNew, string emptyText = "", string noneChosenText = "",
-        string learnMoreName = "Learn more about collections", string removeChipName = "Remove from this collection")
+        string helpLabel = "About collections", string removeChipName = "Remove from this collection")
     {
         RemoveChipName = removeChipName;
         InitializeComponent();
-        System.Windows.Automation.AutomationProperties.SetName(LearnMoreButton, learnMoreName);
+        LearnMoreButton.Content = helpLabel;
         WindowThemeService.PrepareForFirstShow(this);
 
         Title = heading;

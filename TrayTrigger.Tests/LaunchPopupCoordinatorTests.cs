@@ -297,7 +297,7 @@ public class LaunchPopupCoordinatorTests
     {
         var rig = new Rig();
         int located = 0;
-        Assert.True(rig.Popup.TryShowFailure(Game("a", "Elden Ring"), "Its program wasn't found.", "Locate program...", () => located++));
+        Assert.True(rig.Popup.TryShowFailure(Game("a", "Elden Ring"), "Its program wasn't found.", "Locate Program...", () => located++));
 
         rig.Popup.ShowClosing(new LaunchTarget("t1", "MSI Afterburner"));
         Assert.Equal(LaunchPopupKind.Closing, rig.View.Shown!.Kind);
@@ -307,7 +307,7 @@ public class LaunchPopupCoordinatorTests
         Assert.Equal(LaunchPopupKind.Failed, rig.View.Shown!.Kind);
         Assert.Equal("Elden Ring", rig.View.Shown.Name);
         Assert.Equal("Its program wasn't found.", rig.View.Shown.Detail);
-        Assert.Equal("Locate program...", rig.View.Shown.ActionText);
+        Assert.Equal("Locate Program...", rig.View.Shown.ActionText);
 
         rig.View.ClickAction();
         Assert.Equal(1, located);

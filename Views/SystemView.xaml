@@ -11,16 +11,6 @@
              Background="Transparent">
 
     <UserControl.Resources>
-        <!-- Standard Settings-Style Card -->
-        <Style x:Key="SettingsCard" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
-            <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
-            <Setter Property="Margin" Value="{StaticResource CardGap}"/>
-        </Style>
-
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <!-- One tweak row: its name, a tag only for what the switch can't say (NOT APPLIED, N/A, or ON/OFF on a
@@ -38,7 +28,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource StrongText}" Text="{Binding Name}"
                                        AutomationProperties.Name="{Binding AccessibleStatus}" VerticalAlignment="Center"/>
-                            <Border Background="{Binding StatusBadgeColor}" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,1.5" Margin="8,0,0,0" VerticalAlignment="Center"
+                            <Border Background="{Binding StatusBadgeColor}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding ShowStatusBadge, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Style="{StaticResource BadgeText}" Text="{Binding StatusBadgeText}" Foreground="{Binding StatusBadgeForeground}"/>
                             </Border>
@@ -90,7 +80,7 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
                         <WrapPanel>
                             <TextBlock Style="{StaticResource StrongText}" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                            <Border Background="{Binding BadgeBackground}" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <Border Background="{Binding BadgeBackground}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Style="{StaticResource BadgeText}" Text="{Binding BadgeText}" Foreground="{Binding BadgeForeground}"/>
                             </Border>
                         </WrapPanel>
@@ -164,11 +154,8 @@
 
             <!-- Left: Title & Subtitle matching Settings -->
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="System &amp; Performance" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}" 
-                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                <TextBlock Text="Hardware specs, always-on performance tweaks, and per-game performance profiles"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" 
-                           FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+                <TextBlock Style="{StaticResource PageTitle}" Text="System &amp; Performance"/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, always-on performance tweaks, and per-game performance profiles."/>
             </StackPanel>
         </DockPanel>
 
@@ -218,7 +205,7 @@
                     <!-- Section header, on every tab: the section's own Refresh lives at its right end. -->
                     <Border Margin="0,2,0,8" views:CardSearch.IsHeader="True" views:SpecGridPanel.IsWide="True">
                         <DockPanel LastChildFill="True">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource HelpLinkButton}" Content="&#x21BB; Refresh"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ModernOutlineButton}" Content="Refresh"
                                     Command="{Binding RefreshSpecsCommand}" IsEnabled="{Binding CanRefreshSpecs}"
                                     AutomationProperties.Name="Refresh hardware specs" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal">
@@ -235,7 +222,7 @@
                     <!-- Loading placeholder: shown instead of the spec cards, which would otherwise
                          paint "Unknown GPU / 0 GB / 0 x 0 @ 0Hz" for the first second or two. Marked as a
                          header so the card search skips it: it has nothing to find. -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsLoadingSpecs, Converter={StaticResource BoolToVis}}"
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsLoadingSpecs, Converter={StaticResource BoolToVis}}"
                             views:CardSearch.IsHeader="True" views:SpecGridPanel.IsWide="True">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
@@ -259,9 +246,8 @@
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource CardPadding}" Margin="0,0,5,0">
                                 <StackPanel>
                                     <TextBlock Text="GPU load" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="{Binding PrimaryGpuCard.LoadDisplay, Mode=OneWay, FallbackValue=—}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
-                                    <ProgressBar Value="{Binding PrimaryGpuCard.LoadPercent, Mode=OneWay, FallbackValue=0}" Maximum="100" Height="5" Margin="0,6,0,0"
-                                                 Background="{DynamicResource BrushDialogCard}" Foreground="{DynamicResource BrushAccent}" BorderThickness="0"/>
+                                    <TextBlock Style="{StaticResource TileValue}" Text="{Binding PrimaryGpuCard.LoadDisplay, Mode=OneWay, FallbackValue=—}" Margin="0,2,0,0"/>
+                                    <ProgressBar Value="{Binding PrimaryGpuCard.LoadPercent, Mode=OneWay, FallbackValue=0}" Style="{StaticResource MeterBar}" Margin="0,6,0,0"/>
                                     <TextBlock Text="{Binding PrimaryGpuCard.Name, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -269,9 +255,8 @@
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource CardPadding}" Margin="5,0,5,0">
                                 <StackPanel>
                                     <TextBlock Text="CPU load" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="{Binding Cpu.CurrentUsagePercent, Mode=OneWay, StringFormat='{}{0}%'}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
-                                    <ProgressBar Value="{Binding Cpu.CurrentUsagePercent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,6,0,0"
-                                                 Background="{DynamicResource BrushDialogCard}" Foreground="{DynamicResource BrushAccent}" BorderThickness="0"/>
+                                    <TextBlock Style="{StaticResource TileValue}" Text="{Binding Cpu.CurrentUsagePercent, Mode=OneWay, StringFormat='{}{0}%'}" Margin="0,2,0,0"/>
+                                    <ProgressBar Value="{Binding Cpu.CurrentUsagePercent, Mode=OneWay}" Style="{StaticResource MeterBar}" Margin="0,6,0,0"/>
                                     <TextBlock Text="{Binding Cpu.ModelName, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -279,9 +264,8 @@
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource CardPadding}" Margin="5,0,5,0">
                                 <StackPanel>
                                     <TextBlock Text="Memory in use" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="{Binding Ram.UsagePercent, Mode=OneWay, StringFormat='{}{0}%'}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
-                                    <ProgressBar Value="{Binding Ram.UsagePercent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,6,0,0"
-                                                 Background="{DynamicResource BrushDialogCard}" Foreground="{DynamicResource BrushAccent}" BorderThickness="0"/>
+                                    <TextBlock Style="{StaticResource TileValue}" Text="{Binding Ram.UsagePercent, Mode=OneWay, StringFormat='{}{0}%'}" Margin="0,2,0,0"/>
+                                    <ProgressBar Value="{Binding Ram.UsagePercent, Mode=OneWay}" Style="{StaticResource MeterBar}" Margin="0,6,0,0"/>
                                     <TextBlock FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
                                         <Run Text="{Binding Ram.UsedGigabytes, Mode=OneWay, StringFormat='{}{0:0.#}'}"/><Run Text="{Binding Ram.TotalGigabytes, Mode=OneWay, StringFormat=' of {0:0.#} GB'}"/>
                                     </TextBlock>
@@ -291,7 +275,7 @@
                                     CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource CardPadding}" Margin="5,0,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Ping" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <TextBlock Text="{Binding Network.PingDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,2,0,0"/>
+                                    <TextBlock Style="{StaticResource TileValue}" Text="{Binding Network.PingDisplay, Mode=OneWay}" Margin="0,2,0,0"/>
                                     <TextBlock Text="{Binding Network.ConnectionType, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -305,7 +289,7 @@
                          The pill is the live load once the GPU counters have two readings, the VRAM size
                          until then. NVIDIA's driver check asks NVIDIA's site only when clicked; AMD and
                          Intel publish nothing to ask, so theirs opens their driver page. -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -396,7 +380,7 @@
                     <!-- 2. Displays: each screen by the monitor's own name, its mode, HDR, and a warning
                          when it runs below the fastest refresh rate it offers at that resolution - the
                          display's counterpart of the XMP/EXPO note on the memory card. -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -429,7 +413,7 @@
                                             <!-- The warning, with the button that fixes it beside it. -->
                                             <DockPanel Margin="0,4,0,0" LastChildFill="True"
                                                        Visibility="{Binding IsBelowMaxRefresh, Converter={StaticResource BoolToVis}}">
-                                                <Button DockPanel.Dock="Right" Content="Display Settings..."
+                                                <Button DockPanel.Dock="Right" Content="Display Settings"
                                                         Command="{Binding DataContext.OpenAdvancedDisplaySettingsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                                 <views:NoteBar Kind="Warning" Text="{Binding RefreshWarning}" VerticalAlignment="Center" Visibility="{Binding IsBelowMaxRefresh, Converter={StaticResource BoolToVis}}"/>
@@ -442,7 +426,7 @@
                     </Border>
 
                     <!-- 3. Processor (CPU) -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -472,7 +456,7 @@
                     </Border>
 
                     <!-- 4. System Memory (RAM) -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -497,7 +481,7 @@
                     </Border>
 
                     <!-- 5. Storage, across the whole width: its per-drive bars need the room. -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
                             views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -530,11 +514,9 @@
                                                            Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Left"
                                                            Visibility="{Binding HasGameCount, Converter={StaticResource BoolToVis}}"/>
                                             </DockPanel>
-                                            <ProgressBar Value="{Binding UsagePercent, Mode=OneWay}" Maximum="100" Height="6"
-                                                         Background="{DynamicResource BrushDialogCard}" BorderThickness="0">
+                                            <ProgressBar Value="{Binding UsagePercent, Mode=OneWay}">
                                                 <ProgressBar.Style>
-                                                    <Style TargetType="ProgressBar">
-                                                        <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+                                                    <Style TargetType="ProgressBar" BasedOn="{StaticResource MeterBar}">
                                                         <Style.Triggers>
                                                             <!-- Over 90% full: warning colour, and it says so to a screen reader. -->
                                                             <DataTrigger Binding="{Binding IsNearlyFull}" Value="True">
@@ -555,7 +537,7 @@
                     </Border>
 
                     <!-- 6. Network & Latency -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -574,7 +556,7 @@
                     </Border>
 
                     <!-- 7. Operating System & Power -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -601,7 +583,7 @@
 
                     <!-- 8. Windows tools, across the whole width. Hidden with the spec cards while they load: alone under
                          "Detecting hardware..." it read as one more spec. -->
-                    <Border Style="{StaticResource SettingsCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
                             views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -649,7 +631,7 @@
                         </StackPanel>
                     </Border>
                     <!-- Stutter Check: the verdict. It only reports; Fix it applies a tweak from the Performance Tweaks tab. -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -746,7 +728,7 @@
                     <!-- Section header, on every tab. Refresh here re-reads every tweak and re-runs Stutter Check. -->
                     <Border Margin="0,2,0,8" views:CardSearch.IsHeader="True">
                         <DockPanel LastChildFill="True">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource HelpLinkButton}" Content="&#x21BB; Refresh"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ModernOutlineButton}" Content="Refresh"
                                     Command="{Binding RunStutterCheckCommand}"
                                     AutomationProperties.Name="Refresh tweaks and re-run Stutter Check" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal">
@@ -764,7 +746,7 @@
                 <StackPanel Visibility="{Binding ShowTweaksSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SystemSubSection.PerformanceTweaks}" views:CardSearch.TabLabel="Performance Tweaks">
                     <!-- Performance Preset: the recommended tweaks below, applied and undone together -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -806,7 +788,7 @@
                                     <Button Content="Apply Performance Preset" Command="{Binding ApplyRecommendedPresetCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
                                             Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
-                                    <Button Content="Put Back Preset" Command="{Binding ResetDefaultsCommand}"
+                                    <Button Content="Put Back Preset" Command="{Binding PutBackPresetCommand}"
                                             IsEnabled="{Binding CanRunBulkAction}"
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </StackPanel>
@@ -828,7 +810,7 @@
                     </Border>
 
                     <!-- 1. Display & Input -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -859,7 +841,7 @@
                     </Border>
 
                     <!-- 2. CPU & Scheduling Priority -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -890,7 +872,7 @@
                     </Border>
 
                     <!-- 3. Network & Background Activity -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -921,7 +903,7 @@
                     </Border>
 
                     <!-- 4. Security (status only) -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -960,7 +942,7 @@
                     </Border>
 
                     <!-- The profile new games get, under the line that says how profiles apply. -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -998,7 +980,7 @@
                     </Border>
 
                     <!-- Optimized Profile -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1024,7 +1006,7 @@
                         </StackPanel>
                     </Border>
                     <!-- Aggressive Profile -->
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1055,22 +1037,7 @@
         </ScrollViewer>
 
         <!-- Floating Non-Blocking Busy Toast (shown while Apply Preset / Put Back Preset runs) -->
-        <Border Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
-                Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5"
-                CornerRadius="{DynamicResource RadiusCard}" Padding="16,10" Panel.ZIndex="100">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-            </Border.Effect>
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsApplyingTweaks}" Value="True">
-                            <Setter Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
+        <Border Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsApplyingTweaks, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center">
                     <Border.RenderTransform>
@@ -1088,15 +1055,13 @@
                     </Border.Triggers>
                     <Path Data="M7,0 A7,7 0 0 1 14,7" Stroke="{DynamicResource BrushAccentHover}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Border>
-                <TextBlock Text="{Binding BusyToastMessage}" Foreground="{DynamicResource BrushTextPrimary}"
-                           FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding BusyToastMessage}" Margin="0"/>
             </StackPanel>
         </Border>
 
         <!-- 4. STATUS BAR -->
         <DockPanel Grid.Row="3" Margin="0,10,0,0">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" 
-                       FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}"/>
         </DockPanel>
 
     </Grid>

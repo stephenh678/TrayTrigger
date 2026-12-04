@@ -82,20 +82,10 @@
 
         <!-- Undo toast for removed scan locations and ignored games / folders (UX-11): the
              Library's toast, floated over the bottom of the settings list. -->
-        <Border Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" Panel.ZIndex="100"
-                Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1.5"
-                CornerRadius="{DynamicResource RadiusCard}" Padding="16,10"
-                Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}"
-                MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged"
-                IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-            </Border.Effect>
+        <Border Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}" Margin="0,0,10,0" VerticalAlignment="Center"
-                           Foreground="{DynamicResource BrushAccent}"/>
-                <TextBlock Text="{Binding UndoToastMessage}" Foreground="{DynamicResource BrushTextPrimary}" MaxWidth="420"
-                           TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
                 <Button Content="Undo" Command="{Binding UndoRemovalCommand}"
                         Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                 <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissUndoToastCommand}"
@@ -113,11 +103,8 @@
                            FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Settings" FontSize="{DynamicResource FontSizeHeading}" Foreground="{DynamicResource BrushTextPrimary}" 
-                           FontFamily="{DynamicResource AppFont}" FontWeight="Normal"/>
-                <TextBlock Text="Startup and updates, launchers and scanning, art and the library view, the tray menu, launching and launch scripts, and diagnostics"
-                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" 
-                           FontFamily="{DynamicResource AppFont}" Margin="0,4,0,0"/>
+                <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Startup and updates, launchers and scanning, art and the library view, the tray menu, launching and launch scripts, and diagnostics."/>
             </StackPanel>
         </DockPanel>
 
@@ -176,9 +163,7 @@
                          startup, the icon itself, what its left-click does. What happens when a game starts
                          is Launching > Launching Games; the hotkeys have their own card below;
                          the menu's contents are the Tray Menu category. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -218,7 +203,7 @@
                                           IsChecked="{Binding AlwaysShowTrayIcon}" 
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" 
                                           VerticalAlignment="Center" DockPanel.Dock="Left"/>
-                                <Button Content="Taskbar Settings..." Command="{Binding OpenTaskbarSettingsCommand}" 
+                                <Button Content="Taskbar Settings" Command="{Binding OpenTaskbarSettingsCommand}" 
                                         Style="{StaticResource ModernOutlineButton}" DockPanel.Dock="Right" 
                                         VerticalAlignment="Center"/>
                             </DockPanel>
@@ -247,9 +232,7 @@
 
                     <!-- 1.1 Appearance: the theme. The choice applies at once, and the New theme button writes a
                          theme file that starts as a copy of the one on screen. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -301,7 +284,7 @@
                                 <Button Command="{Binding Appearance.DeleteCommand}" IsEnabled="{Binding Appearance.CanDelete}"
                                         Style="{StaticResource ModernOutlineButton}" Width="32" Height="32" Padding="0" Margin="0,0,8,4" VerticalAlignment="Center"
                                         AutomationProperties.Name="Delete this theme"
-                                        ToolTip="Delete this theme and the pictures made for it. Built-in themes cannot be deleted.">
+                                        ToolTip="Delete this theme and the pictures made for it. Built-in themes can't be deleted.">
                                     <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
                                                Foreground="{DynamicResource BrushDanger}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Button>
@@ -390,9 +373,7 @@
 
                     <!-- 1.2 Hotkeys: TrayTrigger's own global hotkeys. Games and tools set theirs in Edit
                          Game and Edit Tool. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -406,7 +387,7 @@
                                         <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Hotkeys"/>
                                         <TextBlock Style="{StaticResource CardHeaderDescription}">
                                             <Run Text="Work anywhere in Windows, with the window open or hidden. Games and tools set their own launch hotkeys in Edit Game and Edit Tool."/>
-                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview">Setting a hotkey</Hyperlink>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview#setting-a-hotkey">Setting a hotkey</Hyperlink>
                                             <Run Text="  ·  " Foreground="{DynamicResource BrushTextMuted}"/>
                                             <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/suspend">How Suspend works</Hyperlink>
                                         </TextBlock>
@@ -419,25 +400,22 @@
                                  refused with the reason instead of being saved and silently failing to register. -->
                             <views:HotkeyRecorderBox AutomationProperties.Name="Show / hide window hotkey" x:Name="ManageHotkeyBox" Hotkey="{Binding GlobalManageHotkey}" OwnerId="{x:Static services:HotkeyManager.ManageOwnerId}"
                                                      ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=ManageHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=ManageHotkeyBox}"
-                                       Visibility="{Binding HasMessage, ElementName=ManageHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding Message, ElementName=ManageHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=ManageHotkeyBox}" Margin="0,0,0,6"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to show or hide the TrayTrigger window (default: Ctrl+Alt+G). Click the box and press the keys: Ctrl, Alt or Shift plus a key, or a function key on its own."/>
 
                             <TextBlock Style="{StaticResource StrongText}" Text="Open tray menu hotkey" Margin="0,14,0,6"/>
                             <views:HotkeyRecorderBox AutomationProperties.Name="Open tray menu hotkey" x:Name="TrayMenuHotkeyBox" Hotkey="{Binding TrayMenuHotkey}" OwnerId="{x:Static services:HotkeyManager.TrayMenuOwnerId}"
                                                      ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=TrayMenuHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=TrayMenuHotkeyBox}"
-                                       Visibility="{Binding HasMessage, ElementName=TrayMenuHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding Message, ElementName=TrayMenuHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=TrayMenuHotkeyBox}" Margin="0,0,0,6"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to open the tray menu by the tray icon, as right-clicking it does, ready to type a search (default: Ctrl+Alt+T)."/>
 
                             <TextBlock Style="{StaticResource StrongText}" Text="Suspend / resume game hotkey" Margin="0,14,0,6"/>
                             <views:HotkeyRecorderBox AutomationProperties.Name="Suspend / resume game hotkey" x:Name="SuspendHotkeyBox" Hotkey="{Binding SuspendGameHotkey}" OwnerId="{x:Static services:HotkeyManager.SuspendOwnerId}"
                                                      ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=SuspendHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=SuspendHotkeyBox}"
-                                       Visibility="{Binding HasMessage, ElementName=SuspendHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding Message, ElementName=SuspendHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=SuspendHotkeyBox}" Margin="0,0,0,6"/>
                             <TextBlock Style="{StaticResource HintText}">
                                 <Run Text="In a game launched from TrayTrigger, press it to minimize the game, freeze it, mute it and stop its playtime clock; press it again to carry on (default: Ctrl+Alt+P). For cutscenes you can't pause, or stepping away; the tray menu's Now Playing section does the same. Online games disconnect while suspended, and anti-cheat games (Easy Anti-Cheat, BattlEye and the like) are never suspended."/>
                             </TextBlock>
@@ -445,17 +423,14 @@
                             <TextBlock Style="{StaticResource StrongText}" Text="Launch last played game hotkey" Margin="0,14,0,6"/>
                             <views:HotkeyRecorderBox AutomationProperties.Name="Launch last played game hotkey" x:Name="LastPlayedHotkeyBox" Hotkey="{Binding LaunchLastPlayedHotkey}" OwnerId="{x:Static services:HotkeyManager.LastPlayedOwnerId}"
                                                      ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=LastPlayedHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=LastPlayedHotkeyBox}"
-                                       Visibility="{Binding HasMessage, ElementName=LastPlayedHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                       FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding Message, ElementName=LastPlayedHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=LastPlayedHotkeyBox}" Margin="0,0,0,6"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to play the game you played most recently, with its profile, tools and scripts, as its Play button does. If it is already running, it comes to the front (default: Ctrl+Alt+L)."/>
                         </StackPanel>
                     </Border>
 
                     <!-- 1.3 Tools: the feature switch for the Tools page. Its tray option is under Tray Menu. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -484,9 +459,7 @@
                     </Border>
 
                     <!-- 1.4 Updates & GitHub Releases -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -539,7 +512,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                                <Button Grid.Column="1" Content="Check for Updates Now" Command="{Binding CheckUpdatesInSettingsCommand}"
+                                <Button Grid.Column="1" Content="Check for Updates" Command="{Binding CheckUpdatesInSettingsCommand}"
                                         Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
@@ -553,9 +526,7 @@
                 <StackPanel Visibility="{Binding ShowLaunchersSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.Launchers}" views:CardSearch.TabLabel="Launchers">
                     <!-- 2.1 Launcher Integrations -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -569,7 +540,7 @@
                                         <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Launcher Integrations"/>
                                         <TextBlock Style="{StaticResource CardHeaderDescription}">
                                             <Run Text="Each switch sets whether Scan for Games looks for that launcher's games. Turning one off never removes or changes games already in your library."/>
-                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scanner/overview">How the Game Scanner works</Hyperlink>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scanner/overview">How scanning works</Hyperlink>
                                         </TextBlock>
                                     </StackPanel>
                                 </Grid>
@@ -583,7 +554,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/steam.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Steam}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Steam"/>
@@ -605,14 +576,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding SteamIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Steam games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/gog_galaxy.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Gog}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="GOG Galaxy"/>
@@ -621,14 +592,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding GogIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find GOG Galaxy games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/ea_app.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Ea}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="EA app"/>
@@ -637,14 +608,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding EaIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find EA app games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/epic_games.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Epic}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Epic Games"/>
@@ -653,14 +624,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding EpicIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Epic Games games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/ubisoft_connect.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Ubisoft}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Ubisoft Connect"/>
@@ -669,14 +640,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding UbisoftIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Ubisoft Connect games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/xbox.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Xbox}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Xbox / PC Game Pass"/>
@@ -685,14 +656,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding XboxIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Xbox / PC Game Pass games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/battlenet.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo BattleNet}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Battle.net"/>
@@ -701,14 +672,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding BattleNetIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Battle.net games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/rockstar_games.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Rockstar}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Rockstar Games Launcher"/>
@@ -717,14 +688,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding RockstarIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Rockstar Games Launcher games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/amazon_games.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Amazon}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Amazon Games"/>
@@ -733,14 +704,14 @@
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding AmazonIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find Amazon Games games"/>
                             </Grid>
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,10,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Image Source="/Assets/LauncherLogos/itchio.png" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
+                                <Image Source="{views:LauncherLogo Itch}" Width="20" Height="20" Margin="0,1,12,0" VerticalAlignment="Top"
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="itch.io"/>
@@ -754,9 +725,7 @@
 
                     <!-- 2.2 Scan for Games: when it runs, the button that runs it now, the extra folders
                          it searches, and what it must skip. Everything scanning-related in one card. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -785,7 +754,7 @@
                                 <CheckBox Content="Automatically scan on startup"
                                           IsChecked="{Binding AutoScanForGamesOnStartup}" VerticalAlignment="Center"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                                <Button Grid.Column="1" Content="Scan for Games Now" Command="{Binding OpenScanForGamesCommand}"
+                                <Button Grid.Column="1" Content="Scan for Games" Command="{Binding OpenScanForGamesCommand}"
                                         Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </Grid>
                             <TextBlock Style="{StaticResource HintText}" Text="Runs Scan for Games quietly each time TrayTrigger opens, covering the launchers above and your Scan Locations, and shows the New Games Found picker only if it finds something new. Uninstalled games are greyed out and tagged either way: that check runs at startup whether this is on or not."
@@ -837,9 +806,7 @@
 
                     <!-- 2.3 Game Titles & Categories: how an added game is named and filed. Where its art and
                          info come from is 2.4. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}" 
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -911,9 +878,7 @@
                     <!-- 3.1 Art & Info Sources: where posters and game info come from beyond Steam, and how
                          fresh they are kept. Both free keys in one card, the place the Welcome dialog and the
                          "Better Art and Game Info" reminder send people to. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -958,7 +923,7 @@
                                     <Button Grid.Column="1" Content="Check" Command="{Binding SteamGridDbKeyCheck.CheckCommand}"
                                             AutomationProperties.Name="Check the SteamGridDB API key"
                                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
-                                    <Button Grid.Column="2" Content="Get Free Key..." Command="{Binding OpenSteamGridDbSiteCommand}"
+                                    <Button Grid.Column="2" Content="Get Free Key" Command="{Binding OpenSteamGridDbSiteCommand}"
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <TextBlock DataContext="{Binding SteamGridDbKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
@@ -985,7 +950,7 @@
                                     <Button Grid.Column="1" Content="Check" Command="{Binding RawgKeyCheck.CheckCommand}"
                                             AutomationProperties.Name="Check the RAWG API key"
                                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
-                                    <Button Grid.Column="2" Content="Get Free Key..." Command="{Binding OpenRawgSiteCommand}"
+                                    <Button Grid.Column="2" Content="Get Free Key" Command="{Binding OpenRawgSiteCommand}"
                                             Style="{StaticResource ModernOutlineButton}"/>
                                 </Grid>
                                 <TextBlock DataContext="{Binding RawgKeyCheck}" Style="{StaticResource ApiKeyCheckStatusText}"/>
@@ -1046,9 +1011,7 @@
 
                     <!-- 3.2 Library View: how the library is laid outand what each card shows. Poster art
                          comes before "Show details on hover", which only applies to posters. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1064,7 +1027,7 @@
                                             <Run Text="How the library is laid out and what each game's card shows."/>
                                             <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/artwork">Posters and details on hover</Hyperlink>
                                             <Run Text="  ·  " Foreground="{DynamicResource BrushTextMuted}"/>
-                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview">Using a controller</Hyperlink>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview#using-a-game-controller">Using a controller</Hyperlink>
                                         </TextBlock>
                                     </StackPanel>
                                 </Grid>
@@ -1150,9 +1113,7 @@
                 <StackPanel Visibility="{Binding ShowTrayMenuSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.TrayMenu}" views:CardSearch.TabLabel="Tray Menu">
                     <!-- 3.1 Tray Menu: what it lists, then how it looks. The icon itself (left-click, always show) is under General. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}" 
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1287,9 +1248,7 @@
                             views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.PerformanceTweaks}" views:CardSearch.TabLabel="Launching">
                     <!-- 4.1 Launching Games: what happens on screen when a game starts - the window gets out
                          of the way, the launchers stay quiet, the popup by the tray icon says how it's going. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1345,9 +1304,7 @@
 
                     <!-- 4.2 Per-game launch scripts (off by default; gates the Edit Game card).
                          Lives here, with the other launch-time behaviour, rather than under General. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1472,9 +1429,7 @@
 
                     <!-- 4.3 NVIDIA DLSS:the two things about DLSS that are not per game. Hidden on a
                          PC with no NVIDIA driver, as the Edit Game card is. -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}"
+                    <Border Style="{StaticResource PageCard}"
                             Visibility="{Binding Dlss.IsAvailable, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -1512,7 +1467,7 @@
                                 <Button Grid.Column="1" Content="Put Back All" VerticalAlignment="Center"
                                         AutomationProperties.Name="Put back the DLSS settings of every game"
                                         Style="{StaticResource ModernOutlineButton}"
-                                        Command="{Binding Dlss.RestoreAllCommand}"/>
+                                        Command="{Binding Dlss.PutBackAllCommand}"/>
                             </Grid>
 
                             <CheckBox Content="Show the NVIDIA DLSS overlays in games (asks for administrator permission)"
@@ -1536,9 +1491,7 @@
                 <StackPanel Visibility="{Binding ShowDiagnosticsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.Diagnostics}" views:CardSearch.TabLabel="Diagnostics &amp; Storage">
                     <!-- 5.1 Troubleshooting & Diagnostics -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}" 
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1566,7 +1519,7 @@
                                 <Run Text="Adds detailed traces (launch parameters, scoring, registry checks) to the log. Turn on when reproducing a problem."/>
                             </TextBlock>
 
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,0,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}" Margin="0,0,0,10"/>
 
                             <!-- The log file, as a row like Data Storage's: what it is and where, its buttons on the right. -->
                             <DockPanel LastChildFill="True">
@@ -1587,7 +1540,7 @@
                                 </StackPanel>
                             </DockPanel>
 
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,12,0,0"/>
+                            <Separator Style="{StaticResource RowDivider}" Margin="0,12,0,0"/>
 
                             <!-- The report a bug needs, beside the log it summarises. The same commands as
                                  About > Support & Links, where someone stuck goes looking; they live on the
@@ -1612,9 +1565,7 @@
                     </Border>
 
                     <!-- 5.2 Storage & Asset Caches -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}" 
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1645,7 +1596,7 @@
                                 </StackPanel>
                             </DockPanel>
 
-                            <Separator Background="{DynamicResource BrushSurfaceHover}" Margin="0,2,0,10"/>
+                            <Separator Style="{StaticResource RowDivider}" Margin="0,2,0,10"/>
 
                             <!-- Local: Artwork & Media Caches -->
                             <DockPanel LastChildFill="True">
@@ -1662,9 +1613,7 @@
                     </Border>
 
                     <!-- 5.3 Backup & Restore: TrayTrigger's own data in one .zip (BackupService). -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}"
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1726,9 +1675,7 @@
                     </Border>
 
                     <!-- 5.4 Reset Settings to Defaults -->
-                    <Border CornerRadius="{DynamicResource RadiusCard}" Background="{DynamicResource BrushSurface}" 
-                            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
-                            Padding="{StaticResource CardPadding}" Margin="{StaticResource CardGap}">
+                    <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -1761,26 +1708,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Settings status line. SettingsViewModel.StatusMessage was previously bound
-             nowhere (the Library status bar is collapsed while Settings is shown), so
-             "Settings saved", "Added scan location", and the integration-toggle messages
-             were all invisible. -->
-        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="{DynamicResource FontSizeBody}"
-                   Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}"
-                   TextWrapping="Wrap" Margin="0,0,0,2">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Visible"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding StatusMessage}" Value="">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding StatusMessage}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <!-- Settings' own status line (the Library's is hidden while Settings is shown). -->
+        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}" Margin="0,0,0,2"/>
     </Grid>
 </UserControl>

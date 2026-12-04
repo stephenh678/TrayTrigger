@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:TrayTrigger.ViewModels"
-             xmlns:services="clr-namespace:TrayTrigger.Services">
+             xmlns:services="clr-namespace:TrayTrigger.Services"
+             xmlns:views="clr-namespace:TrayTrigger.Views">
     <!-- The filter button and its flyout, for any list with a FilterFlyoutViewModel as its DataContext (the
          Library's games, the Tools page's tools). The one place the flyout is drawn, so the two read and
          behave alike; what differs is the groups the view model offers. -->
@@ -62,17 +63,17 @@
                     CornerRadius="{DynamicResource RadiusCard}" Padding="6,12" MinWidth="270" MaxWidth="300"
                     Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.65" Color="{DynamicResource ColorFloatingShadow}"/>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
                 </Border.Effect>
                 <StackPanel>
                     <DockPanel Margin="8,0,8,8">
-                        <!-- Clear resets and leaves the flyout open. Hidden rather than collapsed
-                             at zero, so the header doesn't reflow under the pointer that pressed it;
+                        <!-- Clear resets and leaves the flyout open: a button, as Save Current... is, since it does something.
+                             Hidden rather than collapsed at zero, so the header doesn't reflow under the pointer that pressed it;
                              the Click handler moves keyboard focus off it onto the first option. -->
                         <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}"
-                                Click="FilterClear_Click">
+                                Click="FilterClear_Click" VerticalAlignment="Center" Margin="12,0,0,0">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource HelpLinkButton}">
+                                <Style TargetType="Button" BasedOn="{StaticResource ModernOutlineButton}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding HasActiveFilters}" Value="False">
                                             <Setter Property="Visibility" Value="Hidden"/>
@@ -88,22 +89,27 @@
                         </StackPanel>
                     </DockPanel>
 
+                    <!-- Where the list can be long (Play Stats' games): a box to find an option by name. Ticks it hides still count. -->
+                    <views:SearchBox x:Name="FindBox" Margin="8,0,8,8" Width="Auto" Text="{Binding FindText}" Placeholder="{Binding FindPlaceholder}" ClearText="Clear search"
+                                     Visibility="{Binding CanFind, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Style="{StaticResource HintText}" Text="No matches" Margin="22,4,8,8"
+                               Visibility="{Binding FindsNothing, Converter={StaticResource BoolToVis}}"/>
+
                     <ScrollViewer MaxHeight="460" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <!-- Saved: named combinations of the ticks below. Applying one puts exactly its
                                  ticks on screen; changing a tick afterwards marks it "edited". -->
-                            <StackPanel Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,0,10" Visibility="{Binding CanSave, Converter={StaticResource BoolToVis}}">
                                 <DockPanel Margin="8,0,8,4">
-                                    <!-- Nothing ticked: nothing to save, and HelpLinkButton shows the link as disabled. -->
-                                    <Button DockPanel.Dock="Right" Content="Save Current..." Style="{StaticResource HelpLinkButton}"
+                                    <!-- Nothing ticked: nothing to save, and the button is greyed out. -->
+                                    <Button DockPanel.Dock="Right" Content="Save Current..." Style="{StaticResource ModernOutlineButton}"
                                             Command="{Binding SaveCurrentCommand}" Click="FilterSave_Click"
                                             AutomationProperties.Name="Save the ticked filters under a name"/>
                                     <TextBlock Text="SAVED" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                                 </DockPanel>
-                                <TextBlock Text="Tick some options, then save them here." Margin="22,0,8,0" TextWrapping="Wrap"
-                                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}">
+                                <TextBlock Text="Tick some options, then save them here." Margin="22,0,8,0">
                                     <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding HasSavedFilters}" Value="False">
@@ -140,16 +146,16 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:FilterGroup}">
                                         <StackPanel Margin="0,0,0,4"
-                                                    Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}">
+                                                    Visibility="{Binding IsListed, Converter={StaticResource BoolToVis}}">
                                             <!-- A thin rule, then a small blue heading: what the group is, how its ticks combine, and a
-                                                 "Clear" while something in it is on. The options below are indented, so the heading is
+                                                 Clear button while something in it is on. The options below are indented, so the heading is
                                                  plainly a label and not something to press. -->
                                             <Border Height="1" Background="{DynamicResource BrushBorder}" Margin="8,6,8,8"/>
                                             <DockPanel Margin="8,0,8,4">
-                                                <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}"
+                                                <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearCommand}" VerticalAlignment="Center"
                                                         AutomationProperties.Name="{Binding Title, StringFormat=Clear {0}}">
                                                     <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource HelpLinkButton}">
+                                                        <Style TargetType="Button" BasedOn="{StaticResource ModernOutlineButton}">
                                                             <Setter Property="Visibility" Value="Hidden"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding HasChecked}" Value="True">
@@ -167,10 +173,18 @@
                                                     <DataTemplate DataType="{x:Type vm:FilterOption}">
                                                         <ToggleButton IsThreeState="{Binding AllowExclude, Mode=OneTime}" IsChecked="{Binding State, Mode=TwoWay}"
                                                                       Style="{StaticResource FilterOptionToggle}"
-                                                                      Content="{Binding DisplayLabel}"
-                                                                      Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}"
+                                                                      Visibility="{Binding IsListed, Converter={StaticResource BoolToVis}}"
                                                                       ToolTip="{Binding ToolTipText}"
-                                                                      AutomationProperties.Name="{Binding DisplayLabel}"/>
+                                                                      AutomationProperties.Name="{Binding AccessibleLabel}">
+                                                            <!-- The label, and after it any muted detail (Play Stats' time for a game). A long
+                                                                 label is cut short before the detail is. -->
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Margin="10,0,0,0"
+                                                                           Foreground="{DynamicResource BrushTextMuted}"
+                                                                           Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}"/>
+                                                                <TextBlock Text="{Binding DisplayLabel}" TextTrimming="CharacterEllipsis"/>
+                                                            </DockPanel>
+                                                        </ToggleButton>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
@@ -183,7 +197,7 @@
 
                     <!-- Click runs before Command, so the flyout is already closed by
                          the time the help window appears over the same corner. -->
-                    <Button x:Name="HelpLink" Style="{StaticResource HelpLinkButton}" Margin="8,4,0,0"
+                    <Button x:Name="HelpLink" Style="{StaticResource HelpLinkButton}" Content="How filtering works" Margin="8,4,0,0"
                             Click="FilterHelp_Click"
                             Command="{x:Static services:HelpCommands.ShowTopic}"/>
                 </StackPanel>

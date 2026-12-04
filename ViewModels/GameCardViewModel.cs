@@ -88,7 +88,7 @@ public class GameCardViewModel : ViewModelBase
         ChangeCollectionsCommand = new RelayCommand(() => onChangeCollections?.Invoke(this), () => onChangeCollections != null);
         CreateShortcutCommand = new RelayCommand(() => onCreateShortcut?.Invoke(this), () => onCreateShortcut != null);
         LaunchWithoutChangesCommand = new RelayCommand(() => onLaunchWithoutChanges?.Invoke(this), () => onLaunchWithoutChanges != null);
-        RestoreSettingsCommand = new RelayCommand(() => onRestoreSettings?.Invoke(this), () => onRestoreSettings != null);
+        PutBackSettingsCommand = new RelayCommand(() => onRestoreSettings?.Invoke(this), () => onRestoreSettings != null);
         _onQuickSettingChanged = onQuickSettingChanged;
         _onToggleDlssOverride = onToggleDlssOverride;
         _onCloseGame = onCloseGame;
@@ -128,7 +128,7 @@ public class GameCardViewModel : ViewModelBase
 
         LaunchCommand = new RelayCommand(() => _onLaunch(this));
         EditCommand = new RelayCommand(() => _onEdit(this));
-        DeleteCommand = new RelayCommand(() => _onDelete(this));
+        RemoveCommand = new RelayCommand(() => _onDelete(this));
         ViewDetailsCommand = new RelayCommand(() => _onViewDetails?.Invoke(this));
         ChangeMatchCommand = new RelayCommand(() => _onChangeMatch?.Invoke(this));
         RelocateCommand = new RelayCommand(() => _onRelocate?.Invoke(this));
@@ -424,7 +424,7 @@ public class GameCardViewModel : ViewModelBase
 
     public ICommand CloseGameCommand { get; }
     public ICommand ForceCloseCommand { get; }
-    public ICommand RestoreSettingsCommand { get; }
+    public ICommand PutBackSettingsCommand { get; }
 
     /// <summary>
     /// Blank until there is playtime to show. A card already says "Never played" (or when it was
@@ -477,7 +477,7 @@ public class GameCardViewModel : ViewModelBase
     /// <summary>Create Shortcut: a .lnk that plays this game through TrayTrigger (<c>--play</c>).</summary>
     public ICommand CreateShortcutCommand { get; }
     public ICommand EditCommand { get; }
-    public ICommand DeleteCommand { get; }
+    public ICommand RemoveCommand { get; }
     public ICommand ViewDetailsCommand { get; }
     public ICommand ChangeMatchCommand { get; }
     public ICommand EditSteamAppIdCommand { get; }
@@ -592,7 +592,7 @@ public class GameCardViewModel : ViewModelBase
     public bool HasSteamAppId => !string.IsNullOrWhiteSpace(Game.SteamAppId);
     public string SteamAppIdDisplay => HasSteamAppId ? $"ID: {SteamAppId}" : string.Empty;
     public string SteamAppIdTooltip => HasSteamAppId 
-        ? $"Steam App ID: {SteamAppId}\nClick to update App ID or re-match metadata" 
+        ? $"Steam App ID: {SteamAppId}\nClick to change the Steam App ID or the match" 
         : "Click to link a Steam App ID for artwork and info";
 
     /// <summary>File.Exists + GetLastWriteTimeUtc, thread-safe, never throws.</summary>

@@ -31,24 +31,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Why Save refused the field above it, in the field's own place rather than only in the
-             footer. Collapsed while there is nothing to say. The same text is the field's help
-             text, which a screen reader reads when Save moves focus to it. -->
-        <Style x:Key="FieldErrorText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushDanger}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
-            <Style.Triggers>
-                <Trigger Property="Text" Value="">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </Trigger>
-                <Trigger Property="Text" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <!-- An artwork card: a picture, where it is used, where it came from, and the buttons. A dragged file lights its outline. -->
         <Style x:Key="ArtCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
@@ -58,9 +40,8 @@
             <Setter Property="Padding" Value="12,10"/>
         </Style>
         <!-- The one status line under a picture's name: Automatic, or Custom with its file (in the accent). -->
-        <Style x:Key="ArtStatus" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+        <Style x:Key="ArtStatus" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
             <Setter Property="Margin" Value="0,1,0,8"/>
         </Style>
         <Style x:Key="ArtUse" TargetType="TextBlock">
@@ -100,26 +81,27 @@
                 <StackPanel>
 
                     <!-- CARD 1: IDENTITY & LIBRARY (title, category, hidden, store link) -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowIdentityCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource CardTitle}" Text="Identity &amp; Library" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Identity &amp; Library" Margin="0,0,0,2"/>
+                            <!-- A card's Help links sit in a line right under its title, as Settings has them in the line under each card's title. -->
+                            <WrapPanel Margin="0,0,0,10">
+                                <Button Style="{StaticResource HelpLinkButton}" Content="How titles are detected"
+                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/titles"/>
+                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource HelpLinkButton}" Content="How artwork is found"
+                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
+                            </WrapPanel>
 
                             <!-- Game Title -->
                             <DockPanel Margin="0,0,0,4">
                                 <TextBlock Text="Game Title" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
                                            VerticalAlignment="Center" DockPanel.Dock="Left"/>
                             </DockPanel>
-                            <TextBox AutomationProperties.Name="Game title" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,4"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Button Style="{StaticResource HelpLinkButton}" Content="How titles are detected"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/titles"/>
-                                <TextBlock Text="  ·  " Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="How artwork is found"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
-                            </StackPanel>
+                            <TextBox x:Name="TitleBox" AutomationProperties.Name="Game title" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding TitleError}" Style="{StaticResource FieldErrorText}" Margin="0,-6,0,10"/>
 
                             <!-- Category and Collections: what the game is filed under, as pills, with the button that changes it
                                  beside it (Edit Tool's Which Games layout). Each opens the Library's own dialog; both wait for Save.
@@ -207,8 +189,7 @@
                     </Border>
 
                     <!-- ONLINE MATCH: which Steam listing this game is, and what a new match may replace. -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowIdentityCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Online Match" Margin="0,0,0,2"/>
@@ -252,15 +233,12 @@
 
                     <!-- ARTWORK: the Banner on the left, the Poster and the Icon as compact rows on the right. Each is Automatic (found for the game) or
                          Custom (a file you chose, or dropped on it). The Banner keeps its shape as the window grows, so a wide window gets a bigger picture rather than empty cards. -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowArtworkCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <DockPanel Margin="0,0,0,10">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource HelpLinkButton}" Content="How artwork is found" VerticalAlignment="Center"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Artwork" VerticalAlignment="Center"/>
-                            </DockPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Artwork" Margin="0,0,0,2"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="How artwork is found" Margin="0,0,0,10"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/artwork"/>
                             <TextBlock Text="Drop a picture on a preview to use it." Style="{StaticResource ArtUse}" Margin="0,0,0,10"/>
 
                             <Grid>
@@ -416,12 +394,11 @@
                     </Border>
 
                     <!-- CARD 2: LAUNCH (route first, then target, advanced options, admin, hotkey) -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowLaunchCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="How It Starts" Margin="0,0,0,2"/>
-                            <Button Style="{StaticResource HelpLinkButton}" Content="How launching works" Margin="0,0,0,10"
+                            <Button Style="{StaticResource HelpLinkButton}" Content="How a game is launched" Margin="0,0,0,10"
                                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/launch"/>
 
                             <!-- The route first: which client, if any, starts this game. Everything under it
@@ -503,8 +480,7 @@
                     </Border>
 
                     <!-- RUN OPTIONS: what is passed to the exe and how it is run - the working folder, arguments, administrator and the hotkey -->
-                    <Border x:Name="RunOptionsCard" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="RunOptionsCard"
                             Visibility="{Binding ShowLaunchCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Run Options" Margin="0,0,0,10"/>
@@ -556,20 +532,20 @@
                                         <TextBlock Style="{StaticResource HintText}" Text="Click the box and press Ctrl, Alt or Shift plus a key, or F1-F24 alone. Works anywhere in Windows."/>
                                     </StackPanel>
                                 </DockPanel>
-                                <TextBlock Text="{Binding Message, ElementName=LaunchHotkeyBox}" Foreground="{Binding MessageBrush, ElementName=LaunchHotkeyBox}"
-                                           Visibility="{Binding HasMessage, ElementName=LaunchHotkeyBox, Converter={StaticResource BoolToVis}}"
-                                           FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding Message, ElementName=LaunchHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                           Foreground="{Binding MessageBrush, ElementName=LaunchHotkeyBox}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <!-- CARD 3: PERFORMANCE (session-scoped tweaks) - its own card so the profile
                          is explained where it is chosen instead of only on the System page. -->
-                    <Border x:Name="ProfileCard" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="ProfileCard"
                             Visibility="{Binding ShowPerformanceCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource CardTitle}" Text="Profile" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Profile" Margin="0,0,0,2"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="How profiles work" Margin="0,0,0,10"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/overview"/>
 
                             <TextBlock Text="Performance Profile" FontSize="{DynamicResource FontSizeBody}"
                                        Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
@@ -591,21 +567,28 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <!-- A long list (Aggressive's) shows its first lines, so CPU Cores and HDR stay in view. -->
-                            <Button Style="{StaticResource HelpLinkButton}" Content="{Binding ProfileSummaryToggleText}" Margin="10,0,0,6"
+                            <Button Style="{StaticResource ModernOutlineButton}" Content="{Binding ProfileSummaryToggleText}" Margin="0,4,0,0"
                                     HorizontalAlignment="Left" Command="{Binding ToggleProfileSummaryCommand}"
                                     Visibility="{Binding CanExpandProfileSummary, Converter={StaticResource BoolToVis}}"/>
-                            <Button Style="{StaticResource HelpLinkButton}" Content="How profiles work" Margin="0,4,0,12"
-                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/overview"/>
-
                         </StackPanel>
                     </Border>
 
                     <!-- CORES AND HDR: per game, and independent of the profile tier -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowCoresAndHdrCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource CardTitle}" Text="Cores and HDR" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Cores and HDR" Margin="0,0,0,2"/>
+                            <!-- One link for each setting the card shows, a dot only between two that are both shown. -->
+                            <WrapPanel Margin="0,0,0,10">
+                                <Button Style="{StaticResource HelpLinkButton}" Content="About CPU Cores" Visibility="{Binding ShowCpuCores, Converter={StaticResource BoolToVis}}"
+                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/cpu_affinity"/>
+                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center" Visibility="{Binding ShowHdrLinkDot, Converter={StaticResource BoolToVis}}"/>
+                                <Button Style="{StaticResource HelpLinkButton}" Content="About HDR" Visibility="{Binding ShowHdr, Converter={StaticResource BoolToVis}}"
+                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/hdr"/>
+                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center" Visibility="{Binding ShowAutoHdrLinkDot, Converter={StaticResource BoolToVis}}"/>
+                                <Button Style="{StaticResource HelpLinkButton}" Content="About Auto HDR" Visibility="{Binding ShowAutoHdr, Converter={StaticResource BoolToVis}}"
+                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/auto_hdr"/>
+                            </WrapPanel>
 
                             <!-- CPU Cores - independent of the profile tier. Its options are worked out
                                  from this PC's CPU (hybrid Intel, Ryzen X3D, multi-CCD Ryzen); on a CPU
@@ -626,8 +609,6 @@
                                                Text="seconds to wait after the game starts. Try 30 if an anti-cheat game refuses the change."/>
                                 </DockPanel>
                                 <TextBlock Text="{Binding CpuCoresDelayError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,6"/>
-                                <Button AutomationProperties.Name="Learn more about CPU cores" Style="{StaticResource HelpLinkButton}"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/cpu_affinity"/>
                             </StackPanel>
 
                             <!-- HDR - per game, overriding the Optimized profile's Enable HDR switch.
@@ -639,8 +620,6 @@
                                           SelectedValue="{Binding Hdr}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding HdrHint}" Margin="0,0,0,6"/>
-                                <Button AutomationProperties.Name="Learn more about HDR" Style="{StaticResource HelpLinkButton}"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/hdr"/>
                             </StackPanel>
 
                             <!-- Auto HDR - per game, overriding the Optimized profile's Enable Auto HDR switch.
@@ -652,8 +631,6 @@
                                           SelectedValue="{Binding AutoHdr}" SelectedValuePath="Value" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding AutoHdrHint}" Margin="0,0,0,6"/>
-                                <Button AutomationProperties.Name="Learn more about Auto HDR" Style="{StaticResource HelpLinkButton}"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/auto_hdr"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -666,13 +643,12 @@
                          not used. Two versions, one switch, no per-feature breakdown: the override
                          covers all three features in one write, so a table of them was mechanism
                          on display. -->
-                    <Border x:Name="DlssCard" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="DlssCard"
                             Visibility="{Binding Dlss.IsVisible, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <Grid Margin="0,0,0,8">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA DLSS Override" VerticalAlignment="Center"/>
-                            </Grid>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA DLSS Override" Margin="0,0,0,2"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="About DLSS Override" Margin="0,0,0,8"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="dlss/override"/>
 
                             <!-- The other state, and the only other one: a game that ships no DLSS.
                                  One quiet line. A greyed-out switch and a description
@@ -727,10 +703,6 @@
                                                Visibility="{Binding Dlss.HasStatus, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
 
-                            <Button AutomationProperties.Name="Learn more about NVIDIA DLSS Override" Style="{StaticResource HelpLinkButton}"
-                                    Margin="0,8,0,0"
-                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="dlss/override"/>
-
                         </StackPanel>
                     </Border>
 
@@ -738,11 +710,12 @@
                          which monitor, its resolution and refresh rate, making it the main display, keeping the mouse on it,
                          dimming the others, the sound output and the microphone. The lists are always there and disabled, with a note
                          saying why, when there is nothing to choose between; the options that need two monitors show only with two. -->
-                    <Border x:Name="DisplayCard" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="DisplayCard"
                             Visibility="{Binding ShowDisplayCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource CardTitle}" Text="Display" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Display" Margin="0,0,0,2"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="About Display and Sound" Margin="0,0,0,10"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
 
                             <StackPanel>
                                 <TextBlock Text="Monitor" FontSize="{DynamicResource FontSizeBody}"
@@ -762,7 +735,7 @@
                                 <CheckBox Content="Make this monitor the main display while the game runs" IsChecked="{Binding MakeMainDisplay}"
                                           Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
                                           AutomationProperties.Name="Make this monitor the main display while the game runs"
-                                          Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
+                                          Style="{StaticResource ModernCheckBox}" Margin="0,6,0,4"/>
                                 <TextBlock Style="{StaticResource DescriptionText}" Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
                                            Text="The taskbar, open windows and desktop icons move to it, and back when the game ends. It changes Windows' own display layout for the time the game runs, which is why it is off unless you ask for it." Margin="0,0,0,8"/>
                             </StackPanel>
@@ -788,8 +761,7 @@
                     </Border>
 
                     <!-- SCREENS: what happens to the other monitors while the game runs; only with more than one -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowScreensCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Screens" Margin="0,0,0,6"/>
@@ -797,14 +769,14 @@
                             <StackPanel Visibility="{Binding ShowMouseLock, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Keep the mouse on the game's screen" IsChecked="{Binding KeepMouseOnGameScreen}"
                                           AutomationProperties.Name="Keep the mouse on the game's screen"
-                                          Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
+                                          Style="{StaticResource ModernCheckBox}" Margin="0,6,0,4"/>
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="While this game's window is in front, the mouse can't leave the screen it is on. Alt+Tab, the Windows key or anything else that takes the focus frees it, and it is freed when the game ends." Margin="0,0,0,6"/>
                             </StackPanel>
 
                             <StackPanel Visibility="{Binding ShowDim, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Dim the other screens" IsChecked="{Binding DimOtherScreens}"
                                           AutomationProperties.Name="Dim the other screens"
-                                          Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,4"/>
+                                          Style="{StaticResource ModernCheckBox}" Margin="0,6,0,4"/>
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="While this game's window is in front, every other monitor is dimmed. Alt+Tab or the Windows key lifts it at once, and it is lifted when the game ends." Margin="0,0,0,6"/>
                             </StackPanel>
 
@@ -812,11 +784,12 @@
                     </Border>
 
                     <!-- SOUND: where the game's sound and the microphone go while it runs -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowDisplayCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Sound" Margin="0,0,0,2"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="About Display and Sound" Margin="0,0,0,2"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
 
                             <StackPanel>
                                 <TextBlock Text="Sound output" FontSize="{DynamicResource FontSizeBody}"
@@ -842,19 +815,24 @@
                                 <TextBlock Style="{StaticResource DescriptionText}" Visibility="{Binding ShowMicrophone, Converter={StaticResource BoolToVis}}" Text="Default leaves Windows' current microphone in use. Otherwise Windows uses the one you pick while the game runs, and goes back when it ends. A program set to use the Communications device, or a microphone chosen inside the game or the chat app, keeps its own." Margin="0,0,0,6"/>
                             </StackPanel>
 
-                            <Button AutomationProperties.Name="Learn more about the display and sound settings" Style="{StaticResource HelpLinkButton}"
-                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
                         </StackPanel>
                     </Border>
 
                     <!-- CARD 4: PRE-LAUNCH / POST-EXIT SCRIPTS (opt-in via Settings > Launch &
                          Performance, or always shown for a game that already has a script) -->
-                    <Border x:Name="ScriptsCard" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="ScriptsCard"
                             Visibility="{Binding ShowScriptsCardOnTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Scripts" Margin="0,0,0,4"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Run your own PowerShell script before this game starts and after it exits." Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,10">
+                                <Run Text="Run your own PowerShell script before this game starts and after it exits."/>
+                                <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scripts/overview">Script guide &amp; examples</Hyperlink>
+                                <Run Text=" · " Foreground="{DynamicResource BrushTextMuted}"/>
+                                <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scripts/writing">Writing your own</Hyperlink>
+                                <Run Text=" · " Foreground="{DynamicResource BrushTextMuted}"/>
+                                <Hyperlink Style="{StaticResource InlineHelpLink}" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger-Scripts"
+                                           ToolTip="The TrayTrigger-Scripts catalogue on GitHub: ready-made scripts to drop into the scripts folder, and where to share yours">Get more scripts</Hyperlink>
+                            </TextBlock>
 
                             <!-- Before any field: a script set up while scripts are off won't run, and that
                                  is worth knowing before the card is filled in, not after. -->
@@ -929,16 +907,14 @@
                     </Border>
 
                     <!-- SCRIPT OPTIONS: arguments and how the scripts run. A card like the others, not a disclosure. -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowScriptsCardOnTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Script Options" Margin="0,0,0,4"/>
                             <!-- The options below belong to this game's own scripts, so say why they are off while it has none. -->
-                            <TextBlock Text="These apply to this game's own scripts, so they are off until you set one above."
-                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" Margin="0,0,0,10">
+                            <TextBlock Text="These apply to this game's own scripts, so they are off until you set one above." Margin="0,0,0,10">
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding HasAnyScript}" Value="False">
@@ -985,7 +961,7 @@
                                     CornerRadius="{DynamicResource RadiusControl}" Padding="10,8" Margin="0,0,0,10"
                                     Visibility="{Binding HasDefaultScripts, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
-                                    <TextBlock Style="{StaticResource CardLabel}" Text="Default Scripts from Settings" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource CardSubLabel}" Text="Default Scripts from Settings" Margin="0,0,0,4"/>
                                     <TextBlock Style="{StaticResource HintText}" Text="{Binding DefaultScriptsSummary}" Margin="0,0,0,6"/>
                                     <CheckBox Content="Don't run the default scripts for this game"
                                               IsChecked="{Binding SkipDefaultScripts}"
@@ -993,37 +969,21 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- The Help links, then the folder, as the scripts card in Settings has them. -->
-                            <WrapPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Script guide &amp; examples"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/overview"/>
-                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Writing your own"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/writing"/>
-                                <TextBlock Text="·" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource HelpLinkButton}" Content="Get more scripts"
-                                        Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger-Scripts"
-                                        ToolTip="The TrayTrigger-Scripts catalogue on GitHub: ready-made scripts to drop into the scripts folder, and where to share yours"/>
-                            </WrapPanel>
-                            <Button Style="{StaticResource ModernOutlineButton}" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" Margin="0,6,0,0" HorizontalAlignment="Left"
+                            <Button Style="{StaticResource ModernOutlineButton}" Content="Open Scripts Folder" Command="{Binding OpenScriptsFolderCommand}" HorizontalAlignment="Left"
                                     ToolTip="Example scripts to copy and adapt, and a README with a quick start and how to write your own"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Scripts stub: when the scripts feature is off, say so instead of silently
                          omitting the card, so the feature is discoverable from here. -->
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                            BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding ShowScriptsStubOnTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <DockPanel LastChildFill="True">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource HelpLinkButton}" Content="What scripts can do" VerticalAlignment="Center" Margin="12,0,0,0"
-                                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scripts/overview"/>
-                                <TextBlock Style="{StaticResource HintText}" VerticalAlignment="Center">
-                                    <Run Text="Pre-Launch &amp; Post-Exit Scripts" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                    <Run Text=" are turned off, so your own script can't run before this game starts or after it exits."/>
-                                </TextBlock>
-                            </DockPanel>
+                            <TextBlock Style="{StaticResource HintText}">
+                                <Run Text="Pre-Launch &amp; Post-Exit Scripts" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                <Run Text=" are turned off, so your own script can't run before this game starts or after it exits."/>
+                                <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scripts/overview">Script guide &amp; examples</Hyperlink>
+                            </TextBlock>
                             <CheckBox Content="Enable scripts" IsChecked="{Binding ScriptsEnabled}" Margin="0,8,0,0"
                                       Style="{StaticResource ModernCheckBox}"
                                       AutomationProperties.Name="Enable scripts"/>

@@ -89,7 +89,7 @@ public partial class ProcessLauncherService
             {
                 // No AppId means no "Running" flag to watch, so the session can never be ended.
                 LoggingService.Verbose("Launcher", $"'{game.Name}' has no Steam AppId; cannot track its session, so no Performance Profile or post-exit script will run for it.");
-                FinishSession(session, gameRan: false, "no Steam AppId to track");
+                FinishSession(session, gameRan: false, "no Steam App ID to track");
                 return true;
             }
 

@@ -107,6 +107,18 @@ public class PosterDetailsOnHoverTests : IDisposable
         Assert.Equal(expected, result);
     }
 
+    /// <summary>The card reads its fade only while Animation effects and "Show details on hover" are both on, so a card
+    /// whose fade starts hidden still shows its details with the setting off.</summary>
+    [Theory]
+    [InlineData(true, true, 0.4)]
+    [InlineData(true, false, 1.0)]
+    [InlineData(false, true, 1.0)]
+    public void PickByFlag_WithTwoFlags_NeedsBoth(bool motion, bool onHover, double expected)
+    {
+        var result = new PickByFlagConverter().Convert([motion, onHover, 0.4, 1.0], typeof(double), null, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public void PickByFlag_TreatsAnUnresolvedFlagAsOff()
     {

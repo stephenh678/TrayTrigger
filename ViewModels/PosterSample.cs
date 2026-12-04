@@ -26,7 +26,8 @@ public sealed class PosterSample
     public BitmapImage? Cover { get; init; }
 
     public Brush ArtBrush { get; init; } = Brushes.Transparent;
-    public bool HasCover => Cover != null;
+    /// <summary>Exposed for tests: whether a real cover was found for this sample.</summary>
+    internal bool HasCover => Cover != null;
 
     /// <summary>What is said under the card: its state.</summary>
     public string Caption { get; private init; } = string.Empty;

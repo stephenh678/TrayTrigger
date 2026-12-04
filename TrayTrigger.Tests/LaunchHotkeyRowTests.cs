@@ -52,7 +52,7 @@ public class LaunchHotkeyRowTests
     {
         string xaml = Read("Views/AboutView.xaml");
 
-        Assert.Contains("Content=\"App Hotkeys...\"", xaml);
+        Assert.Contains("Content=\"App Hotkeys\"", xaml);
         Assert.DoesNotContain("Configure Hotkeys", xaml);
         Assert.Contains("ItemsSource=\"{Binding LaunchHotkeys}\"", xaml);
     }

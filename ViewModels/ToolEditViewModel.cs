@@ -326,7 +326,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         string name = Name.Trim();
         if (name.Length == 0)
         {
-            ValidationMessage = "Give the tool a name.";
+            ValidationMessage = "Type a name for the tool.";
             IsWithGamesTab = false; // the field is on Launch
             return;
         }

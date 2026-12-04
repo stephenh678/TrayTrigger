@@ -38,20 +38,8 @@ public class BatchGameItemViewModel : ViewModelBase
     /// <summary>Pack URI to the launcher logo for a candidate that resolved to a Steam/GOG/EA/
     /// Epic/Ubisoft install (see GameCandidate.Platform), or the generic "Local Games" mark -
     /// the same treatment "Scan for Games" gives its rows, so the preview matches the import.</summary>
-    public string SourceLogoUri => Candidate.PlatformName switch
-    {
-        "Steam" => "pack://application:,,,/Assets/LauncherLogos/steam.png",
-        "GOG" => "pack://application:,,,/Assets/LauncherLogos/gog_galaxy.png",
-        "EA" => "pack://application:,,,/Assets/LauncherLogos/ea_app.png",
-        "Epic" => "pack://application:,,,/Assets/LauncherLogos/epic_games.png",
-        "Ubisoft" => "pack://application:,,,/Assets/LauncherLogos/ubisoft_connect.png",
-        "Xbox" => "pack://application:,,,/Assets/LauncherLogos/xbox.png",
-        "Battle.net" => "pack://application:,,,/Assets/LauncherLogos/battlenet.png",
-        "Rockstar" => "pack://application:,,,/Assets/LauncherLogos/rockstar_games.png",
-        "Amazon" => "pack://application:,,,/Assets/LauncherLogos/amazon_games.png",
-        "itch.io" => "pack://application:,,,/Assets/LauncherLogos/itchio.png",
-        _ => "pack://application:,,,/Assets/LauncherLogos/local_games.png"
-    };
+    public string SourceLogoUri => TrayTrigger.Services.LauncherLogos.PackUriFor(
+        TrayTrigger.Services.LauncherLogos.BadgeForPlatformName(Candidate.PlatformName));
 
 
     /// <summary>Raised when the user clicks "Ignore" - the parent VM removes this row and persists the ignore.</summary>
@@ -66,7 +54,7 @@ public class BatchGameItemViewModel : ViewModelBase
         IsAlreadyImported = isAlreadyImported;
         _isSelected = !isAlreadyImported;
 
-        _ = Task.Run(() =>
+        Task.Run(() =>
         {
             try
             {
@@ -83,7 +71,7 @@ public class BatchGameItemViewModel : ViewModelBase
             {
                 LoggingService.Warn("FolderBatchImport", $"Failed to extract icon for '{candidate.ExePath}': {ex.Message}");
             }
-        });
+        }).LogFailures("FolderBatchImport");
     }
 
     public string Name

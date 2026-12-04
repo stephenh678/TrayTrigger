@@ -36,8 +36,8 @@ Some things you click can't be reached with Tab or the arrow keys, because the k
 - **Favorite hearts** - the game's menu (the menu key, or Shift+F10) has Add to Favorites and Remove from Favorites.
 - **Play buttons on Details List rows** - Ctrl+Enter plays the row.
 - **Details List column headers** - the sort box above the library sorts the same way.
-- **Game Details' "Edit performance" and "Edit launch"** - the Settings tab beside Overview opens the same settings.
-- **Help links** ("Learn more", "How ... works") - About > Help Topics opens every Help page.
+- **Game Details' "Edit Performance" and "Edit Launch"** - the Settings tab beside Overview opens the same settings.
+- **Help links** ("How Tools work", "About HDR") - a link that names one part of a page ("Setting a hotkey") opens the page at that part. About > Help Topics opens every Help page.
 
 They still work with a click, and a screen reader can still find and press them.
 
@@ -101,7 +101,7 @@ Three ways to find something, named for what they do. A **filter** (Library, Too
 
 ### Search everything
 
-The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from any page, opens a search box over the window that looks in every place at once. Results are grouped: Games, Tools, then the cards of Settings, System and About, and one line for Activity & History when its entries match.
+The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from any page, opens a search box over the window that looks in every place at once. Results are grouped: Games, Tools, then the cards of Settings, System and About, one line for Activity & History when its entries match, and Play Stats: the page itself for words such as "stats" or "playtime", and a game you've played ("Elden Ring in Play Stats"), which opens on that game's All Time.
 
 - Up and Down pick a result and Enter or a click opens it. A game opens its Game Details; a tool is selected on the Tools page; a setting, system or About card is shown on its page and tab, outlined, with your words marked; the Activity line opens Activity & History with the filter set.
 - Each group shows the best few, so a settings card never pushes a game out of sight. When a game search finds more than five, the last line, "Show all 8 games matching ...", opens the Library with that word in its filter box.
@@ -122,7 +122,7 @@ Settings, About and System each have a search box beside their tabs. Type a word
 
 ## This Install
 
-The first card on About sums up what TrayTrigger is set to do on this PC: its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The last row copies or saves the diagnostic report for a bug report (see Reading the log and reporting a problem).
+On About's Overview tab, This Install sums up what TrayTrigger is set to do on this PC (what TrayTrigger can do is on the Key Features tab): its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The last row copies or saves the diagnostic report for a bug report (see Reading the log and reporting a problem).
 
 ## Window sizes
 

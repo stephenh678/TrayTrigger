@@ -66,7 +66,8 @@ public static class HelpContentService
             .ToList();
     }
 
-    public static bool HasTopic(string topicId) => GetTopic(topicId) != null;
+    /// <summary>Exposed for tests: whether Help has a page for <paramref name="topicId"/>.</summary>
+    internal static bool HasTopic(string topicId) => GetTopic(topicId) != null;
 
     /// <summary>Display order and labels for the help index and the dialog breadcrumb.</summary>
     private static readonly (string Section, string Label)[] SectionOrder =

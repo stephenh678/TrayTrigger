@@ -261,7 +261,11 @@ public static class LoggingService
     }
 
     public static void Info(string category, string message) => Log(LogLevel.Info, category, message);
+    /// <summary>A step TrayTrigger took on its own failed and it carried on (a background lookup, a cache, closing a tool
+    /// after a game). When what the user asked for didn't happen, it is <see cref="Error"/>. CONTRIBUTING.md, Logging.</summary>
     public static void Warn(string category, string message) => Log(LogLevel.Warning, category, message);
+
+    /// <summary>What the user asked for didn't happen (a launch, opening a folder, a save, a restore).</summary>
     public static void Error(string category, string message, Exception? ex = null) =>
         Log(LogLevel.Error, category, ex != null ? $"{message}\nException: {ex}" : message);
 

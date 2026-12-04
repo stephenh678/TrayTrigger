@@ -317,7 +317,7 @@ public static class DiagnosticReportService
         var lines = Safe(() => RecentProblems(logPath, LogTailLines), null);
         if (lines == null)
         {
-            sb.AppendLine("- Log could not be read.");
+            sb.AppendLine("- Log couldn't be read.");
             return;
         }
         if (lines.Count == 0)

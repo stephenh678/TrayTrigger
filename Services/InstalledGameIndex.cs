@@ -119,7 +119,7 @@ public sealed class InstalledGameIndex
     }
 
     /// <summary>
-    /// Test seam: an index that answers for exactly these IDs, as though every launcher had been
+    /// Exposed for tests: an index that answers for exactly these IDs, as though every launcher had been
     /// read in full. Pass null for a launcher that could not be read.
     /// </summary>
     internal static InstalledGameIndex ForTest(

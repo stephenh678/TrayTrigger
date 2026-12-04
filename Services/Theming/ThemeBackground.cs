@@ -138,7 +138,8 @@ internal static class ThemeBackgroundLoader
         }
         catch (Exception ex)
         {
-            problem = $"{background.Image}: could not be read ({ex.Message}).";
+            // A refusal of TrayTrigger's own (too many pixels) is written for the user; anything else is in the log.
+            problem = ex is InvalidDataException ours ? $"{background.Image}: {ours.Message}" : $"{background.Image}: couldn't be read. The log has the details.";
             LoggingService.Warn("Theme", $"Background picture '{background.Image}' failed: {ex.Message}");
             return null;
         }

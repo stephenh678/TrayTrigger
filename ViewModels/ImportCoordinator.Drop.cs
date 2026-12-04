@@ -16,7 +16,7 @@ namespace TrayTrigger.ViewModels;
 /// <summary>Adding games from what the player drops or picks: files and shortcuts, one folder, several folders, and a batch of candidates.</summary>
 public partial class ImportCoordinator
 {
-    public void HandleFileDrop(string[] files) => _ = HandleFileDropAsync(files);
+    public void HandleFileDrop(string[] files) => HandleFileDropAsync(files).LogFailures("ImportCoordinator");
 
     public async Task HandleFileDropAsync(string[] files)
     {
@@ -101,7 +101,7 @@ public partial class ImportCoordinator
                     if (existingDuplicate != null)
                     {
                         Window? dupOwner = WindowHelper.ActiveOwner();
-                        bool addAnyway = ModernDialog.Confirm(
+                        bool addAnyway = DialogHost.Current.Confirm(
                             dupOwner,
                             "Game Already in Library",
                             $"\"{existingDuplicate.Name}\" is already in your library.",
@@ -160,7 +160,7 @@ public partial class ImportCoordinator
             if (addedEntries.Count > 0)
             {
                 localAdded = addedEntries.Count;
-                CommitImportedEntries(addedEntries, $"Added {addedEntries.Count} new game(s) instantly!");
+                CommitImportedEntries(addedEntries, $"Added {EnglishText.Count(addedEntries.Count, "new game")}.");
             }
         }
         catch (Exception ex)
@@ -177,14 +177,14 @@ public partial class ImportCoordinator
         {
             var platformResult = await ImportPlatformBucketsAsync(platformDrops);
             _library.AnnounceImportResult(platformResult.Added < 0
-                ? "Import failed - check the log for details."
-                : ComposeImportSummary(localAdded, platformResult, "All dropped games are already in your library."));
+                ? "Couldn't import the games. The log has the details."
+                : ComposeImportSummary(localAdded, platformResult, "All dropped games are already in your library."), problem: platformResult.Added < 0);
         }
 
         if (skipped.Count > 0)
         {
             Window? owner = WindowHelper.ActiveOwner();
-            ModernDialog.ShowWarning(
+            DialogHost.Current.ShowWarning(
                 owner,
                 skipped.Count == 1 ? "File Skipped" : "Some Files Were Skipped",
                 skipped.Count == 1
@@ -246,7 +246,7 @@ public partial class ImportCoordinator
         if (aggregated.Count == 0)
         {
             Window? owner = WindowHelper.ActiveOwner();
-            ModernDialog.ShowInfo(
+            DialogHost.Current.ShowInfo(
                 owner,
                 "No Games Found",
                 "No game was found in the folders you dropped.",
@@ -264,7 +264,7 @@ public partial class ImportCoordinator
         RequestFolderBatchImport?.Invoke(combinedLabel, aggregated);
     }
 
-    public void ProcessFolderAdd(string folderPath) => _ = ProcessFolderAddAsync(folderPath);
+    public void ProcessFolderAdd(string folderPath) => ProcessFolderAddAsync(folderPath).LogFailures("ImportCoordinator");
 
     public async Task ProcessFolderAddAsync(string folderPath)
     {
@@ -281,7 +281,7 @@ public partial class ImportCoordinator
             if (scanResult.DiscoveredGames.Count == 0)
             {
                 Window? owner = WindowHelper.ActiveOwner();
-                ModernDialog.ShowInfo(
+                DialogHost.Current.ShowInfo(
                     owner,
                     "No Games Found",
                     $"No game was found in \"{Path.GetFileName(folderPath.TrimEnd('\\', '/'))}\".",
@@ -305,7 +305,7 @@ public partial class ImportCoordinator
         if (candidates.Count == 0)
         {
             Window? owner = WindowHelper.ActiveOwner();
-            ModernDialog.ShowInfo(
+            DialogHost.Current.ShowInfo(
                 owner,
                 "No Games Found",
                 $"No game was found in \"{Path.GetFileName(folderPath.TrimEnd('\\', '/'))}\".",
@@ -331,7 +331,7 @@ public partial class ImportCoordinator
         }
     }
 
-    public void ImportBatchGames(List<GameCandidate> candidates) => _ = ImportBatchGamesAsync(candidates);
+    public void ImportBatchGames(List<GameCandidate> candidates) => ImportBatchGamesAsync(candidates).LogFailures("ImportCoordinator");
 
     /// <param name="announceProgress">
     /// False when this is one leg of a combined import (see ImportScanResultsAsync) - suppresses
@@ -366,7 +366,7 @@ public partial class ImportCoordinator
 
         if (announceProgress)
         {
-            _library.StatusMessage = $"Importing {candidates.Count} game(s)...";
+            _library.StatusMessage = $"Importing {EnglishText.Count(candidates.Count, "game")}...";
         }
 
         int localAdded;
@@ -382,9 +382,9 @@ public partial class ImportCoordinator
             if (announceProgress)
             {
                 int addedSoFar = Math.Max(localAdded, 0) + Math.Max(platformResult.Added, 0);
-                _library.StatusMessage = addedSoFar > 0
-                    ? $"Imported {addedSoFar} game(s), but part of the import failed - check the log for details."
-                    : "Import failed - check the log for details.";
+                _library.ShowProblem(addedSoFar > 0
+                    ? $"Imported {EnglishText.Count(addedSoFar, "game")}, but couldn't import the rest. The log has the details."
+                    : "Couldn't import the games. The log has the details.");
             }
             return -1;
         }

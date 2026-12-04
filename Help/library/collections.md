@@ -25,7 +25,7 @@ Once a game is in a collection, a strip appears on the right of the category tab
 
 Each strip takes the room its tabs need. When the window is too narrow for both, they share the line, and arrows at each end of a strip scroll it (the mouse wheel does too; an arrow dims at its end). Drag the divider between the two strips to give one more room; TrayTrigger remembers where you leave it, and a double-click puts it back. While both fit, the divider has nothing to change.
 
-Right-click a chip to rename the collection (every game in it follows) or delete it. Deleting a collection never deletes games; they are only taken out of it. Hidden games appear only on the Hidden tab, so a collection with only hidden games has no chip.
+Right-click a chip to rename the collection (every game in it follows) or delete it. A name that can't be used is explained under the box, and what you typed stays. Deleting a collection never deletes games; they are only taken out of it. Hidden games appear only on the Hidden tab, so a collection with only hidden games has no chip.
 
 ## Show category tabs
 

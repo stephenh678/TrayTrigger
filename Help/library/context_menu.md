@@ -9,8 +9,8 @@ The menu is grouped, and the groups are the same in the single-game and batch me
 1. **Doing something now** - Play, Play Without Changes (starts the game once with none of TrayTrigger's settings for it; see How a game is launched), Game Details, Edit Game (the same page, opened on its Settings tab), Create Shortcut (a shortcut that plays the game through TrayTrigger), and, while the game is running, a Now Playing submenu that opens to the right with Suspend Game (or Resume Game), Close Game, Put Back Settings Now and Force Close Game. Put Back Settings Now leaves the game running and puts Windows back the way it was: the Performance Profile is restored, the post-exit script runs and tools set to close after the game close. The game's launcher stays open. The game is no longer tracked, so its playtime stops counting.
 2. **Marking it** - Add to Favorites, Hide, Open File Location, and Locate Executable if the file is missing.
 3. **Quick settings** - DLSS Override, then Performance Profile, CPU Cores, and Launch Options, each a cascading submenu.
-4. **Editing it** - Rename, the Change submenu, Refresh Poster & Metadata, and PCGamingWiki, which opens the game's page on the wiki (see PCGamingWiki in the game info help).
-5. **Steam** - store page, Open in Steam, and Verify Game Files, for games with a Steam App ID.
+4. **Editing it** - Rename, the Change submenu, Refresh Poster & Game Info, and PCGamingWiki, which opens the game's page on the wiki (see PCGamingWiki in the game info help).
+5. **Steam** - Open the Steam Store Page, Open in Steam, and Verify Game Files, for games with a Steam App ID.
 6. **Remove from Library.**
 
 ## Quick settings
@@ -27,6 +27,8 @@ A check mark shows the current value. In the batch menu it shows only when every
 ## Change
 
 Match, Category, Collections, Icon, Poster Artwork, and Steam App ID moved into one Change submenu. Rename stayed at the top level because it is used far more often than the rest.
+
+Change > Steam App ID takes Steam's number for the game, as in its store page address; leave the box empty to unlink the game. Anything else is explained under the box, and the dialog stays open.
 
 ## The batch menu
 

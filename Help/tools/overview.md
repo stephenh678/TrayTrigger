@@ -89,3 +89,7 @@ The filter box above the list narrows it by name, category or path, the tabs spl
 Unticking "Enable Tools" hides the Tools page and the tray submenu, turns off tool hotkeys, and stops tools starting with your games. Your tools are kept in tools.json next to your game library, so turning it back on brings every tool back as it was. Resetting settings to defaults turns Tools back on and never deletes your tools.
 
 > Removing a tool only removes TrayTrigger's shortcut to it. The program itself is never touched.
+
+## If a tool fails to start
+
+A tool that fails with Windows error 448, "untrusted mount point", while it works from a normal command prompt, usually means TrayTrigger was started in a restricted way. About > Help Topics > Troubleshooting has A tool fails with "untrusted mount point" (error 448), with the fix.

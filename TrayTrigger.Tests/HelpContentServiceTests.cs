@@ -149,7 +149,7 @@ public class HelpContentServiceTests
         Assert.True(root != null, "The repository root (TrayTrigger.csproj) was not found above the test output folder.");
 
         // A help link's parameter is the only CommandParameter shaped "section/name" in lower case.
-        var parameter = new System.Text.RegularExpressions.Regex("CommandParameter=\"(?<id>[a-z_]+/[a-z_]+)\"");
+        var parameter = new System.Text.RegularExpressions.Regex("CommandParameter=\"(?<id>[a-z_]+/[a-z_-]+)(?:#(?<section>[a-z0-9-]+))?\"");
         int links = 0;
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root!, "Views"), "*.xaml"))
         {
@@ -160,6 +160,11 @@ public class HelpContentServiceTests
                 links++;
                 string topicId = match.Groups["id"].Value;
                 Assert.True(HelpContentService.HasTopic(topicId), $"{Path.GetFileName(file)} links to Help/{topicId}.md, which is missing");
+                // A link to one part of a page ("general/overview#setting-a-hotkey") names a heading the page has.
+                if (match.Groups["section"].Success)
+                    Assert.True(HelpContentService.GetTopic(topicId)!.Blocks.Any(b => b.Kind == HelpBlockKind.Heading
+                                    && TrayTrigger.Views.HelpDialog.SectionSlug(b.Text) == match.Groups["section"].Value),
+                        $"{Path.GetFileName(file)} links to #{match.Groups["section"].Value} on Help/{topicId}.md, which has no such heading");
             }
         }
         Assert.True(links >= 25, $"Only {links} help links were found in the views; the search is probably broken.");

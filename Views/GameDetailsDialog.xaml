@@ -76,14 +76,8 @@
         </Style>
 
         <!-- A figure in the header: a small label over a value. -->
-        <Style x:Key="HeroFigureLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
-        </Style>
-        <Style x:Key="HeroFigureValue" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeSubhead}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        <Style x:Key="HeroFigureLabel" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
         </Style>
         <Style x:Key="DetailLabel" TargetType="TextBlock">
             <Setter Property="Width" Value="96"/>
@@ -148,7 +142,7 @@
                                            Foreground="{DynamicResource BrushTextOnSolid}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource BrushScrim}" CornerRadius="{DynamicResource RadiusSmall}" Padding="6,1" Margin="8,0,8,7"
+                        <Border Background="{DynamicResource BrushScrim}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,8,7"
                                 HorizontalAlignment="Left" VerticalAlignment="Bottom">
                             <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtText}"
                                        TextTrimming="CharacterEllipsis"/>
@@ -324,16 +318,16 @@
                                        ToolTip="{Binding HeroMetaLine}"/>
                             <!-- How Steam's players rated it, and whether it is running now: two quiet chips, only when there is something to say. -->
                             <Border Background="{DynamicResource BrushAccentWash}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="7,1" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="10,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding HasHeroRatingChip, Converter={StaticResource BoolToVis}}"
                                     ToolTip="{Binding ReviewSummary}">
-                                <TextBlock Text="{Binding HeroRatingChip}" FontSize="{DynamicResource FontSizeBadge}" FontWeight="Medium"
+                                <TextBlock Text="{Binding HeroRatingChip}" Style="{StaticResource BadgeText}"
                                            Foreground="{DynamicResource BrushAccentText}"/>
                             </Border>
                             <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding HasHeroStateChip, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="Playing" FontSize="{DynamicResource FontSizeBadge}" FontWeight="Medium"
+                                <TextBlock Text="Playing" Style="{StaticResource BadgeText}"
                                            Foreground="{DynamicResource BrushSuccessText}"/>
                             </Border>
                         </WrapPanel>
@@ -425,12 +419,12 @@
                                                       Visibility="{Binding ShowSteamStoreButton, Converter={StaticResource BoolToVis}}"/>
                                             <MenuItem Header="Open the itch.io Page" Command="{Binding OpenItchPageCommand}"
                                                       Visibility="{Binding HasItchPage, Converter={StaticResource BoolToVis}}"/>
-                                            <MenuItem Header="Open This Game on RAWG" Command="{Binding OpenRawgPageCommand}"
+                                            <MenuItem Header="Open the RAWG Page" Command="{Binding OpenRawgPageCommand}"
                                                       Visibility="{Binding HasRawgPage, Converter={StaticResource BoolToVis}}"/>
                                             <MenuItem Header="Open the PCGamingWiki Page" Command="{Binding OpenPcGamingWikiCommand}"
                                                       Visibility="{Binding HasPcGamingWikiPage, Converter={StaticResource BoolToVis}}"/>
                                             <Separator/>
-                                            <MenuItem Header="Remove from Library" Command="{Binding DeleteGameCommand}" Foreground="{DynamicResource BrushDanger}"/>
+                                            <MenuItem Header="Remove from Library" Command="{Binding RemoveGameCommand}" Foreground="{DynamicResource BrushDanger}"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                 </Button>
@@ -450,15 +444,31 @@
             <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="16,0,0,8">
                 <StackPanel Margin="22,0,0,0">
                     <TextBlock Text="Played" Style="{StaticResource HeroFigureLabel}"/>
-                    <TextBlock Text="{Binding PlayedStat}" Style="{StaticResource HeroFigureValue}"/>
+                    <!-- The time is a link into Play Stats, on this game: when and how much it was played. Never played, it's a plain dash. -->
+                    <Button Command="{Binding OpenPlayStatsCommand}" Style="{StaticResource ModernGhostButton}" Padding="0" HorizontalAlignment="Left"
+                            Visibility="{Binding CanSeeInPlayStats, Converter={StaticResource BoolToVis}}"
+                            ToolTip="See this game in Play Stats" AutomationProperties.Name="{Binding PlayedStat, StringFormat=Played {0}. See this game in Play Stats}">
+                        <TextBlock Text="{Binding PlayedStat}" Style="{StaticResource StatValue}" Foreground="{DynamicResource BrushAccentText}"/>
+                    </Button>
+                    <TextBlock Text="{Binding PlayedStat}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatValue}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CanSeeInPlayStats}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
                 <StackPanel Margin="22,0,0,0">
                     <TextBlock Text="Last played" Style="{StaticResource HeroFigureLabel}"/>
-                    <TextBlock Text="{Binding LastPlayedStat}" Style="{StaticResource HeroFigureValue}"/>
+                    <TextBlock Text="{Binding LastPlayedStat}" Style="{StaticResource StatValue}"/>
                 </StackPanel>
                 <StackPanel Margin="22,0,0,0">
                     <TextBlock Text="Profile" Style="{StaticResource HeroFigureLabel}"/>
-                    <TextBlock Text="{Binding ProfileStat}" Style="{StaticResource HeroFigureValue}"/>
+                    <TextBlock Text="{Binding ProfileStat}" Style="{StaticResource StatValue}"/>
                 </StackPanel>
             </WrapPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" views:FocusGroup.IsGroup="True"
@@ -501,35 +511,22 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <ProgressBar IsIndeterminate="True" Width="200" Height="4" Margin="0,0,0,12" Foreground="{DynamicResource BrushAccent}"/>
+                    <ProgressBar Style="{StaticResource LoadingBar}" Margin="0,0,0,12"/>
                     <TextBlock Text="{Binding LoadingMessage}"
                                FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" HorizontalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- RAWG status notice (neutral, not an error): no match / bad key / offline -->
-                <Border Background="{DynamicResource BrushAccentWash}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="12,10" Margin="0,0,0,14"
-                        Visibility="{Binding HasRawgStatus, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding RawgStatusMessage}"/>
-                </Border>
+                <!-- RAWG's answer when it has no details (no match, a bad key, offline): what is so, not an error. -->
+                <views:NoteBar Kind="Info" Text="{Binding RawgStatusMessage}" Margin="0,0,0,14"
+                               Visibility="{Binding HasRawgStatus, Converter={StaticResource BoolToVis}}"/>
 
-                <!-- Error Notice -->
-                <Border Background="{DynamicResource BrushDangerWash}" BorderBrush="{DynamicResource BrushDangerBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="12,10" Margin="0,0,0,14">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasError}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <TextBlock Text="{Binding ErrorMessage}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushDanger}" TextWrapping="Wrap"/>
-                </Border>
+                <!-- The details could not be loaded. -->
+                <views:NoteBar Kind="Warning" Text="{Binding ErrorMessage}" Margin="0,0,0,14"
+                               Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
 
 
                 <!-- A. About / Synopsis Card -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border Style="{StaticResource DialogCard}">
                     <StackPanel>
                         <!-- The words below come from Steam, or from RAWG when a key is set: where they came from, how fresh they are and how to
                              change that are said here, in the card they are about, and not in a row of their own. -->
@@ -566,12 +563,12 @@
                                             <MenuItem Header="Refresh Now" Command="{Binding RefreshNowCommand}" ToolTip="{Binding RefreshNowToolTip}"
                                                       Visibility="{Binding ShowFreshness, Converter={StaticResource BoolToVis}}"/>
                                             <MenuItem Header="Change Match..." Command="{Binding ChangeMatchCommand}" ToolTip="{Binding ChangeMatchToolTip}"/>
-                                            <MenuItem Header="Where this info comes from" Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/game_info"/>
+                                            <MenuItem Header="Where game info comes from" Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/game_info"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                 </Button>
                             </StackPanel>
-                            <TextBlock Text="ABOUT THE GAME" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
+                            <TextBlock Text="About the Game" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <TextBlock Text="{Binding ShortDescription}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
                                    TextWrapping="Wrap" LineHeight="20"/>
@@ -585,9 +582,9 @@
                 </Border>
 
                 <!-- C. Latest Patch Notes & News Card -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                <Border>
                     <Border.Style>
-                        <Style TargetType="Border">
+                        <Style TargetType="Border" BasedOn="{StaticResource DialogCard}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasNews}" Value="True">
@@ -609,7 +606,7 @@
                                     <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBadge}" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <TextBlock Text="LATEST DEVELOPER NEWS &amp; PATCH NOTES" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Latest Developer News &amp; Patch Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
                         </DockPanel>
 
                         <!-- The news items are one Tab stop; the arrow keys move between them. -->
@@ -630,7 +627,7 @@
                                                            DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                                 <!-- PATCH badge: shown only when Steam tagged the post as patch notes -->
                                                 <Border DockPanel.Dock="Left" Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1"
-                                                        CornerRadius="{DynamicResource RadiusSmall}" Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                        CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="0,0,8,0" VerticalAlignment="Center"
                                                         Visibility="{Binding IsPatchNotes, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock Style="{StaticResource BadgeText}" Text="PATCH" Foreground="{DynamicResource BrushSuccessText}"/>
                                                 </Border>
@@ -661,9 +658,9 @@
                 </Border>
 
                 <!-- B. PC System Requirements Card: always shown, in the app's own font like the rest of the page. -->
-                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}">
+                <Border Margin="0">
                     <Border.Style>
-                        <Style TargetType="Border">
+                        <Style TargetType="Border" BasedOn="{StaticResource DialogCard}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasRequirements}" Value="True">
@@ -686,7 +683,7 @@
                                             Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingRecommendedReqs}"/>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="PC SYSTEM REQUIREMENTS" Style="{StaticResource CardLabel}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <TextBlock Text="PC System Requirements" Style="{StaticResource CardTitle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                         </DockPanel>
 
                         <!-- Steam's lines as rows, like the Details card: the label, the text, then this PC's part and,
@@ -726,10 +723,9 @@
 
                     <StackPanel Grid.Column="1">
                         <!-- Details: who made it, when, where it lives and how big it is, how it was received, and where to read more -->
-                        <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                                CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}">
+                        <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
-                                <TextBlock Text="DETAILS" Style="{StaticResource CardLabel}" Margin="0,0,0,8"/>
+                                <TextBlock Text="Details" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                                 <DockPanel Margin="0,0,0,4" Visibility="{Binding HasDevelopers, Converter={StaticResource BoolToVis}}">
                                     <TextBlock Text="{Binding DeveloperLabel}" Style="{StaticResource DetailLabel}"/>
                                     <TextBlock Text="{Binding Developers}" Style="{StaticResource DetailValue}" ToolTip="{Binding Developers}"/>
@@ -766,7 +762,7 @@
                             </Style>
                         </Border.Style>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding MetacriticScore}" FontWeight="Bold" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding MetacriticScore}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" Margin="0,0,6,0"/>
                             <TextBlock Text="Metascore" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
@@ -779,7 +775,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE735;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                        Foreground="{DynamicResource BrushSuccessText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <TextBlock Text="{Binding RawgRatingDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" FontWeight="Medium" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding RawgRatingDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushSuccessText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
@@ -789,8 +785,8 @@
                             Visibility="{Binding HasEsrbRating, Converter={StaticResource BoolToVis}}"
                             ToolTip="ESRB age rating">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="ESRB" FontSize="{DynamicResource FontSizeBody}" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <TextBlock Text="{Binding EsrbRating}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" FontWeight="Medium" VerticalAlignment="Center"/>
+                            <TextBlock Text="ESRB" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding EsrbRating}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
@@ -815,7 +811,7 @@
 
                                 <!-- Where to read more: only the links that exist for this game -->
                                 <WrapPanel Margin="0,8,0,0" Visibility="{Binding ShowLinks, Converter={StaticResource BoolToVis}}" views:FocusGroup.IsGroup="True">
-                                    <Button Content="Store Page" Command="{Binding OpenStorePageCommand}" Visibility="{Binding ShowSteamStoreButton, Converter={StaticResource BoolToVis}}"
+                                    <Button Content="Steam Store Page" Command="{Binding OpenStorePageCommand}" Visibility="{Binding ShowSteamStoreButton, Converter={StaticResource BoolToVis}}"
                                             Style="{StaticResource ModernGhostButton}" Padding="0" Margin="0,0,14,4" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
                                     <Button Content="PCGamingWiki" Command="{Binding OpenPcGamingWikiCommand}" Visibility="{Binding HasPcGamingWikiPage, Converter={StaticResource BoolToVis}}"
                                             Style="{StaticResource ModernGhostButton}" Padding="0" Margin="0,0,14,4" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
@@ -829,19 +825,18 @@
 
                         <!-- Your setup: one card, a row for each area TrayTrigger changes for this game, each with a way to the settings that do it.
                              An area left at its default has no row. -->
-                        <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                                CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                        <Border Style="{StaticResource DialogCard}"
                                 Visibility="{Binding HasSetupCards, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
-                                <TextBlock Text="YOUR SETUP" Style="{StaticResource CardLabel}" Margin="0,0,0,2"/>
+                                <TextBlock Text="Your Setup" Style="{StaticResource CardTitle}" Margin="0,0,0,2"/>
                                 <ItemsControl ItemsSource="{Binding SetupCards}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel>
-                                                <Border x:Name="Rule" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
+                                                <Border x:Name="Rule" BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
                                                         Visibility="{Binding HasLineAbove, Converter={StaticResource BoolToVis}}"/>
                                                 <DockPanel Margin="0,10,0,0">
-                                                    <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource RadiusSmall}" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
@@ -869,8 +864,7 @@
                                                 </DockPanel>
                                                 <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Summary}" Margin="0,6,0,6"/>
                                                 <!-- Takes no focus: the Settings tab beside Overview goes to the same settings. Still a click. -->
-                                                <Button Content="{Binding LinkText}" Focusable="False" HorizontalAlignment="Left" Style="{StaticResource ModernGhostButton}" Padding="0" FontSize="{DynamicResource FontSizeBody}"
-                                                        Foreground="{DynamicResource BrushAccentText}"
+                                                <Button Content="{Binding LinkText}" Focusable="False" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}"
                                                         Command="{Binding DataContext.EditSectionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding Field}"/>
                                             </StackPanel>
@@ -881,11 +875,10 @@
                         </Border>
 
                         <!-- Last session: what Activity & History has for the game's latest session, kept short. Only when it has one. -->
-                        <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                                CornerRadius="{DynamicResource RadiusCard}" Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                        <Border Style="{StaticResource DialogCard}"
                                 Visibility="{Binding HasLastSession, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
-                                <TextBlock Text="LAST SESSION" Style="{StaticResource CardLabel}" Margin="0,0,0,6"/>
+                                <TextBlock Text="Last Session" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{Binding LastSession.Title}"/>
                                 <ItemsControl ItemsSource="{Binding LastSession.Lines}" Margin="0,4,0,6">
                                     <ItemsControl.ItemTemplate>
@@ -894,9 +887,14 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Button Content="See This Game in Activity" HorizontalAlignment="Left" Style="{StaticResource ModernGhostButton}" Padding="0"
-                                        FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
-                                        Command="{Binding OpenActivityCommand}"/>
+                                <!-- One above the other: side by side they don't fit the column's width. -->
+                                <StackPanel>
+                                    <Button Content="See This Game in Activity" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}"
+                                            Command="{Binding OpenActivityCommand}"/>
+                                    <Button Content="See It in Play Stats" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}" Margin="0,8,0,0"
+                                            Visibility="{Binding CanSeeInPlayStats, Converter={StaticResource BoolToVis}}"
+                                            Command="{Binding OpenPlayStatsCommand}"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -912,12 +910,11 @@
                     <!-- Nothing to show yet, or at all: why, with the Overview's progress bar while Steam is asked. -->
                     <StackPanel Margin="0,30,0,30" HorizontalAlignment="Center" MaxWidth="560"
                                 Visibility="{Binding ShowMediaMessage, Converter={StaticResource BoolToVis}}">
-                        <ProgressBar IsIndeterminate="True" Width="200" Height="4" Margin="0,0,0,12" Foreground="{DynamicResource BrushAccent}"
+                        <ProgressBar Style="{StaticResource LoadingBar}" Margin="0,0,0,12"
                                      Visibility="{Binding IsMediaLoading, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MediaMessage}" TextAlignment="Center" HorizontalAlignment="Center"/>
                     </StackPanel>
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}"
-                            Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding HasTrailers, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <WrapPanel Margin="0,0,0,10">
@@ -938,8 +935,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}"
-                            Padding="{StaticResource DialogCardPadding}" Margin="{StaticResource DialogCardGap}"
+                    <Border Style="{StaticResource DialogCard}"
                             Visibility="{Binding HasScreenshots, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <WrapPanel Margin="0,0,0,10">
@@ -985,13 +981,11 @@
                 <!-- Status: a busy bar while a look-up or a script test runs, and the editor's message in the accent, or in the problem colour when it is a failure. -->
                 <DockPanel VerticalAlignment="Center" Margin="0,0,16,0" LastChildFill="True"
                            Visibility="{Binding IsSettingsTab, Converter={StaticResource BoolToVis}}">
-                    <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="36" Height="3" Margin="0,0,10,0"
-                                 VerticalAlignment="Center" BorderThickness="0"
-                                 Foreground="{DynamicResource BrushAccent}" Background="{DynamicResource BrushBorder}"
+                    <ProgressBar Style="{StaticResource LoadingBarCompact}" DockPanel.Dock="Left" Margin="0,0,10,0"
                                  AutomationProperties.Name="Working"
                                  Visibility="{Binding EditViewModel.IsBusy, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Text="{Binding EditViewModel.StatusMessage}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" VerticalAlignment="Center"
-                               AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.LiveSetting="Polite" views:LiveText.Announce="True"
                                ToolTip="{Binding EditViewModel.StatusMessage}" ToolTipService.IsEnabled="{Binding EditViewModel.HasStatusMessage}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -1041,8 +1035,8 @@
             </Button>
             <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ProgressBar IsIndeterminate="True" Width="36" Height="3" Margin="0,0,10,0" VerticalAlignment="Center" BorderThickness="0"
-                                 Foreground="{DynamicResource BrushAccent}" Background="{DynamicResource BrushOverlayLine}" AutomationProperties.Name="Loading"
+                    <!-- On the dark viewer, so its track is the overlay's line colour. -->
+                    <ProgressBar Style="{StaticResource LoadingBarCompact}" Margin="0,0,10,0" Background="{DynamicResource BrushOverlayLine}"
                                  Visibility="{Binding IsViewerLoading, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Text="{Binding ViewerCaption}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextSecondary}"
                                AutomationProperties.LiveSetting="Polite"/>

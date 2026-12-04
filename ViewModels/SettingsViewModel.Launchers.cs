@@ -123,15 +123,14 @@ public partial class SettingsViewModel
             var (count, hidden) = _getPlatformGameCount?.Invoke(launcher) ?? (0, 0);
             if (count > 0)
             {
-                string plural = count == 1 ? "" : "s";
                 // Hidden entries aren't visible on any tab, so say so - otherwise "12 games"
                 // can exceed everything the user can see and the sweep looks wrong.
                 string hiddenNote = hidden > 0 ? $" ({hidden} hidden)" : string.Empty;
                 Window? owner = WindowHelper.ActiveOwner();
-                var choice = ModernDialog.PromptChoice(
+                var choice = DialogHost.Current.PromptChoice(
                     owner,
                     $"Turn Off {platformName} Integration?",
-                    $"You have {count} {platformName} game{plural}{hiddenNote} in your library. Remove {(count == 1 ? "it" : "them")} too?",
+                    $"You have {EnglishText.Count(count, $"{platformName} game")}{hiddenNote} in your library. Remove {(count == 1 ? "it" : "them")} too?",
                     $"Turning off {platformName} integration only stops new {platformName} games from being detected. " +
                     // itch.io games start from their own exe, never through the itch app.
                     (launcher == DetectedLauncher.Itch
@@ -176,18 +175,18 @@ public partial class SettingsViewModel
 
         if (value)
         {
-            StatusMessage = $"{platformName} integration enabled - run Scan for Games to add your {platformName} titles.";
+            StatusMessage = $"{platformName} is on. Run Scan for Games to add your {platformName} games.";
             return;
         }
 
         if (!removeGames)
         {
-            StatusMessage = $"{platformName} integration disabled - existing {platformName} games kept.";
+            StatusMessage = $"{platformName} is off. Your {platformName} games stay in your library.";
             return;
         }
 
         int removed = _removePlatformGames?.Invoke(launcher) ?? 0;
-        StatusMessage = $"{platformName} integration disabled - removed {removed} {platformName} game{(removed == 1 ? "" : "s")} from your library.";
+        StatusMessage = $"{platformName} is off. Removed {EnglishText.Count(removed, $"{platformName} game")} from your library.";
     }
 
     /// <summary>

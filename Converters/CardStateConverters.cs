@@ -21,16 +21,21 @@ public sealed class AnyTrueConverter : IMultiValueConverter
 }
 
 /// <summary>
-/// values[1] when values[0] is a boolean true, otherwise values[2]. Used to switch a value between
-/// an animated source and an instant one as Windows' Animation effects go on and off (see
-/// Views/Motion.cs): switching which value is read takes effect at once, where starting or
-/// removing storyboards from a template's triggers would leave one holding its last value.
+/// The next-to-last value when every value before the last two is a boolean true, otherwise the last
+/// one: values[1] or values[2] for a single flag. Used to switch a value between an animated source
+/// and an instant one as Windows' Animation effects go on and off (see Views/Motion.cs): switching
+/// which value is read takes effect at once, where starting or removing storyboards from a template's
+/// triggers would leave one holding its last value.
 /// </summary>
 public sealed class PickByFlagConverter : IMultiValueConverter
 {
     public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
-        => values.Length < 3 ? System.Windows.DependencyProperty.UnsetValue
-            : values[0] is bool flag && flag ? values[1] : values[2];
+    {
+        if (values.Length < 3) return System.Windows.DependencyProperty.UnsetValue;
+        for (int i = 0; i < values.Length - 2; i++)
+            if (values[i] is not true) return values[^1];
+        return values[^2];
+    }
 
     public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
         => throw new NotSupportedException();
