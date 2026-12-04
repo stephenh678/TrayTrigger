@@ -28,7 +28,7 @@ How each launcher is started, and how to keep it out of the way, is under How a 
 ## Scan Locations
 
 - Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
-- Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds.
+- Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds (the time stops while the pointer is over the toast or it has keyboard focus).
 
 ## Running a scan
 
