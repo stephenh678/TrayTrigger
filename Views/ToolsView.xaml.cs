@@ -176,9 +176,7 @@ public partial class ToolsView : UserControl
         if (ViewModel is not { } viewModel) return;
         var menu = (ContextMenu)Resources["ToolBatchContextMenu"];
         menu.DataContext = viewModel;
-        menu.PlacementTarget = (UIElement)sender;
-        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
-        menu.IsOpen = true;
+        ButtonMenu.Open(menu, (FrameworkElement)sender, above: true);
     }
 
     private void OnSelectionBarClear(object sender, RoutedEventArgs e) => ClearSelection();

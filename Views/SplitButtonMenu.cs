@@ -62,12 +62,15 @@ public static class SplitButtonMenu
         }
     }
 
-    /// <summary>Opens the ▾ half's menu under the whole split button.</summary>
+    /// <summary>
+    /// Opens the ▾ half's menu under the whole split button, as wide as the button (wider only if an item needs it),
+    /// rather than at the 275 px every right-click menu starts from, and kept inside the window (<see cref="ButtonMenu"/>).
+    /// </summary>
     public static void Open(ButtonBase drop)
     {
         if (drop.ContextMenu is not { } menu) return;
-        menu.PlacementTarget = drop.Parent as UIElement ?? drop;
-        menu.Placement = PlacementMode.Bottom;
-        menu.IsOpen = true;
+        var target = drop.Parent as FrameworkElement ?? drop;
+        menu.MinWidth = target.ActualWidth;
+        ButtonMenu.Open(menu, target);
     }
 }

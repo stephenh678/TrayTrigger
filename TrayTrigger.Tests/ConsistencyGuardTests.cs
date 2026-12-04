@@ -375,6 +375,20 @@ public class ConsistencyGuardTests
     }
 
     /// <summary>
+    /// A menu a button opens (a split button's ▾, Game Details' ... and info source, a selection bar's More) goes through
+    /// ButtonMenu.Open, which keeps it inside the window. Placing one by hand under or above a button let it run past the
+    /// window's edge. A right-click menu opens at the mouse and is not this.
+    /// </summary>
+    [Fact]
+    public void ButtonMenus_OpenOneWay()
+    {
+        var offenders = Offenders(Sources("*.cs").Where(f => f.StartsWith("Views/") && f != "Views/ButtonMenu.cs"),
+                new Regex(@"\.Placement\s*=\s*[\w.]*PlacementMode\.(Bottom|Top|Custom)\s*;"))
+            .ToList();
+        Assert.True(offenders.Count == 0, "Open a button's menu with ButtonMenu.Open(menu, button). Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
     /// Every page's header has one shape (ui-card-standard.md): the title line holds the title and, on its right, the
     /// page's action or status; the subtitle runs under them across the width. So the title line ends before the subtitle.
     /// </summary>

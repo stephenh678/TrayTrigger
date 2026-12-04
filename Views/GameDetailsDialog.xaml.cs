@@ -161,15 +161,10 @@ public partial class GameDetailsDialog : Window
     /// <summary>Opens the Settings tab, on one of its own tabs when given: what Edit and the card menu's Edit do.</summary>
     public void ShowSettings(GameEditSection? section = null) => _viewModel.ShowSettings(section);
 
-    /// <summary>Opens the menu a button carries (the ... menu, the info-source menu) beneath it.</summary>
+    /// <summary>Opens the menu a button carries (the ... menu, the info-source menu) beneath it, inside the dialog.</summary>
     private void OpenMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { ContextMenu: { } menu } button)
-        {
-            menu.PlacementTarget = button;
-            menu.Placement = PlacementMode.Bottom;
-            menu.IsOpen = true;
-        }
+        if (sender is Button { ContextMenu: { } menu } button) ButtonMenu.Open(menu, button);
     }
 
     /// <summary>
