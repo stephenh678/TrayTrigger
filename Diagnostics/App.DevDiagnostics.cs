@@ -1561,7 +1561,9 @@ public partial class App
                 }
                 string system = Environment.SystemDirectory;
                 string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-                _mainViewModel.Tools.ReplaceToolsForCapture(new[]
+                // "real": the library's own tools with their own icons (run it on a copy, TRAYTRIGGER_CAPTURE_DATA), for the site.
+                bool realTools = e.Args.Any(a => a.Equals("real", StringComparison.OrdinalIgnoreCase));
+                if (!realTools) _mainViewModel.Tools.ReplaceToolsForCapture(new[]
                 {
                     new ToolEntry { Name = "DLSS Swapper", TargetPath = System.IO.Path.Combine(system, "notepad.exe"), Category = "Graphics", IsFavorite = true, Hotkey = "Ctrl+Alt+D" },
                     new ToolEntry { Name = "MSI Afterburner", TargetPath = System.IO.Path.Combine(system, "calc.exe"), Category = "Graphics", RunAsAdmin = true, StartWithGames = true, CloseAfterGames = true },
