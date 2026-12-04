@@ -79,7 +79,7 @@
                    Margin="0,3,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
 
         <!-- The picker opens under the swatch and closes when you click anywhere else or press Esc. -->
-        <Popup x:Name="PickerPopup" PlacementTarget="{Binding ElementName=SwatchButton}" Placement="Bottom" VerticalOffset="6"
+        <Popup x:Name="PickerPopup" PlacementTarget="{Binding ElementName=SwatchButton}" Placement="Custom"
                StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
                IsOpen="{Binding IsChecked, ElementName=SwatchButton, Mode=TwoWay}" Opened="PickerPopup_Opened">
             <Border Margin="0,0,8,8" Padding="12" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorderStrong}"

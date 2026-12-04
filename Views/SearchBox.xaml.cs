@@ -77,6 +77,7 @@ public partial class SearchBox : UserControl
     public SearchBox()
     {
         InitializeComponent();
+        Results.CustomPopupPlacementCallback = ButtonMenu.InsideTheWindow(Box, gap: 4);
         Box.SetBinding(TextBox.TextProperty, new Binding(nameof(Text))
         {
             Source = this,

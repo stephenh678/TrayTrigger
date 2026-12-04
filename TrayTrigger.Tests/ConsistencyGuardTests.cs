@@ -386,6 +386,16 @@ public class ConsistencyGuardTests
                 new Regex(@"\.Placement\s*=\s*[\w.]*PlacementMode\.(Bottom|Top|Custom)\s*;"))
             .ToList();
         Assert.True(offenders.Count == 0, "Open a button's menu with ButtonMenu.Open(menu, button). Found:\n" + string.Join('\n', offenders));
+
+        // A popup that opens under something is placed in code too (ButtonMenu.InsideTheWindow, or FilterFlyout's own
+        // right-aligned callback). A ComboBox template's PART_Popup is as wide as its box and stays as WPF places it.
+        var popups = Sources("*.xaml").Where(f => f.StartsWith("Views/"))
+            .SelectMany(f => Regex.Matches(Read(f), @"<Popup\b[^>]*>")
+                .Where(m => !m.Value.Contains("Placement=\"Custom\"") && !m.Value.Contains("x:Name=\"PART_Popup\""))
+                .Select(m => f + ": " + Regex.Replace(m.Value, @"\s+", " ")))
+            .ToList();
+        Assert.True(popups.Count == 0,
+            "Give the popup Placement=\"Custom\" and ButtonMenu.InsideTheWindow(...) as its CustomPopupPlacementCallback. Found:\n" + string.Join('\n', popups));
     }
 
     /// <summary>

@@ -13,7 +13,9 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   `SplitAccentDropHalf`: the main half does the usual thing, the ▾ half opens a menu of the other ways, under the
   whole button, and Alt+Down or F4 on the main half opens it too (`SplitButtonMenu`). *(test)*
 - A menu a button opens stays inside the window: under the button (above it for a selection bar), lined up with its
-  left edge, or its right edge near the window's right (`ButtonMenu.Open`). A right-click menu opens at the mouse. *(test)*
+  left edge, or its right edge near the window's right (`ButtonMenu.Open`). A popup under a box or a swatch (a page
+  search's results, the colour picker) follows the same rule (`ButtonMenu.InsideTheWindow`). A right-click menu opens
+  at the mouse. *(test)*
   A message box (`ModernDialog`) has its question in `CardTitle` beside its icon. *(test)*
 - A card on a page is `PageCard`: one look and one gap between cards, kept in App.xaml, not copied into a page. *(test)*
 - A card in a dialog (Game Details, Edit Game, Edit Tool, the theme editor) is `DialogCard`. *(test)*
