@@ -39,7 +39,6 @@ public partial class GameDetailsViewModel
     private GameDetailsTab _selectedTab;
     private GameEditViewModel? _editor;
     private string? _nameWhenEditorOpened;
-    private bool _showLibraryTitle;
 
     /// <summary>The page can edit the game: it has a Settings tab. Tests and audits that open it bare have none.</summary>
     public bool CanEdit => _editHost != null;
@@ -112,7 +111,7 @@ public partial class GameDetailsViewModel
     {
         if (saved && !string.Equals(Game.Name, _nameWhenEditorOpened, StringComparison.Ordinal))
         {
-            _showLibraryTitle = true;
+            OnPropertyChanged(nameof(GameTitle));
             _lastSessionRead = false;
         }
         // The new editor opens on the tab this one was on, so Save or Discard leaves you where you were.
@@ -154,18 +153,18 @@ public partial class GameDetailsViewModel
     /// The width to decode a banner at: 0 (its own size) up to <see cref="MaxHeroDecodeWidth"/>, so it is never enlarged
     /// before it is drawn, and a 3840 banner stays sharp on a wide or high-DPI window.
     /// </summary>
-    internal static int HeroDecodeWidth(string path)
+    internal static int HeroDecodeWidth(string path, int maxWidth = MaxHeroDecodeWidth)
     {
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
-            return decoder.Frames[0].PixelWidth > MaxHeroDecodeWidth ? MaxHeroDecodeWidth : 0;
+            return decoder.Frames[0].PixelWidth > maxWidth ? maxWidth : 0;
         }
         catch (Exception)
         {
             // Nothing to say here: the load that follows reads the same file and logs if it can't.
-            return MaxHeroDecodeWidth;
+            return maxWidth;
         }
     }
 

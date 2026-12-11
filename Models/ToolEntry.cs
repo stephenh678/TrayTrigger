@@ -32,9 +32,16 @@ public class ToolEntry
     public bool HideWindow { get; set; }
     public string IconPath { get; set; } = string.Empty;
     public string Hotkey { get; set; } = string.Empty;
-    /// <summary>A tools-only category; never shared with game categories.</summary>
+    /// <summary>A tools-only category, the tool's first; never shared with game categories.</summary>
     public string Category { get; set; } = LibraryConstants.Uncategorized;
+    /// <summary>
+    /// More categories the player added, after <see cref="Category"/>, as a game's ExtraCategories. The tool shows on
+    /// each one's tab. Read through <see cref="ToolCatalog.CategoriesOf(ToolEntry)"/>, which drops repeats.
+    /// </summary>
+    public List<string> ExtraCategories { get; set; } = new();
     public bool IsFavorite { get; set; }
+    /// <summary>Shown on the full-screen Library's Apps tab. Off by default: the person picks the tools that work from the couch.</summary>
+    public bool ShowInFullScreen { get; set; }
     /// <summary>
     /// Started just before a game TrayTrigger launches, unless a copy is already running. A program
     /// only (<see cref="ToolCatalog.CanStartWithGames"/>); ignored for a script or a Store app.

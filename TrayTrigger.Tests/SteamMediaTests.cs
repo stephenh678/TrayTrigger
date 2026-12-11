@@ -56,6 +56,30 @@ public class SteamMediaTests : IDisposable
         Assert.Equal($"{Cdn}ss_a.1920x1080.jpg?t=1", shot.FullUrl);
     }
 
+    [Theory]
+    [InlineData(1920, 1920)] // Steam's usual screenshot: its own size, sharp full screen on a 1080p screen
+    [InlineData(1280, 1280)] // a smaller one: never enlarged
+    [InlineData(5120, 3840)] // a 5K one: no wider than a 4K screen, as a banner
+    public void FullSizeScreenshot_IsDecodedAtItsOwnSize_UpTo4K(int width, int decoded)
+    {
+        var image = GameDetailsViewModel.DecodeScreenshot(Jpeg(width, 8));
+        Assert.Equal(decoded, Assert.IsType<System.Windows.Media.Imaging.BitmapImage>(image).PixelWidth);
+    }
+
+    /// <summary>A real JPEG of the given size.</summary>
+    private static byte[] Jpeg(int width, int height)
+    {
+        int stride = width * 4;
+        var pixels = new byte[stride * height];
+        new Random(7).NextBytes(pixels);
+        var bitmap = System.Windows.Media.Imaging.BitmapSource.Create(width, height, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, pixels, stride);
+        var encoder = new System.Windows.Media.Imaging.JpegBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
     [Fact]
     public void ParseMedia_AGameWithNone_HasNoMedia()
     {
@@ -246,16 +270,18 @@ public class SteamMediaTests : IDisposable
     });
 
     [Fact]
-    public void FullScreen_TheViewersPage_SeeksOnTheArrows_AndEscOnlyLeavesFullScreen() => StaThread.Run(() =>
+    public void FullScreen_TheViewersPage_StepsOnTheArrows_AndEscOnlyLeavesFullScreen() => StaThread.Run(() =>
     {
         string html = TrailerPage.Html(Stream, "Launch", "Jedi", null, embedded: true);
-        Assert.Contains("window.seekBy", html);
+        // Full screen, the arrows step trailers as they do in the viewer: nothing in the page keeps them to seek.
+        Assert.DoesNotContain("seekBy(event.key", html);
+        Assert.DoesNotContain("isFull()", html);
         Assert.Contains("document.fullscreenElement && event.key === \"Escape\"", html);
         Assert.Contains("document.exitFullscreen()", html);
         Assert.Contains("event.key === \"f\"", html);
         Assert.Contains("postMessage(\"f\")", html);
         Assert.Contains("body.full", html);
-        // The full-screen checks come before the keys go to the viewer, or the arrows would step trailers there.
+        // Esc in the video's own full screen is checked before the keys go to the viewer, so it only leaves full screen.
         Assert.True(html.IndexOf("document.fullscreenElement", StringComparison.Ordinal) < html.IndexOf("toViewer.has(event.key)", StringComparison.Ordinal));
     });
 

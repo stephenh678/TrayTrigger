@@ -1,0 +1,138 @@
+<UserControl x:Class="TrayTrigger.Views.ToolShowcaseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:vm="clr-namespace:TrayTrigger.ViewModels"
+             SizeChanged="OnSizeChanged">
+    <!-- A showcase of tools (ToolShowcaseViewModel), as the Library's Showcase is of games: the picked tool's icon large,
+         blurred and faint behind it, what it is, its name, Launch and ..., when it was last opened; a
+         strip of icon tiles along the bottom. Fullscreen mode's Apps tab and the Tools page's Showcase view show one.
+         The picture behind fades out on every side, so it never shows the edge of a box. -->
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- The picture behind is the page's (ToolShowcaseBackdrop), so it reaches the page's edges and has no box of its own. -->
+        <!-- The tool: what it is, its name, Launch and ..., and when it was last opened. -->
+        <Border x:Name="HeroRow" Grid.Row="0">
+            <StackPanel x:Name="Info" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="24,0,24,14" MaxWidth="900">
+                <StackPanel.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+                </StackPanel.Effect>
+                <Border x:Name="Meta" HorizontalAlignment="Left" Margin="0,0,0,6" Background="{DynamicResource BrushDialogCard}"
+                        BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="{StaticResource TagPadding}">
+                    <TextBlock Text="{Binding MetaLine}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
+                               SizeChanged="OnChipTextSizeChanged"/>
+                </Border>
+                <TextBlock Text="{Binding Current.Name}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeDisplay}"
+                           Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" MaxHeight="128" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Current.Name}"/>
+                <StackPanel x:Name="Actions" Orientation="Horizontal" Margin="0,12,0,0" PreviewKeyDown="OnActionsKeyDown">
+                    <Button x:Name="OpenButton" Command="{Binding OpenCommand}" Style="{StaticResource ModernAccentButton}"
+                            Padding="{StaticResource ButtonPaddingHero}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}" Margin="0,0,8,0"
+                            AutomationProperties.Name="Launch">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Launch" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <!-- Not in Fullscreen mode, where A on the app opens Edit Tool: the game Showcase's Game Details button. -->
+                    <Button x:Name="DetailsButton" Command="{Binding DetailsCommand}" Padding="{StaticResource ButtonPaddingHero}"
+                            FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" Content="Edit Tool" AutomationProperties.Name="Edit Tool">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ModernOutlineButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsFullScreen}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <!-- The tool's right-click menu, under the button, as the game Showcase's ... is the game's. -->
+                    <Button x:Name="MoreButton" Click="OnMoreClick" Style="{StaticResource ModernOutlineButton}"
+                            Padding="{StaticResource ButtonPaddingHero}" FontSize="{DynamicResource FontSizeBody}"
+                            AutomationProperties.Name="More for this tool" ToolTip="More: the tool's right-click menu">
+                        <TextBlock Text="&#xE712;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
+                <TextBlock x:Name="Facts" Text="{Binding FactsLine}" FontSize="{DynamicResource FontSizeBody}"
+                           Foreground="{DynamicResource BrushTextSecondary}" Margin="0,10,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- The strip: Left and Right move along it, Up goes to Launch; a click picks a tool, and a click on the picked one,
+             a double-click or Enter opens Edit Tool (sliding in, as Game Details does); Ctrl+Enter launches it. The wheel scrolls it sideways, and arrows show at its ends when it runs past them. -->
+        <DockPanel Grid.Row="1" Margin="0,4,0,6">
+            <TextBlock DockPanel.Dock="Top" Text="{Binding StripLabel}" Style="{StaticResource SectionLabel}" Margin="30,0,0,2"/>
+            <ScrollViewer x:Name="Scroller" Style="{StaticResource SideArrowScrollViewer}"
+                          PreviewMouseWheel="OnStripWheel" PreviewKeyDown="OnStripKeyDown"
+                          PreviewMouseLeftButtonDown="OnStripMouseDown" PreviewMouseRightButtonUp="OnStripRightClick">
+                <ItemsControl x:Name="Tiles" ItemsSource="{Binding Strip}" Focusable="False"
+                              KeyboardNavigation.TabNavigation="Once" GotKeyboardFocus="OnStripGotFocus">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.Resources>
+                        <!-- The game strip's poster size, so switching between games and apps moves nothing (OnSizeChanged, as the
+                             Library's OnShowcaseSizeChanged): larger in Fullscreen mode, smaller in a short window. -->
+                        <sys:Double x:Key="ToolTileWidth">132</sys:Double>
+                        <sys:Double x:Key="ToolTileHeight">198</sys:Double>
+                        <sys:Double x:Key="ToolTileIconSize">80</sys:Double>
+                    </ItemsControl.Resources>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ToolShowcaseTile}">
+                            <Border x:Name="ToolTile" Width="{DynamicResource ToolTileWidth}" Height="{DynamicResource ToolTileHeight}" Margin="6"
+                                    BorderThickness="1" BorderBrush="{DynamicResource BrushBorder}" Background="{DynamicResource BrushSurface}"
+                                    CornerRadius="{DynamicResource RadiusPoster}" Cursor="Hand" Focusable="True"
+                                    ToolTip="{Binding Card.Name}" AutomationProperties.Name="{Binding Card.AccessibleName}">
+                                <Grid>
+                                    <!-- The tool's own icon; a generic one when it has none. Faded while the program can't be found. -->
+                                    <Image x:Name="TileIcon" Source="{Binding Card.IconImage}" Width="{DynamicResource ToolTileIconSize}" Height="{DynamicResource ToolTileIconSize}"
+                                           Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="{Binding Card.HasIcon, Converter={StaticResource BoolToVis}}"/>
+                                    <Viewbox x:Name="TileFallback" Width="{DynamicResource ToolTileIconSize}" Height="{DynamicResource ToolTileIconSize}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE90F;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </Viewbox>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Card.HasIcon}" Value="True">
+                                    <Setter TargetName="TileFallback" Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Card.IsMissing}" Value="True">
+                                    <Setter TargetName="TileIcon" Property="Opacity" Value="0.45"/>
+                                    <Setter TargetName="TileFallback" Property="Opacity" Value="0.45"/>
+                                </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsMouseOver, ElementName=ToolTile}" Value="True"/>
+                                        <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                </MultiDataTrigger>
+                                <DataTrigger Binding="{Binding Card.IsContextMenuOpen}" Value="True">
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                </DataTrigger>
+                                <!-- The tool the showcase is for, and the focused one: the card's focus look, as the game strip's. -->
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                    <Setter TargetName="ToolTile" Property="BorderThickness" Value="2"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=ToolTile}" Value="True">
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                    <Setter TargetName="ToolTile" Property="BorderThickness" Value="2"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

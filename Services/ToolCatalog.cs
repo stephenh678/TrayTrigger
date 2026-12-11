@@ -75,8 +75,10 @@ public static class ToolCatalog
     public const string ViewLargeIcons = "Large Icons";
     public const string ViewSmallIcons = "Small Icons";
     public const string ViewList = "List";
+    /// <summary>The picked tool large over its own icon, and a strip of the others, as the Library's Showcase is of games.</summary>
+    public const string ViewShowcase = "Showcase";
 
-    public static readonly IReadOnlyList<string> ViewModes = [ViewLargeIcons, ViewSmallIcons, ViewList];
+    public static readonly IReadOnlyList<string> ViewModes = [ViewLargeIcons, ViewSmallIcons, ViewList, ViewShowcase];
 
     /// <summary>
     /// Whether two tools start the same thing: the same program with the same arguments. What "already
@@ -317,9 +319,46 @@ public static class ToolCatalog
         return indexed.Select(x => x.item);
     }
 
-    /// <summary>The distinct categories the tools use, A to Z, spelled as the first tool that uses each.</summary>
+    /// <summary>One tool's categories in order: its first, then the extras it was added to, each once.</summary>
+    public static IReadOnlyList<string> CategoriesOf(ToolEntry tool) => LibraryConstants.CategoriesOf(tool.Category, tool.ExtraCategories);
+
+    /// <summary>
+    /// Sets a tool's categories from a list in order: the first becomes <see cref="ToolEntry.Category"/>, the rest its
+    /// extras. An empty list leaves it Uncategorized. Repeats and Uncategorized are dropped.
+    /// </summary>
+    public static void SetCategories(ToolEntry tool, IEnumerable<string> categories) =>
+        (tool.Category, tool.ExtraCategories) = LibraryConstants.SplitCategories(categories);
+
+    /// <summary>
+    /// A name typed into a tool's Change Category: what is wrong with it, or null when it can be a category. The Tools
+    /// page's own tabs (All Tools, Favorites) can't be categories.
+    /// </summary>
+    public static string? ValidateNewCategoryName(string? name)
+    {
+        name = name?.Trim() ?? string.Empty;
+        if (name.Length == 0) return "Type a name for the category.";
+        if (string.Equals(name, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase))
+            return "Remove every category to leave the tool Uncategorized.";
+        if (string.Equals(name, LibraryConstants.AllCategory, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, "All Tools", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, LibraryConstants.FavoritesCategory, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, LibraryConstants.HiddenCategory, StringComparison.OrdinalIgnoreCase))
+            return $"\"{name}\" is a Tools tab. Pick a different name for the category.";
+        return null;
+    }
+
+    /// <summary>
+    /// The full-screen Library shows the tool on its Apps tab. Not every tool works from the couch, so it is the person's
+    /// choice, made on the Tools page (Show in Full Screen), never from full screen.
+    /// </summary>
+    public static bool IsInFullScreen(ToolEntry tool) => tool.ShowInFullScreen;
+
+    /// <summary>A batch Show in Full Screen turns it on for all unless every one already has it, as Favorites does.</summary>
+    public static bool ShouldShowAllInFullScreen(IEnumerable<ToolEntry> tools) => !tools.All(t => t.ShowInFullScreen);
+
+    /// <summary>The distinct categories the tools use, first or extra, A to Z, spelled as the first tool that uses each.</summary>
     public static IReadOnlyList<string> CategoriesOf(IEnumerable<ToolEntry> tools) =>
-        tools.Select(t => NormalizeCategory(t.Category))
+        tools.SelectMany(CategoriesOf)
              .Distinct(StringComparer.OrdinalIgnoreCase)
              .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
              .ToList();
@@ -340,16 +379,16 @@ public static class ToolCatalog
     {
         if (string.IsNullOrWhiteSpace(tab) || string.Equals(tab, LibraryConstants.AllCategory, StringComparison.OrdinalIgnoreCase)) return true;
         if (string.Equals(tab, LibraryConstants.FavoritesCategory, StringComparison.OrdinalIgnoreCase)) return tool.IsFavorite;
-        return string.Equals(NormalizeCategory(tool.Category), tab, StringComparison.OrdinalIgnoreCase);
+        return CategoriesOf(tool).Any(c => string.Equals(c, tab, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Search matches the name, category, target path or Store app ID, case-insensitively. Blank matches everything.</summary>
+    /// <summary>Search matches the name, any category, target path or Store app ID, case-insensitively. Blank matches everything.</summary>
     public static bool MatchesSearch(ToolEntry tool, string? text)
     {
         string query = text?.Trim() ?? string.Empty;
         if (query.Length == 0) return true;
         return tool.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || tool.Category.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || CategoriesOf(tool).Any(c => c.Contains(query, StringComparison.OrdinalIgnoreCase))
             || tool.TargetPath.Contains(query, StringComparison.OrdinalIgnoreCase)
             || tool.AppId.Contains(query, StringComparison.OrdinalIgnoreCase);
     }

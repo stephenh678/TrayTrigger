@@ -25,6 +25,7 @@ public sealed class ToolEditViewModel : ViewModelBase
     private bool _runAsAdmin;
     private bool _hideWindow;
     private bool _isFavorite;
+    private bool _showInFullScreen;
     private bool _startWithGames;
     private bool _waitBeforeGame;
     private string _waitBeforeGameSeconds;
@@ -43,6 +44,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         _icons = icons;
         _name = tool.Name;
         _category = ToolCatalog.NormalizeCategory(tool.Category);
+        _extraCategories = (tool.ExtraCategories ?? new List<string>()).ToList();
         _targetPath = tool.TargetPath;
         _arguments = tool.Arguments;
         _workingDirectory = tool.WorkingDirectory;
@@ -50,6 +52,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         _runAsAdmin = tool.RunAsAdmin;
         _hideWindow = tool.HideWindow;
         _isFavorite = tool.IsFavorite;
+        _showInFullScreen = tool.ShowInFullScreen;
         _startWithGames = tool.StartWithGames;
         _waitBeforeGame = tool.WaitBeforeGame;
         _waitBeforeGameSeconds = tool.WaitBeforeGameSeconds.ToString();
@@ -80,7 +83,7 @@ public sealed class ToolEditViewModel : ViewModelBase
     /// <summary>Every value Save copies onto the tool, joined into one comparable string.</summary>
     private string EditState() => string.Join("", new object?[]
     {
-        Name, Category, TargetPath, Arguments, WorkingDirectory, Hotkey, RunAsAdmin, HideWindow, IsFavorite,
+        Name, string.Join("\u001f", CategoryNames.Select(c => c.ToUpperInvariant())), TargetPath, Arguments, WorkingDirectory, Hotkey, RunAsAdmin, HideWindow, IsFavorite, ShowInFullScreen,
         StartWithGames, WaitBeforeGame, WaitBeforeGameSeconds, CloseAfterGames, CloseForGames, ReopenAfterGames, _pendingIconSource, string.Join("|", _onlyForCollections),
     });
 
@@ -107,15 +110,90 @@ public sealed class ToolEditViewModel : ViewModelBase
 
     /// <summary>The dialog's heading: the tool being edited, or "New Tool" until it has a name.</summary>
     public string HeadingText => string.IsNullOrWhiteSpace(Name) ? "New Tool" : Name.Trim();
+
+    // --- The header, laid out as Game Details' hero: the name, a quiet line under it, and figures beside the tabs ---
+
+    /// <summary>
+    /// Under the name, as a game's store and genres: the tool's type and its categories, as the Tools Showcase shows them.
+    /// The type follows the path as it is edited (a script picked with Browse says Script), as the tabs do.
+    /// </summary>
+    public string HeroMetaLine => string.Join(" · ", CategoryNames.Prepend(IsStoreApp ? "Store app" : IsScript ? "Script" : "Program"));
+
+    /// <summary>The hotkey, as a chip beside the line (where a game's review score sits); empty without one.</summary>
+    public string HotkeyChip => HotkeyManager.Normalize(Hotkey) ?? string.Empty;
+    public bool HasHotkeyChip => HotkeyChip.Length > 0;
+
+    /// <summary>A figure beside the tabs: when it was last opened from TrayTrigger.</summary>
+    public string LastOpenedStat => ToolCardViewModel.FormatLastUsed(_tool.LastUsedUtc, DateTime.Now);
+
+    /// <summary>A figure beside the tabs: Starts or Closes with games, or a dash, as the Tools list's With Games column says.</summary>
+    public string WithGamesStat => StartWithGames ? "Starts" : CloseForGames ? "Closes" : "—";
+
+    /// <summary>The heart's words, as Game Details' heart says them.</summary>
+    public string FavoriteButtonLabel => IsFavorite ? "Remove from Favorites" : "Add to Favorites";
+
+    private ICommand? _toggleFavoriteCommand;
+    /// <summary>The heart: a favorite or not, saved with the rest.</summary>
+    public ICommand ToggleFavoriteCommand => _toggleFavoriteCommand ??= new RelayCommand(() => IsFavorite = !IsFavorite);
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        switch (propertyName)
+        {
+            case nameof(CategoryNames) or nameof(IsScript): base.OnPropertyChanged(nameof(HeroMetaLine)); break;
+            case nameof(Hotkey):
+                base.OnPropertyChanged(nameof(HotkeyChip));
+                base.OnPropertyChanged(nameof(HasHotkeyChip));
+                break;
+            case nameof(StartWithGames) or nameof(CloseForGames): base.OnPropertyChanged(nameof(WithGamesStat)); break;
+            case nameof(IsFavorite): base.OnPropertyChanged(nameof(FavoriteButtonLabel)); break;
+        }
+    }
+    /// <summary>The tool's first category; <see cref="CategoryNames"/> has it with the extras.</summary>
     public string Category
     {
         get => _category;
-        set { if (SetProperty(ref _category, value ?? string.Empty)) OnPropertyChanged(nameof(IsUncategorized)); }
+        set
+        {
+            if (!SetProperty(ref _category, value ?? string.Empty)) return;
+            OnPropertyChanged(nameof(IsUncategorized));
+            OnPropertyChanged(nameof(CategoryNames));
+            OnPropertyChanged(nameof(CategoriesSpoken));
+        }
+    }
+
+    private List<string> _extraCategories;
+
+    /// <summary>
+    /// The tool's categories in order, as the pills show them: <see cref="Category"/> first, then the extras added in
+    /// Change Category. Empty while it has none (the Uncategorized pill shows instead), as Edit Game's.
+    /// </summary>
+    public IReadOnlyList<string> CategoryNames =>
+        LibraryConstants.CategoriesOf(_category, _extraCategories)
+            .Where(c => !string.Equals(c, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    /// <summary>What Narrator reads for the pills.</summary>
+    public string CategoriesSpoken => IsUncategorized ? "Categories: Uncategorized" : "Categories: " + string.Join(", ", CategoryNames);
+
+    /// <summary>Change Category's answer, in order: the first becomes <see cref="Category"/>, the rest the extras. Waits for Save.</summary>
+    public void SetCategories(IReadOnlyList<string> categories)
+    {
+        var (first, extras) = LibraryConstants.SplitCategories(categories);
+        _extraCategories = extras;
+        // Set after the extras, so the pills it refreshes show both.
+        if (string.Equals(_category, first, StringComparison.Ordinal))
+        {
+            OnPropertyChanged(nameof(CategoryNames));
+            OnPropertyChanged(nameof(CategoriesSpoken));
+            OnPropertyChanged(nameof(IsUncategorized));
+        }
+        else Category = first;
     }
 
     /// <summary>No category of its own: the pill shows Uncategorized in the quiet style, as Edit Game's does.</summary>
-    public bool IsUncategorized =>
-        string.Equals(ToolCatalog.NormalizeCategory(_category), LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase);
+    public bool IsUncategorized => CategoryNames.Count == 0;
     public string TargetPath
     {
         get => _targetPath;
@@ -235,6 +313,7 @@ public sealed class ToolEditViewModel : ViewModelBase
     public string Hotkey { get => _hotkey; set => SetProperty(ref _hotkey, value ?? string.Empty); }
     public bool RunAsAdmin { get => _runAsAdmin; set => SetProperty(ref _runAsAdmin, value); }
     public bool IsFavorite { get => _isFavorite; set => SetProperty(ref _isFavorite, value); }
+    public bool ShowInFullScreen { get => _showInFullScreen; set => SetProperty(ref _showInFullScreen, value); }
 
     public BitmapImage? IconPreview
     {
@@ -366,9 +445,10 @@ public sealed class ToolEditViewModel : ViewModelBase
         }
 
         _tool.Name = name;
-        _tool.Category = ToolCatalog.NormalizeCategory(Category);
+        ToolCatalog.SetCategories(_tool, CategoryNames);
         _tool.Arguments = Arguments.Trim();
         _tool.IsFavorite = IsFavorite;
+        _tool.ShowInFullScreen = ShowInFullScreen;
         _tool.Hotkey = HotkeyManager.Normalize(Hotkey) ?? string.Empty;
 
         // A chosen icon wins; otherwise a new program brings its own icon. A failed extraction keeps the old one.

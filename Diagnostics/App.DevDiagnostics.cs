@@ -778,7 +778,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-library <view mode> <out.png>: the library as it is, in the given view
+            // --screenshot-library <view mode> <out.png> [WxH]: the library as it is, in the given view
             // ("Poster Grid", "Extra Large", "Compact Icons", "Details List"), for the site and README.
             if ((e.Args[i].Equals("--screenshot-library", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-library", StringComparison.OrdinalIgnoreCase)) &&
@@ -824,7 +824,10 @@ public partial class App
                     PumpDispatcher(TimeSpan.FromMilliseconds(400));
                     _mainWindow.UpdateLayout();
                 }
-                CaptureVisual(_mainWindow, withCollections && !narrow ? 1380 : 960, withCollections && !narrow ? 900 : 700, targetPng);
+                // "WxH": the window at that size instead.
+                var sized = e.Args.Select(a => a.Split('x')).FirstOrDefault(p => p.Length == 2 && int.TryParse(p[0], out _) && int.TryParse(p[1], out _));
+                if (sized != null) CaptureVisual(_mainWindow, int.Parse(sized[0]), int.Parse(sized[1]), targetPng);
+                else CaptureVisual(_mainWindow, withCollections && !narrow ? 1380 : 960, withCollections && !narrow ? 900 : 700, targetPng);
                 _mainViewModel.SettingsVM.LibraryViewMode = previousMode;
                 ExitApplication();
                 return;
@@ -2395,7 +2398,7 @@ public partial class App
                 return;
             }
 
-            // About > Shortcuts' "App Hotkeys": Settings on its Hotkeys card, outlined.
+            // The jump to Settings > Controls' Hotkeys card (and two other card jumps), outlined.
             if (e.Args[i].Equals("--screenshot-app-hotkeys", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
@@ -2415,13 +2418,12 @@ public partial class App
                 return;
             }
 
-            if ((e.Args[i].Equals("--screenshot-about-shortcuts", StringComparison.OrdinalIgnoreCase) ||
-                 e.Args[i].Equals("-screenshot-about-shortcuts", StringComparison.OrdinalIgnoreCase)) &&
-                i + 1 < e.Args.Length)
+            // Settings > Controls: the hotkeys, the controller and the keys and clicks.
+            if (e.Args[i].Equals("--screenshot-settings-controls", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
-                _mainViewModel.CurrentSection = NavSection.About;
-                _mainViewModel.CurrentAboutSection = AboutSubSection.Shortcuts;
+                _mainViewModel.CurrentSection = NavSection.Settings;
+                _mainViewModel.SettingsVM.SelectedTab = SettingsCategoryTab.Controls;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 CaptureVisual(_mainWindow, 960, 750, targetPng);
@@ -2429,15 +2431,15 @@ public partial class App
                 return;
             }
 
-            if ((e.Args[i].Equals("--screenshot-about-support", StringComparison.OrdinalIgnoreCase) ||
-                 e.Args[i].Equals("-screenshot-about-support", StringComparison.OrdinalIgnoreCase) ||
+            if ((e.Args[i].Equals("--screenshot-about-feedback", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("-screenshot-about-feedback", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("--screenshot-about-diagnostics", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-about-diagnostics", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
                 _mainViewModel.CurrentSection = NavSection.About;
-                _mainViewModel.CurrentAboutSection = AboutSubSection.Support;
+                _mainViewModel.CurrentAboutSection = AboutSubSection.Feedback;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 CaptureVisual(_mainWindow, 960, 750, targetPng);
@@ -3766,6 +3768,13 @@ public partial class App
                 return;
             }
 
+            // --screenshot-beta <out-dir> [WxH]: the 2.1.5 features, Desktop and Fullscreen mode side by side (App.BetaShots.cs).
+            if (e.Args[i].Equals("--screenshot-beta", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                RunBetaShots(e.Args[i + 1], i + 2 < e.Args.Length ? e.Args[i + 2] : null);
+                return;
+            }
+
             // --screenshot-fullscreen <out-dir> ["game name"] [WxH]: the full-screen Library at a TV's size, and Game Details over it (App.FullScreenShots.cs).
             if (e.Args[i].Equals("--screenshot-fullscreen", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
@@ -3909,6 +3918,10 @@ public partial class App
                 if (_mainViewModel.SettingsVM.ShowGeneralSection || _mainViewModel.SettingsVM.ShowLaunchersSection || _mainViewModel.SettingsVM.ShowLibrarySection || _mainViewModel.SettingsVM.ShowDiagnosticsSection)
                     throw new Exception("Expected only the Tray Menu section on Tray Menu tab");
 
+                _mainViewModel.SettingsVM.SelectControlsTabCommand.Execute(null);
+                if (!_mainViewModel.SettingsVM.ShowControlsSection || _mainViewModel.SettingsVM.ShowGeneralSection || _mainViewModel.SettingsVM.ShowLibrarySection)
+                    throw new Exception("Expected only the Controls section on Controls tab");
+
                 Console.WriteLine("TEST_SETTINGS_NAVIGATION_PASSED");
                 ExitApplication();
                 return;
@@ -3953,7 +3966,6 @@ public partial class App
                 if (_mainViewModel.CurrentAboutSection != AboutSubSection.Overview) throw new Exception("Expected Overview sub-section");
                 if (!_mainViewModel.IsAboutOverviewTab) throw new Exception("Expected IsAboutOverviewTab=true");
                 if (!_mainViewModel.ShowAboutOverviewSection) throw new Exception("Expected ShowAboutOverviewSection=true on Overview tab");
-                if (_mainViewModel.ShowAboutShortcutsSection) throw new Exception("Expected ShowAboutShortcutsSection=false on Overview tab");
                 if (_mainViewModel.ShowAboutKeyFeaturesSection) throw new Exception("Expected ShowAboutKeyFeaturesSection=false on Overview tab");
 
                 _mainViewModel.SelectAboutKeyFeaturesTabCommand.Execute(null);
@@ -3963,19 +3975,19 @@ public partial class App
                 if (_mainViewModel.ShowAboutOverviewSection) throw new Exception("Expected ShowAboutOverviewSection=false on Key Features tab");
 
 
-                _mainViewModel.SelectAboutShortcutsTabCommand.Execute(null);
-                if (_mainViewModel.CurrentAboutSection != AboutSubSection.Shortcuts) throw new Exception("Expected Shortcuts sub-section");
-                if (!_mainViewModel.IsAboutShortcutsTab) throw new Exception("Expected IsAboutShortcutsTab=true");
-                if (!_mainViewModel.ShowAboutShortcutsSection) throw new Exception("Expected ShowAboutShortcutsSection=true on Shortcuts tab");
+                _mainViewModel.SelectAboutFeedbackTabCommand.Execute(null);
+                if (_mainViewModel.CurrentAboutSection != AboutSubSection.Feedback) throw new Exception("Expected Feedback sub-section");
+                if (!_mainViewModel.IsAboutFeedbackTab) throw new Exception("Expected IsAboutFeedbackTab=true");
+                if (!_mainViewModel.ShowAboutFeedbackSection) throw new Exception("Expected ShowAboutFeedbackSection=true on Feedback tab");
 
-                _mainViewModel.SelectAboutSupportTabCommand.Execute(null);
-                if (_mainViewModel.CurrentAboutSection != AboutSubSection.Support) throw new Exception("Expected Support sub-section");
-                if (!_mainViewModel.IsAboutSupportTab) throw new Exception("Expected IsAboutSupportTab=true");
-                if (!_mainViewModel.ShowAboutSupportSection) throw new Exception("Expected ShowAboutSupportSection=true on Support tab");
+                _mainViewModel.SelectAboutHelpTopicsTabCommand.Execute(null);
+                if (_mainViewModel.CurrentAboutSection != AboutSubSection.HelpTopics) throw new Exception("Expected HelpTopics sub-section");
+                if (!_mainViewModel.IsAboutHelpTopicsTab) throw new Exception("Expected IsAboutHelpTopicsTab=true");
+                if (!_mainViewModel.ShowAboutHelpTopicsSection || _mainViewModel.ShowAboutFeedbackSection) throw new Exception("Expected only Help Topics on the Help Topics tab");
 
                 // No All tab: one tab at a time, so only the chosen one shows.
-                if (_mainViewModel.ShowAboutOverviewSection || _mainViewModel.ShowAboutKeyFeaturesSection || _mainViewModel.ShowAboutShortcutsSection)
-                    throw new Exception("Expected only the Support section on the Support tab");
+                if (_mainViewModel.ShowAboutOverviewSection || _mainViewModel.ShowAboutKeyFeaturesSection)
+                    throw new Exception("Expected only the chosen section on the Help Topics tab");
 
                 Console.WriteLine("TEST_ABOUT_NAVIGATION_PASSED");
                 ExitApplication();

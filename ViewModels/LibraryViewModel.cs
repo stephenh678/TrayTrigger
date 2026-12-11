@@ -107,6 +107,9 @@ public partial class LibraryViewModel : StatusPageViewModel
     };
     public ICollectionView FilteredGames { get; }
 
+    /// <summary>The Showcase view: the selected game's banner and a strip of posters (<see cref="ShowcaseViewModel"/>).</summary>
+    public ShowcaseViewModel Showcase { get; }
+
     /// <summary>The toolbar's filter flyout - launcher, performance profile, and per-entry state.
     /// Runs on top of the category tabs and the search box, never instead of them.</summary>
     public LibraryFilterViewModel Filter { get; }
@@ -204,6 +207,8 @@ public partial class LibraryViewModel : StatusPageViewModel
         FilteredGames = CollectionViewSource.GetDefaultView(Games);
         FilteredGames.Filter = FilterGameItem;
         ApplySort();
+        Showcase = new ShowcaseViewModel(this, game =>
+            HeroArtService.Shared.GetHeroPathAsync(game, game.SteamAppId, _getSteamGridDbApiKeyOrNull(), _settings.OnlineMatchConfidenceThreshold));
         Games.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasAnyGames));
@@ -240,8 +245,10 @@ public partial class LibraryViewModel : StatusPageViewModel
             if (_selectedCategory != value)
             {
                 _selectedCategory = value;
-                _settings.LastCategoryFilter = value;
+                // The full-screen Apps tab isn't saved: TrayTrigger starts in its window, where there is no such tab.
+                if (value != AppsTab) _settings.LastCategoryFilter = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsAppsTabSelected));
                 ClearSelection();
                 foreach (var tab in CategoryTabs)
                 {
@@ -254,6 +261,36 @@ public partial class LibraryViewModel : StatusPageViewModel
             }
         }
     }
+
+    /// <summary>
+    /// The full-screen Library's Apps tab, after the categories: the tools set to Show in Full Screen.
+    /// Not a game category, so its key is one no category can be called.
+    /// </summary>
+    public const string AppsTab = "\u0001Apps";
+
+    private bool _showAppsTab;
+    /// <summary>
+    /// Whether the Apps tab is there: set by the window's view model while the Library is full screen, Tools is on and
+    /// a tool shows in full screen. Going, it takes the selection back to the category chosen before it.
+    /// </summary>
+    public bool ShowAppsTab
+    {
+        get => _showAppsTab;
+        set
+        {
+            if (_showAppsTab == value) return;
+            _showAppsTab = value;
+            if (!value && IsAppsTabSelected)
+            {
+                string back = _settings.LastCategoryFilter;
+                SelectedCategory = Categories.Any(c => string.Equals(c, back, StringComparison.OrdinalIgnoreCase)) ? back : LibraryConstants.AllCategory;
+            }
+            RebuildCategoryTabs();
+        }
+    }
+
+    /// <summary>The Apps tab is the one selected: the games give way to the tools.</summary>
+    public bool IsAppsTabSelected => SelectedCategory == AppsTab;
 
     public string SelectedSortOption
     {
@@ -692,6 +729,25 @@ public partial class LibraryViewModel : StatusPageViewModel
     public void ShowGameHotkey(GameCardViewModel card) =>
         OpenGameDetails(card, startOnSettings: true, showField: GameEditViewModel.EditField.LaunchHotkey);
 
+    /// <summary>A game should take focus in the view on screen (LT/RT moved Game Details' side panel on to it).</summary>
+    public event Action<GameCardViewModel>? GameFocusRequested;
+
+    /// <summary>
+    /// The game <paramref name="step"/> places before (-1) or after (1) <paramref name="card"/>, for LT/RT: along the
+    /// Showcase's strip while the Showcase shows with the game on it (<paramref name="onStrip"/>), else in the Library's
+    /// order, as the grid or list on screen has it. Null at either end.
+    /// </summary>
+    private GameCardViewModel? NeighbourOf(GameCardViewModel card, int step, out bool onStrip)
+    {
+        var strip = Showcase.IsShown ? Showcase.Strip.OfType<GameCardViewModel>().ToList() : null;
+        onStrip = strip != null && strip.Contains(card);
+        var games = onStrip ? strip! : FilteredGames.Cast<object>().OfType<GameCardViewModel>().ToList();
+        int index = games.IndexOf(card);
+        if (index < 0) return null;
+        int to = index + step;
+        return to >= 0 && to < games.Count ? games[to] : null;
+    }
+
     /// <summary>
     /// Opens the details dialog for <paramref name="card"/>. With
     /// <paramref name="openMatchPicker"/> it goes straight into the Steam/RAWG match picker on
@@ -702,6 +758,15 @@ public partial class LibraryViewModel : StatusPageViewModel
     /// </summary>
     public void OpenGameDetails(GameCardViewModel card, bool openMatchPicker = false, bool startOnSettings = false,
         GameEditViewModel.EditField? showField = null)
+    {
+        // LT/RT in the side panel: the game before or after opens in its place, until the panel is closed another way.
+        var next = ShowGameDetailsOnce(card, openMatchPicker, startOnSettings, showField, openInPlace: false);
+        while (next != null) next = ShowGameDetailsOnce(next, openMatchPicker: false, startOnSettings: false, showField: null, openInPlace: true);
+    }
+
+    /// <summary>Game Details for one game, until it closes; the game LT/RT moved its side panel on to, else null.</summary>
+    private GameCardViewModel? ShowGameDetailsOnce(GameCardViewModel card, bool openMatchPicker, bool startOnSettings,
+        GameEditViewModel.EditField? showField, bool openInPlace)
     {
         bool requestedLaunch = false;
         bool requestedLaunchWithoutChanges = false;
@@ -739,8 +804,17 @@ public partial class LibraryViewModel : StatusPageViewModel
             openPlayStatsAction: () => requestedPlayStats = true);
         if (startOnSettings) vm.ShowSettings(field: showField);
 
+        vm.OpenInPlace = openInPlace;
+        vm.PanelWidth = _settings.GameDetailsPanelWidth;
+        vm.CanStep = step => NeighbourOf(card, step, out _) != null;
         var size = DialogHost.Current.ShowGameDetails(vm, _settings.GameDetailsWidth, _settings.GameDetailsHeight, openMatchPicker);
-        RememberGameDetailsSize(size);
+        // The side panel's size follows the Library; the dialog's size, which the player sets, stays as it was.
+        if (!vm.ShownAsPanel) RememberGameDetailsSize(size);
+        else if (vm.PanelWidth != _settings.GameDetailsPanelWidth)
+        {
+            _settings.GameDetailsPanelWidth = vm.PanelWidth;
+            _storageService.SaveSettings(_settings);
+        }
 
         if (requestedLaunch)
         {
@@ -772,8 +846,16 @@ public partial class LibraryViewModel : StatusPageViewModel
         }
 
         card.RefreshProperties();
+        Showcase.RefreshBanner(card);
         RebuildCategories();
         SaveLibrary();
+
+        // LT/RT in the side panel: the game before or after. The Library follows it, so closing the panel lands on that game;
+        // not when the Showcase shows and the game isn't on its strip (there is no poster of it to go to).
+        if (vm.StepRequested == 0 || NeighbourOf(card, vm.StepRequested, out bool onStrip) is not { } next) return null;
+        if (onStrip) Showcase.Current = next;
+        if (onStrip || !Showcase.IsShown) GameFocusRequested?.Invoke(next);
+        return next;
     }
 
     /// <summary>

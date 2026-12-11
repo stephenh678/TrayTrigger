@@ -30,7 +30,7 @@ public partial class CollectionsDialog : Window
     /// category, the rest its extras; none leaves it Uncategorized.
     /// </summary>
     public static CollectionsDialog ForCategories(string subject, IReadOnlyList<string> current, IEnumerable<string> known,
-        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres = null)
+        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres = null, bool forTools = false)
     {
         bool Real(string c) => !string.Equals(c, LibraryConstants.Uncategorized, StringComparison.OrdinalIgnoreCase)
             && c is not (LibraryConstants.AllCategory or LibraryConstants.FavoritesCategory or LibraryConstants.HiddenCategory);
@@ -47,6 +47,8 @@ public partial class CollectionsDialog : Window
             noneChosenText: "Uncategorized: add a category above, or leave it with none.",
             helpLabel: "About categories", removeChipName: "Remove this category");
         System.Windows.Automation.AutomationProperties.SetName(dialog.NameComboBox, "Category name");
+        // A tool's categories are explained on the Tools page's Help, as the one-line Change Category's link does.
+        if (forTools) dialog.LearnMoreButton.CommandParameter = "tools/overview";
         if (storeGenres is { } genres && genres.Genres.Count > 0)
         {
             dialog._storeGenres = genres.Genres;

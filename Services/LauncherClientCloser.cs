@@ -36,7 +36,7 @@ public static class LauncherClientCloser
 
     /// <summary>For a platform whose client has a generic process name, which processes of that name
     /// are the client; null when the name alone says so. The client's location is read once per call.</summary>
-    private static Func<Process, bool>? ClientFilter(LauncherPlatform platform)
+    internal static Func<Process, bool>? ClientFilter(LauncherPlatform platform)
     {
         if (platform != LauncherPlatform.Rockstar) return null;
         string? launcher = new RockstarScannerService().GetLauncherPath();
@@ -46,6 +46,21 @@ public static class LauncherClientCloser
             return path != null && string.Equals(path, launcher, StringComparison.OrdinalIgnoreCase);
         };
     }
+
+    /// <summary>The process names (without .exe) that make up the platform's client.</summary>
+    internal static string[] ClientProcessNames(LauncherPlatform platform) => platform switch
+    {
+        LauncherPlatform.Steam => ["steam"],
+        LauncherPlatform.Gog => GogProcesses,
+        LauncherPlatform.Ea => EaProcesses,
+        LauncherPlatform.Epic => EpicProcesses,
+        LauncherPlatform.Ubisoft => UbisoftProcesses,
+        LauncherPlatform.Xbox => XboxProcesses,
+        LauncherPlatform.BattleNet => BattleNetProcesses,
+        LauncherPlatform.Rockstar => RockstarProcesses,
+        LauncherPlatform.Amazon => AmazonProcesses,
+        _ => []
+    };
 
     /// <summary>True if any of the platform's client processes are currently running.</summary>
     public static bool IsClientRunning(LauncherPlatform platform)

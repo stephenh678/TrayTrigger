@@ -5,7 +5,7 @@ The filter button sits beside the sort box on the Tools page, under the same fil
 ## How it relates to the tabs and the filter box
 
 - The category tabs are your own labels for your tools, and stay the primary cut. The filter works inside whichever tab is selected.
-- The filter box is a text match on name, category and path.
+- The filter box is a text match on name, categories and path.
 - All three apply together. On the Utilities tab, with "vortex" typed and Runs as administrator ticked, you see the tools in Utilities with "vortex" in their name, category or path that run as administrator.
 
 ## What you can filter on
@@ -16,6 +16,7 @@ The flyout is in groups, each under a small blue heading.
 
 **TrayTrigger settings** - what TrayTrigger has been told to do for a tool.
 - Favorite - the same set as the Favorites tab, here so you can combine it with the others.
+- Shows in Fullscreen mode - the tools on Fullscreen mode's Apps tab (Show in Fullscreen Mode); its opposite is Not in Fullscreen mode.
 - Has a hotkey, Runs as administrator, Hides its window.
 - Starts with games and Closes for games - the tools in the game tabs, the ones you set up in Edit Tool. A script or Store app can't do either, so a box left ticked on one doesn't count.
 - Limited to a collection - a tool that starts or closes only for the games in the collections picked in Edit Tool.

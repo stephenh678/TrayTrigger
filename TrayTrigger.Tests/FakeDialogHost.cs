@@ -69,7 +69,11 @@ internal sealed class FakeDialogHost : IDialogHost
     public string? AskCategory(string subject, string initial, IEnumerable<string> categories, bool forTools = false, Window? owner = null) => null;
 
     public IReadOnlyList<string>? PickCategories(string subject, IReadOnlyList<string> current, IEnumerable<string> known,
-        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null) => null;
+        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null, bool forTools = false)
+        => PickCategoriesAnswer?.Invoke(current);
+
+    /// <summary>What a test's Change Category (chips) answers, from the categories it opened with; null cancels.</summary>
+    public Func<IReadOnlyList<string>, IReadOnlyList<string>?>? PickCategoriesAnswer { get; set; }
 
     public CollectionChanges? PickCollections(string heading, string prompt, IEnumerable<CollectionChoice> choices,
         Func<string, string?>? validateNew, string emptyText, string noneChosenText, Window? owner = null) => null;
@@ -91,7 +95,10 @@ internal sealed class FakeDialogHost : IDialogHost
 
     public (double Width, double Height)? ShowGameDetails(GameDetailsViewModel viewModel, double? width, double? height, bool openMatchPicker) => null;
 
-    public bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections) => false;
+    /// <summary>Edit Tool: what the test does in it (Launch or a step with LT/RT is set on the panel); true is a save.</summary>
+    public Func<ToolEntry, ToolEditPanel?, bool>? OnEditTool { get; set; }
+    public bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections,
+        ToolEditPanel? panel = null) => OnEditTool?.Invoke(tool, panel) ?? false;
 
     public string? EditTheme(ThemeEditorViewModel viewModel) => null;
 

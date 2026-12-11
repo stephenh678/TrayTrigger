@@ -17,6 +17,8 @@ public partial class ToolsView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        // The menu is App.xaml's (Fullscreen mode's Apps tab opens it too): a card it was opened on is let go when it closes.
+        ((ContextMenu)FindResource("ToolItemContextMenu")).Closed += OnCardContextMenuClosed;
     }
 
     private ToolsViewModel? ViewModel => DataContext as ToolsViewModel;
@@ -25,6 +27,8 @@ public partial class ToolsView : UserControl
     {
         if (e.OldValue is ToolsViewModel oldViewModel) oldViewModel.SelectionClearRequested -= ClearSelection;
         if (e.NewValue is ToolsViewModel newViewModel) newViewModel.SelectionClearRequested += ClearSelection;
+        if (e.OldValue is ToolsViewModel was) was.PropertyChanged -= OnViewModelPropertyChanged;
+        if (e.NewValue is ToolsViewModel now) now.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     /// <summary>Drops every selected tool: a click away from the tools, a search or a tab change.</summary>
@@ -39,7 +43,11 @@ public partial class ToolsView : UserControl
     /// on blank space leaves keyboard focus outside the page, and a bubbling handler here only ever
     /// sees keys that start inside it - which is why Ctrl+A used to need a tool clicked first.
     /// </summary>
-    public void SelectAllTools() => ToolsList.SelectAll();
+    public void SelectAllTools()
+    {
+        // The Showcase view picks one tool at a time: nothing to select there.
+        if (ViewModel?.IsShowcaseView != true) ToolsList.SelectAll();
+    }
 
     /// <summary>True while the filter flyout is open, so the window can leave Escape to it.</summary>
     public bool IsFilterFlyoutOpen => FilterFlyoutControl.IsOpen;
@@ -65,6 +73,11 @@ public partial class ToolsView : UserControl
     /// </summary>
     public void ShowTool(ToolCardViewModel tool)
     {
+        if (ViewModel?.IsShowcaseView == true)
+        {
+            ToolsShowcase.ShowTool(tool);
+            return;
+        }
         ToolsList.SelectedItem = tool;
         Dispatcher.InvokeAsync(() =>
         {
@@ -175,12 +188,18 @@ public partial class ToolsView : UserControl
         _contextMenuCard = batch ? null : card;
         if (!batch) card.IsContextMenuOpen = true;
 
-        var menu = (ContextMenu)Resources[batch ? "ToolBatchContextMenu" : "ToolItemContextMenu"];
+        var menu = (ContextMenu)FindResource(batch ? "ToolBatchContextMenu" : "ToolItemContextMenu");
         menu.DataContext = batch ? viewModel : card;
         menu.PlacementTarget = element;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen = true;
         e.Handled = true;
+    }
+
+    /// <summary>The Showcase view has no selection: one made in another view is dropped, so its bar doesn't stay up over it.</summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ToolsViewModel.IsShowcaseView) && ViewModel?.IsShowcaseView == true) ClearSelection();
     }
 
     /// <summary>The card whose own right-click menu is open, if any (see <see cref="ToolCardViewModel.IsContextMenuOpen"/>).</summary>

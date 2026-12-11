@@ -51,6 +51,8 @@ public sealed class ActiveGameSession
     private DateTime _startedAt;
     /// <summary><see cref="StartedAt"/> in UTC - see <see cref="LaunchedAtUtc"/>.</summary>
     internal DateTime StartedAtUtc { get; private set; }
+    /// <summary>The store client was already open when this launch began, so it is left alone (see <see cref="ProcessLauncherService.ShouldMinimizeLauncher"/>).</summary>
+    internal bool ClientWasRunning { get; set; }
     /// <summary>True once the real game process (or Steam's Running flag) has been observed.</summary>
     public bool GameStarted { get; internal set; }
     /// <summary>
@@ -642,6 +644,8 @@ public partial class ProcessLauncherService
             ? "launched directly"
             : $"launched through {LaunchRouter.PlatformLabelFor(route)}");
         var session = new ActiveGameSession(game, route);
+        if (LaunchRouter.ClientPlatformFor(route) is { } clientPlatform && ShouldMinimizeLauncher(route, true, false, false))
+            session.ClientWasRunning = LauncherClientCloser.IsClientRunning(clientPlatform);
         lock (_sessionsLock)
         {
             _sessions[game.Id] = session;
@@ -1613,6 +1617,7 @@ public partial class ProcessLauncherService
     private void TrackInstallDirSession(ActiveGameSession session, string installDir, string platformLabel, TimeSpan timeout, bool ownsProcessAlready = false, bool preferRecordedExe = true)
     {
         var game = session.Game;
+        StartMinimizingLauncher(session);
         // The game's own executable, when it is recorded as one. A process that is not it is only a stand-in
         // (an updater, a patcher, a first-run tool): the session follows it, but if it exits soon the search
         // for the game starts again instead of the session ending with it.

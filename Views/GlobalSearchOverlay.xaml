@@ -15,6 +15,40 @@
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
+
+        <!-- Right-click on a game or tool result: the first group of the Library's and the Tools page's menus, the same
+             commands on the same card, and nothing that removes or renames. Each opens with the row's card as its
+             DataContext, as those menus do. -->
+        <ContextMenu x:Key="GameResultMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Play" Command="{Binding LaunchCommand}" FontWeight="SemiBold">
+                <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource MenuGlyphIcon}" Foreground="{DynamicResource BrushAccentText}"/></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Play Without Changes" Command="{Binding LaunchWithoutChangesCommand}"
+                      ToolTip="Starts the game once with none of TrayTrigger's settings for it: no profile, display or sound change, CPU cores, scripts or tools. Use it to see whether a problem is TrayTrigger's."/>
+            <MenuItem Header="Game Details" Command="{Binding ViewDetailsCommand}">
+                <MenuItem.Icon><TextBlock Text="&#xE946;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Edit Game..." Command="{Binding EditCommand}">
+                <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"/>
+            <MenuItem Header="Open File Location" Command="{Binding OpenFolderCommand}"/>
+        </ContextMenu>
+        <ContextMenu x:Key="ToolResultMenu" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Launch" Command="{Binding LaunchCommand}" FontWeight="SemiBold">
+                <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource MenuGlyphIcon}" Foreground="{DynamicResource BrushAccentText}"/></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Edit Tool..." Command="{Binding EditCommand}">
+                <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"/>
+            <MenuItem Header="Run as Administrator" IsCheckable="True" IsChecked="{Binding RunAsAdmin, Mode=OneWay}" Command="{Binding ToggleRunAsAdminCommand}"
+                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
+            <MenuItem Header="Open File Location" Command="{Binding OpenFolderCommand}"
+                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
+        </ContextMenu>
     </UserControl.Resources>
     <Grid>
         <!-- The window dimmed behind the box, in the theme's own background; a click on it closes the search. -->

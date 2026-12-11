@@ -4,7 +4,7 @@ How much you played, on which days, and which games most. Open it from **Play St
 
 ## What it counts
 
-- Every game you launch from TrayTrigger (the Library, the tray menu, a hotkey, the full-screen Library), from the moment the game is seen running until it exits. It's the same time that's added to the game's playtime on its card.
+- Every game you launch from TrayTrigger (the Library, the tray menu, a hotkey, Fullscreen mode), from the moment the game is seen running until it exits. It's the same time that's added to the game's playtime on its card.
 - Time a game spends suspended isn't counted.
 - A game you start outside TrayTrigger, such as from Steam directly, isn't counted, because TrayTrigger doesn't see it start.
 - Play Stats begins counting on the day you install the version that added it, and fills in once the plays Activity & History still remembers from before then (as far back as its **Keep** setting, 90 days unless you changed it). The top of the filter button's list, at the top right of the page, says since when. Playtime from before that isn't split into days.

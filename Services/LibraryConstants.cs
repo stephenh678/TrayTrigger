@@ -30,11 +30,17 @@ public static class LibraryConstants
     /// A game's categories in order: <see cref="GameEntry.Category"/> first (Uncategorized when it has none), then the
     /// extra ones the player added, each once. Uncategorized is never an extra.
     /// </summary>
-    public static IReadOnlyList<string> CategoriesOf(GameEntry game)
+    public static IReadOnlyList<string> CategoriesOf(GameEntry game) => CategoriesOf(game.Category, game.ExtraCategories);
+
+    /// <summary>
+    /// A first category and its extras, in order, each once: the first (Uncategorized when blank), then the extras,
+    /// dropping repeats and Uncategorized. Shared by games and tools, which file the same way.
+    /// </summary>
+    public static IReadOnlyList<string> CategoriesOf(string? category, IEnumerable<string>? extras)
     {
-        string first = NormalizeCategory(game.Category);
+        string first = NormalizeCategory(category);
         var list = new List<string> { first };
-        foreach (var extra in game.ExtraCategories ?? new List<string>())
+        foreach (var extra in extras ?? Array.Empty<string>())
         {
             string name = NormalizeCategory(extra);
             if (string.Equals(name, Uncategorized, StringComparison.OrdinalIgnoreCase)) continue;
@@ -58,6 +64,16 @@ public static class LibraryConstants
     /// </summary>
     public static void SetCategories(GameEntry game, IEnumerable<string> categories)
     {
+        // A new list, never an edit in place: the library is read on other threads (as collections are).
+        (game.Category, game.ExtraCategories) = SplitCategories(categories);
+    }
+
+    /// <summary>
+    /// A list of categories in order as a first category and a new list of extras: repeats and Uncategorized dropped,
+    /// and Uncategorized with no extras when none is left.
+    /// </summary>
+    public static (string First, List<string> Extras) SplitCategories(IEnumerable<string> categories)
+    {
         var names = new List<string>();
         foreach (var c in categories)
         {
@@ -66,9 +82,8 @@ public static class LibraryConstants
             if (names.Exists(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))) continue;
             names.Add(name);
         }
-        game.Category = names.Count > 0 ? names[0] : Uncategorized;
-        // A new list, never an edit in place: the library is read on other threads (as collections are).
-        game.ExtraCategories = names.Count > 1 ? names.GetRange(1, names.Count - 1) : new List<string>();
+        return (names.Count > 0 ? names[0] : Uncategorized,
+            names.Count > 1 ? names.GetRange(1, names.Count - 1) : new List<string>());
     }
 
     /// <summary>True when metadata enrichment may overwrite <paramref name="game"/>'s category with a genre.</summary>

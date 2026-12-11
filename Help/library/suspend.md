@@ -4,7 +4,7 @@ Suspend freezes a game you launched from TrayTrigger exactly where it is - mid-c
 
 ## How to use it
 
-- **The hotkey**, Ctrl+Alt+P unless you change it in Settings > General: press it in the game to suspend it, and again to resume it. With several games running it suspends the one in front.
+- **The hotkey**, Ctrl+Alt+P unless you change it in Settings > Controls > Hotkeys: press it in the game to suspend it, and again to resume it. With several games running it suspends the one in front.
 - **The tray menu**: the game's row under Now Playing has Suspend Game, or Resume Game while it's suspended. A suspended game shows "suspended" there instead of its playtime.
 - **The library**: right-click the game and choose Now Playing, then Suspend Game or Resume Game. Its PLAYING tag reads PAUSED while it's suspended.
 - **Play** on a suspended game resumes it and brings it to the front.

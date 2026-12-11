@@ -10,35 +10,14 @@
          view bar, cards, empty states) with only the parts tools use: no filters, posters, playtime or
          game actions. Drops anywhere on the page add tools, never games. -->
     <UserControl.Resources>
-        <ContextMenu x:Key="ToolItemContextMenu" Closed="OnCardContextMenuClosed">
-            <!-- The game menu's first group, for a tool: Launch (Play) and Edit Tool (Game Details), the two with icons,
-                 Windows 11 style, in the same glyphs and colours. -->
-            <MenuItem Header="Launch" Command="{Binding LaunchCommand}" FontWeight="SemiBold">
-                <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource MenuGlyphIcon}" Foreground="{DynamicResource BrushAccentText}"/></MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Edit Tool..." Command="{Binding EditCommand}">
-                <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
-            </MenuItem>
-            <Separator/>
-            <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"/>
-            <!-- A Store app has neither: it can't be elevated, and its files belong to Windows. -->
-            <MenuItem Header="Run as Administrator" IsCheckable="True" IsChecked="{Binding RunAsAdmin, Mode=OneWay}" Command="{Binding ToggleRunAsAdminCommand}"
-                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
-            <MenuItem Header="Open File Location" Command="{Binding OpenFolderCommand}"
-                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
-            <Separator/>
-            <MenuItem Header="Rename..." Command="{Binding RenameCommand}"/>
-            <MenuItem Header="Change Category..." Command="{Binding ChangeCategoryCommand}"/>
-            <MenuItem Header="Change Icon..." Command="{Binding ChangeIconCommand}"/>
-            <Separator/>
-            <MenuItem Header="Remove from Tools" Command="{Binding RemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>
-        </ContextMenu>
+        <!-- A tool's own menu (ToolItemContextMenu) is in App.xaml: Fullscreen mode's Apps tab opens it too. -->
 
         <!-- Right-click on a multi-selection (Ctrl+click, Shift+click, Ctrl+A): applies to every selected tool. -->
         <ContextMenu x:Key="ToolBatchContextMenu">
             <MenuItem Header="{Binding SelectionSummary}" Style="{StaticResource MenuSectionHeaderStyle}"/>
             <Separator/>
             <MenuItem Header="{Binding BatchFavoriteLabel}" Command="{Binding BatchFavoriteCommand}"/>
+            <MenuItem Header="Show in Fullscreen Mode" IsCheckable="True" IsChecked="{Binding BatchAllShowInFullScreen, Mode=OneWay}" Command="{Binding BatchShowInFullScreenCommand}"/>
             <MenuItem Header="Change Category..." Command="{Binding BatchChangeCategoryCommand}"/>
             <MenuItem Header="Run as Administrator" IsCheckable="True" IsChecked="{Binding BatchAllRunAsAdmin, Mode=OneWay}" Command="{Binding BatchRunAsAdminCommand}"
                       IsEnabled="{Binding BatchCanRunAsAdmin}"/>
@@ -379,6 +358,26 @@
             <RowDefinition Height="Auto"/> <!-- Status Bar -->
         </Grid.RowDefinitions>
 
+        <!-- The Showcase view's picture, behind the page (first, so drawn under everything): from the sidebar to the window's
+             right edge, its top at the search row's bottom edge, fading in there, as the Library's Showcase banner sits.
+             Fullscreen mode's Apps tab shows the same (ToolShowcaseBackdrop). -->
+        <views:ToolShowcaseBackdrop Grid.Row="3" Margin="-18,-14,-18,0" Icon="{Binding Showcase.LargeIcon}">
+            <views:ToolShowcaseBackdrop.Style>
+                <Style TargetType="views:ToolShowcaseBackdrop">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsShowcaseView}" Value="True"/>
+                                <Condition Binding="{Binding IsFilteredEmpty}" Value="False"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </views:ToolShowcaseBackdrop.Style>
+        </views:ToolShowcaseBackdrop>
+
         <!-- 1. Header, as on the Library: the title with the tool count beside it and the Add Tool split button on the
              right; the subtitle under them across the width. -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
@@ -456,6 +455,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <!-- The library's filter box, clear x and all. -->
@@ -508,7 +508,26 @@
                         <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                    Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
+                    <Button Command="{Binding SetViewModeCommand}" CommandParameter="Showcase"
+                            Width="32" Height="30" Padding="0" Cursor="Hand" Margin="2,0,0,0"
+                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowcaseView}"
+                            AutomationProperties.Name="Showcase view" ToolTip="Showcase">
+                        <TextBlock Text="&#xE786;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                   Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
                 </StackPanel>
+            </Border>
+
+            <!-- Fullscreen mode, where the Library has it: F11 and the controller's View button do the same. It opens on the
+                 Library (Fullscreen mode is the Library's), with the Apps tab for the tools set to show there. -->
+            <Border Grid.Column="4" Margin="10,0,0,0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3">
+                <Button Command="{Binding DataContext.ToggleFullScreenLibraryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        Width="32" Height="30" Padding="0" Cursor="Hand" Style="{StaticResource SegmentedTabButton}"
+                        ToolTip="Fullscreen mode (F11): only your games, big, for a TV or a handheld" AutomationProperties.Name="Fullscreen mode">
+                    <TextBlock Text="&#xE740;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                               Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
             </Border>
         </Grid>
 
@@ -678,10 +697,33 @@
                             <DataTrigger Binding="{Binding IsFilteredEmpty}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsShowcaseView}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </ListBox.Style>
             </ListBox>
+
+            <!-- The Showcase view: the picked tool large over its own icon, and the page's tools in a strip, as the Library's
+                 Showcase is of games (ToolShowcaseView, also Fullscreen mode's Apps tab). -->
+            <Grid Grid.Row="1">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsShowcaseView}" Value="True"/>
+                                    <Condition Binding="{Binding IsFilteredEmpty}" Value="False"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <views:ToolShowcaseView x:Name="ToolsShowcase" DataContext="{Binding Showcase}"/>
+            </Grid>
 
             <!-- Selection bar (UX-06), as in the Library: floats over the bottom of the list, so the
                  list never moves, while two or more tools are selected (one is just a click). Tools

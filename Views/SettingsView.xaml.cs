@@ -19,6 +19,10 @@ public partial class SettingsView : UserControl
         IsVisibleChanged += (_, _) => { if (IsVisible) (DataContext as SettingsViewModel)?.Dlss?.Refresh(); };
     }
 
+    /// <summary>The Controller card looks for a controller only while it is on screen.</summary>
+    private void ControllerCard_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) =>
+        ControllerCardViewModel.Instance.SetWatching(e.NewValue is true);
+
     /// <summary>The page's card search box, for the window's Ctrl+F / Escape handling.</summary>
     public SearchBox PageSearchBox => SettingsSearchBox;
 

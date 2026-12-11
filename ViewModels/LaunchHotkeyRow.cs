@@ -7,7 +7,7 @@ using TrayTrigger.Services;
 namespace TrayTrigger.ViewModels;
 
 /// <summary>
-/// One line of About > Shortcuts' list of game and tool hotkeys: the key, whose it is, and (when Windows
+/// One line of Settings > Controls' list of game and tool hotkeys: the key, whose it is, and (when Windows
 /// would not give it to them) why it doesn't work. <see cref="EditCommand"/> opens that game's or tool's
 /// editor, where the hotkey is set.
 /// </summary>

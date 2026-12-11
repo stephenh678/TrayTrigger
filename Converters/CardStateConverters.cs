@@ -21,6 +21,20 @@ public sealed class AnyTrueConverter : IMultiValueConverter
 }
 
 /// <summary>
+/// A card in use: pointed at (values[0], IsMouseOver) while the pointer is what was used last (values[1],
+/// CouchBarViewModel.ShowsPointerLook), or any of the rest (focus, its menu open). So a card under a resting pointer
+/// doesn't look pointed at while the controller moves on in Fullscreen mode.
+/// </summary>
+public sealed class PointedAtConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+        => (values.Length > 1 && values[0] is true && values[1] is true) || values.Skip(2).Any(v => v is true);
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>
 /// The next-to-last value when every value before the last two is a boolean true, otherwise the last
 /// one: values[1] or values[2] for a single flag. Used to switch a value between an animated source
 /// and an instant one as Windows' Animation effects go on and off (see Views/Motion.cs): switching

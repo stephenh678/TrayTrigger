@@ -477,7 +477,7 @@ public partial class App
             // Navigation & exit items. A tray-first launcher should reach its two most common
             // non-launch tasks from the tray too, not only after opening the window.
             menu.Items.Add(CreateNavMenuItem("Library", Glyphs.Game, () => OpenSection(NavSection.Library), (Brush)FindResource("BrushAccentText")));
-            menu.Items.Add(CreateNavMenuItem("Full-Screen Library", Glyphs.FullScreen, OpenFullScreenLibrary));
+            menu.Items.Add(CreateNavMenuItem("Fullscreen Mode", Glyphs.FullScreen, OpenFullScreenLibrary));
             menu.Items.Add(CreateNavMenuItem("Scan for Games", Glyphs.Search, () =>
             {
                 OpenSection(NavSection.Library);
@@ -601,7 +601,7 @@ public partial class App
         {
             Header = card.Name,
             Style = TrayItemStyle,
-            Command = new RelayCommand(() => _mainViewModel.Tools.Launch(card))
+            Command = new RelayCommand(() => _mainViewModel.Tools.Launch(card, fromOutside: true))
         };
 
         if (!_mainViewModel.Settings.ShowTrayMenuIcons)

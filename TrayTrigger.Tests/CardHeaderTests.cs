@@ -190,7 +190,8 @@ public class CardHeaderTests
     public void EveryCheckBox_IsSentenceCase()
     {
         string[] names = ["Windows", "TrayTrigger", "Steam", "SteamGridDB", "RAWG", "NVIDIA", "DLSS", "Tools", "Library", "Recent", "Favorites",
-                          "UAC", "GPU", "Settings", "Local", "Override" /* DLSS Override, the feature's name */];
+                          "UAC", "GPU", "Settings", "Local", "Override" /* DLSS Override, the feature's name */,
+                          "Fullscreen", "Desktop" /* Fullscreen mode and Desktop mode, the modes' names */];
         // Labels that name the buttons they go with, in those buttons' own words.
         string[] namingCommands = ["Create a System Restore point before Apply Performance Preset or Put Back Preset"];
         var checkBox = new Regex(@"<CheckBox\b[^>]*\bContent=""([^""{]+)""", RegexOptions.Singleline);

@@ -1,4 +1,4 @@
-#if DEBUG
+﻿#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -59,6 +59,36 @@ public partial class App
             window.LibraryPage.FocusGames();
             PumpDispatcher(TimeSpan.FromMilliseconds(1500));
             SaveWindowContentPng(window, Path.Combine(outDir, "fullscreen.png"));
+            // The hints, as a press on each kind of controller and then a key shows them.
+            foreach (var (file, note) in new (string, Action)[]
+                     {
+                         ("fullscreen-xbox.png", () => CouchBarViewModel.Instance.NoteController(Services.PadKind.Xbox)),
+                         ("fullscreen-ps.png", () => CouchBarViewModel.Instance.NoteController(Services.PadKind.PlayStation)),
+                         ("fullscreen-keys.png", CouchBarViewModel.Instance.NoteKeyboard),
+                     })
+            {
+                note();
+                PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                SaveWindowContentPng(window, Path.Combine(outDir, file));
+            }
+            // The Apps tab: the first few tools set to Show in Full Screen for the picture (in memory only, never saved).
+            var tools = main.Tools.Tools.Select(t => t.Tool).ToList();
+            foreach (var tool in tools.OrderBy(t => t.Name).Take(5))
+                tool.ShowInFullScreen = true;
+            main.Tools.ReplaceToolsForCapture(tools);
+            PumpDispatcher(TimeSpan.FromMilliseconds(400));
+            if (main.Library.ShowAppsTab)
+            {
+                main.Library.SelectCategoryTab(LibraryViewModel.AppsTab);
+                PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                window.LibraryPage.FocusGames();
+                CouchBarViewModel.Instance.NoteController(Services.PadKind.Xbox);
+                PumpDispatcher(TimeSpan.FromMilliseconds(600));
+                SaveWindowContentPng(window, Path.Combine(outDir, "fullscreen-apps.png"));
+                main.Library.SelectCategoryTab(Services.LibraryConstants.AllCategory);
+                PumpDispatcher(TimeSpan.FromMilliseconds(400));
+            }
+            CouchBarViewModel.Instance.NotePointer();
 
             var card = (gameName == null ? null : main.Library.Games.FirstOrDefault(c => c.Name.StartsWith(gameName, StringComparison.OrdinalIgnoreCase)))
                 ?? main.FilteredGames.Cast<GameCardViewModel>().First();
@@ -70,7 +100,7 @@ public partial class App
                 var details = Current.Windows.OfType<GameDetailsDialog>().FirstOrDefault();
                 if (details == null) return;
                 // Sized for this monitor's screen, not the TV-sized window: fitted to the window as a TV's screen would fit it.
-                if (details.ActualHeight > window.ActualHeight - 60 || details.ActualWidth > window.ActualWidth - 60)
+                if (!details.IsSidePanel && (details.ActualHeight > window.ActualHeight - 60 || details.ActualWidth > window.ActualWidth - 60))
                 {
                     details.Height = Math.Min(details.ActualHeight, window.ActualHeight - 60);
                     details.Width = Math.Min(details.ActualWidth, window.ActualWidth - 60);

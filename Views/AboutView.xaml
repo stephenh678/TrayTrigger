@@ -72,22 +72,6 @@
         <Style x:Key="FeatureText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
             <Setter Property="Margin" Value="0,3,0,0"/>
         </Style>
-        <!-- A shortcut table's key pill, and the text beside it. -->
-        <Style x:Key="KeyPill" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
-        </Style>
-        <Style x:Key="ShortcutText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="ShortcutWhere" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
-            <Setter Property="TextWrapping" Value="NoWrap"/>
-            <Setter Property="Margin" Value="4,0,0,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -111,7 +95,7 @@
 
                     <TextBlock Style="{StaticResource PageTitle}" Text="About" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, keyboard shortcuts, and support links."/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, keyboard shortcuts, feedback and help topics."/>
             </StackPanel>
         </DockPanel>
 
@@ -135,10 +119,10 @@
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutOverviewTab}"/>
                 <Button Content="Key Features" Command="{Binding SelectAboutKeyFeaturesTabCommand}" Margin="2,0,0,0"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutKeyFeaturesTab}"/>
-                <Button Content="Shortcuts" Command="{Binding SelectAboutShortcutsTabCommand}" Margin="2,0,0,0"
-                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutShortcutsTab}"/>
-                <Button Content="Support &amp; Links" Command="{Binding SelectAboutSupportTabCommand}" Margin="2,0,0,0"
-                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutSupportTab}"/>
+                <Button Content="Feedback" Command="{Binding SelectAboutFeedbackTabCommand}" Margin="2,0,0,0"
+                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutFeedbackTab}"/>
+                <Button Content="Help Topics" Command="{Binding SelectAboutHelpTopicsTabCommand}" Margin="2,0,0,0"
+                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAboutHelpTopicsTab}"/>
             </StackPanel>
             </ScrollViewer>
         </Border>
@@ -184,7 +168,7 @@
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="Per-game Windows tuning and launch automation, from the tray. Per-game changes revert when the game exits." Margin="0,6,0,0"/>
                             </StackPanel>
 
-                            <!-- GitHub lives under Support & Links; one button here is enough. -->
+                            <!-- GitHub lives under Feedback; one button here is enough. -->
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
                                 <Button Content="Check for Updates" Command="{Binding CheckForUpdatesCommand}"
                                         Style="{StaticResource ModernAccentButton}"/>
@@ -195,7 +179,7 @@
                     </Border>
 
                     <!-- This Install: what TrayTrigger is set to do on this PC, as counts of what is set. Each figure opens the
-                         setting that changes it; the last row copies all of it, and more, for a bug report. -->
+                         setting that changes it. The diagnostic report for a bug report is on the Feedback tab. -->
                     <Border Style="{StaticResource PageCard}" views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -309,25 +293,6 @@
                                     </DockPanel>
                                 </Border>
                             </Grid>
-
-                            <!-- The bug report: everything above and more, a row of its own under a thin line, its buttons on the right. -->
-                            <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
-                                <DockPanel>
-                                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                                        <Button Content="Copy Diagnostic Info" Command="{Binding CopySystemInfoCommand}"
-                                                Style="{StaticResource ModernOutlineButton}" Margin="12,0,8,0"
-                                                ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
-                                        <Button Content="Save Report..." Command="{Binding SaveDiagnosticReportCommand}"
-                                                Style="{StaticResource ModernOutlineButton}"
-                                                ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
-                                    </WrapPanel>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Style="{StaticResource StrongText}" Text="For a bug report"/>
-                                        <TextBlock Style="{StaticResource InstallDetail}" TextWrapping="Wrap" TextTrimming="None"
-                                                   Text="Everything above, plus hardware, launchers, settings and recent problems. API keys are never included."/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
                         </StackPanel>
                     </Border>
 
@@ -367,7 +332,7 @@
                             <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE7F4;"/></Border>
                             <StackPanel VerticalAlignment="Top">
                                 <TextBlock Style="{StaticResource CardTitle}" Text="Play from the Couch"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Pick and play with an Xbox or PlayStation controller or a handheld's own controls, in a full-screen Library made for the TV. Game Details opens over it, and the Library comes back after each game."/>
+                                <TextBlock Style="{StaticResource FeatureText}" Text="Pick and play with an Xbox or PlayStation controller or a handheld's own controls, in a Fullscreen mode made for the TV. Game Details opens over it, and the Library comes back after each game."/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
@@ -504,11 +469,14 @@
                 </views:SpecGridPanel>
 
                 <!-- ============================================== -->
-                <!-- CATEGORY 3: SHORTCUTS                          -->
+                <!-- CATEGORY 3: HELP & FEEDBACK                   -->
                 <!-- ============================================== -->
-                <StackPanel Visibility="{Binding ShowAboutShortcutsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
-                            views:CardSearch.Tab="{x:Static vm:AboutSubSection.Shortcuts}" views:CardSearch.TabLabel="Shortcuts">
+                <!-- Each card opens with its heading band; its buttons sit on a row below, not in the band. -->
+                <StackPanel Visibility="{Binding ShowAboutFeedbackSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                            views:CardSearch.Tab="{x:Static vm:AboutSubSection.Feedback}" views:CardSearch.TabLabel="Feedback">
 
+                    <!-- Get in touch: where to go with a question, a problem, a game the scan got wrong, a script or an idea. Each row
+                         opens the page for that; the bug report opens its form with the two versions filled in (FeedbackLinks). -->
                     <Border Style="{StaticResource PageCard}">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -517,223 +485,74 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE765;"/>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE716;"/>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Keyboard &amp; Mouse Controls"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="What the keys and clicks do."/>
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Get in touch"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="TrayTrigger is open source. Ask, report or suggest on GitHub."/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
-
-                            <!-- The four app hotkeys, with the button that changes them on their own row: the values are
-                                 the configured ones, not hard-coded. -->
-                            <DockPanel LastChildFill="False" Margin="0,0,0,6">
-                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource CardSubLabel}" Text="App Hotkeys" Margin="0" VerticalAlignment="Center"/>
-                                <Button DockPanel.Dock="Right" Content="App Hotkeys"
-                                        Command="{Binding ShowHotkeySettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}"
-                                        VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource BrushDialogCard}" CornerRadius="{DynamicResource RadiusControl}" Padding="14,10">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}" Padding="7,2">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding SettingsVM.GlobalManageHotkey}" Foreground="{DynamicResource BrushAccentText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Show or hide the TrayTrigger window from anywhere in Windows (change it in Settings > General)"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}" Padding="7,2">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding SettingsVM.TrayMenuHotkey}" Foreground="{DynamicResource BrushAccentText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Open the tray menu by the tray icon from anywhere in Windows, ready to search (change it in Settings > General)"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}" Padding="7,2">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding SettingsVM.SuspendGameHotkey}" Foreground="{DynamicResource BrushAccentText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Suspend the game you're playing, or resume it - games with anti-cheat excepted (change it in Settings > General)"/>
-                                    </DockPanel>
-
-                                    <DockPanel>
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}" Padding="7,2">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="{Binding SettingsVM.LaunchLastPlayedHotkey}" Foreground="{DynamicResource BrushAccentText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Play the game you played last, or bring it forward if it is running (change it in Settings > General)"/>
-                                    </DockPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Clicks and fixed keys: these don't change. -->
-                            <TextBlock Style="{StaticResource CardSubLabel}" Text="Clicks and Keys" Margin="0,14,0,6"/>
-                            <Border Background="{DynamicResource BrushDialogCard}" CornerRadius="{DynamicResource RadiusControl}" Padding="14,10">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Left-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tray Icon"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Show or hide the TrayTrigger window. Double-click always opens it"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Right-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tray Icon"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Quick-launch menu: a search box (type, then Enter launches the top match), Now Playing, Recent, Favorites, all games (grouped or flat), Tools, Library, Full-Screen Library, Scan for Games, Settings, Exit TrayTrigger"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Left-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Open Game Details (store data, playtime, poster). Keyboard: Enter on a focused card; Ctrl&#x2060;+&#x2060;Enter launches"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Click" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Text=" / " Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+A" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Select several games (Shift+click for a range), then use the selection bar at the bottom, or right-click one of them for the batch menu: Favorite, Hide, Change Category, Performance Profile, Refresh, or Remove them together. Delete removes the selection; Esc or a click on empty space clears it"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Right-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                            <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Play, Details, Favorite, Hide; Suspend, Close Game and Force Close while playing; DLSS Override, Performance Profile, CPU Cores and Launch Options; Edit, Steam links, Remove"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+F" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Focus the search or filter box of the page you are on"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+K" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Search everything: games, tools and settings, from any page"/>
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,9">
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Tab" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Next tab in Edit Game (Ctrl+Shift+Tab goes back)"/>
-                                    </DockPanel>
-
-                                    <DockPanel>
-                                        <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                            <Border Style="{StaticResource KeyPill}" Padding="8,2">
-                                                <TextBlock Style="{StaticResource BadgeText}" Text="Esc" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Style="{StaticResource ShortcutText}" Text="Clear the search or filter and show everything again"/>
-                                    </DockPanel>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Game and tool hotkeys: each opens the editor where it is set. A card of its own, so the search finds it. -->
-                    <Border Style="{StaticResource PageCard}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Game and Tool Hotkeys"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Set in Edit Game and Edit Tool. Choose a name to go to its hotkey."/>
+                            <Border Padding="0,0,0,10">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Ask" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions/5" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center"
+                                            Style="{StaticResource ModernOutlineButton}" AutomationProperties.Name="Ask a question"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource StrongText}" Text="Ask a question"/>
+                                        <TextBlock Style="{StaticResource InstallDetail}" TextWrapping="Wrap" TextTrimming="None"
+                                                   Text="Setup help, or whether a tweak is safe. Answered in Discussions."/>
                                     </StackPanel>
-                                </Grid>
+                                </DockPanel>
                             </Border>
-                            <TextBlock Text="No game or tool has a hotkey yet."
-                                       Foreground="{DynamicResource BrushTextSecondary}" FontSize="{DynamicResource FontSizeBody}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasLaunchHotkeys}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <Border Background="{DynamicResource BrushDialogCard}" CornerRadius="{DynamicResource RadiusControl}" Padding="14,10"
-                                    Visibility="{Binding HasLaunchHotkeys, Converter={StaticResource BoolToVis}}">
-                                <ItemsControl ItemsSource="{Binding LaunchHotkeys}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <DockPanel Margin="0,0,0,6">
-                                                <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
-                                                    <Border Style="{StaticResource KeyPill}" Padding="7,2">
-                                                        <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Hotkey}" Foreground="{DynamicResource BrushAccentText}"/>
-                                                    </Border>
-                                                </StackPanel>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Button Style="{StaticResource HelpLinkButton}" Content="{Binding Name}" Command="{Binding EditCommand}"
-                                                            AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}"/>
-                                                    <TextBlock Text="{Binding KindLabel}" Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding Note}" Foreground="{DynamicResource BrushWarning}" FontSize="{DynamicResource FontSizeBody}" Margin="10,0,0,0" VerticalAlignment="Center"
-                                                               Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                            <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,10,0,10">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <Button Content="Report" Command="{Binding ReportProblemCommand}" MinWidth="150"
+                                                Style="{StaticResource ModernOutlineButton}" AutomationProperties.Name="Report a problem"/>
+                                        <Button Content="Copy Diagnostic Info" Command="{Binding CopySystemInfoCommand}" MinWidth="150" Margin="0,6,0,0"
+                                                Style="{StaticResource ModernOutlineButton}"
+                                                ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue. API keys are never included."/>
+                                        <Button Content="Save Report..." Command="{Binding SaveDiagnosticReportCommand}" MinWidth="150" Margin="0,6,0,0"
+                                                Style="{StaticResource ModernOutlineButton}"
+                                                ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource StrongText}" Text="Report a problem"/>
+                                        <TextBlock Style="{StaticResource InstallDetail}" TextWrapping="Wrap" TextTrimming="None"
+                                                   Text="Opens a bug report on GitHub with your versions filled in. Paste the diagnostic report into it. A game the scan got wrong goes here too."/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,10,0,10">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Suggest" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/issues/new?template=feature_request.yml" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center"
+                                            Style="{StaticResource ModernOutlineButton}" AutomationProperties.Name="Suggest an idea"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource StrongText}" Text="Suggest an idea"/>
+                                        <TextBlock Style="{StaticResource InstallDetail}" TextWrapping="Wrap" TextTrimming="None"
+                                                   Text="A feature you miss, or something that could work better."/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Star on GitHub" Command="{Binding OpenGitHubCommand}" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center"
+                                            Style="{StaticResource ModernAccentButton}" AutomationProperties.Name="Star TrayTrigger on GitHub"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource StrongText}" Text="Like TrayTrigger?"/>
+                                        <TextBlock Style="{StaticResource InstallDetail}" TextWrapping="Wrap" TextTrimming="None"
+                                                   Text="It is free and open source. A star on GitHub helps more people find it."/>
+                                    </StackPanel>
+                                </DockPanel>
                             </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <!-- ============================================== -->
-                <!-- CATEGORY 3: SUPPORT & LINKS                    -->
+                <!-- CATEGORY 4: HELP TOPICS                        -->
                 <!-- ============================================== -->
-                <!-- Each card opens with its heading band; its buttons sit on a row below, not in the band. -->
-                <StackPanel Visibility="{Binding ShowAboutSupportSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
-                            views:CardSearch.Tab="{x:Static vm:AboutSubSection.Support}" views:CardSearch.TabLabel="Support &amp; Links">
+                <StackPanel Visibility="{Binding ShowAboutHelpTopicsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                            views:CardSearch.Tab="{x:Static vm:AboutSubSection.HelpTopics}" views:CardSearch.TabLabel="Help Topics">
 
                     <!-- Help Topics index (every embedded Help/**.md, grouped by section) -->
                     <Border Style="{StaticResource PageCard}">
@@ -775,92 +594,6 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Diagnostics & Storage: a link to the Settings tab -->
-                    <Border Style="{StaticResource PageCard}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE9D9;"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Diagnostics &amp; Storage"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Debug log, data folders and Reset Settings: Settings &gt; Diagnostics &amp; Storage."/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                            <WrapPanel>
-                                <Button AutomationProperties.Name="Open Diagnostics &amp; Storage"
-                                        Command="{Binding OpenDiagnosticsSettingsCommand}"
-                                        Style="{StaticResource ModernOutlineButton}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Open Diagnostics &amp; Storage" VerticalAlignment="Center"/>
-                                        <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="7,0,0,0"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Community & Issues -->
-                    <Border Style="{StaticResource PageCard}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE716;"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Community &amp; Open Source"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="TrayTrigger is open source. Report a bug or suggest a feature on GitHub."/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                            <WrapPanel>
-                                <Button Content="Report an Issue" Command="{Binding OpenGitHubIssuesCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
-                                <Button Content="GitHub Repository" Command="{Binding OpenGitHubCommand}"
-                                        Style="{StaticResource ModernOutlineButton}"/>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Online: the project's own pages, whatever the update repository is set to. "Release Notes", not
-                         "What's New": that name is the in-app window on the Overview tab. -->
-                    <Border Style="{StaticResource PageCard}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE774;"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Online"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Website, online help, questions and release notes."/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                            <WrapPanel Margin="0,0,0,-6">
-                                <Button Content="Website" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://stephenh678.github.io/TrayTrigger/"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
-                                <Button Content="Online Help" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/wiki"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
-                                <Button Content="Ask a Question" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
-                                <Button Content="Release Notes" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/releases"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
-                                <Button Content="Security Policy" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/blob/main/SECURITY.md"
-                                        Style="{StaticResource ModernOutlineButton}" Margin="0,0,6,6"/>
-                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

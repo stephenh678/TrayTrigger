@@ -18,6 +18,38 @@
                 <ResourceDictionary Source="LibraryView.Menus.xaml"/>
                 <ResourceDictionary Source="LibraryView.Cards.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- The Showcase banner's fades (named, so the view's triggers can swap them and their colours still follow the theme). -->
+            <LinearGradientBrush x:Key="ShowcaseArtFadeWindow" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="Transparent" Offset="0"/>
+                <GradientStop Color="{DynamicResource ColorMask}" Offset="0.11"/>
+                <GradientStop Color="{DynamicResource ColorMask}" Offset="0.7"/>
+                <GradientStop Color="Transparent" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ShowcaseArtFadeFullScreen" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="{DynamicResource ColorMask}" Offset="0"/>
+                <GradientStop Color="{DynamicResource ColorMask}" Offset="0.6"/>
+                <GradientStop Color="Transparent" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ShowcaseArtFadeLeft" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="Transparent" Offset="0"/>
+                <GradientStop Color="{DynamicResource ColorMaskQuarter}" Offset="0.2"/>
+                <GradientStop Color="{DynamicResource ColorMask}" Offset="0.6"/>
+            </LinearGradientBrush>
+
+            <!-- Fullscreen mode's button names: a key cap for a key or a shoulder button, as on Help's pages. -->
+            <Style x:Key="CouchCap" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+                <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
+                <Setter Property="MinWidth" Value="24"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="CouchCapText" TargetType="TextBlock" BasedOn="{StaticResource BadgeText}">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -30,11 +62,136 @@
                            <RowDefinition Height="Auto"/> <!-- Status Bar -->
                        </Grid.RowDefinitions>
 
+                       <!-- The Showcase view's banner, behind the page (first, so drawn under everything): as wide as the view and as
+                            tall as its shape makes it (a StackPanel gives it the room), fading out to the left behind the name and down into the strip, so the theme's own
+                            picture shows around it. With no banner, the poster stands in, blurred, as in Game Details. -->
+                       <Grid x:Name="ShowcaseBackdrop" IsHitTestVisible="False" ClipToBounds="True">
+                           <Grid.Style>
+                               <Style TargetType="Grid">
+                                   <Setter Property="Visibility" Value="Collapsed"/>
+                                   <Setter Property="Grid.Row" Value="3"/>
+                                   <Setter Property="Grid.RowSpan" Value="1"/>
+                                   <!-- The window: from the sidebar to the window's right edge (past the page's 18 of margin), its top
+                                        at the search row's bottom edge (past the bar's 14 below it), never behind the row. -->
+                                   <Setter Property="Margin" Value="-18,-14,-18,0"/>
+                                   <Style.Triggers>
+                                       <MultiDataTrigger>
+                                           <MultiDataTrigger.Conditions>
+                                               <Condition Binding="{Binding SettingsVM.IsShowcaseView}" Value="True"/>
+                                               <Condition Binding="{Binding FilteredGames.IsEmpty}" Value="False"/>
+                                           </MultiDataTrigger.Conditions>
+                                           <Setter Property="Visibility" Value="Visible"/>
+                                       </MultiDataTrigger>
+                                       <!-- Fullscreen mode: behind the whole page, up to the screen's top and right edges (past the window's 18 of margin). -->
+                                       <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                           <Setter Property="Grid.Row" Value="0"/>
+                                           <Setter Property="Grid.RowSpan" Value="5"/>
+                                           <Setter Property="Margin" Value="-18"/>
+                                           <Setter Property="OpacityMask">
+                                               <Setter.Value>
+                                                   <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                       <GradientStop Color="{DynamicResource ColorMask}" Offset="0.45"/>
+                                                       <GradientStop Color="Transparent" Offset="0.85"/>
+                                                   </LinearGradientBrush>
+                                               </Setter.Value>
+                                           </Setter>
+                                       </DataTrigger>
+                                   </Style.Triggers>
+                               </Style>
+                           </Grid.Style>
+                           <!-- The art, as wide as the view and as tall as a banner's shape makes it. In the window it fades in at its
+                                top, just under the search row, and out at its bottom, with no edge at its sides; in Fullscreen mode it
+                                fades out to the left behind the game's name, and the whole page fades it down into the strip. -->
+                           <!-- Sized by the picture itself (a StackPanel gives it the room, and Uniform keeps its shape), so a banner of
+                                another shape than Steam's never spills past the box the fades are measured on. -->
+                           <StackPanel VerticalAlignment="Top">
+                           <Grid x:Name="ShowcaseArt">
+                               <!-- Fullscreen mode: the art fades out to the left, behind the game's name. -->
+                               <Grid>
+                                   <Grid.Style>
+                                       <Style TargetType="Grid">
+                                           <Style.Triggers>
+                                               <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                                   <Setter Property="OpacityMask" Value="{StaticResource ShowcaseArtFadeLeft}"/>
+                                               </DataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </Grid.Style>
+                               <Image x:Name="ShowcaseBanner" Source="{Binding Library.Showcase.Banner}" Stretch="Uniform"
+                                      RenderOptions.BitmapScalingMode="HighQuality"
+                                      Visibility="{Binding Library.Showcase.HasBanner, Converter={StaticResource BoolToVis}}">
+                                   <!-- The fades are on the picture itself, whose bounds are exactly the picture (on the box around it,
+                                        they were measured on a taller box at some window sizes and the picture's edge showed). -->
+                                   <Image.Style>
+                                       <Style TargetType="Image">
+                                           <Setter Property="OpacityMask" Value="{StaticResource ShowcaseArtFadeWindow}"/>
+                                           <Style.Triggers>
+                                               <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                                   <Setter Property="OpacityMask" Value="{StaticResource ShowcaseArtFadeFullScreen}"/>
+                                               </DataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </Image.Style>
+                               </Image>
+                               <!-- No banner: the poster stands in, blurred, as in Game Details. -->
+                               <Image Source="{Binding Library.Showcase.Current.CoverImage}" Stretch="UniformToFill" Opacity="{StaticResource OpacityAmbientArt}"
+                                      Height="{Binding ActualWidth, ElementName=ShowcaseBackdrop, Converter={StaticResource RatioHeightConverter}, ConverterParameter='0.3229,100,2000'}"
+                                      RenderOptions.BitmapScalingMode="LowQuality">
+                                   <Image.Style>
+                                       <Style TargetType="Image">
+                                           <Setter Property="OpacityMask" Value="{StaticResource ShowcaseArtFadeWindow}"/>
+                                           <Style.Triggers>
+                                               <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                                   <Setter Property="OpacityMask" Value="{StaticResource ShowcaseArtFadeFullScreen}"/>
+                                               </DataTrigger>
+                                               <DataTrigger Binding="{Binding Library.Showcase.HasBanner}" Value="True">
+                                                   <Setter Property="Visibility" Value="Collapsed"/>
+                                               </DataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </Image.Style>
+                                   <Image.Effect>
+                                       <BlurEffect Radius="40" RenderingBias="Performance"/>
+                                   </Image.Effect>
+                               </Image>
+                               <!-- The window: a dark scrim over the left of the art, so the name and Play read on a bright
+                                    banner too. Fullscreen mode fades the art out there instead. -->
+                               <Border Background="{DynamicResource BrushScrim}" Opacity="0.75">
+                                   <Border.Style>
+                                   <Style TargetType="Border">
+                                       <Style.Triggers>
+                                           <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                               <Setter Property="Visibility" Value="Collapsed"/>
+                                           </DataTrigger>
+                                       </Style.Triggers>
+                                   </Style>
+                               </Border.Style>
+                                   <!-- One round fade: darkest at the left behind the name, gone by the top, the bottom and the middle of the art. -->
+                                   <Border.OpacityMask>
+                                       <RadialGradientBrush Center="0,0.55" GradientOrigin="0,0.55" RadiusX="0.7" RadiusY="0.45">
+                                           <GradientStop Color="{DynamicResource ColorMask}" Offset="0"/>
+                                           <GradientStop Color="{DynamicResource ColorMaskQuarter}" Offset="0.6"/>
+                                           <GradientStop Color="Transparent" Offset="1"/>
+                                       </RadialGradientBrush>
+                                   </Border.OpacityMask>
+                               </Border>
+                               </Grid>
+                           </Grid>
+                           </StackPanel>
+                       </Grid>
+
+                       <!-- Fullscreen mode's Apps tab: the picked app's icon behind the whole page, up to the screen's edges, as the
+                            games' banner is (ToolShowcaseBackdrop, the Tools page's Showcase view's too). -->
+                       <views:ToolShowcaseBackdrop x:Name="AppsBackdrop" Grid.Row="0" Grid.RowSpan="5" Margin="-18" IsFullScreen="True"
+                                                   Icon="{Binding FullScreenToolShowcase.LargeIcon}"
+                                                   Visibility="{Binding Library.IsAppsTabSelected, Converter={StaticResource BoolToVis}}"/>
+
+
                        <!-- 1. Header, as on Tools: the title with the game count beside it and the Add Game split button on the
                             right; the subtitle under them across the width. The row below gives its whole width to the category
                             and collection strips. -->
                        <DockPanel Grid.Row="0" Margin="0,0,0,14">
-                           <!-- Not in the full-screen Library: only the games, and the bar to sort and filter them. -->
+                           <!-- Not in Fullscreen mode: only the games, and the bar to sort and filter them. -->
                            <DockPanel.Style>
                                <Style TargetType="DockPanel">
                                    <Style.Triggers>
@@ -87,9 +244,71 @@
                             one), and a divider between them that can be dragged. TabRowPanel sizes the two strips:
                             each strip takes the width its tabs need; when both can't fit, they share the row at the dragged
                             split, and each strip's side arrows reach the tabs past its edge. -->
-                       <views:TabRowPanel x:Name="TabRow" Grid.Row="1" Margin="0,0,0,16">
+                       <!-- In Fullscreen mode the tabs share their row with Search, Power (Sleep, Restart, Shut Down, Switch to Desktop Mode)
+                            and the clock, so the Showcase's banner has the screen under one row. Up from the games reaches them as it
+                            reaches the tabs. -->
+                       <DockPanel x:Name="TabRowHost" Grid.Row="1" Margin="0,0,0,16" LastChildFill="True">
+                           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                       Visibility="{Binding IsFullScreenLibrary, Converter={StaticResource BoolToVis}}">
+                               <Border Margin="10,0,0,0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                                       BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3">
+                                   <Button x:Name="FullScreenSearchButton" Click="FullScreenSearch_Click" Style="{StaticResource SegmentedTabButton}"
+                                           PreviewMouseLeftButtonDown="FullScreenSearch_Pressing" PreviewKeyDown="FullScreenSearch_Pressing"
+                                           PreviewMouseLeftButtonUp="FullScreenSearch_Released"
+                                           Width="32" Height="30" Padding="0" Cursor="Hand"
+                                           ToolTip="Search, sort and views (Y); press again to close" AutomationProperties.Name="Search">
+                                       <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                                  Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                   </Button>
+                               </Border>
+
+                               <Border Margin="10,0,0,0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                                       BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3"
+                                       Visibility="{Binding IsFullScreenLibrary, Converter={StaticResource BoolToVis}}">
+                                   <Button x:Name="PowerButton" Click="PowerButton_Click" Style="{StaticResource SegmentedTabButton}"
+                                           Width="32" Height="30" Padding="0" Cursor="Hand"
+                                           ToolTip="Power: sleep, restart or shut down the PC, or switch to Desktop mode" AutomationProperties.Name="Power">
+                                       <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                                  Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       <Button.ContextMenu>
+                                           <ContextMenu x:Name="PowerMenu" Placement="Bottom">
+                                               <MenuItem Header="Sleep" Command="{Binding SleepCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
+                                                   <MenuItem.Icon><TextBlock Text="&#xE708;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+                                               </MenuItem>
+                                               <MenuItem Header="Restart..." Command="{Binding RestartCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
+                                                   <MenuItem.Icon><TextBlock Text="&#xE777;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+                                               </MenuItem>
+                                               <MenuItem Header="Shut Down..." Command="{Binding ShutDownCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
+                                                   <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+                                               </MenuItem>
+                                               <Separator/>
+                                               <MenuItem Header="Switch to Desktop Mode" Click="ExitFullScreen_Click">
+                                                   <MenuItem.Icon><TextBlock Text="&#xE73F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+                                               </MenuItem>
+                                           </ContextMenu>
+                                       </Button.ContextMenu>
+                                   </Button>
+                               </Border>
+                               <TextBlock Margin="14,0,4,0" VerticalAlignment="Center"
+                                          Text="{Binding Clock, Source={x:Static vm:CouchBarViewModel.Instance}}"
+                                          FontSize="{DynamicResource FontSizeSubhead}" Foreground="{DynamicResource BrushTextPrimary}"
+                                          FontFamily="{DynamicResource AppFont}"
+                                          Visibility="{Binding IsFullScreenLibrary, Converter={StaticResource BoolToVis}}"/>
+                           </StackPanel>
+                       <views:TabRowPanel x:Name="TabRow">
                            <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}">
+                               <!-- In Fullscreen mode, LB and RB (L1 and R1) either side of the tabs while the controller
+                                    was used last: the buttons that step through them. -->
+                               <DockPanel>
+                               <Border DockPanel.Dock="Left" Style="{StaticResource CouchCap}" Margin="4,0,6,0"
+                                       Visibility="{Binding ShowShoulders, Source={x:Static vm:CouchBarViewModel.Instance}, Converter={StaticResource BoolToVis}}">
+                                   <TextBlock Style="{StaticResource CouchCapText}" Text="{Binding LeftShoulder, Source={x:Static vm:CouchBarViewModel.Instance}}"/>
+                               </Border>
+                               <Border DockPanel.Dock="Right" Style="{StaticResource CouchCap}" Margin="6,0,4,0"
+                                       Visibility="{Binding ShowShoulders, Source={x:Static vm:CouchBarViewModel.Instance}, Converter={StaticResource BoolToVis}}">
+                                   <TextBlock Style="{StaticResource CouchCapText}" Text="{Binding RightShoulder, Source={x:Static vm:CouchBarViewModel.Instance}}"/>
+                               </Border>
                                <ScrollViewer x:Name="CategoryScrollViewer" Style="{StaticResource SideArrowScrollViewer}"
                                              PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel">
                                    <ItemsControl x:Name="CategoryItems" ItemsSource="{Binding CategoryTabs}" views:FocusGroup.IsGroup="True">
@@ -117,6 +336,7 @@
                                        </ItemsControl.ItemTemplate>
                                    </ItemsControl>
                                </ScrollViewer>
+                               </DockPanel>
                            </Border>
 
                            <Thumb x:Name="TabDivider" Width="17" Cursor="SizeWE" Focusable="False"
@@ -173,11 +393,15 @@
                                </ScrollViewer>
                            </Border>
                        </views:TabRowPanel>
+                       </DockPanel>
 
-                       <!-- 3. Search, Sort & View Mode Bar -->
+                       <!-- 3. Search, Sort & View Mode Bar. In Fullscreen mode's Showcase it shows only while you search
+                            (Search above the tabs, or Y), so the banner has the screen: UpdateFullScreenToolbar. -->
                        <Grid x:Name="LibraryToolbar" Grid.Row="2" Margin="0,0,0,14">
                            <Grid.ColumnDefinitions>
                                <ColumnDefinition Width="*"/>
+                               <ColumnDefinition Width="Auto"/>
+                               <ColumnDefinition Width="Auto"/>
                                <ColumnDefinition Width="Auto"/>
                                <ColumnDefinition Width="Auto"/>
                                <ColumnDefinition Width="Auto"/>
@@ -304,10 +528,17 @@
                                        <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                                   Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                    </Button>
+                                   <Button Command="{Binding SettingsVM.SetViewModeCommand}" CommandParameter="Showcase"
+                                           Width="32" Height="30" Padding="0" Cursor="Hand" Margin="2,0,0,0"
+                                           Style="{StaticResource SegmentedTabButton}" Tag="{Binding SettingsVM.IsShowcaseView}"
+        AutomationProperties.Name="Showcase view" ToolTip="Showcase">
+                                       <TextBlock Text="&#xE786;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                                  Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                   </Button>
                                </StackPanel>
                            </Border>
 
-                           <!-- The full-screen Library (for a TV or a handheld), on and off: F11 and the controller's View
+                           <!-- Fullscreen mode (for a TV or a handheld), on and off: F11 and the controller's View
                                 button do the same. -->
                            <Border Grid.Column="5" Margin="10,0,0,0" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3">
@@ -327,18 +558,19 @@
                                    </TextBlock>
                                    <Button.Style>
                                        <Style TargetType="Button" BasedOn="{StaticResource SegmentedTabButton}">
-                                           <Setter Property="ToolTip" Value="Full-screen Library (F11): only your games, big, for a TV or a handheld"/>
-                                           <Setter Property="AutomationProperties.Name" Value="Full-screen Library"/>
+                                           <Setter Property="ToolTip" Value="Fullscreen mode (F11): only your games, big, for a TV or a handheld"/>
+                                           <Setter Property="AutomationProperties.Name" Value="Fullscreen mode"/>
                                            <Style.Triggers>
                                                <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
-                                                   <Setter Property="ToolTip" Value="Back to the window (F11)"/>
-                                                   <Setter Property="AutomationProperties.Name" Value="Leave the full-screen Library"/>
+                                                   <Setter Property="ToolTip" Value="Desktop mode (F11): back to the window"/>
+                                                   <Setter Property="AutomationProperties.Name" Value="Switch to Desktop mode"/>
                                                </DataTrigger>
                                            </Style.Triggers>
                                        </Style>
                                    </Button.Style>
                                </Button>
                            </Border>
+
                        </Grid>
 
                        <!-- 4. Game Cards View -->
@@ -357,6 +589,10 @@
                                        <Style.Triggers>
                                            <DataTrigger Binding="{Binding FilteredGames.IsEmpty}" Value="True">
                                                <Setter Property="Visibility" Value="Visible"/>
+                                           </DataTrigger>
+                                           <!-- The full-screen Apps tab has no games by design: its tools show instead. -->
+                                           <DataTrigger Binding="{Binding Library.IsAppsTabSelected}" Value="True">
+                                               <Setter Property="Visibility" Value="Collapsed"/>
                                            </DataTrigger>
                                        </Style.Triggers>
                                    </Style>
@@ -498,6 +734,7 @@
                                            <MultiDataTrigger>
                                                <MultiDataTrigger.Conditions>
                                                    <Condition Binding="{Binding SettingsVM.IsListView}" Value="False"/>
+                                                   <Condition Binding="{Binding SettingsVM.IsShowcaseView}" Value="False"/>
                                                    <Condition Binding="{Binding FilteredGames.IsEmpty}" Value="False"/>
                                                </MultiDataTrigger.Conditions>
                                                <Setter Property="Visibility" Value="Visible"/>
@@ -801,9 +1038,13 @@
                                                                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                                                                                        <Setter Property="Visibility" Value="Visible"/>
                                                                                    </DataTrigger>
-                                                                                   <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                                                                                   <MultiDataTrigger>
+                                                                                       <MultiDataTrigger.Conditions>
+                                                                                           <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                                                           <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                                                       </MultiDataTrigger.Conditions>
                                                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                                                   </DataTrigger>
+                                                                                   </MultiDataTrigger>
                                                                                    <!-- And while its menu is up (the menu takes the mouse), as on every other card. -->
                                                                                    <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
                                                                                        <Setter Property="Visibility" Value="Visible"/>
@@ -916,9 +1157,13 @@
                                                                <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                                    <Style.Triggers>
-                                                                       <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                                                                       <MultiDataTrigger>
+                                                                           <MultiDataTrigger.Conditions>
+                                                                               <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                                               <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                                           </MultiDataTrigger.Conditions>
                                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                                       </DataTrigger>
+                                                                       </MultiDataTrigger>
                                                                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
                                                                            <Setter Property="Visibility" Value="Visible"/>
                                                                        </DataTrigger>
@@ -943,8 +1188,9 @@
                                                             "Show details on hover" and Animation effects are both on, the target otherwise. -->
                                                        <FrameworkElement x:Name="DetailsFade" Visibility="Collapsed" Opacity="0">
                                                            <FrameworkElement.Tag>
-                                                               <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                                               <MultiBinding Converter="{StaticResource PointedAtConverter}">
                                                                    <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                                                   <Binding Path="ShowsPointerLook" Source="{x:Static vm:CouchBarViewModel.Instance}"/>
                                                                    <Binding Path="IsKeyboardFocused" ElementName="CardBorder"/>
                                                                    <Binding Path="IsContextMenuOpen"/>
                                                                </MultiBinding>
@@ -981,9 +1227,13 @@
                                                    <DataTrigger Binding="{Binding IsNotInstalled}" Value="True">
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
                                                    </DataTrigger>
-                                                   <Trigger Property="IsMouseOver" Value="True">
+                                                   <MultiDataTrigger>
+                                                       <MultiDataTrigger.Conditions>
+                                                           <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                           <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                       </MultiDataTrigger.Conditions>
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                   </Trigger>
+                                                   </MultiDataTrigger>
                                                    <!-- The card lift: in while the card is pointed at or its right-click menu is up,
                                                         out otherwise. The menu counts because it takes the mouse, so IsMouseOver
                                                         drops the moment it opens and the card would shrink out from under it.
@@ -996,8 +1246,9 @@
                                                        <MultiDataTrigger.Conditions>
                                                            <Condition Value="True">
                                                                <Condition.Binding>
-                                                                   <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                                                   <MultiBinding Converter="{StaticResource PointedAtConverter}">
                                                                        <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                                                       <Binding Path="ShowsPointerLook" Source="{x:Static vm:CouchBarViewModel.Instance}"/>
                                                                        <Binding Path="IsContextMenuOpen"/>
                                                                    </MultiBinding>
                                                                </Condition.Binding>
@@ -1190,9 +1441,13 @@
                                                                <Style TargetType="Button" BasedOn="{StaticResource PlayButton}">
                                                                    <Setter Property="Visibility" Value="Collapsed"/>
                                                                    <Style.Triggers>
-                                                                       <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                                                                       <MultiDataTrigger>
+                                                                           <MultiDataTrigger.Conditions>
+                                                                               <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                                               <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                                           </MultiDataTrigger.Conditions>
                                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                                       </DataTrigger>
+                                                                       </MultiDataTrigger>
                                                                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
                                                                            <Setter Property="Visibility" Value="Visible"/>
                                                                        </DataTrigger>
@@ -1215,10 +1470,14 @@
                                                    <DataTrigger Binding="{Binding IsNotInstalled}" Value="True">
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
                                                    </DataTrigger>
-                                                   <Trigger Property="IsMouseOver" Value="True">
+                                                   <MultiDataTrigger>
+                                                       <MultiDataTrigger.Conditions>
+                                                           <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                           <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                       </MultiDataTrigger.Conditions>
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                                        <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
-                                                   </Trigger>
+                                                   </MultiDataTrigger>
                                                    <!-- Stays lit while the card's right-click menu is open (the menu takes the mouse). -->
                                                    <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
@@ -1238,8 +1497,9 @@
                                                        <MultiDataTrigger.Conditions>
                                                            <Condition Value="True">
                                                                <Condition.Binding>
-                                                                   <MultiBinding Converter="{StaticResource AnyTrueConverter}">
+                                                                   <MultiBinding Converter="{StaticResource PointedAtConverter}">
                                                                        <Binding Path="IsMouseOver" ElementName="CardBorder"/>
+                                                                       <Binding Path="ShowsPointerLook" Source="{x:Static vm:CouchBarViewModel.Instance}"/>
                                                                        <Binding Path="IsContextMenuOpen"/>
                                                                    </MultiBinding>
                                                                </Condition.Binding>
@@ -1259,6 +1519,219 @@
                                    </ItemsControl>
                                </Grid>
                            </ScrollViewer>
+
+                           <!-- ============================================================== -->
+                           <!-- VIEW 5: SHOWCASE (ShowcaseViewModel)                           -->
+                           <!-- The selected game's banner over the theme's picture, its name, -->
+                           <!-- facts, Play and ..., and a strip of posters along the bottom.  -->
+                           <!-- Fullscreen mode opens in it.                                   -->
+                           <!-- ============================================================== -->
+                           <Grid x:Name="ShowcaseRoot" SizeChanged="OnShowcaseSizeChanged" ClipToBounds="True">
+                               <Grid.Style>
+                                   <Style TargetType="Grid">
+                                       <Setter Property="Visibility" Value="Collapsed"/>
+                                       <Style.Triggers>
+                                           <MultiDataTrigger>
+                                               <MultiDataTrigger.Conditions>
+                                                   <Condition Binding="{Binding SettingsVM.IsShowcaseView}" Value="True"/>
+                                                   <Condition Binding="{Binding FilteredGames.IsEmpty}" Value="False"/>
+                                               </MultiDataTrigger.Conditions>
+                                               <Setter Property="Visibility" Value="Visible"/>
+                                           </MultiDataTrigger>
+                                       </Style.Triggers>
+                                   </Style>
+                               </Grid.Style>
+                               <Grid.RowDefinitions>
+                                   <RowDefinition Height="*"/>
+                                   <RowDefinition Height="Auto"/>
+                               </Grid.RowDefinitions>
+
+                               <!-- The game: where it's from, its name, Play and ..., and what TrayTrigger has recorded of it. -->
+                               <Border x:Name="ShowcaseHeroRow" Grid.Row="0">
+                                   <StackPanel x:Name="ShowcaseInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="24,0,24,14" MaxWidth="900">
+                                       <StackPanel.Effect>
+                                           <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+                                       </StackPanel.Effect>
+                                       <!-- Where it's from and its categories, as a quiet chip. -->
+                                       <Border x:Name="ShowcaseMeta" HorizontalAlignment="Left" Margin="0,0,0,6" Background="{DynamicResource BrushDialogCard}"
+                                               BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="{StaticResource TagPadding}">
+                                           <!-- Not trimmed: a trimmed line in a box sized to it lost its last word as the text size changed. -->
+                                           <TextBlock Text="{Binding Library.Showcase.MetaLine}" FontSize="{DynamicResource FontSizeBody}"
+                                                      Foreground="{DynamicResource BrushTextSecondary}" SizeChanged="OnChipTextSizeChanged"/>
+                                       </Border>
+                                       <TextBlock Text="{Binding Library.Showcase.Current.Name}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeDisplay}"
+                                                  Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" MaxHeight="128" TextTrimming="CharacterEllipsis"
+                                                  ToolTip="{Binding Library.Showcase.Current.Name}"/>
+                                       <StackPanel x:Name="ShowcaseActions" Orientation="Horizontal" Margin="0,12,0,0" PreviewKeyDown="OnShowcaseActionsKeyDown">
+                                           <Button x:Name="ShowcasePlay" Command="{Binding Library.Showcase.PlayCommand}" Style="{StaticResource ModernAccentButton}"
+                                                   Padding="{StaticResource ButtonPaddingHero}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSubhead}" Margin="0,0,8,0"
+                                                   AutomationProperties.Name="Play">
+                                               <StackPanel Orientation="Horizontal">
+                                                   <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                   <TextBlock Text="Play" VerticalAlignment="Center"/>
+                                               </StackPanel>
+                                           </Button>
+                                           <!-- Not in Fullscreen mode, where A on the game opens Game Details. -->
+                                           <Button x:Name="ShowcaseDetails" Command="{Binding Library.Showcase.DetailsCommand}" Padding="{StaticResource ButtonPaddingHero}"
+                                                   FontSize="{DynamicResource FontSizeBody}" Margin="0,0,8,0"
+                                                   Content="Game Details" AutomationProperties.Name="Game Details">
+                                               <Button.Style>
+                                                   <Style TargetType="Button" BasedOn="{StaticResource ModernOutlineButton}">
+                                                       <Style.Triggers>
+                                                           <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                                               <Setter Property="Visibility" Value="Collapsed"/>
+                                                           </DataTrigger>
+                                                       </Style.Triggers>
+                                                   </Style>
+                                               </Button.Style>
+                                           </Button>
+                                           <!-- Its DataContext is the game, so the game's menu, opened from it, is that game's. -->
+                                           <Button x:Name="ShowcaseMore" Click="ShowcaseMore_Click" DataContext="{Binding Library.Showcase.Current}" Style="{StaticResource ModernOutlineButton}"
+                                                   Padding="{StaticResource ButtonPaddingHero}" FontSize="{DynamicResource FontSizeBody}"
+                                                   AutomationProperties.Name="More for this game" ToolTip="More: the game's right-click menu">
+                                               <TextBlock Text="&#xE712;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                           </Button>
+                                       </StackPanel>
+                                       <TextBlock x:Name="ShowcaseFacts" Text="{Binding Library.Showcase.FactsLine}" FontSize="{DynamicResource FontSizeBody}"
+                                                  Foreground="{DynamicResource BrushTextSecondary}" Margin="0,10,0,0"/>
+                                   </StackPanel>
+                               </Border>
+
+                               <!-- The strip: the tab's games (Fullscreen mode: the recent ones, then "All N games"). Left and Right
+                                    move along it, Up goes to Play; a click picks a game, and a click on the picked one, or Enter, opens
+                                    Game Details. The wheel scrolls it sideways, and arrows show at its ends when it runs past them. -->
+                               <DockPanel Grid.Row="1" Margin="0,4,0,6">
+                                   <TextBlock DockPanel.Dock="Top" Text="{Binding Library.Showcase.StripLabel}" Style="{StaticResource SectionLabel}" Margin="30,0,0,2"/>
+                                   <ScrollViewer x:Name="ShowcaseScroller" Style="{StaticResource SideArrowScrollViewer}"
+                                                 PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel"
+                                                 PreviewKeyDown="OnShowcaseKeyDown" PreviewMouseLeftButtonDown="OnShowcaseMouseDown">
+                                       <ItemsControl x:Name="ShowcaseItems" ItemsSource="{Binding Library.Showcase.Strip}" Focusable="False"
+                                                     KeyboardNavigation.TabNavigation="Once" GotKeyboardFocus="OnShowcaseGotFocus">
+                                           <ItemsControl.ItemsPanel>
+                                               <ItemsPanelTemplate>
+                                                   <StackPanel Orientation="Horizontal"/>
+                                               </ItemsPanelTemplate>
+                                           </ItemsControl.ItemsPanel>
+                                           <ItemsControl.Resources>
+                                               <!-- The tile size follows the view's height (OnShowcaseSizeChanged): larger in Fullscreen mode, smaller in a short window. -->
+                                               <sys:Double x:Key="ShowcaseTileWidth">132</sys:Double>
+                                               <sys:Double x:Key="ShowcaseTileHeight">198</sys:Double>
+                                               <Style x:Key="ShowcaseTile" TargetType="Border">
+                                                   <Setter Property="Width" Value="{DynamicResource ShowcaseTileWidth}"/>
+                                                   <Setter Property="Height" Value="{DynamicResource ShowcaseTileHeight}"/>
+                                                   <Setter Property="Margin" Value="6"/>
+                                                   <Setter Property="BorderThickness" Value="1"/>
+                                                   <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+                                                   <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+                                                   <Setter Property="CornerRadius" Value="{DynamicResource RadiusPoster}"/>
+                                                   <Setter Property="Cursor" Value="Hand"/>
+                                                   <Setter Property="Focusable" Value="True"/>
+                                               </Style>
+
+                                               <DataTemplate DataType="{x:Type vm:GameCardViewModel}">
+                                                   <!-- Named CardBorder, as the cards are, so the Library's focus, pointer and controller code treat it as a game. -->
+                                                   <Border x:Name="CardBorder" Style="{StaticResource ShowcaseTile}"
+                                                           AutomationProperties.Name="{Binding Name}"
+                                                           ContextMenu="{StaticResource GameItemContextMenu}" ContextMenuOpening="OnCardContextMenuOpening">
+                                                       <Border.InputBindings>
+                                                           <KeyBinding Key="Enter" Command="{Binding ViewDetailsCommand}"/>
+                                                           <KeyBinding Key="Enter" Modifiers="Ctrl" Command="{Binding LaunchCommand}"/>
+                                                       </Border.InputBindings>
+                                                       <!-- The name, under the poster: it shows only for a game with none. -->
+                                                       <Grid>
+                                                           <TextBlock Text="{Binding Name}" Margin="10" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                                                                      FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                           <Border CornerRadius="{DynamicResource RadiusPoster}" Style="{StaticResource PosterArtClip}"
+                                                                   Visibility="{Binding HasCoverImage, Converter={StaticResource BoolToVis}}">
+                                                               <Image Source="{Binding CoverImage}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                           </Border>
+                                                       </Grid>
+                                                   </Border>
+                                                   <DataTemplate.Triggers>
+                                                       <MultiDataTrigger>
+                                                           <MultiDataTrigger.Conditions>
+                                                               <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                               <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                           </MultiDataTrigger.Conditions>
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       </MultiDataTrigger>
+                                                       <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       </DataTrigger>
+                                                       <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
+                                                       </DataTrigger>
+                                                       <!-- The game the banner is for, and the focused one: the card's focus look. -->
+                                                       <DataTrigger Binding="{Binding IsShowcaseCurrent}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
+                                                       </DataTrigger>
+                                                       <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
+                                                       </DataTrigger>
+                                                   </DataTemplate.Triggers>
+                                               </DataTemplate>
+
+                                               <DataTemplate DataType="{x:Type vm:ShowcaseMoreTile}">
+                                                   <Border x:Name="CardBorder" Style="{StaticResource ShowcaseTile}" AutomationProperties.Name="{Binding Label}">
+                                                       <Border.InputBindings>
+                                                           <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}"/>
+                                                           <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
+                                                       </Border.InputBindings>
+                                                       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                           <TextBlock Text="&#xE80A;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeDisplay}"
+                                                                      Foreground="{DynamicResource BrushAccentText}" TextAlignment="Center"/>
+                                                           <TextBlock Text="{Binding Label}" Style="{StaticResource StrongText}" Margin="10,10,10,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                                                       </StackPanel>
+                                                   </Border>
+                                                   <DataTemplate.Triggers>
+                                                       <MultiDataTrigger>
+                                                           <MultiDataTrigger.Conditions>
+                                                               <Condition Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True"/>
+                                                               <Condition Binding="{Binding ShowsPointerLook, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                           </MultiDataTrigger.Conditions>
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                       </MultiDataTrigger>
+                                                       <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
+                                                       </DataTrigger>
+                                                   </DataTemplate.Triggers>
+                                               </DataTemplate>
+                                           </ItemsControl.Resources>
+                                       </ItemsControl>
+                                   </ScrollViewer>
+                               </DockPanel>
+                           </Grid>
+
+                           <!-- ============================================================== -->
+                           <!-- THE FULL-SCREEN APPS TAB                                      -->
+                           <!-- Tools set to Show in Fullscreen Mode, as a showcase like the   -->
+                           <!-- games' (ToolShowcaseView): the app's icon soft behind it, its  -->
+                           <!-- name, Launch, and a strip of icons, most recently opened first. -->
+                           <!-- ============================================================== -->
+                           <Grid x:Name="AppsRoot" Visibility="{Binding Library.IsAppsTabSelected, Converter={StaticResource BoolToVis}}">
+                               <views:ToolShowcaseView x:Name="AppsShowcase" DataContext="{Binding FullScreenToolShowcase}">
+                                   <views:ToolShowcaseView.Style>
+                                       <Style TargetType="views:ToolShowcaseView">
+                                           <Style.Triggers>
+                                               <DataTrigger Binding="{Binding Strip.Count}" Value="0">
+                                                   <Setter Property="Visibility" Value="Collapsed"/>
+                                               </DataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </views:ToolShowcaseView.Style>
+                               </views:ToolShowcaseView>
+                               <!-- The search box narrowed the apps to none. -->
+                               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0"
+                                           Visibility="{Binding FullScreenTools.IsEmpty, Converter={StaticResource BoolToVis}}">
+                                   <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE721;"/>
+                                   <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No apps match"/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="None of your apps match your search. Press Esc to clear it."/>
+                               </StackPanel>
+                           </Grid>
 
                            <!-- ============================================================== -->
                            <!-- VIEW 3: DETAILS LIST VIEW (VIRTUALIZED & PINNED HEADER)        -->
@@ -1697,6 +2170,49 @@
                        <!-- Right-docked parts are laid out first so the status message is what trims
                             when the row runs out of room, never the hotkey or the selection hint. -->
                        <DockPanel Grid.Row="4" Margin="0,14,0,0" LastChildFill="True">
+                           <!-- Fullscreen mode's button hints (CouchBarViewModel): what the controller's buttons, or the
+                                keys, do where focus is. Always there, one height for buttons and keys, so nothing above moves. -->
+                           <ItemsControl DockPanel.Dock="Right" Focusable="False" Margin="14,0,0,0" VerticalAlignment="Center" Height="30"
+                                         ItemsSource="{Binding Hints, Source={x:Static vm:CouchBarViewModel.Instance}}"
+                                         Visibility="{Binding ShowHints, Source={x:Static vm:CouchBarViewModel.Instance}, Converter={StaticResource BoolToVis}}">
+                               <ItemsControl.ItemsPanel>
+                                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                               </ItemsControl.ItemsPanel>
+                               <ItemsControl.ItemTemplate>
+                                   <DataTemplate>
+                                       <StackPanel Orientation="Horizontal" Margin="20,0,0,0" AutomationProperties.Name="{Binding Spoken}">
+                                           <!-- A face button: round, in its controller's own colors. -->
+                                           <Border Width="24" Height="24" CornerRadius="{DynamicResource RadiusLarge}" Background="{Binding Fill}" VerticalAlignment="Center"
+                                                   Visibility="{Binding IsRound, Converter={StaticResource BoolToVis}}">
+                                               <Grid>
+                                                   <TextBlock Text="{Binding Glyphs[0]}" Foreground="{Binding Ink}" Style="{StaticResource BadgeText}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Visibility="{Binding IsLetter, Converter={StaticResource BoolToVis}}"/>
+                                                   <Path Data="{Binding Mark}" Stroke="{Binding Ink}" StrokeThickness="1.6" Width="10" Height="10"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                               </Grid>
+                                           </Border>
+                                           <!-- Keys and the shoulder and Menu buttons: a cap each, side by side (Ctrl F, LB RB). -->
+                                           <ItemsControl ItemsSource="{Binding Glyphs}" Focusable="False" VerticalAlignment="Center"
+                                                         Visibility="{Binding IsCap, Converter={StaticResource BoolToVis}}">
+                                               <ItemsControl.ItemsPanel>
+                                                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                               </ItemsControl.ItemsPanel>
+                                               <ItemsControl.ItemTemplate>
+                                                   <DataTemplate>
+                                                       <Border Style="{StaticResource CouchCap}" Margin="0,0,4,0">
+                                                           <TextBlock Style="{StaticResource CouchCapText}" Text="{Binding}"/>
+                                                       </Border>
+                                                   </DataTemplate>
+                                               </ItemsControl.ItemTemplate>
+                                           </ItemsControl>
+                                           <TextBlock Text="{Binding Label}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                      FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
+                                                      FontFamily="{DynamicResource AppFont}"/>
+                                       </StackPanel>
+                                   </DataTemplate>
+                               </ItemsControl.ItemTemplate>
+                           </ItemsControl>
                            <!-- Bound to the configurable hotkey, not hard-coded to Ctrl+Alt+G. -->
                            <!-- Only for the first five sessions (UX-14e); after that the tray tooltip says it. -->
                            <TextBlock DockPanel.Dock="Right" Text="{Binding SettingsVM.GlobalManageHotkey, StringFormat='Hotkey: {0} to show or hide this window'}" FontSize="{DynamicResource FontSizeBody}"

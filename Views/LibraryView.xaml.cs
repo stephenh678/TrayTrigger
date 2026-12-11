@@ -31,6 +31,14 @@ public partial class LibraryView : UserControl
         ((ContextMenu)FindResource("GameItemContextMenu")).Closed += OnCardContextMenuClosed;
         ((ContextMenu)FindResource("GameBatchContextMenu")).Closed += OnCardContextMenuClosed;
         InitializeTabRow();
+        WatchForToolbar();
+        // LT/RT in Game Details' side panel go along the strip only while the Showcase is the view on screen.
+        ShowcaseRoot.IsVisibleChanged += (_, _) => NoteShowcaseShown();
+    }
+
+    private void NoteShowcaseShown()
+    {
+        if (DataContext is MainViewModel vm) vm.Library.Showcase.IsShown = ShowcaseRoot.IsVisible;
     }
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
@@ -43,7 +51,128 @@ public partial class LibraryView : UserControl
     internal Border LibraryFilterBadge => FilterFlyoutControl.Badge;
 
     /// <summary>Puts the caret in the library search box and selects what is there (Ctrl+F).</summary>
-    public void FocusSearchBox() => LibrarySearchBox.FocusBox();
+    public void FocusSearchBox()
+    {
+        _searchOpen = true;
+        UpdateFullScreenToolbar();
+        LibraryToolbar.UpdateLayout();
+        LibrarySearchBox.FocusBox();
+    }
+
+    // Whether the bar was showing as Search was pressed: pressing it takes focus out of the bar, which may already have hidden it.
+    private bool _searchWasOpen, _searchPressNoted;
+
+    private void FullScreenSearch_Pressing(object sender, RoutedEventArgs e)
+    {
+        // Only a key that presses it: an arrow moving on from it isn't a press.
+        if (e is KeyEventArgs key && key.Key is not (Key.Enter or Key.Space)) return;
+        _searchWasOpen = LibraryToolbar.IsVisible;
+        _searchPressNoted = true;
+    }
+
+    // After the click the release makes, if it makes one: a press dragged off the button leaves no note for a later A.
+    private void FullScreenSearch_Released(object sender, MouseButtonEventArgs e) =>
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () => _searchPressNoted = false);
+
+    /// <summary>Fullscreen mode's Search: opens the search, sort and view bar, and a second press closes it (clearing the search) and goes back to the games.</summary>
+    private void FullScreenSearch_Click(object sender, RoutedEventArgs e)
+    {
+        // The controller's A presses the button with no mouse or key press first: the bar as it is now decides.
+        bool close = _searchPressNoted ? _searchWasOpen : IsFullScreenSearchOpen;
+        _searchWasOpen = _searchPressNoted = false;
+        if (!close)
+        {
+            FocusSearchBox();
+            return;
+        }
+        CloseFullScreenSearch();
+    }
+
+    /// <summary>Fullscreen mode's Showcase has its search, sort and view bar open (it hides there while you don't search).</summary>
+    internal bool IsFullScreenSearchOpen =>
+        DataContext is MainViewModel { IsFullScreenLibrary: true, SettingsVM.IsShowcaseView: true } && LibraryToolbar.IsVisible;
+
+    /// <summary>Ctrl+F, Search or Y: opens the search; in Fullscreen mode's Showcase, pressed again, closes it as the Search button does.</summary>
+    internal void ToggleSearch()
+    {
+        if (IsFullScreenSearchOpen) CloseFullScreenSearch();
+        else FocusSearchBox();
+    }
+
+    /// <summary>Closes Fullscreen mode's search bar, clearing the search, and goes back to the games.</summary>
+    private void CloseFullScreenSearch()
+    {
+        _searchOpen = false;
+        if (!string.IsNullOrEmpty(ViewModel.SearchText)) ViewModel.SearchText = string.Empty;
+        UpdateFullScreenToolbar();
+        FocusGames();
+    }
+
+    // Fullscreen mode's Showcase: the search, sort and view bar was opened (Search, or Y) and is still in use.
+    private bool _searchOpen;
+    private MainViewModel? _watched;
+
+    /// <summary>
+    /// Fullscreen mode's Showcase shows the search, sort and view bar only while you search, so the banner has the screen:
+    /// from Search (or Y) until focus leaves the bar with its box empty. Everywhere else the bar always shows.
+    /// </summary>
+    private void UpdateFullScreenToolbar()
+    {
+        if (DataContext is not MainViewModel vm) return;
+        bool showcase = vm.IsFullScreenLibrary && vm.SettingsVM.IsShowcaseView;
+        bool show = !showcase || _searchOpen || !string.IsNullOrEmpty(vm.SearchText) || FilterFlyoutControl.IsOpen;
+        LibraryToolbar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        // Lit, as a selected tab is, while the bar is open.
+        FullScreenSearchButton.Tag = showcase && show;
+    }
+
+    /// <summary>LT/RT moved Game Details' side panel on to another game: it takes focus here, so closing the panel lands on it.</summary>
+    private void OnGameFocusRequested(GameCardViewModel game) => FocusGames(game);
+
+    private void WatchForToolbar()
+    {
+        DataContextChanged += (_, _) =>
+        {
+            if (_watched != null) { _watched.PropertyChanged -= OnWatchedChanged; _watched.SettingsVM.PropertyChanged -= OnWatchedChanged; _watched.Library.GameFocusRequested -= OnGameFocusRequested; }
+            _watched = DataContext as MainViewModel;
+            if (_watched != null) { _watched.PropertyChanged += OnWatchedChanged; _watched.SettingsVM.PropertyChanged += OnWatchedChanged; _watched.Library.GameFocusRequested += OnGameFocusRequested; }
+            UpdateFullScreenToolbar();
+            NoteShowcaseShown();
+        };
+        LibraryToolbar.IsKeyboardFocusWithinChanged += (_, e) =>
+        {
+            if (e.NewValue is false && !FilterFlyoutControl.IsOpen) _searchOpen = false;
+            UpdateFullScreenToolbar();
+        };
+    }
+
+    private void OnWatchedChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.IsFullScreenLibrary) or nameof(SettingsViewModel.IsShowcaseView) or nameof(MainViewModel.SearchText))
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsFullScreenLibrary)) _searchOpen = false;
+            UpdateFullScreenToolbar();
+        }
+    }
+
+    /// <summary>Whether focus is in the library search box (its text box or clear button).</summary>
+    internal bool IsInSearchBox(DependencyObject? focused) => focused is Visual visual && visual.IsDescendantOf(LibrarySearchBox);
+
+    /// <summary>
+    /// Power, in the full-screen Library: its menu under it, on its first item, so the controller's A or Enter sleeps
+    /// and the D-pad or arrows move on (as the game menu opens).
+    /// </summary>
+    private void PowerButton_Click(object sender, RoutedEventArgs e)
+    {
+        PowerMenu.PlacementTarget = PowerButton;
+        PowerMenu.IsOpen = true;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+        {
+            if (PowerMenu.IsOpen && PowerMenu.Items[0] is MenuItem first) first.Focus();
+        });
+    }
+
+    private void ExitFullScreen_Click(object sender, RoutedEventArgs e) => ViewModel.IsFullScreenLibrary = false;
 
     private void DropZone_DragOver(object sender, DragEventArgs e)
     {
@@ -178,8 +307,18 @@ public partial class LibraryView : UserControl
     /// <summary>The card whose right-click menu is open, if any - see <see cref="OnCardContextMenuOpening"/>.</summary>
     private GameCardViewModel? _contextMenuCard;
 
+    // The game menu is open from the Showcase's ... button, placed by ButtonMenu: put back as a right-click places it once it closes.
+    private bool _menuFromShowcaseButton;
+
     private void OnCardContextMenuClosed(object sender, RoutedEventArgs e)
     {
+        if (_menuFromShowcaseButton && sender is ContextMenu closed)
+        {
+            _menuFromShowcaseButton = false;
+            closed.ClearValue(ContextMenu.PlacementProperty);
+            closed.ClearValue(ContextMenu.CustomPopupPlacementCallbackProperty);
+            closed.ClearValue(ContextMenu.PlacementTargetProperty);
+        }
         if (_contextMenuCard == null) return;
         _contextMenuCard.IsContextMenuOpen = false;
         _contextMenuCard = null;
@@ -249,21 +388,172 @@ public partial class LibraryView : UserControl
     internal bool IsInTopBar(DependencyObject? focused)
     {
         if (focused is not Visual visual) return false;
-        return visual.IsDescendantOf(TabRow) || visual.IsDescendantOf(LibraryToolbar);
+        return visual.IsDescendantOf(TabRowHost) || visual.IsDescendantOf(LibraryToolbar);
     }
 
     /// <summary>Focus into the rows above the games: <paramref name="preferred"/> if it is still there and can take it, else the Filters button.</summary>
     internal void FocusTopBar(IInputElement? preferred)
     {
         if (preferred is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } element && IsInTopBar(element) && element.Focus()) return;
-        FilterFlyoutControl.FilterButton.Focus();
+        if (FilterFlyoutControl.FilterButton.IsVisible && FilterFlyoutControl.FilterButton.Focus()) return;
+        // Fullscreen mode's Showcase hides that bar: the tabs, on the one selected.
+        if (SelectedTabButton(CategoryItems) is { } tab) tab.Focus();
+        else FullScreenSearchButton.Focus();
     }
 
-    /// <summary>True when focus is on a game: a card or its Play button, or a Details List row.</summary>
+    // ---- The Showcase view ----
+
+    /// <summary>The Showcase strip's tiles (games, and Fullscreen mode's "All N games"), in order.</summary>
+    private List<Border> ShowcaseTiles()
+    {
+        var tiles = new List<Border>(ShowcaseItems.Items.Count);
+        for (int i = 0; i < ShowcaseItems.Items.Count; i++)
+            if (ShowcaseItems.ItemContainerGenerator.ContainerFromIndex(i) is ContentPresenter presenter
+                && VisualTreeHelper.GetChildrenCount(presenter) > 0
+                && VisualTreeHelper.GetChild(presenter, 0) is Border border)
+                tiles.Add(border);
+        return tiles;
+    }
+
+    /// <summary>Whether focus is on the Showcase's Play, Game Details or ... button, or the Apps tab's Launch.</summary>
+    internal bool IsInShowcaseActions(DependencyObject? focused) =>
+        (focused is Visual v && ShowcaseRoot.IsVisible && v.IsDescendantOf(ShowcaseActions)) || AppsShowcase.IsInActions(focused);
+
+    /// <summary>A strip tile took focus: the banner and name follow it.</summary>
+    private void OnShowcaseGotFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.NewFocus is DependencyObject d && CardOf(d) is { DataContext: GameCardViewModel game }) ViewModel.Library.Showcase.Current = game;
+    }
+
+    /// <summary>
+    /// Along the strip: Left and Right to the next tile, Home and End to its ends; Up to Play. Down stays (the strip is
+    /// the bottom of the page). Held arrows run along it, as in the card views.
+    /// </summary>
+    private void OnShowcaseKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.None) return;
+        if (e.Key is not (Key.Left or Key.Right or Key.Home or Key.End or Key.Up or Key.Down)) return;
+        if (e.OriginalSource is not DependencyObject source || CardOf(source) is not { } tile) return;
+        e.Handled = true;
+        if (e.Key == Key.Down) return;
+        if (e.Key == Key.Up)
+        {
+            if (ShowcasePlay.IsEnabled) ShowcasePlay.Focus();
+            return;
+        }
+        var tiles = ShowcaseTiles();
+        int index = tiles.IndexOf(tile);
+        if (index < 0) return;
+        int target = e.Key switch
+        {
+            Key.Left => Math.Max(0, index - 1),
+            Key.Right => Math.Min(tiles.Count - 1, index + 1),
+            Key.Home => 0,
+            _ => tiles.Count - 1,
+        };
+        if (target == index) return;
+        tiles[target].Focus();
+        tiles[target].BringIntoView();
+    }
+
+    /// <summary>Down from Play and the buttons beside it goes back to the game's tile in the strip.</summary>
+    private void OnShowcaseActionsKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Down || Keyboard.Modifiers != ModifierKeys.None) return;
+        e.Handled = true;
+        FocusGames(ViewModel.Library.Showcase.Current);
+    }
+
+    /// <summary>
+    /// A click on a tile picks that game; a click on the game already picked, or a double-click, opens Game Details.
+    /// "All N games" opens on its own click. Right-click is the game's menu, as on a card.
+    /// </summary>
+    private void OnShowcaseMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source || CardOf(source) is not { } tile) return;
+        if (tile.DataContext is not GameCardViewModel game) return;
+        var showcase = ViewModel.Library.Showcase;
+        bool wasCurrent = ReferenceEquals(showcase.Current, game);
+        tile.Focus();
+        showcase.Current = game;
+        if (wasCurrent || e.ClickCount >= 2) game.ViewDetailsCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    /// <summary>The ... beside Play: the game's right-click menu, under the button.</summary>
+    private void ShowcaseMore_Click(object sender, RoutedEventArgs e) => OpenShowcaseMenu();
+
+    /// <summary>The current Showcase game's right-click menu, under the ... button (its click, and the controller's Menu there).</summary>
+    internal void OpenShowcaseMenu()
+    {
+        // Fullscreen mode's Apps tab: the picked app's menu, under its ..., as a game's.
+        if (AppsRoot.IsVisible)
+        {
+            AppsShowcase.OpenCurrentMenu();
+            return;
+        }
+        if (ViewModel.Library.Showcase.Current is not { } game || ShowcaseMore.DataContext != game) return;
+        var menu = (ContextMenu)FindResource("GameItemContextMenu");
+        game.NotifyDlssOverrideChanged();
+        // The menu reads its game from what it is placed on: the button, whose DataContext is the game.
+        _contextMenuCard = game;
+        game.IsContextMenuOpen = true;
+        _menuFromShowcaseButton = true;
+        ButtonMenu.Open(menu, ShowcaseMore);
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+        {
+            if (menu.IsOpen && menu.Items.Count > 0 && menu.Items[0] is MenuItem first) first.Focus();
+        });
+    }
+
+    /// <summary>
+    /// The chip's text grew or shrank (Fullscreen mode's bigger text, another game): the chip is measured again round it.
+    /// Its box otherwise kept the width it had, and cut the text off at it.
+    /// </summary>
+    private void OnChipTextSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is FrameworkElement { Parent: FrameworkElement chip }) chip.InvalidateMeasure();
+    }
+
+    /// <summary>
+    /// A short view (a small window, a big text size): the store line and the facts go first, then the name and buttons, so
+    /// the strip keeps its room and nothing is cut in half.
+    /// </summary>
+    private void OnShowcaseSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // The posters take at most two fifths of the height, so the name and Play keep room on a handheld's screen.
+        double most = ViewModel.IsFullScreenLibrary ? 246 : 198;
+        double tile = Math.Round(Math.Clamp(ShowcaseRoot.ActualHeight * 0.4, 120, most));
+        if (ShowcaseItems.Resources["ShowcaseTileHeight"] is not double was || Math.Abs(was - tile) >= 1)
+        {
+            ShowcaseItems.Resources["ShowcaseTileHeight"] = tile;
+            ShowcaseItems.Resources["ShowcaseTileWidth"] = Math.Round(tile * 2 / 3);
+            ShowcaseRoot.UpdateLayout();
+        }
+        double hero = ShowcaseHeroRow.ActualHeight;
+        var extras = hero < 190 ? Visibility.Collapsed : Visibility.Visible;
+        ShowcaseMeta.Visibility = extras;
+        ShowcaseFacts.Visibility = extras;
+        ShowcaseInfo.Visibility = hero < 110 ? Visibility.Hidden : Visibility.Visible;
+    }
+
+    /// <summary>The selected tab's button in a strip of tabs, or null.</summary>
+    private static System.Windows.Controls.Primitives.ButtonBase? SelectedTabButton(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.Primitives.ButtonBase { DataContext: CategoryTabItem { IsSelected: true }, IsVisible: true } button) return button;
+            if (SelectedTabButton(child) is { } found) return found;
+        }
+        return null;
+    }
+
+    /// <summary>True when focus is on a game: a card or its Play button, or a Details List row. A tool on the full-screen Apps tab counts: it sits where the games do.</summary>
     internal bool IsGameFocused(DependencyObject? focused)
     {
         if (focused == null) return false;
-        if (CardOf(focused) != null) return true;
+        if (CardOf(focused) != null || IsToolFocused(focused)) return true;
         return focused is ListBoxItem item && ItemsControl.ItemsControlFromItemContainer(item) == GamesListBox;
     }
 
@@ -273,6 +563,11 @@ public partial class LibraryView : UserControl
     /// </summary>
     internal void FocusGames(GameCardViewModel? preferred = null)
     {
+        if (AppsRoot.IsVisible)
+        {
+            AppsShowcase.FocusCurrent();
+            return;
+        }
         if (GamesListBox.IsVisible)
         {
             if (GamesListBox.Items.Count == 0) return;
@@ -284,6 +579,16 @@ public partial class LibraryView : UserControl
             (GamesListBox.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem)?.Focus();
             return;
         }
+        if (ShowcaseRoot.IsVisible)
+        {
+            var tiles = ShowcaseTiles();
+            if (tiles.Count == 0) return;
+            var target = preferred ?? ViewModel.Library.Showcase.Current;
+            var tile = tiles.Find(t => t.DataContext == target) ?? tiles[0];
+            tile.Focus();
+            tile.BringIntoView();
+            return;
+        }
         if (!CardScroller.IsVisible) return;
         var cards = VisibleCards();
         if (cards.Count == 0) return;
@@ -292,13 +597,34 @@ public partial class LibraryView : UserControl
         card.BringIntoView();
     }
 
-    /// <summary>The card a focused element belongs to: the card itself, or the card around its Play button.</summary>
+    /// <summary>The controller's X on Fullscreen mode's Apps tab: the picked app starts. False when the tab isn't showing.</summary>
+    internal bool LaunchApp()
+    {
+        if (!AppsRoot.IsVisible) return false;
+        AppsShowcase.LaunchCurrent();
+        return true;
+    }
+
+    /// <summary>True when focus is on a tool of the full-screen Apps tab.</summary>
+    internal bool IsToolFocused(DependencyObject? focused) => AppsShowcase.IsTileFocused(focused);
+
+    /// <summary>The game card, or the Apps tab's tool tile, <paramref name="element"/> is in, or null.</summary>
+    internal Border? CardOrToolPosterOf(DependencyObject element)
+    {
+        if (CardOf(element) is { } card) return card;
+        return AppsShowcase.IsVisible ? AppsShowcase.TileOf(element) : null;
+    }
+
     private static Border? CardOf(DependencyObject element)
     {
-        for (var d = element; d != null && d is not ItemsControl; d = VisualTreeHelper.GetParent(d))
+        for (var d = element; d != null && d is not ItemsControl; d = ParentOf(d))
             if (d is Border { Name: "CardBorder" } border) return border;
         return null;
     }
+
+    /// <summary>The element above: a Run or a Hyperlink under the pointer is not a Visual, so it goes up through its text.</summary>
+    private static DependencyObject? ParentOf(DependencyObject d) =>
+        d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
 
     /// <summary>The cards of the view on screen, in the list's order (the WrapPanels don't virtualise, so every card exists).</summary>
     private List<Border> VisibleCards()

@@ -2,7 +2,7 @@
 
 A game has three pictures, and each has its own card on Edit Game's **Artwork** tab (Game Details > Settings > Artwork):
 
-- **Hero Banner**: the wide picture behind the game's name on Game Details. About 1920 by 620.
+- **Hero Banner**: the wide picture behind the game's name on Game Details and in the Library's Showcase view. 3840 by 1240 from Steam where it has one (sharp on a 4K TV), else about 1920 by 620.
 - **Poster**: the vertical picture on library cards. Tall, 2 by 3.
 - **Icon**: the small square one in the tray menu and the list view.
 
@@ -12,7 +12,7 @@ A poster or icon you chose yourself before 1.7.6 shows as Automatic, because not
 
 ## Hero banners
 
-The hero banner is Steam's own wide hero banner for the game's App ID, from the same Steam servers as its poster. If Steam has none and you have given TrayTrigger a SteamGridDB key, SteamGridDB's hero banner for that App ID is used, and for a game with no Steam listing one is searched for by name (a title that doesn't closely match is refused). A game with no hero banner shows its poster, blurred, behind its name. A game nothing was found for is not asked about again for a week, unless you have since added a SteamGridDB key; **Find again** asks at once. A hero banner you choose is kept with your posters and goes with a backup.
+The hero banner is Steam's own wide hero banner for the game's App ID, from the same Steam servers as its poster: its 3840-wide one when Steam has it, else its 1920-wide one. A 1920 banner kept from before is replaced by Steam's 3840 one in the background, the next time the game shows; the Showcase view uses it as sharp as your screen needs (3840 on a 4K TV, 1920 on a 1080p one). If Steam has none and you have given TrayTrigger a SteamGridDB key, SteamGridDB's hero banner for that App ID is used, and for a game with no Steam listing one is searched for by name (a title that doesn't closely match is refused). A game with no hero banner shows its poster, blurred, behind its name. The Showcase view looks for the selected game's banner the same way, once you have stayed on the game for a moment, so a game you have never opened in Game Details gets its banner there too. A game nothing was found for is not asked about again for a week, unless you have since added a SteamGridDB key; **Find again** asks at once. A hero banner you choose is kept with your posters and goes with a backup.
 
 ## Posters: sources, in order
 

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its profile, cores and HDR; the hero banner, poster and icon; the launch popup; the Activity row showing what changed and that it was put back; and the full-screen Library for a TV">
+  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its profile, cores and HDR; the hero banner, poster and icon; the launch popup; the Activity row showing what changed and that it was put back; and Fullscreen mode for a TV">
 </p>
 
 <p align="center">
@@ -74,7 +74,7 @@ Start with the one thing you change by hand before every session.
 | Sim race or fly | Starts SimHub, CrewChief or TrackIR with the game and closes them when you're done. [Companion apps](https://stephenh678.github.io/TrayTrigger/#sim-racing) |
 | Want a feature that isn't there | Runs your own PowerShell before and after any game, and says what it did. [Your scripts](https://stephenh678.github.io/TrayTrigger/#scripts) |
 | Chase stutter | Runs the usual checklist in one click, and shows every tweak's real state. [Stutter Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
-| Play from the couch | Picks and starts games with an Xbox or PlayStation controller, in a full-screen Library on the TV or a handheld. |
+| Play from the couch | Picks and starts games with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. |
 
 ---
 
@@ -116,15 +116,15 @@ Click a game for its **Game Details** page: a hero banner, your play time and th
 
 ### Play from the couch
 
-Press **F11**, choose Full-Screen Library from the tray menu, or press **View** on a controller (once it's turned on in Settings > Library & Art): your games fill the screen as big posters for a TV or a handheld, and an Xbox or PlayStation controller (wired or Bluetooth) or a handheld's own controls pick and play them. When the game exits, TrayTrigger comes back full screen.
+Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a controller (once it's turned on in Settings > Controls): your games fill the screen as big posters for a TV or a handheld, and an Xbox or PlayStation controller (wired or Bluetooth) or a handheld's own controls pick and play them. When the game exits, TrayTrigger comes back in Fullscreen mode.
 
 <p align="center">
-  <img src="site/assets/fullscreen.jpg" width="800" alt="The full-screen Library at 1080p: category tabs and collections along the top, then large game posters with launcher badges, play time and last played">
+  <img src="site/assets/fullscreen.jpg" width="800" alt="Fullscreen mode at 1080p: category tabs and collections along the top, then large game posters with launcher badges, play time and last played">
 </p>
 
 ### Also in the box
 
-Game controller support and a full-screen Library for the TV, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Game controller support and Fullscreen mode for the TV, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 

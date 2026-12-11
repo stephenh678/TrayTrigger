@@ -422,12 +422,12 @@ public class GameDetailsHeroTests : IDisposable
     }
 
     [Fact]
-    public void ANameSavedInSettings_BecomesThePagesTitle_EvenOverSteamsSpelling() => StaThread.Run(() =>
+    public void ThePagesTitle_IsTheLibrarysName_NotSteamsSpelling_AndANameSavedInSettingsShowsAtOnce() => StaThread.Run(() =>
     {
         var game = Game("Hades");
         var (vm, _) = Open(game);
         vm.Details = new SteamAppDetails { AppId = "1", Name = "Steam's Hades" };
-        Assert.Equal("Steam's Hades", vm.GameTitle);
+        Assert.Equal(game.Name, vm.GameTitle);
 
         vm.ShowSettings();
         vm.EditViewModel!.Name = "My Hades";

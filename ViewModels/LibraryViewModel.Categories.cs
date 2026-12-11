@@ -51,9 +51,10 @@ public partial class LibraryViewModel
         // Categories are deduped case-insensitively above, so the kept spelling can differ from
         // the selected one ("RPG" vs "rpg"); match the same way.
         string? kept = Categories.FirstOrDefault(c => string.Equals(c, previous, StringComparison.OrdinalIgnoreCase));
+        if (previous == AppsTab && ShowAppsTab) kept = AppsTab; // not a category: kept while its tab is there
         // With the category tabs turned off, a real category can't be picked, so one still selected
         // would filter the library with no tab to show or undo it.
-        if (kept != null && !_settings.ShowCategoryTabs && !IsViewTab(kept)) kept = null;
+        if (kept != null && kept != AppsTab && !_settings.ShowCategoryTabs && !IsViewTab(kept)) kept = null;
         if (kept != null)
         {
             _selectedCategory = kept;
@@ -65,6 +66,7 @@ public partial class LibraryViewModel
             FilteredGames.Refresh();
         }
         OnPropertyChanged(nameof(SelectedCategory));
+        OnPropertyChanged(nameof(IsAppsTabSelected));
 
         RebuildCategoryTabs();
         RebuildCollectionTabs();
@@ -89,6 +91,8 @@ public partial class LibraryViewModel
             bool isSelected = string.Equals(cat, SelectedCategory, StringComparison.OrdinalIgnoreCase);
             CategoryTabs.Add(new CategoryTabItem(cat, display, isSelected, SelectCategoryTab));
         }
+        // The full-screen Library's Apps tab comes last, after the game categories (and Hidden).
+        if (ShowAppsTab) CategoryTabs.Add(new CategoryTabItem(AppsTab, "Apps", SelectedCategory == AppsTab, SelectCategoryTab));
     }
 
     /// <summary>All, Favorites or Hidden: a view of the library rather than a category a game belongs to.</summary>
@@ -137,6 +141,9 @@ public partial class LibraryViewModel
 
     private bool MatchesView(GameCardViewModel card, bool applyFlyout)
     {
+        // The full-screen Apps tab shows tools, not games.
+        if (SelectedCategory == AppsTab) return false;
+
         // "Hidden" is its own filter tab, like Favorites, rather than a separate toggle - a
         // hidden game only ever shows there, and every other tab (including All) excludes it.
         // The record itself is untouched either way, so scans never treat it as new.

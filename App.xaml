@@ -31,6 +31,7 @@
         <converters:PosterCardRadiusConverter x:Key="PosterCardRadiusConverter"/>
         <converters:PosterShadeClipConverter x:Key="PosterShadeClipConverter"/>
         <converters:AnyTrueConverter x:Key="AnyTrueConverter"/>
+        <converters:PointedAtConverter x:Key="PointedAtConverter"/>
         <converters:PickByFlagConverter x:Key="PickByFlagConverter"/>
 
         <!-- Global Font -->
@@ -1578,7 +1579,7 @@
         </Style>
 
         <!-- Menus: each row's padding, the gap between rows, and the tallest a menu gets before it scrolls. The
-             full-screen Library tightens the rows and lets a menu use the screen's height (MainWindow.FullScreen): its
+             Fullscreen mode tightens the rows and lets a menu use the screen's height (MainWindow.FullScreen): its
              text is bigger, and the game menu did not fit in 640. -->
         <Thickness x:Key="MenuItemPadding">10,7</Thickness>
         <Thickness x:Key="MenuItemSpacing">0,1</Thickness>
@@ -1897,6 +1898,47 @@
         <!-- A big figure in a tile or a hero: a live reading on Hardware Specs, the top game's name on Play Stats. -->
         <!-- A figure in a row of figures (Play Stats' days, streak and sessions; Game Details' Played, Last played
              and Profile): a size under TileValue, so the row reads as one line of facts. -->
+        <!-- A tab as a word with a line under it while it is the one on show (Tag is true): quieter than a boxed segmented control. -->
+        <Style x:Key="UnderlineTabButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
+            <!-- In a strip of them (Game Details' Overview / Settings, Edit Tool's Launch / With Games) (views:FocusGroup), Tab lands on the tab you're on. -->
+            <Setter Property="views:FocusGroup.IsCurrent" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeSubhead}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Tag" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="line" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="2,8,2,8" Margin="0,0,0,-1" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                                <Setter TargetName="line" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!-- The tab on show says so to a screen reader too, since a Button has no selected state of its own. -->
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="AutomationProperties.ItemStatus" Value="selected"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- A figure in the header: a small label over a value. -->
+        <Style x:Key="HeroFigureLabel" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
         <Style x:Key="StatValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -1985,6 +2027,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- A tool showcase's large icon (the Tools page's Showcase view, Fullscreen mode's Apps tab): solid in the middle,
+             fading out towards its edges, so an icon drawn on a square or a rounded box never shows that box's hard edge. -->
+        <RadialGradientBrush x:Key="ToolLogoFade" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+            <GradientStop Color="{DynamicResource ColorMask}" Offset="0"/>
+            <GradientStop Color="{DynamicResource ColorMask}" Offset="0.62"/>
+            <GradientStop Color="Transparent" Offset="1"/>
+        </RadialGradientBrush>
+
+        <!-- A tool's own menu: right-click on a tool on the Tools page, and in a tool showcase (the Tools page's Showcase
+             view and Fullscreen mode's Apps tab) right-click, ... or the controller's Menu, as a game's menu opens. Whoever
+             opens it sets its DataContext to the tool. -->
+        <ContextMenu x:Key="ToolItemContextMenu">
+            <!-- The game menu's first group, for a tool: Launch (Play) and Edit Tool (Game Details), the two with icons,
+                 Windows 11 style, in the same glyphs and colours. -->
+            <MenuItem Header="Launch" Command="{Binding LaunchCommand}" FontWeight="SemiBold">
+                <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource MenuGlyphIcon}" Foreground="{DynamicResource BrushAccentText}"/></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Edit Tool..." Command="{Binding EditCommand}">
+                <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="{Binding FavoriteMenuLabel}" Command="{Binding ToggleFavoriteCommand}"/>
+            <!-- Fullscreen mode's Apps tab: ticked while the tool shows there. -->
+            <MenuItem Header="Show in Fullscreen Mode" IsCheckable="True" IsChecked="{Binding ShowInFullScreen, Mode=OneWay}" Command="{Binding ToggleShowInFullScreenCommand}"/>
+            <!-- A Store app has neither: it can't be elevated, and its files belong to Windows. -->
+            <MenuItem Header="Run as Administrator" IsCheckable="True" IsChecked="{Binding RunAsAdmin, Mode=OneWay}" Command="{Binding ToggleRunAsAdminCommand}"
+                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
+            <MenuItem Header="Open File Location" Command="{Binding OpenFolderCommand}"
+                      Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"/>
+            <Separator/>
+            <MenuItem Header="Rename..." Command="{Binding RenameCommand}"/>
+            <MenuItem Header="Change Category..." Command="{Binding ChangeCategoryCommand}"/>
+            <MenuItem Header="Change Icon..." Command="{Binding ChangeIconCommand}"/>
+            <Separator/>
+            <MenuItem Header="Remove from Tools" Command="{Binding RemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>
+        </ContextMenu>
 
         </ResourceDictionary>
     </Application.Resources>

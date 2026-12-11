@@ -175,6 +175,7 @@ public class ToolCatalogTests
     [InlineData("large icons", ToolCatalog.ViewLargeIcons)]
     [InlineData("Small Icons", ToolCatalog.ViewSmallIcons)]
     [InlineData("LIST", ToolCatalog.ViewList)]
+    [InlineData("showcase", ToolCatalog.ViewShowcase)]
     [InlineData("Poster Grid", ToolCatalog.ViewLargeIcons)]
     [InlineData(null, ToolCatalog.ViewLargeIcons)]
     public void NormalizeViewMode_KnownModesOrLargeIcons(string? input, string expected)
