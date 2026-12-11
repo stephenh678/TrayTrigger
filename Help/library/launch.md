@@ -60,8 +60,8 @@ Shown at the top of the card for a platform game; a Local game has none.
 - Steam: when Steam isn't running, it starts minimized to the tray and launches the game in the same step. An open Steam is left as it is.
 - Epic Games Launcher: the launch asks Epic for a silent start.
 - GOG Galaxy: when Galaxy isn't running, it's started in the background with the game. When Galaxy is already open, the game's own exe is started instead.
-- The EA app, Ubisoft Connect and the Rockstar Games Launcher have no way to start quietly, and TrayTrigger has none for the Amazon Games app, so their windows are left as they are.
-- Xbox games start through Windows without opening the Xbox app. Battle.net is left alone, because it has to sign in before the game can start.
+- The EA app, Ubisoft Connect, the Rockstar Games Launcher and the Amazon Games app have no way to start quietly, so TrayTrigger minimizes their windows as they appear while the game starts, until the game is running or 60 seconds have passed. It only does this when TrayTrigger had to open the launcher: one you already had open is left alone, and so is a launch with Play Without Changes. The windows are minimized, never hidden or closed, and one you bring back stays. A sign-in or update window is minimized too, so if a game seems not to start, look for the launcher in the taskbar, or turn the setting off. The launch is noted on the game's Played row in Activity & History.
+- Xbox games start through Windows without opening the Xbox app. Battle.net is left alone, because it has to sign in before the game can start. It has its own setting for this: "When I launch a game" in Battle.net's settings.
 
 ## Executable / Shortcut Target
 
@@ -112,4 +112,4 @@ Click the box and press the keys. The combination is recorded from what you pres
 
 Hotkeys stay active while the window is hidden, and a hidden game's hotkey still works.
 
-About > Shortcuts lists every game and tool that has a hotkey, in one place. Choose a name to open its editor at the hotkey, outlined. One Windows could not give to it, because something else holds the key, is marked "Not active: already in use". Tool hotkeys are left out of the list while Enable Tools is off.
+Settings > Controls > Game and Tool Hotkeys lists every game and tool that has a hotkey, in one place. Choose Edit beside one to open its editor at the hotkey, outlined. One Windows could not give to it, because something else holds the key, is marked "Not active: already in use". Tool hotkeys are left out of the list while Enable Tools is off.

@@ -25,6 +25,13 @@ public partial class GlobalSearchOverlay : UserControl
 
     internal Func<string, IReadOnlyList<GlobalGroup>>? Search { get; set; }
     internal Action<GlobalHit, string>? Chosen { get; set; }
+    /// <summary>What the empty box lists: the results chosen last, in a group of their own.</summary>
+    internal Func<IReadOnlyList<GlobalGroup>>? Recent { get; set; }
+    /// <summary>Forgets what the empty box lists.</summary>
+    internal Action? ClearRecent { get; set; }
+    /// <summary>A game's or tool's right-click menu was used on this result: kept as a recent choice, as choosing it would.</summary>
+    internal Action<GlobalHit>? Acted { get; set; }
+    private GlobalHit? _menuHit;
 
     public GlobalSearchOverlay()
     {
@@ -32,6 +39,13 @@ public partial class GlobalSearchOverlay : UserControl
         _typing.Tick += (_, _) => { _typing.Stop(); Refresh(); };
         SizeChanged += (_, _) => ResultsScroll.MaxHeight = Math.Max(160, ActualHeight - 48 - 24 - 90);
         Unloaded += (_, _) => _typing.Stop();
+        foreach (string key in new[] { "GameResultMenu", "ToolResultMenu" })
+        {
+            var menu = (ContextMenu)Resources[key];
+            // A command on the menu closes the search first, as choosing a result does: the dialog or page it opens gets the keyboard.
+            menu.AddHandler(MenuItem.ClickEvent, new RoutedEventHandler(OnResultMenuClick));
+            menu.Closed += (_, _) => { if (IsOpen) Box.Focus(); };
+        }
     }
 
     public bool IsOpen => Visibility == Visibility.Visible;
@@ -89,18 +103,13 @@ public partial class GlobalSearchOverlay : UserControl
         _selected = 0;
 
         string query = Box.Text.Trim();
-        if (query.Length == 0)
-        {
-            Message.Text = "Type to find a game, a tool, a setting or a help topic. Enter opens the top result.";
-            Message.Visibility = Visibility.Visible;
-            ResultsScroll.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        var groups = Search?.Invoke(query) ?? [];
+        bool recent = query.Length == 0;
+        var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(query) ?? [];
         if (groups.Count == 0)
         {
-            Message.Text = $"No matches for “{query}”.";
+            Message.Text = recent
+                ? "Type to find a game, a tool, a setting or a help topic. Enter opens the top result."
+                : $"No matches for “{query}”.";
             Message.Visibility = Visibility.Visible;
             ResultsScroll.Visibility = Visibility.Collapsed;
             return;
@@ -122,8 +131,24 @@ public partial class GlobalSearchOverlay : UserControl
                 ResultsList.Children.Add(row);
             }
         }
+        if (recent) ResultsList.Children.Add(BuildClearButton());
         ResultsScroll.ScrollToTop();
         Paint();
+    }
+
+    /// <summary>The button under the recent list that empties it.</summary>
+    private Button BuildClearButton()
+    {
+        var clear = new Button { Content = "Clear Recent", HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 4, 2), Focusable = false };
+        clear.SetResourceReference(FrameworkElement.StyleProperty, "ModernGhostButton");
+        AutomationProperties.SetName(clear, "Clear recent searches");
+        clear.Click += (_, _) =>
+        {
+            ClearRecent?.Invoke();
+            Refresh();
+            Box.Focus();
+        };
+        return clear;
     }
 
     private Button BuildRow(GlobalHit hit)
@@ -162,6 +187,23 @@ public partial class GlobalSearchOverlay : UserControl
         };
         AutomationProperties.SetName(button, hit.Detail.Length > 0 ? $"{hit.Title}, {hit.Detail}" : hit.Title);
         button.Click += (_, _) => Choose(hit);
+        string? menu = hit.Kind switch
+        {
+            GlobalHitKind.Game when hit.Target is ViewModels.GameCardViewModel => "GameResultMenu",
+            GlobalHitKind.Tool when hit.Target is ViewModels.ToolCardViewModel => "ToolResultMenu",
+            _ => null,
+        };
+        if (menu != null)
+        {
+            button.DataContext = hit.Target;
+            button.ContextMenu = (ContextMenu)Resources[menu];
+            button.ContextMenuOpening += (_, _) =>
+            {
+                _menuHit = hit;
+                int index = _rows.FindIndex(r => r.Hit == hit);
+                if (index >= 0) { _selected = index; Paint(); }
+            };
+        }
         return button;
     }
 
@@ -197,6 +239,13 @@ public partial class GlobalSearchOverlay : UserControl
                 break;
             case Key.Escape: Close(); e.Handled = true; break;
         }
+    }
+
+    private void OnResultMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not MenuItem { Command: not null }) return;
+        if (_menuHit is { } hit) Acted?.Invoke(hit);
+        Close(restoreFocus: false);
     }
 
     private void OnScrimClick(object sender, MouseButtonEventArgs e)

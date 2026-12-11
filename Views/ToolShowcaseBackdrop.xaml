@@ -1,0 +1,25 @@
+<UserControl x:Class="TrayTrigger.Views.ToolShowcaseBackdrop"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False" Focusable="False" SizeChanged="OnSizeChanged">
+    <!-- The picture behind a tool showcase, in the box and with the fades of the games' Showcase banner (LibraryView's
+         ShowcaseBackdrop): as wide as the view, as tall as a Steam banner's shape makes it, at the top. In the window it fades in
+         at its top, under the search row, and out at its bottom; in Fullscreen mode it fades out to the left behind the name,
+         and the whole page fades it down into the strip. In it, a soft wash of the icon's colours and the icon itself, large
+         and right-justified. The fades are measured in pixels on the box (OnSizeChanged), not on what is drawn in it: the
+         blurred wash reaches past the box, and a fade measured on that left the box's edge showing. -->
+    <Grid ClipToBounds="True">
+        <Grid x:Name="Art" VerticalAlignment="Top" ClipToBounds="True">
+            <Grid x:Name="ArtFadeLeft" ClipToBounds="True">
+                <!-- Past every edge, so its blurred edge is never inside. -->
+                <Image x:Name="Wash" Stretch="Fill" Margin="-200" Opacity="0.55" RenderOptions.BitmapScalingMode="LowQuality">
+                    <Image.Effect>
+                        <BlurEffect Radius="140" RenderingBias="Performance"/>
+                    </Image.Effect>
+                </Image>
+                <Image x:Name="Logo" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Opacity="0.9" OpacityMask="{StaticResource ToolLogoFade}" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

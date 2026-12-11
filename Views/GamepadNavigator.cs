@@ -18,18 +18,20 @@ using TrayTrigger.ViewModels;
 namespace TrayTrigger.Views;
 
 /// <summary>
-/// Settings > Library &amp; Art "Use a game controller in the Library" (off by default). While the Library page,
+/// Settings > Controls "Use a game controller in the Library" (off by default). While the Library page,
 /// Game Details or a window either of them opened (Change Category, Collections, a prompt) is the window in front,
 /// a controller moves around them:
 /// <list type="bullet">
 /// <item>D-pad or left stick: the arrow keys in the Library's views; in Game Details, to the next button that way.</item>
 /// <item>A: Enter on a game (Game Details), or presses the focused button. B: Esc (back, close, clear).</item>
 /// <item>X: plays the focused game. Menu (Start): its right-click menu. LB / RB: the previous or next category tab.</item>
+/// <item>Y: the Library's search box, with Windows' touch keyboard (hidden again once focus leaves the box).</item>
 /// <item>View: the full-screen Library, on and off. While it is on the controller is read whatever the setting says.</item>
 /// </list>
 /// Xbox controllers and handhelds are read through XInput, PlayStation controllers (DualShock 4, DualSense) through
 /// HID. Nothing is read while any other window (a game included) is in front, and the keys only ever go to
-/// TrayTrigger's own windows: nothing is sent to Windows or to another program.
+/// TrayTrigger's own windows: beyond asking Windows to show its touch keyboard, nothing is sent to Windows or to
+/// another program.
 /// </summary>
 public sealed class GamepadNavigator
 {
@@ -51,6 +53,8 @@ public sealed class GamepadNavigator
     private Window? _lastWindow;
     // A opened Game Details on a game: it opens on Play. Not when it was opened with the mouse or the keyboard.
     private bool _detailsOpenedHere;
+    // Y put the cursor in the search box and showed the touch keyboard: leaving the box hides it again.
+    private bool _showedTouchKeyboard;
 
     /// <summary>
     /// A control the controller passes over: a button that opens Windows' own file or folder picker (Browse..., Choose
@@ -87,7 +91,13 @@ public sealed class GamepadNavigator
     public GamepadNavigator(MainViewModel main, Func<PadState?>? read = null)
     {
         _main = main;
-        _read = read ?? Combine(new XInputReader().Read, new PlayStationReader().Read);
+        if (read == null)
+        {
+            var xbox = new XInputReader();
+            var playStation = new PlayStationReader();
+            _read = Combine(xbox.Read, playStation.Read, kind => _lastKind = kind);
+        }
+        else _read = read;
         _timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = IdleInterval };
         _timer.Tick += (_, _) => Tick();
         main.SettingsVM.PropertyChanged += OnSettingChanged;
@@ -111,14 +121,27 @@ public sealed class GamepadNavigator
     /// Xbox controllers (and handhelds) through XInput and PlayStation controllers through HID, as one: the buttons
     /// held on either, and the stick of the first that has one pushed. Null only when neither has a controller.
     /// </summary>
-    internal static Func<PadState?> Combine(Func<PadState?> first, Func<PadState?> second) => () =>
+    internal static Func<PadState?> Combine(Func<PadState?> first, Func<PadState?> second, Action<PadKind>? used = null) => () =>
     {
         PadState? a = first(), b = second();
+        // Which one is being used, for the glyphs: a button held or the stick pushed on it. Xbox when both are.
+        if (used != null)
+        {
+            if (IsInUse(a)) used(PadKind.Xbox);
+            else if (IsInUse(b)) used(PadKind.PlayStation);
+        }
         if (a is not { } x) return b;
         if (b is not { } y) return x;
         bool xStick = x.LeftX != 0 || x.LeftY != 0;
         return new PadState((ushort)(x.Buttons | y.Buttons), xStick ? x.LeftX : y.LeftX, xStick ? x.LeftY : y.LeftY);
     };
+
+    private static bool IsInUse(PadState? state) =>
+        state is { } s && (s.Buttons != 0 || GamepadInput.DirectionOf(s) != null);
+
+    // The kind of controller pressed last: the full-screen Library draws its buttons. Xbox until one is pressed, and
+    // for a reader the diagnostics hand in.
+    private PadKind _lastKind = PadKind.Xbox;
 
     /// <summary>Runs the navigator's own timer whatever the setting says, for the diagnostics.</summary>
     internal void RunTimerForTest(bool run)
@@ -176,6 +199,7 @@ public sealed class GamepadNavigator
     private void PerformAll(IReadOnlyList<PadAction> actions, Window window, int reading, bool repeated)
     {
         if (TargetWindow() != window) return; // another window came to the front in between
+        CouchBarViewModel.Instance.NoteController(_lastKind);
         foreach (var action in actions)
         {
             try
@@ -191,6 +215,16 @@ public sealed class GamepadNavigator
             // stale by then, so it is dropped rather than acted on.
             if (_readings != reading) break;
         }
+        // The touch keyboard Y showed goes once focus has left the search box, however it left: B, Down, a game.
+        if (_showedTouchKeyboard && !(TargetWindow() is MainWindow main && main.LibraryPage.IsInSearchBox(Keyboard.FocusedElement as DependencyObject)))
+            HideTouchKeyboard();
+    }
+
+    private void HideTouchKeyboard()
+    {
+        if (!_showedTouchKeyboard) return;
+        _showedTouchKeyboard = false;
+        TouchKeyboard.Hide();
     }
 
     private int _readings;
@@ -256,6 +290,11 @@ public sealed class GamepadNavigator
             var library = main.LibraryPage;
             bool onGame = library.IsGameFocused(focused);
             bool onTop = !onGame && library.IsInTopBar(focused);
+            // The Showcase's Play, Game Details and ...: between the bar above and the strip of games below.
+            bool onActions = !onGame && !onTop && library.IsInShowcaseActions(focused);
+            // The game this press starts on, however focus got there (the controller, a click, or the mouse pointing at it
+            // in Fullscreen mode): B or Down from the bar above, or from the search box, comes back to it.
+            if (onGame && (focused as FrameworkElement)?.DataContext is GameCardViewModel pressedOn) _lastGame = pressedOn;
             switch (action)
             {
                 case PadAction.Up or PadAction.Down or PadAction.Left or PadAction.Right:
@@ -270,6 +309,18 @@ public sealed class GamepadNavigator
                     {
                         // Held, Left and Right run along the bar; Up and Down move a row only when pressed again.
                         if (!(repeat && action is PadAction.Up or PadAction.Down)) MoveInTopBar(action, (UIElement)focused!, library);
+                    }
+                    else if (onActions)
+                    {
+                        if (action == PadAction.Up) { if (!repeat) library.FocusTopBar(_lastTop); }
+                        else if (action == PadAction.Down) library.FocusGames(_main.Library.Showcase.Current);
+                        else
+                        {
+                            // Along the buttons; not out of them.
+                            var from = (UIElement)focused!;
+                            from.MoveFocus(new TraversalRequest(DirectionFor(action)));
+                            if (!library.IsInShowcaseActions(Keyboard.FocusedElement as DependencyObject)) from.Focus();
+                        }
                     }
                     else FocusGames(library);
                     break;
@@ -287,19 +338,40 @@ public sealed class GamepadNavigator
                 case PadAction.Back:
                     // In the bar above the games, B goes back down to them; in the games it is Esc (clear the selection, then the search).
                     if (onTop) FocusGames(library);
+                    else if (onActions) library.FocusGames(_main.Library.Showcase.Current);
                     else SendKey(Key.Escape);
                     break;
                 case PadAction.Play:
                     if (onGame && (focused as FrameworkElement)?.DataContext is GameCardViewModel game && game.LaunchCommand.CanExecute(null))
                         game.LaunchCommand.Execute(null);
+                    // Fullscreen mode's Apps tab: X starts the picked app, from its tile or from Launch and ..., as X plays a game.
+                    else if ((onGame || onActions) && library.LaunchApp()) { }
+                    else if (onActions && _main.Library.Showcase.PlayCommand.CanExecute(null)) _main.Library.Showcase.PlayCommand.Execute(null);
                     break;
                 case PadAction.Menu:
                     if (onGame) SendKey(Key.Apps);
+                    else if (onActions) library.OpenShowcaseMenu();
                     break;
                 case PadAction.View:
                     _main.IsFullScreenLibrary = !_main.IsFullScreenLibrary;
                     return;
+                case PadAction.Search:
+                    // Pressed again while Fullscreen mode's search is open: closes it, as Ctrl+F and the Search button do.
+                    if (library.IsFullScreenSearchOpen)
+                    {
+                        HideTouchKeyboard();
+                        library.ToggleSearch();
+                        _lastTop = null;
+                        return;
+                    }
+                    // The search box, with Windows' touch keyboard to type in it. B goes back down to the games.
+                    library.FocusSearchBox();
+                    // Only one it showed is hidden again: a touch keyboard you opened yourself stays.
+                    if (TouchKeyboard.Show()) _showedTouchKeyboard = true;
+                    if (Keyboard.FocusedElement is DependencyObject box && library.IsInTopBar(box)) _lastTop = Keyboard.FocusedElement;
+                    return;
                 case PadAction.PreviousTab or PadAction.NextTab:
+                    HideTouchKeyboard(); // focus goes on to the tab's games once they are laid out
                     _main.Library.StepCategoryTab(action == PadAction.NextTab ? 1 : -1);
                     // The tab's games are laid out first, then the first gets focus (the card that had it may be gone).
                     // Returns here: the card still focused until then must not be remembered over the reset.
@@ -314,6 +386,21 @@ public sealed class GamepadNavigator
 
         // Game Details, its prompts and the Library's dialogs: move between their buttons and links, press one, or close.
         bool inside = focused != null && IsInside(focused, window);
+        // Game Details or Edit Tool as the side panel: LT/RT step to the one before or after; Left with nothing further left closes it.
+        if (window is ISidePanel { IsSidePanel: true } panel)
+        {
+            if (action is PadAction.PreviousGame or PadAction.NextGame)
+            {
+                panel.Step(action == PadAction.NextGame ? 1 : -1);
+                return;
+            }
+            if (action == PadAction.Left && !(inside && focused is DependencyObject held && GetTakesArrows(held))
+                && !(inside && PredictFocus(focused, FocusNavigationDirection.Left) is { } next && IsInside(next, window)))
+            {
+                panel.Close();
+                return;
+            }
+        }
         switch (action)
         {
             case PadAction.Left or PadAction.Right when inside && focused is DependencyObject arrows && GetTakesArrows(arrows):
@@ -322,8 +409,8 @@ public sealed class GamepadNavigator
             case PadAction.Accept when inside && focused is DependencyObject part && GetAcceptPauses(part):
                 SendKey(Key.Space);
                 break;
-            // View, which turns the full-screen Library on and off, does the same for the trailer: F, as in video players.
-            case PadAction.View when inside && focused is DependencyObject player && GetAcceptPauses(player):
+            // View, which turns the full-screen Library on and off, does the same for a screenshot or trailer: F, as in video players.
+            case PadAction.View when inside && focused is DependencyObject player && GetTakesArrows(player):
                 SendKey(Key.F);
                 break;
             case PadAction.Up or PadAction.Down or PadAction.Left or PadAction.Right:
@@ -360,7 +447,7 @@ public sealed class GamepadNavigator
     {
         from.MoveFocus(new TraversalRequest(DirectionFor(action)));
         var now = Keyboard.FocusedElement as DependencyObject;
-        if (library.IsInTopBar(now) || library.IsGameFocused(now)) return;
+        if (library.IsInTopBar(now) || library.IsGameFocused(now) || library.IsInShowcaseActions(now)) return;
         if (action == PadAction.Down) FocusGames(library);
         else from.Focus();
     }
@@ -462,6 +549,14 @@ public sealed class GamepadNavigator
 
     private static bool IsInside(DependencyObject element, Window window) => Window.GetWindow(element) == window && element != window;
 
+    /// <summary>Where focus would move that way from <paramref name="from"/>: from a control, or from a link in text (a ContentElement).</summary>
+    internal static DependencyObject? PredictFocus(DependencyObject? from, FocusNavigationDirection direction) => from switch
+    {
+        UIElement element => element.PredictFocus(direction),
+        ContentElement content => content.PredictFocus(direction),
+        _ => null,
+    };
+
     // The drop-down the controller opened, and what it showed then, for B to put back.
     private (ComboBox Combo, object? Item, string Text)? _openedDropDown;
 
@@ -533,7 +628,18 @@ public sealed class GamepadNavigator
         var source = target != null ? PresentationSource.FromDependencyObject(target) : null;
         source ??= Application.Current.Windows.OfType<Window>().Where(w => w.IsActive).Select(PresentationSource.FromVisual).FirstOrDefault();
         if (source == null) return;
-        foreach (var routed in new[] { Keyboard.PreviewKeyDownEvent, Keyboard.PreviewKeyUpEvent })
-            InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, key) { RoutedEvent = routed });
+        IsSendingKey = true;
+        try
+        {
+            foreach (var routed in new[] { Keyboard.PreviewKeyDownEvent, Keyboard.PreviewKeyUpEvent })
+                InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, key) { RoutedEvent = routed });
+        }
+        finally
+        {
+            IsSendingKey = false;
+        }
     }
+
+    /// <summary>True while a controller press is being sent as a key: it isn't the keyboard being used.</summary>
+    internal static bool IsSendingKey { get; private set; }
 }

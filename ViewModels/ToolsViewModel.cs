@@ -77,6 +77,9 @@ public sealed class ToolsViewModel : StatusPageViewModel
             CustomSort = new CardComparer(this)
         };
 
+        Showcase = new ToolShowcaseViewModel(FilteredTools, fullScreen: false);
+        Showcase.OpenDetails = card => OpenDetails(card, Showcase);
+        Showcase.TabName = () => SelectedCategory == LibraryConstants.AllCategory ? "All Tools" : SelectedCategory;
         SetViewModeCommand = new RelayCommand(mode => ViewMode = mode?.ToString() ?? ToolCatalog.ViewLargeIcons);
         AddToolCommand = new RelayCommand(AddToolFromPicker);
         OpenAppsFolderCommand = new RelayCommand(OpenAppsFolder);
@@ -134,6 +137,18 @@ public sealed class ToolsViewModel : StatusPageViewModel
     /// <summary>Set by MainViewModel: the in-window "Launching..." notice games use.</summary>
     public Action<string>? ShowLaunchNotice { get; set; }
     public Action? HideLaunchNotice { get; set; }
+
+    /// <summary>Set by the main view model: whether Fullscreen mode is on, where an app opens maximized.</summary>
+    public Func<bool>? IsInFullscreenMode { get; set; }
+
+    /// <summary>Maximizes the app's window once it shows (AppWindowMaximizer); replaced by tests.</summary>
+    internal Func<ToolEntry, Task> MaximizeAppWindow { get; set; } = AppWindowMaximizer.MaximizeAppWindowAsync;
+
+    /// <summary>
+    /// An app started in Fullscreen mode (its Apps tab) opens maximized, to fill the TV as the Library did. Not a script:
+    /// its console is not an app's window. Asked when the launch is, not once it has started.
+    /// </summary>
+    internal bool OpensMaximized(ToolCardViewModel card) => IsInFullscreenMode?.Invoke() == true && !card.IsScript;
 
     /// <summary>Tools were added, removed or edited: hotkeys and the tray menu need rebuilding.</summary>
     public event Action? ToolsChanged;
@@ -290,6 +305,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             OnPropertyChanged(nameof(IsLargeIconsView));
             OnPropertyChanged(nameof(IsSmallIconsView));
             OnPropertyChanged(nameof(IsListView));
+            OnPropertyChanged(nameof(IsShowcaseView));
             OnPropertyChanged(nameof(ShowListHeader));
         }
     }
@@ -297,6 +313,10 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public bool IsLargeIconsView => ViewMode == ToolCatalog.ViewLargeIcons;
     public bool IsSmallIconsView => ViewMode == ToolCatalog.ViewSmallIcons;
     public bool IsListView => ViewMode == ToolCatalog.ViewList;
+    public bool IsShowcaseView => ViewMode == ToolCatalog.ViewShowcase;
+
+    /// <summary>The Showcase view: the page's tools, in its tab, search, filters and sort.</summary>
+    public ToolShowcaseViewModel Showcase { get; }
 
 
     public bool HasAnyTools => Tools.Count > 0;
@@ -323,13 +343,18 @@ public sealed class ToolsViewModel : StatusPageViewModel
     /// The tool was just started - from its card, the tray or its hotkey, or with a game - so it is the most recently
     /// used. Saved at once, and the list re-sorted when it is in Recently Used order.
     /// </summary>
+    /// <summary>A tool was just started: Fullscreen mode's Apps strip, most recently opened first, re-sorts.</summary>
+    public event Action? ToolUsed;
+
     internal void RecordUsed(string toolId)
     {
         var card = FindCard(toolId);
         if (card == null) return;
         card.Tool.LastUsedUtc = DateTime.UtcNow;
+        card.NotifyUsed();
         Save();
         RefreshView();
+        ToolUsed?.Invoke();
     }
 
     /// <summary>After each hotkey registration: marks the tools whose hotkey Windows refused, for the "Hotkey not working" filter.</summary>
@@ -770,7 +795,11 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     // ------------------------------------------------------------------ launching
 
-    public void Launch(ToolCardViewModel card)
+    public void Launch(ToolCardViewModel card) => Launch(card, fromOutside: false);
+
+    /// <param name="fromOutside">Started by its hotkey or from the tray menu, not in TrayTrigger's window: it opens as it
+    /// always does, even while Fullscreen mode is on.</param>
+    public void Launch(ToolCardViewModel card, bool fromOutside)
     {
         if (!_launchesInFlight.Add(card.Id))
         {
@@ -786,6 +815,8 @@ public sealed class ToolsViewModel : StatusPageViewModel
             ShowMissing(card, target);
             return;
         }
+
+        bool maximize = !fromOutside && OpensMaximized(card);
 
         // Same as a game: the notice first, then the launch after the shared delay.
         if (LaunchPopup?.TryBeginLaunch(target) != true)
@@ -806,12 +837,12 @@ public sealed class ToolsViewModel : StatusPageViewModel
                 LoggingService.Info("Tools", $"'{card.Name}' was removed or Tools was turned off before it launched; not launching.");
                 return;
             }
-            DispatchAsync(card, target).LogFailures("Tools");
+            DispatchAsync(card, target, maximize).LogFailures("Tools");
         };
         timer.Start();
     }
 
-    private async Task DispatchAsync(ToolCardViewModel card, LaunchTarget target)
+    private async Task DispatchAsync(ToolCardViewModel card, LaunchTarget target, bool maximize)
     {
         ToolLaunchResult result;
         try
@@ -828,10 +859,11 @@ public sealed class ToolsViewModel : StatusPageViewModel
         {
             _launchesInFlight.Remove(card.Id);
         }
-        OnLaunched(card, target, result);
+        OnLaunched(card, target, result, maximize);
     }
 
-    private void OnLaunched(ToolCardViewModel card, LaunchTarget target, ToolLaunchResult result)
+    /// <param name="maximize">The app opens maximized (<see cref="OpensMaximized"/>), once it has started.</param>
+    internal void OnLaunched(ToolCardViewModel card, LaunchTarget target, ToolLaunchResult result, bool maximize = false)
     {
         switch (result.Outcome)
         {
@@ -840,6 +872,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
                 RecordUsed(card.Id);
                 StatusMessage = $"Launched \"{card.Name}\".";
                 LaunchPopup?.LaunchDispatched(card.Id);
+                if (maximize) MaximizeAppWindow(card.Tool).LogFailures("Tools");
                 break;
 
             case ToolLaunchOutcome.Cancelled:
@@ -955,7 +988,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             if (card != null)
             {
                 LoggingService.Info("Tools", $"Hotkey triggered launch for tool '{card.Name}'.");
-                Launch(card);
+                Launch(card, fromOutside: true);
             }
             else
             {
@@ -973,15 +1006,82 @@ public sealed class ToolsViewModel : StatusPageViewModel
         CommitChanges();
     }
 
+    /// <summary>Show in Fullscreen Mode: the tool shows on Fullscreen mode's Apps tab, or no longer does.</summary>
+    public void ToggleShowInFullScreen(ToolCardViewModel card)
+    {
+        card.Tool.ShowInFullScreen = !card.Tool.ShowInFullScreen;
+        card.RefreshState();
+        CommitChanges(card.ShowInFullScreen ? $"\"{card.Name}\" now shows in Fullscreen mode." : $"\"{card.Name}\" no longer shows in Fullscreen mode.");
+    }
+
     /// <summary>Set by the main view model: the Library's collections, for Edit Tool's Which Games.</summary>
     public Func<IEnumerable<string>>? GetCollectionNames { get; set; }
 
-    public void Edit(ToolCardViewModel card, bool showHotkey = false)
+    /// <summary>
+    /// Set by the main view model: the tool showcase on screen, if any (Fullscreen mode's Apps tab, or this page in its
+    /// Showcase view).
+    /// </summary>
+    public Func<ToolShowcaseViewModel?>? ShowcaseOnScreen { get; set; }
+
+    /// <summary>
+    /// Edit Tool... from a tool's menu: over a showcase on screen that shows the tool it slides in, as A on the tool does
+    /// there (and Game Details from a game's menu over the Library's); anywhere else it is the dialog.
+    /// </summary>
+    public void EditFromMenu(ToolCardViewModel card)
     {
+        if (ShowcaseOnScreen?.Invoke() is { } showcase && showcase.Holds(card)) OpenDetails(card, showcase);
+        else Edit(card);
+    }
+
+    /// <summary>
+    /// Edit Tool for <paramref name="card"/>, sliding in over <paramref name="showcase"/> as Game Details does over the
+    /// Library: LT/RT open the tool before or after in its place, until it is closed another way; Launch starts the tool
+    /// once it has closed.
+    /// </summary>
+    public void OpenDetails(ToolCardViewModel card, ToolShowcaseViewModel showcase)
+    {
+        var next = ShowDetailsOnce(card, showcase, openInPlace: false);
+        while (next != null) next = ShowDetailsOnce(next, showcase, openInPlace: true);
+    }
+
+    /// <summary>Edit Tool for one tool, until it closes; the tool LT/RT moved it on to, else null.</summary>
+    private ToolCardViewModel? ShowDetailsOnce(ToolCardViewModel card, ToolShowcaseViewModel showcase, bool openInPlace)
+    {
+        var panel = new ToolEditPanel
+        {
+            OpenInPlace = openInPlace,
+            // One width for the side panel, whichever it shows: Game Details' or Edit Tool's.
+            PanelWidth = _settings.GameDetailsPanelWidth,
+            CanStep = step => showcase.Neighbour(card, step) != null,
+        };
+        Edit(card, panel: panel);
+        if (panel.PanelWidth != _settings.GameDetailsPanelWidth)
+        {
+            _settings.GameDetailsPanelWidth = panel.PanelWidth;
+            SaveSettings();
+        }
+        // Launched (Edit started it) or removed: nothing to step on to.
+        if (panel.LaunchRequested || !Tools.Contains(card)) return null;
+        if (panel.StepRequested == 0 || showcase.Neighbour(card, panel.StepRequested) is not { } next) return null;
+        // The showcase follows, so closing the panel lands on that tool.
+        showcase.Current = next;
+        showcase.RequestFocus();
+        return next;
+    }
+
+    /// <summary>
+    /// Edit Tool, as the dialog or (with <paramref name="panel"/> from a tool showcase) the side panel; either way with
+    /// Launch, the heart and ... in its header, as Game Details has Play, the heart and ... .
+    /// </summary>
+    public void Edit(ToolCardViewModel card, bool showHotkey = false, ToolEditPanel? panel = null)
+    {
+        panel ??= new ToolEditPanel { AsSidePanel = false };
+        panel.OpenFileLocation = card.IsStoreApp ? null : () => OpenFolder(card);
+        panel.Remove = () => TryRemove(card);
         var before = ToolChanges.Capture(card.Tool);
         string iconBefore = card.Tool.IconPath;
         DateTime? iconTimeBefore = IconFileTime(iconBefore);
-        if (DialogHost.Current.EditTool(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke()))
+        if (DialogHost.Current.EditTool(card.Tool, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), _icons, showHotkey, GetCollectionNames?.Invoke(), panel))
         {
             card.Refresh();
             CommitChanges($"Saved \"{card.Name}\".");
@@ -989,6 +1089,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             bool iconChanged = card.Tool.IconPath != iconBefore || IconFileTime(card.Tool.IconPath) != iconTimeBefore;
             RecordEdit(card, before, iconChanged);
         }
+        if (panel.LaunchRequested && Tools.Contains(card)) Launch(card);
     }
 
     public void Rename(ToolCardViewModel card)
@@ -1005,17 +1106,25 @@ public sealed class ToolsViewModel : StatusPageViewModel
         }
     }
 
+    /// <summary>One tool's Change Category: its categories as chips, any number, the first one first, as a game's.</summary>
     public void ChangeCategory(ToolCardViewModel card)
     {
-        string? picked = DialogHost.Current.AskCategory($"\"{card.Name}\"", card.Category, ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
-        if (picked != null)
-        {
-            var before = ToolChanges.Capture(card.Tool);
-            card.Tool.Category = ToolCatalog.NormalizeCategory(picked);
-            card.RefreshState();
-            CommitChanges($"Moved \"{card.Name}\" to {card.Category}.");
-            RecordEdit(card, before);
-        }
+        var ticked = DialogHost.Current.PickCategories($"\"{card.Name}\"", ToolCatalog.CategoriesOf(card.Tool),
+            ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), ToolCatalog.ValidateNewCategoryName, storeGenres: null, forTools: true);
+        if (ticked != null) ApplyCategories(card, ticked);
+    }
+
+    /// <summary>A tool's categories from Change Category: the first, then any extras, in order. Nothing changed, nothing saved.</summary>
+    internal void ApplyCategories(ToolCardViewModel card, IReadOnlyList<string> categories)
+    {
+        string was = string.Join(", ", ToolCatalog.CategoriesOf(card.Tool));
+        var before = ToolChanges.Capture(card.Tool);
+        ToolCatalog.SetCategories(card.Tool, categories);
+        string now = string.Join(", ", ToolCatalog.CategoriesOf(card.Tool));
+        if (string.Equals(was, now, StringComparison.Ordinal)) return;
+        card.RefreshState();
+        CommitChanges($"Updated categories for \"{card.Name}\" to {now}.");
+        RecordEdit(card, before);
     }
 
     public void ChangeIcon(ToolCardViewModel card)
@@ -1056,16 +1165,20 @@ public sealed class ToolsViewModel : StatusPageViewModel
         ShowProblem($"Couldn't open the folder for \"{card.Name}\": it no longer exists.");
     }
 
-    public void Remove(ToolCardViewModel card)
+    public void Remove(ToolCardViewModel card) => TryRemove(card);
+
+    /// <summary>Asks, then removes it (with Undo); whether it was removed.</summary>
+    internal bool TryRemove(ToolCardViewModel card)
     {
         bool confirmed = DialogHost.Current.ConfirmDelete(
             WindowHelper.ActiveOwner(),
             "Remove from Tools",
             $"Remove \"{card.Name}\" from Tools?",
             "Only the shortcut in TrayTrigger is removed. The program's files aren't touched. You can undo this for 10 seconds.");
-        if (!confirmed) return;
+        if (!confirmed) return false;
 
         RemoveTools([card]);
+        return true;
     }
 
     // --- Undo for removed tools, as the Library's for removed games ---
@@ -1249,6 +1362,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     private List<ToolCardViewModel> _selectedTools = new();
     private ICommand? _batchFavoriteCommand;
+    private ICommand? _batchShowInFullScreenCommand;
     private ICommand? _batchChangeCategoryCommand;
     private ICommand? _batchRunAsAdminCommand;
     private ICommand? _batchRemoveCommand;
@@ -1259,10 +1373,13 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public string SelectionSummary => $"{_selectedTools.Count} tools selected";
     public string BatchFavoriteLabel => ToolCatalog.ShouldFavoriteAll(_selectedTools.Select(c => c.Tool)) ? "Add to Favorites" : "Remove from Favorites";
     /// <summary>Store apps can't run as administrator, so the batch item only looks at programs and is off when none is selected.</summary>
+    /// <summary>Ticked in the batch menu while every selected tool shows in full screen; choosing it then turns it off for all.</summary>
+    public bool BatchAllShowInFullScreen => _selectedTools.Count > 0 && !ToolCatalog.ShouldShowAllInFullScreen(_selectedTools.Select(c => c.Tool));
     public bool BatchCanRunAsAdmin => _selectedTools.Any(c => !c.IsStoreApp);
     public bool BatchAllRunAsAdmin => BatchCanRunAsAdmin && _selectedTools.Where(c => !c.IsStoreApp).All(c => c.RunAsAdmin);
 
     public ICommand BatchFavoriteCommand => _batchFavoriteCommand ??= new RelayCommand(BatchFavorite);
+    public ICommand BatchShowInFullScreenCommand => _batchShowInFullScreenCommand ??= new RelayCommand(BatchShowInFullScreen);
     public ICommand BatchChangeCategoryCommand => _batchChangeCategoryCommand ??= new RelayCommand(BatchChangeCategory);
     public ICommand BatchRunAsAdminCommand => _batchRunAsAdminCommand ??= new RelayCommand(BatchRunAsAdmin);
     public ICommand BatchRemoveCommand => _batchRemoveCommand ??= new RelayCommand(BatchRemove);
@@ -1279,6 +1396,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(HasMultipleSelection));
         OnPropertyChanged(nameof(SelectionSummary));
         OnPropertyChanged(nameof(BatchFavoriteLabel));
+        OnPropertyChanged(nameof(BatchAllShowInFullScreen));
         OnPropertyChanged(nameof(BatchCanRunAsAdmin));
         OnPropertyChanged(nameof(BatchAllRunAsAdmin));
     }
@@ -1297,10 +1415,31 @@ public sealed class ToolsViewModel : StatusPageViewModel
         NotifySelection();
     }
 
+    private void BatchShowInFullScreen()
+    {
+        var cards = _selectedTools.ToList();
+        if (cards.Count == 0) return;
+        bool show = ToolCatalog.ShouldShowAllInFullScreen(cards.Select(c => c.Tool));
+        foreach (var card in cards)
+        {
+            card.Tool.ShowInFullScreen = show;
+            card.RefreshState();
+        }
+        CommitChanges(show ? $"{cards.Count} tools now show in Fullscreen mode." : $"{cards.Count} tools no longer show in Fullscreen mode.");
+        NotifySelection();
+    }
+
     private void BatchChangeCategory()
     {
         var cards = _selectedTools.ToList();
         if (cards.Count == 0) return;
+        // One tool selected is one tool: its own Change Category, with its extra categories (as the Library does).
+        if (cards.Count == 1)
+        {
+            ChangeCategory(cards[0]);
+            NotifySelection();
+            return;
+        }
         string? picked = DialogHost.Current.AskCategory($"the {cards.Count} selected tools", ToolCatalog.CommonCategory(cards.Select(c => c.Tool)),
             ToolCatalog.CategoriesOf(Tools.Select(c => c.Tool)), forTools: true);
         if (picked == null) return;
@@ -1309,10 +1448,11 @@ public sealed class ToolsViewModel : StatusPageViewModel
         var edits = cards.Select(c => (c, ToolChanges.Capture(c.Tool))).ToList();
         foreach (var card in cards)
         {
-            card.Tool.Category = category;
+            // The new category first and the tool's extras after, each once, as the Library's batch does.
+            ToolCatalog.SetCategories(card.Tool, new[] { category }.Concat(card.Tool.ExtraCategories ?? new List<string>()));
             card.RefreshState();
         }
-        CommitChanges($"Moved {cards.Count} tools to {category}.");
+        CommitChanges($"Set the category of {cards.Count} tools to {category}.");
         RecordBatchEdit(edits);
         NotifySelection();
     }

@@ -38,8 +38,8 @@ public enum AboutSubSection
 {
     Overview,
     KeyFeatures,
-    Shortcuts,
-    Support
+    Feedback,
+    HelpTopics
 }
 
 public partial class MainViewModel : ViewModelBase
@@ -238,13 +238,32 @@ public partial class MainViewModel : ViewModelBase
         Library.CollectionRenamed += (oldName, newName) => Tools.RenameCollection(oldName, newName);
         Library.CollectionDeleted += name => Tools.DeleteCollection(name);
         Tools.GetCollectionNames = () => Library.CollectionNames();
+        Tools.IsInFullscreenMode = () => IsFullScreenLibrary;
         Library.RequestMinimizeToTray += () => RequestMinimizeToTray?.Invoke();
         Library.LibraryUpdated += () => LibraryUpdated?.Invoke();
         Tools.ShowLaunchNotice = Library.ShowLaunchNotice;
         Tools.HideLaunchNotice = () => Library.IsLaunchToastVisible = false;
+        // The full-screen Library's Apps tab: the tools shown in full screen, A to Z, narrowed by the Library's search box.
+        // Looked at again on every change to the tools (Show in Full Screen, an edit, an add or a removal).
+        FullScreenTools = new System.Windows.Data.ListCollectionView(Tools.Tools)
+        {
+            Filter = o => o is ToolCardViewModel t && ToolCatalog.IsInFullScreen(t.Tool) && ToolCatalog.MatchesSearch(t.Tool, Library.SearchText),
+        };
+        FullScreenTools.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(ToolCardViewModel.Name), System.ComponentModel.ListSortDirection.Ascending));
+        FullScreenToolShowcase = new ToolShowcaseViewModel(FullScreenTools, fullScreen: true)
+        {
+            OpenDetails = card => Tools.OpenDetails(card, FullScreenToolShowcase!),
+        };
+        Tools.ShowcaseOnScreen = () => IsFullScreenLibrary
+            ? (Library.IsAppsTabSelected ? FullScreenToolShowcase : null)
+            : (CurrentSection == NavSection.Tools && Tools.IsShowcaseView ? Tools.Showcase : null);
+        Tools.ToolUsed += () => FullScreenTools.Refresh();
+        Tools.Tools.CollectionChanged += (_, _) => UpdateFullScreenTools();
+        Library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.SearchText)) FullScreenTools.Refresh(); };
         Tools.ToolsChanged += () =>
         {
             UpdateHotkeys();
+            UpdateFullScreenTools();
             LibraryUpdated?.Invoke();
         };
         // Settings > General "Enable Tools" (and Reset to Defaults, which raises every property).
@@ -342,19 +361,19 @@ public partial class MainViewModel : ViewModelBase
         });
         SelectAboutOverviewTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Overview);
         SelectAboutKeyFeaturesTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.KeyFeatures);
-        SelectAboutShortcutsTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Shortcuts);
-        SelectAboutSupportTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Support);
+        SelectAboutFeedbackTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.Feedback);
+        SelectAboutHelpTopicsTabCommand = new RelayCommand(() => CurrentAboutSection = AboutSubSection.HelpTopics);
         ShowHotkeySettingsCommand = new RelayCommand(() =>
         {
-            SettingsVM.SelectedTab = SettingsCategoryTab.General;
+            SettingsVM.SelectedTab = SettingsCategoryTab.Controls;
             CurrentSection = NavSection.Settings;
             ShowSettingsCardRequested?.Invoke(HotkeysCardTitle);
         });
         OpenGitHubCommand = new RelayCommand(() =>
             ShellOpen.Open($"https://github.com/{UpdateService.Repository}", "Main", "the GitHub page"));
-        // The template chooser, not the issue list: it is where a report starts.
-        OpenGitHubIssuesCommand = new RelayCommand(() =>
-            ShellOpen.Open($"https://github.com/{UpdateService.Repository}/issues/new/choose", "Main", "GitHub's new issue page"));
+        // The Bug Report form itself, with the two versions it asks for already in it.
+        ReportProblemCommand = new RelayCommand(() =>
+            ShellOpen.Open(FeedbackLinks.BugReport(), "Main", "GitHub's bug report page"));
         CopySystemInfoCommand = new RelayCommand(() =>
         {
             try
@@ -459,7 +478,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>
     /// The full-screen Library, for a TV or a handheld: the window fills the screen and shows only the games, as Extra
     /// Large posters, and the controller is read (MainWindow.FullScreen, GamepadNavigator). Turned on from the tray, the
-    /// Library's full-screen button, F11, the controller's View button or "--couch"; going to another page leaves it.
+    /// Library's full-screen button, F11, the controller's View button or "--fullscreen" ("--couch"); going to another page leaves it.
     /// Not saved: TrayTrigger always starts in its window.
     /// </summary>
     public bool IsFullScreenLibrary
@@ -470,8 +489,27 @@ public partial class MainViewModel : ViewModelBase
             if (_isFullScreenLibrary == value) return;
             if (value) CurrentSection = NavSection.Library;
             _isFullScreenLibrary = value;
+            Library.Showcase.IsFullScreen = value;
+            UpdateFullScreenTools();
+            if (value) FullScreenToolShowcase?.StartOver();
             OnPropertyChanged();
         }
+    }
+
+    /// <summary>The tools the full-screen Library's Apps tab shows (Show in Full Screen), A to Z.</summary>
+    public System.Windows.Data.ListCollectionView FullScreenTools { get; }
+
+    /// <summary>The full-screen Library's Apps tab: <see cref="FullScreenTools"/> as a showcase, most recently opened first.</summary>
+    public ToolShowcaseViewModel FullScreenToolShowcase { get; }
+
+    /// <summary>
+    /// The Apps tab is in the full-screen Library while Tools is on and at least one tool shows in full screen; the search
+    /// box doesn't take it away. Not in the window: the Tools page is there.
+    /// </summary>
+    private void UpdateFullScreenTools()
+    {
+        FullScreenTools.Refresh();
+        Library.ShowAppsTab = IsFullScreenLibrary && _settings.EnableTools && Tools.Tools.Any(t => ToolCatalog.IsInFullScreen(t.Tool));
     }
 
     public ICommand ToggleFullScreenLibraryCommand => _toggleFullScreenLibrary ??= new RelayCommand(() => IsFullScreenLibrary = !IsFullScreenLibrary);
@@ -532,7 +570,7 @@ public partial class MainViewModel : ViewModelBase
                     SettingsVM.ReconcileStartWithWindows();
                 }
 
-                if (_currentSection == NavSection.About) RefreshLaunchHotkeys();
+                if (_currentSection == NavSection.Settings) RefreshLaunchHotkeys();
 
                 ResetPageOnLeave(prev);
             }
@@ -605,6 +643,7 @@ public partial class MainViewModel : ViewModelBase
     private void OnToolsEnabledChanged()
     {
         OnPropertyChanged(nameof(IsToolsEnabled));
+        UpdateFullScreenTools();
         if (!IsToolsEnabled && CurrentSection == NavSection.Tools)
         {
             CurrentSection = NavSection.Library;
@@ -674,12 +713,12 @@ public partial class MainViewModel : ViewModelBase
     public ICommand GoToAboutTabCommand { get; }
     public ICommand SelectAboutOverviewTabCommand { get; }
     public ICommand SelectAboutKeyFeaturesTabCommand { get; }
-    public ICommand SelectAboutShortcutsTabCommand { get; }
-    public ICommand SelectAboutSupportTabCommand { get; }
-    /// <summary>About > Shortcuts' "App Hotkeys...": Settings on the card that holds TrayTrigger's own hotkeys, not just its tab.</summary>
+    public ICommand SelectAboutFeedbackTabCommand { get; }
+    public ICommand SelectAboutHelpTopicsTabCommand { get; }
+    /// <summary>Settings > Controls on the card that holds TrayTrigger's own hotkeys, not just its tab.</summary>
     public ICommand ShowHotkeySettingsCommand { get; }
 
-    /// <summary>The heading of the Settings card with the window, tray menu and suspend hotkeys (Views/SettingsView.xaml).</summary>
+    /// <summary>The heading of the Settings > Controls card with the window, tray menu, suspend and last-played hotkeys (Views/SettingsView.xaml).</summary>
     public const string HotkeysCardTitle = "Hotkeys";
 
     /// <summary>The heading of the first card on Settings > Diagnostics &amp; Storage, which About's "Open Diagnostics &amp; Storage" shows.</summary>
@@ -691,7 +730,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Asks the window to show the Settings card with this heading, outlined, as choosing it in Search everything does.</summary>
     public event Action<string>? ShowSettingsCardRequested;
     public ICommand OpenGitHubCommand { get; }
-    public ICommand OpenGitHubIssuesCommand { get; }
+    public ICommand ReportProblemCommand { get; }
     public ICommand CopySystemInfoCommand { get; }
 
     /// <summary>The report buttons are on About and on Settings > Diagnostics &amp; Storage, and
@@ -788,12 +827,12 @@ public partial class MainViewModel : ViewModelBase
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsAboutOverviewTab));
                 OnPropertyChanged(nameof(IsAboutKeyFeaturesTab));
-                OnPropertyChanged(nameof(IsAboutShortcutsTab));
-                OnPropertyChanged(nameof(IsAboutSupportTab));
+                OnPropertyChanged(nameof(IsAboutFeedbackTab));
+                OnPropertyChanged(nameof(IsAboutHelpTopicsTab));
                 OnPropertyChanged(nameof(ShowAboutOverviewSection));
                 OnPropertyChanged(nameof(ShowAboutKeyFeaturesSection));
-                OnPropertyChanged(nameof(ShowAboutShortcutsSection));
-                OnPropertyChanged(nameof(ShowAboutSupportSection));
+                OnPropertyChanged(nameof(ShowAboutFeedbackSection));
+                OnPropertyChanged(nameof(ShowAboutHelpTopicsSection));
             }
         }
     }
@@ -811,13 +850,13 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsAboutOverviewTab => CurrentAboutSection == AboutSubSection.Overview;
     public bool IsAboutKeyFeaturesTab => CurrentAboutSection == AboutSubSection.KeyFeatures;
-    public bool IsAboutShortcutsTab => CurrentAboutSection == AboutSubSection.Shortcuts;
-    public bool IsAboutSupportTab => CurrentAboutSection == AboutSubSection.Support;
+    public bool IsAboutFeedbackTab => CurrentAboutSection == AboutSubSection.Feedback;
+    public bool IsAboutHelpTopicsTab => CurrentAboutSection == AboutSubSection.HelpTopics;
 
     public bool ShowAboutOverviewSection => CurrentAboutSection == AboutSubSection.Overview;
     public bool ShowAboutKeyFeaturesSection => CurrentAboutSection == AboutSubSection.KeyFeatures;
-    public bool ShowAboutShortcutsSection => CurrentAboutSection == AboutSubSection.Shortcuts;
-    public bool ShowAboutSupportSection => CurrentAboutSection == AboutSubSection.Support;
+    public bool ShowAboutFeedbackSection => CurrentAboutSection == AboutSubSection.Feedback;
+    public bool ShowAboutHelpTopicsSection => CurrentAboutSection == AboutSubSection.HelpTopics;
 
     // --- APPLICATION VERSION & UPDATES (forwarded to UpdateCoordinator) ---
 
@@ -1191,14 +1230,14 @@ public partial class MainViewModel : ViewModelBase
         _toolHotkeyWarning = warning;
 
         _inactiveHotkeyOwners = failed.Select(b => b.OwnerId).ToHashSet();
-        // Opening About rebuilds the list; only a change made from About's own links (an editor) needs it now.
-        if (CurrentSection == NavSection.About) RefreshLaunchHotkeys();
+        // Opening Settings rebuilds the list; only a change made from its own links (an editor) needs it now.
+        if (CurrentSection == NavSection.Settings) RefreshLaunchHotkeys();
     }
 
-    /// <summary>The owners whose launch hotkey Windows refused at the last registration, so About can say which don't work.</summary>
+    /// <summary>The owners whose launch hotkey Windows refused at the last registration, so Settings > Controls can say which don't work.</summary>
     private HashSet<string> _inactiveHotkeyOwners = [];
 
-    /// <summary>About > Shortcuts: every game's and tool's hotkey, each opening its editor. Tool hotkeys are left out while Tools is off, as they aren't registered then.</summary>
+    /// <summary>Settings > Controls: every game's and tool's hotkey, each opening its editor. Tool hotkeys are left out while Tools is off, as they aren't registered then.</summary>
     public ObservableCollection<LaunchHotkeyRow> LaunchHotkeys { get; } = [];
     public bool HasLaunchHotkeys => LaunchHotkeys.Count > 0;
 

@@ -50,6 +50,15 @@ public sealed class PlayStationReader
         public volatile bool Failed;
     }
 
+    /// <summary>Whether a Sony controller was found and is still there, after a <see cref="Read"/>.</summary>
+    public bool IsConnected
+    {
+        get
+        {
+            lock (_lock) return _device is { Gone: false };
+        }
+    }
+
     /// <summary>The first Sony controller's state, or null when none is connected.</summary>
     public PadState? Read()
     {
@@ -180,6 +189,8 @@ public sealed class PlayStationReader
         if ((face & 0x80) != 0) pad |= XInputReader.Y; // Triangle
         if ((more & 0x01) != 0) pad |= XInputReader.LeftShoulder;
         if ((more & 0x02) != 0) pad |= XInputReader.RightShoulder;
+        if ((more & 0x04) != 0) pad |= XInputReader.LeftTrigger; // L2
+        if ((more & 0x08) != 0) pad |= XInputReader.RightTrigger; // R2
         if ((more & 0x10) != 0) pad |= XInputReader.Back; // Create / Share
         if ((more & 0x20) != 0) pad |= XInputReader.Start; // Options
 

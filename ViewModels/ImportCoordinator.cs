@@ -173,8 +173,11 @@ public partial class ImportCoordinator : ViewModelBase
     private bool RawgEnabled => _settings.UseRawgMetadata && !string.IsNullOrWhiteSpace(_settings.RawgApiKey);
 
     /// <summary>The category a hand-added game gets: the tab the user is on, unless that tab is a
-    /// view (All, Favorites, Hidden) rather than a category a game can belong to.</summary>
-    private string NewEntryCategory => LibraryConstants.NormalizeCategory(_library.SelectedCategory);
+    /// view (All, Favorites, Hidden) or the full-screen Apps tab rather than a category a game can belong to.</summary>
+    private string NewEntryCategory => CategoryForNewEntry(_library.SelectedCategory);
+
+    internal static string CategoryForNewEntry(string selectedTab) =>
+        selectedTab == LibraryViewModel.AppsTab ? LibraryConstants.Uncategorized : LibraryConstants.NormalizeCategory(selectedTab);
 
     /// <summary>The collections a hand-added game starts in: the collection chip the user is on, if any.</summary>
     private List<string> NewEntryCollections => _library.SelectedCollection.Length > 0 ? new List<string> { _library.SelectedCollection } : new List<string>();

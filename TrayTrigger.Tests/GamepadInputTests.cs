@@ -28,6 +28,16 @@ public class GamepadInputTests
     }
 
     [Fact]
+    public void The_triggers_step_to_the_game_before_and_after_once_per_pull()
+    {
+        var input = Started();
+        Assert.Equal(new[] { PadAction.PreviousGame }, input.Update(Pad(XInputReader.LeftTrigger), 10));
+        Assert.Empty(input.Update(Pad(XInputReader.LeftTrigger), 2000)); // held: no repeat
+        Assert.Empty(input.Update(Pad(), 2010));
+        Assert.Equal(new[] { PadAction.NextGame }, input.Update(Pad(XInputReader.RightTrigger), 2020));
+    }
+
+    [Fact]
     public void A_button_acts_once_per_press()
     {
         var input = Started();
@@ -44,12 +54,9 @@ public class GamepadInputTests
     [InlineData(XInputReader.LeftShoulder, PadAction.PreviousTab)]
     [InlineData(XInputReader.Back, PadAction.View)]
     [InlineData(XInputReader.RightShoulder, PadAction.NextTab)]
+    [InlineData(XInputReader.Y, PadAction.Search)]
     public void Each_button_has_its_action(ushort button, PadAction action) =>
         Assert.Equal(new[] { action }, Started().Update(Pad(button), 10));
-
-    [Fact]
-    public void Y_does_nothing() =>
-        Assert.Empty(Started().Update(Pad(XInputReader.Y), 10));
 
     [Fact]
     public void Held_direction_repeats_after_a_delay_like_a_key()

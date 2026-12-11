@@ -90,6 +90,8 @@ public partial class SettingsViewModel
             // The Tools page's filter, the same two buckets.
             nameof(AppSettings.ToolFilterKeys),
             nameof(AppSettings.SavedToolFilters),
+            // What Search everything last opened: history, not a preference.
+            nameof(AppSettings.RecentSearchChoices),
             nameof(AppSettings.SkippedUpdateVersion),
             nameof(AppSettings.UpdateRecordedVersion),
             nameof(AppSettings.RemindAfterUtc),
@@ -237,6 +239,7 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(CompactTrayMenu));
         OnPropertyChanged(nameof(TrayLeftClickOpensMenu));
         OnPropertyChanged(nameof(AutoCheckForUpdates));
+        OnPropertyChanged(nameof(RememberRecentSearches));
         OnPropertyChanged(nameof(IncludePrereleaseUpdates));
         OnPropertyChanged(nameof(GlobalManageHotkey));
         OnPropertyChanged(nameof(TrayMenuHotkey));
@@ -257,6 +260,7 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(IsExtraLargeView));
         OnPropertyChanged(nameof(IsIconsView));
         OnPropertyChanged(nameof(IsListView));
+        OnPropertyChanged(nameof(IsShowcaseView));
         OnPropertyChanged(nameof(IsPosterView));
         OnPropertyChanged(nameof(PosterDetailsOnHover));
         OnPropertyChanged(nameof(PosterDetailsOnHoverAccessibleName));

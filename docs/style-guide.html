@@ -15,13 +15,13 @@ th{color:var(--muted);font-weight:600}.dot{display:inline-block;width:14px;heigh
 <p class="note">Generated from the real files by <code>tools/Build-StyleGuide.py</code>; re-run it after any change. Contrast is against the window <code>#121214</code> and card <code>#1C1C23</code>.
 Dev-only code in <code>Diagnostics/</code> is not listed (5 color uses there).</p>
 <div class="sum">
-<div><b>41</b>palette brushes</div>
+<div><b>58</b>palette brushes</div>
 <div><b>0</b>hard-coded colors in XAML (0 not in the palette)</div>
-<div><b>14</b>colors in code (14 uses)</div>
+<div><b>12</b>colors in code (12 uses)</div>
 <div><b>6</b>text sizes</div>
-<div><b>7</b>corner radii</div>
+<div><b>8</b>corner radii</div>
 </div>
-<h2>Palette (41 brushes)</h2><p class="note">What a theme would define. Contrast shown for text-on-background use.</p><div class="grid">
+<h2>Palette (58 brushes)</h2><p class="note">What a theme would define. Contrast shown for text-on-background use.</p><div class="grid">
 <div class="sw"><div class="chip" style="background:#121214"></div><div class="t"><b>BrushBackground</b><code>#121214</code> · ColorBackground<br><small>vs window 1.0:1 · vs card 1.1:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#1C1C23"></div><div class="t"><b>BrushSurface</b><code>#1C1C23</code> · ColorSurface<br><small>vs window 1.1:1 · vs card 1.0:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#252530"></div><div class="t"><b>BrushSurfaceHover</b><code>#252530</code> · ColorSurfaceHover<br><small>vs window 1.2:1 · vs card 1.1:1</small></div></div>
@@ -51,6 +51,7 @@ Dev-only code in <code>Diagnostics/</code> is not listed (5 color uses there).</
 <div class="sw"><div class="chip" style="background:#FF3D2F14"></div><div class="t"><b>BrushWarningWash</b><code>#FF3D2F14</code> · ColorWarningWash<br><small>vs window 1.4:1 · vs card 1.3:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FF8A6A2A"></div><div class="t"><b>BrushWarningBorder</b><code>#FF8A6A2A</code> · ColorWarningBorder<br><small>vs window 3.7:1 · vs card 3.4:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FFFFD700"></div><div class="t"><b>BrushGold</b><code>#FFFFD700</code> · ColorGold<br><small>vs window 13.3:1 · vs card 12.1:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#FFFF6B81"></div><div class="t"><b>BrushFavorite</b><code>#FFFF6B81</code> · ColorFavorite<br><small>vs window 6.8:1 · vs card 6.2:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FF2E181B"></div><div class="t"><b>BrushDangerWash</b><code>#FF2E181B</code> · ColorDangerWash<br><small>vs window 1.1:1 · vs card 1.0:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FF781D22"></div><div class="t"><b>BrushDangerBorder</b><code>#FF781D22</code> · ColorDangerBorder<br><small>vs window 1.8:1 · vs card 1.6:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FF9E2A2B"></div><div class="t"><b>BrushDangerSolid</b><code>#FF9E2A2B</code> · ColorDangerSolid<br><small>vs window 2.5:1 · vs card 2.3:1</small></div></div>
@@ -60,9 +61,25 @@ Dev-only code in <code>Diagnostics/</code> is not listed (5 color uses there).</
 <div class="sw"><div class="chip" style="background:#FF182B3E"></div><div class="t"><b>BrushHeaderWash</b><code>#FF182B3E</code> · ColorHeaderWash<br><small>vs window 1.3:1 · vs card 1.2:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FFB9A6F0"></div><div class="t"><b>BrushBadgePurple</b><code>#FFB9A6F0</code> · ColorBadgePurple<br><small>vs window 8.7:1 · vs card 7.9:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#FF2B2340"></div><div class="t"><b>BrushBadgePurpleWash</b><code>#FF2B2340</code> · ColorBadgePurpleWash<br><small>vs window 1.3:1 · vs card 1.1:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#4C9AFF"></div><div class="t"><b>BrushChart1</b><code>#4C9AFF</code><br><small>vs window 6.6:1 · vs card 5.9:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#F2994A"></div><div class="t"><b>BrushChart2</b><code>#F2994A</code><br><small>vs window 8.4:1 · vs card 7.6:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#2EB88A"></div><div class="t"><b>BrushChart3</b><code>#2EB88A</code><br><small>vs window 7.4:1 · vs card 6.7:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#E06CC0"></div><div class="t"><b>BrushChart4</b><code>#E06CC0</code><br><small>vs window 6.3:1 · vs card 5.7:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#B9A6F0"></div><div class="t"><b>BrushChart5</b><code>#B9A6F0</code><br><small>vs window 8.7:1 · vs card 7.9:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#5A5A6A"></div><div class="t"><b>BrushChartOther</b><code>#5A5A6A</code><br><small>vs window 2.8:1 · vs card 2.5:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#CC000000"></div><div class="t"><b>BrushScrim</b><code>#CC000000</code> · ColorScrim<br><small>vs window 1.1:1 · vs card 1.2:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#33FFFFFF"></div><div class="t"><b>BrushOverlayLine</b><code>#33FFFFFF</code> · ColorOverlayLine<br><small>vs window 18.7:1 · vs card 16.9:1</small></div></div>
 <div class="sw"><div class="chip" style="background:#80FFC400"></div><div class="t"><b>BrushHighlight</b><code>#80FFC400</code> · ColorHighlight<br><small>vs window 11.7:1 · vs card 10.6:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#5CB85C"></div><div class="t"><b>BrushPadXboxA</b><code>#5CB85C</code><br><small>vs window 7.5:1 · vs card 6.8:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#E05A52"></div><div class="t"><b>BrushPadXboxB</b><code>#E05A52</code><br><small>vs window 5.1:1 · vs card 4.6:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#4A8FDB"></div><div class="t"><b>BrushPadXboxX</b><code>#4A8FDB</code><br><small>vs window 5.6:1 · vs card 5.0:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#E9C440"></div><div class="t"><b>BrushPadXboxY</b><code>#E9C440</code><br><small>vs window 11.1:1 · vs card 10.0:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#111111"></div><div class="t"><b>BrushPadXboxInk</b><code>#111111</code><br><small>vs window 1.0:1 · vs card 1.1:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#2A2C31"></div><div class="t"><b>BrushPadPlayStation</b><code>#2A2C31</code><br><small>vs window 1.3:1 · vs card 1.2:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#8FB4E3"></div><div class="t"><b>BrushPadCross</b><code>#8FB4E3</code><br><small>vs window 8.7:1 · vs card 7.9:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#E77B7B"></div><div class="t"><b>BrushPadCircle</b><code>#E77B7B</code><br><small>vs window 6.7:1 · vs card 6.1:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#DE93C8"></div><div class="t"><b>BrushPadSquare</b><code>#DE93C8</code><br><small>vs window 8.1:1 · vs card 7.4:1</small></div></div>
+<div class="sw"><div class="chip" style="background:#63C7A6"></div><div class="t"><b>BrushPadTriangle</b><code>#63C7A6</code><br><small>vs window 9.1:1 · vs card 8.3:1</small></div></div>
 </div>
 <h2>Hard-coded colors in XAML (0)</h2>
 <p class="note">Every literal hex value in the views and styles, most used first. Status against the palette:
@@ -73,25 +90,23 @@ Dev-only code in <code>Diagnostics/</code> is not listed (5 color uses there).</
 <span class="s-one">one-off</span> (used once, no near palette color). Counts: .</p>
 <table><tr><th>Color</th><th>Uses</th><th>Status</th><th>Nearest / palette name</th><th>Used by (property · file:line)</th></tr>
 </table>
-<h2>Colors in code (14 uses)</h2>
+<h2>Colors in code (12 uses)</h2>
 <p class="note">Colors built in C# (<code>Color.FromRgb</code>, <code>Brushes.X</code>, hex strings) in the app's own code. What is left here is artwork (the tray icon tile, the poster overlay, the fallback game icon) and has to stay the same in any theme. Not listed: the dev diagnostics, the build-time icon generator, the helper that reads the palette, and <code>Transparent</code>.</p>
 <table><tr><th>Color</th><th>Status</th><th>File:line</th><th>Code</th></tr>
-<tr><td><span class="dot" style="background:#007ACC"></span><code>#007ACC</code></td><td class="s-inpal">in palette · BrushAccent</td><td><small>IconExtractorService.cs:205</small></td><td><small>using var borderPen = new Pen(Color.FromArgb(0, 122, 204), 3f); // #007ACC</small></td></tr>
-<tr><td><span class="dot" style="background:#14B8A6"></span><code>#14B8A6</code></td><td class="s-one">one-off · BrushAccent</td><td><small>ThemeCatalog.cs:161</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
-<tr><td><span class="dot" style="background:#16FFFFFF"></span><code>#16FFFFFF</code></td><td class="s-one">one-off</td><td><small>App.Tray.cs:660</small></td><td><small>private static readonly Brush TrayIconTileBrush = CreateFrozenBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF));</small></td></tr>
-<tr><td><span class="dot" style="background:#26262B"></span><code>#26262B</code></td><td class="s-close">close · BrushSurfaceHover</td><td><small>IconExtractorService.cs:201</small></td><td><small>using (var bgBrush = new SolidBrush(Color.FromArgb(38, 38, 43))) // #26262B</small></td></tr>
-<tr><td><span class="dot" style="background:#2B4A7A"></span><code>#2B4A7A</code></td><td class="s-one">one-off · BrushBorderAccent</td><td><small>PosterSample.cs:39</small></td><td><small>(&quot;Cyberpunk 2077&quot;, &quot;RPG&quot;, &quot;12h 40m played&quot;, &quot;Today&quot;, &quot;#2b4a7a&quot;, &quot;#c9a227&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#3A2F1F"></span><code>#3A2F1F</code></td><td class="s-one">one-off · BrushWarningWash</td><td><small>PosterSample.cs:40</small></td><td><small>(&quot;Elden Ring&quot;, &quot;Action&quot;, &quot;86h 5m played&quot;, &quot;Yesterday&quot;, &quot;#3a2f1f&quot;, &quot;#8a6a3a&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#4A1F3A"></span><code>#4A1F3A</code></td><td class="s-one">one-off · BrushBadgePurpleWash</td><td><small>PosterSample.cs:41</small></td><td><small>(&quot;Hades II&quot;, &quot;Roguelike&quot;, &quot;23h 15m played&quot;, &quot;3 days ago&quot;, &quot;#4a1f3a&quot;, &quot;#c0504d&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#8A6A3A"></span><code>#8A6A3A</code></td><td class="s-one">one-off · BrushWarningBorder</td><td><small>PosterSample.cs:40</small></td><td><small>(&quot;Elden Ring&quot;, &quot;Action&quot;, &quot;86h 5m played&quot;, &quot;Yesterday&quot;, &quot;#3a2f1f&quot;, &quot;#8a6a3a&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#8C0A0A0E"></span><code>#8C0A0A0E</code></td><td class="s-one">one-off</td><td><small>SteamMetadataService.cs:886</small></td><td><small>using (var overlay = new SolidBrush(Color.FromArgb(140, 10, 10, 14)))</small></td></tr>
-<tr><td><span class="dot" style="background:#C0504D"></span><code>#C0504D</code></td><td class="s-one">one-off · BrushDangerSolidHover</td><td><small>PosterSample.cs:41</small></td><td><small>(&quot;Hades II&quot;, &quot;Roguelike&quot;, &quot;23h 15m played&quot;, &quot;3 days ago&quot;, &quot;#4a1f3a&quot;, &quot;#c0504d&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#C9A227"></span><code>#C9A227</code></td><td class="s-one">one-off · BrushWarningBorder</td><td><small>PosterSample.cs:39</small></td><td><small>(&quot;Cyberpunk 2077&quot;, &quot;RPG&quot;, &quot;12h 40m played&quot;, &quot;Today&quot;, &quot;#2b4a7a&quot;, &quot;#c9a227&quot;),</small></td></tr>
-<tr><td><span class="dot" style="background:#E06C75"></span><code>#E06C75</code></td><td class="s-inpal">in palette · BrushDanger</td><td><small>ThemeCatalog.cs:161</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
-<tr><td><span class="dot" style="background:#EC4899"></span><code>#EC4899</code></td><td class="s-one">one-off · BrushDanger</td><td><small>ThemeCatalog.cs:161</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
-<tr><td><span class="dot" style="background:#F0F0F0"></span><code>#F0F0F0</code></td><td class="s-one">one-off · BrushTextPrimary</td><td><small>IconExtractorService.cs:217</small></td><td><small>using var textBrush = new SolidBrush(Color.FromArgb(240, 240, 240));</small></td></tr>
+<tr><td><span class="dot" style="background:#14B8A6"></span><code>#14B8A6</code></td><td class="s-one">one-off · BrushChart3</td><td><small>ThemeCatalog.cs:163</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
+<tr><td><span class="dot" style="background:#16FFFFFF"></span><code>#16FFFFFF</code></td><td class="s-one">one-off</td><td><small>App.Tray.cs:661</small></td><td><small>private static readonly Brush TrayIconTileBrush = CreateFrozenBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF));</small></td></tr>
+<tr><td><span class="dot" style="background:#2B4A7A"></span><code>#2B4A7A</code></td><td class="s-one">one-off · BrushBorderAccent</td><td><small>PosterSample.cs:40</small></td><td><small>(&quot;Cyberpunk 2077&quot;, &quot;RPG&quot;, &quot;12h 40m played&quot;, &quot;Today&quot;, &quot;#2b4a7a&quot;, &quot;#c9a227&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#3A2F1F"></span><code>#3A2F1F</code></td><td class="s-one">one-off · BrushWarningWash</td><td><small>PosterSample.cs:41</small></td><td><small>(&quot;Elden Ring&quot;, &quot;Action&quot;, &quot;86h 5m played&quot;, &quot;Yesterday&quot;, &quot;#3a2f1f&quot;, &quot;#8a6a3a&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#4A1F3A"></span><code>#4A1F3A</code></td><td class="s-one">one-off · BrushBadgePurpleWash</td><td><small>PosterSample.cs:42</small></td><td><small>(&quot;Hades II&quot;, &quot;Roguelike&quot;, &quot;23h 15m played&quot;, &quot;3 days ago&quot;, &quot;#4a1f3a&quot;, &quot;#c0504d&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#6B6B78"></span><code>#6B6B78</code></td><td class="s-close">close · BrushTextDisabled</td><td><small>IconExtractorService.cs:202</small></td><td><small>using (var bgBrush = new SolidBrush(Color.FromArgb(0x6B, 0x6B, 0x78)))</small></td></tr>
+<tr><td><span class="dot" style="background:#8A6A3A"></span><code>#8A6A3A</code></td><td class="s-one">one-off · BrushWarningBorder</td><td><small>PosterSample.cs:41</small></td><td><small>(&quot;Elden Ring&quot;, &quot;Action&quot;, &quot;86h 5m played&quot;, &quot;Yesterday&quot;, &quot;#3a2f1f&quot;, &quot;#8a6a3a&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#8C0A0A0E"></span><code>#8C0A0A0E</code></td><td class="s-one">one-off</td><td><small>SteamMetadataService.cs:943</small></td><td><small>using (var overlay = new SolidBrush(Color.FromArgb(140, 10, 10, 14)))</small></td></tr>
+<tr><td><span class="dot" style="background:#C0504D"></span><code>#C0504D</code></td><td class="s-one">one-off · BrushDangerSolidHover</td><td><small>PosterSample.cs:42</small></td><td><small>(&quot;Hades II&quot;, &quot;Roguelike&quot;, &quot;23h 15m played&quot;, &quot;3 days ago&quot;, &quot;#4a1f3a&quot;, &quot;#c0504d&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#C9A227"></span><code>#C9A227</code></td><td class="s-one">one-off · BrushPadXboxY</td><td><small>PosterSample.cs:40</small></td><td><small>(&quot;Cyberpunk 2077&quot;, &quot;RPG&quot;, &quot;12h 40m played&quot;, &quot;Today&quot;, &quot;#2b4a7a&quot;, &quot;#c9a227&quot;),</small></td></tr>
+<tr><td><span class="dot" style="background:#E06C75"></span><code>#E06C75</code></td><td class="s-inpal">in palette · BrushDanger</td><td><small>ThemeCatalog.cs:163</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
+<tr><td><span class="dot" style="background:#EC4899"></span><code>#EC4899</code></td><td class="s-one">one-off · BrushFavorite</td><td><small>ThemeCatalog.cs:163</small></td><td><small>private static readonly string[] ExtraAccents = [&quot;#14B8A6&quot;, &quot;#EC4899&quot;, &quot;#E06C75&quot;];</small></td></tr>
 </table>
-<h2>Named colors in XAML</h2><p class="note">Colors written as a word, such as <code>White</code>. <code>Transparent</code> (58 uses) is the same in every theme and is not listed.</p>
+<h2>Named colors in XAML</h2><p class="note">Colors written as a word, such as <code>White</code>. <code>Transparent</code> (70 uses) is the same in every theme and is not listed.</p>
 <table><tr><th>Name</th><th>Property</th><th>Where</th></tr>
 <tr><td colspan="3">None.</td></tr>
 </table>
@@ -99,22 +114,23 @@ Dev-only code in <code>Diagnostics/</code> is not listed (5 color uses there).</
 <p class="note">The sizes in <code>Resources/Typography.xaml</code>, with how often each is used. Views reference these names; a number written straight into a view is caught by the TypographyGuardTests.
 No view writes a size as a number.</p>
 <table><tr><th>Name</th><th>Size</th><th>Uses</th><th>Sample</th><th>Mostly in</th></tr>
-<tr><td><code>FontSizeBadge</code></td><td>9</td><td>25</td><td style="font-size:9px">The quick brown fox jumps over the lazy dog</td><td><small>GameDetailsDialog ×5, LibraryView ×4, App ×3, ActivityView ×3</small></td></tr>
-<tr><td><code>FontSizeBody</code></td><td>12</td><td>666</td><td style="font-size:12px">The quick brown fox jumps over the lazy dog</td><td><small>SettingsView ×157, SystemView ×71, GameEditPanel ×68, AboutView ×55</small></td></tr>
-<tr><td><code>FontSizeSubhead</code></td><td>14</td><td>31</td><td style="font-size:14px">The quick brown fox jumps over the lazy dog</td><td><small>AboutView ×14, App ×3, GameDetailsDialog ×3, LibraryView ×3</small></td></tr>
-<tr><td><code>FontSizeTitle</code></td><td>16</td><td>30</td><td style="font-size:16px">The quick brown fox jumps over the lazy dog</td><td><small>MainWindow ×9, LibraryView ×4, ToolsView ×4, App ×3</small></td></tr>
-<tr><td><code>FontSizeHeading</code></td><td>20</td><td>19</td><td style="font-size:20px">The quick brown fox jumps over the lazy dog</td><td><small>AboutView ×2, ToolEditDialog ×2, ToolsView ×2, MainWindow ×1</small></td></tr>
-<tr><td><code>FontSizeDisplay</code></td><td>32</td><td>10</td><td style="font-size:32px">The quick brown fox jumps over the lazy dog</td><td><small>ToolsView ×4, LibraryView ×3, ActivityView ×2, GameDetailsDialog ×1</small></td></tr>
+<tr><td><code>FontSizeBadge</code></td><td>9</td><td>40</td><td style="font-size:9px">The quick brown fox jumps over the lazy dog</td><td><small>LibraryView ×13, ToolsView ×7, App ×3, ActivityView ×3</small></td></tr>
+<tr><td><code>FontSizeBody</code></td><td>12</td><td>431</td><td style="font-size:12px">The quick brown fox jumps over the lazy dog</td><td><small>SettingsView ×84, GameDetailsDialog ×45, SystemView ×44, App ×42</small></td></tr>
+<tr><td><code>FontSizeSubhead</code></td><td>14</td><td>20</td><td style="font-size:14px">The quick brown fox jumps over the lazy dog</td><td><small>App ×5, LibraryView ×4, GameDetailsDialog ×2, ToolsView ×2</small></td></tr>
+<tr><td><code>FontSizeTitle</code></td><td>16</td><td>16</td><td style="font-size:16px">The quick brown fox jumps over the lazy dog</td><td><small>MainWindow ×10, App ×4, LaunchPopupWindow ×1, ToolsView ×1</small></td></tr>
+<tr><td><code>FontSizeHeading</code></td><td>20</td><td>16</td><td style="font-size:20px">The quick brown fox jumps over the lazy dog</td><td><small>GameDetailsDialog ×5, PlayStatsView ×3, App ×2, MainWindow ×1</small></td></tr>
+<tr><td><code>FontSizeDisplay</code></td><td>32</td><td>9</td><td style="font-size:32px">The quick brown fox jumps over the lazy dog</td><td><small>LibraryView ×2, PlayStatsView ×2, App ×1, GameDetailsDialog ×1</small></td></tr>
 </table>
-<h2>Corner radii (7 named)</h2>
+<h2>Corner radii (8 named)</h2>
 <p class="note">The radii in <code>Resources/Shapes.xaml</code>, with how often each is used. Views reference these names with DynamicResource, so a theme can change them; a number written straight into a view, or a StaticResource, is caught by the ShapeGuardTests. The Theme column says whether a theme file's <code>shape</code> block can set the radius (and its largest value); the poster and the inner edges follow the theme's card, less 1 pixel, unless the theme sets the poster.
 No view writes a radius as a number.</p>
 <table><tr><th>Name</th><th>Radius</th><th>Theme</th><th>Uses</th><th>Shape</th><th>Mostly in</th></tr>
-<tr><td><code>RadiusSmall</code></td><td>4</td><td><small>up to 16</small></td><td>100</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:4px"></div></td><td><small>LibraryView ×32, App ×18, AboutView ×17, GameDetailsDialog ×7</small></td></tr>
-<tr><td><code>RadiusControl</code></td><td>6</td><td><small>up to 48</small></td><td>74</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:6px"></div></td><td><small>AboutView ×21, GameEditPanel ×8, LibraryView ×6, App ×5</small></td></tr>
-<tr><td><code>RadiusCard</code></td><td>8</td><td><small>up to 64</small></td><td>100</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:8px"></div></td><td><small>AboutView ×22, SettingsView ×19, GameEditPanel ×14, GameDetailsDialog ×9</small></td></tr>
-<tr><td><code>RadiusPoster</code></td><td>7</td><td><small>up to 96 (else card less 1)</small></td><td>5</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:7px"></div></td><td><small>LibraryView ×3, ThemeEditDialog ×2</small></td></tr>
-<tr><td><code>RadiusLarge</code></td><td>999</td><td><small>no</small></td><td>12</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:999px"></div></td><td><small>App ×7, ColorPickerPanel ×3, HelpDialog ×1, ModernDialog ×1</small></td></tr>
+<tr><td><code>RadiusSmall</code></td><td>4</td><td><small>up to 16</small></td><td>85</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:4px"></div></td><td><small>App ×21, LibraryView ×16, GameDetailsDialog ×9, PlayStatsView ×9</small></td></tr>
+<tr><td><code>RadiusControl</code></td><td>6</td><td><small>up to 48</small></td><td>63</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:6px"></div></td><td><small>LibraryView ×11, GameEditPanel ×7, App ×5, GameDetailsDialog ×5</small></td></tr>
+<tr><td><code>RadiusCard</code></td><td>8</td><td><small>up to 64</small></td><td>37</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:8px"></div></td><td><small>App ×8, LibraryView ×4, SystemView ×4, ThemeEditDialog ×4</small></td></tr>
+<tr><td><code>RadiusWindow</code></td><td>8</td><td><small>no</small></td><td>0</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:8px"></div></td><td><small></small></td></tr>
+<tr><td><code>RadiusPoster</code></td><td>7</td><td><small>up to 96 (else card less 1)</small></td><td>8</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:7px"></div></td><td><small>LibraryView ×5, ThemeEditDialog ×2, ToolShowcaseView ×1</small></td></tr>
+<tr><td><code>RadiusLarge</code></td><td>999</td><td><small>no</small></td><td>12</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:999px"></div></td><td><small>App ×4, ColorPickerPanel ×3, MainWindow ×1, HelpDialog ×1</small></td></tr>
 <tr><td><code>RadiusInnerTop</code></td><td>7,7,0,0</td><td><small>follows the card</small></td><td>1</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:7px 7px 0px 0px"></div></td><td><small>App ×1</small></td></tr>
 <tr><td><code>RadiusInnerBottom</code></td><td>0,0,7,7</td><td><small>follows the card</small></td><td>0</td><td><div style="width:64px;height:28px;background:var(--card);border:1px solid #fff4;border-radius:0px 0px 7px 7px"></div></td><td><small></small></td></tr>
 </table></main></body></html>

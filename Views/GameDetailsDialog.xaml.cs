@@ -40,7 +40,7 @@ public partial class GameDetailsDialog : Window
         }
         // Over the full-screen Library: a card with no title bar, over the Library dimmed behind it, so it reads as part
         // of the TV view and not a desktop window. Close, Esc and the controller's B still close it.
-        if (Owner is MainWindow { IsFullScreen: true } fullScreen)
+        if (Owner is MainWindow { IsFullScreen: true } fullScreen && !WantsSidePanel(Owner))
         {
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
@@ -55,14 +55,14 @@ public partial class GameDetailsDialog : Window
         {
             if (!ConfirmLeave()) e.Cancel = true;
         };
+        // After the prompt above: the panel slides out only once it is really closing.
+        SetUpSidePanel();
 
         Loaded += (s, e) =>
         {
-            WindowThemeService.CenterOverOwner(this);
+            if (!IsSidePanel) WindowThemeService.CenterOverOwner(this);
             Activate();
-            _ = _viewModel.LoadInstallDriveAsync();
-            _ = _viewModel.LoadInstallSizeAsync();
-            _ = _viewModel.LoadPcSummaryAsync();
+            LoadDetailsInBackground();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
 
@@ -72,9 +72,20 @@ public partial class GameDetailsDialog : Window
         viewModel.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(GameDetailsViewModel.IsViewerOpen))
+            {
+                // Closed full screen (Close isn't there, but a picture that fails to load can close it): the window goes back.
+                if (!_viewModel.IsViewerOpen && IsMediaFullScreen(ScreenshotViewer)) LeaveMediaFullScreen();
                 Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForViewer));
+            }
         };
     }
+
+    /// <summary>The install drive, size and PC summary, loading; the side panel waits a moment for them before it slides in.</summary>
+    private System.Threading.Tasks.Task? _backgroundLoads;
+
+    private void LoadDetailsInBackground() =>
+        _backgroundLoads = System.Threading.Tasks.Task.WhenAll(
+            _viewModel.LoadInstallDriveAsync(), _viewModel.LoadInstallSizeAsync(), _viewModel.LoadPcSummaryAsync());
 
     /// <summary>Left and Right step through the screenshots, Esc closes the viewer, not the page.</summary>
     private void OnViewerPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -85,6 +96,13 @@ public partial class GameDetailsDialog : Window
             return;
         }
         if (!_viewModel.IsViewerOpen) return;
+        // Full screen, Esc (or B) leaves full screen first; F, or the controller's View, goes in and out.
+        if (e.Key == System.Windows.Input.Key.F || (e.Key == System.Windows.Input.Key.Escape && IsMediaFullScreen(ScreenshotViewer)))
+        {
+            ToggleScreenshotFullScreen();
+            e.Handled = true;
+            return;
+        }
         var command = e.Key switch
         {
             System.Windows.Input.Key.Escape => _viewModel.CloseViewerCommand,
@@ -97,10 +115,37 @@ public partial class GameDetailsDialog : Window
         e.Handled = true;
     }
 
-    /// <summary>A click on the dark around the picture closes the viewer; a click on the picture or a button doesn't.</summary>
+    /// <summary>
+    /// The button went down on the dark around the picture. Only then does letting go there close the viewer: a double-click
+    /// that takes the picture out of full screen can let go over the dark, once the window is back to its size.
+    /// </summary>
+    private bool _pressedOnViewerDark;
+
+    private void ScreenshotViewer_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        _pressedOnViewerDark = ReferenceEquals(e.OriginalSource, ScreenshotViewer);
+
+    /// <summary>A click on the dark around the picture closes the viewer (not in full screen); a click on the picture or a button doesn't.</summary>
     private void ScreenshotViewer_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, ScreenshotViewer)) _viewModel.CloseViewerCommand.Execute(null);
+        bool pressedOnDark = _pressedOnViewerDark;
+        _pressedOnViewerDark = false;
+        if (pressedOnDark && ReferenceEquals(e.OriginalSource, ScreenshotViewer) && !IsMediaFullScreen(ScreenshotViewer)) _viewModel.CloseViewerCommand.Execute(null);
+    }
+
+    /// <summary>A double-click on the picture fills the screen with it, or puts it back, as a trailer's does.</summary>
+    private void ScreenshotImage_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount != 2) return;
+        ToggleScreenshotFullScreen();
+        e.Handled = true;
+    }
+
+    private void OnScreenshotFullScreenClick(object sender, RoutedEventArgs e) => ToggleScreenshotFullScreen();
+
+    private void ToggleScreenshotFullScreen()
+    {
+        if (IsMediaFullScreen(ScreenshotViewer)) LeaveMediaFullScreen();
+        else EnterMediaFullScreen(ScreenshotViewerParts);
     }
 
     /// <summary>Into the viewer on Next when it opens, so the keyboard and the controller are in it; back to the screenshot's tile when it closes.</summary>
@@ -189,7 +234,7 @@ public partial class GameDetailsDialog : Window
     {
         get
         {
-            // Closed with a trailer full screen: the size from before it, not the screen's.
+            // Closed with a screenshot or trailer full screen: the size from before it, not the screen's.
             double width = Math.Round(_sizeBeforeClosedFullScreen?.Width ?? ActualWidth), height = Math.Round(_sizeBeforeClosedFullScreen?.Height ?? ActualHeight);
             if (width <= 0 || height <= 0) return null;
             return width == _defaultWidth && height == _defaultHeight ? null : (width, height);

@@ -46,7 +46,7 @@
         <!-- One Tab stop (views:FocusGroup): Tab lands on the page you are on, Up and Down move through the rest. -->
         <Border Grid.Column="0" views:FocusGroup.IsGroup="True" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" 
                 BorderThickness="0,0,1,0" Width="{Binding SidebarWidth}">
-            <!-- Not in the full-screen Library: only the games. -->
+            <!-- Not in Fullscreen mode: only the games. -->
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
@@ -539,7 +539,9 @@
         <!-- The window's search (Ctrl+K), over everything including the sidebar. -->
         <views:GlobalSearchOverlay x:Name="SearchOverlay" Grid.ColumnSpan="2" Panel.ZIndex="200"/>
 
-        <!-- The Library dimmed behind Game Details shown as a card over the full-screen Library (MainWindow.FullScreen). -->
+        <!-- The Library dimmed behind Game Details shown as a card over Fullscreen mode (MainWindow.FullScreen). -->
         <Border x:Name="DialogDim" Grid.ColumnSpan="2" Panel.ZIndex="300" Background="{DynamicResource BrushScrim}" Visibility="Collapsed" IsHitTestVisible="False"/>
+        <!-- A side panel's picture as it slides in and out over the dim (SidePanelHost): drawn here, the slide is smooth. -->
+        <Canvas x:Name="PanelSlideLayer" Grid.ColumnSpan="2" Panel.ZIndex="310" IsHitTestVisible="False" ClipToBounds="True"/>
     </Grid>
 </Window>

@@ -136,8 +136,24 @@
     <SolidColorBrush x:Key="BrushScrim" Color="{StaticResource ColorScrim}"/>
     <!-- Only the alpha of an OpacityMask is read, so this opaque black is never seen as a color: it is the "fully there" end of a fade. -->
     <Color x:Key="ColorMask">#FF000000</Color>
+    <!-- A quarter of the way along a fade: the Showcase view's banner, just starting to show beside the game's name. -->
+    <Color x:Key="ColorMaskQuarter">#40000000</Color>
     <Color x:Key="ColorOverlayLine">#33FFFFFF</Color>
     <SolidColorBrush x:Key="BrushOverlayLine" Color="{StaticResource ColorOverlayLine}"/>
     <Color x:Key="ColorHighlight">#80FFC400</Color>
     <SolidColorBrush x:Key="BrushHighlight" Color="{StaticResource ColorHighlight}"/>
+
+    <!-- A controller's face buttons in their own colors, the same in every theme: Fullscreen mode's hints and
+         Settings' Controller card. Xbox's are lettered buttons in their colors with dark letters; PlayStation's are
+         shapes in their colors on a dark button. -->
+    <SolidColorBrush x:Key="BrushPadXboxA" Color="#5CB85C"/>
+    <SolidColorBrush x:Key="BrushPadXboxB" Color="#E05A52"/>
+    <SolidColorBrush x:Key="BrushPadXboxX" Color="#4A8FDB"/>
+    <SolidColorBrush x:Key="BrushPadXboxY" Color="#E9C440"/>
+    <SolidColorBrush x:Key="BrushPadXboxInk" Color="#111111"/>
+    <SolidColorBrush x:Key="BrushPadPlayStation" Color="#2A2C31"/>
+    <SolidColorBrush x:Key="BrushPadCross" Color="#8FB4E3"/>
+    <SolidColorBrush x:Key="BrushPadCircle" Color="#E77B7B"/>
+    <SolidColorBrush x:Key="BrushPadSquare" Color="#DE93C8"/>
+    <SolidColorBrush x:Key="BrushPadTriangle" Color="#63C7A6"/>
 </ResourceDictionary>

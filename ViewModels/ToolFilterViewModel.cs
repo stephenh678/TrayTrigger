@@ -29,6 +29,7 @@ public sealed class ToolFilterViewModel : FilterFlyoutViewModel
 
         // Each a yes/no fact, so the opposite is a real question, as it is for games.
         AddTo(_settings, "status:favorite", "Favorite", c => c.IsFavorite, "Not a favorite");
+        AddTo(_settings, "status:fullscreen", "Shows in Fullscreen mode", c => c.ShowInFullScreen, "Not in Fullscreen mode");
         AddTo(_settings, "status:hotkey", "Has a hotkey", c => c.HasHotkey, "No hotkey");
         AddTo(_settings, "status:admin", "Runs as administrator", c => c.RunAsAdmin, "Doesn't run as administrator");
         AddTo(_settings, "status:startswithgames", "Starts with games", c => c.StartsWithGames, "Doesn't start with games");

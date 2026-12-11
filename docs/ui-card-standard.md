@@ -7,6 +7,7 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 ## Pages and dialogs
 
 - A page's title and the line under it are `PageTitle` and `PageSubtitle`; a dialog window's title is `DialogTitle`.
+  Game Details and Edit Tool have the name large over their picture (a game's banner, a tool's icon) instead. *(test)*
 - A page's header has one shape: the title line holds the title (and a count beside it, as on the Library and Tools)
   with the page's action or status on its right; the subtitle runs under them across the width. *(test)*
 - A split button (Game Details' Play, the Library's Add Game, Tools' Add Tool) is `SplitAccentHalf` beside

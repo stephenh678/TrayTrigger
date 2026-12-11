@@ -61,6 +61,14 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
 10. **Library tiering.** Says which unplayed games to move off the SSD and opens the launcher's own move
     option.
 
+## Done in 2.1.1-beta.1 (2026-12-06)
+
+- **Recent searches in Search everything.** The last five results chosen, listed while the box is empty; Clear Recent, and Settings > General turns it off.
+- **Right-click on a game or tool result in Search everything.** A short menu: Play, Play Without Changes, Game Details, Edit Game, Favorite and Open File Location for a game; Launch, Edit Tool, Favorite, Run as Administrator and Open File Location for a tool. Nothing that removes or renames; settings cards have none.
+- **Get in touch on About.** A Feedback tab with one card: Ask, Report a problem (versions filled in, with Copy Diagnostic Info and Save Report beside it), Suggest an idea and Star on GitHub. The Online and Diagnostics & Storage cards are gone. Report a Problem is also on Overview.
+- **Keep a launcher out of the way** (see above): the EA app, Ubisoft Connect, Rockstar and Amazon Games windows are minimized while a game starts.
+- Options for what comes next are in `docs/roadmap-2026-12-review.md`.
+
 ## Planned for 2.1.0-beta.2 (added 2026-11-29)
 
 - **Game Details Media tab.** **Built** (2026-11-29): Steam's trailers (one row, Show All) and screenshots (eight, Show All,
@@ -82,7 +90,7 @@ Released as 1.7.6: Game Details is the page for each game (header with Play and 
   player (error 153 referrer blocks, needs video IDs) nor yt-dlp + ffmpeg downloads (heavy; LaunchBox broke on Steam's
   change and fixed it only in 13.27, May 2026).
 
-- **Keep a launcher TrayTrigger starts out of the way.** **Held** (2026-11-29, owner's call): not needed now. Battle.net, the
+- **Keep a launcher TrayTrigger starts out of the way.** **Done** (2.1.1-beta.1, 2026-12-06): built as planned below, on the existing "Keep game launchers minimized" setting (no per-game checkbox, owner's call) for the EA app, Ubisoft Connect, the Rockstar Games Launcher and the Amazon Games app. Battle.net is left out: its launch retries and Play-tab fallback need its window, and it has its own setting. Earlier, **held** (2026-11-29, owner's call): not needed now. Battle.net, the
   one that popped up for the owner, has its own setting for it (Battle.net settings, "When I launch a game": minimize to the
   system tray), which covers it with no code. Revisit only if another launcher keeps popping up. The plan, kept for then:
   Steam (`-silent`), Epic (`silent=true`) and GOG Galaxy

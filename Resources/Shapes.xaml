@@ -10,6 +10,9 @@
     <CornerRadius x:Key="RadiusControl">6</CornerRadius>
     <!-- Cards, panels and menus. -->
     <CornerRadius x:Key="RadiusCard">8</CornerRadius>
+    <!-- A side panel as a floating sheet (Game Details, Edit Tool): its sheet's corners, its window cut to match and its
+         picture clipped to match as it slides (SidePanelHost's Corner), so nothing changes shape as one takes over. -->
+    <CornerRadius x:Key="RadiusWindow">8</CornerRadius>
     <!-- The cover art inside a game card, clipped to this. One pixel less than RadiusCard (the card's border), so
          the art meets the card's outline exactly. A theme that sets nothing for it gets that: its card, less 1. -->
     <CornerRadius x:Key="RadiusPoster">7</CornerRadius>

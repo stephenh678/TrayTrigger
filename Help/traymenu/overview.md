@@ -1,6 +1,6 @@
 # How the tray menu works
 
-Right-clicking the TrayTrigger tray icon opens a menu built fresh from your library each time, using these preferences to decide what shows and in what order. Left-clicking the icon shows or hides the window, unless you turn on "Left-click on the tray icon opens the game menu", in which case both clicks open the menu. Double-clicking always opens the window. Ctrl+Alt+T opens the same menu by the tray icon from anywhere, with the search box ready; change or clear it under Settings > General > Open Tray Menu Hotkey. Pointing at the icon shows what is playing, or, when nothing is, the hotkey that shows or hides the window.
+Right-clicking the TrayTrigger tray icon opens a menu built fresh from your library each time, using these preferences to decide what shows and in what order. Left-clicking the icon shows or hides the window, unless you turn on "Left-click on the tray icon opens the game menu", in which case both clicks open the menu. Double-clicking always opens the window. Ctrl+Alt+T opens the same menu by the tray icon from anywhere, with the search box ready; change or clear it under Settings > Controls > Hotkeys. Pointing at the icon shows what is playing, or, when nothing is, the hotkey that shows or hides the window.
 
 ## Search
 
@@ -53,7 +53,7 @@ Right-clicking the TrayTrigger tray icon opens a menu built fresh from your libr
 
 ## Shortcuts at the bottom
 
-Library opens the window on the library, Full-Screen Library opens it full screen for a TV or a handheld (see the general overview), Scan for Games runs a scan straight away, Settings opens the window on Settings, and Exit TrayTrigger quits the app immediately (unlike Exit TrayTrigger in the sidebar, which asks first).
+Library opens the window on the library, Fullscreen Mode opens it in Fullscreen mode for a TV or a handheld (see the general overview), Scan for Games runs a scan straight away, Settings opens the window on Settings, and Exit TrayTrigger quits the app immediately (unlike Exit TrayTrigger in the sidebar, which asks first).
 
 ## What never shows
 

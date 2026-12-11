@@ -18,7 +18,8 @@ public sealed class ToolCardViewModel : ViewModelBase
         Tool = tool;
         LaunchCommand = new RelayCommand(() => owner.Launch(this));
         ToggleFavoriteCommand = new RelayCommand(() => owner.ToggleFavorite(this));
-        EditCommand = new RelayCommand(() => owner.Edit(this));
+        ToggleShowInFullScreenCommand = new RelayCommand(() => owner.ToggleShowInFullScreen(this));
+        EditCommand = new RelayCommand(() => owner.EditFromMenu(this));
         RenameCommand = new RelayCommand(() => owner.Rename(this));
         ChangeCategoryCommand = new RelayCommand(() => owner.ChangeCategory(this));
         ChangeIconCommand = new RelayCommand(() => owner.ChangeIcon(this));
@@ -42,6 +43,8 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// <summary>A .bat, .cmd or .ps1 script (a kind of program here: it has a file location and can run as administrator).</summary>
     public bool IsScript => ToolCatalog.IsScript(Tool);
     public bool IsFavorite => Tool.IsFavorite;
+    /// <summary>Shown on the full-screen Library's Apps tab (Show in Full Screen in its right-click menu).</summary>
+    public bool ShowInFullScreen => Tool.ShowInFullScreen;
     public bool RunAsAdmin => Tool.RunAsAdmin && IsProgram;
     public bool StartsWithGames => ToolCatalog.StartsWithGames(Tool);
     public bool ClosesForGames => ToolCatalog.ClosesForGames(Tool);
@@ -91,6 +94,9 @@ public sealed class ToolCardViewModel : ViewModelBase
     }
     public bool HasHotkey => HotkeyDisplay.Length > 0;
 
+    /// <summary>It was just opened: what shows when it was last used follows (the Showcase's facts, the List's Last Used).</summary>
+    internal void NotifyUsed() => OnPropertyChanged(nameof(LastUsedDisplay));
+
     /// <summary>The tool has a hotkey, and Windows refused it at the last registration: another app holds that key.</summary>
     public bool IsHotkeyInactive
     {
@@ -115,6 +121,7 @@ public sealed class ToolCardViewModel : ViewModelBase
 
     public ICommand LaunchCommand { get; }
     public ICommand ToggleFavoriteCommand { get; }
+    public ICommand ToggleShowInFullScreenCommand { get; }
     public ICommand EditCommand { get; }
     public ICommand RenameCommand { get; }
     public ICommand ChangeCategoryCommand { get; }
@@ -126,7 +133,8 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// <summary>Re-reads the icon and the program's presence, and refreshes every binding.</summary>
     public void Refresh()
     {
-        IconImage = IconExtractorService.LoadBitmapSafely(Tool.IconPath, decodePixelWidth: 64);
+        // 128 wide: sharp on Fullscreen mode's tiles, and drawn smaller everywhere else.
+        IconImage = IconExtractorService.LoadBitmapSafely(Tool.IconPath, decodePixelWidth: 128);
         RefreshState();
     }
 

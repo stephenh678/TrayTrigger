@@ -1,6 +1,6 @@
 # The window, the tray icon and hotkeys
 
-TrayTrigger lives in the system tray. The window is for setting things up; day to day, the tray icon and hotkeys are all you need. These options are under Settings > General, apart from the three about launching a game, which are under Settings > Launching > Launching Games.
+TrayTrigger lives in the system tray. The window is for setting things up; day to day, the tray icon and hotkeys are all you need. These options are under Settings > General, apart from the three about launching a game, which are under Settings > Launching > Launching Games, and the hotkeys, which are under Settings > Controls.
 
 ## Closing and exiting
 
@@ -19,7 +19,7 @@ TrayTrigger lives in the system tray. The window is for setting things up; day t
 These three are under Settings > Launching > Launching Games.
 
 - **Minimize to system tray when launching a game** hides the window as a game starts, so it never covers the game.
-- **Keep game launchers minimized when launching a game** asks Steam, GOG Galaxy and Epic to start quietly, so only the game opens. See How a game is launched.
+- **Keep game launchers minimized when launching a game** asks Steam, GOG Galaxy and Epic to start quietly, and minimizes the windows of the EA app, Ubisoft Connect, the Rockstar Games Launcher and the Amazon Games app while the game starts, so only the game opens. See How a game is launched.
 - **Show a launch popup by the tray icon** shows a small popup by the clock when a game is started from the tray or a hotkey: what it is waiting for, and the reason if the launch fails. See How the tray menu works.
 
 ## Moving around with the keyboard
@@ -53,9 +53,20 @@ In the Poster Grid, Extra Large and Compact Icons views, Tab to the games, then:
 
 The Details List is a list: Up and Down move a row, and Enter and Ctrl+Enter work the same.
 
+## The Showcase view
+
+The fifth view button at the top of the Library (after Details List) is **Showcase**: the selected game's hero banner across the top, over your theme's picture, with its name, where it's from, **Play**, **Game Details** and **...** (the game's right-click menu), and how long you've played it. Your games run in a strip along the bottom: every game the tab, search and filters show, in the sort you chose, so the strip is always the whole tab. Scroll it with the mouse wheel or the arrows at its ends.
+
+- **A click** on a poster picks that game; a click on the game already picked, or a double-click, opens Game Details. Right-click is the game's menu, as on a card.
+- **Left** and **Right** move along the strip, **Home** and **End** go to its ends, and **Up** goes to Play. **Down** from Play goes back to the strip. **Enter** opens Game Details and **Ctrl+Enter** plays.
+- In a small window the store line and the facts go first, so the strip keeps its room.
+- **Game Details** slides in from the right as a sheet down the side of the window, its corners rounded and its shadow on the Library, which is dimmed beside it; the other views open it as a dialog. It starts at half the window's width: drag its left edge to make it wider or narrower, and it opens at that width next time. Play has the focus, so Enter, or the controller's A, plays. **Left** with nothing further left, Esc, the controller's B, Close or a click on the Library beside it slides it away. The controller's **LT** and **RT** (L2 and R2) show the game before or after it in the strip, without closing it (in Fullscreen mode's grid of every game, the one before or after it there); at the first or last game they do nothing.
+
+A game with no hero banner shows its poster, blurred, behind its name. The banner is looked for as Game Details looks for it (see Artwork).
+
 ## Using a game controller
 
-Turn on **Use a game controller in the Library** in Settings > Library & Art > Library View. An Xbox controller, a PlayStation controller (DualShock 4, DualSense, DualSense Edge; wired or Bluetooth), or a handheld's built-in controls (ROG Ally, Legion Go and the like), then moves around the Library and Game Details, and the windows they open:
+Turn on **Use a game controller in the Library** in Settings > Controls > Controller. An Xbox controller, a PlayStation controller (DualShock 4, DualSense, DualSense Edge; wired or Bluetooth), or a handheld's built-in controls (ROG Ally, Legion Go and the like), then moves around the Library and Game Details, and the windows they open:
 
 - **D-pad or left stick** - move between games, in any view. Hold it to keep moving. The first press, when no game is picked, goes to the game you were last on, or the first.
 - **A** - open the game's Game Details. In Game Details, or on a button, it presses the button that is outlined.
@@ -63,37 +74,48 @@ Turn on **Use a game controller in the Library** in Settings > Library & Art > L
 - **X** - play the game that is outlined.
 - **Menu** (the button with three lines) - the game's right-click menu. Move through it with the D-pad, A to choose, B to close.
 - **LB and RB** - the previous and next category tab.
+- **Y** - search: puts the cursor in the search box and opens Windows' touch keyboard. B goes back to the games, and the keyboard closes as you leave the box.
 
-**Up from the top row of games** goes to the bar above them: Filters, Sort, the view buttons, the search box and the category tabs. There the D-pad moves to the next control that way, and A presses a button or opens Sort; Down from the bar, or B, goes back to the games. Up again goes back to the control you used last. Holding Up to scroll to the top of your games stops on the top row; press Up again to go on into the bar. Add Game, Add Folder and Scan for Games aren't reached from the controller: they open Windows' own file pickers, which a controller can't use.
+**Up from the top row of games** goes to the bar above them: Filters, Sort, the view buttons, the search box and the category tabs (and, in Fullscreen mode, Power). There the D-pad moves to the next control that way, and A presses a button or opens Sort; Down from the bar, or B, goes back to the games. Up again goes back to the control you used last. Holding Up to scroll to the top of your games stops on the top row; press Up again to go on into the bar. Add Game, Add Folder and Scan for Games aren't reached from the controller: they open Windows' own file pickers, which a controller can't use.
 
 - **Filters** - A opens the list. The D-pad moves through it, A ticks a filter (press again to exclude, again to clear), and B closes it.
 - **Sort** - A opens it. The D-pad moves through the orders, A chooses one, and B closes it as it was.
-- **The search box** can be reached, but typing in it needs a keyboard, or Windows' touch keyboard on a handheld.
+- **The search box** - Y goes straight to it and opens Windows' touch keyboard, which goes again once you leave the box. A keyboard works too.
 
-On a PlayStation controller, Cross is A, Circle is B, Square is X, Options is Menu, and L1 and R1 are LB and RB.
+On a PlayStation controller, Cross is A, Circle is B, Square is X, Triangle is Y, Options is Menu, and L1 and R1 are LB and RB.
+
+The same card, **Settings > Controls > Controller**, shows whether a controller is connected, which kind, and a picture of it with what each button does in the Library. It checks again every two seconds while the card is on screen.
 
 Game Details opens with Play selected, so A on a game and A again plays it. There the D-pad moves to the next button in that direction, and A presses it: Play, the tabs, the ... menu. On a drop-down, such as Performance Profile, A opens it, the D-pad moves through it, A chooses and B closes it as it was. Typing in its Settings tab still needs a keyboard, or Windows' touch keyboard on a handheld, and the controller passes over its Browse..., Choose image and New script buttons (they open Windows' own file pickers, which a controller can't use) and its hotkey box (it would record the controller's moves as the hotkey). When there is more of the page below or above, Up and Down scroll it until the next control is on screen, so text with nothing to press is read on the way.
 
 What it doesn't do:
 
 - **Nothing is read while a game, or any other program, is in front.** The controller is read only while the Library, Game Details or a window they opened (Change Category, Change Collections, a prompt) is the window in front, so a press in a game never reaches TrayTrigger. A button already held when TrayTrigger comes to the front does nothing until it is let go.
-- **It only moves around TrayTrigger.** It sends nothing to Windows or to other programs, and it doesn't stop Steam, Game Bar or a handheld's own software from seeing the controller too. Nothing is sent to a PlayStation controller either: its lights, rumble and mode are left as they are.
+- **It only moves around TrayTrigger.** Beyond asking Windows to show its touch keyboard (Y), it sends nothing to Windows or to other programs, and it doesn't stop Steam, Game Bar or a handheld's own software from seeing the controller too. Nothing is sent to a PlayStation controller either: its lights, rumble and mode are left as they are.
 - **The sidebar, other pages** (Tools, Play Stats, Activity, System, Settings, About) **and the tray menu** still need a mouse, touch or the keyboard. The D-pad never leaves the Library for the sidebar.
-- **Handhelds in a mouse mode.** A handheld set to make its controls work as a mouse and keyboard (a "desktop mode") may not appear to Windows as a controller, and then this setting has nothing to read; in that mode the D-pad may already work as the arrow keys above. Switch the handheld to its controller (gamepad) mode to use this setting.
+- **Handhelds in a mouse mode.** A handheld set to make its controls work as a mouse and keyboard may not appear to Windows as a controller, and then this setting has nothing to read; in that mode the D-pad may already work as the arrow keys above. Switch the handheld to its controller (gamepad) mode to use this setting.
 
-## Full-screen Library
+## Fullscreen mode
 
-For a TV or a handheld: the window fills the screen and shows only your games, as Extra Large posters with bigger text, and the controller works whether or not its setting is on. Turn it on from:
+For a TV or a handheld: the window fills the screen and shows only your games, in the Showcase view with bigger text, and the controller works whether or not its setting is on. Desktop mode is the usual window, with the sidebar and every page. Switch to Fullscreen mode from:
 
-- **The tray menu** - Full-Screen Library.
-- **The Library** - the full-screen button at the right end of the bar above your games (it also takes you back).
+- **The tray menu** - Fullscreen Mode.
+- **The Library or Tools** - the Fullscreen mode button at the right end of the bar above your games or tools (the Library's also takes you back to Desktop mode).
 - **F11**, on any page.
 - **The controller's View button** (the two squares; Create on a PlayStation controller), in the Library, when Use a game controller in the Library is on.
-- **A shortcut to TrayTrigger.exe with `--couch`** - starts TrayTrigger in it, or, when TrayTrigger is already running in the tray, switches it to it.
+- **A shortcut to TrayTrigger.exe with `--fullscreen`** - starts TrayTrigger in it, or, when TrayTrigger is already running in the tray, switches it to it. A shortcut with `--couch`, its old name, still works.
 
-Game Details opens over it as a card, with the Library dimmed behind it and no window title bar; Close, Esc or the controller's B closes it. When you start a game, TrayTrigger stays on screen (it doesn't hide to the tray, as it does from the window) until the game's own window covers it, and when the game exits it comes back to the front full screen, so the TV never shows the desktop. A launcher that opens a window of its own, such as one asking you to sign in, still shows on top. Leave it with F11, View, the same button, or by going to another page: the window comes back as it was, with your own view and text size (neither is changed while it's on).
+In Fullscreen mode the banner fills the screen behind one row at the top: the category and collection tabs, then Search, Power and the time. The search, sort and view bar shows only while you search (Search, or Y). Press Search, Y or Ctrl+F again to close it (this clears the search); it also goes when you leave it with its box empty. The Showcase strip puts the games you played last first, and Fullscreen mode starts on the one you played last. On All Games it shows only those played in the last 30 days (at least 8, at most 20), then an **All N games** poster: it opens every game as Extra Large posters, in the Library's sort (change it with Sort in the bar above it). B, or Esc, goes back to the strip. The other tabs show all their games, most recently played first. From the strip, **Up** goes to Play, Game Details and ..., and Up again to the bar above; **X** plays and **Menu** opens the game's menu there too. You can pick another view from the bar's view buttons; it is kept, as one picked in the window is.
 
-What it doesn't do: the sidebar, Add Game and the other pages stay desktop things, and there is no on-screen keyboard (typing in the search box needs a keyboard, or Windows' touch keyboard on a handheld).
+Game Details slides in from the right over it, as in the Showcase view, with the Library dimmed beside it. A again plays, LT and RT (L2 and R2) show the game before or after, and Left, B, Esc, Close or a click beside it slides it away. When you start a game, TrayTrigger stays on screen (it doesn't hide to the tray, as it does from the window) until the game's own window covers it, and when the game exits it comes back to the front in Fullscreen mode, so the TV never shows the desktop. A launcher that opens a window of its own, such as one asking you to sign in, still shows on top. Leave it with F11, View, the same button, or by going to another page: the window comes back as it was, with your own view and text size (neither is changed while it's on).
+
+Along the bottom, **hints** show what the buttons do where you are: on the games, in the bar above them, or in a menu. They follow what you used last. After a controller press they show its buttons (Xbox letters, or PlayStation shapes), after a key they show the keys (Ctrl+F search, Ctrl+Enter play, Enter details, F11 Desktop mode), and they stay as they were after the mouse or a touch, so they are always there (the keys until you use either). The game you point at with the mouse is the one selected, so the controller or the keys carry on from there. While you use the controller or the keys, a game under the resting pointer doesn't light up; only the selected one does, until the mouse moves again. While you use the controller, **LB** and **RB** (L1 and R1) sit either side of the category tabs.
+
+If any tool is set to **Show in Fullscreen Mode** (its right-click menu on the Tools page), an **Apps** tab comes after the game tabs. It shows them as the games' Showcase does: the picked app's icon large and soft behind its name, **Launch** and when you last opened it from TrayTrigger, and a strip of your apps along the bottom, the ones opened last first; it starts on the one you opened last. The buttons work as they do on a game: Left and Right move along the strip, Up goes to Launch, **X** (Square) starts the app, **Y** searches, LB and RB change tabs, and **Menu** (Options), the **...** beside Launch or a right-click opens the app's menu (the one it has on the Tools page). **A**, Enter, a click on the picked app or Edit Tool... in its menu opens its **Edit Tool**, which slides in from the right as Game Details does: Launch has the focus (A twice launches), over the app's settings; LT and RT show the app before or after, and Left, B or a click beside it slides it away (asking first if you changed something and didn't save). An app you start opens maximized to fill the screen. A splash screen or a sign-in box is left as it is, and an app's own full screen (such as a video's) is still up to the app. See Tools for how to choose them.
+
+At the top right are the **time** and a **Power** button: **Sleep**, **Restart...**, **Shut Down...** and **Switch to Desktop Mode**. Restart and Shut Down ask first. They are Windows' own: a program with unsaved work can still stop them.
+
+What it doesn't do: the sidebar, Add Game and the other pages stay desktop things. Game Details has no hints of its own. Y opens Windows' touch keyboard for the search box on a desktop PC as on a handheld; if Windows can't show it, typing needs a keyboard.
 
 ## Search and filter
 
@@ -103,9 +125,11 @@ Three ways to find something, named for what they do. A **filter** (Library, Too
 
 The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from any page, opens a search box over the window that looks in every place at once. Results are grouped: Games, Tools, then the cards of Settings, System and About, one line for Activity & History when its entries match, and Play Stats: the page itself for words such as "stats" or "playtime", and a game you've played ("Elden Ring in Play Stats"), which opens on that game's All Time.
 
-- Up and Down pick a result and Enter or a click opens it. A game opens its Game Details; a tool is shown on the Tools page, outlined; a setting, system or About card is shown on its page and tab, outlined, with your words marked; the Activity line opens Activity & History with the filter set.
+- Up and Down pick a result and Enter or a click opens it. A game opens its Game Details (over the Showcase, it is picked in the strip first); a tool is shown on the Tools page, outlined; a setting, system or About card is shown on its page and tab, outlined, with your words marked; the Activity line opens Activity & History with the filter set.
+- **Right-click** a game for Play, Play Without Changes, Game Details, Edit Game..., Add to Favorites and Open File Location, or a tool for Launch, Edit Tool..., Add to Favorites, Run as Administrator and Open File Location. They are the first commands of the Library's and the Tools page's own menus; nothing that removes or renames is here. Using one closes the search. A setting, system or About card has no menu: Enter or a click already takes you to it.
 - Each group shows the best few, so a settings card never pushes a game out of sight. When a game search finds more than five, the last line, "Show all 8 games matching ...", opens the Library with that word in its filter box.
 - Every word you type must be in the game's or tool's name or category, or in the card. Hidden games and tools you have turned off are not listed.
+- With the box empty it lists the last five things you opened, newest first, under Recent. Enter or a click opens one as if you had searched for it. **Clear Recent** empties the list, and **Remember recent searches** in Settings > General turns it off and forgets it. A game, tool or card that has gone is left out. The list stays on this PC.
 - Esc, a click outside the box, or Ctrl+K again closes it. Ctrl+K does nothing while a hotkey is being recorded.
 
 ### Searching the pages
@@ -122,7 +146,7 @@ Settings, About and System each have a search box beside their tabs. Type a word
 
 ## This Install
 
-On About's Overview tab, This Install sums up what TrayTrigger is set to do on this PC (what TrayTrigger can do is on the Key Features tab): its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The last row copies or saves the diagnostic report for a bug report (see Reading the log and reporting a problem).
+On About's Overview tab, This Install sums up what TrayTrigger is set to do on this PC (what TrayTrigger can do is on the Key Features tab): its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The diagnostic report for a bug report, with Copy Diagnostic Info and Save Report..., is on the Feedback tab (see Reading the log and reporting a problem).
 
 ## Window sizes
 
@@ -136,14 +160,16 @@ Game Details (which holds Edit Game on its Settings tab), Edit Tool, Scan for Ga
 
 ## TrayTrigger's own hotkeys
 
-Each works from anywhere in Windows, with the window open or hidden.
+Each works from anywhere in Windows, with the window open or hidden. Change them in Settings > Controls > Hotkeys.
 
 - **Show / Hide Window**, Ctrl+Alt+G unless you change it.
 - **Open Tray Menu**, Ctrl+Alt+T: the tray menu by the tray icon, ready to type a search.
 - **Suspend / Resume Game**, Ctrl+Alt+P: freezes the game you're playing, and resumes it. See Suspend and resume a game.
 - **Launch Last Played Game**, Ctrl+Alt+L: plays the game you played most recently, the same as its Play button, or brings it forward if it's already running.
 
-Games and tools can each have a launch hotkey of their own, set in Edit Game and Edit Tool.
+Games and tools can each have a launch hotkey of their own, set in Edit Game and Edit Tool. Settings > Controls > Game and Tool Hotkeys lists them all, and Edit beside one opens it at its hotkey.
+
+Settings > Controls > Keyboard & Mouse lists the clicks and keys that don't change: the tray icon's clicks, the game card's clicks, adding, launching and selecting tools on the Tools page, Ctrl+F, Ctrl+K and the rest.
 
 ## Setting a hotkey
 

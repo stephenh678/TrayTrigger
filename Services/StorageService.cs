@@ -481,6 +481,7 @@ public class StorageService : IProfileSnapshotStore
             tool.IconPath ??= string.Empty;
             tool.Hotkey ??= string.Empty;
             tool.Category ??= LibraryConstants.Uncategorized;
+            tool.ExtraCategories ??= new List<string>();
             clean.Add(tool);
         }
         return clean;

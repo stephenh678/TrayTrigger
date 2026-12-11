@@ -55,8 +55,6 @@ public class LinksLandOnTheSettingTests
     public void TheAboutLinks_ShowTheSetting_NotJustTheTab()
     {
         string about = Read("Views/AboutView.xaml");
-        Assert.Contains("Command=\"{Binding ShowHotkeySettingsCommand}\"", about);
-        Assert.Contains("Command=\"{Binding OpenDiagnosticsSettingsCommand}\"", about);
         // This Install: each figure opens the card that changes it.
         foreach (var command in new[] { "ShowUpdateSettingsCommand", "ShowSystemTweaksCommand", "ShowGameProfilesCommand",
                                         "ShowLauncherSettingsCommand", "ShowToolSettingsCommand", "ShowScriptSettingsCommand" })

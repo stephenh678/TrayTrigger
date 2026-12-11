@@ -15,6 +15,9 @@ public sealed class XInputReader
     public const ushort DPadUp = 0x0001, DPadDown = 0x0002, DPadLeft = 0x0004, DPadRight = 0x0008;
     public const ushort Start = 0x0010, Back = 0x0020, LeftShoulder = 0x0100, RightShoulder = 0x0200;
     public const ushort A = 0x1000, B = 0x2000, X = 0x4000, Y = 0x8000;
+    // The triggers, as two of the bits XInput leaves unused: pulled at least halfway counts as pressed.
+    public const ushort LeftTrigger = 0x0400, RightTrigger = 0x0800;
+    private const byte TriggerPressed = 128;
 
     private const uint ErrorSuccess = 0;
     private const int Slots = 4;
@@ -74,6 +77,8 @@ public sealed class XInputReader
             }
             any = true;
             buttons |= state.Gamepad.Buttons;
+            if (state.Gamepad.LeftTrigger >= TriggerPressed) buttons |= LeftTrigger;
+            if (state.Gamepad.RightTrigger >= TriggerPressed) buttons |= RightTrigger;
             if (lx == 0 && ly == 0 && (Math.Abs((int)state.Gamepad.ThumbLX) > 8000 || Math.Abs((int)state.Gamepad.ThumbLY) > 8000))
             {
                 lx = state.Gamepad.ThumbLX;

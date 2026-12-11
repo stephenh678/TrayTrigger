@@ -38,47 +38,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- A tab as a word with a line under it while it is the one on show (Tag is true): quieter than a boxed segmented control. -->
-        <Style x:Key="UnderlineTabButton" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
-            <!-- In the Overview / Settings strip (views:FocusGroup), Tab lands on the tab you're on. -->
-            <Setter Property="views:FocusGroup.IsCurrent" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
-            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeSubhead}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Tag" Value="False"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="line" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="2,8,2,8" Margin="0,0,0,-1" Background="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
-                            </Trigger>
-                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
-                                <Setter TargetName="line" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                            </DataTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <!-- The tab on show says so to a screen reader too, since a Button has no selected state of its own. -->
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                    <Setter Property="AutomationProperties.ItemStatus" Value="selected"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- A figure in the header: a small label over a value. -->
-        <Style x:Key="HeroFigureLabel" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
-            <Setter Property="TextWrapping" Value="NoWrap"/>
-        </Style>
+        <!-- UnderlineTabButton and HeroFigureLabel are in App.xaml: Edit Tool's header uses them too. -->
         <Style x:Key="DetailLabel" TargetType="TextBlock">
             <Setter Property="Width" Value="96"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
@@ -530,8 +490,11 @@
                     <StackPanel>
                         <!-- The words below come from Steam, or from RAWG when a key is set: where they came from, how fresh they are and how to
                              change that are said here, in the card they are about, and not in a row of their own. -->
-                        <DockPanel Margin="0,0,0,6" LastChildFill="True">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- The title, then when it was updated and where from beside it; in a narrow card (the side panel) they go
+                             under the title rather than squeezing it, as the PC System Requirements card does. -->
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="About the Game" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,4"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
                                 <TextBlock Text="{Binding LastUpdatedCaption}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                            VerticalAlignment="Center" Margin="0,0,6,0" TextTrimming="CharacterEllipsis"
                                            Visibility="{Binding ShowFreshness, Converter={StaticResource BoolToVis}}"/>
@@ -568,8 +531,7 @@
                                     </Button.ContextMenu>
                                 </Button>
                             </StackPanel>
-                            <TextBlock Text="About the Game" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
-                        </DockPanel>
+                        </WrapPanel>
                         <TextBlock Text="{Binding ShortDescription}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
                                    TextWrapping="Wrap" LineHeight="20"/>
                         <!-- Required RAWG attribution: an active link wherever RAWG data is shown. -->
@@ -606,7 +568,7 @@
                                     <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBadge}" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                 </StackPanel>
                             </Button>
-                            <TextBlock Text="Latest Developer News &amp; Patch Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Latest Developer News &amp; Patch Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         </DockPanel>
 
                         <!-- The news items are one Tab stop; the arrow keys move between them. -->
@@ -670,10 +632,12 @@
                         </Style>
                     </Border.Style>
                     <StackPanel>
-                        <!-- The switch first, so it keeps its width and the title is what wraps when the card is narrow.
-                             The same segmented switch as the System and About pages, so the list showing is the lit one. -->
-                        <DockPanel Margin="0,0,0,10" LastChildFill="True">
-                            <Border DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <!-- The title, then the switch beside it; in a narrow card (the side panel) the switch goes under the
+                             title rather than squeezing it. The same segmented switch as the System and About pages, so the list
+                             showing is the lit one. -->
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="PC System Requirements" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,4"/>
+                            <Border Margin="0,0,0,4" VerticalAlignment="Center"
                                     Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusControl}" Padding="2">
                                 <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
@@ -683,8 +647,7 @@
                                             Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingRecommendedReqs}"/>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="PC System Requirements" Style="{StaticResource CardTitle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                        </DockPanel>
+                        </WrapPanel>
 
                         <!-- Steam's lines as rows, like the Details card: the label, the text, then this PC's part and,
                              only where the PC is sure to fall short, a warning. Never a "meets it": see SystemRequirements. -->
@@ -969,15 +932,12 @@
 
         <!-- ============================================================== -->
         <!-- 4. BOTTOM BAR                                                  -->
-        <!-- The game's path on the Overview; on Settings the editor's status. Close alone, on every tab: edits in
+        <!-- On Settings the editor's status. Close alone, on every tab: edits in
              Settings are saved when you leave, by the Save / Don't Save / Cancel prompt (GameDetailsDialog.ConfirmLeave). -->
         <!-- ============================================================== -->
         <DockPanel Grid.Row="3">
             <Button Content="_Close" Click="CloseButton_Click" IsCancel="True" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0"/>
             <Grid>
-                <TextBlock Text="{Binding Game.ExecutablePath}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           ToolTip="{Binding Game.ExecutablePath}" Visibility="{Binding IsOverviewTab, Converter={StaticResource BoolToVis}}"/>
                 <!-- Status: a busy bar while a look-up or a script test runs, and the editor's message in the accent, or in the problem colour when it is a failure. -->
                 <DockPanel VerticalAlignment="Center" Margin="0,0,16,0" LastChildFill="True"
                            Visibility="{Binding IsSettingsTab, Converter={StaticResource BoolToVis}}">
@@ -1006,21 +966,29 @@
         <!-- 5. THE SCREENSHOT VIEWER                                       -->
         <!-- Over the whole page, edge to edge. The arrows (and the D-pad,   -->
         <!-- GamepadNavigator.TakesArrows) step through; Esc, B, Close or a  -->
-        <!-- click outside the picture shuts it. Tab stays inside it.        -->
+        <!-- click outside the picture shuts it. Tab stays inside it. Full   -->
+        <!-- Screen, F, View or a double-click fill the screen with it       -->
+        <!-- (GameDetailsDialog.MediaFullScreen.cs), the arrows still step.  -->
         <!-- ============================================================== -->
         <Grid x:Name="ScreenshotViewer" Grid.RowSpan="4" Margin="-20,-16" Background="{DynamicResource BrushScrim}"
               Visibility="{Binding IsViewerOpen, Converter={StaticResource BoolToVis}}"
               KeyboardNavigation.TabNavigation="Cycle" views:GamepadNavigator.TakesArrows="True"
+              PreviewMouseLeftButtonDown="ScreenshotViewer_PreviewMouseLeftButtonDown"
               MouseLeftButtonUp="ScreenshotViewer_MouseLeftButtonUp" AutomationProperties.Name="Screenshot viewer">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Button x:Name="ViewerCloseButton" Content="Close" Command="{Binding CloseViewerCommand}" Style="{StaticResource ModernOutlineButton}"
-                    Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
-                    HorizontalAlignment="Right" Margin="0,14,18,0"/>
-            <Image Grid.Row="1" Source="{Binding ViewerImage}" Stretch="Uniform" Margin="76,10,76,10" RenderOptions.BitmapScalingMode="HighQuality"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,18,0">
+                <Button x:Name="ViewerFullScreenButton" Content="Full Screen" Click="OnScreenshotFullScreenClick" Style="{StaticResource ModernOutlineButton}"
+                        Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
+                        Margin="0,0,8,0" ToolTip="Full screen (F, or double-click the picture)"/>
+                <Button x:Name="ViewerCloseButton" Content="Close" Command="{Binding CloseViewerCommand}" Style="{StaticResource ModernOutlineButton}"
+                        Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"/>
+            </StackPanel>
+            <Image x:Name="ScreenshotImage" Grid.Row="1" Source="{Binding ViewerImage}" Stretch="Uniform" Margin="76,10,76,10" RenderOptions.BitmapScalingMode="HighQuality"
+                   MouseLeftButtonDown="ScreenshotImage_MouseLeftButtonDown"/>
             <Button x:Name="ViewerPreviousButton" Grid.Row="1" Command="{Binding ViewerPreviousCommand}" Style="{StaticResource ModernOutlineButton}"
                     Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
                     Width="44" Height="44" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="18,0,0,0"
@@ -1033,7 +1001,7 @@
                     AutomationProperties.Name="Next screenshot" ToolTip="Next (Right arrow)">
                 <TextBlock Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeHeading}"/>
             </Button>
-            <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <StackPanel x:Name="ViewerCaptionPanel" Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <!-- On the dark viewer, so its track is the overlay's line colour. -->
                     <ProgressBar Style="{StaticResource LoadingBarCompact}" Margin="0,0,10,0" Background="{DynamicResource BrushOverlayLine}"
@@ -1042,7 +1010,7 @@
                                AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
                 <!-- The keys, as the trailer viewer shows its own. -->
-                <TextBlock Text="&#x2190; &#x2192; screenshot  ·  Esc close  ·  on a controller: D-pad, B" HorizontalAlignment="Center" Margin="0,4,0,0"
+                <TextBlock Text="&#x2190; &#x2192; screenshot  ·  F full screen  ·  Esc close  ·  on a controller: D-pad, View, B" HorizontalAlignment="Center" Margin="0,4,0,0"
                            FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextMuted}"/>
             </StackPanel>
         </Grid>
@@ -1065,9 +1033,13 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Button x:Name="TrailerCloseButton" Content="Close" Command="{Binding CloseTrailerViewerCommand}" Style="{StaticResource ModernOutlineButton}"
-                    Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
-                    HorizontalAlignment="Right" Margin="0,14,18,0"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,18,0">
+                <Button x:Name="TrailerFullScreenButton" Content="Full Screen" Click="OnTrailerFullScreenClick" Style="{StaticResource ModernOutlineButton}"
+                        Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"
+                        Margin="0,0,8,0" ToolTip="Full screen (F)"/>
+                <Button x:Name="TrailerCloseButton" Content="Close" Command="{Binding CloseTrailerViewerCommand}" Style="{StaticResource ModernOutlineButton}"
+                        Foreground="{DynamicResource BrushArtText}" BorderBrush="{DynamicResource BrushOverlayLine}"/>
+            </StackPanel>
             <!-- The trailer's page goes in here (GameDetailsDialog.Trailer.cs). Gone while the trailer can't be played, as
                  WebView2 takes the mouse over its whole area, see-through or not, and the message below has a button. -->
             <Border x:Name="TrailerHost" Grid.Row="1" Margin="76,10,76,10">

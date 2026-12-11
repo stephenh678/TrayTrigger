@@ -350,6 +350,27 @@ public static class DiagnosticReportService
 
     private static string WindowsLine()
     {
+        var (product, display, build, ubr) = ReadWindows();
+        return $"- Windows: {product} {display} (build {build}.{ubr}, {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")})";
+    }
+
+    /// <summary>The Windows edition, feature version and build on one line, such as "Windows 11 Pro 25H2 (build 26200)"; nothing about the user or the PC's name.</summary>
+    internal static string WindowsSummary()
+    {
+        try
+        {
+            var (product, display, build, _) = ReadWindows();
+            return $"{product} {display} (build {build})".Replace("  ", " ");
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Swallowed("DiagnosticReport", ex, "reading the Windows version for the bug report link");
+            return $"Windows (build {Environment.OSVersion.Version.Build})";
+        }
+    }
+
+    private static (string Product, string Display, string Build, int Ubr) ReadWindows()
+    {
         using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
         string product = key?.GetValue("ProductName") as string ?? "Windows";
         string display = key?.GetValue("DisplayVersion") as string ?? key?.GetValue("ReleaseId") as string ?? "";
@@ -357,7 +378,7 @@ public static class DiagnosticReportService
         int ubr = key?.GetValue("UBR") is int u ? u : 0;
         // ProductName still says "Windows 10" on Windows 11; the build number is the truth.
         if (int.TryParse(build, out int b) && b >= 22000 && product.Contains("Windows 10")) product = product.Replace("Windows 10", "Windows 11");
-        return $"- Windows: {product} {display} (build {build}.{ubr}, {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")})";
+        return (product, display, build, ubr);
     }
 
     private static string CpuLine()

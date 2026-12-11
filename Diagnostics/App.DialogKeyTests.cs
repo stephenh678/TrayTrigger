@@ -150,8 +150,9 @@ public partial class App
             if (dialog.IsVisible)
             {
                 forced = true;
-                // Game Details asks before it closes over open edits, and nobody is here to answer: throw them away first.
+                // Game Details and Edit Tool ask before they close over open edits, and nobody is here to answer: throw them away first.
                 if (dialog is GameDetailsDialog details) details.EditViewModel?.CancelCommand.Execute(null);
+                else if (dialog is ToolEditDialog toolEdit) toolEdit.DiscardEdits();
                 dialog.Close();
             }
         };

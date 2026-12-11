@@ -45,9 +45,9 @@ public sealed class ModernDialogHost : IDialogHost
     }
 
     public IReadOnlyList<string>? PickCategories(string subject, IReadOnlyList<string> current, IEnumerable<string> known,
-        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null)
+        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null, bool forTools = false)
     {
-        var dialog = Owned(CollectionsDialog.ForCategories(subject, current, known, validateNew, storeGenres), owner);
+        var dialog = Owned(CollectionsDialog.ForCategories(subject, current, known, validateNew, storeGenres, forTools), owner);
         return dialog.ShowDialog() == true ? dialog.Ticked : null;
     }
 
@@ -102,8 +102,13 @@ public sealed class ModernDialogHost : IDialogHost
         return dialog.SizeToRemember;
     }
 
-    public bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections) =>
-        new ToolEditDialog(tool, categories, icons, showHotkey, collections).ShowDialog() == true;
+    public bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections,
+        ToolEditPanel? panel = null)
+    {
+        var dialog = new ToolEditDialog(tool, categories, icons, showHotkey, collections, panel);
+        dialog.ShowDialog();
+        return dialog.Saved;
+    }
 
     public string? EditTheme(ThemeEditorViewModel viewModel)
     {

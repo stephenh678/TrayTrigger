@@ -26,7 +26,7 @@ internal static class ToolChanges
     /// with games, where it has no meaning.
     /// </summary>
     public static ToolSettings Capture(ToolEntry t) => new(
-        (t.Name ?? string.Empty).Trim(), ToolCatalog.NormalizeCategory(t.Category), ToolCatalog.LaunchDisplay(t).Trim(),
+        (t.Name ?? string.Empty).Trim(), string.Join(", ", ToolCatalog.CategoriesOf(t)), ToolCatalog.LaunchDisplay(t).Trim(),
         (t.WorkingDirectory ?? string.Empty).Trim(), (t.Arguments ?? string.Empty).Trim(),
         t.RunAsAdmin && !ToolCatalog.IsStoreApp(t), t.HideWindow && ToolCatalog.IsScript(t),
         ToolCatalog.StartsWithGames(t) ? StartIt : ToolCatalog.ClosesForGames(t) ? CloseIt : DoNothing,

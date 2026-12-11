@@ -4,7 +4,10 @@ using System.Collections.Generic;
 namespace TrayTrigger.Services;
 
 /// <summary>What a controller press asks the Library or Game Details to do.</summary>
-public enum PadAction { Up, Down, Left, Right, Accept, Back, Play, Menu, PreviousTab, NextTab, View }
+public enum PadAction { Up, Down, Left, Right, Accept, Back, Play, Menu, PreviousTab, NextTab, View, Search, PreviousGame, NextGame }
+
+/// <summary>Which kind of controller a press came from, for the glyphs the full-screen Library draws.</summary>
+public enum PadKind { Xbox, PlayStation }
 
 /// <summary>
 /// Turns controller readings into actions: a button acts once when pressed, and a direction (D-pad or left stick)
@@ -28,6 +31,9 @@ public sealed class GamepadInput
         (XInputReader.LeftShoulder, PadAction.PreviousTab),
         (XInputReader.RightShoulder, PadAction.NextTab),
         (XInputReader.Back, PadAction.View), // View (two squares) on Xbox, Create on PlayStation
+        (XInputReader.Y, PadAction.Search), // Triangle on PlayStation
+        (XInputReader.LeftTrigger, PadAction.PreviousGame), // LT / L2: the game before, in Game Details' side panel
+        (XInputReader.RightTrigger, PadAction.NextGame), // RT / R2: the game after
     };
 
     /// <summary>

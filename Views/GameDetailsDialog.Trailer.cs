@@ -19,8 +19,8 @@ namespace TrayTrigger.Views;
 /// folder they are written to, under a host name of their own; anything else the page tries to open (its store link) goes
 /// to the browser instead, and only when it is Steam's store. A PC without WebView2 plays trailers in the browser.
 /// <para>Keys: the controller's reach the window's own key handler (GamepadNavigator sends them through WPF), as the
-/// keyboard's do while focus is on the viewer's buttons; while it is in the video, the page sends Esc, Left and Right
-/// here itself, and pauses on Space and Enter.</para>
+/// keyboard's do while focus is on the viewer's buttons; while it is in the video, the page sends Esc, Left, Right and F
+/// here itself, and pauses on Space and Enter. Full screen is the viewers' shared one (GameDetailsDialog.MediaFullScreen.cs).</para>
 /// </summary>
 public partial class GameDetailsDialog
 {
@@ -35,8 +35,8 @@ public partial class GameDetailsDialog
     private WebView2? _trailerView;
     private bool _trailerWindowClosed;
 
-    /// <summary>What the window was before the trailer went full screen; null while it isn't.</summary>
-    private (WindowState State, WindowStyle Style, ResizeMode Resize, Thickness Border, Thickness Margin, Size Size)? _trailerFullScreen;
+    /// <summary>Full screen, a step to another trailer is under way: its page leaving the video's own full screen doesn't end the window's.</summary>
+    private bool _trailerStepping;
 
     /// <summary>The window's size before full screen, when it closed full screen: the size to remember (<see cref="SizeToRemember"/>).</summary>
     private Size? _sizeBeforeClosedFullScreen;
@@ -87,6 +87,21 @@ public partial class GameDetailsDialog
             if (!_viewModel.IsTrailerViewerOpen) DisposeTrailerView();
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForTrailerViewer));
         }
+        else if (e.PropertyName == nameof(GameDetailsViewModel.IsTrailerUnavailable))
+        {
+            UpdateTrailerFullScreenButton();
+        }
+    }
+
+    /// <summary>
+    /// Full Screen is for a trailer that plays, as F is: off while one can't be played here. Full screen it is Back to
+    /// Window, whatever is shown. Focus on it moves to Next first, so the keys and the controller stay in the viewer.
+    /// </summary>
+    private void UpdateTrailerFullScreenButton()
+    {
+        bool enabled = IsMediaFullScreen(TrailerViewer) || !_viewModel.IsTrailerUnavailable;
+        if (!enabled && TrailerFullScreenButton.IsKeyboardFocused) TrailerNextButton.Focus();
+        TrailerFullScreenButton.IsEnabled = enabled;
     }
 
     /// <summary>Into the viewer on Next when it opens; back to the trailer's tile when it closes.</summary>
@@ -105,15 +120,9 @@ public partial class GameDetailsDialog
     {
         switch (key)
         {
-            // Full screen, Esc (or B) leaves full screen first, and Left and Right seek, as in any player.
-            case Key.Escape when _trailerFullScreen != null:
+            // Full screen, Esc (or B) leaves full screen first; Left and Right step to the other trailers there too.
+            case Key.Escape when IsMediaFullScreen(TrailerViewer):
                 LeaveTrailerFullScreen();
-                return true;
-            case Key.Left when _trailerFullScreen != null:
-                _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.seekBy && window.seekBy(-5)");
-                return true;
-            case Key.Right when _trailerFullScreen != null:
-                _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.seekBy && window.seekBy(5)");
                 return true;
             case Key.Escape:
                 _viewModel.CloseTrailerViewerCommand.Execute(null);
@@ -125,7 +134,7 @@ public partial class GameDetailsDialog
                 _viewModel.TrailerNextCommand.Execute(null);
                 return true;
             case Key.F:
-                if (_trailerFullScreen != null) LeaveTrailerFullScreen();
+                if (IsMediaFullScreen(TrailerViewer)) LeaveTrailerFullScreen();
                 // Not for a trailer that can't be played: there is nothing to fill the screen with.
                 else if (_trailerView?.CoreWebView2 != null && !_viewModel.IsTrailerUnavailable) EnterTrailerFullScreen();
                 return true;
@@ -138,10 +147,10 @@ public partial class GameDetailsDialog
         }
     }
 
-    /// <summary>A click on the dark around the trailer closes the viewer; a click on a button or the trailer doesn't.</summary>
+    /// <summary>A click on the dark around the trailer closes the viewer (not in full screen); a click on a button or the trailer doesn't.</summary>
     private void TrailerViewer_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, TrailerViewer)) _viewModel.CloseTrailerViewerCommand.Execute(null);
+        if (ReferenceEquals(e.OriginalSource, TrailerViewer) && !IsMediaFullScreen(TrailerViewer)) _viewModel.CloseTrailerViewerCommand.Execute(null);
     }
 
     /// <summary>Shows a trailer's page; with none (closing, or a trailer that can't be played here), stops what was playing.</summary>
@@ -149,6 +158,8 @@ public partial class GameDetailsDialog
     {
         try
         {
+            // Full screen, the page going stays the window's full screen: the next trailer shows there.
+            _trailerStepping = IsMediaFullScreen(TrailerViewer) && _trailerView?.CoreWebView2 != null;
             if (page == null)
             {
                 _trailerView?.CoreWebView2?.Navigate("about:blank");
@@ -223,6 +234,7 @@ public partial class GameDetailsDialog
         core.NewWindowRequested += OnTrailerNewWindowRequested;
         core.WebMessageReceived += OnTrailerWebMessage;
         core.ContainsFullScreenElementChanged += OnTrailerFullScreenChanged;
+        core.NavigationCompleted += OnTrailerNavigationCompleted;
         return view;
     }
 
@@ -231,61 +243,44 @@ public partial class GameDetailsDialog
 
     /// <summary>Diagnostics: the trailer is full screen, as the page and the window see it.</summary>
     internal string TrailerFullScreenState =>
-        $"page full screen {_trailerView?.CoreWebView2?.ContainsFullScreenElement}, window {WindowState}/{WindowStyle}, entered {_trailerFullScreen != null}";
+        $"page full screen {_trailerView?.CoreWebView2?.ContainsFullScreenElement}, window {WindowState}/{WindowStyle}, entered {IsMediaFullScreen(TrailerViewer)}";
 
     /// <summary>The trailer's own full-screen button (or a double-click on it): WebView2 only fills itself, so the window fills the screen.</summary>
     private void OnTrailerFullScreenChanged(object? sender, object e)
     {
         if (_trailerView?.CoreWebView2 is { } core && core.ContainsFullScreenElement) EnterTrailerFullScreen();
-        else LeaveTrailerFullScreen();
+        else if (!_trailerStepping) LeaveTrailerFullScreen();
     }
 
-    /// <summary>
-    /// The window, borderless and maximized, covers its screen and the taskbar; the viewer's buttons, caption and margins go,
-    /// so the trailer is all there is. What the window was is kept to put back, as the full-screen Library does.
-    /// </summary>
+    /// <summary>The viewer's Full Screen button: F.</summary>
+    private void OnTrailerFullScreenClick(object sender, RoutedEventArgs e) => HandleTrailerViewerKey(Key.F);
+
+    /// <summary>A trailer's page has loaded: full screen, the stepped-to trailer is shown on black as the last one was.</summary>
+    private void OnTrailerNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        _trailerStepping = false;
+        if (IsMediaFullScreen(TrailerViewer)) _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("document.body.classList.add('full')");
+    }
+
+    /// <summary>The trailer fills the screen (the viewers' shared full screen), on black, between Previous and Next.</summary>
     private void EnterTrailerFullScreen()
     {
-        if (_trailerFullScreen != null) return;
-        _trailerFullScreen = (WindowState, WindowStyle, ResizeMode, BorderThickness, TrailerHost.Margin, new Size(ActualWidth, ActualHeight));
-        TrailerCloseButton.Visibility = Visibility.Collapsed;
-        TrailerPreviousButton.Visibility = Visibility.Collapsed;
-        TrailerNextButton.Visibility = Visibility.Collapsed;
-        TrailerCaptionPanel.Visibility = Visibility.Collapsed;
-        TrailerHost.Margin = new Thickness(0); // the video's own black full-screen backdrop then covers the window
-        // Normal first: a window already maximized with a title bar doesn't grow over the taskbar when its style changes.
-        WindowState = WindowState.Normal;
-        WindowStyle = WindowStyle.None;
-        ResizeMode = ResizeMode.NoResize;
-        BorderThickness = new Thickness(0);
-        WindowState = WindowState.Maximized;
+        if (_mediaFullScreen != null) return;
+        EnterMediaFullScreen(TrailerViewerParts);
         _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("document.body.classList.add('full')");
         _trailerView?.Focus();
     }
 
     private void LeaveTrailerFullScreen()
     {
-        if (_trailerFullScreen is not { } before) return;
-        _trailerFullScreen = null;
-        if (_trailerWindowClosed)
-        {
-            // Closing with the trailer full screen: nothing to put back, but the size remembered is the one from before.
-            _sizeBeforeClosedFullScreen = before.Size;
-            return;
-        }
+        if (!IsMediaFullScreen(TrailerViewer)) return;
         // F, View, Esc or B while the video's own full screen is on leaves that too; the page's look goes back with it.
-        _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync(
-            "document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen();");
-        WindowState = WindowState.Normal;
-        WindowStyle = before.Style;
-        ResizeMode = before.Resize;
-        BorderThickness = before.Border;
-        WindowState = before.State;
-        TrailerHost.Margin = before.Margin;
-        TrailerCloseButton.ClearValue(VisibilityProperty);
-        TrailerPreviousButton.ClearValue(VisibilityProperty);
-        TrailerNextButton.ClearValue(VisibilityProperty);
-        TrailerCaptionPanel.ClearValue(VisibilityProperty);
+        if (!_trailerWindowClosed)
+            _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync(
+                "document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen();");
+        LeaveMediaFullScreen();
+        // Back in the window on a trailer that can't be played here: Full Screen is off again.
+        UpdateTrailerFullScreenButton();
     }
 
     /// <summary>Only the trailer pages (and the blank page that stops one) are shown here; Steam's store opens in the browser.</summary>
@@ -332,12 +327,15 @@ public partial class GameDetailsDialog
     }
 
     /// <summary>
-    /// Closing the viewer (or the window) puts the window back if the trailer was full screen, and leaves nothing of the
+    /// Closing the viewer (or the window) puts the window back if it was full screen, and leaves nothing of the
     /// trailers behind: WebView2's cache of the stream is cleared, then the WebView2 disposed, and the viewer's pages removed.
     /// </summary>
     private void DisposeTrailerView()
     {
-        LeaveTrailerFullScreen();
+        // The window closing puts back the screenshots' full screen too: only its size is kept.
+        if (_trailerWindowClosed) LeaveMediaFullScreen();
+        else LeaveTrailerFullScreen();
+        _trailerStepping = false;
         if (_trailerView == null) return;
         var view = _trailerView;
         _trailerView = null;

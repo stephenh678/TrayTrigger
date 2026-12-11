@@ -40,9 +40,9 @@ public interface IDialogHost
     /// <summary>Change Category for several games or tools: the category picked or typed, or null.</summary>
     string? AskCategory(string subject, string initial, IEnumerable<string> categories, bool forTools = false, Window? owner = null);
 
-    /// <summary>One game's Change Category, as chips: the categories left ticked, or null.</summary>
+    /// <summary>One game's or one tool's Change Category, as chips: the categories left ticked, or null.</summary>
     IReadOnlyList<string>? PickCategories(string subject, IReadOnlyList<string> current, IEnumerable<string> known,
-        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null);
+        Func<string, string?>? validateNew, (string Source, IReadOnlyList<string> Genres)? storeGenres, Window? owner = null, bool forTools = false);
 
     /// <summary>Change Collections: what to add the games to and take them out of, or null.</summary>
     CollectionChanges? PickCollections(string heading, string prompt, IEnumerable<CollectionChoice> choices,
@@ -71,8 +71,12 @@ public interface IDialogHost
     /// <summary>Game Details, at the saved size: the size to remember when it closes.</summary>
     (double Width, double Height)? ShowGameDetails(GameDetailsViewModel viewModel, double? width, double? height, bool openMatchPicker);
 
-    /// <summary>Edit Tool, which writes onto the tool: true when it was saved.</summary>
-    bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections);
+    /// <summary>
+    /// Edit Tool, which writes onto the tool: true when it was saved. With <paramref name="panel"/> (opened from a tool
+    /// showcase) it slides in from the right as Game Details does, with Launch first; what was asked for is on it.
+    /// </summary>
+    bool EditTool(ToolEntry tool, IEnumerable<string> categories, IconExtractorService icons, bool showHotkey, IEnumerable<string>? collections,
+        ToolEditPanel? panel = null);
 
     /// <summary>The theme editor: the saved theme's file, or null.</summary>
     string? EditTheme(ThemeEditorViewModel viewModel);
@@ -92,6 +96,37 @@ public sealed record CollectionChanges(IReadOnlyList<string> ToAdd, IReadOnlyLis
 
 /// <summary>Add Games from Folder's answer.</summary>
 public sealed record FolderImportChoice(List<GameCandidate> Games, bool RememberAsScanLocation);
+
+/// <summary>
+/// Edit Tool as the side panel over a tool showcase (Fullscreen mode's Apps tab, the Tools page's Showcase view), as Game
+/// Details slides in over the Library: Launch first, LT/RT to the tool before or after.
+/// </summary>
+public sealed class ToolEditPanel
+{
+    /// <summary>Over a tool showcase: the side panel. False for the dialog, which has the same Launch, heart and ... .</summary>
+    public bool AsSidePanel { get; init; } = true;
+
+    /// <summary>The ... menu's Open File Location; null hides it (a Store app has no file).</summary>
+    public Action? OpenFileLocation { get; set; }
+
+    /// <summary>The ... menu's Remove from Tools: asks, removes, and says whether it did (Edit Tool then closes).</summary>
+    public Func<bool>? Remove { get; set; }
+
+    /// <summary>It follows LT/RT from the tool before or after: already in place, with no slide.</summary>
+    public bool OpenInPlace { get; init; }
+
+    /// <summary>Whether there is a tool before (-1) or after (1).</summary>
+    public Func<int, bool>? CanStep { get; init; }
+
+    /// <summary>The Desktop window's panel width, last dragged to; shared with Game Details'.</summary>
+    public double? PanelWidth { get; set; }
+
+    /// <summary>LT/RT closed it for the tool before (-1) or after (1).</summary>
+    public int StepRequested { get; set; }
+
+    /// <summary>Launch was pressed: the tool starts once the panel has closed.</summary>
+    public bool LaunchRequested { get; set; }
+}
 
 /// <summary>
 /// Where view models find the <see cref="IDialogHost"/>: the app's own dialogs. Tests answer them instead: the test

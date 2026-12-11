@@ -304,6 +304,19 @@ public class GameCardViewModel : ViewModelBase
     public ICommand RangeSelectCommand { get; }
 
     public bool IsFavorite => Game.IsFavorite;
+
+    private bool _isShowcaseCurrent;
+    /// <summary>The game the Showcase view's banner is for: its strip tile keeps the focus look while focus is on Play.</summary>
+    public bool IsShowcaseCurrent
+    {
+        get => _isShowcaseCurrent;
+        internal set
+        {
+            if (_isShowcaseCurrent == value) return;
+            _isShowcaseCurrent = value;
+            OnPropertyChanged();
+        }
+    }
     public string FavoriteMenuLabel => IsFavorite ? "Remove from Favorites" : "Add to Favorites";
     public bool IsHidden => Game.IsHidden;
     public string HideMenuLabel => IsHidden ? "Unhide" : "Hide";

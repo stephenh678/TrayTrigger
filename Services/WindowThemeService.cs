@@ -34,6 +34,8 @@ public static partial class WindowThemeService
     private sealed class FirstShowState
     {
         public bool Cloaked;
+        // Someone else uncloaks it (a side panel, once it has slid in): its first frame leaves it cloaked.
+        public bool CloakHeld;
         public bool Rendered;
         public List<Action>? Pending;
         public DispatcherTimer? Fallback;
@@ -97,6 +99,15 @@ public static partial class WindowThemeService
     }
 
     /// <summary>
+    /// The window stays cloaked after its first frame, for the caller to uncloak (<see cref="Cloak"/>): a side panel
+    /// waits unseen while its picture slides in. Call after <see cref="PrepareForFirstShow"/>, before the window is shown.
+    /// </summary>
+    public static void HoldCloak(Window window)
+    {
+        if (window != null && _firstShow.TryGetValue(window, out var state)) state.CloakHeld = true;
+    }
+
+    /// <summary>
     /// Runs <paramref name="action"/> once the window's first frame is on screen. If it
     /// already is, runs immediately. Use for Activate/Focus/Topmost tricks that would
     /// otherwise compete with the first paint.
@@ -122,7 +133,7 @@ public static partial class WindowThemeService
         state.Fallback?.Stop();
         state.Fallback = null;
 
-        if (state.Cloaked)
+        if (state.Cloaked && !state.CloakHeld)
         {
             state.Cloaked = false;
 
@@ -307,6 +318,37 @@ public static partial class WindowThemeService
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_CAPTION_COLOR = 35;
     private const int DWMWA_TEXT_COLOR = 36;
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    private const int DWMWA_BORDER_COLOR = 34;
+    private const int DWMWCP_DONOTROUND = 1;
+    private const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
+
+    /// <summary>
+    /// Windows 11 draws nothing of its own on the window: no rounded corners, and with them no border or shadow. A side
+    /// panel's sheet draws its own on the main window, the same while its picture slides as once the window is shown,
+    /// so nothing changes as one takes over from the other. Nothing to do on Windows 10, which draws none.
+    /// </summary>
+    public static void DrawNoFrame(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero || Environment.OSVersion.Version.Build < 22000) return;
+        try
+        {
+            int square = DWMWCP_DONOTROUND, none = DWMWA_COLOR_NONE;
+            DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, in square, sizeof(int));
+            DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, in none, sizeof(int));
+        }
+        catch (Exception)
+        {
+            // Best effort: dwmapi missing or refusing.
+        }
+    }
+
+    /// <summary>
+    /// Hides the window from the screen while it goes on drawing, anything Windows draws round it too: a side panel
+    /// waiting unseen while its picture slides in, or gone while its picture slides out.
+    /// </summary>
+    public static void Cloak(Window window, bool hidden) => SetCloak(window, hidden);
 
     [LibraryImport("dwmapi.dll")]
     private static partial int DwmSetWindowAttribute(IntPtr hwnd, int attr, in int attrValue, int attrSize);

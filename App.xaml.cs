@@ -27,11 +27,13 @@ public partial class App : Application
 
     private static Mutex? _singleInstanceMutex;
     private static EventWaitHandle? _showWindowEvent;
-    // "--couch" from a second copy: the running one opens the full-screen Library (the show event only shows the window).
+    // "--fullscreen" (or the older "--couch") from a second copy: the running one opens Fullscreen mode (the show event only shows the window).
     private const string FullScreenEventName = "TrayTrigger_FullScreenLibrary_Event";
     private static EventWaitHandle? _fullScreenEvent;
 
-    private static bool AsksForFullScreenLibrary(string[] args) => args.Any(a => a.Equals("--couch", StringComparison.OrdinalIgnoreCase));
+    /// <summary>"--fullscreen", or "--couch", its name before 2.1.5, which old shortcuts still use.</summary>
+    internal static bool AsksForFullScreenLibrary(string[] args) =>
+        args.Any(a => a.Equals("--fullscreen", StringComparison.OrdinalIgnoreCase) || a.Equals("--couch", StringComparison.OrdinalIgnoreCase));
 
     private const int MaxDispatcherExceptionsPerWindow = 3;
     private static readonly TimeSpan DispatcherExceptionWindow = TimeSpan.FromSeconds(30);
@@ -388,7 +390,7 @@ public partial class App : Application
                         else if (AsksForFullScreenLibrary(e.Args) && EventWaitHandle.TryOpenExisting(FullScreenEventName, out var fullScreen))
                         {
                             using (fullScreen) fullScreen.Set();
-                            Log("Asked the existing instance for the full-screen Library.");
+                            Log("Asked the existing instance for Fullscreen mode.");
                         }
                         else
                         {
@@ -578,7 +580,7 @@ public partial class App : Application
             _ = Task.Run(() => scriptLibrary.EnsureInstalled(scriptsInUse));
         }
 
-        // Settings > Library & Art "Use a game controller in the Library": reads nothing while it is off. Not in a
+        // Settings > Controls "Use a game controller in the Library": reads nothing while it is off. Not in a
         // capture or test run, where a controller on the desk would move what is being checked.
         if (!isScreenshot) _gamepadNavigator = new GamepadNavigator(_mainViewModel);
 
@@ -687,7 +689,7 @@ public partial class App : Application
         {
             Log("Showing MainWindow...");
             ShowMainWindow();
-            // "--couch": straight into the full-screen Library (a shortcut for a TV or a handheld).
+            // "--fullscreen" or "--couch": straight into Fullscreen mode (a shortcut for a TV or a handheld).
             if (!isScreenshot && AsksForFullScreenLibrary(e.Args))
                 _mainViewModel.IsFullScreenLibrary = true;
         }
@@ -741,7 +743,7 @@ public partial class App : Application
         return paths;
     }
 
-    /// <summary>The full-screen Library, from the tray or "--couch": on, and the window in front.</summary>
+    /// <summary>The full-screen Library, from the tray, "--fullscreen" or "--couch": on, and the window in front.</summary>
     public void OpenFullScreenLibrary()
     {
         if (_mainViewModel == null) return;

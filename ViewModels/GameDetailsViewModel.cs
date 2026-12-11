@@ -17,6 +17,21 @@ public partial class GameDetailsViewModel : ViewModelBase
 {
     public event Action? RequestClose;
 
+    /// <summary>Shown as the side panel (Fullscreen mode, and the Showcase view), not the dialog: its size isn't remembered.</summary>
+    public bool ShownAsPanel { get; set; }
+
+    /// <summary>The side panel opens already in place, with no slide: it follows LT/RT from the game before or after.</summary>
+    public bool OpenInPlace { get; set; }
+
+    /// <summary>The side panel's width in the Desktop window: the one remembered going in, the one dragged to coming out.</summary>
+    public double? PanelWidth { get; set; }
+
+    /// <summary>LT/RT closed the side panel to show the game before (-1) or after (1) it; 0 when it closed any other way.</summary>
+    public int StepRequested { get; set; }
+
+    /// <summary>Whether there is a game before (-1) or after (1) this one for LT/RT to go to; set by the Library.</summary>
+    public Func<int, bool>? CanStep { get; set; }
+
     private readonly SteamMetadataService _steamMetadataService;
     private readonly SteamSearchService _steamSearchService;
     private readonly Action<GameEntry>? _launchAction;
@@ -116,12 +131,9 @@ public partial class GameDetailsViewModel : ViewModelBase
     /// sources describing the same game after a Steam rematch.</summary>
     private string RawgSearchName => !string.IsNullOrWhiteSpace(_details?.Name) ? _details!.Name : Game.Name;
 
-    // The header shows the active source's official title (Steam's or RAWG's spelling). The
-    // library entry itself is never renamed from here.
-    // A name the player has just typed in Settings and saved is the title, so the page does not keep showing the old one.
-    public string GameTitle => _showLibraryTitle ? Game.Name : IsRawgActive
-        ? (!string.IsNullOrWhiteSpace(_rawgDetails?.Name) ? _rawgDetails!.Name : Game.Name)
-        : (!string.IsNullOrWhiteSpace(_details?.Name) ? _details!.Name : Game.Name);
+    // The header shows the game's name as the Library, the Showcase and Fullscreen mode show it: the player's own, not the
+    // store's spelling (trademark signs and all). A name saved in Settings shows at once.
+    public string GameTitle => Game.Name;
 
     public string PlaytimeDisplay => string.IsNullOrWhiteSpace(Game.PlaytimeDisplay) ? "0 min played" : Game.PlaytimeDisplay;
     public string LastPlayedDisplay => Game.LastPlayedDisplay;

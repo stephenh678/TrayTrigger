@@ -51,6 +51,9 @@ public partial class MainWindow : Window
         _viewModel.ShowSystemCardRequested += ShowSystemCard;
         SearchOverlay.Search = RunGlobalSearch;
         SearchOverlay.Chosen = ChooseGlobalHit;
+        SearchOverlay.Recent = RecentGlobalGroups;
+        SearchOverlay.ClearRecent = ClearRecentSearches;
+        SearchOverlay.Acted = RememberChoice;
         // The pages the search reads are laid out once, when the window is idle after it first shows, so
         // their list rows exist to be found from any page.
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(RealizeSearchPages, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -458,7 +461,8 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
-            LibraryPage.FocusSearchBox();
+            // In Fullscreen mode's Showcase a second Ctrl+F closes the search again, as the Search button does.
+            LibraryPage.ToggleSearch();
             e.Handled = true;
         }
         else if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control &&
@@ -480,6 +484,11 @@ public partial class MainWindow : Window
         else if (e.Key == Key.Escape && _viewModel.HasSelection)
         {
             _viewModel.ClearSelection();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && BackToShowcase())
+        {
+            // Fullscreen mode's grid of all games, opened from the Showcase strip: Esc (and the controller's B) goes back.
             e.Handled = true;
         }
         else if (e.Key == Key.Escape && !string.IsNullOrEmpty(_viewModel.SearchText))
@@ -608,12 +617,79 @@ public partial class MainWindow : Window
         CardSearch.GoTo(hit);
     }
 
+    /// <summary>What Search everything lists while its box is empty: the last results chosen that are still there, or nothing when the list is off.</summary>
+    private IReadOnlyList<GlobalGroup> RecentGlobalGroups()
+    {
+        var settings = _viewModel.Settings;
+        if (!settings.RememberRecentSearches) return [];
+        RealizeSearchPages();
+        var hits = new List<GlobalHit>();
+        foreach (var choice in settings.RecentSearchChoices)
+        {
+            var hit = ResolveRecent(choice);
+            if (hit != null) hits.Add(hit);
+        }
+        return hits.Count == 0 ? [] : [new GlobalGroup("Recent", hits)];
+    }
+
+    /// <summary>A kept choice as a result again, or null when its game, tool or card is gone.</summary>
+    private GlobalHit? ResolveRecent(RecentSearchChoice choice)
+    {
+        switch (choice.Kind)
+        {
+            case nameof(GlobalHitKind.Game):
+                return _viewModel.Games.FirstOrDefault(c => c.Id == choice.Key && !c.Game.IsHidden) is { } game
+                    ? new GlobalHit(GlobalHitKind.Game, game.Name, game.Category, string.Empty, game) : null;
+            case nameof(GlobalHitKind.Tool):
+                return _viewModel.IsToolsEnabled && _viewModel.Tools.Tools.FirstOrDefault(c => c.Id == choice.Key) is { } tool
+                    ? new GlobalHit(GlobalHitKind.Tool, tool.Name, tool.Category, string.Empty, tool) : null;
+            case nameof(GlobalHitKind.Setting): return RecentCard(GlobalHitKind.Setting, SettingsPage.CardsPanel, choice.Key);
+            case nameof(GlobalHitKind.System): return RecentCard(GlobalHitKind.System, SystemPage.CardsPanel, choice.Key);
+            case nameof(GlobalHitKind.About): return RecentCard(GlobalHitKind.About, AboutPage.CardsPanel, choice.Key);
+            case nameof(GlobalHitKind.Activity):
+                return new GlobalHit(GlobalHitKind.Activity, "Activity & History", "The page", string.Empty, string.Empty);
+            case nameof(GlobalHitKind.PlayStats):
+                if (choice.Key.Length == 0)
+                    return new GlobalHit(GlobalHitKind.PlayStats, "Play Stats", "The page", string.Empty, null);
+                return _viewModel.PlayStatsVM.GamesWithPlay.FirstOrDefault(g => g.GameId == choice.Key) is { } played
+                    ? new GlobalHit(GlobalHitKind.PlayStats, $"{played.Name} in Play Stats", "All its playtime, by month", string.Empty, played.GameId) : null;
+            default: return null;
+        }
+    }
+
+    private static GlobalHit? RecentCard(GlobalHitKind kind, System.Windows.Controls.Panel page, string title) =>
+        CardSearch.Find(page, title).FirstOrDefault(h => h.Title == title) is { } card
+            ? new GlobalHit(kind, card.Title, card.TabLabel, string.Empty, card) : null;
+
+    private void ClearRecentSearches()
+    {
+        _viewModel.Settings.RecentSearchChoices.Clear();
+        _viewModel.SettingsVM.AutoSaveSettings();
+    }
+
+    /// <summary>Keeps what was chosen to be offered again, unless the list is off.</summary>
+    private void RememberChoice(GlobalHit hit)
+    {
+        var settings = _viewModel.Settings;
+        if (!settings.RememberRecentSearches || RecentSearches.ToChoice(hit) is not { } choice) return;
+        if (RecentSearches.Add(settings.RecentSearchChoices, choice)) _viewModel.SettingsVM.AutoSaveSettings();
+    }
+
     /// <summary>Goes where a result points: a game opens its Game Details, a tool is selected on Tools, a card is shown on its page, tab and row.</summary>
     private void ChooseGlobalHit(GlobalHit hit, string query)
     {
+        RememberChoice(hit);
         switch (hit.Kind)
         {
             case GlobalHitKind.Game when hit.Target is GameCardViewModel game:
+                // Over the Showcase, the game is picked first, as a tool from search is picked in its strip: the banner
+                // behind Game Details is its own, and closing it lands on its poster. Not one the strip doesn't show.
+                var showcase = _viewModel.Library.Showcase;
+                if (LibraryPage.IsVisible && showcase.IsShown && showcase.Strip.Contains(game))
+                {
+                    showcase.Current = game;
+                    LibraryPage.FocusGames(game);
+                }
                 _viewModel.OpenGameDetails(game);
                 break;
             case GlobalHitKind.MoreGames:

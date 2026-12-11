@@ -172,7 +172,7 @@ public partial class HotkeyManager : IDisposable
         if (!string.IsNullOrWhiteSpace(hotkeyStr) && ParseHotkey(hotkeyStr, out uint mod, out uint vk)
             && _owners.TryGetValue((mod, vk), out var holder))
         {
-            LoggingService.Warn("HotkeyManager", $"{char.ToUpperInvariant(ownerName[0])}{ownerName[1..]} '{hotkeyStr}' is not registered: {holder.OwnerName} already uses it. Choose another in Settings > General.");
+            LoggingService.Warn("HotkeyManager", $"{char.ToUpperInvariant(ownerName[0])}{ownerName[1..]} '{hotkeyStr}' is not registered: {holder.OwnerName} already uses it. Choose another in Settings > Controls.");
             return false;
         }
         return RegisterAppHotkey(id, hotkeyStr, ownerId, ownerName);

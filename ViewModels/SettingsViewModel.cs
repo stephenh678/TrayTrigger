@@ -25,7 +25,9 @@ public enum SettingsCategoryTab
     Library,
     TrayMenu,
     PerformanceTweaks,
-    Diagnostics
+    Diagnostics,
+    /// <summary>Controls: TrayTrigger's hotkeys, the game controller, and what the keys and clicks do. Last in the enum so saved values keep their meaning; shown after Library &amp; Art.</summary>
+    Controls
 }
 
 /// <summary>
@@ -58,6 +60,8 @@ public partial class SettingsViewModel : StatusPageViewModel
     public const string ViewModeExtraLarge = "Extra Large";
     public const string ViewModeCompactIcons = "Compact Icons";
     public const string ViewModeDetailsList = "Details List";
+    /// <summary>The selected game's banner with a strip of posters under it; Fullscreen mode opens in it.</summary>
+    public const string ViewModeShowcase = "Showcase";
 
     public AppSettings Settings => _settings;
 
@@ -76,12 +80,14 @@ public partial class SettingsViewModel : StatusPageViewModel
                 OnPropertyChanged(nameof(IsTrayMenuTab));
                 OnPropertyChanged(nameof(IsPerformanceTweaksTab));
                 OnPropertyChanged(nameof(IsDiagnosticsTab));
+                OnPropertyChanged(nameof(IsControlsTab));
                 OnPropertyChanged(nameof(ShowGeneralSection));
                 OnPropertyChanged(nameof(ShowLaunchersSection));
                 OnPropertyChanged(nameof(ShowLibrarySection));
                 OnPropertyChanged(nameof(ShowTrayMenuSection));
                 OnPropertyChanged(nameof(ShowPerformanceTweaksSection));
                 OnPropertyChanged(nameof(ShowDiagnosticsSection));
+                OnPropertyChanged(nameof(ShowControlsSection));
             }
         }
     }
@@ -103,6 +109,7 @@ public partial class SettingsViewModel : StatusPageViewModel
     public bool IsTrayMenuTab => SelectedTab == SettingsCategoryTab.TrayMenu;
     public bool IsPerformanceTweaksTab => SelectedTab == SettingsCategoryTab.PerformanceTweaks;
     public bool IsDiagnosticsTab => SelectedTab == SettingsCategoryTab.Diagnostics;
+    public bool IsControlsTab => SelectedTab == SettingsCategoryTab.Controls;
 
     public bool ShowGeneralSection => SelectedTab == SettingsCategoryTab.General;
     public bool ShowLaunchersSection => SelectedTab == SettingsCategoryTab.Launchers;
@@ -110,6 +117,7 @@ public partial class SettingsViewModel : StatusPageViewModel
     public bool ShowTrayMenuSection => SelectedTab == SettingsCategoryTab.TrayMenu;
     public bool ShowPerformanceTweaksSection => SelectedTab == SettingsCategoryTab.PerformanceTweaks;
     public bool ShowDiagnosticsSection => SelectedTab == SettingsCategoryTab.Diagnostics;
+    public bool ShowControlsSection => SelectedTab == SettingsCategoryTab.Controls;
 
 
     public ObservableCollection<string> TraySortOptions { get; } = new()
@@ -126,7 +134,8 @@ public partial class SettingsViewModel : StatusPageViewModel
         ViewModeExtraLarge,
         ViewModePosterGrid,
         ViewModeCompactIcons,
-        ViewModeDetailsList
+        ViewModeDetailsList,
+        ViewModeShowcase
     };
 
     public const string SensitivityRelaxed = "Relaxed (50%)";
@@ -201,6 +210,7 @@ public partial class SettingsViewModel : StatusPageViewModel
     public ICommand SelectGeneralTabCommand { get; }
     public ICommand SelectLaunchersTabCommand { get; }
     public ICommand SelectLibraryTabCommand { get; }
+    public ICommand SelectControlsTabCommand { get; }
     public ICommand SelectTrayMenuTabCommand { get; }
     public ICommand SelectPerformanceTweaksTabCommand { get; }
     public ICommand SelectDiagnosticsTabCommand { get; }
@@ -302,6 +312,7 @@ public partial class SettingsViewModel : StatusPageViewModel
         SelectGeneralTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.General);
         SelectLaunchersTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.Launchers);
         SelectLibraryTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.Library);
+        SelectControlsTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.Controls);
         SelectTrayMenuTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.TrayMenu);
         SelectPerformanceTweaksTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.PerformanceTweaks);
         SelectDiagnosticsTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.Diagnostics);
@@ -804,7 +815,7 @@ public partial class SettingsViewModel : StatusPageViewModel
         }
     }
 
-    /// <summary>Settings > Library &amp; Art: a game controller moves around the Library and Game Details (Views.GamepadNavigator).</summary>
+    /// <summary>Settings > Controls: a game controller moves around the Library and Game Details (Views.GamepadNavigator).</summary>
     public bool ControllerNavigation
     {
         get => _settings.ControllerNavigation;
@@ -857,6 +868,7 @@ public partial class SettingsViewModel : StatusPageViewModel
     public static string NormalizeViewMode(string? mode)
     {
         if (string.IsNullOrWhiteSpace(mode)) return ViewModePosterGrid;
+        if (mode.Contains("Showcase", StringComparison.OrdinalIgnoreCase)) return ViewModeShowcase;
         if (mode.Contains("Icon", StringComparison.OrdinalIgnoreCase)) return ViewModeCompactIcons;
         if (mode.Contains("List", StringComparison.OrdinalIgnoreCase)) return ViewModeDetailsList;
         if (mode.Contains("Large", StringComparison.OrdinalIgnoreCase)) return ViewModeExtraLarge;
@@ -879,12 +891,15 @@ public partial class SettingsViewModel : StatusPageViewModel
         }
     }
 
-    // A view shown for a while without being saved (the full-screen Library's Extra Large), or null.
+    // A view shown for a while without being saved (the full-screen Library's Showcase or grid), or null.
     private string? _viewModeShown;
+
+    /// <summary>The view shown without being saved (<see cref="ShowViewModeFor"/>), or null.</summary>
+    internal string? ShownViewMode => _viewModeShown;
 
     /// <summary>
     /// Shows this view without saving it, until <c>null</c> ends it (or a view is picked, which is then kept): the
-    /// full-screen Library shows Extra Large and leaves the saved view as it was, even if TrayTrigger is ended meanwhile.
+    /// full-screen Library shows the Showcase (and its grid) and leaves the saved view as it was, even if TrayTrigger is ended meanwhile.
     /// </summary>
     internal void ShowViewModeFor(string? mode)
     {
@@ -901,6 +916,7 @@ public partial class SettingsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(IsExtraLargeView));
         OnPropertyChanged(nameof(IsIconsView));
         OnPropertyChanged(nameof(IsListView));
+        OnPropertyChanged(nameof(IsShowcaseView));
         OnPropertyChanged(nameof(IsPosterView));
     }
 
@@ -952,6 +968,12 @@ public partial class SettingsViewModel : StatusPageViewModel
     {
         get => NormalizeViewMode(LibraryViewMode) == ViewModeDetailsList;
         set { if (value) LibraryViewMode = ViewModeDetailsList; }
+    }
+
+    public bool IsShowcaseView
+    {
+        get => NormalizeViewMode(LibraryViewMode) == ViewModeShowcase;
+        set { if (value) LibraryViewMode = ViewModeShowcase; }
     }
 
     public bool UseVerticalPosterArt

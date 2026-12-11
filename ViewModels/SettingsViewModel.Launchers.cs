@@ -271,4 +271,20 @@ public partial class SettingsViewModel
             }
         }
     }
+
+    /// <summary>"Remember recent searches": what Search everything lists while its box is empty. Turning it off forgets the list.</summary>
+    public bool RememberRecentSearches
+    {
+        get => _settings.RememberRecentSearches;
+        set
+        {
+            if (_settings.RememberRecentSearches != value)
+            {
+                _settings.RememberRecentSearches = value;
+                if (!value) _settings.RecentSearchChoices.Clear();
+                OnPropertyChanged();
+                AutoSaveSettings();
+            }
+        }
+    }
 }

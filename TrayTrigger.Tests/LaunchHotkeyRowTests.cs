@@ -5,7 +5,7 @@ using static TrayTrigger.Tests.SourceTree;
 
 namespace TrayTrigger.Tests;
 
-/// <summary>About > Shortcuts' list of game and tool hotkeys: who is listed, in what order, and which are marked as not working.</summary>
+/// <summary>Settings > Controls' list of game and tool hotkeys: who is listed, in what order, and which are marked as not working.</summary>
 public class LaunchHotkeyRowTests
 {
     private static readonly ICommand NoEdit = new RelayCommand(() => { });
@@ -48,12 +48,13 @@ public class LaunchHotkeyRowTests
     }
 
     [Fact]
-    public void TheAboutCard_NamesItsAppHotkeysButton_AndListsTheGameAndToolHotkeys()
+    public void SettingsControls_ListsTheGameAndToolHotkeys_FromTheWindowsList_AndAboutNoLongerDoes()
     {
-        string xaml = Read("Views/AboutView.xaml");
+        string settings = Read("Views/SettingsView.xaml");
 
-        Assert.Contains("Content=\"App Hotkeys\"", xaml);
-        Assert.DoesNotContain("Configure Hotkeys", xaml);
-        Assert.Contains("ItemsSource=\"{Binding LaunchHotkeys}\"", xaml);
+        Assert.Contains("ItemsSource=\"{Binding LaunchHotkeys}\"", settings);
+        // The list is the window's (MainViewModel), not Settings'.
+        Assert.Contains("DataContext=\"{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}\"", settings);
+        Assert.DoesNotContain("LaunchHotkeys", Read("Views/AboutView.xaml"));
     }
 }

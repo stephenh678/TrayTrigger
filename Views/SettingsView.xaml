@@ -10,6 +10,22 @@
              d:DesignHeight="900" d:DesignWidth="1100">
 
     <UserControl.Resources>
+        <!-- Controls > Keyboard & Mouse: a key pill, and the text beside it. -->
+        <Style x:Key="KeyPill" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
+        </Style>
+        <Style x:Key="ShortcutText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="ShortcutWhere" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
         <!-- Settings > Game Scanner: one row in the editable Scan Locations list -->
         <DataTemplate x:Key="ScanLocationRowTemplate" DataType="{x:Type vm:ScanLocationRowViewModel}">
             <Grid Margin="0,0,0,6">
@@ -106,7 +122,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource PageTitle}" Text="Settings" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="Startup and updates, launchers and scanning, art and the library view, the tray menu, launching and launch scripts, and diagnostics."/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Startup and updates, launchers and scanning, art and the library view, hotkeys and the controller, the tray menu, launching and launch scripts, and diagnostics."/>
             </StackPanel>
         </DockPanel>
 
@@ -137,6 +153,8 @@
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsLaunchersTab}"/>
                 <Button Content="Library &amp; Art" Command="{Binding SelectLibraryTabCommand}" Margin="2,0,0,0"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsLibraryTab}"/>
+                <Button Content="Controls" Command="{Binding SelectControlsTabCommand}" Margin="2,0,0,0"
+                        Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsControlsTab}"/>
                 <Button Content="Tray Menu" Command="{Binding SelectTrayMenuTabCommand}" Margin="2,0,0,0"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsTrayMenuTab}"/>
                 <Button Content="Launching" Command="{Binding SelectPerformanceTweaksTabCommand}" Margin="2,0,0,0"
@@ -163,7 +181,7 @@
                             views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.General}" views:CardSearch.TabLabel="General">
                     <!-- 1.0 Window & Tray Icon: the window and the icon, in the order you meet them -
                          startup, the icon itself, what its left-click does. What happens when a game starts
-                         is Launching > Launching Games; the hotkeys have their own card below;
+                         is Launching > Launching Games; the hotkeys are under Controls;
                          the menu's contents are the Tray Menu category. -->
                     <Border Style="{StaticResource PageCard}">
                         <StackPanel>
@@ -227,6 +245,12 @@
                                       IsChecked="{Binding ShowWhatsNew}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,12,0,0"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Once after TrayTrigger updates, a window lists what changed. When it starts in the tray, a notification offers it instead. You can open it any time from About."
+                                       Margin="24,3,0,0"/>
+
+                            <CheckBox Content="Remember recent searches"
+                                      IsChecked="{Binding RememberRecentSearches}"
+                                      Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,12,0,0"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Search everything (Ctrl+K) lists the last few things you opened while its box is empty. Turning this off forgets them. They stay on this PC."
                                        Margin="24,3,0,0"/>
 
                         </StackPanel>
@@ -370,64 +394,6 @@
                             <TextBlock Style="{StaticResource HintText}" Text="{Binding Appearance.PictureMessage}" Margin="0,8,0,0"
                                        AutomationProperties.LiveSetting="Polite"
                                        Visibility="{Binding Appearance.HasPictureMessage, Converter={StaticResource BoolToVis}}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 1.2 Hotkeys: TrayTrigger's own global hotkeys. Games and tools set theirs in Edit
-                         Game and Edit Tool. -->
-                    <Border Style="{StaticResource PageCard}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE765;"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Hotkeys"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
-                                            <Run Text="Work anywhere in Windows, with the window open or hidden. Games and tools set their own launch hotkeys in Edit Game and Edit Tool."/>
-                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview#setting-a-hotkey">Setting a hotkey</Hyperlink>
-                                            <Run Text="  ·  " Foreground="{DynamicResource BrushTextMuted}"/>
-                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/suspend">How Suspend works</Hyperlink>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <TextBlock Style="{StaticResource StrongText}" Text="Show / hide window hotkey" Margin="0,0,0,6"/>
-                            <!-- Recorded from real key presses; a combo another game or another app holds is
-                                 refused with the reason instead of being saved and silently failing to register. -->
-                            <views:HotkeyRecorderBox AutomationProperties.Name="Show / hide window hotkey" x:Name="ManageHotkeyBox" Hotkey="{Binding GlobalManageHotkey}" OwnerId="{x:Static services:HotkeyManager.ManageOwnerId}"
-                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=ManageHotkeyBox}" Style="{StaticResource FieldErrorText}"
-                                       Foreground="{Binding MessageBrush, ElementName=ManageHotkeyBox}" Margin="0,0,0,6"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to show or hide the TrayTrigger window (default: Ctrl+Alt+G). Click the box and press the keys: Ctrl, Alt or Shift plus a key, or a function key on its own."/>
-
-                            <TextBlock Style="{StaticResource StrongText}" Text="Open tray menu hotkey" Margin="0,14,0,6"/>
-                            <views:HotkeyRecorderBox AutomationProperties.Name="Open tray menu hotkey" x:Name="TrayMenuHotkeyBox" Hotkey="{Binding TrayMenuHotkey}" OwnerId="{x:Static services:HotkeyManager.TrayMenuOwnerId}"
-                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=TrayMenuHotkeyBox}" Style="{StaticResource FieldErrorText}"
-                                       Foreground="{Binding MessageBrush, ElementName=TrayMenuHotkeyBox}" Margin="0,0,0,6"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to open the tray menu by the tray icon, as right-clicking it does, ready to type a search (default: Ctrl+Alt+T)."/>
-
-                            <TextBlock Style="{StaticResource StrongText}" Text="Suspend / resume game hotkey" Margin="0,14,0,6"/>
-                            <views:HotkeyRecorderBox AutomationProperties.Name="Suspend / resume game hotkey" x:Name="SuspendHotkeyBox" Hotkey="{Binding SuspendGameHotkey}" OwnerId="{x:Static services:HotkeyManager.SuspendOwnerId}"
-                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=SuspendHotkeyBox}" Style="{StaticResource FieldErrorText}"
-                                       Foreground="{Binding MessageBrush, ElementName=SuspendHotkeyBox}" Margin="0,0,0,6"/>
-                            <TextBlock Style="{StaticResource HintText}">
-                                <Run Text="In a game launched from TrayTrigger, press it to minimize the game, freeze it, mute it and stop its playtime clock; press it again to carry on (default: Ctrl+Alt+P). For cutscenes you can't pause, or stepping away; the tray menu's Now Playing section does the same. Online games disconnect while suspended, and anti-cheat games (Easy Anti-Cheat, BattlEye and the like) are never suspended."/>
-                            </TextBlock>
-
-                            <TextBlock Style="{StaticResource StrongText}" Text="Launch last played game hotkey" Margin="0,14,0,6"/>
-                            <views:HotkeyRecorderBox AutomationProperties.Name="Launch last played game hotkey" x:Name="LastPlayedHotkeyBox" Hotkey="{Binding LaunchLastPlayedHotkey}" OwnerId="{x:Static services:HotkeyManager.LastPlayedOwnerId}"
-                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding Message, ElementName=LastPlayedHotkeyBox}" Style="{StaticResource FieldErrorText}"
-                                       Foreground="{Binding MessageBrush, ElementName=LastPlayedHotkeyBox}" Margin="0,0,0,6"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to play the game you played most recently, with its profile, tools and scripts, as its Play button does. If it is already running, it comes to the front (default: Ctrl+Alt+L)."/>
                         </StackPanel>
                     </Border>
 
@@ -1097,14 +1063,377 @@
                                            FontSize="{DynamicResource FontSizeBody}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ============================================== -->
+                <!-- CATEGORY: CONTROLS                             -->
+                <!-- ============================================== -->
+                <!-- TrayTrigger's hotkeys, the games' and tools' hotkeys, the controller, and the fixed keys and clicks. -->
+                <StackPanel Visibility="{Binding ShowControlsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                            views:CardSearch.Tab="{x:Static vm:SettingsCategoryTab.Controls}" views:CardSearch.TabLabel="Controls">
+                    <!-- Hotkeys: TrayTrigger's own global hotkeys. Games and tools set theirs in Edit
+                         Game and Edit Tool. -->
+                    <Border Style="{StaticResource PageCard}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE765;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Hotkeys"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="Work anywhere in Windows, with the window open or hidden. Games and tools set their own launch hotkeys in Edit Game and Edit Tool."/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview#setting-a-hotkey">Setting a hotkey</Hyperlink>
+                                            <Run Text="  ·  " Foreground="{DynamicResource BrushTextMuted}"/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="library/suspend">How Suspend works</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource StrongText}" Text="Show / hide window hotkey" Margin="0,0,0,6"/>
+                            <!-- Recorded from real key presses; a combo another game or another app holds is
+                                 refused with the reason instead of being saved and silently failing to register. -->
+                            <views:HotkeyRecorderBox AutomationProperties.Name="Show / hide window hotkey" x:Name="ManageHotkeyBox" Hotkey="{Binding GlobalManageHotkey}" OwnerId="{x:Static services:HotkeyManager.ManageOwnerId}"
+                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding Message, ElementName=ManageHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=ManageHotkeyBox}" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to show or hide the TrayTrigger window (default: Ctrl+Alt+G). Click the box and press the keys: Ctrl, Alt or Shift plus a key, or a function key on its own."/>
+
+                            <TextBlock Style="{StaticResource StrongText}" Text="Open tray menu hotkey" Margin="0,14,0,6"/>
+                            <views:HotkeyRecorderBox AutomationProperties.Name="Open tray menu hotkey" x:Name="TrayMenuHotkeyBox" Hotkey="{Binding TrayMenuHotkey}" OwnerId="{x:Static services:HotkeyManager.TrayMenuOwnerId}"
+                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding Message, ElementName=TrayMenuHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=TrayMenuHotkeyBox}" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to open the tray menu by the tray icon, as right-clicking it does, ready to type a search (default: Ctrl+Alt+T)."/>
+
+                            <TextBlock Style="{StaticResource StrongText}" Text="Suspend / resume game hotkey" Margin="0,14,0,6"/>
+                            <views:HotkeyRecorderBox AutomationProperties.Name="Suspend / resume game hotkey" x:Name="SuspendHotkeyBox" Hotkey="{Binding SuspendGameHotkey}" OwnerId="{x:Static services:HotkeyManager.SuspendOwnerId}"
+                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding Message, ElementName=SuspendHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=SuspendHotkeyBox}" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource HintText}">
+                                <Run Text="In a game launched from TrayTrigger, press it to minimize the game, freeze it, mute it and stop its playtime clock; press it again to carry on (default: Ctrl+Alt+P). For cutscenes you can't pause, or stepping away; the tray menu's Now Playing section does the same. Online games disconnect while suspended, and anti-cheat games (Easy Anti-Cheat, BattlEye and the like) are never suspended."/>
+                            </TextBlock>
+
+                            <TextBlock Style="{StaticResource StrongText}" Text="Launch last played game hotkey" Margin="0,14,0,6"/>
+                            <views:HotkeyRecorderBox AutomationProperties.Name="Launch last played game hotkey" x:Name="LastPlayedHotkeyBox" Hotkey="{Binding LaunchLastPlayedHotkey}" OwnerId="{x:Static services:HotkeyManager.LastPlayedOwnerId}"
+                                                     ShowInlineMessage="False" Margin="0,0,0,6" Width="180" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding Message, ElementName=LastPlayedHotkeyBox}" Style="{StaticResource FieldErrorText}"
+                                       Foreground="{Binding MessageBrush, ElementName=LastPlayedHotkeyBox}" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Press this anywhere in Windows to play the game you played most recently, with its profile, tools and scripts, as its Play button does. If it is already running, it comes to the front (default: Ctrl+Alt+L)."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Game and tool hotkeys: each opens the editor where it is set. A card of its own, so the search finds it.
+                         The list is the window's (MainViewModel), rebuilt as Settings opens. -->
+                    <Border Style="{StaticResource PageCard}" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Game and Tool Hotkeys"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Set in Edit Game and Edit Tool. Edit opens one at its hotkey."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="No game or tool has a hotkey yet."
+                                       Foreground="{DynamicResource BrushTextSecondary}" FontSize="{DynamicResource FontSizeBody}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasLaunchHotkeys}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding LaunchHotkeys}" Focusable="False"
+                                          Visibility="{Binding HasLaunchHotkeys, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <Button DockPanel.Dock="Right" Content="Edit" Command="{Binding EditCommand}" Margin="12,0,0,0"
+                                                    Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}"/>
+                                            <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                                <Border Style="{StaticResource KeyPill}" Padding="7,2">
+                                                    <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Hotkey}" Foreground="{DynamicResource BrushAccentText}"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding KindLabel}" Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Note}" Foreground="{DynamicResource BrushWarning}" FontSize="{DynamicResource FontSizeBody}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                           Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
+                                            </WrapPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Controller: the switch that turns it on, whether one is connected (looked at only while this card is on screen), and what each
+                         button does in the Library and Fullscreen mode, named as the connected controller names it. -->
+                    <Border Style="{StaticResource PageCard}" IsVisibleChanged="ControllerCard_IsVisibleChanged">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Controller"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="Move around the Library with a controller: whether one is connected, and what its buttons do in the Library and Fullscreen mode."/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/overview#using-a-game-controller">Using a controller</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
                             <CheckBox Content="Use a game controller in the Library"
                                       IsChecked="{Binding ControllerNavigation}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
                             <TextBlock Style="{StaticResource HintText}"
-                                       Margin="24,3,0,0">
-                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Menu opens a game's menu, and LB and RB switch category tabs. Nothing is read while a game or any other window is in front."/>
+                                       Margin="24,3,0,14">
+                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, and LB and RB switch category tabs. Nothing is read while a game or any other window is in front."/>
                             </TextBlock>
 
+                            <Grid DataContext="{x:Static vm:ControllerCardViewModel.Instance}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- The status: a green dot when one is connected, a grey one when none is. -->
+                                <DockPanel Margin="0,0,0,14">
+                                    <Ellipse Width="10" Height="10" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="2,6,12,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{DynamicResource BrushTextMuted}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                        <Setter Property="Fill" Value="{DynamicResource BrushSuccessSolid}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding StatusTitle}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"/>
+                                        <TextBlock Style="{StaticResource HintText}" Text="{Binding StatusDetail}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- The drawing (named as Xbox, or as PlayStation while one is connected), and beside it what each button does. -->
+                                <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                                    <views:ControllerDiagram IsPlayStation="{Binding IsPlayStation}" Width="300" Margin="0,0,28,12" VerticalAlignment="Top"/>
+                                    <ItemsControl ItemsSource="{Binding Legend}" Focusable="False" VerticalAlignment="Top" MinWidth="280">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,0,0,8" AutomationProperties.Name="{Binding Spoken}">
+                                                    <Grid DockPanel.Dock="Left" Width="72">
+                                                        <Border Width="24" Height="24" CornerRadius="{DynamicResource RadiusLarge}" Background="{Binding Fill}" HorizontalAlignment="Left"
+                                                                Visibility="{Binding IsRound, Converter={StaticResource BoolToVis}}">
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Glyphs[0]}" Foreground="{Binding Ink}" Style="{StaticResource BadgeText}"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                           Visibility="{Binding IsLetter, Converter={StaticResource BoolToVis}}"/>
+                                                                <Path Data="{Binding Mark}" Stroke="{Binding Ink}" StrokeThickness="1.6" Width="10" Height="10"
+                                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Grid>
+                                                        </Border>
+                                                        <Border BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}"
+                                                                Padding="{StaticResource TagPadding}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                Visibility="{Binding IsCap, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{Binding Glyphs[0]}" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"
+                                                               VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </WrapPanel>
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
+                                       Text="Read only while TrayTrigger is the window in front, and never during a game. In Fullscreen mode the hints along the bottom show these buttons while you use the controller, the keys while you use the keyboard, and nothing while you use the mouse."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Keyboard & Mouse: the clicks and keys that don't change. TrayTrigger's own hotkeys are the card above. -->
+                    <Border Style="{StaticResource PageCard}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE962;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Keyboard &amp; Mouse"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="What the keys and clicks do. These don't change."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Left-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tray Icon"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Show or hide the TrayTrigger window. Double-click always opens it"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Right-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tray Icon"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Quick-launch menu: a search box (type, then Enter launches the top match), Now Playing, Recent, Favorites, all games (grouped or flat), Tools, Library, Fullscreen Mode, Scan for Games, Settings, Exit TrayTrigger"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Left-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Open Game Details (store data, playtime, poster). Keyboard: Enter on a focused card; Ctrl&#x2060;+&#x2060;Enter launches"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Text=" / " Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+A" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Select several games (Shift+click for a range), then use the selection bar at the bottom, or right-click one of them for the batch menu: Favorite, Hide, Change Category, Performance Profile, Refresh, or Remove them together. Delete removes the selection; Esc or a click on empty space clears it"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Right-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Game Card"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Play, Details, Favorite, Hide; Suspend, Close Game and Force Close while playing; DLSS Override, Performance Profile, CPU Cores and Launch Options; Edit, Steam links, Remove"/>
+                                </DockPanel>
+
+                                <!-- The Tools page: adding a tool, launching one, selecting several, its menu. -->
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Drag &amp; Drop" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tools Page"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Add a tool: drop a program, script, shortcut or an app from Browse Start Menu anywhere on the page, or use Add Tool. Several at once work too"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Double-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tool"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Launch the tool. Keyboard: Enter or Ctrl&#x2060;+&#x2060;Enter on a focused tool"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Text=" / " Foreground="{DynamicResource BrushTextMuted}" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center"/>
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+A" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tool"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Select several tools (Shift+click for a range), then use the selection bar at the bottom, or right-click one of them for the batch menu: Favorites, Show in Fullscreen Mode, Change Category, Run as Administrator, or Remove them together. Delete removes the selection; Esc or a click on empty space clears it"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Right-Click" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource ShortcutWhere}" Text="Tool"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Launch, Edit Tool, Favorite, Show in Fullscreen Mode, Run as Administrator, Open File Location; Rename, Change Category, Change Icon; Remove from Tools"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+F" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Focus the search or filter box of the page you are on"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+K" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Search everything: games, tools and settings, from any page"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Tab" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next tab in Edit Game (Ctrl+Shift+Tab goes back)"/>
+                                </DockPanel>
+
+                                <DockPanel>
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}" Padding="8,2">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Esc" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Clear the search or filter and show everything again"/>
+                                </DockPanel>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -1280,7 +1609,7 @@
                             <CheckBox Content="Keep game launchers minimized when launching a game"
                                       IsChecked="{Binding KeepLaunchersMinimized}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Steam and GOG Galaxy start in the background when they aren't already running, and Epic launches silently, so only the game opens. The EA app, Ubisoft Connect, Xbox and Battle.net are left as they are."
+                            <TextBlock Style="{StaticResource HintText}" Text="Steam and GOG Galaxy start in the background when they aren't already running, and Epic launches silently, so only the game opens. The EA app, Ubisoft Connect, the Rockstar Games Launcher and the Amazon Games app have no quiet start, so their windows are minimized while the game starts. Xbox and Battle.net are left as they are."
                                        Margin="24,3,0,12"/>
 
                             <!-- The icon's launch popup: what a launch from a game hotkey or the tray menu shows
@@ -1545,7 +1874,7 @@
                             <Separator Style="{StaticResource RowDivider}" Margin="0,12,0,0"/>
 
                             <!-- The report a bug needs, beside the log it summarises. The same commands as
-                                 About > Support & Links, where someone stuck goes looking; they live on the
+                                 About > Feedback, where someone stuck goes looking; they live on the
                                  main view model, so they're reached through the window. -->
                             <DockPanel LastChildFill="True" Margin="0,12,0,0">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

@@ -85,9 +85,10 @@ public class TabStopGuardTests
             foreach (Match m in button.Matches(xaml))
             {
                 // Focusable, not just IsTabStop: the arrow keys and a click still put focus on a button that is only out of the Tab order.
-                // Game Details' heart beside Play is a button of its own: its ... menu no longer has Favorite, so the heart is
-                // the keyboard's way there and stays a Tab stop, as Play and ... are.
-                bool detailsHeart = Path.GetFileName(file) == "GameDetailsDialog.xaml" && m.Value.Contains("ModernOutlineButton");
+                // Game Details' heart beside Play, and Edit Tool's beside Launch, are buttons of their own: their ... menus have
+                // no Favorite (Edit Tool has no Favorite checkbox either), so the heart is the keyboard's way there and stays a
+                // Tab stop, as Play, Launch and ... are.
+                bool detailsHeart = Path.GetFileName(file) is "GameDetailsDialog.xaml" or "ToolEditDialog.xaml" && m.Value.Contains("ModernOutlineButton");
                 bool fine = m.Value.Contains("Focusable=\"False\"") || m.Value.Contains("FavoriteToggleButton") || detailsHeart;
                 if (!fine) stops.Add($"{Path.GetFileName(file)}:{xaml[..m.Index].Count(c => c == '\n') + 1}");
             }

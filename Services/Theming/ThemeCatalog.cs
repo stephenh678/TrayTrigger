@@ -40,7 +40,9 @@ internal static class ThemeCatalog
         var file = AppResources.LoadFresh("Colors.xaml");
         foreach (var key in file.Keys.OfType<string>())
         {
-            if (key.StartsWith("Brush", StringComparison.Ordinal) && file[key] is SolidColorBrush brush)
+            // BrushPad* are the controller's own button colors: they match the pad in your hand, not the theme.
+            if (key.StartsWith("Brush", StringComparison.Ordinal) && !key.StartsWith("BrushPad", StringComparison.Ordinal)
+                && file[key] is SolidColorBrush brush)
                 palette[key[5..]] = brush.Color;
         }
         return palette;

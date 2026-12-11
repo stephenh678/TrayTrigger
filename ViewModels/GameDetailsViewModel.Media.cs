@@ -483,7 +483,10 @@ public partial class GameDetailsViewModel
         ViewerImage = null;
     }
 
-    /// <summary>A full-size screenshot, decoded no wider than the viewer needs.</summary>
+    /// <summary>
+    /// A full-size screenshot at its own size, up to a 4K screen's width and never enlarged, as the banner is
+    /// (<see cref="MaxHeroDecodeWidth"/>): full screen shows it as wide as the screen.
+    /// </summary>
     internal static BitmapImage? DecodeScreenshot(byte[] bytes)
     {
         try
@@ -492,7 +495,7 @@ public partial class GameDetailsViewModel
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            image.DecodePixelWidth = 1600;
+            image.DecodePixelWidth = ScreenshotDecodeWidth(bytes);
             image.StreamSource = stream;
             image.EndInit();
             image.Freeze();
@@ -502,6 +505,22 @@ public partial class GameDetailsViewModel
         {
             LoggingService.Swallowed("SteamMedia", ex, "showing a full-size screenshot");
             return null;
+        }
+    }
+
+    /// <summary>The width to decode a screenshot at: 0 (its own size) up to <see cref="MaxHeroDecodeWidth"/>, that width past it.</summary>
+    private static int ScreenshotDecodeWidth(byte[] bytes)
+    {
+        try
+        {
+            using var stream = new MemoryStream(bytes);
+            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None);
+            return decoder.Frames[0].PixelWidth > MaxHeroDecodeWidth ? MaxHeroDecodeWidth : 0;
+        }
+        catch (Exception)
+        {
+            // Nothing to say here: the decode that follows reads the same bytes and logs if it can't.
+            return MaxHeroDecodeWidth;
         }
     }
 }

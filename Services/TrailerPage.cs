@@ -130,7 +130,7 @@ public static class TrailerPage
     /// <summary>
     /// The page: the trailer on the app's own background, the browser's controls, and a line offering the store page when
     /// the stream won't play. The browser's page has the trailer's and game's names as its title; the viewer's has none
-    /// (the viewer shows them), starts playing at once, with sound, and sends Esc, Left and Right to the viewer (Space and
+    /// (the viewer shows them), starts playing at once, with sound, and sends Esc, Left, Right and F to the viewer (Space and
     /// Enter pause and resume here). Every value from Steam is encoded for where it goes (HTML text, or a JSON string in
     /// the script), and the store link is only ever Steam's store.
     /// </summary>
@@ -148,14 +148,9 @@ public static class TrailerPage
             ? $$"""
               // The viewer's keys go to the viewer, wherever focus is in the page; Space and Enter pause and resume here.
               const toViewer = new Set([{{JsonSerializer.Serialize(KeyEscape)}}, {{JsonSerializer.Serialize(KeyPrevious)}}, {{JsonSerializer.Serialize(KeyNext)}}]);
-              // Full screen (the viewer's, or the video's own button), the arrows seek, as in any player.
-              const isFull = () => document.fullscreenElement || document.body.classList.contains("full");
+              // Full screen too, Left and Right step to the other trailers, as the viewer's Previous and Next do there.
               document.addEventListener("keydown", (event) => {
-                if (isFull() && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  seekBy(event.key === "ArrowLeft" ? -5 : 5);
-                } else if (document.fullscreenElement && event.key === "Escape") {
+                if (document.fullscreenElement && event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
                   document.exitFullscreen();
@@ -206,7 +201,6 @@ public static class TrailerPage
               // A browser may hold back sound until the page is clicked: then the controls' Play starts it.
               const play = () => video.play().catch(() => {});
               window.togglePause = () => { if (video.paused) play(); else video.pause(); };
-              window.seekBy = (seconds) => { video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + seconds)); };
               {{keys}}
               if (window.Hls && Hls.isSupported()) {
                 const hls = new Hls();

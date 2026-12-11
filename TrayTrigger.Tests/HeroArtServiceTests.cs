@@ -68,8 +68,76 @@ public class HeroArtServiceTests : IDisposable
         Assert.Equal(first, second);
         Assert.True(File.Exists(Path.Combine(_dir, "1145360.jpg")));
         Assert.Single(calls.Urls);
-        Assert.Contains("/apps/1145360/library_hero.jpg", calls.Urls[0]);
+        // The 3840-wide banner is asked for first, for a 4K TV.
+        Assert.Contains("/apps/1145360/library_hero_2x.jpg", calls.Urls[0]);
         Assert.Equal(first, service.CachedPath("1145360", game.Id));
+    }
+
+    [Fact]
+    public async Task WithNo3840Banner_Steams1920One_IsKept_AndNotAskedForAgain()
+    {
+        var calls = new List<string>();
+        byte[] regular = Jpeg(1920, 620);
+        var service = new HeroArtService(_dir)
+        {
+            DownloadBytes = (url, _) => { calls.Add(url); return Task.FromResult(url.EndsWith("library_hero.jpg") ? regular : null); },
+        };
+        var game = Game();
+
+        string? path = await service.GetHeroPathAsync(game, game.SteamAppId, null, 0.5);
+        Assert.NotNull(path);
+        Assert.Equal(new[] { "library_hero_2x.jpg", "library_hero.jpg" }, calls.Select(u => u[(u.LastIndexOf('/') + 1)..]));
+        // Noted: the next look at the kept banner doesn't ask Steam for a 3840 one again.
+        Assert.True(File.Exists(Path.Combine(_dir, "1145360.no2x")));
+        await service.GetHeroPathAsync(game, game.SteamAppId, null, 0.5);
+        await Task.Delay(200);
+        Assert.Equal(2, calls.Count);
+    }
+
+    [Fact]
+    public async Task AKept1920Banner_IsReplacedBySteams3840One_InTheBackground()
+    {
+        Directory.CreateDirectory(_dir);
+        string kept = Path.Combine(_dir, "1145360.jpg");
+        File.WriteAllBytes(kept, Jpeg(1920, 620));
+        var (service, calls) = Make(steam: Jpeg(3840, 1240));
+        var game = Game();
+
+        Assert.Equal(kept, await service.GetHeroPathAsync(game, game.SteamAppId, null, 0.5));
+        for (int i = 0; i < 50 && HeroArtService.PixelWidth(kept) < 3840; i++) await Task.Delay(50);
+        Assert.Equal(3840, HeroArtService.PixelWidth(kept));
+        Assert.Contains(calls.Urls, u => u.EndsWith("/library_hero_2x.jpg"));
+    }
+
+    [Fact]
+    public async Task TheShowcase_HasAKept1920Banner_ReplacedBySteams3840One_AsGameDetailsDoes()
+    {
+        Directory.CreateDirectory(_dir);
+        string kept = Path.Combine(_dir, "1145360.jpg");
+        File.WriteAllBytes(kept, Jpeg(1920, 620));
+        var (service, calls) = Make(steam: Jpeg(3840, 1240));
+
+        service.SharpenKept(Game());
+        for (int i = 0; i < 50 && HeroArtService.PixelWidth(kept) < 3840; i++) await Task.Delay(50);
+        Assert.Equal(3840, HeroArtService.PixelWidth(kept));
+        Assert.Contains(calls.Urls, u => u.EndsWith("/library_hero_2x.jpg"));
+    }
+
+    [Fact]
+    public async Task WhenTheAskFor3840CouldNotBeAnswered_The1920OneIsKept_ButNotNotedAsAllThereIs()
+    {
+        byte[] regular = Jpeg(1920, 620);
+        var service = new HeroArtService(_dir)
+        {
+            DownloadBytes = (url, _) => url.EndsWith("library_hero_2x.jpg")
+                ? throw new HttpRequestException("timed out")
+                : Task.FromResult<byte[]?>(regular),
+        };
+        var game = Game();
+
+        Assert.NotNull(await service.GetHeroPathAsync(game, game.SteamAppId, null, 0.5));
+        // The next look asks Steam for its 3840 banner again.
+        Assert.False(File.Exists(Path.Combine(_dir, "1145360.no2x")));
     }
 
     [Fact]

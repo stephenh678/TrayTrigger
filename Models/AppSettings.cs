@@ -49,7 +49,7 @@ public class AppSettings
     /// "Keep game launchers minimized when launching a game": each launcher's own start-quietly switch.
     /// Steam cold-starts with -silent, Epic gets its silent launch link, and GOG Galaxy starts with
     /// /launchViaAutostart. The EA app, Ubisoft Connect and the Rockstar Games Launcher have no such switch, and none is known for Amazon Games, so their windows are
-    /// left as they are. Xbox launches never open the Xbox app, and Battle.net is left alone because
+    /// minimized while the game starts (ProcessLauncherService.LauncherWindows). Xbox launches never open the Xbox app, and Battle.net is left alone because
     /// its launch retries and Play-tab fallback need its window.
     /// </summary>
     public bool KeepLaunchersMinimized { get; set; } = true;
@@ -74,6 +74,11 @@ public class AppSettings
     /// </summary>
     public double? GameDetailsWidth { get; set; }
     public double? GameDetailsHeight { get; set; }
+    /// <summary>
+    /// Game Details' side panel width in the Desktop window (the Showcase view), as the player last dragged it. Null
+    /// until then: half the window. Fullscreen mode's panel doesn't use it.
+    /// </summary>
+    public double? GameDetailsPanelWidth { get; set; }
     /// <summary>
     /// The size each dialog that can be resized was last left at, by name (see WindowSizeMemory). A window the player never
     /// resized has no entry, and opens at its own default size.
@@ -362,6 +367,12 @@ public class AppSettings
     /// that offers it when TrayTrigger starts in the tray.</summary>
     public bool ShowWhatsNew { get; set; } = true;
 
+    /// <summary>"Remember recent searches": Search everything (Ctrl+K) lists what you last chose while its box is empty.</summary>
+    public bool RememberRecentSearches { get; set; } = true;
+
+    /// <summary>What Search everything last opened, newest first: a kind, the key that finds it again, and its name as a fallback. Window state, not a preference, so Reset Settings leaves it.</summary>
+    public List<RecentSearchChoice> RecentSearchChoices { get; set; } = [];
+
     /// <summary>The stable version (such as "1.6.2") whose notes an update has made due and the
     /// user has not been shown yet. Empty when nothing is waiting.</summary>
     public string WhatsNewPendingVersion { get; set; } = string.Empty;
@@ -370,3 +381,10 @@ public class AppSettings
     public string WhatsNewSeenVersion { get; set; } = string.Empty;
 }
 
+/// <summary>One thing chosen in Search everything, kept to be offered again. <c>Key</c> is a game's or tool's id, a card's heading, or empty for a page.</summary>
+public class RecentSearchChoice
+{
+    public string Kind { get; set; } = string.Empty;
+    public string Key { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+}

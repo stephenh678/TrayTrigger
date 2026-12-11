@@ -33,7 +33,6 @@ public class ConsistencyGuardTests
             {
                 // CollectionsDialog and QuickInputDialog name their footer link in code; its Command is in the XAML.
                 if (m.Value.Contains("HelpCommands.")) continue;
-                if (file == "Views/AboutView.xaml" && m.Value.Contains("Command=\"{Binding EditCommand}\"")) continue;
                 // The update dialog's release notes and GitHub page, opened in the browser from code.
                 if (file == "Views/UpdateDialog.xaml" && Regex.IsMatch(m.Value, @"Click=""On(FullNotes|ViewOnGitHub)Click""")) continue;
                 found.Add($"{file}:{LineOf(text, m.Index)}");
@@ -150,11 +149,14 @@ public class ConsistencyGuardTests
         Assert.True(found.Count == 0, "Build an empty state from EmptyStateIcon, EmptyStateTitle and EmptyStateText. Found:\n" + string.Join('\n', found));
     }
 
-    /// <summary>Every dialog window's title is DialogTitle. A message box (ModernDialog) has its question beside its icon instead.</summary>
+    /// <summary>
+    /// Every dialog window's title is DialogTitle. A message box (ModernDialog) has its question beside its icon instead, and
+    /// Game Details and Edit Tool have the name large over their picture (a game's banner, a tool's icon) instead.
+    /// </summary>
     [Fact]
     public void EveryDialogWindow_UsesDialogTitle()
     {
-        string[] notTitled = ["Views/ModernDialog.xaml", "Views/GameDetailsDialog.xaml"];
+        string[] notTitled = ["Views/ModernDialog.xaml", "Views/GameDetailsDialog.xaml", "Views/ToolEditDialog.xaml"];
         var found = Sources("*Dialog.xaml").Where(f => !notTitled.Contains(f) && !Read(f).Contains("Style=\"{StaticResource DialogTitle}\"")).ToList();
         Assert.True(found.Count == 0, "Give the dialog's title the DialogTitle style. Missing in:\n" + string.Join('\n', found));
     }
@@ -425,5 +427,20 @@ public class ConsistencyGuardTests
         var offenders = Offenders(Sources("*.xaml").Where(f => f.StartsWith("Views/")), new Regex(@"Text=""\{Binding StatusMessage\}"""))
             .Where(line => !line.Contains("StaticResource StatusLine")).ToList();
         Assert.True(offenders.Count == 0, "Give the status line Style=\"{StaticResource StatusLine}\". Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// The two modes have Playnite's names: Desktop mode (the usual window) and Fullscreen mode (for a TV or a handheld),
+    /// not the full-screen Library, couch mode or big screen. A game or a trailer going full screen is another thing and
+    /// keeps its words; so do the logs.
+    /// </summary>
+    [Fact]
+    public void Modes_AreCalledDesktopModeAndFullscreenMode()
+    {
+        var oldNames = new Regex(@"(?i)full[- ]?screen library|(?:show|shows|not|exit|leave) in full screen|(?:exit|leave) full screen|full screen on or off|couch mode|big[- ]screen mode|big picture");
+        var files = Sources("*.xaml").Concat(Sources("*.cs")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")))
+            .Append("README.md").Append("site/index.html");
+        var offenders = Offenders(files, oldNames).Where(line => !line.Contains("LoggingService.")).ToList();
+        Assert.True(offenders.Count == 0, "Call the modes Desktop mode and Fullscreen mode. Found:\n" + string.Join('\n', offenders));
     }
 }
