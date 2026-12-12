@@ -3796,6 +3796,13 @@ public partial class App
                 return;
             }
 
+            // --screenshot-walkthrough <out-dir> [scene...]: the site's moving walkthrough, a clip a scene (App.WalkthroughRecorder.cs).
+            if (e.Args[i].Equals("--screenshot-walkthrough", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                RunWalkthroughRecorder(e.Args[i + 1], e.Args.Skip(i + 2).ToArray());
+                return;
+            }
+
             // --test-panel-corners <out-dir>: the side panel as it is on screen, games and tools, Desktop and Fullscreen mode (App.PanelCornersCheck.cs).
             if (e.Args[i].Equals("--test-panel-corners", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {

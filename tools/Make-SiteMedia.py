@@ -1,22 +1,15 @@
-"""Builds the website's screenshots and walkthrough from a folder of TrayTrigger captures.
+"""Makes the website's and README's pictures from the stills TrayTrigger takes of itself.
 
-Capture first, with a Debug build and TRAYTRIGGER_CAPTURE_DATA pointing at a copy of a library
-(roaming and local inside), into one folder <shots>:
+Take them first, with a Debug build and TRAYTRIGGER_CAPTURE_DATA pointing at a copy of a library (roaming and local inside):
 
-  TrayTrigger.exe --screenshot-library "Poster Grid" <shots>\\library.png collections
-  TrayTrigger.exe --screenshot-tray-menu <shots>\\tray.png
-  TrayTrigger.exe --screenshot-tools <shots>\\tools.png "Large Icons" real
-  TrayTrigger.exe --screenshot-activity <shots>\\activity.png
-  TrayTrigger.exe --screenshot-play-stats <shots>\\playstats.png month prev
-  TrayTrigger.exe --screenshot-campaign <shots>\\campaign 292030 "The Witcher 3: Wild Hunt — Remastered"
-  TrayTrigger.exe --screenshot-fullscreen <shots>\\fs "The Witcher 3: Wild Hunt — Remastered"
+  TrayTrigger.exe --screenshot-walkthrough <stills> stills
+  TrayTrigger.exe --screenshot-theme-edit customize preview <stills>\\theme.png      (a copy with a theme of its own on)
 
-Then:  python tools/Make-SiteMedia.py <shots>        (writes site/assets; needs Pillow and ffmpeg)
+Then:  python tools/Make-SiteMedia.py <stills>        (writes site/assets; needs Pillow)
 
-Captures are taken at 125%, so every still is 1.25x its width in the page and stays sharp on high-DPI screens.
-Crop boxes are in capture pixels and assume that scale; check the stills after a layout change.
+Cards and dialogs are drawn at twice their size, so they stay sharp on high-DPI screens: the page shows them at half.
+Crop boxes are in picture pixels; check the pictures after a layout change. tools/Make-Walkthrough.py makes the video.
 """
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,15 +21,19 @@ ASSETS = ROOT / "site" / "assets"
 W, H, FPS = 1920, 1080, 30
 
 
-def crop(src: Path, box, dest: str, quality=None):
-    img = Image.open(src).convert("RGB").crop(box)
+def crop(src: Path, box, dest: str, width=None):
+    """A part of a still (all of it when box is None), no wider than width."""
+    img = Image.open(src).convert("RGB")
+    if box:
+        img = img.crop(box)
+    if width and img.width > width:
+        img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
     out = ASSETS / dest
     if dest.endswith(".jpg"):
-        img.save(out, quality=quality or 86, optimize=True, progressive=True)
+        img.save(out, quality=88, subsampling=0, optimize=True, progressive=True)
     else:
         img.save(out, optimize=True)
-    print(f"{dest:28} {img.size[0]}x{img.size[1]}  (shown at {round(img.size[0] / 1.25)}x{round(img.size[1] / 1.25)})")
-    return img
+    print(f"{dest:28} {img.width}x{img.height}  {out.stat().st_size / 1000:.0f} KB")
 
 
 def font(size, bold=False):
@@ -59,27 +56,6 @@ def background():
     return bg
 
 
-def slide(img: Image.Image, kicker: str, caption: str):
-    frame = background()
-    draw = ImageDraw.Draw(frame)
-    kf, cf = font(22, True), font(40)
-    draw.text((W / 2, 38), kicker.upper(), font=kf, fill=(110, 168, 255), anchor="mt")
-    draw.text((W / 2, 72), caption, font=cf, fill=(235, 240, 248), anchor="mt")
-    # The shot, as large as fits under the caption, with a soft shadow and a thin border.
-    max_w, max_h = W - 160, H - 170
-    scale = min(max_w / img.width, max_h / img.height, 1.6)
-    shot = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
-    x, y = (W - shot.width) // 2, 140 + (max_h - shot.height) // 2
-    shadow = Image.new("RGBA", (shot.width + 80, shot.height + 80), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([40, 48, shot.width + 40, shot.height + 48], 14, fill=(0, 0, 0, 150))
-    frame.paste(shadow.filter(ImageFilter.GaussianBlur(18)), (x - 40, y - 40), shadow.filter(ImageFilter.GaussianBlur(18)))
-    mask = Image.new("L", shot.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width - 1, shot.height - 1], 12, fill=255)
-    frame.paste(shot, (x, y), mask)
-    draw.rounded_rectangle([x - 1, y - 1, x + shot.width, y + shot.height], 12, outline=(52, 78, 120), width=2)
-    return frame
-
-
 def end_card():
     frame = background()
     draw = ImageDraw.Draw(frame)
@@ -96,74 +72,69 @@ def run(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, args)], check=True)
 
 
-def main(shots: Path):
-    c, fs = shots / "campaign", shots / "fs"
+def rounded(img, radius):
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, img.width - 1, img.height - 1], radius, fill=255)
+    return mask
 
-    # Stills for the page.
-    library = crop(shots / "library.png", (9, 0, 1698, 1071), "library-current.png")
-    crop(shots / "tools.png", (104, 128, 1152, 632), "closeup-tools.png")
-    crop(shots / "activity.png", (104, 195, 1152, 830), "closeup-activity.png")
-    stats = crop(shots / "playstats.png", (252, 45, 1322, 866), "play-stats.png")
-    media = crop(c / "details-media.png", (9, 38, 1173, 955), "game-details-media.png")
-    crop(fs / "fullscreen.png", (0, 0, 1920, 1080), "fullscreen.jpg")
-    crop(fs / "fullscreen-details.png", (0, 0, 1920, 1080), "fullscreen-details.jpg")
-    # The page shows the full-screen pair at 1280x720.
-    for name in ("fullscreen.jpg", "fullscreen-details.jpg"):
-        Image.open(ASSETS / name).resize((1280, 720), Image.LANCZOS).save(ASSETS / name, quality=86, optimize=True, progressive=True)
 
-    def open_rgb(p, box=None):
-        img = Image.open(p).convert("RGB")
-        return img.crop(box) if box else img
+def social_preview(stills: Path):
+    """The card a link to the site shows: 1280x640, drawn at twice that."""
+    w, h = 2560, 1280
+    card = background().resize((w, h))
+    glow = Image.new("RGB", (w, h), (30, 95, 192))
+    spot = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(spot).ellipse([1000, -300, 2900, 1300], fill=90)
+    card.paste(glow, (0, 0), spot.filter(ImageFilter.GaussianBlur(260)))
 
-    overview_full = open_rgb(c / "details-overview-full.png")
-    scenes = [
-        (library, "01 · Your library", "All your games in one library, from every launcher."),
-        (open_rgb(shots / "tray.png", (82, 68, 426, 716)), "02 · Launch", "Right-click the tray. Every store, one menu."),
-        (open_rgb(c / "details-overview.png", (9, 38, 1173, 790)), "03 · A page for every game", "A hero banner, Play, your play time and the Steam rating."),
-        (overview_full.crop((9, 400, 1173, overview_full.height - 115)), "04 · Everything at a glance", "Details, news, and your PC beside the game's requirements."),
-        (media, "05 · New in 2.1 · Media", "Trailers and screenshots from Steam, played right there."),
-        (open_rgb(c / "details-performance.png", (9, 38, 1173, 1000)), "06 · Set it up", "Each game gets its own profile, cores, HDR and display."),
-        (open_rgb(c / "launch-popup.png"), "07 · Play", "Your scripts run first and say what they did. Then you play."),
-        (open_rgb(c / "activity-played.png", (104, 40, 1152, 600)), "08 · Put back", "Per-game settings are put back, and every launch is on the record."),
-        (stats, "09 · New in 2.1 · Play Stats", "How much you played, when, and which games."),
-        (open_rgb(fs / "fullscreen.png"), "10 · Couch & TV", "Full screen for the TV. Pick and play with a controller."),
-    ]
+    def place(img, x, y, radius):
+        shadow = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(shadow).rounded_rectangle([x, y + 16, x + img.width, y + img.height + 16], radius, fill=190)
+        card.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(36)))
+        card.paste(img, (x, y), rounded(img, radius))
+        ImageDraw.Draw(card).rounded_rectangle([x - 2, y - 2, x + img.width + 1, y + img.height + 1], radius, outline=(70, 110, 170), width=3)
 
-    work = shots / "walkthrough"
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir()
-    stills = []
-    for n, (img, kicker, caption) in enumerate(scenes):
-        p = work / f"{n:02}.png"
-        slide(img, kicker, caption).save(p)
-        stills.append(p)
-    p = work / "end.png"
-    end_card().save(p)
-    stills.append(p)
+    place(Image.open(stills / "fullscreen-1.png").convert("RGB").resize((1740, 979), Image.LANCZOS), 1180, 100, 24)
+    tray = Image.open(stills / "tray.png").convert("RGB").crop(TRAY)
+    place(tray.resize((470, round(tray.height * 470 / tray.width)), Image.LANCZOS), 2010, 640, 20)
 
-    # Each scene holds 2.6 s, the end card 3 s, with a 0.5 s crossfade between them.
-    hold, fade, last = 2.6, 0.5, 3.0
-    inputs, filters = [], []
-    for i, s in enumerate(stills):
-        d = last if i == len(stills) - 1 else hold + fade
-        inputs += ["-loop", "1", "-t", f"{d}", "-framerate", str(FPS), "-i", s]
-    prev, offset = "[0:v]", 0.0
-    for i in range(1, len(stills)):
-        offset += hold
-        out = f"[x{i}]"
-        filters.append(f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.2f}{out}")
-        prev = out
-    filters.append(f"{prev}format=yuv420p[v]")
-    mp4 = ASSETS / "walkthrough.mp4"
-    run(*inputs, "-filter_complex", ";".join(filters), "-map", "[v]", "-r", FPS,
-        "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-movflags", "+faststart", mp4)
-    # The WebP and GIF the page falls back to (and the README shows), at 1280x720.
-    run("-i", mp4, "-vf", "fps=10,scale=1280:-1:flags=lanczos", "-c:v", "libwebp_anim", "-quality", "60", "-compression_level", "6",
-        "-loop", "0", "-an", ASSETS / "walkthrough.webp")
-    run("-i", mp4, "-vf", "fps=6,scale=1024:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
-        "-loop", "0", ASSETS / "walkthrough.gif")
-    for name in ("walkthrough.mp4", "walkthrough.webp", "walkthrough.gif"):
-        print(f"{name:28} {(ASSETS / name).stat().st_size / 1e6:.1f} MB")
+    draw = ImageDraw.Draw(card)
+    icon = Image.open(ASSETS / "app_icon.png").convert("RGBA").resize((150, 150), Image.LANCZOS)
+    card.paste(icon, (110, 150), icon)
+    draw.text((292, 225), "Tray", font=font(98, True), fill=(240, 245, 252), anchor="lm")
+    draw.text((292 + draw.textlength("Tray", font=font(98, True)), 225), "Trigger", font=font(98, True), fill=(80, 150, 255), anchor="lm")
+    for n, (text, color) in enumerate([("Launch from the tray.", (240, 245, 252)), ("Let Windows adapt", (99, 179, 255)), ("to the game.", (99, 179, 255))]):
+        draw.text((110, 410 + n * 112), text, font=font(92, True), fill=color)
+    for n, text in enumerate(["Ten stores in one menu. Each game gets its", "own HDR, CPU cores, power plan and DLSS.", "Quit, and those settings go back."]):
+        draw.text((110, 800 + n * 62), text, font=font(44), fill=(184, 200, 222))
+    draw.text((110, 1060), "Free and open source  ·  Windows 10 / 11", font=font(40, True), fill=(110, 168, 255))
+    card.resize((1280, 640), Image.LANCZOS).save(ASSETS / "social-preview.png", optimize=True)
+    print(f"{'social-preview.png':28} 1280x640  {(ASSETS / 'social-preview.png').stat().st_size / 1000:.0f} KB")
+
+
+# The tray menu down to its favorites: all of it would be taller than the library it lies over.
+TRAY = (0, 0, 550, 655)
+
+
+def main(stills: Path):
+    crop(stills / "library-showcase.png", None, "library-showcase.jpg")
+    crop(stills / "library-posters.png", None, "library-posters.jpg")
+    crop(stills / "tray.png", TRAY, "tray-menu.png")
+    crop(stills / "details-overview.png", (14, 12, 1835, 2479), "game-details-overview.jpg")
+    crop(stills / "details-media.png", (14, 12, 1835, 1681), "game-details-media.jpg")
+    crop(stills / "play-stats.png", (98, 0, 1920, 1004), "play-stats.jpg")
+    for name, dest in (("fullscreen-4", "fullscreen"), ("fullscreen-details", "fullscreen-details"), ("fullscreen-apps", "fullscreen-apps")):
+        crop(stills / f"{name}.png", None, f"{dest}.jpg")
+    crop(stills / "crop.png", None, "closeup-crop.png")
+    crop(stills / "card-launch.png", None, "closeup-launcher.png")
+    crop(stills / "card-profile.png", None, "closeup-profile.png")
+    crop(stills / "card-cores.png", (0, 0, 1088, 384), "closeup-cores.png")
+    crop(stills / "card-cores.png", (0, 388, 1088, 570), "closeup-hdr.png")
+    crop(stills / "card-stutter.png", None, "closeup-stutter.png")
+    crop(stills / "activity.png", (156, 572, 1850, 958), "closeup-played.png")
+    crop(stills / "tools.png", (120, 128, 1904, 890), "closeup-tools.png")
+    crop(stills / "theme.png", (9, 0, 1998, 1149), "theming-editor.png")
+    social_preview(stills)
 
 
 if __name__ == "__main__":

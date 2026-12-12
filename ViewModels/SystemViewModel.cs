@@ -1244,6 +1244,17 @@ public class SystemViewModel : StatusPageViewModel
         }
     }
 
+#if DEBUG
+    /// <summary>A capture's sample result in place of this PC's own. Its buttons do nothing.</summary>
+    internal void ShowStutterReportForCapture(StutterCheckReport report)
+    {
+        _stutterReport = report;
+        StutterRows.Clear();
+        foreach (var item in report.Attention) StutterRows.Add(new StutterCheckRowViewModel(item, _ => { }));
+        OnPropertyChanged(string.Empty);
+    }
+#endif
+
     /// <summary>Fix it applies the named tweak the same way its own button does, prompt and all, then checks again.</summary>
     private void OnStutterAction(StutterCheckItem item) => RunStutterActionAsync(item).LogFailures("StutterCheck");
 

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher; picking a game in the tray menu; its page with the hero banner, play time and Steam rating; its details, news and your PC beside its requirements; its trailers and screenshots on the Media tab; its profile, cores and HDR; the launch popup; the Activity row showing what changed and that it was put back; Play Stats for the month; and Fullscreen mode for a TV">
+  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher, in Showcase and as posters; Fullscreen mode on a TV, with games and apps picked by controller; a game's page with its details, news, trailers and screenshots; the Optimized and Aggressive profiles; one game's own profile, CPU cores, HDR and DLSS; the launch popup; the Activity row showing what changed and that it was put back; Stutter Check and the Windows tweaks; the tray menu; and Play Stats">
 </p>
 
 <p align="center">
@@ -74,7 +74,7 @@ Start with the one thing you change by hand before every session.
 | Sim race or fly | Starts SimHub, CrewChief or TrackIR with the game and closes them when you're done. [Companion apps](https://stephenh678.github.io/TrayTrigger/#sim-racing) |
 | Want a feature that isn't there | Runs your own PowerShell before and after any game, and says what it did. [Your scripts](https://stephenh678.github.io/TrayTrigger/#scripts) |
 | Chase stutter | Runs the usual checklist in one click, and shows every tweak's real state. [Stutter Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
-| Play from the couch | Picks and starts games with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. |
+| Play from the couch | Picks and starts games and apps with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. [Fullscreen mode](https://stephenh678.github.io/TrayTrigger/#couch) |
 
 ---
 
@@ -85,16 +85,16 @@ The launch is the trigger. Pick a game, and everything you chose for it happens 
 **1. Launch.** Pick a game from the tray menu, the library, its own hotkey, or a shortcut or Stream Deck button that runs `TrayTrigger.exe --play "Game"`. It starts through its store's client, or directly.
 
 <p align="center">
-  <img src="site/assets/library-current.png" width="800" alt="The games library, a poster grid with category tabs and collections on one row, and launcher badges">
+  <img src="site/assets/library-showcase.jpg" width="800" alt="The library in Showcase view: the picked game's banner with Play, the other games in a strip below, and category tabs and collections on one row">
 </p>
 
 **2. Set up.** TrayTrigger notes how Windows is set, then applies the game's profile: power plan, HDR, GPU preference, CPU cores, DLSS Override. Your tools close or start, and your script runs.
 
 <p align="center">
-  <img src="site/assets/closeup-profile.png" width="710" alt="A game's Performance Profile set to Aggressive, with the changes it lists">
+  <img src="site/assets/closeup-profile.png" width="544" alt="A game's Performance Profile set to Aggressive, with the changes it lists">
 </p>
 
-**3. Play.** TrayTrigger stays a tray icon. Suspend a game with Ctrl+Alt+P for a cutscene you can't pause, or close it from the tray.
+**3. Play.** TrayTrigger stays a tray icon, frees the memory its pictures use and runs in Windows' efficiency mode until you're done. Suspend a game with Ctrl+Alt+P for a cutscene you can't pause, or close it from the tray.
 
 **4. Put back.** When the game exits, every per-game setting goes back and is checked. Closed tools return, and the launcher closes if you asked. After a crash, it happens on the next start; anything that needs your permission asks first.
 
@@ -108,23 +108,23 @@ Each game's Played row in Activity & History lists what the profile changed, wha
 
 ### A page for every game
 
-Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, your PC beside its requirements, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
+Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, your PC beside its requirements, its trailers and screenshots, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
 
 <p align="center">
-  <img src="site/assets/game-details-overview.png" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, the latest news, its PC requirements beside this PC, its details, Your setup and its last session">
+  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, the latest news, its PC requirements beside this PC, its details and Your Setup">
 </p>
 
 ### Play from the couch
 
-Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a controller (once it's turned on in Settings > Controls): your games fill the screen as big posters for a TV or a handheld, and an Xbox or PlayStation controller (wired or Bluetooth) or a handheld's own controls pick and play them. When the game exits, TrayTrigger comes back in Fullscreen mode.
+Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a controller (once it's turned on in Settings > Controls). Fullscreen mode is made for a TV or a handheld: the picked game's banner across the screen, your games in a strip below, and button hints that match your Xbox or PlayStation controller. Game Details slides in from the side, an Apps tab holds the tools you choose to show there, and a Power button sleeps, restarts or shuts down the PC. When the game exits, TrayTrigger comes back in Fullscreen mode.
 
 <p align="center">
-  <img src="site/assets/fullscreen.jpg" width="800" alt="Fullscreen mode at 1080p: category tabs and collections along the top, then large game posters with launcher badges, play time and last played">
+  <img src="site/assets/fullscreen.jpg" width="800" alt="Fullscreen mode at 1080p: category tabs and collections along the top, the picked game's banner with Play, a strip of posters, and the controller's buttons along the bottom">
 </p>
 
 ### Also in the box
 
-Game controller support and Fullscreen mode for the TV, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Search everything with Ctrl+K, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 
