@@ -830,6 +830,21 @@ public partial class SettingsViewModel : StatusPageViewModel
         }
     }
 
+    /// <summary>Settings > Controls: a controller's presses make a sound (Services.ControllerSounds).</summary>
+    public bool ControllerSounds
+    {
+        get => _settings.ControllerSounds;
+        set
+        {
+            if (_settings.ControllerSounds != value)
+            {
+                _settings.ControllerSounds = value;
+                OnPropertyChanged();
+                AutoSaveSettings();
+            }
+        }
+    }
+
     public bool AutoCategorizeFromSteam
     {
         get => _settings.AutoCategorizeFromSteam;

@@ -167,7 +167,7 @@ public class CardHeaderTests
     public void SettingsLabels_AreSentenceCase()
     {
         string[] names = ["Windows", "TrayTrigger", "Steam", "SteamGridDB", "RAWG", "NVIDIA", "DLSS", "Tools", "Library", "Recent", "Favorites",
-                          "AppData", "LocalAppData", "UAC", "GPU", "PlayStation", "Xbox"];
+                          "AppData", "LocalAppData", "UAC", "GPU", "PlayStation", "Xbox", "Fullscreen", "Desktop" /* the modes' names */];
         var label = new Regex(@"<CheckBox\b[^>]*\bContent=""([^""{]+)""|<TextBlock\b[^>]*Style=""\{StaticResource (?:CardLabel|StrongText|FieldLabel)\}""[^>]*\bText=""([^""{]+)""");
         var found = new List<string>();
         foreach (Match m in label.Matches(Read("Views/SettingsView.xaml")))

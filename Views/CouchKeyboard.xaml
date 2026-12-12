@@ -1,0 +1,14 @@
+<UserControl x:Class="TrayTrigger.Views.CouchKeyboard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" Visibility="Collapsed" AutomationProperties.Name="On-screen keyboard">
+    <!-- The keys are made from CouchKeyPad.Rows. The cursor stays in the search box all along, so a real keyboard still
+         types there; the key the controller is on looks selected, as a tab does. -->
+    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusCard}" Padding="8">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+        </Border.Effect>
+        <Grid x:Name="Keys"/>
+    </Border>
+</UserControl>

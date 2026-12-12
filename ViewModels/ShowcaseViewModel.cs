@@ -13,43 +13,28 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
 
-/// <summary>The Showcase strip's last tile in Fullscreen mode, when the strip leaves games out: it opens them all as a grid.</summary>
-public sealed class ShowcaseMoreTile
+/// <summary>The Showcase strip's last tile on All Games in Fullscreen mode: it opens every game as a grid.</summary>
+public sealed class ShowcaseGridTile(ICommand open)
 {
-    public ShowcaseMoreTile(int total, ICommand open)
-    {
-        Total = total;
-        OpenCommand = open;
-    }
-
-    public int Total { get; }
-    public string Label => $"All {Total} games";
-    public ICommand OpenCommand { get; }
+    public string Label => "Show as grid";
+    public ICommand OpenCommand { get; } = open;
 }
 
 /// <summary>
 /// The Library's Showcase view: the selected game's banner over the theme's picture, its name, facts and Play, and a
 /// strip of posters along the bottom.
 /// <para>
-/// In the window the strip is every game the header shows, in the header's sort. In Fullscreen mode it is the games
-/// most recently played first, and on All Games only those played lately (<see cref="StripFor{T}"/>), then a tile
-/// that opens them all as a grid; the grid keeps the Library's sort.
+/// The strip is every game the header shows, in the header's sort, the same in Desktop mode and Fullscreen mode. On All
+/// Games in Fullscreen mode a tile after them opens them as a grid.
 /// </para>
 /// </summary>
 public sealed class ShowcaseViewModel : ViewModelBase
 {
-    /// <summary>All Games in Fullscreen mode: games played this many days back show in the strip...</summary>
-    internal const int RecentDays = 30;
-    /// <summary>...at least this many (topped up with the next most recent)...</summary>
-    internal const int MinRecent = 8;
-    /// <summary>...and at most this many.</summary>
-    internal const int MaxRecent = 20;
-
     private readonly LibraryViewModel _library;
     private readonly Func<GameEntry, Task<string?>>? _fetchBanner;
     private readonly Dispatcher _dispatcher;
     private bool _rebuildQueued;
-    private bool _startOver;
+    private readonly ShowcaseGridTile _gridTile;
 
     /// <param name="fetchBanner">Looks for a game's banner online, as Game Details does, when none is on disk yet; null for none.</param>
     public ShowcaseViewModel(LibraryViewModel library, Func<GameEntry, Task<string?>>? fetchBanner = null)
@@ -59,12 +44,13 @@ public sealed class ShowcaseViewModel : ViewModelBase
         _dispatcher = Dispatcher.CurrentDispatcher;
         ((INotifyCollectionChanged)library.FilteredGames).CollectionChanged += (_, _) => QueueRebuild();
         OpenGridCommand = new RelayCommand(() => OpenGridRequested?.Invoke());
+        _gridTile = new ShowcaseGridTile(OpenGridCommand);
         PlayCommand = new RelayCommand(() => { if (Current?.LaunchCommand.CanExecute(null) == true) Current.LaunchCommand.Execute(null); }, () => Current != null);
         DetailsCommand = new RelayCommand(() => Current?.ViewDetailsCommand.Execute(null), () => Current != null);
         QueueRebuild();
     }
 
-    /// <summary>The strip: <see cref="GameCardViewModel"/>s, and in Fullscreen mode perhaps a <see cref="ShowcaseMoreTile"/> last.</summary>
+    /// <summary>The strip: <see cref="GameCardViewModel"/>s, and on All Games in Fullscreen mode a <see cref="ShowcaseGridTile"/> last.</summary>
     public ObservableCollection<object> Strip { get; } = new();
 
     /// <summary>
@@ -73,7 +59,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
     /// </summary>
     public bool IsShown { get; set; }
 
-    /// <summary>Fullscreen mode's "All N games" tile was chosen.</summary>
+    /// <summary>Fullscreen mode's "Show as grid" tile was chosen.</summary>
     public event Action? OpenGridRequested;
 
     public ICommand OpenGridCommand { get; }
@@ -81,15 +67,13 @@ public sealed class ShowcaseViewModel : ViewModelBase
     public ICommand DetailsCommand { get; }
 
     private bool _isFullScreen;
-    /// <summary>Set by the window as Fullscreen mode comes and goes: the strip's order and length follow it.</summary>
+    /// <summary>Set by the window as Fullscreen mode comes and goes: All Games' grid tile follows it.</summary>
     public bool IsFullScreen
     {
         get => _isFullScreen;
         set
         {
             if (!SetProperty(ref _isFullScreen, value)) return;
-            // Fullscreen mode starts on the game played last; the window, on the first in its sort.
-            _startOver = true;
             QueueRebuild();
         }
     }
@@ -170,7 +154,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
             ? char.ToLowerInvariant(text[0]) + text[1..] : text;
 
     private string _stripLabel = string.Empty;
-    /// <summary>Over the strip: the tab and how many games it has, and in Fullscreen mode that they are the recent ones.</summary>
+    /// <summary>Over the strip: the tab and how many games it has.</summary>
     public string StripLabel
     {
         get => _stripLabel;
@@ -196,11 +180,10 @@ public sealed class ShowcaseViewModel : ViewModelBase
         var shown = _library.FilteredGames.Cast<GameCardViewModel>().ToList();
         bool allGames = string.Equals(_library.SelectedCategory, LibraryConstants.AllCategory, StringComparison.OrdinalIgnoreCase)
             && string.IsNullOrEmpty(_library.SelectedCollection);
-        var (games, rest) = StripFor(shown, c => c.Game.LastPlayed, recentFirst: _isFullScreen, cap: _isFullScreen && allGames, DateTime.UtcNow);
 
-        var wanted = new List<object>(games);
-        if (rest > 0) wanted.Add(new ShowcaseMoreTile(shown.Count, OpenGridCommand));
-        if (!SameItems(wanted))
+        var wanted = new List<object>(shown);
+        if (_isFullScreen && allGames && shown.Count > 0) wanted.Add(_gridTile);
+        if (!wanted.SequenceEqual(Strip))
         {
             Strip.Clear();
             foreach (var item in wanted) Strip.Add(item);
@@ -209,51 +192,10 @@ public sealed class ShowcaseViewModel : ViewModelBase
         string tab = allGames ? "All Games"
             : !string.IsNullOrEmpty(_library.SelectedCollection) ? _library.SelectedCollection
             : _library.SelectedCategory;
-        StripLabel = rest > 0 ? $"{tab} · Played lately ({games.Count})" : $"{tab} ({shown.Count})";
+        StripLabel = $"{tab} ({shown.Count})";
 
-        if (_startOver || _current == null || !games.Contains(_current)) Current = games.FirstOrDefault();
-        _startOver = false;
+        if (_current == null || !shown.Contains(_current)) Current = shown.FirstOrDefault();
     }
-
-    private bool SameItems(List<object> wanted)
-    {
-        if (wanted.Count != Strip.Count) return false;
-        for (int i = 0; i < wanted.Count; i++)
-        {
-            if (wanted[i] is ShowcaseMoreTile more && Strip[i] is ShowcaseMoreTile was) { if (more.Total != was.Total) return false; }
-            else if (!ReferenceEquals(wanted[i], Strip[i])) return false;
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// What the strip shows from <paramref name="inSortOrder"/>, and how many it leaves out. In the window: all of them,
-    /// in that order. In Fullscreen mode: most recently played first (never played last, in that order). With
-    /// <paramref name="cap"/>, only those played within <see cref="RecentDays"/> days, but at least <see cref="MinRecent"/>
-    /// and at most <see cref="MaxRecent"/>; nothing is left out when that would leave out none or only a few.
-    /// </summary>
-    internal static (List<T> Shown, int LeftOut) StripFor<T>(IReadOnlyList<T> inSortOrder, Func<T, DateTime?> lastPlayed, bool recentFirst, bool cap, DateTime nowUtc)
-    {
-        if (!recentFirst) return (inSortOrder.ToList(), 0);
-        // A stable sort: games never played, or played at the same moment, keep the Library's order.
-        var recent = inSortOrder
-            .Select((item, index) => (item, index, when: lastPlayed(item)))
-            .OrderByDescending(x => x.when.HasValue)
-            .ThenByDescending(x => x.when ?? DateTime.MinValue)
-            .ThenBy(x => x.index)
-            .Select(x => x.item)
-            .ToList();
-        if (!cap) return (recent, 0);
-
-        DateTime since = nowUtc.AddDays(-RecentDays);
-        int lately = inSortOrder.Count(i => lastPlayed(i) is { } w && ToUtc(w) >= since);
-        int take = Math.Clamp(lately, MinRecent, MaxRecent);
-        // A tile for two or three more games is a worse way to reach them than the strip itself.
-        if (recent.Count <= take + 3) return (recent, 0);
-        return (recent.Take(take).ToList(), recent.Count - take);
-    }
-
-    private static DateTime ToUtc(DateTime when) => when.Kind == DateTimeKind.Local ? when.ToUniversalTime() : when;
 
     // ---- The banner ----
 

@@ -153,6 +153,9 @@ public sealed class ToolsViewModel : StatusPageViewModel
     /// <summary>Tools were added, removed or edited: hotkeys and the tray menu need rebuilding.</summary>
     public event Action? ToolsChanged;
 
+    /// <summary>The tab before (-1) or after (+1) the selected one, as in the Library: Ctrl+Tab.</summary>
+    public bool StepCategoryTab(int delta) => CategoryTabItem.Step(CategoryTabs, delta);
+
     public string SelectedCategory
     {
         get => _selectedCategory;

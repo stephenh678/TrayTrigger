@@ -217,6 +217,7 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(AddAllStoreGenres));
         OnPropertyChanged(nameof(ShowCategoryTabs));
         OnPropertyChanged(nameof(ControllerNavigation));
+        OnPropertyChanged(nameof(ControllerSounds));
         OnPropertyChanged(nameof(UseVerticalPosterArt));
         OnPropertyChanged(nameof(UseSteamGridDbArt));
         OnPropertyChanged(nameof(SteamGridDbApiKey));

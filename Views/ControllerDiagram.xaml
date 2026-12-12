@@ -50,7 +50,11 @@
     </UserControl.Resources>
     <Viewbox Stretch="Uniform">
         <Canvas Width="300" Height="210">
-            <!-- Bumpers, then the body over them. -->
+            <!-- Triggers, the bumpers over them, then the body over those. -->
+            <Path Style="{StaticResource Part}" Data="M 70,32 C 70,10 80,1 94,1 C 108,1 112,10 112,30 Z"/>
+            <Path Style="{StaticResource Part}" Data="M 230,32 C 230,10 220,1 206,1 C 192,1 188,10 188,30 Z"/>
+            <TextBlock Style="{StaticResource Name}" Canvas.Left="71" Canvas.Top="6" Text="{Binding LeftTrigger, ElementName=Root}"/>
+            <TextBlock Style="{StaticResource Name}" Canvas.Left="189" Canvas.Top="6" Text="{Binding RightTrigger, ElementName=Root}"/>
             <Path Style="{StaticResource Part}" Data="M 62,40 C 70,24 104,20 118,30 L 116,44 L 64,48 Z"/>
             <Path Style="{StaticResource Part}" Data="M 238,40 C 230,24 196,20 182,30 L 184,44 L 236,48 Z"/>
             <TextBlock Style="{StaticResource Name}" Canvas.Left="70" Canvas.Top="27" Text="{Binding LeftShoulder, ElementName=Root}"/>

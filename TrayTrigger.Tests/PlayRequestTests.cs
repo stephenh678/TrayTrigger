@@ -4,7 +4,15 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.Tests;
 
+/// <summary>The pipe's listener lets a silent caller go after three seconds; run beside every other test, a busy build machine could take that long to read one.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public class PlayPipeCollection
+{
+    public const string Name = "The play request pipe";
+}
+
 /// <summary>"TrayTrigger.exe --play Game": reading the command line, finding the game, and the pipe that carries it to the running copy.</summary>
+[Collection(PlayPipeCollection.Name)]
 public class PlayRequestTests
 {
     [Fact]

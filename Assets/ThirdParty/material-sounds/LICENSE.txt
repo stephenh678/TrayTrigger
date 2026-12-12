@@ -1,0 +1,9 @@
+Material sound resources, Copyright Google LLC.
+Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Originally from https://material.io/design/sound/sound-resources.html (since taken down), by way of
+https://github.com/nana-4/materia-sound-theme, which states the same source and licence.
+
+Changed for TrayTrigger: converted from Ogg Vorbis to WAV, the silence at the start and end trimmed, and the
+volume matched. The file names are Google's.

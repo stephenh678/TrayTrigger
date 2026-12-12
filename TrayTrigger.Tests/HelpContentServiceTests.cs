@@ -36,6 +36,72 @@ public class HelpContentServiceTests
     }
 
     [Fact]
+    public void Parse_ReadsSubHeadingsStepsAndCode()
+    {
+        const string md = """
+            # Title
+            ## Section
+            ### Part of it
+            1. First step
+            2. **Second** step
+            10. Tenth
+            - a bullet
+
+            In 2026. A year is not a step.
+
+            ```
+            {
+              "name": "Forest"
+
+            }
+            ```
+            After.
+            """;
+
+        var topic = HelpContentService.Parse("x/y", md);
+
+        Assert.Equal(new[]
+        {
+            (HelpBlockKind.Heading, "Section", ""),
+            (HelpBlockKind.Heading, "Part of it", ""),
+            (HelpBlockKind.Bullet, "First step", "1."),
+            (HelpBlockKind.Bullet, "**Second** step", "2."),
+            (HelpBlockKind.Bullet, "Tenth", "10."),
+            (HelpBlockKind.Bullet, "a bullet", ""),
+            (HelpBlockKind.Paragraph, "In 2026. A year is not a step.", ""),
+            (HelpBlockKind.Code, "{\n  \"name\": \"Forest\"\n\n}", ""),
+            (HelpBlockKind.Paragraph, "After.", ""),
+        }, topic.Blocks.Select(b => (b.Kind, b.Text, b.Number)).ToArray());
+    }
+
+    /// <summary>
+    /// The Help window draws headings, bullets, numbered steps, notes, code, **bold** and `code`, and shows anything else as
+    /// it is written: a table was once one run of pipes and dashes, and a link its brackets and address.
+    /// </summary>
+    [Fact]
+    public void EveryPage_UsesOnlyMarkupTheHelpWindowDraws()
+    {
+        var found = new List<string>();
+        foreach (string id in HelpContentService.ListTopicIds())
+        {
+            foreach (var block in HelpContentService.GetTopic(id)!.Blocks.Where(b => b.Kind != HelpBlockKind.Code))
+            {
+                // Out of the way first: what `code` and **bold** hold is drawn as written.
+                string text = System.Text.RegularExpressions.Regex.Replace(block.Text, "`[^`]+`", "code");
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"\*\*[^*]+\*\*", "bold");
+                string? mark = text.StartsWith('|') ? "a table"
+                    : text.StartsWith('#') ? "a heading it doesn't know"
+                    : text.Contains("](", StringComparison.Ordinal) ? "a link"
+                    : text.Contains('`') ? "a ` with no end"
+                    : text.Contains('*') ? "a * (use **bold**)"
+                    : null;
+                if (mark != null) found.Add($"Help/{id}.md: {mark}: {text[..Math.Min(80, text.Length)]}");
+            }
+        }
+        Assert.True(found.Count == 0, "Markup the Help window shows as written:\n" + string.Join('\n', found));
+    }
+
+    [Fact]
     public void Parse_FallsBackToIdWhenNoTitle()
     {
         var topic = HelpContentService.Parse("tweaks/thing", "just text");

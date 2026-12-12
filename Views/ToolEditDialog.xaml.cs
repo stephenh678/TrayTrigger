@@ -107,9 +107,11 @@ public partial class ToolEditDialog : Window, ISidePanel
     /// <summary>For a check with nobody to answer: the next close lets the edits go without asking.</summary>
     internal void DiscardEdits() => _decided = true;
 
+    public bool CanStep(int direction) => _panelRequest?.CanStep?.Invoke(direction) == true;
+
     /// <summary>LT/RT: closes for the tool before (-1) or after (1), asking about edits first; its panel opens in place.</summary>
     public void Step(int direction) =>
-        _panel?.Step(_panelRequest?.CanStep?.Invoke(direction) == true,
+        _panel?.Step(CanStep(direction),
             request: () => _panelRequest!.StepRequested = direction,
             undo: () => _panelRequest!.StepRequested = 0);
 

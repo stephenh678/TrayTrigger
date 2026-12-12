@@ -268,7 +268,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource HistoryRow}" AutomationProperties.Name="{Binding AccessibleName}"
-                                                Focusable="True" KeyboardNavigation.IsTabStop="True"
+                                                Focusable="True" FocusVisualStyle="{StaticResource ListRowFocusRing}" KeyboardNavigation.IsTabStop="True"
                                                 ContextMenu="{StaticResource ActivityRowContextMenu}">
                                             <Border.InputBindings>
                                                 <MouseBinding Gesture="LeftClick" Command="{Binding ToggleCommand}"/>

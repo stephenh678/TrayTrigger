@@ -153,6 +153,12 @@ public partial class LibraryViewModel
 
     public void SelectCollectionTab(string collection) => SelectedCollection = collection;
 
+    /// <summary>Whether there are collections to step through here: not on Fullscreen mode's Apps tab, as they are of games.</summary>
+    public bool CanStepCollections => HasCollections && !IsAppsTabSelected;
+
+    /// <summary>The collection before (-1) or after (+1) the selected one, stopping at either end: a controller's LT and RT, Ctrl+Page Up and Down. False when there is none that way.</summary>
+    public bool StepCollectionTab(int delta) => CanStepCollections && CategoryTabItem.Step(CollectionTabs, delta);
+
     /// <summary>
     /// What is wrong with a new collection name, or null when it is fine: blank, too long, or the same as a
     /// category or a library tab - two chips of one name in two rows would read as one thing.

@@ -24,7 +24,10 @@ public static class FocusGroup
 
     /// <summary>The item Tab lands on when coming into the group: the selected tab, the current page.</summary>
     public static readonly DependencyProperty IsCurrentProperty = DependencyProperty.RegisterAttached(
-        "IsCurrent", typeof(bool), typeof(FocusGroup), new PropertyMetadata(false));
+        "IsCurrent", typeof(bool), typeof(FocusGroup), new PropertyMetadata(false, (d, e) =>
+        {
+            if ((bool)e.NewValue && d is FrameworkElement item) TabStripScroll.Reveal(item);
+        }));
 
     public static bool GetIsCurrent(DependencyObject d) => (bool)d.GetValue(IsCurrentProperty);
     public static void SetIsCurrent(DependencyObject d, bool value) => d.SetValue(IsCurrentProperty, value);
@@ -47,7 +50,7 @@ public static class FocusGroup
         if (FindCurrent(group) is { } current && !ReferenceEquals(current, e.NewFocus)) current.Focus();
     }
 
-    private static UIElement? FindCurrent(DependencyObject parent)
+    internal static UIElement? FindCurrent(DependencyObject parent)
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {

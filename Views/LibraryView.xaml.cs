@@ -59,6 +59,25 @@ public partial class LibraryView : UserControl
         LibrarySearchBox.FocusBox();
     }
 
+    /// <summary>
+    /// The controller opened the search: in Fullscreen mode, TrayTrigger's own keyboard to type in it. In Desktop mode
+    /// there is a real one.
+    /// </summary>
+    internal void OpenSearchKeyboard()
+    {
+        if (!ViewModel.IsFullScreenLibrary || !IsInSearchBox(Keyboard.FocusedElement as DependencyObject)) return;
+        // By the view, not by what is on screen: a search that found nothing has hidden the strip.
+        SearchKeyboard.VerticalAlignment = ViewModel.SettingsVM.IsShowcaseView || ViewModel.Library.IsAppsTabSelected ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        SearchKeyboard.Open(LibrarySearchBox);
+    }
+
+    /// <summary>The controller leaves that keyboard: what was typed is searched for at once.</summary>
+    internal void CloseSearchKeyboard()
+    {
+        LibrarySearchBox.SearchNow();
+        SearchKeyboard.Close();
+    }
+
     // Whether the bar was showing as Search was pressed: pressing it takes focus out of the bar, which may already have hidden it.
     private bool _searchWasOpen, _searchPressNoted;
 
@@ -103,6 +122,7 @@ public partial class LibraryView : UserControl
     private void CloseFullScreenSearch()
     {
         _searchOpen = false;
+        LibrarySearchBox.SearchNow(); // a word typed just before would come back by itself
         if (!string.IsNullOrEmpty(ViewModel.SearchText)) ViewModel.SearchText = string.Empty;
         UpdateFullScreenToolbar();
         FocusGames();
@@ -139,6 +159,8 @@ public partial class LibraryView : UserControl
             UpdateFullScreenToolbar();
             NoteShowcaseShown();
         };
+        // The controller's keyboard goes once the cursor leaves the search box, however it left.
+        LibrarySearchBox.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false) SearchKeyboard.Close(); };
         LibraryToolbar.IsKeyboardFocusWithinChanged += (_, e) =>
         {
             if (e.NewValue is false && !FilterFlyoutControl.IsOpen) _searchOpen = false;
@@ -150,7 +172,11 @@ public partial class LibraryView : UserControl
     {
         if (e.PropertyName is nameof(MainViewModel.IsFullScreenLibrary) or nameof(SettingsViewModel.IsShowcaseView) or nameof(MainViewModel.SearchText))
         {
-            if (e.PropertyName == nameof(MainViewModel.IsFullScreenLibrary)) _searchOpen = false;
+            if (e.PropertyName == nameof(MainViewModel.IsFullScreenLibrary))
+            {
+                _searchOpen = false;
+                SearchKeyboard.Close();
+            }
             UpdateFullScreenToolbar();
         }
     }
@@ -391,6 +417,34 @@ public partial class LibraryView : UserControl
         return visual.IsDescendantOf(TabRowHost) || visual.IsDescendantOf(LibraryToolbar);
     }
 
+    /// <summary>
+    /// Left or Right along the search, sort and view bar, stopping at its ends; false when <paramref name="from"/> isn't
+    /// in it. By place rather than WPF's own idea of the nearest control, which from the wide search box is the
+    /// collection tabs in the row above, past Sort and Filters (and leaving the bar can hide it).
+    /// </summary>
+    internal bool MoveAlongToolbar(UIElement from, bool right)
+    {
+        if (!from.IsDescendantOf(LibraryToolbar)) return false;
+        double Left(UIElement e) => e.TranslatePoint(new Point(0, 0), LibraryToolbar).X;
+        double here = Left(from);
+        var others = Focusables(LibraryToolbar).Where(e => e != from && !e.IsDescendantOf(from) && !from.IsDescendantOf(e));
+        var next = right ? others.Where(e => Left(e) > here).MinBy(Left) : others.Where(e => Left(e) < here).MaxBy(Left);
+        next?.Focus();
+        return true;
+
+        static IEnumerable<UIElement> Focusables(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } element and (System.Windows.Controls.Primitives.ButtonBase or ComboBox or TextBox))
+                    yield return element; // not into it: a ComboBox's own parts aren't stops
+                else
+                    foreach (var inner in Focusables(child)) yield return inner;
+            }
+        }
+    }
+
     /// <summary>Focus into the rows above the games: <paramref name="preferred"/> if it is still there and can take it, else the Filters button.</summary>
     internal void FocusTopBar(IInputElement? preferred)
     {
@@ -403,16 +457,32 @@ public partial class LibraryView : UserControl
 
     // ---- The Showcase view ----
 
-    /// <summary>The Showcase strip's tiles (games, and Fullscreen mode's "All N games"), in order.</summary>
-    private List<Border> ShowcaseTiles()
+    /// <summary>A tile of the Showcase strip (a game, or Fullscreen mode's "Show as grid"), scrolled to and made first when it is off screen.</summary>
+    private Border? ShowcaseTileAt(int index)
     {
-        var tiles = new List<Border>(ShowcaseItems.Items.Count);
-        for (int i = 0; i < ShowcaseItems.Items.Count; i++)
-            if (ShowcaseItems.ItemContainerGenerator.ContainerFromIndex(i) is ContentPresenter presenter
-                && VisualTreeHelper.GetChildrenCount(presenter) > 0
-                && VisualTreeHelper.GetChild(presenter, 0) is Border border)
-                tiles.Add(border);
-        return tiles;
+        if (index < 0 || index >= ShowcaseItems.Items.Count) return null;
+        if (Made() is { } made) return made;
+        ShowcaseItems.UpdateLayout(); // the strip may have just been filled, or just been shown
+        if (Made() is { } laidOut) return laidOut;
+        if (PanelOf(ShowcaseItems) is not { } panel) return null;
+        panel.BringIndexIntoViewPublic(index);
+        ShowcaseItems.UpdateLayout();
+        return Made();
+
+        Border? Made() =>
+            ShowcaseItems.ItemContainerGenerator.ContainerFromIndex(index) is ContentPresenter presenter
+            && VisualTreeHelper.GetChildrenCount(presenter) > 0
+                ? VisualTreeHelper.GetChild(presenter, 0) as Border : null;
+
+        static VirtualizingPanel? PanelOf(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if ((child as VirtualizingPanel ?? PanelOf(child)) is { } found) return found;
+            }
+            return null;
+        }
     }
 
     /// <summary>Whether focus is on the Showcase's Play, Game Details or ... button, or the Apps tab's Launch.</summary>
@@ -441,19 +511,19 @@ public partial class LibraryView : UserControl
             if (ShowcasePlay.IsEnabled) ShowcasePlay.Focus();
             return;
         }
-        var tiles = ShowcaseTiles();
-        int index = tiles.IndexOf(tile);
+        int index = ShowcaseItems.Items.IndexOf(tile.DataContext);
         if (index < 0) return;
+        int last = ShowcaseItems.Items.Count - 1;
         int target = e.Key switch
         {
             Key.Left => Math.Max(0, index - 1),
-            Key.Right => Math.Min(tiles.Count - 1, index + 1),
+            Key.Right => Math.Min(last, index + 1),
             Key.Home => 0,
-            _ => tiles.Count - 1,
+            _ => last,
         };
-        if (target == index) return;
-        tiles[target].Focus();
-        tiles[target].BringIntoView();
+        if (target == index || ShowcaseTileAt(target) is not { } next) return;
+        next.Focus();
+        next.BringIntoView();
     }
 
     /// <summary>Down from Play and the buttons beside it goes back to the game's tile in the strip.</summary>
@@ -466,7 +536,7 @@ public partial class LibraryView : UserControl
 
     /// <summary>
     /// A click on a tile picks that game; a click on the game already picked, or a double-click, opens Game Details.
-    /// "All N games" opens on its own click. Right-click is the game's menu, as on a card.
+    /// "Show as grid" opens on its own click. Right-click is the game's menu, as on a card.
     /// </summary>
     private void OnShowcaseMouseDown(object sender, MouseButtonEventArgs e)
     {
@@ -581,10 +651,8 @@ public partial class LibraryView : UserControl
         }
         if (ShowcaseRoot.IsVisible)
         {
-            var tiles = ShowcaseTiles();
-            if (tiles.Count == 0) return;
             var target = preferred ?? ViewModel.Library.Showcase.Current;
-            var tile = tiles.Find(t => t.DataContext == target) ?? tiles[0];
+            if (ShowcaseTileAt(Math.Max(0, target == null ? 0 : ShowcaseItems.Items.IndexOf(target))) is not { } tile) return;
             tile.Focus();
             tile.BringIntoView();
             return;

@@ -67,4 +67,19 @@ public class LibraryTabRowLayoutTests
     [InlineData(500, 0, false)] // not laid out yet
     public void Arrows_ShowOnlyWhenTheTabsAreWiderThanTheStrip(double extent, double width, bool show) =>
         Assert.Equal(show, ScrollArrowConverter.Overflows(extent, width));
+
+    [Theory]
+    [InlineData(0, 100, 180, 0)] // in view already
+    [InlineData(0, 350, 450, 82)] // past the right edge: scrolled just far enough, with some of the next tab
+    [InlineData(300, 250, 320, 218)] // past the left edge
+    [InlineData(300, 10, 80, 0)] // the first tab
+    [InlineData(0, 900, 1000, 600)] // the last tab
+    public void ATabPickedOutOfSight_IsScrolledIntoView(double offset, double left, double right, double expected) =>
+        Assert.Equal(expected, TrayTrigger.Views.TabStripScroll.RevealOffset(offset, 400, 600, left, right));
+
+    [Theory]
+    [InlineData(350, System.Windows.Visibility.Collapsed)]
+    [InlineData(370, System.Windows.Visibility.Visible)] // it fits the strip, but not between the room kept for the arrows
+    public void AStripThatKeepsRoomForItsArrows_ShowsThemWhenWhatItHoldsDoesNotFitBetween(double extent, System.Windows.Visibility expected) =>
+        Assert.Equal(expected, new ScrollArrowConverter().Convert([extent, 400.0, 24.0], typeof(System.Windows.Visibility), "Show", System.Globalization.CultureInfo.InvariantCulture));
 }

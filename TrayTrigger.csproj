@@ -9,7 +9,7 @@
     <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
     <AssemblyName>TrayTrigger</AssemblyName>
     <RootNamespace>TrayTrigger</RootNamespace>
-    <Version>2.1.5-beta.2</Version>
+    <Version>2.1.5-beta.3</Version>
     <Authors>stephenh678</Authors>
     <Product>TrayTrigger</Product>
     <Description>Windows system tray game launcher with Steam integration, per-game performance profiles, live hardware telemetry, and verified one-click performance tweaks.</Description>
@@ -74,6 +74,8 @@
     <!-- The trailer page's player (Services/TrailerPage.cs): hls.js 1.7.4 from npm, Apache-2.0, with its licence. -->
     <EmbeddedResource Include="Assets\ThirdParty\hls.js\hls.min.js" LogicalName="TrailerPage/hls.min.js" />
     <EmbeddedResource Include="Assets\ThirdParty\hls.js\LICENSE" LogicalName="TrailerPage/hls.js-LICENSE.txt" />
+    <!-- The controller's sounds (Services/ControllerSounds.cs): Google's Material sounds, CC BY 4.0. -->
+    <EmbeddedResource Include="Assets\ThirdParty\material-sounds\*.wav" LogicalName="ControllerSound/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\Themes\*.theme.json" LogicalName="Theme/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\Themes\Backgrounds\*.jpg" LogicalName="ThemeImage/%(Filename)%(Extension)" />
   </ItemGroup>

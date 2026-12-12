@@ -178,7 +178,7 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
     /// <summary>"Apps (7)" on Fullscreen mode's Apps tab; "All Tools (12)", "Voice (3)" on the Tools page.</summary>
     public string StripLabel => $"{(IsFullScreen ? "Apps" : TabName?.Invoke() ?? "All Tools")} ({Strip.Count})";
 
-    /// <summary>Fullscreen mode has just opened: the Apps tab starts on its first app, the one opened last, as the game strip starts on the game played last.</summary>
+    /// <summary>Fullscreen mode has just opened: the Apps tab starts on its first app, the one opened last.</summary>
     public void StartOver()
     {
         Rebuild();

@@ -53,9 +53,11 @@ public partial class GameDetailsDialog : ISidePanel
     /// <summary>The panel's left edge as a drag handle (<see cref="SidePanelHost.NewResizeGrip"/>).</summary>
     internal static System.Windows.Controls.Primitives.Thumb NewResizeGrip() => SidePanelHost.NewResizeGrip("Resize Game Details");
 
+    public bool CanStep(int direction) => _viewModel.CanStep?.Invoke(direction) == true;
+
     /// <summary>LT/RT: closes, at once, for the game before (-1) or after (1); the Library opens that one's panel in place.</summary>
     public void Step(int direction) =>
-        _panel?.Step(_viewModel.CanStep?.Invoke(direction) == true,
+        _panel?.Step(CanStep(direction),
             request: () => _viewModel.StepRequested = direction,
             undo: () => _viewModel.StepRequested = 0);
 }

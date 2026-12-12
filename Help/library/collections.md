@@ -21,7 +21,7 @@ The first category is the one the store gave the game, and the one its card, Sor
 
 ## The collections strip
 
-Once a game is in a collection, a strip appears on the right of the category tabs, on the same line: All Collections, then each collection alphabetically. Pick one to show only its games. It works together with the category tab, the filter and the search box, so Co-op with the RPG tab shows the RPGs in Co-op. All Collections shows every game again.
+Once a game is in a collection, a strip appears on the right of the category tabs, on the same line: All Collections, then each collection alphabetically. Pick one to show only its games. It works together with the category tab, the filter and the search box, so Co-op with the RPG tab shows the RPGs in Co-op. All Collections shows every game again. From anywhere in the Library, Ctrl+Page Down and Ctrl+Page Up, or a controller's LT and RT (L2 and R2), go to the next and previous collection.
 
 Each strip takes the room its tabs need. When the window is too narrow for both, they share the line, and arrows at each end of a strip scroll it (the mouse wheel does too; an arrow dims at its end). Drag the divider between the two strips to give one more room; TrayTrigger remembers where you leave it, and a double-click puts it back. While both fit, the divider has nothing to change.
 

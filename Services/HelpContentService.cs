@@ -3,19 +3,22 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace TrayTrigger.Services;
 
 public enum HelpBlockKind
 {
-    Heading,    // "## Text"
+    Heading,    // "## Text" or "### Text"
     Paragraph,  // plain line(s)
-    Bullet,     // "- Text"
-    Note        // "> Text" - rendered as a highlighted callout
+    Bullet,     // "- Text" or "1. Text"
+    Note,       // "> Text" - rendered as a highlighted callout
+    Code        // the lines between two ``` lines, as they are
 }
 
 /// <param name="Indent">Bullet nesting: 0 for "- text", 1 for "  - text" (two or more leading spaces).</param>
-public sealed record HelpBlock(HelpBlockKind Kind, string Text, int Indent = 0);
+/// <param name="Number">A numbered step's number as written ("1."), shown in place of the bullet; empty for a bullet.</param>
+public sealed record HelpBlock(HelpBlockKind Kind, string Text, int Indent = 0, string Number = "");
 
 public sealed class HelpTopic
 {
@@ -37,13 +40,16 @@ public sealed record HelpTopicGroup(string Section, string Label, IReadOnlyList<
 ///
 /// Format is a deliberately tiny Markdown subset so it stays readable in any editor:
 ///   # Title            first line - becomes the dialog title
-///   ## Heading         section heading
+///   ## Heading         section heading (### reads the same)
 ///   - bullet           bullet item
+///   1. step            numbered item
 ///   > note             highlighted callout (warnings, "requires restart", etc.)
+///   ``` ... ```        lines to type or copy, kept as they are
 ///   blank line         paragraph break; consecutive plain lines join into one paragraph
-/// No inline formatting is interpreted.
+/// In the text, **bold** and `code` (HelpDialog.AddInlines). Nothing else: a link or a table would show its marks
+/// (HelpContentServiceTests looks for them).
 /// </summary>
-public static class HelpContentService
+public static partial class HelpContentService
 {
     private const string ResourcePrefix = "TrayTrigger.Help.";
     private static readonly Dictionary<string, HelpTopic?> _cache = new(StringComparer.OrdinalIgnoreCase);
@@ -181,9 +187,23 @@ public static class HelpContentService
         }
 
         bool titleSeen = false;
+        List<string>? code = null;
         foreach (string raw in content.Replace("\r\n", "\n").Split('\n'))
         {
             string line = raw.TrimEnd();
+
+            if (line.StartsWith("```", StringComparison.Ordinal))
+            {
+                FlushParagraph();
+                if (code != null) blocks.Add(new HelpBlock(HelpBlockKind.Code, string.Join('\n', code)));
+                code = code == null ? [] : null;
+                continue;
+            }
+            if (code != null)
+            {
+                code.Add(line);
+                continue;
+            }
 
             if (line.Length == 0)
             {
@@ -198,10 +218,17 @@ public static class HelpContentService
                 continue;
             }
 
-            if (line.StartsWith("## ", StringComparison.Ordinal))
+            if (line.StartsWith("## ", StringComparison.Ordinal) || line.StartsWith("### ", StringComparison.Ordinal))
             {
                 FlushParagraph();
-                blocks.Add(new HelpBlock(HelpBlockKind.Heading, line.Substring(3).Trim()));
+                blocks.Add(new HelpBlock(HelpBlockKind.Heading, line.TrimStart('#').Trim()));
+                continue;
+            }
+
+            if (NumberedLine().Match(line) is { Success: true } step)
+            {
+                FlushParagraph();
+                blocks.Add(new HelpBlock(HelpBlockKind.Bullet, step.Groups[2].Value.Trim(), Number: step.Groups[1].Value));
                 continue;
             }
 
@@ -235,4 +262,7 @@ public static class HelpContentService
 
         return new HelpTopic { Id = topicId, Title = title, Blocks = blocks };
     }
+
+    [GeneratedRegex(@"^(\d{1,2}\.) (.+)$")]
+    private static partial Regex NumberedLine();
 }

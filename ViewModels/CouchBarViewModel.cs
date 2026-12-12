@@ -57,7 +57,7 @@ public static class PadMarks
 /// <summary>
 /// The full-screen Library's bars: the button hints along the bottom, the shoulder buttons beside the tabs, the clock
 /// and the Power menu at the top. The hints follow what was used last: a controller (its own buttons), the keyboard (the
-/// keys that work), or the mouse and touch (no hints). One for the app, as there is one main window.
+/// keys that work), or the mouse and touch (the hints stay as they were). One for the app, as there is one main window.
 /// </summary>
 public sealed class CouchBarViewModel : ViewModelBase
 {
@@ -70,6 +70,7 @@ public sealed class CouchBarViewModel : ViewModelBase
     private CouchInput _hintInput = CouchInput.Keyboard;
     private PadKind _kind = PadKind.Xbox;
     private CouchContext _context = CouchContext.Games;
+    private bool _escapeGoesBack, _collections;
     private bool _isActive;
     private string _clock = string.Empty;
     private IReadOnlyList<CouchHintItem> _hints = [];
@@ -125,7 +126,7 @@ public sealed class CouchBarViewModel : ViewModelBase
     /// <summary>Always in Fullscreen mode, so the row keeps its place: after the mouse, the last controller's or the keys' hints stay.</summary>
     public bool ShowHints => _isActive && _hints.Count > 0;
 
-    /// <summary>LB and RB (L1 and R1) beside the tabs: only while the controller was used last.</summary>
+    /// <summary>LB and RB (L1 and R1) beside the tabs, LT and RT (L2 and R2) beside the collections: only while the controller was used last.</summary>
     public bool ShowShoulders => _isActive && _input == CouchInput.Controller;
 
     /// <summary>
@@ -136,6 +137,8 @@ public sealed class CouchBarViewModel : ViewModelBase
     public bool ShowsPointerLook => !_isActive || _input == CouchInput.None;
     public string LeftShoulder => CouchHints.ShoulderNames(_kind).Left;
     public string RightShoulder => CouchHints.ShoulderNames(_kind).Right;
+    public string LeftTrigger => CouchHints.TriggerNames(_kind).Left;
+    public string RightTrigger => CouchHints.TriggerNames(_kind).Right;
 
     /// <summary>A controller button was pressed, on this kind of controller.</summary>
     public void NoteController(PadKind kind)
@@ -163,16 +166,20 @@ public sealed class CouchBarViewModel : ViewModelBase
         Refresh();
     }
 
-    public void SetContext(CouchContext context)
+    /// <param name="escapeGoesBack">Esc still has something to close before it goes to Desktop mode.</param>
+    /// <param name="collections">There are collections to step through from here.</param>
+    public void SetContext(CouchContext context, bool escapeGoesBack = false, bool collections = false)
     {
-        if (_context == context) return;
+        if (_context == context && _escapeGoesBack == escapeGoesBack && _collections == collections) return;
         _context = context;
+        _escapeGoesBack = escapeGoesBack;
+        _collections = collections;
         Refresh();
     }
 
     private void Refresh()
     {
-        Hints = CouchHints.For(_input == CouchInput.None ? _hintInput : _input, _kind, _context).Select(ToItem).ToList();
+        Hints = CouchHints.For(_input == CouchInput.None ? _hintInput : _input, _kind, _context, _escapeGoesBack, _collections).Select(ToItem).ToList();
         OnPropertyChanged(nameof(Input));
         OnPropertyChanged(nameof(Kind));
         OnPropertyChanged(nameof(Context));
@@ -181,6 +188,8 @@ public sealed class CouchBarViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsPointerLook));
         OnPropertyChanged(nameof(LeftShoulder));
         OnPropertyChanged(nameof(RightShoulder));
+        OnPropertyChanged(nameof(LeftTrigger));
+        OnPropertyChanged(nameof(RightTrigger));
     }
 
     private static Brush? BrushOf(string? key) => key == null ? null : AppPalette.Brush(key);

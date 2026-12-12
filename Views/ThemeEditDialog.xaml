@@ -91,8 +91,8 @@
                             <Image Source="{views:LauncherLogo Local}" Height="22.5" Stretch="Uniform" VerticalAlignment="Center"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                             <Border Background="{DynamicResource BrushScrim}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextSecondary}" VerticalAlignment="Center"/>
+                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" MinHeight="19" Margin="5,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushArtTextSecondary}" Margin="0,-2" VerticalAlignment="Center"/>
                             </Border>
                         </StackPanel>
                         <Grid VerticalAlignment="Bottom">

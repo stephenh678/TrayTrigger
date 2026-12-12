@@ -41,6 +41,19 @@ public class CategoryTabItem : ViewModelBase
         _isSelected = isSelected;
         SelectCommand = new RelayCommand(() => onSelect(Name));
     }
+
+    /// <summary>Picks the tab before (-1) or after (+1) the selected one, stopping at either end. False when there is none that way.</summary>
+    public static bool Step(IList<CategoryTabItem> tabs, int delta)
+    {
+        if (tabs.Count == 0) return false;
+        int current = -1;
+        for (int i = 0; i < tabs.Count; i++)
+            if (tabs[i].IsSelected) { current = i; break; }
+        int next = Math.Clamp(current + delta, 0, tabs.Count - 1);
+        if (next == current) return false;
+        tabs[next].SelectCommand.Execute(null);
+        return true;
+    }
 }
 
 /// <summary>
