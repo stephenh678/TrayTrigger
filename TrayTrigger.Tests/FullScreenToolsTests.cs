@@ -206,7 +206,7 @@ public class FullScreenToolsTests : IDisposable
     [Theory]
     [InlineData("--fullscreen", true)]
     [InlineData("--FullScreen", true)]
-    [InlineData("--couch", true)]   // its name before 2.1.5: old shortcuts keep working
+    [InlineData("--couch", true)]   // its name before 2.2.0: old shortcuts keep working
     [InlineData("--test-fullscreen", false)]
     [InlineData("fullscreen", false)]
     public void Shortcut_AsksForFullscreenMode_ByEitherName(string arg, bool expected) =>

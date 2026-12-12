@@ -108,12 +108,9 @@ public partial class GameEditViewModel
             Filter = "Image Files (*.jpg;*.jpeg;*.png;*.webp;*.bmp)|*.jpg;*.jpeg;*.png;*.webp;*.bmp|All Files (*.*)|*.*",
             CheckFileExists = true
         };
-        DialogStartLocation.ForFile(dialog, CustomCoverPath);
+        DialogStartLocation.ForFile(dialog, _posterOriginal ?? CustomCoverPath);
 
-        if (FileDialogCloak.Show(dialog) == true)
-        {
-            CustomCoverPath = dialog.FileName;
-        }
+        if (FileDialogCloak.Show(dialog) == true) TryUseImage(ArtSlot.Poster, dialog.FileName);
     }
 
     private void ResetCover()
@@ -173,8 +170,7 @@ public partial class GameEditViewModel
         }
 
         StatusMessage = $"No Steam match; searching SteamGridDB art for \"{term}\"...";
-        var metadataService = SharedMetadataService.Value;
-        var art = await metadataService.DownloadAndCacheGridArtByNameAsync(SourceGame.Id, term, _steamGridDbApiKey);
+        var art = await SharedMetadataService.Value.DownloadGridArtByNameAsync(term, _steamGridDbApiKey);
         if (art == null)
         {
             StatusMessage = $"No match found for \"{term}\" on Steam or SteamGridDB.";
@@ -184,7 +180,10 @@ public partial class GameEditViewModel
         double similarity = SteamSearchService.CalculateSimilarity(term, art.Value.MatchedName);
         if (similarity >= _minConfidence)
         {
-            ApplyFetchedCover(art.Value.Path);
+            // Not into Covers until Save: its place there can hold the player's own poster, which Discard must leave as it was.
+            string found = Path.Combine(ArtCrop.StagingFolder(), $"{Guid.NewGuid():N}.jpg");
+            await File.WriteAllBytesAsync(found, art.Value.Poster);
+            ApplyFetchedCover(found);
             StatusMessage = $"No Steam listing; found poster art for \"{art.Value.MatchedName}\" via SteamGridDB.";
         }
         else
@@ -268,11 +267,11 @@ public partial class GameEditViewModel
     public void FetchBySteamId() => FetchBySteamIdAsync().LogFailures("GameEdit");
 
     /// <summary>What Look Up and Fetch by ID can replace, kept from before the last one that did, for Undo.</summary>
-    private sealed record LookUpState(string Name, string? SteamAppId, string Category, string? FetchedCoverPath, string? CustomCoverPath, bool PosterCustom);
+    private sealed record LookUpState(string Name, string? SteamAppId, string Category, string? FetchedCoverPath, string? CustomCoverPath, string? PosterOriginal, bool PosterCustom);
 
     private LookUpState? _lookUpUndo;
 
-    private LookUpState CurrentLookUpState() => new(Name, SteamAppId, Category, _fetchedCoverPath, _customCoverPath, _posterCustom);
+    private LookUpState CurrentLookUpState() => new(Name, SteamAppId, Category, _fetchedCoverPath, _customCoverPath, _posterOriginal, _posterCustom);
 
     /// <summary>The last Look Up or Fetch by ID replaced something, and Undo can put it back.</summary>
     public bool CanUndoLookUp => _lookUpUndo != null;
@@ -296,6 +295,7 @@ public partial class GameEditViewModel
         Category = before.Category;
         _fetchedCoverPath = before.FetchedCoverPath;
         _customCoverPath = before.CustomCoverPath;
+        _posterOriginal = before.PosterOriginal;
         _posterCustom = before.PosterCustom;
         OnPropertyChanged(nameof(CustomCoverPath));
         UpdateCoverPreview();
@@ -354,8 +354,8 @@ public partial class GameEditViewModel
         if (string.IsNullOrWhiteSpace(coverPath) || !File.Exists(coverPath)) return;
 
         // Staged like CustomCoverPath: only committed to SourceGame in Save(), so Cancel leaves
-        // the game's on-disk CoverImagePath reference untouched. The downloaded file itself is
-        // already written to the covers cache dir by the metadata fetch, which is fine to keep.
+        // the game's on-disk CoverImagePath reference untouched. Steam's poster is already written
+        // to the covers cache dir by the metadata fetch, which is fine to keep.
         _fetchedCoverPath = coverPath;
         // Clear any earlier manual "Change..." pick so the freshly fetched official art wins,
         // both in the preview and in Save()'s custom-cover-copy check.

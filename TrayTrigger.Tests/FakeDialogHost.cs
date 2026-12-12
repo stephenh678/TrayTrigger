@@ -106,5 +106,8 @@ internal sealed class FakeDialogHost : IDialogHost
 
     public void ShowWhatsNew(Window? owner, bool afterUpdate) { }
 
+    /// <summary>The cropped file a picture (path, banner) comes back as; null (cancelled) unless set.</summary>
+    public Func<string, bool, string?> Crop { get; set; } = (_, _) => null;
+    public string? CropArt(string path, bool banner) => Crop(path, banner);
     public bool ShowUpdate(Window? owner, GitHubReleaseInfo release) => false;
 }

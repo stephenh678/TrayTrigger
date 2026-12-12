@@ -621,40 +621,7 @@ public partial class GameEditViewModel : StatusPageViewModel
             }
         }
 
-        // Handle custom poster artwork caching
-        if (!string.IsNullOrEmpty(CustomCoverPath) && CustomCoverPath != SourceGame.CoverImagePath && File.Exists(CustomCoverPath))
-        {
-            try
-            {
-                string coversDir = SteamMetadataService.CoversDirectory;
-                if (!Directory.Exists(coversDir)) Directory.CreateDirectory(coversDir);
-
-                string ext = Path.GetExtension(CustomCoverPath);
-                if (string.IsNullOrWhiteSpace(ext)) ext = ".jpg";
-                string destFile = Path.Combine(coversDir, $"{SourceGame.Id}{ext}");
-
-                if (!string.Equals(Path.GetFullPath(CustomCoverPath), Path.GetFullPath(destFile), StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Copy(CustomCoverPath, destFile, overwrite: true);
-                }
-                SourceGame.CoverImagePath = destFile;
-            }
-            catch (Exception ex)
-            {
-                LoggingService.Swallowed("GameEdit", ex, "copying the custom cover into the covers folder; the original path is kept");
-                SourceGame.CoverImagePath = CustomCoverPath;
-            }
-        }
-        else if (CustomCoverPath == string.Empty)
-        {
-            SourceGame.CoverImagePath = null;
-        }
-        else if (!string.IsNullOrEmpty(_fetchedCoverPath) && File.Exists(_fetchedCoverPath))
-        {
-            // Already written into the covers cache dir by the fetch itself - just point at it.
-            SourceGame.CoverImagePath = _fetchedCoverPath;
-        }
-
+        CommitPoster();
         CommitHero();
         SaveCollections();
 

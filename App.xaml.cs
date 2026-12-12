@@ -31,7 +31,7 @@ public partial class App : Application
     private const string FullScreenEventName = "TrayTrigger_FullScreenLibrary_Event";
     private static EventWaitHandle? _fullScreenEvent;
 
-    /// <summary>"--fullscreen", or "--couch", its name before 2.1.5, which old shortcuts still use.</summary>
+    /// <summary>"--fullscreen", or "--couch", its name before 2.2.0, which old shortcuts still use.</summary>
     internal static bool AsksForFullScreenLibrary(string[] args) =>
         args.Any(a => a.Equals("--fullscreen", StringComparison.OrdinalIgnoreCase) || a.Equals("--couch", StringComparison.OrdinalIgnoreCase));
 

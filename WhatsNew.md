@@ -4,26 +4,16 @@ The short, player-facing notes the "What's new" window shows once after an updat
 feature, no internals. The full write-up for each release stays in CHANGELOG.md. Add a
 `## x.y.z` section here for every stable release (betas use their stable version's section).
 
-## 2.1.5
+## 2.2.0
 
-- **Recent searches** - Search everything (Ctrl+K) lists the last few things you opened while its box is empty. Clear Recent empties it, and Settings > General turns it off.
-- **More launchers kept out of the way** - the EA app, Ubisoft Connect, Rockstar and Amazon Games launchers are minimized while your game starts. Settings > Launching turns it off.
-- **Right-click a search result** - Play, edit or favourite a game or tool straight from Search everything (Ctrl+K).
-- **Feedback on About** - a tab of its own: Ask, Report and Suggest each open the right page on GitHub, and the bug report opens with your versions already filled in.
-- **Tools in more than one category** - as games can be: Change Category adds as many as you like, and the tool shows on each tab.
-- **Fullscreen mode for the couch** - the full-screen Library is now Fullscreen mode, and the window Desktop mode. Button hints for your controller, the time, and a Power button to sleep, restart or shut down. Esc, or View (Create) on a controller, takes you back to Desktop mode.
-- **Controller sounds** - soft sounds as you move, select and go back with a controller. Settings > Controls turns them off.
-- **Switch collections from anywhere** - LT and RT on a controller, or Ctrl+Page Down and Ctrl+Page Up. Ctrl+Tab switches categories.
-- **Y to search** - and in Fullscreen mode, type with the controller on an on-screen keyboard.
-- **Controls in Settings** - a new tab with your hotkeys, the controller (turn it on, see that it's connected and what each button does) and the keys and clicks. It replaces About > Shortcuts.
-- **Showcase view** - a new Library view: the game's banner across the top with Play, and your games in a strip below. Fullscreen mode opens in it, in the sort you chose, and banners are sharp on a 4K TV.
-- **Game Details slides in** - in the Showcase and Fullscreen mode it slides in from the right, with Play ready. LT and RT show the game before or after, and Left or B slides it away.
-- **Apps in Fullscreen mode** - right-click a tool, choose Show in Fullscreen Mode, and it shows on Fullscreen mode's Apps tab, laid out and played like the games: X launches, A slides its Edit Tool in with Launch ready, LT and RT step through your apps, and Menu opens its menu.
-- **Showcase view for Tools** - a fourth view on the Tools page shows the picked tool large, as the Library's Showcase shows a game, with Launch and Edit Tool, which slides in like Game Details.
-- **Edit Tool, like Game Details** - the tool's icon behind its name, with Launch, a heart and ... at the top, in the dialog and the slide-in.
-- **Out of the way while you play** - while a game runs, TrayTrigger frees the memory its pictures use and runs in Windows' efficiency mode, then puts everything back when you're done.
-- **Posters sized to your screen** - posters load as sharp as your screen shows them: sharper at a high display scaling (a 4K TV or laptop), less memory at 100% or 125%.
-- **Screenshots full screen** - Game Details' screenshots go full screen like its trailers (Full Screen, F or View), and in full screen the arrows and Previous/Next step to the next picture or trailer.
+- **Fullscreen mode for the couch** - The full-screen Library now has button hints for your controller, the time, and a Power button to sleep, restart or shut down. Press F11 to open it, and Esc to go back to Desktop mode.
+- **Showcase view** - The picked game's banner across the top with Play, and your games in a strip below. Fullscreen mode opens in it, and the Tools page has it too.
+- **Apps in Fullscreen mode** - Right-click a tool and choose Show in Fullscreen Mode to put it on an Apps tab beside your games.
+- **More from the controller** - LT and RT switch collections, Y searches with an on-screen keyboard in Fullscreen mode, and soft sounds play as you move. Settings > Controls shows every button and hotkey.
+- **Out of the way while you play** - While a game runs, TrayTrigger frees the memory its pictures use and runs in Windows' efficiency mode, then puts everything back.
+- **Crop your own artwork** - Choose which part of your poster or banner picture shows. Edit Game > Artwork > Adjust... changes it later.
+- **Quicker search** - Search everything (Ctrl+K) lists the last few things you opened, and a right-click on a result plays, edits or favorites it.
+- **More launchers kept out of the way** - The EA app, Ubisoft Connect, Rockstar and Amazon Games launchers are now minimized while your game starts.
 
 ## 2.1.0
 

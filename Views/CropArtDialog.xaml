@@ -1,0 +1,35 @@
+<Window x:Class="TrayTrigger.Views.CropArtDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Adjust Crop"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BrushSurface}"
+        Foreground="{DynamicResource BrushTextPrimary}">
+    <StackPanel Margin="24,20" Width="640">
+        <TextBlock x:Name="HeadingText" Style="{StaticResource DialogTitle}" Text="Adjust Crop"/>
+        <TextBlock Style="{StaticResource DescriptionText}" Text="Drag the frame to choose what shows. Arrow keys move it, and + and - zoom." Margin="0,4,0,12" TextWrapping="Wrap"/>
+
+        <Canvas x:Name="Stage" HorizontalAlignment="Center" Cursor="SizeAll" Background="Transparent" Focusable="True" ClipToBounds="True"
+                FocusVisualStyle="{StaticResource KeyboardFocusRing}" AutomationProperties.Name="Crop frame"
+                MouseLeftButtonDown="OnStageDown" MouseMove="OnStageMove" MouseLeftButtonUp="OnStageUp" KeyDown="OnStageKey">
+            <Image x:Name="Picture" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Path x:Name="Shade" Fill="{DynamicResource BrushScrim}" IsHitTestVisible="False"/>
+            <Rectangle x:Name="FrameBox" Stroke="{DynamicResource BrushAccent}" StrokeThickness="2" IsHitTestVisible="False"/>
+        </Canvas>
+
+        <DockPanel Margin="0,12,0,0">
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Zoom" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Slider x:Name="ZoomSlider" Style="{StaticResource ThemeSliderStyle}" Minimum="1" Maximum="4" SmallChange="0.05" LargeChange="0.25" Value="1" VerticalAlignment="Center"
+                    AutomationProperties.Name="Zoom" ValueChanged="OnZoomChanged"/>
+        </DockPanel>
+
+        <DockPanel Margin="0,16,0,0" LastChildFill="False">
+            <Button Content="Reset" DockPanel.Dock="Left" Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingDialog}" Click="OnResetClick"/>
+            <Button Content="Use This Crop" DockPanel.Dock="Right" IsDefault="True" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}" Click="OnUseClick"/>
+            <Button Content="Cancel" DockPanel.Dock="Right" IsCancel="True" Margin="0,0,8,0" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

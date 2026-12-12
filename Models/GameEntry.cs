@@ -43,6 +43,12 @@ public class GameEntry
     /// </summary>
     public string? HeroImagePath { get; set; }
 
+    /// <summary>The uncropped picture the chosen poster was cut from, kept in Covers to crop again. Null when it wasn't cropped.</summary>
+    public string? CoverOriginalPath { get; set; }
+
+    /// <summary>The same for <see cref="HeroImagePath"/>.</summary>
+    public string? HeroOriginalPath { get; set; }
+
     /// <summary>The poster was chosen by the player (Edit Game > Artwork), not found for the game. Edit Game says so; nothing else reads it.</summary>
     public bool HasCustomPoster { get; set; }
 

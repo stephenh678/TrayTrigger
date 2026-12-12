@@ -272,6 +272,9 @@
                                         <WrapPanel DockPanel.Dock="Bottom">
                                             <Button Content="Choose Image..." Command="{Binding ChooseHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a hero banner"
                                                     Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
+                                            <Button Content="Adjust..." Command="{Binding AdjustHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Adjust the hero banner's crop"
+                                                    Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"
+                                                    Visibility="{Binding HeroIsCustom, Converter={StaticResource BoolToVis}}"/>
                                             <Button Content="Use Automatic" Command="{Binding UseAutomaticHeroCommand}" AutomationProperties.Name="Use the automatic hero banner"
                                                     Style="{StaticResource ModernGhostButton}" Margin="0,0,2,0"/>
                                             <Button Command="{Binding FindHeroAgainCommand}" AutomationProperties.Name="Look for the hero banner again" ToolTip="Find again"
@@ -345,6 +348,9 @@
                                                 <WrapPanel>
                                                     <Button Content="Choose..." Command="{Binding BrowseCoverCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a poster"
                                                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,4"/>
+                                                    <Button Content="Adjust..." Command="{Binding AdjustPosterCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Adjust the poster's crop"
+                                                            Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,4"
+                                                            Visibility="{Binding PosterIsCustom, Converter={StaticResource BoolToVis}}"/>
                                                     <Button Content="Use Automatic" Command="{Binding UseAutomaticPosterCommand}" AutomationProperties.Name="Use the automatic poster"
                                                             Style="{StaticResource ModernGhostButton}" Margin="0,0,2,4"/>
                                                     <Button Command="{Binding FindPosterAgainCommand}" AutomationProperties.Name="Look for the poster again" ToolTip="Find again"

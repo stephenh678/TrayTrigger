@@ -433,6 +433,23 @@ public partial class App
                 return;
             }
 
+            // --screenshot-crop <picture> <out-prefix>: Adjust Crop for a poster and a banner.
+            if (e.Args[i].Equals("--screenshot-crop", StringComparison.OrdinalIgnoreCase) && i + 2 < e.Args.Length)
+            {
+                _skipSettingsSaveOnExit = true;
+                var picture = IconExtractorService.LoadBitmapSafely(e.Args[i + 1])!;
+                foreach (bool banner in new[] { false, true })
+                {
+                    var crop = new CropArtDialog(picture, e.Args[i + 1], banner);
+                    crop.Show();
+                    crop.UpdateLayout();
+                    CaptureVisual(crop, 700, 600, $"{e.Args[i + 2]}-{(banner ? "banner" : "poster")}.png");
+                    crop.Close();
+                }
+                ExitApplication();
+                return;
+            }
+
             if ((e.Args[i].Equals("--screenshot-updater-dialog", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-updater-dialog", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
@@ -3772,7 +3789,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-beta <out-dir> [WxH]: the 2.1.5 features, Desktop and Fullscreen mode side by side (App.BetaShots.cs).
+            // --screenshot-beta <out-dir> [WxH]: the 2.2.0 features, Desktop and Fullscreen mode side by side (App.BetaShots.cs).
             if (e.Args[i].Equals("--screenshot-beta", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 RunBetaShots(e.Args[i + 1], i + 2 < e.Args.Length ? e.Args[i + 2] : null);

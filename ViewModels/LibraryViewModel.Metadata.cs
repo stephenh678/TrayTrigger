@@ -88,35 +88,55 @@ public partial class LibraryViewModel
             CheckFileExists = true
         };
 
-        if (FileDialogCloak.Show(dialog) == true)
+        if (FileDialogCloak.Show(dialog) == true) UseAsCover(card, dialog.FileName);
+    }
+
+    /// <summary>Makes a picture the player chose the game's poster, once its crop is settled; cancelling that leaves everything as it was.</summary>
+    internal void UseAsCover(GameCardViewModel card, string file)
+    {
+        string coversDir = _storageService.CoversDirectory;
+        string? kept = null;
+        try
         {
-            try
-            {
-                string coversDir = SteamMetadataService.CoversDirectory;
-                if (!Directory.Exists(coversDir)) Directory.CreateDirectory(coversDir);
+            if (!Directory.Exists(coversDir)) Directory.CreateDirectory(coversDir);
 
-                string ext = Path.GetExtension(dialog.FileName);
-                if (string.IsNullOrWhiteSpace(ext)) ext = ".jpg";
-                string destFile = Path.Combine(coversDir, $"{card.Game.Id}{ext}");
-
-                if (!string.Equals(Path.GetFullPath(dialog.FileName), Path.GetFullPath(destFile), StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Copy(dialog.FileName, destFile, overwrite: true);
-                }
-                var changed = LibraryChanges.DescribeArtChosen(card.Name, "poster", card.Game.HasCustomPoster);
-                ActivityService.Add(ActivityLevel.Change, changed.Text, subject: card.Name, detail: changed.Detail);
-                card.Game.CoverImagePath = destFile;
-                card.Game.HasCustomPoster = true;
-                card.ReloadCover();
-                SaveLibrary();
-                LoggingService.Info("Library", $"'{card.Name}' poster artwork updated from '{dialog.FileName}'.");
-                StatusMessage = $"Updated the poster for \"{card.Name}\".";
-            }
-            catch (Exception ex)
+            string picked = file;
+            string? original = null;
+            if (IconExtractorService.LoadBitmapSafely(picked) is { } full && ArtCrop.NeedsCrop(full.PixelWidth, full.PixelHeight, ArtCrop.PosterShape))
             {
-                LoggingService.Error("Library", $"Failed to set poster artwork for '{card.Name}' from '{dialog.FileName}'", ex);
-                DialogHost.Current.ShowWarning(null, "Couldn't Set the Poster", "That picture couldn't be used as the poster.", "It may be damaged, or not a picture Windows can read. The log has the details.");
+                if (DialogHost.Current.CropArt(picked, banner: false) is not { } cropped) return;
+                original = picked;
+                picked = cropped;
             }
+
+            string ext = Path.GetExtension(picked);
+            if (string.IsNullOrWhiteSpace(ext)) ext = ".jpg";
+            string destFile = Path.Combine(coversDir, $"{card.Game.Id}{ext}");
+
+            // Before the copy: the picture chosen may be the one the poster is about to be written over.
+            kept = ArtCrop.KeepOriginal(original, card.Game.CoverOriginalPath, coversDir, card.Game.Id);
+            if (!string.Equals(Path.GetFullPath(picked), Path.GetFullPath(destFile), StringComparison.OrdinalIgnoreCase))
+            {
+                File.Copy(picked, destFile, overwrite: true);
+            }
+            var changed = LibraryChanges.DescribeArtChosen(card.Name, "poster", card.Game.HasCustomPoster);
+            ActivityService.Add(ActivityLevel.Change, changed.Text, subject: card.Name, detail: changed.Detail);
+            card.Game.CoverImagePath = destFile;
+            card.Game.HasCustomPoster = true;
+            string? previous = card.Game.CoverOriginalPath;
+            card.Game.CoverOriginalPath = kept;
+            ArtCrop.LetGo(previous, coversDir, kept, destFile);
+            card.ReloadCover();
+            SaveLibrary();
+            LoggingService.Info("Library", $"'{card.Name}' poster artwork updated from '{file}'.");
+            StatusMessage = $"Updated the poster for \"{card.Name}\".";
+        }
+        catch (Exception ex)
+        {
+            // The poster is as it was, and so is the picture it was cut from: only this one's copy goes.
+            ArtCrop.LetGo(kept, coversDir, card.Game.CoverOriginalPath, card.Game.CoverImagePath);
+            LoggingService.Error("Library", $"Failed to set poster artwork for '{card.Name}' from '{file}'", ex);
+            DialogHost.Current.ShowWarning(null, "Couldn't Set the Poster", "That picture couldn't be used as the poster.", "It may be damaged, or not a picture Windows can read. The log has the details.");
         }
     }
 
@@ -337,7 +357,9 @@ public partial class LibraryViewModel
     {
         if (!_settings.UseVerticalPosterArt
             || (!replaceExisting && !string.IsNullOrWhiteSpace(entry.CoverImagePath))
-            || string.IsNullOrWhiteSpace(entry.Name))
+            || string.IsNullOrWhiteSpace(entry.Name)
+            // The ID becomes a file name under Covers, so it must not be able to walk out of it.
+            || !GameDataCleanup.IsSafeKey(entry.Id))
             return;
 
         string? key = _getSteamGridDbApiKeyOrNull();
@@ -353,7 +375,7 @@ public partial class LibraryViewModel
 
         foreach (string query in queries)
         {
-            var art = await _steamMetadataService.DownloadAndCacheGridArtByNameAsync(entry.Id, query, key);
+            var art = await _steamMetadataService.DownloadGridArtByNameAsync(query, key);
             if (art == null)
                 continue;
 
@@ -362,9 +384,17 @@ public partial class LibraryViewModel
                 SteamSearchService.CalculateSimilarity(query, art.Value.MatchedName));
             if (similarity >= _settings.OnlineMatchConfidenceThreshold)
             {
-                entry.CoverImagePath = art.Value.Path;
-                entry.HasCustomPoster = false;
-                LoggingService.Info("Library", $"Applied SteamGridDB poster for '{entry.Name}' (searched '{query}', matched '{art.Value.MatchedName}', similarity {similarity:F2}).");
+                try
+                {
+                    entry.CoverImagePath = await SteamMetadataService.WritePosterFileSafelyAsync(
+                        Path.Combine(_storageService.CoversDirectory, $"{entry.Id}.jpg"), art.Value.Poster);
+                    entry.HasCustomPoster = false;
+                    LoggingService.Info("Library", $"Applied SteamGridDB poster for '{entry.Name}' (searched '{query}', matched '{art.Value.MatchedName}', similarity {similarity:F2}).");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    LoggingService.Warn("Library", $"Couldn't save the SteamGridDB poster for '{entry.Name}': {ex.Message}");
+                }
                 return;
             }
 

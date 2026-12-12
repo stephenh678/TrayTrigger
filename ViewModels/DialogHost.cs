@@ -87,6 +87,9 @@ public interface IDialogHost
     /// <summary>What's New, from About or after an update.</summary>
     void ShowWhatsNew(Window? owner, bool afterUpdate);
 
+    /// <summary>Asks which part of a picture to keep; the cropped file, or null when cancelled.</summary>
+    string? CropArt(string path, bool banner);
+
     /// <summary>An update is out: true when the user chose Remind Later.</summary>
     bool ShowUpdate(Window? owner, GitHubReleaseInfo release);
 }
