@@ -6,6 +6,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.1.5
 
+- **Crop your own artwork** - choose which part of your poster or banner picture shows. Edit Game > Artwork > Adjust changes it later.
 - **Recent searches** - Search everything (Ctrl+K) lists the last few things you opened while its box is empty. Clear Recent empties it, and Settings > General turns it off.
 - **More launchers kept out of the way** - the EA app, Ubisoft Connect, Rockstar and Amazon Games launchers are minimized while your game starts. Settings > Launching turns it off.
 - **Right-click a search result** - Play, edit or favourite a game or tool straight from Search everything (Ctrl+K).

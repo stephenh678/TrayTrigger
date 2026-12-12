@@ -95,13 +95,24 @@ public partial class LibraryViewModel
                 string coversDir = SteamMetadataService.CoversDirectory;
                 if (!Directory.Exists(coversDir)) Directory.CreateDirectory(coversDir);
 
-                string ext = Path.GetExtension(dialog.FileName);
+                string picked = dialog.FileName;
+                string? original = null;
+                if (IconExtractorService.LoadBitmapSafely(picked) is { } full && ArtCrop.NeedsCrop(full.PixelWidth, full.PixelHeight, ArtCrop.PosterShape))
+                {
+                    if (DialogHost.Current.CropArt(picked, banner: false) is not { } cropped) return;
+                    original = picked;
+                    picked = cropped;
+                }
+
+                string ext = Path.GetExtension(picked);
                 if (string.IsNullOrWhiteSpace(ext)) ext = ".jpg";
                 string destFile = Path.Combine(coversDir, $"{card.Game.Id}{ext}");
 
-                if (!string.Equals(Path.GetFullPath(dialog.FileName), Path.GetFullPath(destFile), StringComparison.OrdinalIgnoreCase))
+                // Before the copy: the picture chosen may be the one the poster is about to be written over.
+                card.Game.CoverOriginalPath = ArtCrop.KeepOriginal(original, card.Game.CoverOriginalPath, coversDir, card.Game.Id);
+                if (!string.Equals(Path.GetFullPath(picked), Path.GetFullPath(destFile), StringComparison.OrdinalIgnoreCase))
                 {
-                    File.Copy(dialog.FileName, destFile, overwrite: true);
+                    File.Copy(picked, destFile, overwrite: true);
                 }
                 var changed = LibraryChanges.DescribeArtChosen(card.Name, "poster", card.Game.HasCustomPoster);
                 ActivityService.Add(ActivityLevel.Change, changed.Text, subject: card.Name, detail: changed.Detail);

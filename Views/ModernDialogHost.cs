@@ -120,6 +120,7 @@ public sealed class ModernDialogHost : IDialogHost
 
     public void ShowWhatsNew(Window? owner, bool afterUpdate) => WhatsNewDialog.ShowFor(owner, afterUpdate);
 
+    public string? CropArt(string path, bool banner) => CropArtDialog.Show(path, banner);
     public bool ShowUpdate(Window? owner, GitHubReleaseInfo release) => UpdateDialog.ShowUpdateDialog(owner, release);
 
     /// <summary>Each dialog sits on the main window when it's on screen (its constructor's default); an owner given replaces that.</summary>

@@ -348,6 +348,16 @@ public class StorageService : IProfileSnapshotStore
                     changed = true;
                 }
             }
+            foreach (bool poster in new[] { true, false })
+            {
+                string? original = poster ? g.CoverOriginalPath : g.HeroOriginalPath;
+                if (string.IsNullOrEmpty(original) || File.Exists(original)) continue;
+                string candidate = Path.Combine(_coversDirectory, Path.GetFileName(original));
+                if (!File.Exists(candidate)) continue;
+                if (poster) g.CoverOriginalPath = candidate;
+                else g.HeroOriginalPath = candidate;
+                changed = true;
+            }
         }
 
         if (changed)

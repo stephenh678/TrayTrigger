@@ -34,6 +34,18 @@ public partial class GameEditViewModel
     /// <summary>Where a chosen banner is kept. A property so a test can give it a folder of its own.</summary>
     internal string CoversDirectory { get; init; } = SteamMetadataService.CoversDirectory;
 
+    /// <summary>
+    /// Asks which part of a picture to keep (path, banner) and returns the cropped file, or null to leave things as they
+    /// were. Set by the page; null (tests) takes every picture as it is.
+    /// </summary>
+    internal Func<string, bool, string?>? CropImage { get; set; }
+
+    // The uncropped picture behind a crop made this session; null otherwise.
+    private string? _posterOriginal;
+    private string? _heroOriginal;
+    // The chosen poster Save has already copied in, so a second Save leaves it and its original alone.
+    private string? _committedCover;
+
     private bool _posterCustom;
     private bool _iconCustom;
     private bool _heroCustom;
@@ -142,6 +154,7 @@ public partial class GameEditViewModel
     {
         // A game with no banner of its own is back to how it was opened; one with a banner of its own has it let go on Save.
         _customHeroSource = string.IsNullOrWhiteSpace(SourceGame.HeroImagePath) ? null : string.Empty;
+        _heroOriginal = null;
         _heroCustom = false;
         UpdateHeroPreview();
         // Nothing found yet for the game: look, so the card shows what Automatic gives.
@@ -228,16 +241,27 @@ public partial class GameEditViewModel
             return problem;
         }
 
+        string? original = null;
+        if (slot != ArtSlot.Icon && CropImage != null && IconExtractorService.LoadBitmapSafely(path) is { } full
+            && ArtCrop.NeedsCrop(full.PixelWidth, full.PixelHeight, slot == ArtSlot.Banner ? ArtCrop.BannerShape : ArtCrop.PosterShape))
+        {
+            if (CropImage(path, slot == ArtSlot.Banner) is not { } cropped) return null; // cancelled: nothing changes
+            original = path;
+            path = cropped;
+        }
+
         switch (slot)
         {
             case ArtSlot.Poster:
                 CustomCoverPath = path;
+                _posterOriginal = original;
                 break;
             case ArtSlot.Icon:
                 CustomIconPath = path;
                 break;
             default:
                 _customHeroSource = path;
+                _heroOriginal = original;
                 _heroCustom = true;
                 UpdateHeroPreview();
                 if (_heroPreview is { } p && p.PixelHeight > 0 && (double)p.PixelWidth / p.PixelHeight < 1.8)
@@ -248,12 +272,60 @@ public partial class GameEditViewModel
         return null;
     }
 
+    // --- Adjust: crop a chosen picture again ---
+
+    public ICommand AdjustPosterCommand => _adjustPoster ??= new RelayCommand(() => Adjust(ArtSlot.Poster), () => _posterCustom);
+    public ICommand AdjustHeroCommand => _adjustHero ??= new RelayCommand(() => Adjust(ArtSlot.Banner), () => _heroCustom);
+    private ICommand? _adjustPoster, _adjustHero;
+
+    /// <summary>The picture a crop starts from: the uncropped one where it was kept, else the picture as it is.</summary>
+    private string? CropSource(ArtSlot slot)
+    {
+        bool banner = slot == ArtSlot.Banner;
+        string? staged = banner ? _customHeroSource : CustomCoverPath != _committedCover ? CustomCoverPath : null;
+        string?[] choices = !string.IsNullOrEmpty(staged)
+            ? [banner ? _heroOriginal : _posterOriginal, staged]
+            : banner ? [SourceGame.HeroOriginalPath, SourceGame.HeroImagePath] : [SourceGame.CoverOriginalPath, SourceGame.CoverImagePath];
+        return choices.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p));
+    }
+
+    private void Adjust(ArtSlot slot)
+    {
+        if (CropImage == null) return;
+        if (CropSource(slot) is not { } source)
+        {
+            ShowProblem("That picture isn't there any more. Choose it again.");
+            return;
+        }
+        if (CropImage(source, slot == ArtSlot.Banner) is not { } cropped) return;
+        if (slot == ArtSlot.Banner)
+        {
+            _customHeroSource = cropped;
+            _heroOriginal = source;
+            UpdateHeroPreview();
+        }
+        else
+        {
+            CustomCoverPath = cropped;
+            _posterOriginal = source;
+        }
+    }
+
     /// <summary>Called from Save: the banner chosen here is copied into Covers (so a backup holds it), and a banner put back to Automatic is let go.</summary>
     private void CommitHero()
     {
         SourceGame.HasCustomPoster = _posterCustom;
         SourceGame.HasCustomIcon = _iconCustom;
+
+        // The poster's original follows the poster: kept with a new crop, let go with a new or automatic picture.
+        if (!_posterCustom || (!string.IsNullOrEmpty(CustomCoverPath) && CustomCoverPath != _committedCover))
+        {
+            SourceGame.CoverOriginalPath = ArtCrop.KeepOriginal(_posterCustom ? _posterOriginal : null, SourceGame.CoverOriginalPath, CoversDirectory, SourceGame.Id);
+            _committedCover = CustomCoverPath;
+        }
+
         if (_customHeroSource == null) return;
+        SourceGame.HeroOriginalPath = ArtCrop.KeepOriginal(_customHeroSource.Length == 0 ? null : _heroOriginal, SourceGame.HeroOriginalPath, CoversDirectory, SourceGame.Id);
 
         string? old = SourceGame.HeroImagePath;
         if (_customHeroSource.Length == 0)
@@ -285,5 +357,6 @@ public partial class GameEditViewModel
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { LoggingService.Swallowed("GameEdit", ex, "removing the banner this one replaced"); }
         }
         _customHeroSource = null;
+        _heroOriginal = null;
     }
 }

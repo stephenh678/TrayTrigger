@@ -106,5 +106,6 @@ internal sealed class FakeDialogHost : IDialogHost
 
     public void ShowWhatsNew(Window? owner, bool afterUpdate) { }
 
+    public string? CropArt(string path, bool banner) => null;
     public bool ShowUpdate(Window? owner, GitHubReleaseInfo release) => false;
 }

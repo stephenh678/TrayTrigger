@@ -10,6 +10,7 @@ stable version they lead to.
 
 ## 2.1.5
 
+- **Crop your own artwork** - a poster or banner picture you choose that isn't the right shape now asks which part to show: drag the frame and zoom. **Adjust...** in Edit Game > Artwork changes it later.
 - **Recent searches** - Search everything (Ctrl+K) lists the last five things you opened while its box is empty, so Play Stats, a setting or the game you were just in is one Enter away. **Clear Recent** empties the list, and **Remember recent searches** in Settings > General turns it off. It stays on your PC.
 - **More launchers kept out of the way** - "Keep game launchers minimized when launching a game" now also minimizes the windows of the EA app, Ubisoft Connect, the Rockstar Games Launcher and the Amazon Games app while a game they start is starting. It only acts on a launcher TrayTrigger had to open, never hides or closes a window, and stops once the game is running. A sign-in window is minimized too; turn the setting off if you need to see it.
 - **Right-click a search result** - in Search everything (Ctrl+K), a game offers Play, Play Without Changes, Game Details, Edit Game..., Add to Favorites and Open File Location, and a tool offers Launch, Edit Tool..., Add to Favorites, Run as Administrator and Open File Location. Nothing that removes or renames a game is in it.

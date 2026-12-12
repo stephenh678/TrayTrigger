@@ -61,6 +61,8 @@ public static class BackupPathFixer
             game.IconPath = MoveTrayTriggerPath(game.IconPath, context);
             game.CoverImagePath = game.CoverImagePath == null ? null : MoveTrayTriggerPath(game.CoverImagePath, context);
             game.HeroImagePath = game.HeroImagePath == null ? null : MoveTrayTriggerPath(game.HeroImagePath, context);
+            game.CoverOriginalPath = game.CoverOriginalPath == null ? null : MoveTrayTriggerPath(game.CoverOriginalPath, context);
+            game.HeroOriginalPath = game.HeroOriginalPath == null ? null : MoveTrayTriggerPath(game.HeroOriginalPath, context);
             game.PreLaunchScriptPath = FixPath(game.PreLaunchScriptPath, isFile: true, context, report);
             game.PostExitScriptPath = FixPath(game.PostExitScriptPath, isFile: true, context, report);
 

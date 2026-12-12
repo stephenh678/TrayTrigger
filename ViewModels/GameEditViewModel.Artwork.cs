@@ -110,10 +110,7 @@ public partial class GameEditViewModel
         };
         DialogStartLocation.ForFile(dialog, CustomCoverPath);
 
-        if (FileDialogCloak.Show(dialog) == true)
-        {
-            CustomCoverPath = dialog.FileName;
-        }
+        if (FileDialogCloak.Show(dialog) == true) TryUseImage(ArtSlot.Poster, dialog.FileName);
     }
 
     private void ResetCover()

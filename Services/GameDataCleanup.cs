@@ -75,6 +75,8 @@ public static class GameDataCleanup
             AddIfDirectlyInside(candidates, game.IconPath, iconsDirectory);
             AddIfDirectlyInside(candidates, game.CoverImagePath, coversDirectory);
             AddIfDirectlyInside(candidates, game.HeroImagePath, coversDirectory);
+            AddIfDirectlyInside(candidates, game.CoverOriginalPath, coversDirectory);
+            AddIfDirectlyInside(candidates, game.HeroOriginalPath, coversDirectory);
         }
 
         candidates.UnionWith(FilesWithKeys(iconsDirectory, iconKeys));
@@ -131,6 +133,8 @@ public static class GameDataCleanup
                 AddPath(game.IconPath);
                 AddPath(game.CoverImagePath);
                 AddPath(game.HeroImagePath);
+                AddPath(game.CoverOriginalPath);
+                AddPath(game.HeroOriginalPath);
                 if (!string.IsNullOrWhiteSpace(game.Id)) _keys.Add(game.Id);
 
                 string? appId = game.SteamAppId?.Trim();

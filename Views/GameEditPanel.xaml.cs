@@ -112,6 +112,8 @@ public partial class GameEditPanel : UserControl
         _viewModel = viewModel;
         if (viewModel == null) return;
 
+        viewModel.CropImage = CropArtDialog.Show;
+
         viewModel.ValidationFailed += OnValidationFailed;
         viewModel.ScriptTestCompleted += OnScriptTestCompleted;
         viewModel.FieldRequested += OnFieldRequested;
