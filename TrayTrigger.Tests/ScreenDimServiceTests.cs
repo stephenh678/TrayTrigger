@@ -149,16 +149,16 @@ public class ScreenDimServiceTests
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task StartingTheWatch_DoesNotWaitOnAnEventFromAnotherThread()
+    public void StartingAndStoppingTheWatch_DoesNotWaitOnAnEventFromAnotherThread()
     {
         var (service, cursor, _) = Make();
         cursor.Front = new ForegroundWindow(GamePid, (IntPtr)1);
-        bool eventHandled = true;
-        cursor.DuringWatch = () => eventHandled &= System.Threading.Tasks.Task.Run(cursor.Raise).Wait(TimeSpan.FromSeconds(2));
+        var handled = new List<bool>();
+        cursor.DuringWatch = () => handled.Add(cursor.RaiseOnAnotherThread());
 
-        var work = System.Threading.Tasks.Task.Run(() => { service.Track(Game(), GamePid); service.Untrack("a"); });
+        service.Track(Game(), GamePid);
+        service.Untrack("a");
 
-        Assert.Same(work, await System.Threading.Tasks.Task.WhenAny(work, System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(15))));
-        Assert.True(eventHandled);
+        Assert.Equal([true, true], handled);
     }
 }

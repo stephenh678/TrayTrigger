@@ -32,6 +32,17 @@ internal sealed class FakeCursor : ICursorBackend
     public void Forget(int processId) => Forgotten.Add(processId);
     public void Raise() => Changed?.Invoke();
 
+    /// <summary>
+    /// Raises the event on a thread of its own, as the window thread does, and says whether it was handled. Not a pool
+    /// thread: on a busy machine the pool can take seconds to lend one. The wait only runs out when the event is blocked.
+    /// </summary>
+    public bool RaiseOnAnotherThread()
+    {
+        var thread = new System.Threading.Thread(Raise) { IsBackground = true };
+        thread.Start();
+        return thread.Join(TimeSpan.FromSeconds(30));
+    }
+
     public ForegroundWindow? Foreground()
     {
         if (ThrowOnForeground) throw new UnauthorizedAccessException("access denied");
@@ -257,23 +268,18 @@ public class CursorLockServiceTests
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task StartingAndStoppingTheWatch_DoesNotWaitOnAnEventFromAnotherThread()
+    public void StartingAndStoppingTheWatch_DoesNotWaitOnAnEventFromAnotherThread()
     {
         // The window thread raising an event while Track or Untrack starts the watch must not deadlock them.
         var (service, cursor) = Make();
         cursor.Front = new ForegroundWindow(GamePid, (IntPtr)1);
-        bool eventHandled = true;
-        cursor.DuringWatch = () => eventHandled &= System.Threading.Tasks.Task.Run(cursor.Raise).Wait(TimeSpan.FromSeconds(2));
+        var handled = new List<bool>();
+        cursor.DuringWatch = () => handled.Add(cursor.RaiseOnAnotherThread());
 
-        var work = System.Threading.Tasks.Task.Run(() =>
-        {
-            service.Track(Game(), GamePid);
-            service.Untrack("a");
-        });
+        service.Track(Game(), GamePid);
+        service.Untrack("a");
 
-        var finished = await System.Threading.Tasks.Task.WhenAny(work, System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(15)));
-        Assert.Same(work, finished);
-        Assert.True(eventHandled, "an event raised while the watch was starting waited on the service");
+        Assert.Equal([true, true], handled);
         Assert.Equal(FakeCursor.Desktop, cursor.Clip_);
     }
 
