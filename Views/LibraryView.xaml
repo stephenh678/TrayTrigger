@@ -1552,13 +1552,22 @@
                                        <StackPanel.Effect>
                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
                                        </StackPanel.Effect>
-                                       <!-- Where it's from and its categories, as a quiet chip. -->
-                                       <Border x:Name="ShowcaseMeta" HorizontalAlignment="Left" Margin="0,0,0,6" Background="{DynamicResource BrushDialogCard}"
-                                               BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="{StaticResource TagPadding}">
-                                           <!-- Not trimmed: a trimmed line in a box sized to it lost its last word as the text size changed. -->
-                                           <TextBlock Text="{Binding Library.Showcase.MetaLine}" FontSize="{DynamicResource FontSizeBody}"
-                                                      Foreground="{DynamicResource BrushTextSecondary}" SizeChanged="OnChipTextSizeChanged"/>
-                                       </Border>
+                                       <!-- PLAYING while the game runs (as on its card in the other views), then where it's from and its
+                                            categories, as a quiet chip. PLAYING stays when a short view hides the chip. A DockPanel, not a
+                                            StackPanel, which gave a long chip its full width, past the edge of a narrow window. -->
+                                       <DockPanel HorizontalAlignment="Left">
+                                           <Border DockPanel.Dock="Left" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}"
+                                                   Background="{DynamicResource BrushSuccessWash}" VerticalAlignment="Center" Margin="0,0,8,6">
+                                               <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Library.Showcase.Current.IsPlaying}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                               <TextBlock Style="{StaticResource BadgeText}" Text="{Binding Library.Showcase.Current.PlayingTagText}" Foreground="{DynamicResource BrushSuccessText}"/>
+                                           </Border>
+                                           <Border x:Name="ShowcaseMeta" HorizontalAlignment="Left" Margin="0,0,0,6" Background="{DynamicResource BrushDialogCard}"
+                                                   BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="{StaticResource TagPadding}">
+                                               <!-- Not trimmed: a trimmed line in a box sized to it lost its last word as the text size changed. -->
+                                               <TextBlock Text="{Binding Library.Showcase.MetaLine}" FontSize="{DynamicResource FontSizeBody}"
+                                                          Foreground="{DynamicResource BrushTextSecondary}" SizeChanged="OnChipTextSizeChanged"/>
+                                           </Border>
+                                       </DockPanel>
                                        <TextBlock Text="{Binding Library.Showcase.Current.Name}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeDisplay}"
                                                   Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap" MaxHeight="128" TextTrimming="CharacterEllipsis"
                                                   ToolTip="{Binding Library.Showcase.Current.Name}"/>
@@ -1644,6 +1653,12 @@
                                                            <Border CornerRadius="{DynamicResource RadiusPoster}" Style="{StaticResource PosterArtClip}"
                                                                    Visibility="{Binding HasCoverImage, Converter={StaticResource BoolToVis}}">
                                                                <Image Source="{Binding CoverImage}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                           </Border>
+                                                           <!-- PLAYING across the foot of the poster, as on the Compact Icons card. -->
+                                                           <Border BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPaddingCompact}"
+                                                                   Background="{DynamicResource BrushSuccessWash}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                                                               <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsPlaying}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                                               <TextBlock Style="{StaticResource BadgeText}" Text="{Binding PlayingTagText}" Foreground="{DynamicResource BrushSuccessText}"/>
                                                            </Border>
                                                        </Grid>
                                                    </Border>

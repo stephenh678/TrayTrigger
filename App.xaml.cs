@@ -59,6 +59,112 @@ public partial class App : Application
     private StartupManager _startupManager = null!;
     private TrayPromotionService _trayPromotionService = null!;
     private MainViewModel _mainViewModel = null!;
+    private readonly FootprintMeter _footprint = new();
+    private WhilePlaying _whilePlaying = null!;
+
+    /// <summary>Lets go of every poster and Showcase banner, and the theme's picture, while a game plays (<see cref="WhilePlaying"/>): how many, and their size.</summary>
+    private (int Pictures, long Bytes) ReleasePictures()
+    {
+        // The startup load still decoding (TrayTrigger started with the game): what it applies after this goes too.
+        var load = _mainViewModel.Library.HeavyStateLoad;
+        if (!load.IsCompleted)
+            _ = load.ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+            {
+                if (!_whilePlaying.PicturesAway) return;
+                var (count, _) = ReleasePictures();
+                LoggingService.Verbose("WhilePlaying", $"Let go of {count} more {(count == 1 ? "picture" : "pictures")} the startup load had shown meanwhile.");
+            }), TaskScheduler.Default);
+        var (bytes, _) = PictureMemory();
+        int released = 0;
+        foreach (var card in _mainViewModel.Library.Games)
+            if (card.ReleaseCover()) released++;
+        bytes -= PictureMemory().Bytes;
+        var banners = _mainViewModel.Library.Showcase.ReleaseBanners();
+        released += banners.Count;
+        bytes += banners.Bytes;
+        if (TrayTrigger.Services.Theming.ThemeBackgroundState.Instance.Image is { } picture)
+        {
+            released++;
+            bytes += (long)picture.PixelWidth * picture.PixelHeight * 4;
+        }
+        TrayTrigger.Services.Theming.ThemeService.Instance.PictureAway = true;
+        GiveBackMemorySoon();
+        return (released, bytes);
+    }
+
+    /// <summary>How long after the pictures go their memory is given back: WPF has let go of them by then, and a quick look at TrayTrigger costs nothing.</summary>
+    private static readonly TimeSpan GiveBackDelay = TimeSpan.FromSeconds(5);
+    private int _giveBack;
+
+    /// <summary>
+    /// Hands the memory of the pictures let go of back to Windows, once, off the window's thread. Not when they are back
+    /// by then; letting go of them again starts the wait over, so switching to and fro never piles these up.
+    /// </summary>
+    private void GiveBackMemorySoon()
+    {
+        int turn = Interlocked.Increment(ref _giveBack);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(GiveBackDelay);
+            if (turn != Volatile.Read(ref _giveBack) || !_whilePlaying.PicturesAway) return;
+            // The pixels are the decoder's, outside .NET's own memory: freed as the pictures' objects are finalized, so the
+            // first collection has to have finished (not a background one) before the wait.
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            // Aggressive: .NET also gives back the memory it keeps for later, 10 to 20 MB, in under 20 ms.
+            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        });
+    }
+
+    /// <summary>Reads the theme's picture, the posters and the Showcase banner again, the posters off the window's thread.</summary>
+    private Task RestorePicturesAsync()
+    {
+        TrayTrigger.Services.Theming.ThemeService.Instance.PictureAway = false;
+        // Started in the tray and never opened: the posters still wait for the window, game or not.
+        if (_mainViewModel.Library.PostersHeld) return _mainViewModel.Library.Showcase.RestoreBanner();
+        var banner = _mainViewModel.Library.Showcase.RestoreBanner();
+        return Task.WhenAll(_mainViewModel.Library.Games.ToList().Select(card => card.RestoreCoverAsync()).Append(banner));
+    }
+
+    /// <summary>One of TrayTrigger's windows is in front. Its tray menu is a popup, not a window, so it doesn't count.</summary>
+    private bool WindowInFront() => Windows.OfType<Window>().Any(w => w.IsActive);
+
+    /// <summary>
+    /// Whether any of the main window can be seen, so its pictures stay: TrayTrigger is in front, or the window is the top
+    /// one at some of 25 points spread over it (on a second screen, or beside another program's window). Windows passes
+    /// over click-through overlays, such as the one that dims other screens, and a window on another virtual desktop.
+    /// </summary>
+    private bool LibraryInView()
+    {
+        if (_mainWindow is not { IsVisible: true } main || main.WindowState == WindowState.Minimized) return false;
+        if (WindowInFront()) return true;
+        IntPtr handle = new System.Windows.Interop.WindowInteropHelper(main).Handle;
+        using var physical = new PhysicalPixels();
+        if (!GetWindowRect(handle, out NativeRect at)) return false;
+        for (int point = 0; point < 25; point++)
+        {
+            // The middle of each cell of a 5 by 5 grid.
+            int x = at.Left + (at.Right - at.Left) * (2 * (point % 5) + 1) / 10;
+            int y = at.Top + (at.Bottom - at.Top) * (2 * (point / 5) + 1) / 10;
+            if (WindowFromPoint(new System.Drawing.Point(x, y)) == handle) return true;
+        }
+        return false;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+
+    /// <summary>The decoded posters' and icons' size in memory (4 bytes a pixel), and how many posters. UI thread.</summary>
+    private (long Bytes, int Posters) PictureMemory()
+    {
+        long bytes = 0;
+        int posters = 0;
+        foreach (var card in _mainViewModel.Library.Games)
+        {
+            if (card.CoverImage is { } cover) { bytes += (long)cover.PixelWidth * cover.PixelHeight * 4; posters++; }
+            if (card.IconImage is { } icon) bytes += (long)icon.PixelWidth * icon.PixelHeight * 4;
+        }
+        return (bytes, posters);
+    }
     // Kept so the timer it owns lives as long as the app.
     private GamepadNavigator? _gamepadNavigator;
 
@@ -234,6 +340,49 @@ public partial class App : Application
             }
             args.Handled = true;
         };
+    }
+
+    /// <summary>
+    /// TrayTrigger out of the game's way while it plays (<see cref="WhilePlaying"/>), what it used meanwhile (a line in
+    /// debug.log at the game's end), and the full-screen Library's return after the game.
+    /// </summary>
+    private void WireWhilePlaying()
+    {
+        _whilePlaying = new WhilePlaying(ReleasePictures, RestorePicturesAsync, WhilePlaying.SetEfficiencyMode, WindowInFront, LibraryInView);
+        // Runs only while a game does.
+        var look = new System.Windows.Threading.DispatcherTimer { Interval = WhilePlaying.LookInterval };
+        look.Tick += (_, _) => _whilePlaying.Look();
+        Activated += (_, _) =>
+        {
+            _whilePlaying.CameToFront();
+            // Once the switch is complete: Windows sends this before the window coming forward is the active one.
+            Dispatcher.BeginInvoke(_whilePlaying.Look);
+        };
+        Deactivated += (_, _) =>
+        {
+            _whilePlaying.WentBehind();
+            if (!look.IsEnabled) return;
+            look.Stop();    // a whole interval from now
+            look.Start();
+        };
+        // Through the dispatcher, in order, so an end never arrives before its start. The pictures go before the
+        // footprint's first reading, so that shows what TrayTrigger holds while the game plays.
+        _launcherService.SessionGameStarted += s => Dispatcher.BeginInvoke(() =>
+        {
+            _whilePlaying.GameStarted(s);
+            look.IsEnabled = _whilePlaying.IsPlaying;
+            var (bytes, posters) = PictureMemory();
+            _footprint.Start(s, s.Game.Name, bytes, posters);
+        });
+        _launcherService.SessionEnded += s => Dispatcher.BeginInvoke(() =>
+        {
+            _footprint.End(s);
+            _whilePlaying.SessionEnded(s);
+            look.IsEnabled = _whilePlaying.IsPlaying;
+        });
+        // Subscribed after the handler above, so its item is always queued first: the pictures are already coming back
+        // (Restored) when this one, at a lower priority, looks.
+        _launcherService.SessionEnded += _ => Dispatcher.BeginInvoke(ReturnAfterPicturesAsync, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     /// <summary>The launch popup and the tools that start with a game or close for it, hooked to the launcher's session events.</summary>
@@ -556,7 +705,9 @@ public partial class App : Application
             _startupManager,
             _trayPromotionService,
             rockstarScannerService: _rockstarScannerService,
-            amazonScannerService: _amazonScannerService);
+            amazonScannerService: _amazonScannerService,
+            holdPosters: startMinimized && !isScreenshot);
+        _mainViewModel.SystemVM.WindowInView = LibraryInView;
         // About > This Install shows what a profile couldn't put back yet.
         _mainViewModel.PutBackWaiting = () => _performanceProfileService.CheckPutBacks().Items;
 
@@ -617,7 +768,7 @@ public partial class App : Application
         // Steam" - for as long as the game runs, because nothing else re-reads GameStarted.
         _launcherService.SessionGameStarted += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
         _launcherService.SessionEnded += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
-        _launcherService.SessionEnded += _ => Dispatcher.BeginInvoke(ReturnToFullScreenLibraryAfterGame, System.Windows.Threading.DispatcherPriority.Background);
+        WireWhilePlaying();
         _launcherService.SessionSuspendChanged += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
 
         WireLaunchPopupAndCompanionTools();
@@ -752,6 +903,23 @@ public partial class App : Application
     }
 
     /// <summary>
+    /// The pictures are read again before the full-screen Library comes back, so it never shows without them; a second
+    /// at most, so a large library can't hold it up.
+    /// </summary>
+    private async void ReturnAfterPicturesAsync()
+    {
+        try
+        {
+            await Task.WhenAny(_whilePlaying.Restored, Task.Delay(TimeSpan.FromSeconds(1)));
+            ReturnToFullScreenLibraryAfterGame();
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Warn("App", $"Bringing the full-screen Library back after the game failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
     /// A game has ended: in the full-screen Library, once no game is left running, TrayTrigger comes back to the front
     /// full screen (it hid in the tray when the game started), so the TV never shows the desktop.
     /// </summary>
@@ -805,6 +973,8 @@ public partial class App : Application
 
         try
         {
+            // After a start in the tray: read while the window is built.
+            _mainViewModel.Library.ShowPostersAsync().LogFailures("Library");
             if (_mainWindow == null)
             {
                 _mainWindow = new MainWindow(_mainViewModel);
@@ -828,6 +998,8 @@ public partial class App : Application
                 window.Topmost = true;
                 window.Topmost = false;
                 window.Focus();
+                // Opened from the tray menu mid-game, TrayTrigger can be the active program already, and then no Activated comes.
+                _whilePlaying?.Look();
                 // Coming back to a window left on Activity & History: what's on it has now been seen.
                 if (_mainViewModel?.IsActivityView == true) _mainViewModel.ActivityVM.MarkViewed();
                 // And to one left on Tools: a tool uninstalled while TrayTrigger sat in the tray is marked now.

@@ -5344,7 +5344,6 @@ public partial class App
     [DllImport("user32.dll")] private static extern int GetAwarenessFromDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] private static extern uint GetDpiForSystem();
 
-    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(System.Drawing.Point point);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int max);
     [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
 

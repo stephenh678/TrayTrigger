@@ -246,7 +246,10 @@ public partial class IconExtractorService
     /// Returns null if path is invalid or file does not exist.
     /// Optional decodePixelWidth scales the bitmap during decode to dramatically reduce memory consumption.
     /// </summary>
-    public static BitmapImage? LoadBitmapSafely(string? path, int decodePixelWidth = 0)
+    /// <param name="asPoster">Sized to fill a poster's upright frame: <paramref name="decodePixelWidth"/> goes to the shorter
+    /// side, so a picture wider than it is tall keeps the height to fill it; one already smaller keeps its own size rather
+    /// than being stretched (which only costs memory).</param>
+    public static BitmapImage? LoadBitmapSafely(string? path, int decodePixelWidth = 0, bool asPoster = false)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             return null;
@@ -254,18 +257,37 @@ public partial class IconExtractorService
         try
         {
             using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var ms = new MemoryStream((int)fileStream.Length);
-            fileStream.CopyTo(ms);
-            ms.Position = 0;
+            // Buffered, not copied whole. Not the FileStream itself: the decoder would then read through the file's own
+            // handle and could keep the file in use after this returns.
+            using var stream = new BufferedStream(fileStream, 64 * 1024);
+
+            bool byHeight = false;
+            if (asPoster && decodePixelWidth > 0)
+            {
+                // The header alone: the size, without decoding the picture.
+                try
+                {
+                    var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+                    byHeight = frame.PixelWidth > frame.PixelHeight;
+                    if (Math.Min(frame.PixelWidth, frame.PixelHeight) <= decodePixelWidth) decodePixelWidth = 0;
+                }
+                catch (Exception ex) when (ex is NotSupportedException or FileFormatException or InvalidOperationException or ArgumentException)
+                {
+                    // Left to the decode below, which reports it.
+                }
+                stream.Position = 0;
+            }
 
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
             if (decodePixelWidth > 0)
             {
-                bitmap.DecodePixelWidth = decodePixelWidth;
+                // One side given, the other follows in proportion.
+                if (byHeight) bitmap.DecodePixelHeight = decodePixelWidth;
+                else bitmap.DecodePixelWidth = decodePixelWidth;
             }
-            bitmap.StreamSource = ms;
+            bitmap.StreamSource = stream;
             bitmap.EndInit();
             bitmap.Freeze(); // Freezes for cross-thread access and performance
             return bitmap;

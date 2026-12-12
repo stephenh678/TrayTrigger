@@ -215,12 +215,13 @@ public class GameCardViewModel : ViewModelBase
     /// the BitmapImages it returns). Pair with <see cref="ApplyHeavyState"/> on the UI thread to
     /// actually update the card.
     /// </summary>
-    public (GameAvailability Availability, BitmapImage? Icon, DateTime? IconWriteTimeUtc, BitmapImage? Cover, DateTime? CoverWriteTimeUtc) ComputeHeavyState()
+    /// <param name="withCover">False while the posters are held back (<see cref="HoldCover"/>): the poster is left out.</param>
+    public (GameAvailability Availability, BitmapImage? Icon, DateTime? IconWriteTimeUtc, BitmapImage? Cover, DateTime? CoverWriteTimeUtc) ComputeHeavyState(bool withCover = true)
     {
         var availability = ComputeAvailability();
         var icon = IconExtractorService.LoadBitmapSafely(Game.IconPath, decodePixelWidth: 64);
-        var cover = !string.IsNullOrWhiteSpace(Game.CoverImagePath)
-            ? IconExtractorService.LoadBitmapSafely(Game.CoverImagePath, decodePixelWidth: 368)
+        var cover = withCover && !string.IsNullOrWhiteSpace(Game.CoverImagePath)
+            ? LoadCover(Game.CoverImagePath)
             : null;
         return (availability, icon, SafeGetLastWriteTimeUtc(Game.IconPath), cover, SafeGetLastWriteTimeUtc(Game.CoverImagePath));
     }
@@ -248,7 +249,7 @@ public class GameCardViewModel : ViewModelBase
             _loadedIconWriteTimeUtc = iconWriteTimeUtc;
             _iconLoaded = true;
         }
-        if (!_coverLoaded)
+        if (!_coverLoaded && !_coverReleased)
         {
             CoverImage = cover;
             _loadedCoverPath = Game.CoverImagePath;
@@ -634,17 +635,89 @@ public class GameCardViewModel : ViewModelBase
         _iconLoaded = true;
     }
 
+    /// <summary>A card's poster, at <see cref="PosterDecode.Width"/> or the file's own size if smaller. Any thread.</summary>
+    private static BitmapImage? LoadCover(string? path) =>
+        IconExtractorService.LoadBitmapSafely(path, decodePixelWidth: PosterDecode.Width, asPoster: true);
+
+    private bool _coverReleased;
+    // Counts releases, so a poster still being read back when the next release comes is dropped, not shown.
+    private int _coverReleases;
+    // The poster being read back; null while a released one waits to be asked for.
+    private Task? _coverRead;
+
+    // How many posters are read back at once: enough to be quick, few enough to leave the processor and the disk room.
+    private static readonly SemaphoreSlim CoverReads = new(Math.Clamp(Environment.ProcessorCount / 2, 2, 8));
+
+    /// <summary>
+    /// A card made while TrayTrigger starts in the tray: its poster isn't read until the window first opens, through
+    /// <see cref="RestoreCoverAsync"/>, as if it had been let go of.
+    /// </summary>
+    public void HoldCover()
+    {
+        if (_coverImage != null || _coverReleased) return;
+        _coverReleases++;
+        _coverReleased = true;
+    }
+
+    /// <summary>
+    /// Lets go of the poster while a game plays, so its memory is the game's (<see cref="WhilePlaying"/>).
+    /// <see cref="RestoreCoverAsync"/> reads it again; a poster changed meanwhile is the one read.
+    /// True when there was a poster to let go of.
+    /// </summary>
+    public bool ReleaseCover()
+    {
+        // One still being read back (released before, not shown yet) is released again, so that read is dropped.
+        if (_coverImage == null && !_coverReleased) return false;
+        bool had = _coverImage != null;
+        _coverReleases++;
+        _coverReleased = true;
+        _coverRead = null;
+        CoverImage = null;
+        _loadedCoverPath = null;
+        _loadedCoverWriteTimeUtc = null;
+        return had;
+    }
+
+    /// <summary>Reads a poster <see cref="ReleaseCover"/> let go of, off the window's thread; nothing when none was. One read however often it is asked for.</summary>
+    public Task RestoreCoverAsync() => _coverReleased ? _coverRead ??= ReadCoverBackAsync() : Task.CompletedTask;
+
+    private async Task ReadCoverBackAsync()
+    {
+        int release = _coverReleases;
+        string? path = Game.CoverImagePath;
+        // Asked again as its turn comes: in a large library the reads wait in line, and one released again meanwhile
+        // (tabbed straight back into the game) is skipped rather than read for nothing while the game plays.
+        var cover = string.IsNullOrWhiteSpace(path) ? null
+            : await Task.Run(async () =>
+            {
+                await CoverReads.WaitAsync();
+                try { return release == Volatile.Read(ref _coverReleases) ? LoadCover(path) : null; }
+                finally { CoverReads.Release(); }
+            });
+        // Reloaded meanwhile (a poster changed), released again, or the path moved on: that one stands.
+        if (!_coverReleased || release != _coverReleases || path != Game.CoverImagePath) return;
+        _coverReleased = false;
+        CoverImage = cover;
+        _coverLoaded = true;
+        _loadedCoverPath = path;
+        _loadedCoverWriteTimeUtc = SafeGetLastWriteTimeUtc(path);
+    }
+
     /// <summary>Same skip-if-unchanged behavior as <see cref="ReloadIcon"/>, for the cover art.</summary>
     public void ReloadCover()
     {
+        // Let go of, or not read yet: whatever the poster is by then is read when the window shows it again.
+        if (_coverReleased && _coverRead == null) return;
+
         var writeTimeUtc = SafeGetLastWriteTimeUtc(Game.CoverImagePath);
         if (_loadedCoverPath == Game.CoverImagePath && _loadedCoverWriteTimeUtc == writeTimeUtc)
         {
             return;
         }
 
+        _coverReleased = false;
         CoverImage = !string.IsNullOrWhiteSpace(Game.CoverImagePath)
-            ? IconExtractorService.LoadBitmapSafely(Game.CoverImagePath, decodePixelWidth: 368)
+            ? LoadCover(Game.CoverImagePath)
             : null;
         _loadedCoverPath = Game.CoverImagePath;
         _loadedCoverWriteTimeUtc = writeTimeUtc;

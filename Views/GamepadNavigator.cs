@@ -31,7 +31,8 @@ namespace TrayTrigger.Views;
 /// Xbox controllers and handhelds are read through XInput, PlayStation controllers (DualShock 4, DualSense) through
 /// HID. Nothing is read while any other window (a game included) is in front, and the keys only ever go to
 /// TrayTrigger's own windows: beyond asking Windows to show its touch keyboard, nothing is sent to Windows or to
-/// another program.
+/// another program. Once another program is in front the timer itself stops, until one of TrayTrigger's windows comes
+/// back: a game gets no wake-ups from it.
 /// </summary>
 public sealed class GamepadNavigator
 {
@@ -44,6 +45,8 @@ public sealed class GamepadNavigator
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private bool _reading;
+    // The diagnostics run the timer themselves, with TrayTrigger in front or not.
+    private bool _testRun;
     // The game focus was last on in the Library, to go back to when focus comes back without one (Game Details
     // closing hands it to the window, and a tab change can take the card away).
     private GameCardViewModel? _lastGame;
@@ -102,7 +105,26 @@ public sealed class GamepadNavigator
         _timer.Tick += (_, _) => Tick();
         main.SettingsVM.PropertyChanged += OnSettingChanged;
         main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.IsFullScreenLibrary)) Apply(); };
+        // Tick stops the timer once another program is in front. TrayTrigger becoming the active program starts it, and
+        // so does one of its windows taking the keyboard, for when Windows counted TrayTrigger as active all along.
+        if (Application.Current is { } app) app.Activated += (_, _) => Wake();
+        EventManager.RegisterClassHandler(typeof(Window), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, _) => Wake()), handledEventsToo: true);
         Apply();
+    }
+
+    private void Wake()
+    {
+        if (!_timer.IsEnabled) Apply();
+    }
+
+    /// <summary>Another program is in front, and none of TrayTrigger's windows is the active one. Its tray menu in front isn't another program.</summary>
+    private static bool IsAnotherProgramInFront()
+    {
+        if (Application.Current?.Windows.OfType<Window>().Any(w => w.IsActive) == true) return false;
+        IntPtr front = ProcessLauncherService.ForegroundWindow();
+        if (front == IntPtr.Zero) return false; // Windows is between two windows
+        NativeMethods.GetWindowThreadProcessId(front, out uint program);
+        return program != (uint)Environment.ProcessId;
     }
 
     private void OnSettingChanged(object? sender, PropertyChangedEventArgs e)
@@ -147,6 +169,7 @@ public sealed class GamepadNavigator
     internal void RunTimerForTest(bool run)
     {
         _reading = false;
+        _testRun = run;
         if (run) _timer.Start();
         else _timer.Stop();
     }
@@ -164,6 +187,7 @@ public sealed class GamepadNavigator
             _lastWindow = window;
             _reading = false;
             _timer.Interval = IdleInterval;
+            if (window == null && !_testRun && IsAnotherProgramInFront()) _timer.Stop();
             return;
         }
         _timer.Interval = ActiveInterval;

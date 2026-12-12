@@ -126,7 +126,8 @@ public partial class MainViewModel : ViewModelBase
         TrayPromotionService trayPromotionService,
         FolderScannerService? folderScannerService = null,
         RockstarScannerService? rockstarScannerService = null,
-        AmazonScannerService? amazonScannerService = null)
+        AmazonScannerService? amazonScannerService = null,
+        bool holdPosters = false)
     {
         _rockstarScannerService = rockstarScannerService ?? new RockstarScannerService();
         _amazonScannerService = amazonScannerService ?? new AmazonScannerService();
@@ -258,6 +259,7 @@ public partial class MainViewModel : ViewModelBase
             ? (Library.IsAppsTabSelected ? FullScreenToolShowcase : null)
             : (CurrentSection == NavSection.Tools && Tools.IsShowcaseView ? Tools.Showcase : null);
         Tools.ToolUsed += () => FullScreenTools.Refresh();
+        Tools.IconsLoaded += () => LibraryUpdated?.Invoke();
         Tools.Tools.CollectionChanged += (_, _) => UpdateFullScreenTools();
         Library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.SearchText)) FullScreenTools.Refresh(); };
         Tools.ToolsChanged += () =>
@@ -437,6 +439,8 @@ public partial class MainViewModel : ViewModelBase
         // Loaded before the library, so the first hotkey registration already knows every tool.
         Tools.Load();
 
+        // Started in the tray: no poster is read until the window first opens.
+        if (holdPosters) Library.HoldPosters();
         Library.LoadLibrary();
         Import.EnrichLibraryAsync().LogFailures("Library");
 

@@ -1426,6 +1426,9 @@ public class SystemViewModel : StatusPageViewModel
         // may never be looked at this session.
     }
 
+    /// <summary>Whether any of the main window can be seen. Set by App, which also knows when another window covers it.</summary>
+    internal Func<bool> WindowInView { get; set; } = () => Application.Current?.MainWindow is not { IsVisible: false };
+
     public void StartTelemetry()
     {
         if (!_telemetryTimer.IsEnabled)
@@ -1441,7 +1444,8 @@ public class SystemViewModel : StatusPageViewModel
     private void OnTelemetryTick(object? sender, EventArgs e)
     {
         if (!ShowSpecsSection) return;
-        if (Application.Current?.MainWindow is { IsVisible: false }) return;
+        // The page left open behind a game, minimized or in the tray: nobody sees the numbers.
+        if (!WindowInView()) return;
 
         try
         {

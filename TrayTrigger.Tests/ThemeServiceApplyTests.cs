@@ -152,6 +152,34 @@ public class ThemeServiceApplyTests : IDisposable
     });
 
     [Fact]
+    public void ThePicture_IsLetGoForAGame_AndComesBackOnlyToAWindowOnScreen() => OnUiThread(() =>
+    {
+        ThemeService.Instance.ShowBackground = true;
+        try
+        {
+            ThemeService.Instance.Apply("Dark");
+            ThemeService.Instance.PictureAway = true;
+            Assert.False(ThemeBackgroundState.Instance.HasImage);
+            ThemeService.Instance.Apply("Dark"); // a theme applied meanwhile doesn't bring it back
+            Assert.False(ThemeBackgroundState.Instance.HasImage);
+
+            ThemeService.Instance.PictureAway = false;
+            Assert.True(ThemeBackgroundState.Instance.HasImage);
+
+            // Hidden in the tray when the game ends: not read for nothing.
+            ThemeService.Instance.PictureAway = true;
+            ThemeService.Instance.WindowShown = false;
+            ThemeService.Instance.PictureAway = false;
+            Assert.False(ThemeBackgroundState.Instance.HasImage);
+        }
+        finally
+        {
+            ThemeService.Instance.PictureAway = false;
+            ThemeService.Instance.WindowShown = true;
+        }
+    });
+
+    [Fact]
     public void HighContrast_HasNoPicture() => OnUiThread(() =>
     {
         ThemeService.Instance.ShowBackground = true;

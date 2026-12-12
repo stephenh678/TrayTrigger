@@ -96,7 +96,7 @@ A picture has to be:
 - a **JPG or PNG**, at least **1280 x 720** (smaller looks blurry), and no larger than 8K (7680 x 4320) or 20 MB. TrayTrigger does not resize it: if it is too small or too large you are told what to change.
 - **any shape.** The picture fills the window and the edges that do not fit are cropped, never squashed, so keep what matters near the middle. A picture that will be cropped a lot says so. A picture 1920 x 1080 is plenty; a bigger one is kept in memory shrunk to about 3.7 megapixels (2560 x 1440). A photo taken on its side is turned upright.
 
-The picture is only held in memory while the window is open, not while TrayTrigger waits in the tray.
+The picture is only held in memory while the window is open, not while TrayTrigger waits in the tray, nor behind a game that hides the window.
 
 To do it by hand, put the picture in the same folder as the theme file and name it in the file:
 

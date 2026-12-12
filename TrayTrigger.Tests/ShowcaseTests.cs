@@ -7,6 +7,24 @@ namespace TrayTrigger.Tests;
 /// <summary>The Library's Showcase view: which games its strip shows, and the view setting that picks it.</summary>
 public class ShowcaseTests
 {
+    [Fact]
+    public void ARunningGame_ShowsPlaying_AboveItsNameAndOnItsStripPoster()
+    {
+        // As its card does in every other Library view.
+        string xaml = TrayTrigger.Tests.SourceTree.Read(@"Views\LibraryView.xaml");
+        Assert.Contains("Binding Library.Showcase.Current.IsPlaying", xaml);
+        Assert.Contains("Text=\"{Binding Library.Showcase.Current.PlayingTagText}\"", xaml);
+        int strip = xaml.IndexOf("x:Name=\"ShowcaseItems\"", StringComparison.Ordinal);
+        int more = xaml.IndexOf("vm:ShowcaseMoreTile", strip, StringComparison.Ordinal);
+        string tile = xaml[strip..more];
+        Assert.Contains("<DataTrigger Binding=\"{Binding IsPlaying}\" Value=\"True\">", tile);
+        Assert.Contains("Text=\"{Binding PlayingTagText}\"", tile);
+        // Beside the chip in a DockPanel, so a long chip keeps to the room left in a narrow window.
+        int row = xaml.LastIndexOf("<DockPanel", xaml.IndexOf("x:Name=\"ShowcaseMeta\"", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Contains("<Border DockPanel.Dock=\"Left\"", xaml[row..xaml.IndexOf("x:Name=\"ShowcaseMeta\"", StringComparison.Ordinal)]);
+        Assert.Contains("Binding Library.Showcase.Current.IsPlaying", xaml[row..xaml.IndexOf("x:Name=\"ShowcaseMeta\"", StringComparison.Ordinal)]);
+    }
+
     private static readonly DateTime Now = new(2026, 12, 9, 12, 0, 0, DateTimeKind.Utc);
 
     private sealed record G(string Name, DateTime? Played);

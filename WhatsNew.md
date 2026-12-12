@@ -19,6 +19,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Apps in Fullscreen mode** - right-click a tool, choose Show in Fullscreen Mode, and it shows on Fullscreen mode's Apps tab, laid out and played like the games: X launches, A slides its Edit Tool in with Launch ready, LT and RT step through your apps, and Menu opens its menu.
 - **Showcase view for Tools** - a fourth view on the Tools page shows the picked tool large, as the Library's Showcase shows a game, with Launch and Edit Tool, which slides in like Game Details.
 - **Edit Tool, like Game Details** - the tool's icon behind its name, with Launch, a heart and ... at the top, in the dialog and the slide-in.
+- **Out of the way while you play** - while a game runs, TrayTrigger frees the memory its pictures use and runs in Windows' efficiency mode, then puts everything back when you're done.
+- **Posters sized to your screen** - posters load as sharp as your screen shows them: sharper at a high display scaling (a 4K TV or laptop), less memory at 100% or 125%.
 - **Screenshots full screen** - Game Details' screenshots go full screen like its trailers (Full Screen, F or View), and in full screen the arrows and Previous/Next step to the next picture or trailer.
 
 ## 2.1.0
