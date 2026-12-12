@@ -12,7 +12,7 @@ using TrayTrigger.Views;
 namespace TrayTrigger;
 
 /// <summary>
-/// --screenshot-beta &lt;out-dir&gt; [WxH]: the 2.1.5 features side by side, to check Desktop mode and Fullscreen mode, games
+/// --screenshot-beta &lt;out-dir&gt; [WxH]: the 2.2.0 features side by side, to check Desktop mode and Fullscreen mode, games
 /// and tools, look and work alike. The Library's and the Tools page's Showcase, Game Details and Edit Tool sliding in
 /// over each, both as dialogs from another view, then Fullscreen mode with Game Details, the Apps tab and Edit Tool over
 /// it. Run it on a copy of a library (TRAYTRIGGER_CAPTURE_DATA): nothing is saved, but opening Game Details can refresh

@@ -3785,7 +3785,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-beta <out-dir> [WxH]: the 2.1.5 features, Desktop and Fullscreen mode side by side (App.BetaShots.cs).
+            // --screenshot-beta <out-dir> [WxH]: the 2.2.0 features, Desktop and Fullscreen mode side by side (App.BetaShots.cs).
             if (e.Args[i].Equals("--screenshot-beta", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 RunBetaShots(e.Args[i + 1], i + 2 < e.Args.Length ? e.Args[i + 2] : null);
