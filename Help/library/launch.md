@@ -6,6 +6,10 @@ Edit Game is the Settings tab of a game's Game Details window. It shows one tab 
 
 Pressing Play (or the game's hotkey) on a game that is already running, starting or suspended does not launch it again: no scripts run, no profile is applied twice, and there is no "Launching" popup. The game's window comes forward (a suspended game resumes), and the status line says so.
 
+## While the game runs
+
+While a game TrayTrigger started is running, TrayTrigger keeps out of its way. It lets go of the posters, the Showcase banners and your theme's picture, so that memory is the game's, and runs in Windows' efficiency mode, which on Windows 11 keeps it on the processor's efficient cores where it has them, at low clock speeds (its priority stays as it is). If you can still see any of its window, as on another screen than the game, its pictures stay. With another program in front it doesn't read your controller, and with its window out of sight it stops reading the live figures on Hardware Specs. Its own work, such as putting your settings back when the game ends, carries on. Bring one of TrayTrigger's windows to the front, or tab out of the game to it, and it runs as usual, with its pictures; each time it goes behind the game again it goes back to efficiency mode and lets go of the pictures again. When the last game ends, everything comes back, and Fullscreen mode waits for the pictures (a second at most) before it returns. There is nothing to switch on or off. A game started outside TrayTrigger isn't tracked, so nothing changes for it.
+
 ## Play Without Changes
 
 Play Without Changes starts a game once with none of TrayTrigger's settings for it, so you can tell whether a crash, stutter or odd behavior is down to TrayTrigger or to the game. It is in the game's right-click menu, under the arrow beside Play in its Game Details, and in the tray menu: hold Shift and click the game. (In the library, Shift+click selects a range of cards, so there it is a menu item.)

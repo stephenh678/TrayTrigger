@@ -61,7 +61,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         _reopenAfterGames = tool.ReopenAfterGames;
         _onlyForCollections = (tool.OnlyForCollections ?? new List<string>()).ToList();
         ExistingCategories = categories.ToList();
-        _iconPreview = IconExtractorService.LoadBitmapSafely(tool.IconPath, decodePixelWidth: 64);
+        _iconPreview = IconExtractorService.LoadBitmapSafely(tool.IconPath, decodePixelWidth: ToolShowcaseViewModel.LargeIconWidth);
 
         BrowseTargetCommand = new RelayCommand(BrowseTarget);
         BrowseWorkDirCommand = new RelayCommand(BrowseWorkDir);
@@ -391,7 +391,7 @@ public sealed class ToolEditViewModel : ViewModelBase
         string ext = Path.GetExtension(dialog.FileName).ToLowerInvariant();
         if (ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".ico")
         {
-            IconPreview = IconExtractorService.LoadBitmapSafely(dialog.FileName, decodePixelWidth: 64);
+            IconPreview = IconExtractorService.LoadBitmapSafely(dialog.FileName, decodePixelWidth: ToolShowcaseViewModel.LargeIconWidth);
             IconNote = string.Empty;
         }
         else

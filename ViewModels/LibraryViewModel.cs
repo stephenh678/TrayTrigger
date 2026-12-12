@@ -422,9 +422,26 @@ public partial class LibraryViewModel : StatusPageViewModel
     /// results have been applied on the UI thread. The release screenshot waits on it.</summary>
     internal Task HeavyStateLoad { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The posters aren't read yet: TrayTrigger started in the tray and its window hasn't opened.</summary>
+    internal bool PostersHeld { get; private set; }
+
+    /// <summary>Called before <see cref="LoadLibrary"/> when no window will open: the posters wait for <see cref="ShowPostersAsync"/>.</summary>
+    internal void HoldPosters() => PostersHeld = true;
+
+    /// <summary>The window is opening: posters held since a start in the tray are read, off the UI thread. Nothing after the first time.</summary>
+    internal Task ShowPostersAsync()
+    {
+        if (!PostersHeld) return Task.CompletedTask;
+        PostersHeld = false;
+        LoggingService.Verbose("Library", "The window opens for the first time: reading the posters.");
+        return Task.WhenAll(Games.ToList().Select(card => card.RestoreCoverAsync()));
+    }
+
     internal void LoadCardHeavyStateInBackground(IReadOnlyList<GameCardViewModel>? cards = null)
     {
         var cardsSnapshot = cards?.ToList() ?? Games.ToList();
+        bool withCovers = !PostersHeld;
+        if (!withCovers) foreach (var card in cardsSnapshot) card.HoldCover();
         HeavyStateLoad = Task.Run(() =>
         {
             // Once for the whole pass, before any card is asked: three launchers' registries and
@@ -434,7 +451,7 @@ public partial class LibraryViewModel : StatusPageViewModel
             var results = new System.Collections.Generic.List<(GameCardViewModel Card, GameAvailability Availability, System.Windows.Media.Imaging.BitmapImage? Icon, DateTime? IconWriteTimeUtc, System.Windows.Media.Imaging.BitmapImage? Cover, DateTime? CoverWriteTimeUtc)>();
             foreach (var card in cardsSnapshot)
             {
-                var (availability, icon, iconWriteTimeUtc, cover, coverWriteTimeUtc) = card.ComputeHeavyState();
+                var (availability, icon, iconWriteTimeUtc, cover, coverWriteTimeUtc) = card.ComputeHeavyState(withCovers);
                 results.Add((card, availability, icon, iconWriteTimeUtc, cover, coverWriteTimeUtc));
             }
 

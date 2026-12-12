@@ -54,9 +54,6 @@ public partial class MainWindow : Window
         SearchOverlay.Recent = RecentGlobalGroups;
         SearchOverlay.ClearRecent = ClearRecentSearches;
         SearchOverlay.Acted = RememberChoice;
-        // The pages the search reads are laid out once, when the window is idle after it first shows, so
-        // their list rows exist to be found from any page.
-        ContentRendered += (_, _) => Dispatcher.BeginInvoke(RealizeSearchPages, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         // A search left open when the window goes to the tray isn't there when it comes back.
         IsVisibleChanged += (_, _) => { if (!IsVisible) SearchOverlay.Close(restoreFocus: false); };
 
@@ -528,7 +525,8 @@ public partial class MainWindow : Window
     /// <summary>
     /// Lays out Settings, System and About once so the rows their lists generate (a help topic, a tweak) exist
     /// to be read, whichever page is on screen. Done in one go on the UI thread - shown for no frame - and
-    /// only the first time. A page the user is looking at is left alone.
+    /// only the first time, when the search is opened (or a link leads to a card): most runs never search, so
+    /// starting up doesn't pay for it. A page the user is looking at is left alone.
     /// </summary>
     private void RealizeSearchPages()
     {

@@ -330,6 +330,33 @@ public sealed class ShowcaseViewModel : ViewModelBase
         }
     }
 
+    private bool _bannersReleased;
+
+    /// <summary>
+    /// Lets go of the banner showing and those kept, while a game plays: on a 4K screen each is about 19 MB.
+    /// <see cref="RestoreBanner"/> reads the current one again.
+    /// </summary>
+    public (int Count, long Bytes) ReleaseBanners()
+    {
+        var images = _bannerCache.Select(b => b.Image).Append(_banner).OfType<System.Windows.Media.Imaging.BitmapSource>().Distinct().ToList();
+        _bannerRequest++; // one still loading is dropped
+        _bannerCache.Clear();
+        Banner = null;
+        _bannersReleased = true;
+        return (images.Count, images.Sum(i => (long)i.PixelWidth * i.PixelHeight * 4));
+    }
+
+    /// <summary>Reads the current game's banner again after <see cref="ReleaseBanners"/>; nothing when they weren't.
+    /// Done when the banner shows (or there is none).</summary>
+    public Task RestoreBanner()
+    {
+        if (!_bannersReleased) return Task.CompletedTask;
+        _bannersReleased = false;
+        var load = LoadBannerAsync(_current);
+        load.LogFailures("Showcase");
+        return load;
+    }
+
     /// <summary>How wide, in pixels, the banner can show: the main window or the main screen, between 1920 and 3840.</summary>
     private static int ScreenPixelWidth()
     {

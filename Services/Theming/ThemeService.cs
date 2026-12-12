@@ -100,6 +100,23 @@ public sealed partial class ThemeService
         }
     }
 
+    private bool _pictureAway;
+
+    /// <summary>
+    /// The picture is let go of for a game, with the posters, while none of the window can be seen (<see cref="WhilePlaying"/>),
+    /// and decoded again after. A window hidden in the tray holds none either way.
+    /// </summary>
+    public bool PictureAway
+    {
+        get => _pictureAway;
+        set
+        {
+            if (_pictureAway == value) return;
+            _pictureAway = value;
+            if (_hasApplied && _windowShown) ApplyBackground(_active);
+        }
+    }
+
     /// <summary>Why the theme's background picture is not shown, when it should be; null otherwise.</summary>
     public string? BackgroundProblem { get; private set; }
 
@@ -223,7 +240,7 @@ public sealed partial class ThemeService
         string position = BackgroundPosition.Center;
 
         var resolved = ThemeCatalog.ResolveBackground(theme);
-        if (resolved != null && _showBackground && _windowShown)
+        if (resolved != null && _showBackground && _windowShown && !_pictureAway)
         {
             image = ThemeBackgroundLoader.Load(resolved, out string? problem);
             BackgroundProblem = problem;

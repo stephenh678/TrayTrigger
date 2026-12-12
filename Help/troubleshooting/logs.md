@@ -22,6 +22,7 @@ Attach crash.log when you report it. It is a short file, and it holds the one th
 - Every line has a full date and time, a level, and a category such as Launcher, PerformanceProfile, GameScript, UpdateService, or Storage.
 - Info lines record normal activity: launches, profile apply and restore, update checks.
 - Warning and Error lines are where to look first when something went wrong.
+- When a game TrayTrigger started ends, a Footprint line records what TrayTrigger itself used while it ran: its processor time, its memory and how much of that was game pictures.
 
 ## Verbose logging
 

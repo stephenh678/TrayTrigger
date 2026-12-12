@@ -382,7 +382,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         Tools.Clear();
         foreach (var tool in _storage.LoadTools())
         {
-            Tools.Add(new ToolCardViewModel(tool, this));
+            Tools.Add(new ToolCardViewModel(tool, this, readNow: false));
         }
         TakeSnapshot();
         RebuildTabs();
@@ -392,6 +392,42 @@ public sealed class ToolsViewModel : StatusPageViewModel
         {
             ShowProblem(_storage.ToolsLoadWarning);
         }
+        LoadIconsInBackground();
+        RecheckMissingInBackground().LogFailures("Tools");
+    }
+
+    /// <summary>The icons <see cref="Load"/> left for the background are on the cards: the tray menu, built before, draws them.</summary>
+    public event Action? IconsLoaded;
+
+    /// <summary>The icon read <see cref="Load"/> started; done once the cards have them.</summary>
+    internal Task IconsLoad { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Reads every tool's icon off the UI thread and puts them on the cards together. Apart from the check for
+    /// missing programs, which a sleeping disk or a lost network share can hold for many seconds.</summary>
+    private void LoadIconsInBackground()
+    {
+        var snapshot = Tools.Select(c => (Card: c, c.Tool.IconPath)).ToList();
+        if (snapshot.Count == 0) return;
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        IconsLoad = Task.Run(() =>
+        {
+            var icons = snapshot.Select(s => (s.Card, Icon: ToolCardViewModel.LoadIcon(s.IconPath))).ToList();
+            try
+            {
+                dispatcher.Invoke(() =>
+                {
+                    foreach (var (card, icon) in icons) card.ApplyIcon(icon);
+                    // A saved "No icon" tick was applied while no card had one yet.
+                    if (Filter.HasActiveFilters) RefreshView();
+                    IconsLoaded?.Invoke();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // TrayTrigger closed meanwhile: there is no card left to show one.
+            }
+        });
+        IconsLoad.LogFailures("Tools");
     }
 
     /// <summary>Dev screenshots only (App.DevDiagnostics): shows the given tools without saving anything.</summary>

@@ -393,7 +393,8 @@ public partial class SettingsViewModel
             $"It holds {EnglishText.Count(manifest.Games, "game")}, {EnglishText.Count(manifest.Tools, "tool")}, {EnglishText.Count(manifest.Scripts, "script")} and {EnglishText.Count(manifest.ArtFiles, "artwork file")}, from TrayTrigger {manifest.AppVersion}"
                 + (manifest.HasActivity ? ", and its Activity & History, which replaces yours. " : ". ")
                 + $"What you have now is backed up first, to the Backups folder in {_storageService.BaseDirectory}, so you can go back. "
-                + "TrayTrigger restarts to finish. Game saves aren't touched.",
+                + "TrayTrigger restarts to finish. Game saves aren't touched."
+                + "\n\nOnly restore a backup you made or trust: its games, tools and scripts can run programs on this PC.",
             confirmText: "Restore and Restart",
             cancelText: "Cancel");
         if (!confirmed)

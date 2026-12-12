@@ -21,6 +21,8 @@ The hero banner is Steam's own wide hero banner for the game's App ID, from the 
 - SteamGridDB community art, if you enabled it and added an API key. Useful for new, indie, or unreleased games that Steam has no poster for yet, and for non-Steam games. When RAWG is enabled, its official title for the game is searched first, which finds art the scanner's folder name often misses.
 - The icon extracted from the exe, shown on a generated background if nothing better exists.
 
+Posters are loaded as wide as the largest card shows them on your screen, so they are sharp everywhere without holding pixels you can't see: an Extra Large card as you point at it, at Windows' display scaling (Settings > System > Display > Scale). That is 260 pixels at 100%, 390 at 150%, 520 at 200%, and at most 600, the width of most posters. A poster smaller than that is shown at its own size, not stretched, and the file itself is never changed. On a PC with 8 GB of memory or less they are loaded at most 368 wide. A new scaling takes effect when you restart TrayTrigger. While a game runs, the posters are let go of and read again afterwards (see How a game is launched, While the game runs).
+
 ## Linking a game to Steam
 
 - Games added by the Steam scanner are linked automatically.

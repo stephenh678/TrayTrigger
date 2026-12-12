@@ -12,8 +12,10 @@ public sealed class ToolCardViewModel : ViewModelBase
 {
     private BitmapImage? _iconImage;
     private bool _isMissing;
+    private bool _iconLoaded;
 
-    public ToolCardViewModel(ToolEntry tool, ToolsViewModel owner)
+    /// <param name="readNow">False at startup: the Tools page reads the icon and checks the program in the background (<see cref="ApplyIcon"/>, <see cref="SetMissing"/>).</param>
+    public ToolCardViewModel(ToolEntry tool, ToolsViewModel owner, bool readNow = true)
     {
         Tool = tool;
         LaunchCommand = new RelayCommand(() => owner.Launch(this));
@@ -26,7 +28,7 @@ public sealed class ToolCardViewModel : ViewModelBase
         OpenFolderCommand = new RelayCommand(() => owner.OpenFolder(this));
         RemoveCommand = new RelayCommand(() => owner.Remove(this));
         ToggleRunAsAdminCommand = new RelayCommand(() => owner.ToggleRunAsAdmin(this));
-        Refresh();
+        if (readNow) Refresh();
     }
 
     public ToolEntry Tool { get; }
@@ -133,9 +135,21 @@ public sealed class ToolCardViewModel : ViewModelBase
     /// <summary>Re-reads the icon and the program's presence, and refreshes every binding.</summary>
     public void Refresh()
     {
-        // 128 wide: sharp on Fullscreen mode's tiles, and drawn smaller everywhere else.
-        IconImage = IconExtractorService.LoadBitmapSafely(Tool.IconPath, decodePixelWidth: 128);
+        IconImage = LoadIcon(Tool.IconPath);
+        _iconLoaded = true;
         RefreshState();
+    }
+
+    /// <summary>A tool's icon, 128 wide: sharp on Fullscreen mode's tiles, and drawn smaller everywhere else. Any thread.</summary>
+    internal static BitmapImage? LoadIcon(string? path) => IconExtractorService.LoadBitmapSafely(path, decodePixelWidth: 128);
+
+    /// <summary>The icon the startup read found; one read since (the tool was edited meanwhile) is newer and stays.</summary>
+    internal void ApplyIcon(BitmapImage? icon)
+    {
+        if (_iconLoaded) return;
+        IconImage = icon;
+        _iconLoaded = true;
+        OnPropertyChanged(string.Empty);
     }
 
     /// <summary>Re-checks the program's (or Store app's) presence and refreshes every binding, for a change that leaves the icon alone.</summary>
