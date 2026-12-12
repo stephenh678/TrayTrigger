@@ -34,8 +34,8 @@
             <Button x:Name="AddButton" DockPanel.Dock="Right" Content="_Add" Click="AddButton_Click" Visibility="Collapsed" KeyboardNavigation.TabIndex="2"
                     Style="{StaticResource ModernOutlineButton}" MinWidth="70" Margin="10,0,0,0"/>
             <Grid>
-                <TextBox x:Name="ValueTextBox" Style="{StaticResource ModernTextBox}" Visibility="Visible"/>
-                <ComboBox x:Name="ValueComboBox" Style="{StaticResource ModernComboBox}" IsEditable="True" Visibility="Collapsed" KeyboardNavigation.TabIndex="1"/>
+                <TextBox x:Name="ValueTextBox" AutomationProperties.Name="{Binding Text, ElementName=PromptTextBlock}" Style="{StaticResource ModernTextBox}" Visibility="Visible"/>
+                <ComboBox x:Name="ValueComboBox" AutomationProperties.Name="{Binding Text, ElementName=PromptTextBlock}" Style="{StaticResource ModernComboBox}" IsEditable="True" Visibility="Collapsed" KeyboardNavigation.TabIndex="1"/>
             </Grid>
         </DockPanel>
         <!-- What's wrong with the name typed, as Collections shows it: the dialog stays open with the text kept. -->

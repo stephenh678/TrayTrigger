@@ -15,9 +15,22 @@ public class CouchBarTests
     // ---- The hints ----------------------------------------------------------------------------------
 
     [Fact]
-    public void AController_OnTheGames_ShowsTabsSearchPlayDetailsAndTheGameMenu() =>
-        Assert.Equal(["Tabs", "Search", "Play", "Details", "Game menu"],
+    public void AController_OnTheGames_ShowsTabsSearchPlayDetailsTheGameMenu_AndHowToLeave() =>
+        Assert.Equal(["Tabs", "Search", "Play", "Details", "Game menu", "Desktop mode"],
             Labels(CouchHints.For(CouchInput.Controller, PadKind.Xbox, CouchContext.Games)));
+
+    [Theory]
+    [InlineData(PadKind.Xbox, CouchContext.Games, "View")]
+    [InlineData(PadKind.Xbox, CouchContext.Tools, "View")]
+    [InlineData(PadKind.PlayStation, CouchContext.Games, "Create")]
+    [InlineData(PadKind.PlayStation, CouchContext.Tools, "Create")]
+    public void TheWayBackToDesktopMode_IsNamedAsTheControllerNamesIt(PadKind kind, CouchContext context, string button)
+    {
+        var leave = CouchHints.For(CouchInput.Controller, kind, context)[^1];
+        Assert.Equal("Desktop mode", leave.Label);
+        Assert.Equal([button], leave.Glyphs);
+        Assert.Contains(CouchHints.Legend(kind), h => h.Glyphs.SequenceEqual([button]));
+    }
 
     [Fact]
     public void AController_InTheBarAndInAMenu_ShowsSelectAndBack()
@@ -26,14 +39,54 @@ public class CouchBarTests
         Assert.Equal(["Select", "Close"], Labels(CouchHints.For(CouchInput.Controller, PadKind.Xbox, CouchContext.Menu)));
     }
 
+    /// <summary>Beside Tabs, on the games and in the bar; not where there are none, on the Apps tab (Tools) or in a menu.</summary>
+    [Theory]
+    [InlineData(CouchInput.Controller, PadKind.Xbox, "LT RT")]
+    [InlineData(CouchInput.Controller, PadKind.PlayStation, "L2 R2")]
+    [InlineData(CouchInput.Keyboard, PadKind.Xbox, "Ctrl PgDn")]
+    public void Collections_ShowWhatStepsThroughThem_OnlyWhereThereAreSome(CouchInput input, PadKind kind, string buttons)
+    {
+        foreach (var context in new[] { CouchContext.Games, CouchContext.TopBar })
+        {
+            var hints = CouchHints.For(input, kind, context, collections: true);
+            Assert.Equal("Tabs", hints[0].Label);
+            Assert.Equal("Collections", hints[1].Label);
+            Assert.Equal(buttons, string.Join(' ', hints[1].Glyphs));
+            Assert.DoesNotContain("Collections", Labels(CouchHints.For(input, kind, context)));
+        }
+        foreach (var context in new[] { CouchContext.Tools, CouchContext.Menu, CouchContext.Typing })
+            Assert.DoesNotContain("Collections", Labels(CouchHints.For(input, kind, context, collections: true)));
+    }
+
     [Fact]
     public void AKeyboard_ShowsKeys_AndHowToLeave()
     {
         var games = CouchHints.For(CouchInput.Keyboard, PadKind.Xbox, CouchContext.Games);
-        Assert.Equal(["Search", "Play", "Details", "Desktop mode"], Labels(games));
-        Assert.Equal(["Ctrl", "F"], games[0].Glyphs);
+        Assert.Equal(["Tabs", "Search", "Play", "Details", "Desktop mode"], Labels(games));
+        Assert.Equal(["Ctrl", "Tab"], games[0].Glyphs);
+        Assert.Equal(["Ctrl", "F"], games[1].Glyphs);
+        Assert.Equal(["Esc"], games[^1].Glyphs);
         Assert.All(games, h => Assert.Equal(CouchGlyphShape.Cap, h.Shape));
         Assert.Equal(["Select", "Close"], Labels(CouchHints.For(CouchInput.Keyboard, PadKind.Xbox, CouchContext.Menu)));
+    }
+
+    [Theory]
+    [InlineData(CouchContext.Games)]
+    [InlineData(CouchContext.TopBar)]
+    [InlineData(CouchContext.Tools)]
+    public void Esc_SaysBack_WhileThereIsSomethingToClose(CouchContext context)
+    {
+        Assert.Equal("Desktop mode", CouchHints.For(CouchInput.Keyboard, PadKind.Xbox, context)[^1].Label);
+        var back = CouchHints.For(CouchInput.Keyboard, PadKind.Xbox, context, escapeGoesBack: true)[^1];
+        Assert.Equal("Back", back.Label);
+        Assert.Equal(["Esc"], back.Glyphs);
+
+        // The bar follows it with focus where it was: a search typed, then cleared.
+        var bar = new CouchBarViewModel(withClock: false) { IsActive = true };
+        bar.SetContext(context, escapeGoesBack: true);
+        Assert.Equal("Back", bar.Hints[^1].Label);
+        bar.SetContext(context, escapeGoesBack: false);
+        Assert.Equal("Desktop mode", bar.Hints[^1].Label);
     }
 
     [Theory]
@@ -55,6 +108,8 @@ public class CouchBarTests
         Assert.Equal(CouchGlyphShape.Round, ps.Shape);
         Assert.Equal(("L1", "R1"), CouchHints.ShoulderNames(PadKind.PlayStation));
         Assert.Equal(("LB", "RB"), CouchHints.ShoulderNames(PadKind.Xbox));
+        Assert.Equal(("L2", "R2"), CouchHints.TriggerNames(PadKind.PlayStation));
+        Assert.Equal(("LT", "RT"), CouchHints.TriggerNames(PadKind.Xbox));
     }
 
     [Fact]
@@ -94,27 +149,43 @@ public class CouchBarTests
 
     // ---- What was used last -------------------------------------------------------------------------
 
+    [Theory]
+    [InlineData(System.Windows.Input.Key.A, true)]
+    [InlineData(System.Windows.Input.Key.Escape, true)]
+    [InlineData(System.Windows.Input.Key.LeftShift, true)]
+    [InlineData(System.Windows.Input.Key.OemComma, true)]
+    [InlineData(System.Windows.Input.Key.VolumeUp, false)]
+    [InlineData(System.Windows.Input.Key.VolumeDown, false)]
+    [InlineData(System.Windows.Input.Key.VolumeMute, false)]
+    [InlineData(System.Windows.Input.Key.MediaPlayPause, false)]
+    [InlineData(System.Windows.Input.Key.BrowserBack, false)]
+    [InlineData(System.Windows.Input.Key.LaunchApplication2, false)]
+    [InlineData(System.Windows.Input.Key.Sleep, false)]
+    public void AVolumeOrMediaButton_IsNotAKeyboardBeingUsed(System.Windows.Input.Key key, bool keyboard) =>
+        Assert.Equal(keyboard, TrayTrigger.MainWindow.IsKeyboardKey(key));
+
     [Fact]
     public void TheHints_FollowTheLastInput()
     {
         var bar = new CouchBarViewModel(withClock: false) { IsActive = true };
         Assert.True(bar.ShowHints); // nothing used yet: the keys
-        Assert.Equal("Search", bar.Hints[0].Label);
+        Assert.Equal("Search", bar.Hints[1].Label);
 
         bar.NoteController(PadKind.PlayStation);
         Assert.True(bar.ShowHints);
         Assert.True(bar.ShowShoulders);
         Assert.Equal("L1", bar.LeftShoulder);
+        Assert.Equal("R2", bar.RightTrigger);
 
         bar.NoteKeyboard();
         Assert.True(bar.ShowHints);
         Assert.False(bar.ShowShoulders);
-        Assert.Equal("Search", bar.Hints[0].Label);
+        Assert.Equal("Search", bar.Hints[1].Label);
 
         // The mouse keeps the last hints, so the row never comes and goes and the page above it doesn't move.
         bar.NotePointer();
         Assert.True(bar.ShowHints);
-        Assert.Equal("Search", bar.Hints[0].Label);
+        Assert.Equal("Search", bar.Hints[1].Label);
         bar.NoteController(PadKind.Xbox);
         bar.NotePointer();
         Assert.Equal("LB RB", string.Join(' ', bar.Hints[0].Glyphs));

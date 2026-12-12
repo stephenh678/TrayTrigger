@@ -3779,6 +3779,13 @@ public partial class App
                 return;
             }
 
+            // --test-panel-corners <out-dir>: the side panel as it is on screen, games and tools, Desktop and Fullscreen mode (App.PanelCornersCheck.cs).
+            if (e.Args[i].Equals("--test-panel-corners", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                RunPanelCornersCheck(e.Args[i + 1]);
+                return;
+            }
+
             // --screenshot-fullscreen <out-dir> ["game name"] [WxH]: the full-screen Library at a TV's size, and Game Details over it (App.FullScreenShots.cs).
             if (e.Args[i].Equals("--screenshot-fullscreen", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {

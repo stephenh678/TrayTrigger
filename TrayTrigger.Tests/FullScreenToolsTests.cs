@@ -193,14 +193,14 @@ public class FullScreenToolsTests : IDisposable
     public void OnATool_TheHints_AreAGamesButtons_XLaunchesAndMenuIsItsMenu(PadKind kind, string search, string play, string accept, string menu)
     {
         var hints = CouchHints.For(CouchInput.Controller, kind, CouchContext.Tools);
-        Assert.Equal(["Tabs", "Search", "Launch", "Details", "App menu"], hints.Select(h => h.Label));
+        Assert.Equal(["Tabs", "Search", "Launch", "Details", "App menu", "Desktop mode"], hints.Select(h => h.Label));
         Assert.Equal(search, hints[1].Glyphs[0]);
         Assert.Equal(play, hints[2].Glyphs[0]);
         Assert.Equal(accept, hints[3].Glyphs[0]);
         Assert.Equal(menu, hints[4].Glyphs[0]);
 
         var keys = CouchHints.For(CouchInput.Keyboard, kind, CouchContext.Tools);
-        Assert.Equal(["Search", "Launch", "Details", "Desktop mode"], keys.Select(h => h.Label));
+        Assert.Equal(["Tabs", "Search", "Launch", "Details", "Desktop mode"], keys.Select(h => h.Label));
     }
 
     [Theory]

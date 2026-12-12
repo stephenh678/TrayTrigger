@@ -1,7 +1,9 @@
 using System.IO;
+using System.Windows;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
+using TrayTrigger.Views;
 
 namespace TrayTrigger.Tests;
 
@@ -30,6 +32,33 @@ public class ToolCategoriesTests : IDisposable
         new() { Name = name, TargetPath = @"C:\Tools\" + name + ".exe", Category = category, ExtraCategories = extras.ToList() };
 
     private static ToolCardViewModel Card(ToolsViewModel vm, string name) => vm.Tools.Single(c => c.Name == name);
+
+    /// <summary>
+    /// Ctrl+Tab on the Tools page: changing the tab drops the selection, and Enter, F2 and Delete act on the selected tool, so
+    /// the first one, which gets the focus ring, is selected with it.
+    /// </summary>
+    [Fact]
+    public void TheNextTab_FromTheKeyboard_SelectsItsFirstTool() => StartupSmokeTests.WithAppResources(_ =>
+    {
+        var vm = NewTools(Program("Discord", "Voice"), Program("Mumble", "Voice"), Program("Afterburner", "Tuning")).Vm;
+        var page = new ToolsView { DataContext = vm };
+        var window = new Window { Width = 900, Height = 600, Left = -10000, Top = -10000, Content = page, ShowInTaskbar = false, ShowActivated = false };
+        window.Show();
+        try
+        {
+            page.SelectAllTools();
+            Assert.Equal(3, vm.SelectedTools.Count);
+            Assert.True(vm.StepCategoryTab(1)); // Favorites, with none
+            page.FocusTools();
+            Assert.Empty(vm.SelectedTools);
+
+            Assert.True(vm.StepCategoryTab(1));
+            page.UpdateLayout();
+            page.FocusTools();
+            Assert.Equal([Card(vm, "Afterburner")], vm.SelectedTools);
+        }
+        finally { window.Close(); }
+    });
 
     [Fact]
     public void CategoriesOf_PutsTheFirstFirst_AndDropsRepeatsAndUncategorized()

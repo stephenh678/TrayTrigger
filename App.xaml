@@ -414,6 +414,7 @@
         </Style>
 
         <Style x:Key="HelpLinkButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
             <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
             <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
@@ -1515,9 +1516,9 @@
                     <ControlTemplate TargetType="ScrollViewer">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto" MinWidth="{Binding (views:TabStripScroll.ArrowRoom), RelativeSource={RelativeSource TemplatedParent}}"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto" MinWidth="{Binding (views:TabStripScroll.ArrowRoom), RelativeSource={RelativeSource TemplatedParent}}"/>
                             </Grid.ColumnDefinitions>
                             <RepeatButton Grid.Column="0" Style="{StaticResource SideArrowButton}" Content="&#xE76B;" Margin="0,0,2,0"
                                           views:TabStripScroll.Direction="-1" AutomationProperties.Name="Scroll tabs left">
@@ -1525,6 +1526,7 @@
                                     <MultiBinding Converter="{StaticResource ScrollArrowConverter}" ConverterParameter="Show">
                                         <Binding Path="ExtentWidth" RelativeSource="{RelativeSource TemplatedParent}"/>
                                         <Binding Path="ActualWidth" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                        <Binding Path="(views:TabStripScroll.ArrowRoom)" RelativeSource="{RelativeSource TemplatedParent}"/>
                                     </MultiBinding>
                                 </RepeatButton.Visibility>
                                 <RepeatButton.IsEnabled>
@@ -1541,6 +1543,7 @@
                                     <MultiBinding Converter="{StaticResource ScrollArrowConverter}" ConverterParameter="Show">
                                         <Binding Path="ExtentWidth" RelativeSource="{RelativeSource TemplatedParent}"/>
                                         <Binding Path="ActualWidth" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                        <Binding Path="(views:TabStripScroll.ArrowRoom)" RelativeSource="{RelativeSource TemplatedParent}"/>
                                     </MultiBinding>
                                 </RepeatButton.Visibility>
                                 <RepeatButton.IsEnabled>

@@ -71,6 +71,34 @@ public class CollectionsTests : IDisposable
 
     // ------------------------------------------------------------------ the library
 
+    /// <summary>A controller's LT and RT, and Ctrl+Page Up and Down.</summary>
+    [Fact]
+    public void Stepping_GoesThroughTheCollections_AndStopsAtEitherEnd() => StaThread.Run(() =>
+    {
+        _alphaCollection = "Co-op";
+        var library = CreateLibrary(null, "Alpha", "Beta");
+        Assert.True(library.CanStepCollections);
+        Assert.False(library.StepCollectionTab(-1));
+        Assert.True(library.StepCollectionTab(1));
+        Assert.Equal("Co-op", library.SelectedCollection);
+        Assert.Equal(["Alpha"], Shown(library));
+        Assert.False(library.StepCollectionTab(1));
+        Assert.True(library.StepCollectionTab(-1));
+        Assert.Equal(["Alpha", "Beta"], Shown(library));
+    });
+
+    [Fact]
+    public void Stepping_DoesNothing_WithNoCollections_OrOnTheAppsTab() => StaThread.Run(() =>
+    {
+        Assert.False(CreateLibrary(null, "Alpha").StepCollectionTab(1));
+        _alphaCollection = "Co-op";
+        var library = CreateLibrary(null, "Alpha");
+        library.ShowAppsTab = true;
+        library.SelectCategoryTab(LibraryViewModel.AppsTab);
+        Assert.False(library.StepCollectionTab(1));
+        Assert.Equal(string.Empty, library.SelectedCollection);
+    });
+
     [Fact]
     public void NoCollections_NoRow_AndEveryGameShows() => StaThread.Run(() =>
     {

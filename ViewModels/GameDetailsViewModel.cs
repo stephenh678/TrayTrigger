@@ -1126,8 +1126,8 @@ public partial class GameDetailsViewModel : ViewModelBase
                 if (_details == null && _activeSource == MetadataSource.Steam)
                 {
                     ErrorMessage = CanToggleSource
-                        ? "This game has no Steam store entry. Select RAWG above to show its info, or set a Steam App ID in Edit Properties."
-                        : "This game has no Steam store entry. Enable RAWG in Settings › Library & Art to show info for non-Steam games, or set a Steam App ID in Edit Properties.";
+                        ? "This game has no Steam store entry. Select RAWG above to show its info, or set its Steam App ID on the Settings tab."
+                        : "This game has no Steam store entry. Enable RAWG in Settings › Library & Art to show info for non-Steam games, or set its Steam App ID on the Settings tab.";
                 }
                 IsLoading = false;
                 return;

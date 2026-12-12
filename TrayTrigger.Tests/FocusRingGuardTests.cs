@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Xunit;
 using static TrayTrigger.Tests.SourceTree;
 
@@ -18,6 +19,11 @@ public class FocusRingGuardTests
         ["App.xaml"] = 4,
         // The flyout's panel takes focus only to keep it inside the flyout; it is never a Tab stop.
         ["Views/FilterFlyout.xaml"] = 1,
+        // The cards and the Showcase strip's tiles: their own border turns accent on focus.
+        ["Views/LibraryView.xaml"] = 3,
+        ["Views/ToolShowcaseView.xaml"] = 1,
+        // Its box's border turns accent while it records, which it does as soon as it has focus.
+        ["Views/HotkeyRecorderBox.xaml"] = 1,
     };
 
     [Fact]
@@ -33,5 +39,37 @@ public class FocusRingGuardTests
         }
         Assert.True(found.Count == 0,
             "Use the app's KeyboardFocusRing rather than turning focus off and drawing a ring of your own. Found:\n" + string.Join('\n', found));
+    }
+
+    /// <summary>
+    /// Something made focusable that isn't a control (a card's Border), or a control with a look of its own, gets Windows'
+    /// dotted rectangle unless it says otherwise: the Fullscreen mode posters once showed it around their accent border.
+    /// </summary>
+    [Fact]
+    public void NothingFocusable_IsLeftWithWindowsDottedRectangle()
+    {
+        XNamespace ui = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var controls = new Regex("^(Button|ToggleButton|CheckBox|RadioButton|ListBoxItem|TabItem)$");
+        var found = new List<string>();
+        foreach (string file in Sources("*.xaml"))
+        {
+            var doc = XDocument.Parse(Read(file), LoadOptions.SetLineInfo);
+            foreach (var e in doc.Descendants())
+            {
+                int line = ((System.Xml.IXmlLineInfo)e).LineNumber;
+                if (e.Name == ui + "Style")
+                {
+                    bool Sets(string property, string? value = null) => e.Elements(ui + "Setter")
+                        .Any(s => (string?)s.Attribute("Property") == property && (value == null || (string?)s.Attribute("Value") == value));
+                    bool ownLook = controls.IsMatch((string?)e.Attribute("TargetType") ?? "") && Sets("Template") && e.Attribute("BasedOn") == null && !Sets("Focusable", "False");
+                    if ((ownLook || Sets("Focusable", "True")) && !Sets("FocusVisualStyle")) found.Add($"{file}:{line} (style)");
+                }
+                // A TextBox shows its caret, and a Popup's content is what takes focus.
+                else if ((string?)e.Attribute("Focusable") == "True" && e.Attribute("FocusVisualStyle") == null && e.Name.LocalName is not ("TextBox" or "Popup"))
+                    found.Add($"{file}:{line} ({e.Name.LocalName})");
+            }
+        }
+        Assert.True(found.Count == 0,
+            "Give it FocusVisualStyle: the app's KeyboardFocusRing (ListRowFocusRing for a row), or {x:Null} when it shows focus itself. Found:\n" + string.Join('\n', found));
     }
 }

@@ -1,7 +1,7 @@
 ﻿<UserControl x:Class="TrayTrigger.Views.HotkeyRecorderBox"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Focusable="True" IsTabStop="True"
+             Focusable="True" IsTabStop="True" FocusVisualStyle="{x:Null}"
              GotKeyboardFocus="OnGotKeyboardFocus" LostKeyboardFocus="OnLostKeyboardFocus"
              PreviewKeyDown="OnPreviewKeyDown">
     <StackPanel>

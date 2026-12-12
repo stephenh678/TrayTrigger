@@ -1,4 +1,6 @@
 using System.IO;
+using TrayTrigger.Models;
+using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
 using Xunit;
 
@@ -15,7 +17,7 @@ public class ShowcaseTests
         Assert.Contains("Binding Library.Showcase.Current.IsPlaying", xaml);
         Assert.Contains("Text=\"{Binding Library.Showcase.Current.PlayingTagText}\"", xaml);
         int strip = xaml.IndexOf("x:Name=\"ShowcaseItems\"", StringComparison.Ordinal);
-        int more = xaml.IndexOf("vm:ShowcaseMoreTile", strip, StringComparison.Ordinal);
+        int more = xaml.IndexOf("vm:ShowcaseGridTile", strip, StringComparison.Ordinal);
         string tile = xaml[strip..more];
         Assert.Contains("<DataTrigger Binding=\"{Binding IsPlaying}\" Value=\"True\">", tile);
         Assert.Contains("Text=\"{Binding PlayingTagText}\"", tile);
@@ -25,67 +27,92 @@ public class ShowcaseTests
         Assert.Contains("Binding Library.Showcase.Current.IsPlaying", xaml[row..xaml.IndexOf("x:Name=\"ShowcaseMeta\"", StringComparison.Ordinal)]);
     }
 
-    private static readonly DateTime Now = new(2026, 12, 9, 12, 0, 0, DateTimeKind.Utc);
-
-    private sealed record G(string Name, DateTime? Played);
-
-    private static List<G> Games(int recent, int older, int never)
-    {
-        var list = new List<G>();
-        for (int i = 0; i < recent; i++) list.Add(new($"r{i}", Now.AddDays(-1 - i)));
-        for (int i = 0; i < older; i++) list.Add(new($"o{i}", Now.AddDays(-60 - i)));
-        for (int i = 0; i < never; i++) list.Add(new($"n{i}", null));
-        // The Library's own order (its sort) is not the played order.
-        return list.OrderBy(g => g.Name, StringComparer.Ordinal).ToList();
-    }
-
-    private static (List<G> Shown, int LeftOut) Strip(List<G> games, bool fullScreen, bool cap) =>
-        ShowcaseViewModel.StripFor(games, g => g.Played, recentFirst: fullScreen, cap: cap, Now);
-
     [Fact]
-    public void InTheWindow_TheStripIsEveryGame_InTheLibrarysOrder()
+    public void Fullscreen_ShowsEveryGame_InTheSameSortAsDesktopMode() => StaThread.Run(() =>
     {
-        var games = Games(recent: 3, older: 30, never: 5);
-        var (shown, leftOut) = Strip(games, fullScreen: false, cap: false);
-        Assert.Equal(games, shown);
-        Assert.Equal(0, leftOut);
-    }
+        string root = Path.Combine(Path.GetTempPath(), "TrayTriggerTests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var settings = new AppSettings();
+            var storage = new StorageService(Path.Combine(root, "roaming"), Path.Combine(root, "local"));
+            var launcher = new ProcessLauncherService(storage, new PerformanceProfileService(storage), new GameScriptService(),
+                new SteamScannerService(), new GogScannerService(), new EaScannerService(), new EpicScannerService(),
+                new UbisoftScannerService(), new XboxScannerService(), new BattleNetScannerService());
+            var library = new LibraryViewModel(storage, new IconExtractorService(storage), launcher, new HotkeyManager(),
+                new SteamMetadataService(), new SteamSearchService(), settings,
+                getUseVerticalPosterArt: () => true, getSteamGridDbApiKeyOrNull: () => null);
+            // 30 games; only number 7 was played lately, and 3 long ago.
+            for (int i = 0; i < 30; i++)
+                library.Games.Add(library.CreateCardViewModel(new GameEntry
+                {
+                    Name = $"Game {i:00}", ExecutablePath = $@"C:\NoSuchFolder\{i}.exe", Category = i < 20 ? "Action" : "RPG",
+                    LastPlayed = i == 7 ? DateTime.Now : i == 3 ? DateTime.Now.AddYears(-1) : null,
+                }));
+            var showcase = new ShowcaseViewModel(library);
+            string[] Names() => showcase.Strip.OfType<GameCardViewModel>().Select(g => g.Name).ToArray();
+            void FullScreen(bool on)
+            {
+                showcase.IsFullScreen = on;
+                showcase.Rebuild();
+            }
+            library.SelectedSortOption = LibraryViewModel.SortMostRecentlyPlayed;
+            showcase.Rebuild();
+            string[] before = Names();
 
-    [Fact]
-    public void InFullscreen_TheLastPlayedComeFirst_AndNeverPlayedKeepTheLibrarysOrderAtTheEnd()
-    {
-        var games = Games(recent: 2, older: 1, never: 2);
-        var (shown, _) = Strip(games, fullScreen: true, cap: false);
-        Assert.Equal(["r0", "r1", "o0", "n0", "n1"], shown.Select(g => g.Name));
-    }
+            // Going there and back leaves the games as they were. A reset would also make every poster card again: seconds
+            // of waiting on the way back in a big library.
+            int resets = 0;
+            ((System.Collections.Specialized.INotifyCollectionChanged)library.FilteredGames).CollectionChanged += (_, _) => resets++;
+            FullScreen(true);
+            Assert.Equal(before, Names());
+            FullScreen(false);
+            Assert.Equal(before, Names());
+            // The game picked stays picked, each way.
+            showcase.Current = library.FilteredGames.Cast<GameCardViewModel>().ElementAt(5);
+            string picked = showcase.Current.Name;
+            FullScreen(true);
+            Assert.Equal(picked, showcase.Current?.Name);
+            FullScreen(false);
+            Assert.Equal(picked, showcase.Current?.Name);
+            FullScreen(true);
+            Assert.Equal(0, resets);
+            Assert.Equal(LibraryViewModel.SortMostRecentlyPlayed, library.SelectedSortOption);
 
-    [Fact]
-    public void AllGamesInFullscreen_PlayedLately_TopsUpToTheMinimum_AndCountsTheRest()
-    {
-        var (shown, leftOut) = Strip(Games(recent: 3, older: 30, never: 5), fullScreen: true, cap: true);
-        Assert.Equal(ShowcaseViewModel.MinRecent, shown.Count);
-        Assert.Equal(38 - ShowcaseViewModel.MinRecent, leftOut);
-        Assert.Equal(["r0", "r1", "r2"], shown.Take(3).Select(g => g.Name));
-    }
+            Assert.Equal(30, showcase.Strip.OfType<GameCardViewModel>().Count());
+            Assert.Equal(["Game 07", "Game 03"], showcase.Strip.OfType<GameCardViewModel>().Take(2).Select(g => g.Name));
+            Assert.Equal("Show as grid", Assert.IsType<ShowcaseGridTile>(showcase.Strip[^1]).Label);
+            Assert.Equal("All Games (30)", showcase.StripLabel);
 
-    [Fact]
-    public void AllGamesInFullscreen_ABusyMonth_ShowsAllPlayedLately_UpToTheMaximum()
-    {
-        Assert.Equal(15, Strip(Games(recent: 15, older: 30, never: 0), fullScreen: true, cap: true).Shown.Count);
-        // Only days 1 to 30 count as lately; past the maximum the strip stops.
-        var (shown, leftOut) = Strip(Games(recent: 29, older: 10, never: 0), fullScreen: true, cap: true);
-        Assert.Equal(ShowcaseViewModel.MaxRecent, shown.Count);
-        Assert.Equal(39 - ShowcaseViewModel.MaxRecent, leftOut);
-    }
+            // One the tab doesn't show gives way to the first that it does.
+            showcase.Current = library.Games.First(g => g.Name == "Game 25");
+            library.SelectedCategory = "Action";
+            showcase.Rebuild();
+            Assert.Equal("Game 07", showcase.Current?.Name);
+            Assert.Equal(20, showcase.Strip.Count);
+            Assert.DoesNotContain(showcase.Strip, item => item is ShowcaseGridTile);
 
-    [Fact]
-    public void AllGamesInFullscreen_ASmallLibrary_LeavesNothingOut()
-    {
-        // A tile for a few more games is a worse way to reach them than the strip itself.
-        var (shown, leftOut) = Strip(Games(recent: 1, older: 5, never: 5), fullScreen: true, cap: true);
-        Assert.Equal(11, shown.Count);
-        Assert.Equal(0, leftOut);
-    }
+            // Another sort, and its direction, and the strip follows.
+            library.SelectedCategory = LibraryConstants.AllCategory;
+            library.SelectedSortOption = LibraryViewModel.SortAlphabetical;
+            showcase.Rebuild();
+            Assert.Equal(["Game 00", "Game 01"], Names().Take(2));
+            library.IsSortReversed = true;
+            showcase.Rebuild();
+            Assert.Equal(["Game 29", "Game 28"], Names().Take(2));
+
+            // Picked there, it is Desktop mode's too, with no tile, and it was saved.
+            FullScreen(false);
+            Assert.Equal((LibraryViewModel.SortAlphabetical, true), (library.SelectedSortOption, library.IsSortReversed));
+            Assert.Equal(library.FilteredGames.Cast<object>(), showcase.Strip);
+            Assert.Equal("All Games (30)", showcase.StripLabel);
+            var saved = storage.LoadSettings();
+            Assert.Equal((LibraryViewModel.SortAlphabetical, true), (saved.LastSortOption, saved.LastSortReversed));
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch { }
+        }
+    });
 
     [Theory]
     [InlineData("Showcase", SettingsViewModel.ViewModeShowcase)]
@@ -102,6 +129,12 @@ public class ShowcaseTests
         string source = File.ReadAllText(Path.Combine(RepoRoot(), "MainWindow.FullScreen.cs"));
         Assert.Contains("ShowViewModeFor(SettingsViewModel.ViewModeShowcase)", source);
         Assert.Contains("internal bool BackToShowcase()", source);
+        // Esc, one step at a time: the selection, then the search, then that grid.
+        string keys = File.ReadAllText(Path.Combine(RepoRoot(), "MainWindow.xaml.cs"));
+        int selection = keys.IndexOf("_viewModel.ClearSelection();", StringComparison.Ordinal);
+        int search = keys.IndexOf("_viewModel.SearchText = string.Empty;", StringComparison.Ordinal);
+        int grid = keys.IndexOf("&& BackToShowcase())", StringComparison.Ordinal);
+        Assert.True(selection > 0 && selection < search && search < grid, $"Esc's steps are out of order: {selection}, {search}, {grid}.");
     }
 
     private static string RepoRoot()

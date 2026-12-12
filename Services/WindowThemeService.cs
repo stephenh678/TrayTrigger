@@ -201,7 +201,8 @@ public static partial class WindowThemeService
             fallback?.Stop();
             WaitForRenderThread(window);
             try { DwmFlush(); } catch { /* best effort */ }
-            SetCloak(window, false);
+            // Not while ChangeUnseen is still changing it (Fullscreen mode from the tray): that shows it, under its picture.
+            if (!(_unseen.TryGetValue(window, out var unseen) && unseen.Pending > 0)) SetCloak(window, false);
             try { afterShown?.Invoke(); }
             catch (Exception ex) { LoggingService.Warn("WindowTheme", $"Post-show action failed: {ex.Message}"); }
         }
@@ -212,6 +213,69 @@ public static partial class WindowThemeService
         fallback = new DispatcherTimer(DispatcherPriority.Normal, window.Dispatcher) { Interval = TimeSpan.FromMilliseconds(500) };
         fallback.Tick += (s, e) => Reveal();
         fallback.Start();
+    }
+
+    // How many changes ChangeUnseen has on the go for a window (the last one shows it again), and the picture over them.
+    private sealed class UnseenState
+    {
+        public int Pending;
+        public ScreenPicture? Picture;
+    }
+
+    private static readonly ConditionalWeakTable<Window, UnseenState> _unseen = new();
+
+    /// <summary>
+    /// Makes a change to an open window that takes several steps (its frame, its size, what it shows: into Fullscreen mode
+    /// and out) as one fade: a picture of the screen as it was stays up until the last step is drawn, then fades to it. The
+    /// window is off the screen meanwhile, but stays the active one and keeps keyboard focus. Just makes the change when the
+    /// window isn't on screen anyway.
+    /// </summary>
+    public static void ChangeUnseen(Window window, Action change)
+    {
+        bool firstShowPending = _firstShow.TryGetValue(window, out var first) && !first.Rendered;
+        if (!window.IsVisible || window.WindowState == WindowState.Minimized || firstShowPending)
+        {
+            change();
+            return;
+        }
+
+        var state = _unseen.GetValue(window, _ => new UnseenState());
+        // Changed again before it was shown: the picture already up is still the right one. One that is fading is in the
+        // new picture as it looks now, so the fade goes on from there.
+        if (state.Pending++ == 0)
+        {
+            var fading = state.Picture;
+            state.Picture = ScreenPicture.Take(window);
+            if (state.Picture != null) try { DwmFlush(); } catch { /* best effort */ }
+            fading?.Close();
+        }
+        SetCloak(window, true);
+
+        bool done = false;
+        DispatcherTimer? fallback = null;
+        void Reveal()
+        {
+            if (done) return;
+            done = true;
+            fallback?.Stop();
+            if (--state.Pending > 0) return; // changed again meanwhile: that change shows it
+            WaitForRenderThread(window);
+            try { DwmFlush(); } catch { /* best effort */ }
+            SetCloak(window, false);
+            try { DwmFlush(); } catch { /* best effort */ }
+            state.Picture?.FadeAway();
+        }
+
+        try { change(); }
+        finally
+        {
+            // After what the change queued itself: the layout, the strip or the cards, and focus on a game (Loaded).
+            window.Dispatcher.BeginInvoke(DispatcherPriority.Background, Reveal);
+            // Never leave the window invisible if the dispatcher is somehow starved.
+            fallback = new DispatcherTimer(DispatcherPriority.Normal, window.Dispatcher) { Interval = TimeSpan.FromMilliseconds(1000) };
+            fallback.Tick += (_, _) => Reveal();
+            fallback.Start();
+        }
     }
 
     // WPF has no public "wait until the render thread has presented" API, but its internal

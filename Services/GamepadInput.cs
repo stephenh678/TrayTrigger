@@ -32,8 +32,8 @@ public sealed class GamepadInput
         (XInputReader.RightShoulder, PadAction.NextTab),
         (XInputReader.Back, PadAction.View), // View (two squares) on Xbox, Create on PlayStation
         (XInputReader.Y, PadAction.Search), // Triangle on PlayStation
-        (XInputReader.LeftTrigger, PadAction.PreviousGame), // LT / L2: the game before, in Game Details' side panel
-        (XInputReader.RightTrigger, PadAction.NextGame), // RT / R2: the game after
+        (XInputReader.LeftTrigger, PadAction.PreviousGame), // LT / L2: the collection before, or in Game Details' side panel the game before
+        (XInputReader.RightTrigger, PadAction.NextGame), // RT / R2: the collection or game after
     };
 
     /// <summary>

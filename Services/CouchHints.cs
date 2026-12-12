@@ -22,6 +22,8 @@ public enum CouchContext
     Menu,
     /// <summary>On a tool, on the Apps tab: X launches it, A opens its Edit Tool, Menu is the app's menu.</summary>
     Tools,
+    /// <summary>On the search keyboard a controller opened.</summary>
+    Typing,
 }
 
 /// <summary>How a hint's button is drawn: a round face button in its controller's colors, or a key cap.</summary>
@@ -46,24 +48,27 @@ public static class CouchHints
     private const string XboxInk = "BrushPadXboxInk", PlayStationFill = "BrushPadPlayStation";
 
     /// <summary>
-    /// What each button does in the Library and Fullscreen mode, for Settings' Controller card: the shoulder,
+    /// What each button does in the Library and Fullscreen mode, for Settings' Controller card: the shoulder, trigger,
     /// View and Menu buttons and the D-pad first, then the four face buttons.
     /// </summary>
     public static IReadOnlyList<CouchHint> Legend(PadKind kind)
     {
         var (left, right) = ShoulderNames(kind);
+        var (leftTrigger, rightTrigger) = TriggerNames(kind);
         bool ps = kind == PadKind.PlayStation;
         return
         [
             new([left], "Previous tab"),
             new([right], "Next tab"),
-            new([ps ? "Create" : "View"], "Fullscreen or Desktop mode"),
+            new([leftTrigger], "Previous collection"),
+            new([rightTrigger], "Next collection"),
+            ViewButton(kind, "Fullscreen or Desktop mode"),
             new([ps ? "Options" : "Menu"], "The game's menu"),
             new(["D-pad"], "Move (the left stick too)"),
             Face(kind, 'A', "Game Details, or press a button"),
             Face(kind, 'B', "Back"),
             Face(kind, 'X', "Play"),
-            Face(kind, 'Y', "Search, with the touch keyboard"),
+            Face(kind, 'Y', "Search"),
         ];
     }
 
@@ -86,31 +91,52 @@ public static class CouchHints
     private static CouchHint Shoulders(PadKind kind) =>
         new(kind == PadKind.PlayStation ? ["L1", "R1"] : ["LB", "RB"], "Tabs");
 
+    /// <summary>The triggers step through the collections: only where there are some, so not on the Apps tab.</summary>
+    private static CouchHint[] Triggers(PadKind kind, bool collections) =>
+        collections ? [new(kind == PadKind.PlayStation ? ["L2", "R2"] : ["LT", "RT"], "Collections")] : [];
+
+    private static CouchHint[] TabKeys(bool collections) =>
+        collections ? [Keys("Tabs", "Ctrl", "Tab"), Keys("Collections", "Ctrl", "PgDn")] : [Keys("Tabs", "Ctrl", "Tab")];
+
     private static CouchHint MenuButton(PadKind kind, string label = "Game menu") =>
         new([kind == PadKind.PlayStation ? "Options" : "Menu"], label);
 
+    /// <summary>Into Fullscreen mode and out again. B never leaves, so on the games this says how to.</summary>
+    private static CouchHint ViewButton(PadKind kind, string label = "Desktop mode") =>
+        new([kind == PadKind.PlayStation ? "Create" : "View"], label);
+
     private static CouchHint Keys(string label, params string[] keys) => new(keys, label);
+
+    private static CouchHint Escape(bool goesBack) => Keys(goesBack ? "Back" : "Desktop mode", "Esc");
 
     /// <summary>The names of the shoulder buttons beside the tab row: LB and RB, or L1 and R1.</summary>
     public static (string Left, string Right) ShoulderNames(PadKind kind) =>
         kind == PadKind.PlayStation ? ("L1", "R1") : ("LB", "RB");
 
-    public static IReadOnlyList<CouchHint> For(CouchInput input, PadKind kind, CouchContext context) => input switch
+    /// <summary>The names of the triggers beside the collections: LT and RT, or L2 and R2.</summary>
+    public static (string Left, string Right) TriggerNames(PadKind kind) =>
+        kind == PadKind.PlayStation ? ("L2", "R2") : ("LT", "RT");
+
+    /// <param name="escapeGoesBack">A search, a selection or the grid of all games is there for Esc to close; with nothing left it goes to Desktop mode.</param>
+    /// <param name="collections">There are collections to step through here (LibraryViewModel.CanStepCollections).</param>
+    public static IReadOnlyList<CouchHint> For(CouchInput input, PadKind kind, CouchContext context, bool escapeGoesBack = false, bool collections = false) => input switch
     {
         CouchInput.Controller => context switch
         {
             CouchContext.Menu => [Face(kind, 'A', "Select"), Face(kind, 'B', "Close")],
-            CouchContext.TopBar => [Shoulders(kind), Face(kind, 'A', "Select"), Face(kind, 'B', "Back to games")],
+            CouchContext.TopBar => [Shoulders(kind), .. Triggers(kind, collections), Face(kind, 'A', "Select"), Face(kind, 'B', "Back to games")],
+            CouchContext.Typing => [Face(kind, 'A', "Type"), Face(kind, 'X', "Backspace"), Face(kind, 'Y', "Space"), Face(kind, 'B', "Close keyboard")],
             // As on a game, slot for slot: X starts it, A opens Edit Tool, Menu is its menu.
-            CouchContext.Tools => [Shoulders(kind), Face(kind, 'Y', "Search"), Face(kind, 'X', "Launch"), Face(kind, 'A', "Details"), MenuButton(kind, "App menu")],
-            _ => [Shoulders(kind), Face(kind, 'Y', "Search"), Face(kind, 'X', "Play"), Face(kind, 'A', "Details"), MenuButton(kind)],
+            CouchContext.Tools => [Shoulders(kind), Face(kind, 'Y', "Search"), Face(kind, 'X', "Launch"), Face(kind, 'A', "Details"), MenuButton(kind, "App menu"), ViewButton(kind)],
+            _ => [Shoulders(kind), .. Triggers(kind, collections), Face(kind, 'Y', "Search"), Face(kind, 'X', "Play"), Face(kind, 'A', "Details"), MenuButton(kind), ViewButton(kind)],
         },
         CouchInput.Keyboard => context switch
         {
             CouchContext.Menu => [Keys("Select", "Enter"), Keys("Close", "Esc")],
-            CouchContext.TopBar => [Keys("Select", "Enter"), Keys("Desktop mode", "F11")],
-            CouchContext.Tools => [Keys("Search", "Ctrl", "F"), Keys("Launch", "Ctrl", "Enter"), Keys("Details", "Enter"), Keys("Desktop mode", "F11")],
-            _ => [Keys("Search", "Ctrl", "F"), Keys("Play", "Ctrl", "Enter"), Keys("Details", "Enter"), Keys("Desktop mode", "F11")],
+            CouchContext.TopBar => [.. TabKeys(collections), Keys("Select", "Enter"), Escape(escapeGoesBack)],
+            CouchContext.Typing => [Keys("Select", "Enter"), Escape(escapeGoesBack)],
+            CouchContext.Tools => [.. TabKeys(false), Keys("Search", "Ctrl", "F"), Keys("Launch", "Ctrl", "Enter"), Keys("Details", "Enter"), Escape(escapeGoesBack)],
+            _ => [.. TabKeys(collections), Keys("Search", "Ctrl", "F"), Keys("Play", "Ctrl", "Enter"), Keys("Details", "Enter"), Escape(escapeGoesBack)],
         },
         _ => [],
     };

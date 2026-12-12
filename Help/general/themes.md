@@ -113,34 +113,32 @@ To do it by hand, put the picture in the same folder as the theme file and name 
 
 ## The color names
 
-| Name | What it colors |
-|---|---|
-| Background | The window behind everything |
-| Surface | Cards, the sidebar and menus |
-| SurfaceHover | A row or button under the mouse |
-| DialogCard | The cards inside dialogs and the text boxes |
-| Border, BorderStrong | Thin lines, and the outline of a text box or button |
-| BorderAccent | An accent-colored outline |
-| Accent | Primary buttons and the selected tab |
-| AccentHover, AccentPressed | The same buttons under the mouse, and pressed |
-| AccentText | Links, section headings and icons in the accent color |
-| AccentWash | A faint accent background (a selected row, an info badge) |
-| HeaderWash | The tinted band at the top of a card that groups settings or tweaks: the card color with a little of the accent |
-| Brand | The "Trigger" half of the name in the sidebar |
-| InfoText | Text on an AccentWash |
-| TextPrimary | Main text |
-| TextSecondary, TextMuted, TextSoft, TextDisabled | Dimmer text, from nearly primary to hardly there |
-| TextOnSolid | Text on a solid accent, danger or success fill: keep it light |
-| ArtText, ArtTextSecondary, ArtTextMuted | Text drawn over a game's poster: keep these light, the poster fade is dark in every theme |
-| Danger, DangerWash, DangerBorder, DangerSolid, DangerSolidHover | Errors and destructive buttons |
-| Warning, WarningWash, WarningBorder, Highlight | Cautions, and the search highlight |
-| SuccessText, SuccessWash, SuccessSolid | Things that are fine, or done |
-| Favorite | Favorite hearts |
-| Gold | Gold text and badges (an Aggressive profile, Ubisoft) and the search line |
-| BadgePurple, BadgePurpleWash | The GOG and Admin badges |
-| Chart1 to Chart5, ChartOther | Play Stats' bars: a color for each of the five games played most, then every other game. Keep them apart from one another and from the card |
-| Scrim | The dark panel over a poster (a category tag) |
-| OverlayLine | The thin line around a badge |
+- **Background** - The window behind everything
+- **Surface** - Cards, the sidebar and menus
+- **SurfaceHover** - A row or button under the mouse
+- **DialogCard** - The cards inside dialogs and the text boxes
+- **Border, BorderStrong** - Thin lines, and the outline of a text box or button
+- **BorderAccent** - An accent-colored outline
+- **Accent** - Primary buttons and the selected tab
+- **AccentHover, AccentPressed** - The same buttons under the mouse, and pressed
+- **AccentText** - Links, section headings and icons in the accent color
+- **AccentWash** - A faint accent background (a selected row, an info badge)
+- **HeaderWash** - The tinted band at the top of a card that groups settings or tweaks: the card color with a little of the accent
+- **Brand** - The "Trigger" half of the name in the sidebar
+- **InfoText** - Text on an AccentWash
+- **TextPrimary** - Main text
+- **TextSecondary, TextMuted, TextSoft, TextDisabled** - Dimmer text, from nearly primary to hardly there
+- **TextOnSolid** - Text on a solid accent, danger or success fill: keep it light
+- **ArtText, ArtTextSecondary, ArtTextMuted** - Text drawn over a game's poster: keep these light, the poster fade is dark in every theme
+- **Danger, DangerWash, DangerBorder, DangerSolid, DangerSolidHover** - Errors and destructive buttons
+- **Warning, WarningWash, WarningBorder, Highlight** - Cautions, and the search highlight
+- **SuccessText, SuccessWash, SuccessSolid** - Things that are fine, or done
+- **Favorite** - Favorite hearts
+- **Gold** - Gold text and badges (an Aggressive profile, Ubisoft) and the search line
+- **BadgePurple, BadgePurpleWash** - The GOG and Admin badges
+- **Chart1 to Chart5, ChartOther** - Play Stats' bars: a color for each of the five games played most, then every other game. Keep them apart from one another and from the card
+- **Scrim** - The dark panel over a poster (a category tag)
+- **OverlayLine** - The thin line around a badge
 
 Text and background pairs should differ enough to read: about 4.5 to 1 is the usual rule. Appearance tells you when a pair falls short.
 

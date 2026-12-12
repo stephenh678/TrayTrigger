@@ -14,7 +14,7 @@ namespace TrayTrigger;
 
 /// <summary>
 /// The full-screen Library (<see cref="MainViewModel.IsFullScreenLibrary"/>): the window fills the screen with no title
-/// bar, the sidebar and the Library's header are hidden, the games show in the Showcase view (its strip's "All N games"
+/// bar, the sidebar and the Library's header are hidden, the games show in the Showcase view (its strip's "Show as grid"
 /// opens them as Extra Large posters, and Esc or B goes back), text is at least
 /// <see cref="FullScreenTextScale"/>, and the controller is read. Everything is put back as it was when it is left:
 /// the window's size and place, the view and the text size, none of which is saved while it is on (so TrayTrigger ended
@@ -34,16 +34,29 @@ public partial class MainWindow
     private void WireFullScreen()
     {
         _viewModel.PropertyChanged += OnFullScreenChanged;
-        Closed += (_, _) => _viewModel.PropertyChanged -= OnFullScreenChanged;
+        _viewModel.SettingsVM.PropertyChanged += OnFullScreenChanged;
+        Closed += (_, _) =>
+        {
+            _viewModel.PropertyChanged -= OnFullScreenChanged;
+            _viewModel.SettingsVM.PropertyChanged -= OnFullScreenChanged;
+        };
         _viewModel.Library.Showcase.OpenGridRequested += ShowGridFromShowcase;
+        Activated += (_, _) => { if (IsFullScreen) FocusBackOnGame(); };
+        LibraryPage.AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
+        {
+            if (e.NewFocus is FrameworkElement { DataContext: GameCardViewModel game } focused && LibraryPage.IsGameFocused(focused)) _lastFocusedGame = game;
+        }), handledEventsToo: true);
 
         // What was used last decides the hints along the bottom (CouchBarViewModel); handled too, so nothing that
         // takes the key or the click first hides it. Noted in the window too, as the controller is: the click or F11
         // that turns full screen on is what was used last when it comes on.
-        AddHandler(PreviewKeyDownEvent, new KeyEventHandler((_, _) =>
+        AddHandler(PreviewKeyDownEvent, new KeyEventHandler((_, e) =>
         {
-            if (!GamepadNavigator.IsSendingKey) CouchBarViewModel.Instance.NoteKeyboard();
+            if (GamepadNavigator.IsSendingKey || !IsKeyboardKey(e.Key)) return;
+            CouchBarViewModel.Instance.NoteKeyboard();
+            LibraryPage.SearchKeyboard.Close(); // a real keyboard is at hand
         }), handledEventsToo: true);
+        LibraryPage.SearchKeyboard.OpenChanged += () => UpdateCouchContext(Keyboard.FocusedElement as DependencyObject);
         AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnPointerMove), handledEventsToo: true);
         AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => CouchBarViewModel.Instance.NotePointer()), handledEventsToo: true);
         AddHandler(PreviewTouchDownEvent, new EventHandler<TouchEventArgs>((_, _) => CouchBarViewModel.Instance.NotePointer()), handledEventsToo: true);
@@ -56,6 +69,12 @@ public partial class MainWindow
                 new KeyboardFocusChangedEventHandler(OnAnyFocusChange), handledEventsToo: true);
         }
     }
+
+    /// <summary>
+    /// Whether a key says someone is at a keyboard. Not the volume, media, browser and sleep keys: a handheld's volume
+    /// buttons, a TV remote or a headset send those while the controller is in use.
+    /// </summary>
+    internal static bool IsKeyboardKey(Key key) => key is not (Key.Sleep or (>= Key.BrowserBack and <= Key.LaunchApplication2));
 
     // The window in the full-screen Library, for the focus handler; null while none is.
     private static MainWindow? _couchWindow;
@@ -106,14 +125,38 @@ public partial class MainWindow
         finally { poster.RequestBringIntoView -= stay; }
     }
 
+    // The game that had focus last, in either mode.
+    private GameCardViewModel? _lastFocusedGame;
+
+    /// <summary>The game highlighted in the view on screen, which goes along between Desktop mode and Fullscreen mode; null for none yet.</summary>
+    private GameCardViewModel? HighlightedGame =>
+        _viewModel.SettingsVM.IsShowcaseView ? _viewModel.Library.Showcase.Current : _lastFocusedGame;
+
     private void UpdateCouchContext(DependencyObject? focused)
     {
-        CouchContext context = IsInMenuOrDropDown(focused) || IsInPopup(focused) ? CouchContext.Menu
+        if (ReferenceEquals(focused, this)) FocusBackOnGame();
+        CouchContext context = LibraryPage.SearchKeyboard.IsOpen ? CouchContext.Typing
+            : IsInMenuOrDropDown(focused) || IsInPopup(focused) ? CouchContext.Menu
             : (LibraryPage.IsInTopBar(focused) || LibraryPage.IsInShowcaseActions(focused)) && !LibraryPage.IsGameFocused(focused) ? CouchContext.TopBar
             : LibraryPage.IsToolFocused(focused) ? CouchContext.Tools
             : CouchContext.Games;
-        CouchBarViewModel.Instance.SetContext(context);
+        CouchBarViewModel.Instance.SetContext(context, escapeGoesBack: EscapeHasMoreToClose, collections: _viewModel.Library.CanStepCollections);
     }
+
+    /// <summary>
+    /// What had focus is gone, and WPF gave it to the window, where the arrow keys do nothing: the games were filled again
+    /// (the search closed, a favorite or a game just played moved along the order). Focus goes back to the game it was on.
+    /// Also as the window comes back to the front, when what had focus went meanwhile and nothing has it now. Not while
+    /// another program, or the game being played, is in front.
+    /// </summary>
+    private void FocusBackOnGame() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+    {
+        if (IsFullScreen && IsActive && (Keyboard.FocusedElement is null || ReferenceEquals(Keyboard.FocusedElement, this))) LibraryPage.FocusGames(_lastFocusedGame);
+    });
+
+    /// <summary>Whether Esc still has something to close before Desktop mode: a selection, a search or its bar, the grid of all games.</summary>
+    private bool EscapeHasMoreToClose =>
+        _viewModel.HasSelection || !string.IsNullOrEmpty(_viewModel.SearchText) || LibraryPage.IsFullScreenSearchOpen || IsGridFromShowcase;
 
     /// <summary>In a popup over the window (the Filters list), where A ticks or presses and B closes, as in a menu. Not Game Details: a window.</summary>
     private static bool IsInPopup(DependencyObject? element) =>
@@ -128,9 +171,13 @@ public partial class MainWindow
 
     private void OnFullScreenChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // A search, a selection or another view changes what Esc does next, with focus where it was: its hint follows. So does
+        // the collections' as the first one is made or the last one goes.
+        if (IsFullScreen && e.PropertyName is nameof(MainViewModel.SearchText) or nameof(MainViewModel.HasSelection) or nameof(SettingsViewModel.IsShowcaseView) or nameof(MainViewModel.HasCollections))
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { if (IsFullScreen) UpdateCouchContext(Keyboard.FocusedElement as DependencyObject); });
         if (e.PropertyName != nameof(MainViewModel.IsFullScreenLibrary)) return;
-        if (_viewModel.IsFullScreenLibrary) EnterFullScreen();
-        else LeaveFullScreen();
+        // One fade to the eye: the frame, the size and the page change one after another.
+        WindowThemeService.ChangeUnseen(this, _viewModel.IsFullScreenLibrary ? EnterFullScreen : LeaveFullScreen);
     }
 
     private void EnterFullScreen()
@@ -139,6 +186,8 @@ public partial class MainWindow
         CaptureWindowPlacement(); // the window as it is, kept to go back to
         _beforeFullScreen = (WindowState == WindowState.Minimized ? WindowState.Normal : WindowState, WindowStyle, ResizeMode);
 
+        // On the game highlighted in the window; with none, or one the tab or search hides now, the strip's first.
+        _lastFocusedGame = _viewModel.Library.Showcase.Current = HighlightedGame;
         // Shown, not saved: the saved view stays the user's own.
         _viewModel.SettingsVM.ShowViewModeFor(SettingsViewModel.ViewModeShowcase);
         _gridFromShowcase = false;
@@ -173,10 +222,13 @@ public partial class MainWindow
         });
     }
 
-    // Fullscreen mode is showing the grid the Showcase strip's "All N games" opened.
+    // The Showcase strip's "Show as grid" was chosen in Fullscreen mode.
     private bool _gridFromShowcase;
 
-    /// <summary>The Showcase strip's "All N games", in Fullscreen mode: every game as Extra Large posters, in the Library's sort.</summary>
+    /// <summary>Its grid is still the view on screen: one picked meanwhile is the user's own, and Esc leaves it.</summary>
+    private bool IsGridFromShowcase => _gridFromShowcase && _viewModel.SettingsVM.ShownViewMode == SettingsViewModel.ViewModeExtraLarge;
+
+    /// <summary>The Showcase strip's "Show as grid", in Fullscreen mode: every game as Extra Large posters, in the same sort.</summary>
     private void ShowGridFromShowcase()
     {
         if (!IsFullScreen) return;
@@ -186,16 +238,30 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Esc or B in the grid <see cref="ShowGridFromShowcase"/> opened: back to the Showcase, on the game the strip was on.
-    /// False when that grid isn't showing (a view picked meanwhile is the user's own, and stays).
+    /// Esc or B in the grid <see cref="ShowGridFromShowcase"/> opened: back to the Showcase, on the game highlighted in the grid.
+    /// False when that grid isn't showing.
     /// </summary>
     internal bool BackToShowcase()
     {
-        if (!IsFullScreen || !_gridFromShowcase) return false;
+        if (!IsFullScreen || !IsGridFromShowcase) return false;
+        if (HighlightedGame is { } game) _viewModel.Library.Showcase.Current = game;
         _gridFromShowcase = false;
-        if (_viewModel.SettingsVM.ShownViewMode != SettingsViewModel.ViewModeExtraLarge) return false;
         _viewModel.SettingsVM.ShowViewModeFor(SettingsViewModel.ViewModeShowcase);
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { if (IsFullScreen) LibraryPage.FocusGames(); });
+        return true;
+    }
+
+    /// <summary>
+    /// Esc that nothing else took, in Fullscreen mode: closes the search bar if it is open, else goes back to Desktop mode.
+    /// The steps before it (a menu, the filters, a selection, the search's text, the grid of all games) take the key first.
+    /// Never a held Esc, which would run through every step and out, nor the controller's B, which is sent as Esc: one B too
+    /// many mustn't drop you on the desktop.
+    /// </summary>
+    internal bool EscapeFromFullScreen(bool held, bool fromController)
+    {
+        if (!IsFullScreen || held || fromController) return false;
+        if (LibraryPage.IsFullScreenSearchOpen) LibraryPage.ToggleSearch();
+        else _viewModel.IsFullScreenLibrary = false;
         return true;
     }
 
@@ -274,6 +340,7 @@ public partial class MainWindow
     private void LeaveFullScreen()
     {
         if (_beforeFullScreen is not { } before) return;
+        var highlighted = HighlightedGame;
         WindowState = WindowState.Normal;
         WindowStyle = before.Style;
         ResizeMode = before.Resize;
@@ -296,5 +363,11 @@ public partial class MainWindow
         AppTypography.FullScreenMinimumScale = null;
         AppTypography.ApplyForTheme(ThemeService.Instance.Active.TextSize);
         LoggingService.Info("MainWindow", "Full-screen Library off");
+
+        // The window goes on from the game highlighted here, once its view is laid out. Not when another page was opened.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (!IsFullScreen && highlighted != null && LibraryPage.IsVisible && _viewModel.FilteredGames.Contains(highlighted)) LibraryPage.FocusGames(highlighted);
+        });
     }
 }

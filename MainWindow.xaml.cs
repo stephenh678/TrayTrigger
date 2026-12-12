@@ -352,6 +352,38 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Ctrl+Tab and Ctrl+Shift+Tab: the next and previous category tab of the Library or Tools. Ctrl+Page Down and Ctrl+Page Up:
+    /// the next and previous collection. As a controller's LB, RB, LT and RT do, focus then goes to the first game or tool there,
+    /// or stays where it is with no tab that way. Not while a menu, a drop-down or the filter list is open.
+    /// </summary>
+    private bool StepsTabs(KeyEventArgs e)
+    {
+        var modifiers = Keyboard.Modifiers;
+        bool categories = e.Key == Key.Tab && (modifiers & ~ModifierKeys.Shift) == ModifierKeys.Control;
+        bool collections = e.Key is Key.PageUp or Key.PageDown && modifiers == ModifierKeys.Control;
+        if (!categories && !collections) return false;
+        if (IsInMenuOrDropDown(Keyboard.FocusedElement as DependencyObject)) return false;
+        int step = categories ? (modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1) : e.Key == Key.PageDown ? 1 : -1;
+        bool stepped;
+        Action focus;
+        if (_viewModel.CurrentSection == NavSection.Tools)
+        {
+            if (collections || ToolsPage.IsFilterFlyoutOpen) return false;
+            stepped = _viewModel.Tools.StepCategoryTab(step);
+            focus = ToolsPage.FocusTools;
+        }
+        else
+        {
+            if (LibraryPage.IsFilterFlyoutOpen || collections && !_viewModel.Library.CanStepCollections) return false;
+            stepped = collections ? _viewModel.Library.StepCollectionTab(step) : _viewModel.Library.StepCategoryTab(step);
+            focus = () => LibraryPage.FocusGames();
+        }
+        e.Handled = true;
+        if (stepped) Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, focus); // once what the tab shows is laid out
+        return true;
+    }
+
+    /// <summary>
     /// Library shortcuts documented in the About page's Quick Reference: Ctrl+F jumps focus
     /// to the filter box, Escape clears an active filter. Activity gets the same pair, and Settings,
     /// About and System get them for their card search - Ctrl+F here, Escape in <see cref="Window_KeyDown"/>; everything
@@ -366,10 +398,10 @@ public partial class MainWindow : Window
     /// </summary>
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // F11: the full-screen Library, on and off, from any page (on goes to the Library).
+        // F11: the full-screen Library, on and off, from any page (on goes to the Library). Once, however long it is held.
         if (e.Key == Key.F11 && Keyboard.Modifiers == ModifierKeys.None && !FocusIsInHotkeyBox())
         {
-            _viewModel.IsFullScreenLibrary = !_viewModel.IsFullScreenLibrary;
+            if (!e.IsRepeat) _viewModel.IsFullScreenLibrary = !_viewModel.IsFullScreenLibrary;
             e.Handled = true;
             return;
         }
@@ -392,6 +424,14 @@ public partial class MainWindow : Window
             }
             return;
         }
+        if (e.Key == Key.Escape)
+        {
+            // With a drop-down open (Sort) it closes that and nothing else; this handler runs first and would spend it on the page.
+            if (IsInMenuOrDropDown(Keyboard.FocusedElement as DependencyObject)) return;
+            // A search box passes its text on a moment after the last key. Escape goes by what is in it now: a word typed just
+            // before would be missed as a search to clear, and come back by itself.
+            SearchBox.WithCursor?.SearchNow();
+        }
         if (CurrentPageSearchBox is { } pageSearch)
         {
             if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
@@ -401,6 +441,7 @@ public partial class MainWindow : Window
             }
             return;
         }
+        if (_viewModel.CurrentSection is NavSection.Library or NavSection.Tools && StepsTabs(e)) return;
         if (_viewModel.CurrentSection == NavSection.Tools)
         {
             var tools = _viewModel.Tools;
@@ -483,14 +524,14 @@ public partial class MainWindow : Window
             _viewModel.ClearSelection();
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && BackToShowcase())
-        {
-            // Fullscreen mode's grid of all games, opened from the Showcase strip: Esc (and the controller's B) goes back.
-            e.Handled = true;
-        }
         else if (e.Key == Key.Escape && !string.IsNullOrEmpty(_viewModel.SearchText))
         {
             _viewModel.SearchText = string.Empty;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && BackToShowcase())
+        {
+            // Fullscreen mode's grid of all games, opened from the Showcase strip: Esc (and the controller's B) goes back.
             e.Handled = true;
         }
     }
@@ -765,10 +806,17 @@ public partial class MainWindow : Window
     /// a control that uses Escape itself - the hotkey recorder cancelling, an open dropdown closing -
     /// gets it first; one that does marks it handled and this never runs. Escape in another text field
     /// is left to that field.
+    ///
+    /// <para>In Fullscreen mode it is the last step of Escape: with nothing left to close it goes back to Desktop mode.</para>
     /// </summary>
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None) return;
+        if (EscapeFromFullScreen(e.IsRepeat, GamepadNavigator.IsSendingKey))
+        {
+            e.Handled = true;
+            return;
+        }
         if (CurrentPageSearchBox is not { } box || string.IsNullOrEmpty(box.Text)) return;
         if (!box.IsBoxFocused && Keyboard.FocusedElement is System.Windows.Controls.TextBox) return;
         box.Clear();

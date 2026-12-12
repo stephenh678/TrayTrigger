@@ -1,6 +1,6 @@
 # Third-party notices
 
-TrayTrigger is MIT-licensed (see LICENSE). It also ships the following third-party code, under its own licence.
+TrayTrigger is MIT-licensed (see LICENSE). It also ships the following third-party code and sounds, each under its own licence.
 
 ## Microsoft WebView2 SDK 1.0.4370.26
 
@@ -28,3 +28,14 @@ TrayTrigger is MIT-licensed (see LICENSE). It also ships the following third-par
 - **Licence:** Apache License 2.0. Copyright (c) 2017 Dailymotion; parts derived from videojs-contrib-hls,
   Copyright (c) 2013-2015 Brightcove. The full notice is in `Assets/ThirdParty/hls.js/LICENSE`, and the licence text at
   https://www.apache.org/licenses/LICENSE-2.0.
+
+## Material sound resources (Google)
+
+- **What it does here:** the three sounds a controller makes (Services/ControllerSounds.cs):
+  `navigation_hover-tap`, `navigation_forward-selection-minimal` and `navigation_backward-selection-minimal`.
+- **Source:** Google's Material sound resources (https://material.io/design/sound/sound-resources.html, since taken
+  down), by way of https://github.com/nana-4/materia-sound-theme, which states the same source and licence.
+- **Changes:** converted from Ogg Vorbis to WAV, the silence at the start and end trimmed, and the volume matched.
+  Kept in `Assets/ThirdParty/material-sounds/`.
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0). Copyright Google LLC. The licence text is at
+  https://creativecommons.org/licenses/by/4.0/.

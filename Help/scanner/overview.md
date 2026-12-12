@@ -17,7 +17,7 @@ itch.io games start from their own program, the way the itch app itself starts t
 - **Steam** is the one platform with several possible library folders. They're detected automatically and listed under the Steam toggle; untick one to skip that library on the next scan, or click "Refresh" to re-detect them (e.g. after adding a library to a new drive in Steam).
 - **EA** can only find games installed to EA's own default install folders. A game moved to a custom location won't be found - see the note under EA's toggle for details.
 
-Turning an integration off only stops *new* games from that platform being detected. Games already in your library stay put and keep launching through their launcher - so when you turn a toggle off, TrayTrigger asks whether you'd also like to remove that platform's games from the library. Either way, installed game files are never deleted.
+Turning an integration off only stops new games from that platform being detected. Games already in your library stay put and keep launching through their launcher - so when you turn a toggle off, TrayTrigger asks whether you'd also like to remove that platform's games from the library. Either way, installed game files are never deleted.
 
 A game installed from two stores is two cards, one for each copy. Scan for Games offers a Steam install even when another copy of the game is already in your library (from GOG, itch.io, or one you added yourself), with "Also in your library from ..." under it, so you can add it or press Ignore.
 

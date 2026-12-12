@@ -90,6 +90,24 @@ public partial class ToolsView : UserControl
     /// <summary>Puts the caret in the tools search box and selects what is there (Ctrl+F).</summary>
     public void FocusSearchBox() => ToolsSearchBox.FocusBox();
 
+    /// <summary>
+    /// Puts focus on the tools on screen, as a tab is changed from the keyboard: the Showcase's picked one, or the first, selected
+    /// too (as the Library's Details List does), since Enter, F2 and Delete act on the selected tool.
+    /// </summary>
+    public void FocusTools()
+    {
+        if (ToolsShowcase.IsVisible)
+        {
+            ToolsShowcase.FocusCurrent();
+            return;
+        }
+        if (ToolsList.Items.Count == 0) return;
+        ToolsList.SelectedIndex = 0;
+        ToolsList.ScrollIntoView(ToolsList.Items[0]);
+        ToolsList.UpdateLayout();
+        (ToolsList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus();
+    }
+
     private void OnDragOver(object sender, DragEventArgs e)
     {
         e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(ShellAppResolver.IdListFormat)

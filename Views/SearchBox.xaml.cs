@@ -7,6 +7,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace TrayTrigger.Views;
 
@@ -241,8 +242,48 @@ public partial class SearchBox : UserControl
         Box.SelectAll();
     }
 
-    /// <summary>Ends the search. SetCurrentValue keeps the host's binding and passes the change on.</summary>
-    public void Clear() => SetCurrentValue(TextProperty, string.Empty);
+    /// <summary>Types at the cursor, in place of what is selected, for Fullscreen mode's keyboard (<see cref="CouchKeyboard"/>).</summary>
+    internal void TypeText(string text)
+    {
+        Box.SelectedText = text;
+        Box.CaretIndex = Box.SelectionStart + Box.SelectionLength;
+    }
+
+    /// <summary>Takes away what is selected, or the character before the cursor; false when there is neither.</summary>
+    internal bool Backspace()
+    {
+        if (Box.SelectionLength == 0)
+        {
+            if (Box.CaretIndex == 0) return false;
+            Box.Select(Box.CaretIndex - 1, 1);
+        }
+        TypeText(string.Empty);
+        return true;
+    }
+
+    /// <summary>Searches for what is in the box now, without waiting for the typing to stop; nothing when it already has.</summary>
+    internal void SearchNow()
+    {
+        if (Box.Text != Text) Box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+    }
+
+    /// <summary>The search box the cursor is in, on whichever page, or null.</summary>
+    internal static SearchBox? WithCursor
+    {
+        get
+        {
+            DependencyObject? d = Keyboard.FocusedElement as Visual;
+            while (d is not (null or SearchBox)) d = VisualTreeHelper.GetParent(d);
+            return d as SearchBox;
+        }
+    }
+
+    /// <summary>Ends the search, with what was typed just before. SetCurrentValue keeps the host's binding and passes the change on.</summary>
+    public void Clear()
+    {
+        SearchNow();
+        SetCurrentValue(TextProperty, string.Empty);
+    }
 
     private void OnClearClick(object sender, RoutedEventArgs e)
     {

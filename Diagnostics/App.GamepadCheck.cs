@@ -32,6 +32,7 @@ public partial class App
         string modeBefore = main.SettingsVM.LibraryViewMode;
         PadState pad = default;
         // The setting stays off, so the navigator's own timer never runs: each reading is one Tick below.
+        GamepadNavigator.IgnoreRealControllers = true;
         var navigator = new GamepadNavigator(main, () => pad);
         try
         {
@@ -69,6 +70,7 @@ public partial class App
                 navigator.Tick();
                 Settle(window);
                 report.AppendLine($"  {label,-12} -> {Focus()}");
+                File.WriteAllText(outPath, report.ToString()); // what it had got to, if it hangs
             }
 
             navigator.Tick(); // the first reading only sets where it starts from
@@ -83,6 +85,8 @@ public partial class App
             Press("LB", XInputReader.LeftShoulder);
             report.AppendLine($"  tab -> {main.SelectedCategory}");
             Press("Down", XInputReader.DPadDown);
+            Press("LB again", XInputReader.LeftShoulder); // at the first tab there is none that way: the same game as above
+            Press("LT", XInputReader.LeftTrigger); // and so with the collections, or none at all
 
             var menu = (ContextMenu)window.LibraryPage.FindResource("GameItemContextMenu");
             Press("Menu", XInputReader.Start);
@@ -151,7 +155,9 @@ public partial class App
             window.LibraryPage.FocusGames();
             Settle(window);
             report.AppendLine($"  start        -> {Focus()}");
+            navigator.Tick(); // the first reading after the dialog only sets where it starts from
             Press("Up", XInputReader.DPadUp);
+            if (window.LibraryPage.IsGameFocused(Keyboard.FocusedElement as DependencyObject)) throw new InvalidOperationException("Up from the top row didn't reach the bar"); // the presses below would open games
             Press("Left", XInputReader.DPadLeft);
             Press("Left", XInputReader.DPadLeft);
             if (Keyboard.FocusedElement is ComboBox)

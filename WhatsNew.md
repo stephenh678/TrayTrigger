@@ -11,10 +11,12 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Right-click a search result** - Play, edit or favourite a game or tool straight from Search everything (Ctrl+K).
 - **Feedback on About** - a tab of its own: Ask, Report and Suggest each open the right page on GitHub, and the bug report opens with your versions already filled in.
 - **Tools in more than one category** - as games can be: Change Category adds as many as you like, and the tool shows on each tab.
-- **Fullscreen mode for the couch** - the full-screen Library is now Fullscreen mode, and the window Desktop mode. Button hints for your controller, the time, and a Power button to sleep, restart or shut down.
-- **Y to search** - opens the search box with Windows' touch keyboard.
+- **Fullscreen mode for the couch** - the full-screen Library is now Fullscreen mode, and the window Desktop mode. Button hints for your controller, the time, and a Power button to sleep, restart or shut down. Esc, or View (Create) on a controller, takes you back to Desktop mode.
+- **Controller sounds** - soft sounds as you move, select and go back with a controller. Settings > Controls turns them off.
+- **Switch collections from anywhere** - LT and RT on a controller, or Ctrl+Page Down and Ctrl+Page Up. Ctrl+Tab switches categories.
+- **Y to search** - and in Fullscreen mode, type with the controller on an on-screen keyboard.
 - **Controls in Settings** - a new tab with your hotkeys, the controller (turn it on, see that it's connected and what each button does) and the keys and clicks. It replaces About > Shortcuts.
-- **Showcase view** - a new Library view: the game's banner across the top with Play, and your games in a strip below. Fullscreen mode opens in it, with the games you played last first, and banners are sharp on a 4K TV.
+- **Showcase view** - a new Library view: the game's banner across the top with Play, and your games in a strip below. Fullscreen mode opens in it, in the sort you chose, and banners are sharp on a 4K TV.
 - **Game Details slides in** - in the Showcase and Fullscreen mode it slides in from the right, with Play ready. LT and RT show the game before or after, and Left or B slides it away.
 - **Apps in Fullscreen mode** - right-click a tool, choose Show in Fullscreen Mode, and it shows on Fullscreen mode's Apps tab, laid out and played like the games: X launches, A slides its Edit Tool in with Launch ready, LT and RT step through your apps, and Menu opens its menu.
 - **Showcase view for Tools** - a fourth view on the Tools page shows the picked tool large, as the Library's Showcase shows a game, with Launch and Edit Tool, which slides in like Game Details.

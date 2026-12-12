@@ -40,6 +40,9 @@ internal interface ISidePanel
     /// <summary>Shown as the side panel (not as a dialog).</summary>
     bool IsSidePanel { get; }
 
+    /// <summary>Whether there is one before (-1) or after (1) to step to.</summary>
+    bool CanStep(int direction);
+
     /// <summary>LT (-1) or RT (1): the one before or after, in place.</summary>
     void Step(int direction);
 
@@ -80,6 +83,8 @@ internal sealed class SidePanelHost
     private bool _hidden;
     // The inset, and the panel's size, in whole screen pixels: the window and its sheet line up exactly at any scale.
     private double _scale = 1;
+    // The line round it, in whole screen pixels. The sheet draws it, and the window is cut to just inside it.
+    private int _line = 1;
 
     // A floating sheet: in from the page's top, right and bottom, its corners rounded, with its shadow on the dimmed page.
     private const double Inset = 10, ShadowReach = 48;
@@ -97,8 +102,7 @@ internal sealed class SidePanelHost
         panel.WindowStartupLocation = WindowStartupLocation.Manual;
         panel.ShowInTaskbar = false;
         panel.MinWidth = panel.MinHeight = 0;
-        // A line all round; the window's corners are cut round (SetShown), and the sheet's rim under them draws the curve.
-        panel.BorderThickness = new Thickness(1);
+        // Room for the line all round (Place sets how wide): the window is cut away there (SetShown), and the sheet's rim under it shows.
         panel.SetResourceReference(Window.BorderBrushProperty, "BrushBorderStrong");
         over.PanelOpened(panel, fadeIn: SlidesIn, takesClickBeside: TakesClickBeside);
         // Unseen until it slides in: it stays cloaked after its first frame, until SetShown(true) shows it.
@@ -262,6 +266,8 @@ internal sealed class SidePanelHost
         var fromDevice = source?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
         var topLeft = fromDevice.Transform(page.PointToScreen(new Point(0, 0)));
         _scale = VisualTreeHelper.GetDpi(_over).DpiScaleX;
+        _line = LineAt(_scale);
+        _panel.BorderThickness = new Thickness(_line / _scale);
         _maxPanelWidth = Math.Max(_options.MinWidth, Math.Round(page.ActualWidth * 0.85));
         // Fullscreen mode: up to the panel's own width. The Desktop window: half the window, or the width last dragged to.
         _panel.Width = Snap(_over.IsFullScreen
@@ -402,7 +408,7 @@ internal sealed class SidePanelHost
 
     /// <summary>
     /// The sheet under the panel on the main window, its size and place: a rounded surface casting the shadow, the line
-    /// round it, which shows at the corners the window's shape cuts away, and the panel's picture over them while it slides.
+    /// round it, which shows where the window's shape is cut away, and the panel's picture over them while it slides.
     /// </summary>
     private void AddSheet(bool offstage)
     {
@@ -416,7 +422,7 @@ internal sealed class SidePanelHost
         // Its shadow drawn once and moved as a picture: a blur this size drawn again on every frame of the slide drops frames.
         var shadow = new Grid { CacheMode = new BitmapCache() };
         shadow.Children.Add(surface);
-        var rim = new Border { BorderThickness = new Thickness(1) };
+        var rim = new Border { BorderThickness = new Thickness(_line / _scale) };
         rim.SetResourceReference(Border.CornerRadiusProperty, "RadiusWindow");
         rim.SetResourceReference(Border.BorderBrushProperty, "BrushBorderStrong");
         _shift = new TranslateTransform(offstage ? Offstage : 0, 0);
@@ -475,8 +481,7 @@ internal sealed class SidePanelHost
     }
 
     /// <summary>
-    /// Shows the window, its corners cut round as the sheet's are (the sheet's rim shows there and draws the curve
-    /// smooth), or the whole of it while it is maximized (a screenshot or trailer full screen); or hides it, clipped away
+    /// Shows the window, cut to just inside the sheet's rim (which shows round it, its curves smooth), or the whole of it while it is maximized (a screenshot or trailer full screen); or hides it, clipped away
     /// and cloaked.
     /// </summary>
     private void SetShown(bool shown)
@@ -506,13 +511,29 @@ internal sealed class SidePanelHost
         TrayTrigger.Services.WindowThemeService.Cloak(_panel, hidden: false);
     }
 
-    /// <summary>The window's shape at this size, in screen pixels: its rectangle with the corners cut round.</summary>
+    /// <summary>The line's width in screen pixels at a display scale: a whole number, so it is as sharp as the window's edge beside it.</summary>
+    internal static int LineAt(double scale) => Math.Max(1, (int)Math.Round(scale, MidpointRounding.AwayFromZero));
+
+    /// <summary>The window's shape at this size, in screen pixels (<see cref="ShapeInside"/>).</summary>
     private IntPtr WindowRegion(double width, double height, Matrix toDevice)
     {
         int right = (int)Math.Round(width * toDevice.M11), bottom = (int)Math.Round(height * toDevice.M22);
-        int round = (int)Math.Round(2 * _corner * toDevice.M11);
-        // GDI leaves a rounded region's right and bottom edges out: one more each way reaches the window's.
-        return CreateRoundRectRgn(0, 0, right + 1, bottom + 1, round, round);
+        return ShapeInside(right, bottom, _corner * toDevice.M11, _line);
+    }
+
+    /// <summary>
+    /// What is inside a rounded outline <paramref name="line"/> pixels wide, its corners following the outline's inner
+    /// curve. Windows cuts a window in whole pixels, with no smoothing: cut along the outer curve instead, the window
+    /// covers the outline at every corner and breaks it.
+    /// </summary>
+    internal static IntPtr ShapeInside(int width, int height, double corner, int line)
+    {
+        // A Border's corner radius is that of its line's middle: the inner curve is half the line less.
+        int round = (int)Math.Round(2 * corner - line);
+        // GDI leaves a rounded region's right and bottom edges out: one more each way reaches them. Not a square one's.
+        return round > 0
+            ? CreateRoundRectRgn(line, line, width - line + 1, height - line + 1, round, round)
+            : CreateRectRgn(line, line, width - line, height - line);
     }
 
     /// <summary>

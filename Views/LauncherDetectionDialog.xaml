@@ -17,6 +17,7 @@
         <!-- Whole card is the toggle - click anywhere on it, not just a checkbox, and the
              checkmark badge in the corner reflects the current state. -->
         <Style x:Key="LauncherCardToggle" TargetType="ToggleButton">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>

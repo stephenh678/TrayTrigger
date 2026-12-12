@@ -366,6 +366,28 @@
                            <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}"
                                    Visibility="{Binding HasCollections, Converter={StaticResource BoolToVis}}">
+                               <!-- LT and RT (L2 and R2) either side of the collections, as LB and RB are beside the categories. Not on the Apps tab: collections are of games. -->
+                               <DockPanel>
+                                   <DockPanel.Resources>
+                                       <Style x:Key="TriggerCap" TargetType="Border" BasedOn="{StaticResource CouchCap}">
+                                           <Setter Property="Visibility" Value="Collapsed"/>
+                                           <Style.Triggers>
+                                               <MultiDataTrigger>
+                                                   <MultiDataTrigger.Conditions>
+                                                       <Condition Binding="{Binding ShowShoulders, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True"/>
+                                                       <Condition Binding="{Binding Library.IsAppsTabSelected}" Value="False"/>
+                                                   </MultiDataTrigger.Conditions>
+                                                   <Setter Property="Visibility" Value="Visible"/>
+                                               </MultiDataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </DockPanel.Resources>
+                                   <Border DockPanel.Dock="Left" Style="{StaticResource TriggerCap}" Margin="4,0,6,0">
+                                       <TextBlock Style="{StaticResource CouchCapText}" Text="{Binding LeftTrigger, Source={x:Static vm:CouchBarViewModel.Instance}}"/>
+                                   </Border>
+                                   <Border DockPanel.Dock="Right" Style="{StaticResource TriggerCap}" Margin="6,0,4,0">
+                                       <TextBlock Style="{StaticResource CouchCapText}" Text="{Binding RightTrigger, Source={x:Static vm:CouchBarViewModel.Instance}}"/>
+                                   </Border>
                                <ScrollViewer Style="{StaticResource SideArrowScrollViewer}"
                                              PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel">
                                    <ItemsControl x:Name="CollectionItems" ItemsSource="{Binding CollectionTabs}" views:FocusGroup.IsGroup="True">
@@ -391,6 +413,7 @@
                                        </ItemsControl.ItemTemplate>
                                    </ItemsControl>
                                </ScrollViewer>
+                               </DockPanel>
                            </Border>
                        </views:TabRowPanel>
                        </DockPanel>
@@ -562,7 +585,7 @@
                                            <Setter Property="AutomationProperties.Name" Value="Fullscreen mode"/>
                                            <Style.Triggers>
                                                <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
-                                                   <Setter Property="ToolTip" Value="Desktop mode (F11): back to the window"/>
+                                                   <Setter Property="ToolTip" Value="Desktop mode (Esc or F11): back to the window"/>
                                                    <Setter Property="AutomationProperties.Name" Value="Switch to Desktop mode"/>
                                                </DataTrigger>
                                            </Style.Triggers>
@@ -788,7 +811,7 @@
                                                        Tag="{DynamicResource RadiusPoster}"
                                                        Margin="7"
                                                        RenderTransformOrigin="0.5,0.5"
-                                                       Cursor="Hand" Focusable="True"
+                                                       Cursor="Hand" Focusable="True" FocusVisualStyle="{x:Null}"
                                                        AutomationProperties.Name="{Binding Name}"
                                                        ContextMenu="{StaticResource GameItemContextMenu}"
                                                        ContextMenuOpening="OnCardContextMenuOpening">
@@ -1074,7 +1097,7 @@
                                                                         Always preceded by exactly one visible platform/local badge above, so
                                                                         its left margin is unconditional. -->
                                                                    <Border Background="{DynamicResource BrushScrim}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" MinHeight="19" Margin="5,0,0,0" VerticalAlignment="Center"
                                                                            views:PosterDetailFade.Part="Category">
                                                                        <Border.Style>
                                                                            <Style TargetType="Border">
@@ -1088,12 +1111,12 @@
                                                                        </Border.Style>
                                                                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FontSizeBody}"
                                                                                   Foreground="{DynamicResource BrushArtTextSecondary}"
-                                                                                  FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                                                                                  FontFamily="{DynamicResource AppFont}" Margin="0,-2" VerticalAlignment="Center"/>
                                                                    </Border>
 
                                                                    <!-- Hidden Pill -->
                                                                    <Border Background="{DynamicResource BrushBorder}" BorderBrush="{DynamicResource BrushOverlayLine}" BorderThickness="1"
-                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Height="19" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                                           CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" MinHeight="19" Margin="5,0,0,0" VerticalAlignment="Center"
                                                                            views:PosterDetailFade.Part="HiddenTag">
                                                                        <Border.Style>
                                                                            <Style TargetType="Border">
@@ -1107,7 +1130,7 @@
                                                                        </Border.Style>
                                                                        <TextBlock Style="{StaticResource BadgeText}" Text="HIDDEN"
                                                                                   Foreground="{DynamicResource BrushTextSoft}"
-                                                                                  FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                                                                                  FontFamily="{DynamicResource AppFont}" Margin="0,-2" VerticalAlignment="Center"/>
                                                                    </Border>
                                                                </StackPanel>
 
@@ -1312,6 +1335,10 @@
                                                        <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                                        <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
                                                    </DataTrigger>
+                                                   <!-- A selected game has that same border, so while any is, the focused one takes the app's focus ring as well. -->
+                                                   <DataTrigger Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                       <Setter TargetName="CardBorder" Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
+                                                   </DataTrigger>
                                                </DataTemplate.Triggers>
                                            </DataTemplate>
                                        </ItemsControl.ItemTemplate>
@@ -1352,7 +1379,7 @@
                                                        BorderBrush="{DynamicResource BrushBorder}" 
                                                        BorderThickness="1"
                                                        Width="116" Height="124" Margin="6"
-                                                       Cursor="Hand" Focusable="True" AutomationProperties.Name="{Binding Name}"
+                                                       Cursor="Hand" Focusable="True" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{Binding Name}"
                                                        ContextMenu="{StaticResource GameItemContextMenu}"
                                                        ContextMenuOpening="OnCardContextMenuOpening">
                                                    <Border.RenderTransform>
@@ -1606,19 +1633,28 @@
                                    </StackPanel>
                                </Border>
 
-                               <!-- The strip: the tab's games (Fullscreen mode: the recent ones, then "All N games"). Left and Right
+                               <!-- The strip: the tab's games (then "Show as grid" on All Games in Fullscreen mode). Left and Right
                                     move along it, Up goes to Play; a click picks a game, and a click on the picked one, or Enter, opens
                                     Game Details. The wheel scrolls it sideways, and arrows show at its ends when it runs past them. -->
                                <DockPanel Grid.Row="1" Margin="0,4,0,6">
                                    <TextBlock DockPanel.Dock="Top" Text="{Binding Library.Showcase.StripLabel}" Style="{StaticResource SectionLabel}" Margin="30,0,0,2"/>
-                                   <ScrollViewer x:Name="ShowcaseScroller" Style="{StaticResource SideArrowScrollViewer}"
-                                                 PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel"
-                                                 PreviewKeyDown="OnShowcaseKeyDown" PreviewMouseLeftButtonDown="OnShowcaseMouseDown">
+                                   <!-- Only the tiles near the screen exist (the scroller is inside the list for that): a library of hundreds opens as
+                                        quickly as a small one. ShowcaseTileAt makes one that isn't there yet. -->
                                        <ItemsControl x:Name="ShowcaseItems" ItemsSource="{Binding Library.Showcase.Strip}" Focusable="False"
+                                                     PreviewKeyDown="OnShowcaseKeyDown" PreviewMouseLeftButtonDown="OnShowcaseMouseDown"
+                                                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                                                      KeyboardNavigation.TabNavigation="Once" GotKeyboardFocus="OnShowcaseGotFocus">
+                                           <ItemsControl.Template>
+                                               <ControlTemplate TargetType="ItemsControl">
+                                                   <ScrollViewer Style="{StaticResource SideArrowScrollViewer}" CanContentScroll="True" views:TabStripScroll.ArrowRoom="24"
+                                                                 PreviewMouseWheel="CategoryScrollViewer_PreviewMouseWheel">
+                                                       <ItemsPresenter/>
+                                                   </ScrollViewer>
+                                               </ControlTemplate>
+                                           </ItemsControl.Template>
                                            <ItemsControl.ItemsPanel>
                                                <ItemsPanelTemplate>
-                                                   <StackPanel Orientation="Horizontal"/>
+                                                   <VirtualizingStackPanel Orientation="Horizontal"/>
                                                </ItemsPanelTemplate>
                                            </ItemsControl.ItemsPanel>
                                            <ItemsControl.Resources>
@@ -1635,6 +1671,8 @@
                                                    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPoster}"/>
                                                    <Setter Property="Cursor" Value="Hand"/>
                                                    <Setter Property="Focusable" Value="True"/>
+                                                   <!-- The accent border below is its focus look; without this Windows draws its dotted rectangle around it too. -->
+                                                   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                                                </Style>
 
                                                <DataTemplate DataType="{x:Type vm:GameCardViewModel}">
@@ -1689,7 +1727,7 @@
                                                    </DataTemplate.Triggers>
                                                </DataTemplate>
 
-                                               <DataTemplate DataType="{x:Type vm:ShowcaseMoreTile}">
+                                               <DataTemplate DataType="{x:Type vm:ShowcaseGridTile}">
                                                    <Border x:Name="CardBorder" Style="{StaticResource ShowcaseTile}" AutomationProperties.Name="{Binding Label}">
                                                        <Border.InputBindings>
                                                            <MouseBinding Gesture="LeftClick" Command="{Binding OpenCommand}"/>
@@ -1717,7 +1755,6 @@
                                                </DataTemplate>
                                            </ItemsControl.Resources>
                                        </ItemsControl>
-                                   </ScrollViewer>
                                </DockPanel>
                            </Grid>
 
@@ -2181,6 +2218,10 @@
                                 the MAIN CONTENT AREA grid so it also renders over Settings/System/About. -->
                        </Grid>
 
+                       <!-- The controller's keyboard for the search box, in Fullscreen mode only. It leaves the results in sight: at the
+                            top over the banner in the Showcase, at the bottom in the grid (OpenSearchKeyboard). -->
+                       <views:CouchKeyboard x:Name="SearchKeyboard" Grid.Row="3" Panel.ZIndex="20" HorizontalAlignment="Center"/>
+
                        <!-- 5. Status Bar -->
                        <!-- Right-docked parts are laid out first so the status message is what trims
                             when the row runs out of room, never the hotkey or the selection hint. -->
@@ -2229,11 +2270,22 @@
                                </ItemsControl.ItemTemplate>
                            </ItemsControl>
                            <!-- Bound to the configurable hotkey, not hard-coded to Ctrl+Alt+G. -->
-                           <!-- Only for the first five sessions (UX-14e); after that the tray tooltip says it. -->
+                           <!-- Only for the first five sessions (UX-14e); after that the tray tooltip says it. Not in Fullscreen mode:
+                                the button hints need the room on a handheld. -->
                            <TextBlock DockPanel.Dock="Right" Text="{Binding SettingsVM.GlobalManageHotkey, StringFormat='Hotkey: {0} to show or hide this window'}" FontSize="{DynamicResource FontSizeBody}"
-                                      Visibility="{Binding SettingsVM.ShowHotkeyHint, Converter={StaticResource BoolToVis}}"
                                       Foreground="{DynamicResource BrushTextMuted}" Margin="14,0,0,0"
-                                      FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                                      FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center">
+                               <TextBlock.Style>
+                                   <Style TargetType="TextBlock">
+                                       <Setter Property="Visibility" Value="{Binding SettingsVM.ShowHotkeyHint, Converter={StaticResource BoolToVis}}"/>
+                                       <Style.Triggers>
+                                           <DataTrigger Binding="{Binding IsFullScreenLibrary}" Value="True">
+                                               <Setter Property="Visibility" Value="Collapsed"/>
+                                           </DataTrigger>
+                                       </Style.Triggers>
+                                   </Style>
+                               </TextBlock.Style>
+                           </TextBlock>
                            <!-- Multi-select hint: only while two or more cards are selected. -->
                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
                                <StackPanel.Style>

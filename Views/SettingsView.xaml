@@ -1214,8 +1214,15 @@
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
                             <TextBlock Style="{StaticResource HintText}"
                                        Margin="24,3,0,14">
-                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, and LB and RB switch category tabs. Nothing is read while a game or any other window is in front."/>
+                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, LB and RB switch category tabs, and LT and RT switch collections. Nothing is read while a game or any other window is in front."/>
                             </TextBlock>
+
+                            <CheckBox Content="Play controller sounds"
+                                      IsChecked="{Binding ControllerSounds}"
+                                      Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
+                            <TextBlock Style="{StaticResource HintText}"
+                                       Margin="24,3,0,14"
+                                       Text="A soft sound when you move, select or go back with a controller, in the Library and in Fullscreen mode, as on a console. The mouse and keyboard make none, and nothing plays while a game is in front. The volume follows Windows."/>
 
                             <Grid DataContext="{x:Static vm:ControllerCardViewModel.Instance}">
                                 <Grid.RowDefinitions>
@@ -1277,7 +1284,7 @@
                             </Grid>
 
                             <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
-                                       Text="Read only while TrayTrigger is the window in front, and never during a game. In Fullscreen mode the hints along the bottom show these buttons while you use the controller, the keys while you use the keyboard, and nothing while you use the mouse."/>
+                                       Text="Read only while TrayTrigger is the window in front, and never during a game. In Fullscreen mode the hints along the bottom show these buttons once you use the controller, or the keys once you use the keyboard, and stay as they are while you use the mouse."/>
                         </StackPanel>
                     </Border>
 
@@ -1422,7 +1429,16 @@
                                             <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Tab" Foreground="{DynamicResource BrushTextPrimary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next tab in Edit Game (Ctrl+Shift+Tab goes back)"/>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next category tab in the Library and Tools, or next tab in Edit Game (Ctrl+Shift+Tab goes back)"/>
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,9">
+                                    <StackPanel Orientation="Horizontal" Width="250" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeyPill}">
+                                            <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Page Down" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next collection in the Library (Ctrl+Page Up goes back)"/>
                                 </DockPanel>
 
                                 <DockPanel>
@@ -1431,7 +1447,7 @@
                                             <TextBlock Style="{StaticResource BadgeText}" Text="Esc" Foreground="{DynamicResource BrushTextPrimary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Clear the search or filter and show everything again"/>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Clear the search or filter and show everything again; in Fullscreen mode, with nothing left to close, back to Desktop mode"/>
                                 </DockPanel>
                             </StackPanel>
                         </StackPanel>

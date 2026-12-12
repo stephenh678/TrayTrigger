@@ -117,8 +117,9 @@ public partial class HelpDialog : Window
             UIElement element = block.Kind switch
             {
                 HelpBlockKind.Heading => MakeHeading(block.Text, first),
-                HelpBlockKind.Bullet => MakeBullet(block.Text, block.Indent),
+                HelpBlockKind.Bullet => MakeBullet(block.Text, block.Indent, block.Number),
                 HelpBlockKind.Note => MakeNote(block.Text),
+                HelpBlockKind.Code => MakeCode(block.Text),
                 _ => MakeParagraph(block.Text)
             };
             BodyPanel.Children.Add(element);
@@ -209,7 +210,16 @@ public partial class HelpDialog : Window
         }
     }
 
-    private UIElement MakeBullet(string text, int indent = 0)
+    /// <summary>Lines of a file, each on its own line as written.</summary>
+    private TextBlock MakeCode(string text)
+    {
+        var tb = Body(new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 0, 0, 10) });
+        tb.Inlines.Add(CodeRun(text));
+        return tb;
+    }
+
+    /// <param name="number">A step's number ("1."), in place of the dot.</param>
+    private UIElement MakeBullet(string text, int indent = 0, string number = "")
     {
         var grid = new Grid { Margin = new Thickness(6 + indent * 18, 0, 0, 5) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -217,7 +227,7 @@ public partial class HelpDialog : Window
 
         var dot = Body(new TextBlock
         {
-            Text = indent == 0 ? "•" : "◦",
+            Text = number.Length > 0 ? number : indent == 0 ? "•" : "◦",
             Foreground = Res("BrushAccentText"),
             Margin = new Thickness(0, 0, 8, 0),
             VerticalAlignment = VerticalAlignment.Top

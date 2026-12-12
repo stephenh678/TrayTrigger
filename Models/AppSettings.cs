@@ -105,6 +105,8 @@ public class AppSettings
     public bool ShowCategoryTabs { get; set; } = true;
     /// <summary>A game controller moves around the Library and Game Details while they are in front (Views.GamepadNavigator). Off by default.</summary>
     public bool ControllerNavigation { get; set; }
+    /// <summary>A controller's presses in the Library, in either mode, make a sound (Services.ControllerSounds).</summary>
+    public bool ControllerSounds { get; set; } = true;
     /// <summary>The categories' share of the Library's tab row when categories and collections can't both fit, set by dragging the divider between them.</summary>
     public double LibraryTabSplit { get; set; } = LibraryTabRowLayout.DefaultSplit;
     /// <summary>Details List column widths the user dragged away from their defaults, by column (DetailsListColumns).</summary>
