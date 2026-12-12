@@ -762,31 +762,27 @@ public partial class SteamMetadataService
         return keepOnFailure;
     }
 
+    /// <summary>Looks on SteamGridDB for a poster by name. A property so a test can answer without the network.</summary>
+    internal Func<string, string, CancellationToken, Task<NamedGridArt?>> FindGridArtByName { get; init; } = GridDbService.GetBestVerticalGridBytesByNameAsync;
+
     /// <summary>
-    /// Fetches SteamGridDB poster art by game NAME (for a game with no Steam App ID) and caches it
-    /// as <c>{gameId}.jpg</c> - a stable key that isn't tied to a Steam App ID the game doesn't
-    /// have. Art only: SteamGridDB carries no genre or description. Returns the cached path and the
-    /// SteamGridDB title the art came from, or null. Applies no similarity guard itself - the
-    /// caller inspects <c>MatchedName</c> and decides whether it's close enough to keep.
+    /// Fetches SteamGridDB poster art by game NAME (for a game with no Steam App ID). Art only: SteamGridDB carries no
+    /// genre or description. Returns the poster and the SteamGridDB title it came from, or null. Applies no similarity
+    /// guard itself - the caller inspects <c>MatchedName</c> and decides whether it's close enough to keep, and writes a
+    /// file only then: the game's place in Covers, <c>{Id}.jpg</c>, can hold a poster it already has.
     /// </summary>
-    public async Task<(string Path, string MatchedName)?> DownloadAndCacheGridArtByNameAsync(
-        string gameId, string gameName, string steamGridDbApiKey, CancellationToken ct = default)
+    public async Task<(byte[] Poster, string MatchedName)?> DownloadGridArtByNameAsync(string gameName, string steamGridDbApiKey, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(gameId) || string.IsNullOrWhiteSpace(gameName) || string.IsNullOrWhiteSpace(steamGridDbApiKey))
+        if (string.IsNullOrWhiteSpace(gameName) || string.IsNullOrWhiteSpace(steamGridDbApiKey))
             return null;
-        // The ID becomes a file name under Covers, so it must not be able to walk out of it.
-        if (!GameDataCleanup.IsSafeKey(gameId)) return null;
 
         try
         {
-            var art = await GridDbService.GetBestVerticalGridBytesByNameAsync(gameName, steamGridDbApiKey, ct).ConfigureAwait(false);
+            var art = await FindGridArtByName(gameName, steamGridDbApiKey, ct).ConfigureAwait(false);
             if (art == null || art.Value.Bytes.Length <= 1000 || !IsDecodableImage(art.Value.Bytes))
                 return null;
 
-            string localPath = Path.Combine(CoversDirectory, $"{gameId}.jpg");
-            byte[] processed = EnsureVerticalPoster(art.Value.Bytes);
-            string saved = await WritePosterFileSafelyAsync(localPath, processed, ct).ConfigureAwait(false);
-            return (saved, art.Value.MatchedName);
+            return (EnsureVerticalPoster(art.Value.Bytes), art.Value.MatchedName);
         }
         catch (Exception ex)
         {

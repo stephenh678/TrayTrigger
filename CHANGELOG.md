@@ -34,6 +34,7 @@ stable version they lead to.
 - **Restoring a backup** - TrayTrigger now reminds you to restore only a backup you made or trust, as its games, tools and scripts can run programs on your PC.
 - **F11 held down** - keeping F11 pressed a moment too long no longer flips in and out of Fullscreen mode.
 - **Esc closes the Sort list** - with the Sort list open in the Library or Tools, Esc closes just the list, without also clearing your search or selection.
+- **Your poster stays until you save** - for a game with no Steam listing, pressing **Use Automatic** on a poster you chose no longer replaces your picture at once, so leaving without saving keeps it.
 - **Categories readable on posters** - the category on a game's poster no longer has its letters cut off at the bottom, which showed most at a larger text size.
 - **Help pages read properly** - numbered steps show one to a line, and the Themes page's examples and color names are laid out instead of running together.
 

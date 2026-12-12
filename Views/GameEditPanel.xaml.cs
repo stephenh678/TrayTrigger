@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
 
 namespace TrayTrigger.Views;
@@ -72,20 +73,32 @@ public partial class GameEditPanel : UserControl
 
     // --- A picture dropped on an Artwork card ---
 
-    private static string? DroppedFile(DragEventArgs e) =>
-        e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files ? files[0] : null;
+    private static string? DroppedFile(IDataObject data)
+    {
+        if (!data.GetDataPresent(DataFormats.FileDrop)) return null;
+        try
+        {
+            return data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files ? files[0] : null;
+        }
+        catch (Exception ex)
+        {
+            // An archive tool or a mail client can offer a file it then can't deliver (MainWindow.Window_Drop).
+            LoggingService.Warn("GameEdit", $"Could not read the dropped picture: {ex.Message}");
+            return null;
+        }
+    }
 
     private static ArtSlot SlotOf(object sender) =>
         sender is FrameworkElement { Tag: string tag } && Enum.TryParse(tag, out ArtSlot slot) ? slot : ArtSlot.Poster;
 
     private void OnArtDragEnter(object sender, DragEventArgs e)
     {
-        if (DroppedFile(e) != null && sender is Border card) card.SetResourceReference(Border.BorderBrushProperty, "BrushAccent");
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) && sender is Border card) card.SetResourceReference(Border.BorderBrushProperty, "BrushAccent");
     }
 
     private void OnArtDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = DroppedFile(e) != null ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
@@ -94,11 +107,18 @@ public partial class GameEditPanel : UserControl
         if (sender is Border card) card.SetResourceReference(Border.BorderBrushProperty, "BrushBorder");
     }
 
+    /// <summary>
+    /// Deferred to a fresh dispatcher cycle for the same reason as MainWindow.Window_Drop: the crop window opened inside
+    /// the OS drag loop can fail to repaint or close, and holds up the program the picture came from.
+    /// </summary>
     private void OnArtDrop(object sender, DragEventArgs e)
     {
-        OnArtDragLeave(sender, e);
-        if (DroppedFile(e) is { } file) _viewModel?.TryUseImage(SlotOf(sender), file);
         e.Handled = true;
+        OnArtDragLeave(sender, e);
+        if (DroppedFile(e.Data) is not { } file) return;
+        var slot = SlotOf(sender);
+        Window.GetWindow(this)?.Activate();
+        Dispatcher.BeginInvoke(() => _viewModel?.TryUseImage(slot, file), DispatcherPriority.Background);
     }
 
     private void Attach(GameEditViewModel? viewModel)
@@ -112,7 +132,7 @@ public partial class GameEditPanel : UserControl
         _viewModel = viewModel;
         if (viewModel == null) return;
 
-        viewModel.CropImage = CropArtDialog.Show;
+        viewModel.CropImage = (path, banner) => CropArtDialog.Show(path, banner, Window.GetWindow(this));
 
         viewModel.ValidationFailed += OnValidationFailed;
         viewModel.ScriptTestCompleted += OnScriptTestCompleted;

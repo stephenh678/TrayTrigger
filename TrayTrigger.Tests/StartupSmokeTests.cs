@@ -105,6 +105,8 @@ public class StartupSmokeTests
             Build(failures, $"ModernDialog ({icon})", () => new ModernDialog("Title", "Message", "Detail", "OK", "Cancel", icon));
         Build(failures, nameof(QuickInputDialog), () => new QuickInputDialog("Title", "Heading", "Prompt", "", null));
         Build(failures, nameof(WelcomeDialog), () => new WelcomeDialog());
+        var picture = System.Windows.Media.Imaging.BitmapSource.Create(16, 9, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, new byte[16 * 9 * 4], 16 * 4);
+        Build(failures, nameof(CropArtDialog), () => new CropArtDialog(picture, "picture.png", banner: true));
         Build(failures, nameof(LauncherDetectionDialog), () => new LauncherDetectionDialog(new List<DetectedLauncherOption>()));
         Build(failures, nameof(GameCandidatePickerDialog), () => new GameCandidatePickerDialog(@"C:\Games", new List<GameCandidate>()));
         Build(failures, nameof(FolderBatchImportDialog),

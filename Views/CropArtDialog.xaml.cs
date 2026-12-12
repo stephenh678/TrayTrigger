@@ -106,6 +106,18 @@ public partial class CropArtDialog : Window
             case Key.Right: MoveTo(new Point(_centre.X + step, _centre.Y)); break;
             case Key.Up: MoveTo(new Point(_centre.X, _centre.Y - step)); break;
             case Key.Down: MoveTo(new Point(_centre.X, _centre.Y + step)); break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
+    /// <summary>+ and - zoom whatever has the focus: the slider and the buttons take it from the picture.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled) return;
+        switch (e.Key)
+        {
             case Key.Add or Key.OemPlus: ZoomSlider.Value += ZoomSlider.SmallChange; break;
             case Key.Subtract or Key.OemMinus: ZoomSlider.Value -= ZoomSlider.SmallChange; break;
             default: return;
@@ -118,7 +130,12 @@ public partial class CropArtDialog : Window
         if (_picture != null) Draw();
     }
 
-    private void OnResetClick(object sender, RoutedEventArgs e) => Reset();
+    private void OnResetClick(object sender, RoutedEventArgs e)
+    {
+        Reset();
+        // Back to the picture, for the arrow keys.
+        Stage.Focus();
+    }
 
     private void OnUseClick(object sender, RoutedEventArgs e)
     {
@@ -138,12 +155,13 @@ public partial class CropArtDialog : Window
     /// Asks which part of the picture at <paramref name="path"/> to keep. Returns the cropped file, or null when
     /// cancelled or the picture couldn't be read.
     /// </summary>
-    public static string? Show(string path, bool banner)
+    /// <param name="owner">The window it was asked from; the main window when not given.</param>
+    public static string? Show(string path, bool banner, Window? owner = null)
     {
         var picture = IconExtractorService.LoadBitmapSafely(path);
         if (picture == null) return null;
         var dialog = new CropArtDialog(picture, path, banner);
-        if (WindowHelper.ActiveOwner() is { } owner) dialog.Owner = owner;
+        if ((owner ?? WindowHelper.ActiveOwner()) is { } window) dialog.Owner = window;
         return dialog.ShowDialog() == true ? dialog._result : null;
     }
 }

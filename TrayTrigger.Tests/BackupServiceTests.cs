@@ -416,6 +416,20 @@ public class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public void AGamesPictures_AndTheWholeOnesBehindTheirCrops_MoveToThisPCsCoversFolder()
+    {
+        const string old = @"C:\Users\old\AppData\Local\TrayTrigger\Covers\", here = @"C:\Users\new\AppData\Local\TrayTrigger\Covers\";
+        var game = new GameEntry
+        {
+            Name = "Hades", CoverImagePath = old + "g.png", CoverOriginalPath = old + "g_1.png", HeroImagePath = old + "g_2.png", HeroOriginalPath = old + "g_3.png",
+        };
+        BackupPathFixer.Fix([game], [], new AppSettings(), Context([here + "g.png", here + "g_1.png", here + "g_2.png", here + "g_3.png"]));
+
+        Assert.Equal([here + "g.png", here + "g_1.png", here + "g_2.png", here + "g_3.png"],
+            new[] { game.CoverImagePath, game.CoverOriginalPath, game.HeroImagePath, game.HeroOriginalPath });
+    }
+
+    [Fact]
     public void APathOnTwoOtherDrives_IsLeftAlone_RatherThanGuessed()
     {
         var game = new GameEntry { Name = "Hades", ExecutablePath = @"D:\Games\Hades\Hades.exe" };
