@@ -124,7 +124,7 @@ Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a
 
 ### Also in the box
 
-Search everything with Ctrl+K, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 21 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Search everything with Ctrl+K, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 
