@@ -1,11 +1,14 @@
 # 0.5 ms Timer Resolution Request
 
+Windows keeps time with a system timer that ticks, by default, every 15.6 milliseconds. Timer resolution is how often it ticks: a program that needs precise timing, such as a game pacing its frames, can ask for it to tick faster.
+
 ## What it does
 
 While a game with an Aggressive profile runs, TrayTrigger asks Windows for a 0.5 millisecond system timer (NtSetTimerResolution) and releases the request when the last tracked session ends. This is what tools such as TimerTool and ISLC do.
 
 ## Why it helps
 
+- **What you'd notice:** smoother frame pacing in some games, but only while the System Timer Resolution tweak is on as well.
 - Sleep() and timer waits inside a game and its driver stack wake on time instead of up to 15.6 ms late, which shows up as smoother frame pacing in engines that do not request a fine timer themselves.
 
 ## What it needs

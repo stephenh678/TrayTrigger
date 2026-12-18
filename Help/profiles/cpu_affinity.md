@@ -13,6 +13,7 @@ On a CPU with nothing to choose - every core alike, or a single-CCD X3D such as 
 
 ## Why it helps
 
+- **What you'd notice:** a higher or steadier frame rate in games that run badly on efficiency cores, or on the wrong half of a dual-CCD X3D processor.
 - Some engines and some anti-cheat titles run worse when their threads land on efficiency cores: lower frame rates, stutter when a thread migrates, or an anti-cheat that misreads the topology.
 - On a dual-CCD X3D, most games run fastest on the CCD with the extra cache. Windows, AMD's chipset driver and Game Bar are meant to put them there, but often don't - the game lands on the wrong CCD, or is split across both. Keeping it on the V-Cache CCD is the usual fix, and what people otherwise use Process Lasso for.
 - A few games prefer clock speed to cache. **Frequency cores** is for those.

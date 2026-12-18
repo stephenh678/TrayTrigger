@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
@@ -6,7 +6,7 @@ using System.Windows.Controls;
 namespace TrayTrigger.Views;
 
 /// <summary>What a result of the window's search is, which decides where choosing it goes.</summary>
-internal enum GlobalHitKind { Game, MoreGames, Tool, Setting, System, About, Activity, PlayStats }
+internal enum GlobalHitKind { Game, MoreGames, Tool, Setting, System, About, Help, Activity, PlayStats }
 
 /// <summary>A game or a tool as the search reads it: its name, the line shown under it, and what choosing it opens.</summary>
 internal sealed record NamedItem(string Name, string Detail, object Target);
@@ -18,7 +18,7 @@ internal sealed record GlobalHit(GlobalHitKind Kind, string Title, string Detail
 internal sealed record GlobalGroup(string Name, IReadOnlyList<GlobalHit> Hits);
 
 /// <summary>
-/// The window's search (Ctrl+K): games, tools, and the cards of Settings, System and About, in that order,
+/// The window's search (Ctrl+K): games, tools, the cards of Settings, System and About, and Help's pages, in that order,
 /// plus one line for Activity and Play Stats' page or games. Each group has its own cap, so a settings card never pushes a game down the
 /// list and a long run of games never hides the settings. A group with nothing is left out and its room is
 /// not lent to another, so the list doesn't jump about as words are added.
@@ -30,7 +30,31 @@ internal sealed record GlobalGroup(string Name, IReadOnlyList<GlobalHit> Hits);
 /// </summary>
 internal static class GlobalSearch
 {
-    internal const int MaxGames = 5, MaxTools = 3, MaxSettings = 3, MaxSystem = 2, MaxAbout = 2, MaxPlayStats = 2;
+    /// <summary>The icon a result is drawn with, in Search everything and in Smart Search alike.</summary>
+    internal static string GlyphOf(GlobalHitKind kind) => kind switch
+    {
+        GlobalHitKind.Game or GlobalHitKind.MoreGames => Glyphs.Game,
+        GlobalHitKind.Tool => Glyphs.Repair,
+        GlobalHitKind.Activity => Glyphs.Ringer,
+        GlobalHitKind.PlayStats => Glyphs.AreaChart,
+        GlobalHitKind.About => Glyphs.Info,
+        GlobalHitKind.Help => Glyphs.Help,
+        // Each kind named, so SearchParityGuardTests sees a new one Search everything gains.
+        GlobalHitKind.Setting or GlobalHitKind.System => Glyphs.Setting,
+        _ => Glyphs.Setting,
+    };
+
+    /// <summary>
+    /// The most rows a group lists, the same for every group and in Smart Search, which lists these groups too; the list
+    /// scrolls. Ten shows every match for most words, without one broad word filling the list with hundreds.
+    /// </summary>
+    internal const int MaxPerGroup = 10;
+
+    internal const int MaxGames = MaxPerGroup, MaxTools = MaxPerGroup, MaxSettings = MaxPerGroup, MaxSystem = MaxPerGroup,
+        MaxAbout = MaxPerGroup, MaxHelp = MaxPerGroup, MaxPlayStats = MaxPerGroup;
+
+    /// <summary>The words that find the Activity & History page itself, as Play Stats' words find it.</summary>
+    internal const string ActivityWords = "Activity & History activity history log changes changed what changed events record put back";
 
     /// <summary>The words that find the Play Stats page itself.</summary>
     internal const string PlayStatsWords = "Play Stats statistics playtime time played hours streak sessions most played top games";
@@ -43,7 +67,8 @@ internal static class GlobalSearch
         Panel? system,
         Panel? about,
         int activityMatches,
-        IEnumerable<NamedItem>? playStatsGames = null)
+        IEnumerable<NamedItem>? playStatsGames = null,
+        IEnumerable<NamedItem>? help = null)
     {
         var groups = new List<GlobalGroup>();
         string[] terms = CardSearch.SplitTerms(query);
@@ -65,9 +90,21 @@ internal static class GlobalSearch
 
         AddCards(groups, "Settings", GlobalHitKind.Setting, settings, query, MaxSettings);
         AddCards(groups, "System", GlobalHitKind.System, system, query, MaxSystem);
-        AddCards(groups, "About", GlobalHitKind.About, about, query, MaxAbout);
+        // About's Help Topics card lists every Help page, so it would match nearly anything and show whichever topic came
+        // first; each page is its own line under Help instead. The card itself is still found by its name.
+        AddCards(groups, "About", GlobalHitKind.About, about, query, MaxAbout,
+            h => h.Tab is not ViewModels.AboutSubSection.HelpTopics || CardSearch.Matches(h.Title, terms));
 
-        if (activityMatches > 0)
+        // Help: a page whose title (or its section's name) holds every word, the title that has them as typed first, opening
+        // the page, as Smart Search's Read in Help does.
+        var helpHits = Match(help ?? [], terms, typed);
+        if (helpHits.Count > 0)
+            groups.Add(new GlobalGroup("Help", helpHits.Take(MaxHelp).Select(i => new GlobalHit(GlobalHitKind.Help, i.Name, "Help · " + i.Detail, string.Empty, i.Target)).ToList()));
+
+        // Activity & History: the page, for words about it, as Play Stats has; else its entries with the words, filtered to them.
+        if (CardSearch.Matches(ActivityWords, terms))
+            groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", "What TrayTrigger changed, and when", string.Empty, null)]));
+        else if (activityMatches > 0)
         {
             string entries = activityMatches == 1 ? "1 entry" : $"{activityMatches} entries";
             groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", $"{entries} matching “{typed}”", string.Empty, typed)]));
@@ -77,25 +114,29 @@ internal static class GlobalSearch
         var statsHits = new List<GlobalHit>();
         if (CardSearch.Matches(PlayStatsWords, terms))
             statsHits.Add(new GlobalHit(GlobalHitKind.PlayStats, "Play Stats", "How much you played, when, and which games", string.Empty, null));
-        foreach (var game in (playStatsGames ?? []).Where(g => CardSearch.Matches(g.Name, terms))
-                     .OrderBy(g => g.Name.StartsWith(terms[0], StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-                     .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).Take(MaxPlayStats))
+        // A game by its name, read as the Games group reads it (accents, numerals, initials, a typo when nothing else matches).
+        foreach (var game in Services.TraySearch.Match(playStatsGames ?? [], g => g.Name, _ => string.Empty, string.Join(' ', terms), MaxPlayStats))
             statsHits.Add(new GlobalHit(GlobalHitKind.PlayStats, $"{game.Name} in Play Stats", "All its playtime, by month", string.Empty, game.Target));
         if (statsHits.Count > 0) groups.Add(new GlobalGroup("Play Stats", statsHits));
         return groups;
     }
 
     /// <summary>Every item whose name or category holds all the words, a name that starts with the first word first, then the rest by name.</summary>
+    /// <remarks>The tray menu's search matches the same way, with the same code.</remarks>
     private static List<NamedItem> Match(IEnumerable<NamedItem> items, string[] terms) =>
+        Services.TraySearch.Match(items, i => i.Name, i => i.Detail, string.Join(' ', terms), int.MaxValue);
+
+    /// <summary>Help pages: a title with the words as typed ("Enable HDR" over "Enable Auto HDR"), then one with them all, then a
+    /// section's name; the Help index's order among equals.</summary>
+    private static List<NamedItem> Match(IEnumerable<NamedItem> items, string[] terms, string typed) =>
         items.Where(i => CardSearch.Matches(i.Name + " " + i.Detail, terms))
-             .OrderBy(i => i.Name.StartsWith(terms[0], StringComparison.OrdinalIgnoreCase) ? 0 : CardSearch.Matches(i.Name, terms) ? 1 : 2)
-             .ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
+             .OrderBy(i => i.Name.Contains(typed, StringComparison.OrdinalIgnoreCase) ? 0 : CardSearch.Matches(i.Name, terms) ? 1 : 2)
              .ToList();
 
-    private static void AddCards(List<GlobalGroup> groups, string name, GlobalHitKind kind, Panel? page, string? query, int cap)
+    private static void AddCards(List<GlobalGroup> groups, string name, GlobalHitKind kind, Panel? page, string? query, int cap, Func<CardHit, bool>? keep = null)
     {
         if (page == null) return;
-        var hits = CardSearch.Find(page, query).Take(cap)
+        var hits = CardSearch.Find(page, query).Where(h => keep?.Invoke(h) ?? true).Take(cap)
             .Select(h => new GlobalHit(kind, h.Title, h.TabLabel, h.Snippet, h))
             .ToList();
         if (hits.Count > 0) groups.Add(new GlobalGroup(name, hits));

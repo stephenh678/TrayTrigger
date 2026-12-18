@@ -188,6 +188,17 @@ public partial class App
         return minutes < 60 ? $"{minutes}m" : $"{minutes / 60}h {minutes % 60}m";
     }
 
+    /// <summary>A Now Playing row: the game and how long it has been played, or that it is starting or suspended.</summary>
+    private static string NowPlayingHeader(ActiveGameSession session)
+    {
+        string elapsed = !session.GameStarted
+            ? $"starting via {session.PlatformLabel}"
+            : session.IsSuspended
+                ? "suspended"
+                : $"{session.PlayedTime(DateTime.UtcNow).TotalMinutes:0}m";
+        return $"{session.Game.Name}  ·  {elapsed}";
+    }
+
     public void UpdateTrayContextMenu()
     {
         if (_trayIcon == null) return;
@@ -232,20 +243,23 @@ public partial class App
                 if (activeSessions.Count > 0)
                 {
                     menu.Items.Add(CreateSectionHeader("Now Playing"));
+                    var sessionRows = new List<(MenuItem Item, ActiveGameSession Session)>();
+                    // The menu is built when a session starts, so the elapsed time is worked out again each time it opens.
+                    menu.Opened += (_, _) =>
+                    {
+                        foreach (var (item, s) in sessionRows) item.Header = NowPlayingHeader(s);
+                    };
                     foreach (var session in activeSessions)
                     {
-                        var card = games.FirstOrDefault(g => g.Id == session.GameId);
-                        string elapsed = !session.GameStarted
-                            ? $"starting via {session.PlatformLabel}"
-                            : session.IsSuspended
-                                ? "suspended"
-                                : $"{session.PlayedTime(DateTime.UtcNow).TotalMinutes:0}m";
+                        // A hidden game still has its card: Force Close goes through the card's confirmation.
+                        var card = _mainViewModel.Games.FirstOrDefault(g => g.Id == session.GameId);
                         var sessionItem = card != null
                             ? CreateGameMenuItem(card)
                             : new MenuItem { Header = session.Game.Name, Style = TrayItemStyle };
                         // The one row in the menu that earns bold: it's the game you're in.
                         sessionItem.FontWeight = FontWeights.SemiBold;
-                        sessionItem.Header = $"{session.Game.Name}  ·  {elapsed}";
+                        sessionItem.Header = NowPlayingHeader(session);
+                        sessionRows.Add((sessionItem, session));
                         sessionItem.Command = null;
 
                         string gameId = session.GameId;

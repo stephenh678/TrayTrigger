@@ -27,6 +27,15 @@ internal static class SafeProcess
         try { return process?.MainWindowHandle ?? IntPtr.Zero; } catch { /* the process has already exited */ return IntPtr.Zero; }
     }
 
+    /// <summary>True once the process has exited. A process Windows won't let TrayTrigger ask about (one
+    /// running as administrator) counts as still running: refused is not gone.</summary>
+    public static bool HasExited(Process process)
+    {
+        try { return process.HasExited; }
+        catch (System.ComponentModel.Win32Exception) { /* access refused: still running */ return false; }
+        catch { /* disposed, or no longer associated with a process */ return true; }
+    }
+
     /// <summary>When the process started, or <see cref="DateTime.MinValue"/> when that can't be read (it has already exited).</summary>
     public static DateTime StartTime(Process process)
     {

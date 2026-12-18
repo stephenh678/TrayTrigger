@@ -85,7 +85,11 @@ public sealed class CouchBarViewModel : ViewModelBase
         SleepCommand = new RelayCommand(() => Power(PowerAction.Sleep));
         RestartCommand = new RelayCommand(() => Power(PowerAction.Restart));
         ShutDownCommand = new RelayCommand(() => Power(PowerAction.ShutDown));
+        // The hints hold brushes from the palette: a new theme picks them again.
+        ListenForThemeChanges();
     }
+
+    protected override void OnThemeChanged() => Refresh();
 
     /// <summary>On while the full-screen Library is: the clock runs only then.</summary>
     public bool IsActive

@@ -221,7 +221,7 @@ public partial class App
             }
             await Hold(1.6);
             EndClip();
-            _window.SearchOverlay.Visibility = Visibility.Collapsed;
+            _window.SearchOverlay.Close(restoreFocus: false);
         }
 
         /// <summary>The System page's Performance Profiles: Optimized's tweaks, then what Aggressive adds.</summary>

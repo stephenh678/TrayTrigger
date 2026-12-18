@@ -1,11 +1,14 @@
 # Auto HDR
 
+Auto HDR is a Windows 11 feature for games made only for SDR, the standard range of brightness and colour: Windows converts their picture to HDR, so they show brighter highlights and richer colour on an HDR display. It works with DirectX 11 and 12 games.
+
 ## What it changes
 
 Turns on Windows 11 Auto HDR, which renders DirectX 11 and 12 games that only output SDR in HDR on an HDR display.
 
 ## Why it helps
 
+- **What you'd notice:** older games without HDR look brighter and more colourful on an HDR display. It doesn't raise frame rates, and some games look wrong with it.
 - Highlights and colour range are expanded at the compositor, the same tone-mapping Xbox Series consoles use, so older games gain HDR without a patch.
 - Works per game and can be excluded per game from the same Graphics settings page in Windows.
 

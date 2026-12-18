@@ -1,5 +1,7 @@
 # Disable Mouse Acceleration (Enhanced Pointer Precision)
 
+Mouse acceleration (Windows calls it Enhance pointer precision) moves the pointer further when you move the mouse fast than when you move it slowly, by the same distance on the desk.
+
 ## What it changes
 
 Turns off Windows "Enhance pointer precision", so the cursor moves the same distance for the same physical mouse movement regardless of how fast you move it.

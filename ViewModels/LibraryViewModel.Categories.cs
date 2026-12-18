@@ -169,11 +169,15 @@ public partial class LibraryViewModel
         // Search text filter
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            return card.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
-                   LibraryConstants.CategoriesOf(card.Game).Any(c => c.Contains(SearchText, StringComparison.OrdinalIgnoreCase)) ||
-                   card.Game.ExecutablePath.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
+            // Every word in the name, a category, the path, or what its store listing says (player tags, genres, features,
+            // developer, publisher, age rating), as every search matches (docs/search-standard.md).
+            return _searchQuery.Matches(card.Name, SearchFieldsOf(card), _searchTypos);
         }
 
         return true;
     }
+
+    /// <summary>What the filter box reads besides the name (which may also be typed as its initials).</summary>
+    private static string?[] SearchFieldsOf(GameCardViewModel card) =>
+        [.. LibraryConstants.CategoriesOf(card.Game), card.Game.ExecutablePath, .. Services.StoreFacts.For(card.Game).Words];
 }

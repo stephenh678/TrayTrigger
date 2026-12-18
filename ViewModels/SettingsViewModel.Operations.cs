@@ -92,6 +92,8 @@ public partial class SettingsViewModel
             nameof(AppSettings.SavedToolFilters),
             // What Search everything last opened: history, not a preference.
             nameof(AppSettings.RecentSearchChoices),
+            // What Smart Search learned is the person's own, as recent searches are: Settings lists it to forget one by one.
+            nameof(AppSettings.AskLearnedPhrases),
             nameof(AppSettings.SkippedUpdateVersion),
             nameof(AppSettings.UpdateRecordedVersion),
             nameof(AppSettings.RemindAfterUtc),
@@ -243,6 +245,11 @@ public partial class SettingsViewModel
         OnPropertyChanged(nameof(RememberRecentSearches));
         OnPropertyChanged(nameof(IncludePrereleaseUpdates));
         OnPropertyChanged(nameof(GlobalManageHotkey));
+        OnPropertyChanged(nameof(AskEnabled));
+        OnPropertyChanged(nameof(AskLearning));
+        OnPropertyChanged(nameof(AskLearnedSummary));
+        OnPropertyChanged(nameof(ShowTraySearch));
+        OnPropertyChanged(nameof(BackupIncludesActivity));
         OnPropertyChanged(nameof(TrayMenuHotkey));
         OnPropertyChanged(nameof(SuspendGameHotkey));
         OnPropertyChanged(nameof(LaunchLastPlayedHotkey));

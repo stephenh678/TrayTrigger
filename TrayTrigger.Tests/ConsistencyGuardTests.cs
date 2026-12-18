@@ -14,9 +14,9 @@ public class ConsistencyGuardTests
 
     /// <summary>
     /// Link-style text opens Help or a web page. Anything that does something (Copy Details, Refresh, Randomize, Save
-    /// Current..., Clear, Show All 14 Games, See It in Play Stats) is a button. The other links: a hotkey's name on About,
-    /// which opens that game or tool, as a name in a list does, and a game's time played in Game Details, which opens its
-    /// Play Stats. Link style is HelpLinkButton, a style based on it, or accent-coloured words on a ghost button.
+    /// Current..., Clear, Show All 14 Games, See It in Play Stats) is a button, with no exceptions: a name or a figure that
+    /// opens something is plain, with its button beside it or nearby. Link style is HelpLinkButton, a style based on it,
+    /// accent-coloured words on a ghost button, or a Hyperlink.
     /// </summary>
     [Fact]
     public void LinkStyle_OnlyOpensHelpOrAPage()
@@ -40,6 +40,15 @@ public class ConsistencyGuardTests
             // A style built on the link look is the link look too: the filter's Clear was one.
             foreach (Match m in new Regex(@"BasedOn=""\{StaticResource HelpLinkButton\}""").Matches(text))
                 found.Add($"{file}:{LineOf(text, m.Index)} (a style based on HelpLinkButton)");
+            // A link in a line of text: Help by its style (InlineHelpLink's command), or a web page.
+            foreach (Match m in new Regex(@"<Hyperlink\b[^>]*>", RegexOptions.Singleline).Matches(text))
+            {
+                bool help = m.Value.Contains("InlineHelpLink") && (!m.Value.Contains("Command=") || m.Value.Contains("HelpCommands."));
+                bool web = m.Value.Contains("HelpCommands.OpenUrl") || m.Value.Contains("OpenRawgPageCommand") || webPage.IsMatch(m.Value)
+                    // The picker's "Data from ..." credit, opened in the browser from code.
+                    || (file == "Views/GameMatchPickerDialog.xaml" && m.Value.Contains("Click=\"AttributionLink_Click\""));
+                if (!help && !web) found.Add($"{file}:{LineOf(text, m.Index)} (a Hyperlink that doesn't open Help or a web page)");
+            }
             foreach (Match m in accentGhost.Matches(text))
             {
                 // Game Details' info source chip opens a menu, which its chevron says.
@@ -279,12 +288,14 @@ public class ConsistencyGuardTests
     public void FloatingShadows_AreAllTheSame()
     {
         const string standard = "<DropShadowEffect BlurRadius=\"16\" ShadowDepth=\"4\" Opacity=\"0.5\" Color=\"{DynamicResource ColorFloatingShadow}\"/>";
+        // App.xaml's FloatingShadowEffect, the one FloatingSurface casts, is the same shadow with its key.
+        const string shared = "<DropShadowEffect x:Key=\"FloatingShadowEffect\" BlurRadius=\"16\" ShadowDepth=\"4\" Opacity=\"0.5\" Color=\"{DynamicResource ColorFloatingShadow}\"/>";
         var found = new List<string>();
         foreach (string file in Sources("*.xaml"))
         {
             string text = Read(file);
             foreach (Match m in new Regex(@"<DropShadowEffect\b[^>]*/>").Matches(text))
-                if (m.Value != standard) found.Add($"{file}:{LineOf(text, m.Index)}");
+                if (m.Value != standard && m.Value != shared) found.Add($"{file}:{LineOf(text, m.Index)}");
         }
         Assert.True(found.Count == 0, $"Use the one floating shadow, {standard}. Found:\n" + string.Join('\n', found));
     }
@@ -440,7 +451,8 @@ public class ConsistencyGuardTests
         var oldNames = new Regex(@"(?i)full[- ]?screen library|(?:show|shows|not|exit|leave) in full screen|(?:exit|leave) full screen|full screen on or off|couch mode|big[- ]screen mode|big picture");
         var files = Sources("*.xaml").Concat(Sources("*.cs")).Concat(Sources("*.md").Where(f => f.StartsWith("Help/")))
             .Append("README.md").Append("site/index.html");
-        var offenders = Offenders(files, oldNames).Where(line => !line.Contains("LoggingService.")).ToList();
+        // Ask's folding table lists the old names as words people type, so they find Fullscreen mode; it never shows them.
+        var offenders = Offenders(files, oldNames).Where(line => !line.Contains("LoggingService.") && !line.StartsWith("Services/Ask/AskText.cs")).ToList();
         Assert.True(offenders.Count == 0, "Call the modes Desktop mode and Fullscreen mode. Found:\n" + string.Join('\n', offenders));
     }
 }

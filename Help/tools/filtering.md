@@ -5,7 +5,7 @@ The filter button sits beside the sort box on the Tools page, under the same fil
 ## How it relates to the tabs and the filter box
 
 - The category tabs are your own labels for your tools, and stay the primary cut. The filter works inside whichever tab is selected.
-- The filter box is a text match on name, categories and path.
+- The filter box keeps the tools with every word you type somewhere in their name, categories or path, as Search everything does, reading accents, punctuation, initials and a typo the same way.
 - All three apply together. On the Utilities tab, with "vortex" typed and Runs as administrator ticked, you see the tools in Utilities with "vortex" in their name, category or path that run as administrator.
 
 ## What you can filter on

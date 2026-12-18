@@ -183,6 +183,7 @@ public partial class MainWindow
     private void EnterFullScreen()
     {
         if (IsFullScreen) return;
+        AskPanel.Close(restoreFocus: false); // Smart Search is the desktop's; Fullscreen mode has the Library's own search
         CaptureWindowPlacement(); // the window as it is, kept to go back to
         _beforeFullScreen = (WindowState == WindowState.Minimized ? WindowState.Normal : WindowState, WindowStyle, ResizeMode);
 

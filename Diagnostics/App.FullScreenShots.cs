@@ -71,6 +71,13 @@ public partial class App
                 PumpDispatcher(TimeSpan.FromMilliseconds(400));
                 SaveWindowContentPng(window, Path.Combine(outDir, file));
             }
+            // Search everything as Ctrl+K opens it. Smart Search is the desktop's, so Fullscreen mode never opens it.
+            window.OpenAskOrSearch("star");
+            PumpDispatcher(TimeSpan.FromMilliseconds(900));
+            SaveWindowContentPng(window, Path.Combine(outDir, "fullscreen-search.png"));
+            window.SearchOverlay.Close();
+            PumpDispatcher(TimeSpan.FromMilliseconds(500));
+            window.LibraryPage.FocusGames();
             // The Apps tab: the first few tools set to Show in Full Screen for the picture (in memory only, never saved).
             var tools = main.Tools.Tools.Select(t => t.Tool).ToList();
             foreach (var tool in tools.OrderBy(t => t.Name).Take(5))

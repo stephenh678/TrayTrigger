@@ -1,11 +1,14 @@
 # Disable MMCSS Network Throttling
 
+MMCSS, the Multimedia Class Scheduler Service, is the part of Windows that gives audio, video and games regular CPU time so they play smoothly. While it does, it limits how fast other network traffic is processed: that limit is network throttling.
+
 ## What it changes
 
 Removes the cap the Multimedia Class Scheduler puts on non-multimedia network packet processing while a multimedia task (game audio, video playback) is running.
 
 ## Why it helps
 
+- **What you'd notice:** usually nothing. It may help online games feel more responsive while Discord or music plays at the same time, but the gain isn't proven and varies from PC to PC.
 - The default index of 10 limits how many non-multimedia packets are processed per millisecond while audio is playing. On a 128-tick competitive server with Discord open, that cap can be reached.
 - Setting the index to its "off" value removes the limit.
 

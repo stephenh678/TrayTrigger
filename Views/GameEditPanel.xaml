@@ -81,7 +81,7 @@
                 <StackPanel>
 
                     <!-- CARD 1: IDENTITY & LIBRARY (title, category, hidden, store link) -->
-                    <Border Style="{StaticResource DialogCard}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="IdentityCard"
                             Visibility="{Binding ShowIdentityCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Identity &amp; Library" Margin="0,0,0,2"/>
@@ -172,14 +172,14 @@
 
                             <!-- Hidden is a library-visibility flag like the category, so it lives here rather
                                  than in a card of its own at the bottom. -->
-                            <CheckBox Content="Hide this game from the library"
+                            <CheckBox x:Name="HiddenRow" Content="Hide this game from the library"
                                       IsChecked="{Binding IsHidden}"
                                       Style="{StaticResource ModernCheckBox}"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Left out of the library and the tray menu, and never suggested again by a scan. Unhide it from the Library's Hidden tab." Margin="24,3,0,12"/>
 
                             <!-- Force Apply Steam Overlay Tag Option - pointless for a game that already
                                  launches through Steam (its card carries the badge anyway). -->
-                            <StackPanel Margin="0,2,0,2" Visibility="{Binding CanOfferSteamBadge, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="SteamBadgeRow" Margin="0,2,0,2" Visibility="{Binding CanOfferSteamBadge, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Use the Steam badge instead of the Local badge"
                                           IsChecked="{Binding ForceSteamOverlayTag}"
                                           Style="{StaticResource ModernCheckBox}"/>
@@ -233,7 +233,7 @@
 
                     <!-- ARTWORK: the Banner on the left, the Poster and the Icon as compact rows on the right. Each is Automatic (found for the game) or
                          Custom (a file you chose, or dropped on it). The Banner keeps its shape as the window grows, so a wide window gets a bigger picture rather than empty cards. -->
-                    <Border Style="{StaticResource DialogCard}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="ArtworkCard"
                             Visibility="{Binding ShowArtworkCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Artwork" Margin="0,0,0,2"/>
@@ -400,7 +400,7 @@
                     </Border>
 
                     <!-- CARD 2: LAUNCH (route first, then target, advanced options, admin, hotkey) -->
-                    <Border Style="{StaticResource DialogCard}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="HowItStartsCard"
                             Visibility="{Binding ShowLaunchCard, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="How It Starts" Margin="0,0,0,2"/>
@@ -430,7 +430,7 @@
                                         <TextBlock Style="{StaticResource HintText}" Text="{Binding LaunchDirectlyHint}" Margin="24,3,0,0"/>
                                     </StackPanel>
                                     <!-- Hidden for itch.io entries: the itch app isn't involved in starting the game. -->
-                                    <StackPanel Visibility="{Binding CanOfferCloseLauncher, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel x:Name="CloseLauncherRow" Visibility="{Binding CanOfferCloseLauncher, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="Close the launcher after this game exits" IsChecked="{Binding CloseLauncherOnExit}"
                                                   Style="{StaticResource ModernCheckBox}" Margin="0,8,0,0"
                                                   ToolTip="For Steam, this also starts the client minimized to the tray when TrayTrigger has to open it, so only the game appears."/>
@@ -460,7 +460,7 @@
                                  has a Steam App ID. Ticking it makes this a Steam-linked game and the launcher
                                  box above takes over (with "launch this executable directly"), so there is
                                  never more than one launch-route control on screen. -->
-                            <StackPanel Margin="0,0,0,12" Visibility="{Binding CanOfferSteamLaunch, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="SteamClientRow" Margin="0,0,0,12" Visibility="{Binding CanOfferSteamLaunch, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Launch through the Steam client (steam://rungameid/) instead of the executable"
                                           IsChecked="{Binding IsSteamGame}"
                                           Style="{StaticResource ModernCheckBox}"/>
@@ -518,7 +518,7 @@
                             <!-- Run as Administrator lives here with the arguments: both apply only when
                                  TrayTrigger starts the exe itself, and are ignored when a client launches
                                  the game (see Help > How a game is launched). -->
-                            <CheckBox Content="Run as administrator (requests elevated UAC permissions)"
+                            <CheckBox x:Name="RunAsAdminRow" Content="Run as administrator (requests elevated UAC permissions)"
                                       IsChecked="{Binding RunAsAdmin}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,12"/>
 
@@ -599,7 +599,7 @@
                             <!-- CPU Cores - independent of the profile tier. Its options are worked out
                                  from this PC's CPU (hybrid Intel, Ryzen X3D, multi-CCD Ryzen); on a CPU
                                  with nothing to choose the whole block is left out. -->
-                            <StackPanel Visibility="{Binding ShowCpuCores, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="CpuCoresRow" Visibility="{Binding ShowCpuCores, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="CPU Cores" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                 <ComboBox AutomationProperties.Name="CPU cores" ItemsSource="{Binding CpuAffinityOptions}"
@@ -619,7 +619,7 @@
 
                             <!-- HDR - per game, overriding the Optimized profile's Enable HDR switch.
                                  Left out on a PC with no HDR-capable display, unless the game already has a choice. -->
-                            <StackPanel Visibility="{Binding ShowHdr, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="HdrRow" Visibility="{Binding ShowHdr, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="HDR" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,4"/>
                                 <ComboBox AutomationProperties.Name="HDR" ItemsSource="{Binding HdrOptions}"
@@ -630,7 +630,7 @@
 
                             <!-- Auto HDR - per game, overriding the Optimized profile's Enable Auto HDR switch.
                                  Windows 11 only, with an HDR-capable display, unless the game already has a choice. -->
-                            <StackPanel Visibility="{Binding ShowAutoHdr, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="AutoHdrRow" Visibility="{Binding ShowAutoHdr, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="Auto HDR" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,4"/>
                                 <ComboBox AutomationProperties.Name="Auto HDR" ItemsSource="{Binding HdrOptions}"
@@ -723,7 +723,7 @@
                             <Button Style="{StaticResource HelpLinkButton}" Content="About Display and Sound" Margin="0,0,0,10"
                                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
 
-                            <StackPanel>
+                            <StackPanel x:Name="MonitorRow">
                                 <TextBlock Text="Monitor" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                 <DockPanel Margin="0,0,0,4" IsEnabled="{Binding ShowMonitorChoice}">
@@ -738,7 +738,7 @@
                                 </DockPanel>
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding MonitorNote}"
                                            Visibility="{Binding HasMonitorNote, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8"/>
-                                <CheckBox Content="Make this monitor the main display while the game runs" IsChecked="{Binding MakeMainDisplay}"
+                                <CheckBox x:Name="MainDisplayRow" Content="Make this monitor the main display while the game runs" IsChecked="{Binding MakeMainDisplay}"
                                           Visibility="{Binding ShowMakeMainDisplay, Converter={StaticResource BoolToVis}}"
                                           AutomationProperties.Name="Make this monitor the main display while the game runs"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,6,0,4"/>
@@ -772,7 +772,7 @@
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Screens" Margin="0,0,0,6"/>
 
-                            <StackPanel Visibility="{Binding ShowMouseLock, Converter={StaticResource BoolToVis}}">
+                            <StackPanel x:Name="KeepMouseRow" Visibility="{Binding ShowMouseLock, Converter={StaticResource BoolToVis}}">
                                 <CheckBox Content="Keep the mouse on the game's screen" IsChecked="{Binding KeepMouseOnGameScreen}"
                                           AutomationProperties.Name="Keep the mouse on the game's screen"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,6,0,4"/>
@@ -797,7 +797,7 @@
                             <Button Style="{StaticResource HelpLinkButton}" Content="About Display and Sound" Margin="0,0,0,2"
                                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
 
-                            <StackPanel>
+                            <StackPanel x:Name="SoundOutputRow">
                                 <TextBlock Text="Sound output" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,8,0,4"/>
                                 <ComboBox AutomationProperties.Name="Sound output" ItemsSource="{Binding AudioOptions}"
@@ -913,7 +913,7 @@
                     </Border>
 
                     <!-- SCRIPT OPTIONS: arguments and how the scripts run. A card like the others, not a disclosure. -->
-                    <Border Style="{StaticResource DialogCard}"
+                    <Border Style="{StaticResource DialogCard}" x:Name="ScriptOptionsCard"
                             Visibility="{Binding ShowScriptsCardOnTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="Script Options" Margin="0,0,0,4"/>

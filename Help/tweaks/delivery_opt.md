@@ -1,5 +1,7 @@
 # Disable Delivery Optimization
 
+Delivery Optimization is how Windows shares Windows Update and Microsoft Store downloads between PCs: it can download pieces from other PCs, and upload pieces you already have to them.
+
 ## What it changes
 
 Stops Windows from uploading Windows Update and Store downloads to other PCs, on your network or on the internet.

@@ -1,5 +1,7 @@
 # NVIDIA DLSS Override
 
+DLSS (Deep Learning Super Sampling) is NVIDIA's AI upscaling for GeForce RTX graphics cards: the game draws each frame at a lower resolution, and DLSS rebuilds it at your screen's resolution, so you get more frames per second with a picture close to native. This page is about running games on a newer DLSS than the one they shipped with.
+
 ## What it does
 
 Runs a game on the DLSS files installed with your GeForce driver instead of the ones inside the game. Games ship with whatever DLSS version was current when they were built and often never update it; the driver keeps newer ones. It covers all three DLSS features the game supports: Super Resolution, Ray Reconstruction, and Frame Generation.

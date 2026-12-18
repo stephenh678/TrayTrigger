@@ -89,4 +89,69 @@ public class LinksLandOnTheSettingTests
         Assert.Contains("Tools.Edit(t, showHotkey: true)", main);
         Assert.Contains("FieldHighlight.Show(ToolHotkeyRow)", Read("Views/ToolEditDialog.xaml.cs"));
     }
+
+    /// <summary>
+    /// Smart Search's "Show setting" for a setting lands on it as Search everything does: every Show the page reader gives a
+    /// setting goes through GoToElement or ShowRow (which outline it), never only a page or tab switch. The Performance
+    /// Profiles' switches once only opened their tab, and the tweak rows once looked for their row before their tab was shown
+    /// (it isn't built until then), landing on Hardware Specs. Checked in the real window by --screenshot-ask with "+show",
+    /// which starts each Show from tabs the setting isn't on, tweak rows first.
+    /// </summary>
+    [Fact]
+    public void SmartSearchShowIt_OutlinesTheSetting()
+    {
+        string source = Read("MainWindow.Ask.cs");
+        int start = source.IndexOf("internal static class AskPageReader", StringComparison.Ordinal);
+        int end = source.IndexOf("private static void ShowRow", start, StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "AskPageReader or ShowRow moved: update this test.");
+        string reader = source[start..end].Replace("\r\n", "\n");
+        var shows = Regex.Matches(reader, @"Show = ([^\n]*)");
+        Assert.NotEmpty(shows);
+        foreach (Match show in shows)
+        {
+            // A lambda over several lines: its body, up to the brace that closes it.
+            string body = show.Groups[1].Value.Trim() == "() =>" ? Block(reader, show.Index) : show.Groups[1].Value;
+            if (Regex.IsMatch(body, @"^\s*show\b")) continue; // the tweak rows' shared Action, checked below
+            // ShowLater outlines a page bar's control (Add Game, Clear History) once its page is on screen.
+            Assert.True(body.Contains("GoToElement", StringComparison.Ordinal) || body.Contains("ShowRow(", StringComparison.Ordinal)
+                || body.Contains("ShowLater(", StringComparison.Ordinal),
+                "A setting's Show it only switches page: " + body.Trim()[..Math.Min(120, body.Trim().Length)]);
+        }
+        // A tweak's row is only built once its tab is shown: the tab is switched first, then the row looked for.
+        string tweaks = source[start..end].Replace("\r\n", "\n");
+        int at = tweaks.IndexOf("Action show = () =>", StringComparison.Ordinal);
+        Assert.True(at >= 0, "The tweak rows' Show moved: update this test.");
+        string tweakShow = Block(tweaks, at);
+        int tab = tweakShow.IndexOf("CurrentSubSection = SystemSubSection.PerformanceTweaks", StringComparison.Ordinal);
+        int row = tweakShow.IndexOf("ShowRow(", StringComparison.Ordinal);
+        Assert.True(tab >= 0 && row > tab, "A tweak's Show looks for its row before switching to Performance Tweaks: " + tweakShow.Trim());
+    }
+
+    /// <summary>The text from <paramref name="from"/> to the brace that closes the first block after it.</summary>
+    private static string Block(string text, int from)
+    {
+        int open = text.IndexOf('{', from), depth = 0;
+        Assert.True(open >= 0, "A multi-line Show has no block.");
+        for (int i = open; i < text.Length; i++)
+        {
+            if (text[i] == '{') depth++;
+            else if (text[i] == '}' && --depth == 0) return text[from..(i + 1)];
+        }
+        return text[from..];
+    }
+
+    /// <summary>
+    /// Smart Search reads every kind of setting the Settings page has: the Text size slider and the Font list (every installed
+    /// font, past the usual 40-choice limit) were once left out, so "text size 115", one of its own examples, did nothing.
+    /// </summary>
+    [Fact]
+    public void SmartSearch_ReadsSlidersAndTheFontList()
+    {
+        string source = Read("MainWindow.Ask.cs");
+        Assert.Contains("Slider slider => Scale(slider, page, title)", source);
+        Assert.Contains("combo.Items.Count > 40 && combo.Items.Cast<object>().Any(i => i is not string)", source);
+        string settings = Read("Views/SettingsView.xaml");
+        Assert.Contains("AutomationProperties.Name=\"Text size, in percent\"", settings);
+        Assert.Contains("<ComboBox AutomationProperties.Name=\"Font\" ItemsSource=\"{Binding Appearance.Fonts}\"", settings);
+    }
 }

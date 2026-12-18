@@ -496,4 +496,58 @@ public class PlayStatsTests : IDisposable
         Assert.Empty(log.Sessions);
         Assert.True(File.Exists(Path.Combine(_dir, PlaySessionLog.FileName + ".unreadable")));
     }
+
+    // --- When you play ---
+
+    private static DateTime Nov(int day, int hour) => new(2026, 11, day, hour, 0, 0);
+
+    [Fact]
+    public void WhenYouPlay_NamesTheDaysAndTimeThatStandOut()
+    {
+        // Fridays and Saturdays in November 2026, 8 to 10 pm, plus a little on two weekdays.
+        var sessions = new List<PlaySession>();
+        foreach (int day in new[] { 6, 13, 20, 27, 7, 14, 21, 28 }) sessions.Add(Session("g", Nov(day, 20), 120));
+        sessions.Add(Session("g", Nov(3, 19), 30));
+        sessions.Add(Session("g", Nov(4, 19), 30));
+
+        Assert.Equal("You play most on Fridays and Saturdays, usually in the evening (6 pm to midnight).", Month(sessions, Nov(15, 12)).WhenYouPlay);
+    }
+
+    [Fact]
+    public void WhenYouPlay_SaysWeekends_ForSaturdayAndSunday()
+    {
+        var sessions = new List<PlaySession>();
+        foreach (int day in new[] { 7, 14, 21, 28, 8, 15, 22, 29 }) sessions.Add(Session("g", Nov(day, 13), 90));
+        sessions.Add(Session("g", Nov(3, 13), 20));
+        sessions.Add(Session("g", Nov(5, 13), 20));
+
+        Assert.Equal("You play most on weekends, usually in the afternoon (noon to 6 pm).", Month(sessions, Nov(15, 12)).WhenYouPlay);
+    }
+
+    [Fact]
+    public void WhenYouPlay_LeavesOutWhatDoesNotStandOut()
+    {
+        // Every day of the week alike, always late at night.
+        var night = Enumerable.Range(2, 14).Select(d => Session("g", Nov(d, 1), 60)).ToList();
+        Assert.Equal("You play most late at night (midnight to 6 am), on no particular day.", Month(night, Nov(15, 12)).WhenYouPlay);
+
+        // Every day alike, at every time of day: nothing to say.
+        var even = Enumerable.Range(2, 14).SelectMany(d => new[] { 3, 9, 15, 21 }.Select(h => Session("g", Nov(d, h), 60))).ToList();
+        Assert.Equal(string.Empty, Month(even, Nov(15, 12)).WhenYouPlay);
+    }
+
+    [Fact]
+    public void WhenYouPlay_NeedsTenSessions()
+    {
+        var nine = Enumerable.Range(0, 9).Select(i => Session("g", Nov(6 + (i % 2) * 7 + (i / 2) % 2, 20), 120)).ToList();
+        Assert.Equal(string.Empty, Month(nine, Nov(15, 12)).WhenYouPlay);
+    }
+
+    [Fact]
+    public void WhenYouPlay_SpreadsASessionOverTheHoursItRan()
+    {
+        // 10 pm Friday to 4 am Saturday, six hours: two in Friday's evening, four in Saturday's late night.
+        var sessions = Enumerable.Range(0, 10).Select(_ => Session("g", Nov(6, 22), 360)).ToList();
+        Assert.Equal("You play most on Fridays and Saturdays, usually late at night (midnight to 6 am).", Month(sessions, Nov(15, 12)).WhenYouPlay);
+    }
 }

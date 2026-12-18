@@ -21,8 +21,8 @@ internal sealed record CardHit(UIElement Card, Panel Host, object? Tab, string T
 /// tab with <c>Tab</c> and <c>TabLabel</c>.
 /// <para>
 /// The page never shrinks to the matches. <see cref="Find"/> reads every card on every tab - they are
-/// only collapsed, so their text is still there - and the page's <see cref="SearchBox"/> lists the hits
-/// in a dropdown. Choosing one runs the host's <c>GoTo</c> command with the card's tab, scrolls the card
+/// only collapsed, so their text is still there - and the window's search (GlobalSearch, and Smart Search
+/// through it) lists the hits. Choosing one runs the host's <c>GoTo</c> command with the card's tab, scrolls the card
 /// into view and outlines it (<see cref="GoTo"/>). The query's words are marked inside the chosen row
 /// (<see cref="SearchHighlight"/>); <c>Scope</c> re-runs that when the tab changes.
 /// </para>
@@ -105,7 +105,7 @@ public static class CardSearch
     internal static void Apply(Panel host, string? query) =>
         SearchHighlight.Refresh(host, SplitTerms(query));
 
-    /// <summary>The most hits a dropdown lists; a longer list is a query that needs another word.</summary>
+    /// <summary>The most cards one page gives a search; more than its group lists (GlobalSearch.MaxPerGroup).</summary>
     internal const int MaxHits = 12;
 
     /// <summary>
@@ -131,15 +131,19 @@ public static class CardSearch
 
     private static void Gather(Panel host, string[] terms, List<(int Rank, CardHit Hit)> scored)
     {
+        foreach (var (card, tab, tabLabel) in ShownCards(host))
+            Consider(host, card, tab, tabLabel, terms, scored);
+    }
+
+    /// <summary>Every card the page shows (not its headers), with its section's tab.</summary>
+    private static IEnumerable<(UIElement Card, object? Tab, string TabLabel)> ShownCards(Panel host)
+    {
         foreach (Panel section in host.Children.OfType<Panel>())
         {
             object? tab = GetTab(section);
             string tabLabel = GetTabLabel(section);
             foreach (UIElement card in section.Children)
-            {
-                if (GetIsHeader(card) || card.Visibility != Visibility.Visible) continue;
-                Consider(host, card, tab, tabLabel, terms, scored);
-            }
+                if (!GetIsHeader(card) && card.Visibility == Visibility.Visible) yield return (card, tab, tabLabel);
         }
     }
 
@@ -151,7 +155,14 @@ public static class CardSearch
 
         string title = TitleOf(card, pieces);
         if (title.Length == 0) title = tabLabel;
-        int rank = Matches(title, terms) ? 0 : terms.Any(t => title.Contains(t, StringComparison.OrdinalIgnoreCase)) ? 1 : 2;
+        // The title first; then a card with a line that is the words ("Open Folder", a button), has them in order, or has
+        // them all, over words scattered across a card; then a title with one of them.
+        string phrase = string.Join(' ', terms);
+        int rank = Matches(title, terms) ? 0
+            : pieces.Any(p => p.Trim().Equals(phrase, StringComparison.OrdinalIgnoreCase)) ? 1
+            : pieces.Any(p => p.Contains(phrase, StringComparison.OrdinalIgnoreCase)) ? 2
+            : pieces.Any(p => Matches(p, terms)) ? 3
+            : terms.Any(t => title.Contains(t, StringComparison.OrdinalIgnoreCase)) ? 4 : 5;
         scored.Add((rank, new CardHit(card, host, tab, tabLabel, title, SnippetOf(pieces, title, terms))));
     }
 
@@ -173,11 +184,13 @@ public static class CardSearch
     /// <summary>The first line, other than the title, that holds one of the words - shortened around the match.</summary>
     private static string SnippetOf(List<string> pieces, string title, string[] terms)
     {
-        foreach (string piece in pieces)
+        // A line with every word first ("Open Folder" over "Open Log"), the words as typed before words apart ("Windows Game
+        // Mode" over "Windowed Games (DirectFlip Model)"); else the first with one.
+        foreach (string piece in pieces.Where(p => Matches(p, terms)).OrderBy(p => LineRank(p, terms)).Concat(pieces))
         {
             string text = piece.Trim();
             if (text.Length == 0 || text == title) continue;
-            int at = terms.Select(t => text.IndexOf(t, StringComparison.OrdinalIgnoreCase)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
+            int at = terms.Select(t => text.IndexOf(AsFound(text, t), StringComparison.OrdinalIgnoreCase)).Where(i => i >= 0).DefaultIfEmpty(-1).Min();
             if (at < 0) continue;
             const int Max = 110;
             if (text.Length <= Max) return text;
@@ -188,11 +201,35 @@ public static class CardSearch
         return string.Empty;
     }
 
+    /// <summary>How closely one line says the words: 0 is the line itself, 1 has them as typed, 2 has them apart, 3 lacks one.</summary>
+    internal static int LineRank(string line, string[] terms)
+    {
+        string phrase = string.Join(' ', terms);
+        string text = line.Trim();
+        return text.Equals(phrase, StringComparison.OrdinalIgnoreCase) ? 0
+            : text.Contains(phrase, StringComparison.OrdinalIgnoreCase) ? 1
+            : Matches(text, terms) ? 2 : 3;
+    }
+
     internal static string[] SplitTerms(string? query) =>
         string.IsNullOrWhiteSpace(query) ? [] : query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
+    /// <summary>
+    /// A plural typed finds the word as the page writes it: "logs" finds "Diagnostic Logging" and "Reading the log". Only in
+    /// matching: the words as typed still rank first ("windows game mode" is Windows Game Mode, not Windowed Games).
+    /// </summary>
+    private static string Singular(string term) =>
+        term.Length >= 4 && term.EndsWith('s') && !term.EndsWith("ss", StringComparison.OrdinalIgnoreCase)
+            && !term.Equals("news", StringComparison.OrdinalIgnoreCase) ? term[..^1] : term;
+
+    /// <summary>A typed word as this text has it: itself, else its singular ("logs" is "log" in "Reading the log").</summary>
+    internal static string AsFound(string text, string term) =>
+        !text.Contains(term, StringComparison.OrdinalIgnoreCase) && Singular(term) is { } one && one.Length < term.Length
+            && text.Contains(one, StringComparison.OrdinalIgnoreCase) ? one : term;
+
     internal static bool Matches(string text, IReadOnlyCollection<string> terms) =>
-        terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
+        terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || (Singular(term) is { } one && one.Length < term.Length && text.Contains(one, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>
     /// Exposed for tests: everything a person can read in an element, as the search reads it: TextBlock text, string content and headers (check
@@ -213,8 +250,17 @@ public static class CardSearch
             add(s);
             return;
         }
-        if (node is TextBlock block && block.Text.Length > 0) add(block.Text);
+        if (node is TextBlock block)
+        {
+            // Its words once, as TextOf reads them: its runs are its logical children, and walking them would add Learn more.
+            if (TextOf(block) is { Length: > 0 } words) add(words);
+            if (block.ToolTip is string blockTip) add(blockTip);
+            return;
+        }
         if (node is HeaderedContentControl { Header: string header }) add(header);
+        // A control's own name, as a screen reader and Smart Search read it ("How often to back up", "Find Steam games"),
+        // where the page shows only a value or a logo.
+        if (node is Control and not TextBox && System.Windows.Automation.AutomationProperties.GetName((Control)node) is { Length: > 0 } name) add(name);
 
         // A tooltip is read after what its element shows, so a card's title and the line that matched are
         // visible text and never a tooltip that happens to sit on the first control.
@@ -236,6 +282,8 @@ public static class CardSearch
                     CollectShown(row, add);
                 else if (item is string itemText)
                     add(itemText);
+                else
+                    CollectUnbuilt(list, item, add);
             }
             if (tip != null) add(tip);
             return;
@@ -249,13 +297,163 @@ public static class CardSearch
         if (tip != null) add(tip);
     }
 
+    /// <summary>
+    /// A row WPF hasn't built yet (its tab never shown): its own template, made off screen with the row's data, read the
+    /// same way. So a list's rows are searchable before anyone has opened their tab, in the words the row shows.
+    /// </summary>
+    private static void CollectUnbuilt(ItemsControl list, object item, Action<string> add)
+    {
+        var template = list.ItemTemplate
+            ?? list.ItemTemplateSelector?.SelectTemplate(item, list)
+            ?? list.TryFindResource(new DataTemplateKey(item.GetType())) as DataTemplate;
+        if (template == null) return;
+        if (!UnbuiltWords.TryGetValue(item, out var words))
+        {
+            // Laid out on its own, never shown: a ContentPresenter applies the template with the row as its data, as the list would.
+            var made = new ContentPresenter { Content = item, ContentTemplate = template };
+            made.Measure(new Size(800, double.PositiveInfinity));
+            var list2 = new List<string>();
+            CollectShown(made, list2.Add);
+            // Its bindings let go of the row now, not whenever it is collected: until then they would still follow the
+            // row's changes, and a row read again after one (ForgetUnbuilt) would have one more of them listening.
+            made.Content = null;
+            made.ContentTemplate = null;
+            words = list2.ToArray();
+            UnbuiltWords.AddOrUpdate(item, words);
+            // Read again once the row's data changes (a tweak's OPTIMAL / NOT APPLIED badge), so search never finds what a
+            // row used to say. One handler per row; a static one, so the row keeps nothing alive.
+            if (item is System.ComponentModel.INotifyPropertyChanged changing)
+            {
+                changing.PropertyChanged -= ForgetUnbuilt;
+                changing.PropertyChanged += ForgetUnbuilt;
+            }
+        }
+        foreach (string word in words) add(word);
+    }
+
+    /// <summary>
+    /// An unbuilt row's words, made once per row and made again after the row's data changes (<see cref="ForgetUnbuilt"/>);
+    /// a list read again (System's tweaks) brings new rows. Dropped with the row.
+    /// </summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, string[]> UnbuiltWords = new();
+
+    private static void ForgetUnbuilt(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender != null) UnbuiltWords.Remove(sender);
+    }
+
+    /// <summary>
+    /// What a TextBlock shows: its Text, or, built of runs, the runs' words (a tweak's description, which ends in a Learn
+    /// more link). Learn more itself is left out, so every tweak doesn't match "more" and no snippet ends in it.
+    /// </summary>
+    internal static string TextOf(TextBlock block) =>
+        block.Inlines.Count == 0 ? block.Text : string.Concat(block.Inlines.Select(InlineText)).Trim();
+
+    private static string InlineText(System.Windows.Documents.Inline inline) => inline switch
+    {
+        System.Windows.Documents.Run run => run.Text,
+        System.Windows.Documents.Hyperlink link when string.Concat(link.Inlines.Select(InlineText)).Replace('\u00A0', ' ').Trim() == "Learn more" => string.Empty,
+        System.Windows.Documents.Span span => string.Concat(span.Inlines.Select(InlineText)),
+        System.Windows.Documents.LineBreak => " ",
+        _ => string.Empty,
+    };
+
     private static void CollectShown(DependencyObject node, Action<string> add)
     {
         if (node is TextBox) return;
-        if (node is TextBlock block && block.Text.Length > 0) add(block.Text);
+        if (node is TextBlock block && TextOf(block) is { Length: > 0 } words) add(words);
         int count = VisualTreeHelper.GetChildrenCount(node);
         for (int i = 0; i < count; i++)
             CollectShown(VisualTreeHelper.GetChild(node, i), add);
+    }
+
+    /// <summary>Every card a page shows, with its tab and heading: what Smart Search reads a page's settings from.</summary>
+    internal static IEnumerable<(UIElement Card, object? Tab, string TabLabel, string Title)> Cards(Panel host)
+    {
+        foreach (var (card, tab, tabLabel) in ShownCards(host))
+        {
+            var pieces = new List<string>();
+            Collect(card, pieces.Add);
+            string title = TitleOf(card, pieces);
+            yield return (card, tab, tabLabel, title.Length > 0 ? title : tabLabel);
+        }
+    }
+
+    /// <summary>
+    /// Shows one control on its page, as a link to a setting does: its tab, scrolled to, outlined. For Ask's
+    /// commands, which name a single setting rather than a card.
+    /// </summary>
+    internal static void GoToElement(Panel host, object? tab, FrameworkElement target) =>
+        GoToElement(host, tab, () => target);
+
+    /// <summary>
+    /// As <see cref="GoToElement(Panel, object?, FrameworkElement)"/>, for a control the tab builds as it is shown (a list's
+    /// row): found once it exists.
+    /// </summary>
+    internal static void GoToElement(Panel host, object? tab, Func<FrameworkElement?> find)
+    {
+        if (GetGoTo(host) is { } command && command.CanExecute(tab)) command.Execute(tab);
+        WhenShown(host, find, target =>
+        {
+            ScrollTo(host, target);
+            Outline(host, target);
+            EndAtNextInput(host);
+        });
+    }
+
+    /// <summary>How long a link waits for what it shows to be on screen: a tab building its rows, a card shown once its data is read.</summary>
+    internal static readonly TimeSpan ShowWait = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// Runs <paramref name="show"/> once <paramref name="find"/> gives an element that is on screen: at once when it is, else
+    /// as the page lays out, up to <see cref="ShowWait"/>. A link never outlines what isn't there yet; one still not on
+    /// screen by then is logged, not shown. The newest link wins: one still waiting when another is opened gives up, so
+    /// it never switches a tab or replaces an outline after you have moved on.
+    /// </summary>
+    internal static void WhenShown(Panel host, Func<FrameworkElement?> find, Action<FrameworkElement> show)
+    {
+        var deadline = DateTime.UtcNow + ShowWait;
+        int link = ++_newestLink;
+        // Looked for again every RetryEvery, not on every idle moment: a setting that never shows would otherwise lay the
+        // page out again and again for the whole wait, keeping the app busy.
+        var retry = new DispatcherTimer(DispatcherPriority.Background, host.Dispatcher) { Interval = RetryEvery };
+        retry.Tick += (_, _) => { retry.Stop(); Try(); };
+        void Try()
+        {
+            if (link != _newestLink) return;
+            host.UpdateLayout();
+            var target = find();
+            if (target is { IsVisible: true }) { show(target); return; }
+            if (DateTime.UtcNow < deadline) { retry.Start(); return; }
+            TrayTrigger.Services.LoggingService.Warn("Search", $"What a link shows wasn't on screen after {ShowWait.TotalSeconds:0} s" + (target == null ? " (not found)." : " (hidden)."));
+        }
+        host.Dispatcher.InvokeAsync(Try, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>How often <see cref="WhenShown"/> looks again while what it shows isn't on screen yet.</summary>
+    internal static readonly TimeSpan RetryEvery = TimeSpan.FromMilliseconds(40);
+
+    /// <summary>The newest <see cref="WhenShown"/>; an older one still waiting gives up.</summary>
+    private static int _newestLink;
+
+    /// <summary>Whether a list in the card has rows WPF hasn't built yet.</summary>
+    private static bool HasUnbuiltRows(DependencyObject card)
+    {
+        foreach (object child in LogicalTreeHelper.GetChildren(card))
+        {
+            if (child is ItemsControl { HasItems: true } list and not ComboBox && list.IsVisible && list.ItemContainerGenerator.ContainerFromIndex(0) == null) return true;
+            if (child is DependencyObject d && HasUnbuiltRows(d)) return true;
+        }
+        return false;
+    }
+
+    private static void ScrollTo(Panel host, FrameworkElement target)
+    {
+        if (host.Parent is ScrollViewer viewer && viewer.ViewportHeight > 0 && target.IsVisible)
+        {
+            double y = target.TranslatePoint(new Point(0, 0), viewer).Y;
+            viewer.ScrollToVerticalOffset(Math.Max(0, viewer.VerticalOffset + y - viewer.ViewportHeight * 0.15));
+        }
     }
 
     /// <summary>
@@ -268,19 +466,33 @@ public static class CardSearch
         Panel host = hit.Host;
         if (GetGoTo(host) is { } command && command.CanExecute(hit.Tab)) command.Execute(hit.Tab);
 
-        host.Dispatcher.InvokeAsync(() =>
+        // Once the card is on screen with its rows built: a row picked before the tab built its list would be the card.
+        WhenShown(host, () => hit.Card.IsVisible && !HasUnbuiltRows(hit.Card) ? RowOf(hit.Card, SplitTerms(GetQuery(host))) : null, target =>
         {
-            host.UpdateLayout();
-            if (RowOf(hit.Card, SplitTerms(GetQuery(host))) is not { } target) return;
-            if (host.Parent is ScrollViewer viewer && viewer.ViewportHeight > 0 && target.IsVisible)
-            {
-                double y = target.TranslatePoint(new Point(0, 0), viewer).Y;
-                viewer.ScrollToVerticalOffset(Math.Max(0, viewer.VerticalOffset + y - viewer.ViewportHeight * 0.15));
-            }
+            ScrollTo(host, target);
             Outline(host, target);
             host.SetValue(HighlightRootProperty, target);
             Apply(host, GetQuery(host));
-        }, DispatcherPriority.Loaded);
+            // Shown by a link or by Ask, with no search typed, nothing else would end it.
+            if (string.IsNullOrWhiteSpace(GetQuery(host))) EndAtNextInput(host);
+        });
+    }
+
+    /// <summary>
+    /// An outline shown without a search (a link, Ask) goes at the next click or key press in the window, as
+    /// Edit Game's does (<see cref="FieldHighlight"/>); a search's stays while its words are in the box.
+    /// </summary>
+    private static void EndAtNextInput(Panel host)
+    {
+        if (Window.GetWindow(host) is not { } window || host.GetValue(OutlineProperty) is not Adorner shown) return;
+        void End(object? sender, InputEventArgs e)
+        {
+            window.PreviewMouseDown -= End;
+            window.PreviewKeyDown -= End;
+            if (ReferenceEquals(host.GetValue(OutlineProperty), shown)) ClearOutline(host);
+        }
+        window.PreviewMouseDown += End;
+        window.PreviewKeyDown += End;
     }
 
     /// <summary>
@@ -290,16 +502,30 @@ public static class CardSearch
     internal static FrameworkElement? RowOf(UIElement card, string[] terms)
     {
         if (card is not FrameworkElement fallback) return null;
+        // The row with the most of the words ("Windows Defender Exclusion for Game Files", not the first row that says
+        // "game"); the first of equals. Words outside any row (the card's own title) leave the card itself.
+        var found = new List<(FrameworkElement? Row, HashSet<string> Terms, int Rank)>();
         foreach (TextBlock block in SearchHighlight.VisibleTextBlocks(card))
         {
-            if (SearchHighlight.FindRanges(block.Text, terms).Count == 0) continue;
+            string words = TextOf(block);
+            var hit = terms.Where(t => words.Contains(AsFound(words, t), StringComparison.OrdinalIgnoreCase)).ToList();
+            if (hit.Count == 0) continue;
+            FrameworkElement? row = null;
             for (DependencyObject? up = block; up != null && up != card; up = VisualTreeHelper.GetParent(up))
+                if (up is FrameworkElement r && ItemsControl.ItemsControlFromItemContainer(r) != null) { row = r; break; }
+            int rank = LineRank(words, terms);
+            int at = found.FindIndex(f => ReferenceEquals(f.Row, row));
+            if (at < 0) found.Add((row, new HashSet<string>(hit, StringComparer.OrdinalIgnoreCase), rank));
+            else
             {
-                if (up is FrameworkElement row && ItemsControl.ItemsControlFromItemContainer(row) != null) return row;
+                found[at].Terms.UnionWith(hit);
+                if (rank < found[at].Rank) found[at] = found[at] with { Rank = rank };
             }
-            break;
         }
-        return fallback;
+        if (found.Count == 0) return fallback;
+        // Of rows with as many words, the one that says them as typed ("Enable HDR", not "Enable Auto HDR").
+        var best = found.OrderByDescending(f => f.Terms.Count).ThenBy(f => f.Rank).First();
+        return best.Row ?? fallback;
     }
 
     /// <summary>On the host: the card or row whose words are marked. Null (no result chosen) marks nothing.</summary>
@@ -318,6 +544,9 @@ public static class CardSearch
         (VisualTreeHelper.GetParent(old) as AdornerLayer)?.Remove(old);
         host.ClearValue(OutlineProperty);
     }
+
+    /// <summary>The control outlined on the host now, if any: for dev checks that a link landed.</summary>
+    internal static FrameworkElement? Outlined(DependencyObject host) => (host.GetValue(OutlineProperty) as Adorner)?.AdornedElement as FrameworkElement;
 
     internal static void Outline(DependencyObject host, FrameworkElement target)
     {

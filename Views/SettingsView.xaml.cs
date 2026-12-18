@@ -23,8 +23,6 @@ public partial class SettingsView : UserControl
     private void ControllerCard_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) =>
         ControllerCardViewModel.Instance.SetWatching(e.NewValue is true);
 
-    /// <summary>The page's card search box, for the window's Ctrl+F / Escape handling.</summary>
-    public SearchBox PageSearchBox => SettingsSearchBox;
 
     /// <summary>The panel of the page's sections, which the window's search reads (<see cref="CardSearch"/>).</summary>
     internal System.Windows.Controls.Panel CardsPanel => SettingsCardsPanel;
@@ -37,7 +35,7 @@ public partial class SettingsView : UserControl
     /// 10-second window pauses. Also re-read when the toast shows or hides: a hidden toast can keep
     /// keyboard focus (Undo pressed with Enter), which must not leave the next toast's window paused.
     /// </summary>
-    private void OnUndoToastHoldChanged(object sender, RoutedEventArgs e) => UpdateUndoToastHold(sender);
+    private void OnUndoToastHoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateUndoToastHold(sender);
 
     private void OnUndoToastFocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateUndoToastHold(sender);
 

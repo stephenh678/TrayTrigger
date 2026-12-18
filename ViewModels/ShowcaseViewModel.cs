@@ -55,9 +55,20 @@ public sealed class ShowcaseViewModel : ViewModelBase
 
     /// <summary>
     /// The Showcase is the view on screen (the Library page keeps this up to date). The strip is kept either way, so LT/RT
-    /// in Game Details' side panel go along it only while it shows.
+    /// in Game Details' side panel go along it only while it shows. The banner is read (and looked for online) only while
+    /// it shows, and read again when the Showcase comes back.
     /// </summary>
-    public bool IsShown { get; set; }
+    public bool IsShown
+    {
+        get => _isShown;
+        set
+        {
+            if (_isShown == value) return;
+            _isShown = value;
+            if (value) LoadBannerAsync(_current).LogFailures("Showcase");
+        }
+    }
+    private bool _isShown;
 
     /// <summary>Fullscreen mode's "Show as grid" tile was chosen.</summary>
     public event Action? OpenGridRequested;
@@ -102,7 +113,13 @@ public sealed class ShowcaseViewModel : ViewModelBase
             OnPropertyChanged(nameof(FactsLine));
             (PlayCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (DetailsCommand as RelayCommand)?.RaiseCanExecuteChanged();
-            LoadBannerAsync(value).LogFailures("Showcase");
+            if (_isShown) LoadBannerAsync(value).LogFailures("Showcase");
+            else
+            {
+                // Not on screen: the last game's banner goes, so it doesn't flash up before this one's is read.
+                _bannerRequest++;
+                Banner = null;
+            }
         }
     }
 
@@ -122,7 +139,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
     /// </summary>
     public void RefreshBanner(GameCardViewModel card)
     {
-        if (ReferenceEquals(card, _current)) LoadBannerAsync(card).LogFailures("Showcase");
+        if (_isShown && ReferenceEquals(card, _current)) LoadBannerAsync(card).LogFailures("Showcase");
     }
 
     /// <summary>Where the game comes from and its categories: "Steam · Action · RPG".</summary>
@@ -294,6 +311,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
     {
         if (!_bannersReleased) return Task.CompletedTask;
         _bannersReleased = false;
+        if (!_isShown) return Task.CompletedTask; // read when the Showcase shows
         var load = LoadBannerAsync(_current);
         load.LogFailures("Showcase");
         return load;

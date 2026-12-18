@@ -180,11 +180,6 @@
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsGameProfilesTab}"/>
             </StackPanel>
         </Border>
-        <!-- Card search (Views/CardSearch, Views/SearchBox), as on Settings and About: a dropdown of matching
-             cards from every tab, and the text stays as you switch tabs (SystemViewModel.SystemSearchText). -->
-        <views:SearchBox x:Name="SystemSearchBox" Grid.Column="1" HorizontalAlignment="Left" Margin="12,0,0,0"
-                         Text="{Binding SystemSearchText}" Placeholder="Search system..." ResultsHost="{Binding ElementName=SystemCardsPanel}"
-                         NoResultsHint="Search everything (Ctrl+K) looks in every page."/>
         </Grid>
 
         <!-- 3. CONTENT AREA -->
@@ -342,7 +337,7 @@
                                             <DockPanel LastChildFill="True">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                                                             Visibility="{Binding HasDriverCheck, Converter={StaticResource BoolToVis}}">
-                                                    <Button Content="Get Driver" Command="{Binding GetDriverCommand}"
+                                                    <Button Content="Get Driver" Command="{Binding OpenDriverPageCommand}"
                                                             Visibility="{Binding ShowGetDriver, Converter={StaticResource BoolToVis}}"
                                                             Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
                                                     <Button Content="{Binding CheckButtonText}" Command="{Binding CheckDriverCommand}"
@@ -727,7 +722,7 @@
                 <StackPanel Visibility="{Binding ShowTweaksSection, Converter={StaticResource BoolToVis}}"
                             views:CardSearch.Tab="{x:Static vm:SystemSubSection.PerformanceTweaks}" views:CardSearch.TabLabel="Performance Tweaks">
                     <!-- Section header, on every tab. Refresh here re-reads every tweak and re-runs Stutter Check. -->
-                    <Border Margin="0,2,0,8" views:CardSearch.IsHeader="True">
+                    <Border x:Name="TweaksHeaderBar" Margin="0,2,0,8" views:CardSearch.IsHeader="True">
                         <DockPanel LastChildFill="True">
                             <Button DockPanel.Dock="Right" Style="{StaticResource ModernOutlineButton}" Content="Refresh"
                                     Command="{Binding RunStutterCheckCommand}"
@@ -1038,7 +1033,7 @@
         </ScrollViewer>
 
         <!-- Floating Non-Blocking Busy Toast (shown while Apply Preset / Put Back Preset runs) -->
-        <Border Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsApplyingTweaks, Converter={StaticResource BoolToVis}}">
+        <views:FloatingSurface Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsApplyingTweaks, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center">
                     <Border.RenderTransform>
@@ -1058,7 +1053,7 @@
                 </Border>
                 <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding BusyToastMessage}" Margin="0"/>
             </StackPanel>
-        </Border>
+        </views:FloatingSurface>
 
         <!-- 4. STATUS BAR -->
         <DockPanel Grid.Row="3" Margin="0,10,0,0">

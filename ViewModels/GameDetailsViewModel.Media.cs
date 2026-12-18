@@ -110,7 +110,7 @@ public partial class GameDetailsViewModel
     }
 
     /// <summary>The copy on show was saved before the page showed media as it does now, so it may lack it.</summary>
-    private bool IsMediaOutdated => _details != null && _details.DataVersion < SteamAppDetails.CurrentDataVersion;
+    private bool IsMediaOutdated => _details != null && _details.DataVersion < SteamAppDetails.MediaDataVersion;
 
     /// <summary>
     /// Opening the tab on a copy saved before the Media tab asks Steam for it then, the player's own request: the page's

@@ -96,8 +96,43 @@ public partial class GameEditViewModel
     {
         SteamAppId, PreLaunchScript, PostExitScript, PreLaunchTimeout, CpuCoresDelay, Title,
         // Where a link from elsewhere in the app lands (ShowField): the setting itself, or the card that holds the area.
-        LaunchHotkey, RunOptionsCard, ProfileCard, DlssCard, DisplayCard, ScriptsCard
+        LaunchHotkey, RunOptionsCard, ProfileCard, DlssCard, DisplayCard, ScriptsCard,
+        CpuCores, Hdr, Monitor, KeepMouse, SoundOutput,
+        IdentityCard, Hidden, ArtworkCard, HowItStartsCard, CloseLauncher, RunAsAdmin, AutoHdr,
+        SteamBadge, SteamClient, MainDisplay, ScriptOptionsCard
     }
+
+    /// <summary>
+    /// Where a link that names a game setting lands (Smart Search's Show setting): the word it uses for the setting, to
+    /// the field or card that holds it. Null for a word that names none, which opens Edit Game at its first tab.
+    /// </summary>
+    public static EditField? LandingFor(string? key) => key?.ToLowerInvariant() switch
+    {
+        "identity" => EditField.IdentityCard,
+        "hidden" => EditField.Hidden,
+        "artwork" => EditField.ArtworkCard,
+        "howitstarts" => EditField.HowItStartsCard,
+        "closelauncher" => EditField.CloseLauncher,
+        "launch" or "run" => EditField.RunOptionsCard,
+        "admin" => EditField.RunAsAdmin,
+        "hotkey" => EditField.LaunchHotkey,
+        "performance" or "profile" => EditField.ProfileCard,
+        "cores" => EditField.CpuCores,
+        "hdr" => EditField.Hdr,
+        "autohdr" => EditField.AutoHdr,
+        "dlss" => EditField.DlssCard,
+        "display" => EditField.DisplayCard,
+        "monitor" => EditField.Monitor,
+        "mouse" => EditField.KeepMouse,
+        "sound" => EditField.SoundOutput,
+        "scripts" => EditField.ScriptsCard,
+        "scriptoptions" => EditField.ScriptOptionsCard,
+        "badge" => EditField.SteamBadge,
+        "steamclient" => EditField.SteamClient,
+        "maindisplay" => EditField.MainDisplay,
+        "appid" or "steam" => EditField.SteamAppId,
+        _ => null,
+    };
 
     /// <summary>A field a link asked to be shown (<see cref="ShowField"/>), until the panel has brought it on screen.</summary>
     private EditField? _fieldToShow;
@@ -133,11 +168,12 @@ public partial class GameEditViewModel
 
     internal static GameEditSection SectionOf(EditField field) => field switch
     {
-        EditField.SteamAppId or EditField.Title => GameEditSection.Identity,
+        EditField.SteamAppId or EditField.Title or EditField.IdentityCard or EditField.Hidden or EditField.SteamBadge => GameEditSection.Identity,
+        EditField.ArtworkCard => GameEditSection.Artwork,
         EditField.CpuCoresDelay => GameEditSection.Performance,
-        EditField.LaunchHotkey or EditField.RunOptionsCard => GameEditSection.Launch,
-        EditField.ProfileCard or EditField.DlssCard => GameEditSection.Performance,
-        EditField.DisplayCard => GameEditSection.Display,
+        EditField.LaunchHotkey or EditField.RunOptionsCard or EditField.HowItStartsCard or EditField.CloseLauncher or EditField.RunAsAdmin or EditField.SteamClient => GameEditSection.Launch,
+        EditField.ProfileCard or EditField.DlssCard or EditField.CpuCores or EditField.Hdr or EditField.AutoHdr => GameEditSection.Performance,
+        EditField.DisplayCard or EditField.Monitor or EditField.KeepMouse or EditField.SoundOutput or EditField.MainDisplay => GameEditSection.Display,
         _ => GameEditSection.Scripts
     };
 

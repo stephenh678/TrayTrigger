@@ -1,5 +1,7 @@
 # Frame Cap Just Under Your Refresh Rate (profile)
 
+A frame cap (frame rate limit) stops a game drawing more frames per second than a set number. Your refresh rate is how many times per second your display shows a new picture (60, 144 or 240 Hz, say).
+
 ## What it changes
 
 Caps the frame rate a little under the primary display's refresh rate while you play, then removes the cap when the last game exits. For a G-SYNC or FreeSync monitor.

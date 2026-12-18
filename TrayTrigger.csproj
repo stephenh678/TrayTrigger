@@ -9,7 +9,7 @@
     <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
     <AssemblyName>TrayTrigger</AssemblyName>
     <RootNamespace>TrayTrigger</RootNamespace>
-    <Version>2.2.0</Version>
+    <Version>2.3.0-beta.1</Version>
     <Authors>stephenh678</Authors>
     <Product>TrayTrigger</Product>
     <Description>Windows system tray game launcher with Steam integration, per-game performance profiles, live hardware telemetry, and verified one-click performance tweaks.</Description>
@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="System.Management" Version="10.0.11" />
   </ItemGroup>
@@ -67,8 +69,20 @@
     <!-- In-app "Learn more" help topics. Help\tweaks\hags.md becomes the embedded resource
          TrayTrigger.Help.tweaks.hags.md, addressed by HelpContentService as "tweaks/hags". -->
     <EmbeddedResource Include="Help\**\*.md" />
+    <!-- Smart Search's two models ship beside the exe, in Models\ask and Models\ask-mt. They aren't in git: .ask-model
+         (gitignored) holds them, filled and checked by tools/Get-AskModels.ps1. Without them a build still runs, and
+         Smart Search turns itself off; a release publish passes -p:RequireAskModels=true, so it fails instead. -->
+    <None Include=".ask-model\model_quantized.onnx;.ask-model\model_quantized.onnx_data;.ask-model\vocab.txt;.ask-model\dense.safetensors;.ask-model\LICENSE.txt" Condition="Exists('.ask-model\model_quantized.onnx')"
+          Link="Models\ask\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include=".ask-model\mt\model_quantized.onnx;.ask-model\mt\model_quantized.onnx_data;.ask-model\mt\vocab.txt;.ask-model\mt\dense.safetensors;.ask-model\mt\LICENSE.txt" Condition="Exists('.ask-model\mt\model_quantized.onnx')"
+          Link="Models\ask-mt\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- The "What's new" popup shows the running version's section of this file. -->
     <EmbeddedResource Include="WhatsNew.md" LogicalName="WhatsNew.md" />
+    <EmbeddedResource Include="Services\Ask\AskQuestions.txt" LogicalName="AskQuestions.txt" />
+    <!-- Help's passages and the phrasings, read ahead of time by the larger model the matching model is aligned to
+         (the Debug build's screenshot-ask-vectors mode). Without it the matching model reads them itself. -->
+    <EmbeddedResource Include="Services\Ask\AskStoredVectors.bin" LogicalName="AskStoredVectors.bin" Condition="Exists('Services\Ask\AskStoredVectors.bin')" />
+    <EmbeddedResource Include="Services\Ask\AskQuestions.Settings.txt" LogicalName="AskQuestions.Settings.txt" />
     <!-- Beside the exe in publish\bin, so the portable zip carries the bundled code's notices (the installer adds it too). -->
     <None Include="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
     <!-- The trailer page's player (Services/TrailerPage.cs): hls.js 1.7.4 from npm, Apache-2.0, with its licence. -->
@@ -93,5 +107,26 @@
          constructor, LibraryViewModel.ConfirmBatchRemove) without making them public API. -->
     <InternalsVisibleTo Include="TrayTrigger.Tests" />
   </ItemGroup>
+
+  <!-- ONNX Runtime's two DLLs stay beside the exe, not inside it. Bundled, they were unpacked to %TEMP% and loaded only when
+       Smart Search first opened, so a temp cleanup in between removed them and Windows loaded its own, older onnxruntime.dll
+       from System32 instead ("does not support API version"): the models failed until TrayTrigger restarted. -->
+  <Target Name="KeepOnnxRuntimeBesideExe" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'onnxruntime.dll' Or '%(Filename)%(Extension)' == 'onnxruntime_providers_shared.dll'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <!-- ONNX Runtime's package puts its import libraries (.lib) beside the exe on publish; the app never uses them. -->
+  <Target Name="DropOnnxImportLibraries" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)onnxruntime.lib;$(PublishDir)onnxruntime_providers_azure.lib;$(PublishDir)onnxruntime_providers_shared.lib" />
+  </Target>
+  <!-- A release must carry Smart Search's models: run tools/Get-AskModels.ps1 first. -->
+  <Target Name="RequireAskModels" BeforeTargets="Build" Condition="'$(RequireAskModels)' == 'true'">
+    <Error Condition="!Exists('.ask-model\model_quantized.onnx_data') Or !Exists('.ask-model\mt\model_quantized.onnx_data')"
+           Text="Smart Search's models aren't in .ask-model. Run tools/Get-AskModels.ps1 before publishing a release." />
+  </Target>
 
 </Project>

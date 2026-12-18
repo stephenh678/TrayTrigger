@@ -25,6 +25,10 @@ Dropping a game folder or exe onto the Library, or using "Add Folder", also reco
 
 How each launcher is started, and how to keep it out of the way, is under How a game is launched.
 
+## Xbox and PC Game Pass games
+
+Games installed from the Xbox app or PC Game Pass are found from Windows' Gaming Services records when the Xbox / PC Game Pass integration is on. They start through Windows without opening the Xbox app. Their exe can't run outside its package, so Convert to Local Game isn't offered for them. Only current (GDK) titles are found, not older Microsoft Store games that never moved to that format.
+
 ## Scan Locations
 
 - Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.

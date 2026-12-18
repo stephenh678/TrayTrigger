@@ -38,7 +38,7 @@ public sealed class GpuCardViewModel : ViewModelBase
         _loadFind = loadFind;
         _saveFind = saveFind;
         CheckDriverCommand = new AsyncRelayCommand(CheckDriverAsync, () => CheckState != DriverCheckState.Checking);
-        GetDriverCommand = new RelayCommand(() => HelpCommands.OpenUrl.Execute(_latestDriverUrl ?? NvidiaDriverService.DriversPageUrl));
+        OpenDriverPageCommand = new RelayCommand(() => HelpCommands.OpenUrl.Execute(_latestDriverUrl ?? NvidiaDriverService.DriversPageUrl));
         ShowSavedFind();
     }
 
@@ -196,7 +196,7 @@ public sealed class GpuCardViewModel : ViewModelBase
     };
 
     public ICommand CheckDriverCommand { get; }
-    public ICommand GetDriverCommand { get; }
+    public ICommand OpenDriverPageCommand { get; }
 
     private DriverCheckState _checkState;
     public DriverCheckState CheckState

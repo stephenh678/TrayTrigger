@@ -65,16 +65,20 @@ public class DlssOverlayRestoreTests
     }
 
     /// <summary>
-    /// The prior is taken, not copied: a second untick after the switch has already been put back
-    /// must not write a stale value over whatever is there now.
+    /// Building the put-back keeps the record (a declined administrator prompt must not lose it); it is let go once the
+    /// values are back, so a second untick then doesn't write a stale value over whatever is there now.
     /// </summary>
     [Fact]
-    public void ThePriorIsConsumed_SoASecondRestoreDoesNotRepeatIt()
+    public void ThePriorIsKeptUntilPutBack_ThenForgotten()
     {
         var (tweaks, settings) = New();
         settings.TweakPriorState["dlss_indicator"] = "1024";
 
         Assert.Equal(1024, tweaks.RestoreNgxValue("dlss_indicator", "ShowDlssIndicator").Value);
+        Assert.Equal(1024, tweaks.RestoreNgxValue("dlss_indicator", "ShowDlssIndicator").Value);
+
+        tweaks.ForgetNgxPriors();
+
         Assert.True(tweaks.RestoreNgxValue("dlss_indicator", "ShowDlssIndicator").Delete);
         Assert.DoesNotContain("dlss_indicator", settings.TweakPriorState.Keys);
     }

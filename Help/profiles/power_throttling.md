@@ -1,5 +1,7 @@
 # Exempt the Game From Power Throttling (profile)
 
+Power throttling is how Windows saves power on programs it thinks are in the background: it runs them on slower, more efficient cores or speeds (Microsoft calls this EcoQoS).
+
 ## What it changes
 
 Opts the game's process out of Windows' power throttling (EcoQoS), and out of Windows 11 ignoring its timer requests while its window is hidden. Applied as soon as TrayTrigger has found the game's process.

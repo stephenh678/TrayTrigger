@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -28,6 +29,32 @@ public class TraySearchTests
     [InlineData("   ")]
     public void EmptyQuery_ListsNothing(string? query) => Assert.Empty(Names(query));
 
+    /// <summary>
+    /// The Library, Tools and Activity filters match as every search does: every word somewhere in the fields, so
+    /// "cyberpunk rpg" keeps Cyberpunk 2077 in RPG, and an empty filter keeps everything.
+    /// </summary>
+    [Fact]
+    public void Filters_KeepWhatHasEveryWord_AnywhereInItsFields()
+    {
+        Assert.True(TraySearch.HasEveryWord("cyberpunk rpg", "Cyberpunk 2077", "RPG", @"C:\Games\cp.exe"));
+        Assert.True(TraySearch.HasEveryWord("games cp", "Cyberpunk 2077", "RPG", @"C:\Games\cp.exe"));
+        Assert.False(TraySearch.HasEveryWord("cyberpunk shooter", "Cyberpunk 2077", "RPG", @"C:\Games\cp.exe"));
+        Assert.True(TraySearch.HasEveryWord("  ", "anything"));
+    }
+
+    /// <summary>The three filters use the one reading of words (SearchQuery), not a phrase search of their own.</summary>
+    [Fact]
+    public void Filters_UseTheOneMatch()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
+        foreach (string file in new[] { "ViewModels/LibraryViewModel.Categories.cs", "Services/ToolCatalog.cs", "ViewModels/ActivityViewModel.cs" })
+        {
+            string code = File.ReadAllText(Path.Combine(dir!.FullName, file));
+            Assert.True(code.Contains("TraySearch.HasEveryWord(") || code.Contains("SearchQuery.Parse(") || code.Contains("_searchQuery.Matches("), file);
+        }
+    }
+
     [Fact]
     public void NameStartsWith_ComesBeforeContains_ThenCategory()
     {
@@ -40,6 +67,16 @@ public class TraySearchTests
     {
         // "rogue" is only in categories.
         Assert.Equal(new[] { "Dead Cells", "Hades", "Hades II" }, Names("rogue"));
+    }
+
+    /// <summary>As Search everything matches (docs/search-standard.md): every word in the name or the category, in any order.</summary>
+    [Fact]
+    public void EveryWord_IsInTheNameOrTheCategory()
+    {
+        Assert.Equal(new[] { "Hades", "Hades II" }, Names("hades rogue"));
+        Assert.Equal(new[] { "Hades", "Hades II" }, Names("rogue hades"));
+        Assert.Equal(new[] { "Shadow of the Tomb Raider" }, Names("tomb shadow"));
+        Assert.Empty(Names("hades shooter"));
     }
 
     [Fact]

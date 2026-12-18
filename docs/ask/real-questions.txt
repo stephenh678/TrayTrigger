@@ -1,0 +1,124 @@
+# Real-world wordings for Smart Search (collected 2026-12-14)
+#
+# Post titles and questions people wrote on Reddit and forums about problems TrayTrigger addresses, shortened or
+# paraphrased (no usernames, no post text). Each line: wording | what Smart Search should offer first | source.
+# "not covered" means TrayTrigger has no answer for it today.
+#
+# Two halves, alternating by topic, so one can measure what the other teaches:
+#   [measure]  never copied into AskQuestions*.txt or Help; only run before and after a change.
+#   [examples] may be used as patterns when writing questions for Smart Search.
+# Keep them apart, or the measure only checks our own homework.
+
+[measure]
+
+# Mouse
+mouse feels floaty in games | Mouse acceleration (enhanced pointer precision) off | https://forums.blurbusters.com/viewtopic.php?p=124453
+aiming feels slow weird and inconsistent | Mouse acceleration (enhanced pointer precision) off | https://www.reddit.com/r/FPSAimTrainer/comments/kjn9un/
+should enhance pointer precision be on or off | Mouse acceleration (enhanced pointer precision) off | https://www.reddit.com/r/vfx/comments/1coxktr/
+my aim feels off | Mouse acceleration (enhanced pointer precision) off | https://www.reddit.com/r/OverwatchUniversity/comments/1tv2ool/
+
+# Notifications while playing
+notifications pop up while i'm gaming in fullscreen | Do not disturb while playing on | https://www.reddit.com/r/Windows10/comments/8uzmcl/
+notification banners during fullscreen | Do not disturb while playing on | https://www.reddit.com/r/WindowsHelp/comments/14xj2y5/
+teams popups kill my fullscreen game | Do not disturb while playing on | https://www.reddit.com/r/MicrosoftTeams/comments/1hliy3l/
+
+# Game uses the wrong GPU
+game keeps using integrated graphics instead of nvidia | Windows high-performance GPU preference on | https://www.reddit.com/r/GlobalOffensive/comments/13a44j7/
+why is my laptop using the integrated gpu | Windows high-performance GPU preference on | https://www.reddit.com/r/techsupport/comments/1kxn6xj/
+my game is using integrated gpu not nvidia gpu | Windows high-performance GPU preference on | https://www.reddit.com/r/AcerNitro/comments/1ggli7d/
+
+# Background recording
+game bar background recording fps drop | Game Bar captures and background recording off | https://www.howtogeek.com/284559/
+does game dvr slow down my games | Game Bar captures and background recording off | https://news.xbox.com/en-us/2016/10/14/tips-on-windows-10-and-game-dvr-optimization
+
+# Game Mode
+should game mode be on or off | Windows Game Mode (answer: what it does, how it's set) | https://www.reddit.com/r/pcmasterrace/comments/1mz5pba/
+is game mode worth it in windows 11 | Windows Game Mode (answer) | https://www.reddit.com/r/Windows11/comments/1pfmy0v/
+do you keep game mode on | Windows Game Mode (answer) | https://www.reddit.com/r/aoe2/comments/1xex3nt/
+
+# Shader compilation
+shader compilation stutter the first time i play | Keep the DirectX shader cache on / NVIDIA shader cache: unlimited | https://www.reddit.com/r/pcgaming/comments/11d9qnv/
+games recompile shaders after every driver update | Keep the DirectX shader cache on (answer) | https://www.reddit.com/r/pcmasterrace/comments/1x2c7ll/
+why does shader caching cause stutter | Keep the DirectX shader cache on (answer) | https://www.reddit.com/r/AMDHelp/comments/1ba20ch/
+
+# Sound device
+game audio comes out of my monitor instead of headphones | Sound comes out of the wrong device (problem) / game's sound device | https://www.reddit.com/r/techsupport/comments/1i5jf5h/
+sound coming from monitor but not headphones | Sound comes out of the wrong device (problem) | https://www.reddit.com/r/techsupport/comments/ka5cww/
+sound goes back to the tv when the game goes fullscreen | Sound comes out of the wrong device (problem) | https://forums.tomshardware.com/threads/hdmi-problems-with-default-audio-and-headphones-while-gaming-fullscreen.2664045
+
+# Launching
+clicking play and nothing happens | My game won't start (problem) | https://www.reddit.com/r/TwoPointCampus/comments/wkacft/
+my pc suddenly won't launch any games | My game won't start (problem) | https://www.reddit.com/r/techsupport/comments/1566kal/
+
+# Drivers
+how do i know if my nvidia driver is up to date | Is my driver up to date (answer) | https://www.reddit.com/r/pcmasterrace/comments/1hydj1m/
+check for nvidia driver updates without geforce experience | Is my driver up to date (answer) | https://www.reddit.com/r/pcmasterrace/comments/15ek9hi/
+
+# Power plan
+does the power plan do anything for gaming | "Ultimate Plan - TrayTrigger" power plan (answer) | https://www.reddit.com/r/pcmasterrace/comments/1tein59/
+should i switch to ultimate performance | "Ultimate Plan - TrayTrigger" power plan (answer) | https://www.reddit.com/r/pcmasterrace/comments/znvcdo/
+
+# Not covered
+monitor flickering and going black in fullscreen | not covered (MPO is a partial match) | https://www.reddit.com/r/techsupport/comments/1m5fysv/
+sudden fps loss with low gpu and cpu usage | not covered (Stutter Check is the nearest) | https://www.reddit.com/r/pcmasterrace/comments/1spf06q/
+
+
+[examples]
+
+# Sticky keys
+sticky keys popup interrupts my game | Sticky, filter, and toggle keys shortcuts off | https://www.reddit.com/r/windows/comments/1d1551n/
+pressing shift a lot triggers sticky keys | Sticky, filter, and toggle keys shortcuts off | https://www.reddit.com/r/diablo4/comments/13rsmeg/
+how do i disable sticky keys entirely | Sticky, filter, and toggle keys shortcuts off | https://www.reddit.com/r/windows/comments/1d1551n/
+
+# Stutter
+games are stuttering and i'm tired of it | My game stutters (problem) / Stutter Check | https://www.reddit.com/r/pchelp/comments/1kf11ec/
+micro stutters in almost every game after a windows update | My game stutters (problem) / Stutter Check | https://www.reddit.com/r/pchelp/comments/1vg7pe3/
+stutters every few seconds in games | My game stutters (problem) / Stutter Check | https://www.reddit.com/r/DestinyTechSupport/comments/uxhrgk/
+games stutter only in full screen | My game stutters (problem); Optimizations for windowed games | https://www.reddit.com/r/pchelp/comments/1r3o5t2/
+
+# HAGS
+should i turn on hardware accelerated gpu scheduling | Hardware-Accelerated GPU Scheduling (HAGS) (answer) | https://www.pcworld.com/article/2339130/
+gpu scheduling on or off | Hardware-Accelerated GPU Scheduling (HAGS) (answer) | https://forums.tomshardware.com/threads/hardware-accelerated-gpu-scheduling-on-or-off.3858665
+
+# HDR
+hdr looks washed out in windows 11 | Enable HDR / Enable Auto HDR (answer) | https://www.reddit.com/r/Windows11/comments/1fdjvb0/
+should i only turn hdr on when a game supports it | Enable HDR (profile: on while playing) | https://www.reddit.com/r/OLED_Gaming/comments/1q6uhlc/
+tired of toggling windows hdr by hand | Enable HDR (profile) / hdr on for {game} | https://www.reddit.com/r/OLED_Gaming/comments/1x6s8dc/
+windows hdr vs auto hdr confused | Enable Auto HDR (answer) | https://www.reddit.com/r/OLED_Gaming/comments/1dh0ib2/
+
+# Flicker / overlays
+flickering in apps and games on windows 11 | Multiplane overlay (MPO) off | https://www.reddit.com/r/nvidia/comments/1f6umfk/
+input lag and micro stutters on a high end pc | Multiplane overlay (MPO) off / My game stutters (problem) | https://www.reddit.com/r/buildapc/comments/1x5cax6/
+
+# Input lag and tearing
+how to reduce input delay for better aim | Frame cap just under your refresh rate; Mouse acceleration off | https://www.reddit.com/r/FPSAimTrainer/comments/1snu94r/
+can i cap fps at 140 on a 144hz monitor | Frame cap just under your refresh rate | https://www.reddit.com/r/nvidia/comments/iiyyq0/
+screen tearing even with fps capped | Variable refresh rate for windowed games; Frame cap | https://www.reddit.com/r/computers/comments/1cah439/
+
+# Defender
+game takes minutes to launch exclude folder from defender | Windows Defender exclusion for game files on | https://www.reddit.com/r/Smite/comments/4wf87t/
+windows defender is killing my load times | Windows Defender exclusion for game files on | https://www.reddit.com/r/FalloutMods/comments/fdvzfq/
+
+# Tools with games
+run afterburner and discord with my game | Tools that start with a game (Tools / a game's Tools) | https://www.reddit.com/r/discordapp/comments/g8fbtt/
+game stutters while discord is open | not covered (Stutter Check may point at it) | https://www.reddit.com/r/discordapp/comments/1oyejow/
+
+# Controller
+xbox controller not working on pc | My controller doesn't work (problem) | https://www.reddit.com/r/XboxSeriesX/comments/jrpg82/
+controller connects but doesn't give inputs | My controller doesn't work (problem) | https://www.reddit.com/r/XboxController/comments/1kdqcat/
+
+# One library
+app to put steam epic and xbox games in one library | Find Steam / Epic / Xbox games (Library) | https://www.reddit.com/r/gamingsuggestions/comments/1n44wow/
+launcher that centralizes all my game lists | Find Steam / Epic / Xbox games (Library) | https://www.reddit.com/r/gaming/comments/18xt0gn/
+
+# Play time
+how many hours have i played in the last two weeks | how long this week / play stats (answer) | https://www.reddit.com/r/Steam/comments/1kxch2v/
+see total hours played for a game | how long {game} all time (answer) | https://www.reddit.com/r/EpicGamesPC/comments/128p1ff/
+
+# DLSS
+dlss override for every game | NVIDIA DLSS override (card) | https://www.reddit.com/r/nvidia/comments/1ilqm8l/
+which dlss version is my game using | NVIDIA DLSS indicator (show the overlays) | https://www.reddit.com/r/nvidia/comments/1j0231p/
+
+# Not covered
+controller stopped being recognized after update | not covered beyond the controller problem | https://www.reddit.com/r/XboxController/comments/1s02gtc/
+stutters only when on wi-fi | not covered | https://www.reddit.com/r/techsupport/comments/1xis4jo/

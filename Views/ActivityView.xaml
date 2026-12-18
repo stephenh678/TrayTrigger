@@ -144,7 +144,7 @@
         </DockPanel>
 
         <!-- 3. Search, how long to keep, and Clear history: the Library's search-and-sort bar, so the two pages read alike. -->
-        <Grid Grid.Row="2" Margin="0,0,0,14">
+        <Grid x:Name="HistoryBar" Grid.Row="2" Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="150"/>

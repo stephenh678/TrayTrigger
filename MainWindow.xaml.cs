@@ -54,8 +54,10 @@ public partial class MainWindow : Window
         SearchOverlay.Recent = RecentGlobalGroups;
         SearchOverlay.ClearRecent = ClearRecentSearches;
         SearchOverlay.Acted = RememberChoice;
+        SearchOverlay.Forget = ForgetRecentSearch;
         // A search left open when the window goes to the tray isn't there when it comes back.
-        IsVisibleChanged += (_, _) => { if (!IsVisible) SearchOverlay.Close(restoreFocus: false); };
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { SearchOverlay.Close(restoreFocus: false); AskPanel.Close(restoreFocus: false); } };
+        InitializeAsk();
 
         // "Today" and "Yesterday" under a card are worked out when the card is built, so a window left
         // in the tray overnight would still say "Today". Re-read them when the window comes back or is
@@ -405,12 +407,14 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
-        // Ctrl+K is the window's search, from any page (Ctrl+F stays each page's own box). Not while a hotkey
+        // Ctrl+K is the window's search, from any page (Ctrl+F is a list's own filter on Library, Tools and Activity, and the
+        // window's search on Settings, System and About, which have no box of their own). Not while a hotkey
         // is being recorded: that box is waiting to hear exactly this chord.
         if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && !FocusIsInHotkeyBox())
         {
             if (SearchOverlay.IsOpen) SearchOverlay.FocusBox();
-            else OpenGlobalSearch();
+            else if (AskPanel.IsOpen) AskPanel.FocusBox();
+            else OpenAskOrSearch();
             e.Handled = true;
             return;
         }
@@ -432,11 +436,11 @@ public partial class MainWindow : Window
             // before would be missed as a search to clear, and come back by itself.
             SearchBox.WithCursor?.SearchNow();
         }
-        if (CurrentPageSearchBox is { } pageSearch)
+        if (IsCardPage)
         {
-            if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+            if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && !FocusIsInHotkeyBox())
             {
-                pageSearch.FocusBox();
+                OpenAskOrSearch();
                 e.Handled = true;
             }
             return;
@@ -550,14 +554,33 @@ public partial class MainWindow : Window
     internal void SetGlobalSearchText(string text) => SearchOverlay.SetQuery(text);
 #endif
 
-    private void OnSearchButtonClick(object sender, RoutedEventArgs e) => OpenGlobalSearch();
+    private void OnSearchButtonClick(object sender, RoutedEventArgs e) => OpenAskOrSearch();
 
     /// <summary>Opens the window's search over the page on screen.</summary>
     internal void OpenGlobalSearch(string? query = null)
     {
         RealizeSearchPages();
+        LoadSearchData();
         SearchOverlay.Open();
         if (query != null) SearchOverlay.SetQuery(query);
+    }
+
+    /// <summary>
+    /// System's tweaks are read when its page is first opened; search needs them before that, so they are read as a search
+    /// opens. Once read, an open search lists again and Smart Search takes them.
+    /// </summary>
+    internal void LoadSearchData()
+    {
+        if (_viewModel.SystemVM.Tweaks.Count > 0) return;
+        var load = _viewModel.SystemVM.LoadTweaksAsync();
+        load.LogFailures("Search");
+        load.ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+        {
+            SearchOverlay.Requery();
+            _askHost?.Refresh();
+            _askEngine?.Reload();
+        }), System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion,
+            System.Threading.Tasks.TaskScheduler.Default);
     }
 
     private bool _searchPagesRealized;
@@ -595,7 +618,8 @@ public partial class MainWindow : Window
         system: SystemPage.CardsPanel,
         about: AboutPage.CardsPanel,
         activityMatches: _viewModel.ActivityVM.CountMatches(query),
-        playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)));
+        playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)),
+        help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))));
 
 #if DEBUG
     /// <summary>For dev checks: what the search lists for a query, and where choosing the first line of each group lands.</summary>
@@ -605,6 +629,25 @@ public partial class MainWindow : Window
         RealizeSearchPages();
         lines.Add($"pages laid out in {_searchPagesLayoutMs} ms");
         var timer = System.Diagnostics.Stopwatch.StartNew();
+        LoadSearchData();
+        WaitFor(() => _viewModel.SystemVM.Tweaks.Count > 0, TimeSpan.FromSeconds(10));
+        lines.Add($"tweaks read in {timer.ElapsedMilliseconds} ms");
+        // Several queries in one run, separated by "||": each listed in turn.
+        if (query.Contains("||", StringComparison.Ordinal))
+        {
+            foreach (string one in query.Split("||", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                lines.Add("Q: " + one);
+                foreach (var group in RunGlobalSearch(one))
+                {
+                    lines.Add($"  [{group.Name}]");
+                    foreach (var hit in group.Hits)
+                        lines.Add($"    {hit.Kind}: {hit.Title} | {hit.Detail}" + (hit.Snippet.Length > 0 ? $" | {hit.Snippet}" : string.Empty));
+                }
+            }
+            return lines;
+        }
+        timer.Restart();
         var groups = RunGlobalSearch(query);
         lines.Add($"search ran in {timer.ElapsedMilliseconds} ms");
         foreach (var group in groups)
@@ -631,29 +674,32 @@ public partial class MainWindow : Window
     /// everything does. The caller has already put Settings on screen on the card's tab. A heading that is no
     /// longer found leaves the tab as it is.
     /// </summary>
-    private void ShowSettingsCard(string title)
-    {
-        RealizeSearchPages();
-        var hit = CardSearch.Find(SettingsPage.CardsPanel, title).FirstOrDefault(h => h.Title == title);
-        if (hit == null)
-        {
-            LoggingService.Warn("MainWindow", $"The Settings card '{title}' was not found to show.");
-            return;
-        }
-        CardSearch.GoTo(hit);
-    }
+    internal void ShowSettingsCard(string title) => ShowCard(SettingsPage.CardsPanel, "Settings", title);
+
+    internal void ShowAboutCard(string title) => ShowCard(AboutPage.CardsPanel, "About", title);
 
     /// <summary>A System page card by its heading, as Search everything shows it: its tab, scrolled to, outlined.</summary>
-    private void ShowSystemCard(string title)
+    internal void ShowSystemCard(string title) => ShowCard(SystemPage.CardsPanel, "System", title);
+
+    /// <summary>
+    /// A card by its heading, as Search everything shows it. A card not shown yet (System's hardware cards while the
+    /// first read runs) is waited for, as a link waits for a row (<see cref="CardSearch.WhenShown"/>).
+    /// </summary>
+    private void ShowCard(System.Windows.Controls.Panel panel, string page, string title)
     {
         RealizeSearchPages();
-        var hit = CardSearch.Find(SystemPage.CardsPanel, title).FirstOrDefault(h => h.Title == title);
-        if (hit == null)
+        CardHit? Hit() => CardSearch.Find(panel, title).FirstOrDefault(h => h.Title == title);
+        if (Hit() is { } hit)
         {
-            LoggingService.Warn("MainWindow", $"The System card '{title}' was not found to show.");
+            CardSearch.GoTo(hit);
             return;
         }
-        CardSearch.GoTo(hit);
+        // Once the card is there (its data read), on whichever tab, with its page on screen: GoTo opens the tab and waits for it.
+        CardSearch.WhenShown(panel, () => Hit() != null ? panel : null, _ =>
+        {
+            if (Hit() is { } shown) CardSearch.GoTo(shown);
+        });
+        LoggingService.Verbose("MainWindow", $"The {page} card '{title}' isn't shown yet; waiting for it.");
     }
 
     /// <summary>What Search everything lists while its box is empty: the last results chosen that are still there, or nothing when the list is off.</summary>
@@ -685,6 +731,9 @@ public partial class MainWindow : Window
             case nameof(GlobalHitKind.Setting): return RecentCard(GlobalHitKind.Setting, SettingsPage.CardsPanel, choice.Key);
             case nameof(GlobalHitKind.System): return RecentCard(GlobalHitKind.System, SystemPage.CardsPanel, choice.Key);
             case nameof(GlobalHitKind.About): return RecentCard(GlobalHitKind.About, AboutPage.CardsPanel, choice.Key);
+            case nameof(GlobalHitKind.Help):
+                return _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => (Group: g, Topic: t))).FirstOrDefault(x => x.Topic.Id == choice.Key) is { Topic: not null } help
+                    ? new GlobalHit(GlobalHitKind.Help, help.Topic.Title, "Help · " + help.Group.Label, string.Empty, help.Topic.Id) : null;
             case nameof(GlobalHitKind.Activity):
                 return new GlobalHit(GlobalHitKind.Activity, "Activity & History", "The page", string.Empty, string.Empty);
             case nameof(GlobalHitKind.PlayStats):
@@ -704,6 +753,13 @@ public partial class MainWindow : Window
     {
         _viewModel.Settings.RecentSearchChoices.Clear();
         _viewModel.SettingsVM.AutoSaveSettings();
+    }
+
+    /// <summary>Takes one result off the recent list (its x in either search).</summary>
+    private void ForgetRecentSearch(GlobalHit hit)
+    {
+        if (RecentSearches.ToChoice(hit) is { } choice && RecentSearches.Remove(_viewModel.Settings.RecentSearchChoices, choice))
+            _viewModel.SettingsVM.AutoSaveSettings();
     }
 
     /// <summary>Keeps what was chosen to be offered again, unless the list is off.</summary>
@@ -747,7 +803,8 @@ public partial class MainWindow : Window
                 break;
             case GlobalHitKind.Activity:
                 _viewModel.ActivityVM.Tab = ActivityTab.All;
-                _viewModel.ActivityVM.SearchText = query;
+                // Its entries with the words, filtered to them; the page itself (or a recent pick of it) unfiltered.
+                _viewModel.ActivityVM.SearchText = hit.Target as string ?? string.Empty;
                 _viewModel.CurrentSection = NavSection.Activity;
                 break;
             case GlobalHitKind.PlayStats:
@@ -769,40 +826,58 @@ public partial class MainWindow : Window
                 _viewModel.AboutSearchText = query;
                 CardSearch.GoTo(card);
                 break;
+            case GlobalHitKind.Help when hit.Target is string topicId:
+                // After the search has closed, so the Help window has the keyboard.
+                Dispatcher.BeginInvoke(() => HelpDialog.ShowTopic(this, topicId), System.Windows.Threading.DispatcherPriority.Background);
+                break;
         }
     }
 
-    /// <summary>The search box of the page on screen, when that page has one.</summary>
-    private SearchBox? CurrentPageSearchBox => _viewModel.CurrentSection switch
-    {
-        NavSection.Settings => SettingsPage.PageSearchBox,
-        NavSection.About => AboutPage.PageSearchBox,
-        NavSection.System => SystemPage.PageSearchBox,
-        _ => null,
-    };
+    /// <summary>Settings, System and About: pages of cards, searched from the window's search rather than a box of their own.</summary>
+    private bool IsCardPage => _viewModel.CurrentSection is NavSection.Settings or NavSection.About or NavSection.System;
 
-#if DEBUG
-    /// <summary>For dev captures: types into the current page's search box with the cursor in it, so its results list opens.</summary>
-    internal void TypeInPageSearch(string query)
+    /// <summary>
+    /// The words marked on the card a search landed on, on the page on screen (the search's words, so the card shows why it
+    /// was found). Escape clears them; leaving the page does too (MainViewModel.ResetPageOnLeave).
+    /// </summary>
+    private string MarkedWords
     {
-        if (CurrentPageSearchBox is not { } box) return;
-        Activate();
-        box.FocusBox();
-        box.Text = query;
-        box.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        get => _viewModel.CurrentSection switch
+        {
+            NavSection.Settings => _viewModel.SettingsVM.SettingsSearchText,
+            NavSection.About => _viewModel.AboutSearchText,
+            NavSection.System => _viewModel.SystemVM.SystemSearchText,
+            _ => string.Empty,
+        };
+        set
+        {
+            switch (_viewModel.CurrentSection)
+            {
+                case NavSection.Settings: _viewModel.SettingsVM.SettingsSearchText = value; break;
+                case NavSection.About: _viewModel.AboutSearchText = value; break;
+                case NavSection.System: _viewModel.SystemVM.SystemSearchText = value; break;
+            }
+        }
     }
 
-    /// <summary>Dev captures: shows the page search's best match as picking it from the list would
-    /// (the list is a popup, which a capture of the window doesn't include).</summary>
-    internal void ChooseFirstSearchResult()
+#if DEBUG
+    /// <summary>Dev captures: lands on the window search's best match on the page on screen, as choosing it would.</summary>
+    internal void ChooseFirstSearchResult(string query)
     {
-        if (CurrentPageSearchBox is { ResultsHost: { } host } box && CardSearch.Find(host, box.Text).FirstOrDefault() is { } hit)
-            CardSearch.GoTo(hit);
+        var kind = _viewModel.CurrentSection switch
+        {
+            NavSection.Settings => GlobalHitKind.Setting,
+            NavSection.About => GlobalHitKind.About,
+            _ => GlobalHitKind.System,
+        };
+        LoadSearchData();
+        if (RunGlobalSearch(query).SelectMany(g => g.Hits).FirstOrDefault(h => h.Kind == kind) is { } hit)
+            ChooseGlobalHit(hit, query);
     }
 #endif
 
     /// <summary>
-    /// Escape clears the page's search. Handled here, bubbling, rather than in Window_PreviewKeyDown, so
+    /// Escape clears the words marked on the card a search landed on. Handled here, bubbling, rather than in Window_PreviewKeyDown, so
     /// a control that uses Escape itself - the hotkey recorder cancelling, an open dropdown closing -
     /// gets it first; one that does marks it handled and this never runs. Escape in another text field
     /// is left to that field.
@@ -817,9 +892,8 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
-        if (CurrentPageSearchBox is not { } box || string.IsNullOrEmpty(box.Text)) return;
-        if (!box.IsBoxFocused && Keyboard.FocusedElement is System.Windows.Controls.TextBox) return;
-        box.Clear();
+        if (string.IsNullOrEmpty(MarkedWords) || Keyboard.FocusedElement is System.Windows.Controls.TextBox) return;
+        MarkedWords = string.Empty;
         e.Handled = true;
     }
 

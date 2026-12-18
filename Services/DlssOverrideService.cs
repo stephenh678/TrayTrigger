@@ -172,6 +172,9 @@ public sealed class DlssOverrideService(IDrsBackend backend)
             details.Add(new DlssSettingOutcomeDetail(def.FeatureCode, def.Id, DlssSettingOutcome.Applied, null));
         }
 
+        // Nothing written: not saved, so a profile created above is not left in the driver with no record to remove it by.
+        if (records.Count == 0) return new WriteOutcome(profile.Name, details, records, null);
+
         if (!session.Save(out string? saveError))
         {
             // Nothing reached disk, so the records describe a write that did not happen. Returning

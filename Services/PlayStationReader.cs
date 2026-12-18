@@ -130,6 +130,10 @@ public sealed class PlayStationReader
                 }
                 if (Parse(buffer.AsSpan(0, n), device.ProductId, device.Bluetooth) is { } state)
                     lock (_lock) device.State = state;
+                // The wireless adapter with no controller on it: whatever was held when it dropped off is let go,
+                // not left pressed (a stick that keeps scrolling).
+                else if (IsAdapterWithoutController(buffer.AsSpan(0, n), device.ProductId))
+                    lock (_lock) device.State = null;
             }
         }
         catch (Exception ex)
@@ -154,6 +158,10 @@ public sealed class PlayStationReader
     /// DualSense 0x01 over USB has the buttons from byte 8; DualSense 0x31 and DualShock 4 0x11 are the full
     /// Bluetooth reports, one and two bytes further on.
     /// </summary>
+    /// <summary>The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.</summary>
+    internal static bool IsAdapterWithoutController(ReadOnlySpan<byte> report, ushort productId) =>
+        productId == DualShock4Adapter && report.Length > 31 && report[0] == 0x01 && (report[31] & 0x04) != 0;
+
     internal static PadState? Parse(ReadOnlySpan<byte> report, ushort productId, bool bluetooth)
     {
         if (report.Length < 1) return null;
@@ -167,8 +175,7 @@ public sealed class PlayStationReader
             _ => (-1, -1),
         };
         if (sticks < 0 || report.Length < buttons + 2) return null;
-        // The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.
-        if (productId == DualShock4Adapter && report[0] == 0x01 && report.Length > 31 && (report[31] & 0x04) != 0) return null;
+        if (IsAdapterWithoutController(report, productId)) return null;
 
         byte face = report[buttons], more = report[buttons + 1];
         ushort pad = (face & 0x0F) switch // the D-pad is a hat: 0 is up, then clockwise, 8 is centred

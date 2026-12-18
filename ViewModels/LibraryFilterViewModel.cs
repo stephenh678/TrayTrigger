@@ -48,6 +48,8 @@ public sealed class LibraryFilterViewModel : FilterFlyoutViewModel
     private readonly FilterGroup _profiles = new("Performance Profile");
     private readonly FilterGroup _settings = new("TrayTrigger settings", matchAll: true);
     private readonly FilterGroup _attention = new("Needs attention");
+    private readonly FilterGroup _rating = new("Age rating");
+    private readonly FilterGroup _features = new("Features", matchAll: true);
 
     public override string NounSingular => "game";
     public override string NounPlural => "games";
@@ -84,7 +86,18 @@ public sealed class LibraryFilterViewModel : FilterFlyoutViewModel
         AddTo(_attention, "nomatch", "Not matched to Steam or RAWG",
             c => string.IsNullOrWhiteSpace(c.Game.SteamAppId) && c.Game.RawgId == 0);
 
-        AddGroups(_launchers, _lastPlayed, _profiles, _settings, _attention);
+        // From the store listing Game Details shows (StoreFacts). Only a game with a listing stored has these, so "No rating
+        // known" keeps the rest in reach rather than hiding them silently.
+        foreach (var rating in AgeRating.All)
+            _rating.Options.Add(new FilterOption("rating:" + rating.Short.ToLowerInvariant().TrimEnd('+'), rating.Name,
+                c => StoreFacts.For(((GameCardViewModel)c).Game).Rating == rating, OnOptionChanged));
+        _rating.Options.Add(new FilterOption("rating:none", "No rating known",
+            c => StoreFacts.For(((GameCardViewModel)c).Game).Rating == null, OnOptionChanged));
+        foreach (var (key, label, needle) in StoreFacts.Features)
+            _features.Options.Add(new FilterOption("feature:" + key, label,
+                c => StoreFacts.For(((GameCardViewModel)c).Game).HasFeature(needle), OnOptionChanged, "Not " + label.ToLowerInvariant()));
+
+        AddGroups(_launchers, _lastPlayed, _profiles, _settings, _rating, _features, _attention);
     }
 
     private void AddProfile(PerformanceProfileMode mode, string label) =>
@@ -144,6 +157,14 @@ public sealed class LibraryFilterViewModel : FilterFlyoutViewModel
         SetAvailable("setting:dlss", FilterCapabilities.Probe(_capabilities.Dlss) || all.Any(c => c.DlssOverrideOn));
         SetAvailable("setting:cpucores", FilterCapabilities.Probe(_capabilities.CpuCores) || all.Any(c => c.Game.CpuAffinity != CpuAffinityMode.Default));
         SetAvailable("setting:hdr", FilterCapabilities.Probe(_capabilities.Hdr) || all.Any(c => c.Game.Hdr != HdrMode.ProfileDefault));
+
+        // A rating or feature is offered only when some game's listing has it.
+        var facts = all.Select(c => StoreFacts.For(c.Game)).ToList();
+        foreach (var rating in AgeRating.All)
+            SetAvailable("rating:" + rating.Short.ToLowerInvariant().TrimEnd('+'), facts.Any(f => f.Rating == rating));
+        SetAvailable("rating:none", facts.Any(f => f.Rating == null) && facts.Any(f => f.Rating != null));
+        foreach (var (key, _, needle) in StoreFacts.Features)
+            SetAvailable("feature:" + key, facts.Any(f => f.HasFeature(needle)));
 
         foreach (var group in Groups) group.NotifyVisibilityChanged();
         NotifyActiveChanged();

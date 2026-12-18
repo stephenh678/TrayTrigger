@@ -172,7 +172,7 @@ public class SteamGridDbService
 
         try
         {
-            (int? gameId, string? matchedName) = await FindGameIdByNameAsync(gameName, apiKey, ct).ConfigureAwait(false);
+            (int? gameId, string? matchedName) = await FindGameIdByNameAsync(gameName, apiKey, ct, transientIsAnError: true).ConfigureAwait(false);
             if (gameId == null)
                 return null;
 
@@ -199,7 +199,8 @@ public class SteamGridDbService
         return await response.Content.ReadAsByteArrayAsync(timeoutCts.Token).ConfigureAwait(false);
     }
 
-    private async Task<(int? Id, string? Name)> FindGameIdByNameAsync(string term, string apiKey, CancellationToken ct)
+    /// <param name="transientIsAnError">Throw for a rate limit or a 5xx instead of answering "no such game", as <see cref="FindBestGridUrlAsync(string, string, string, CancellationToken, bool)"/> does.</param>
+    private async Task<(int? Id, string? Name)> FindGameIdByNameAsync(string term, string apiKey, CancellationToken ct, bool transientIsAnError = false)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{BaseUrl}/search/autocomplete/{Uri.EscapeDataString(term)}");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
@@ -208,6 +209,7 @@ public class SteamGridDbService
         using var response = await HttpClient.SendAsync(request, timeoutCts.Token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
+            if (transientIsAnError && IsTransient(response.StatusCode)) throw new HttpRequestException($"HTTP {(int)response.StatusCode}");
             LoggingService.Verbose("SteamGridDb", $"Autocomplete for '{term}' returned HTTP {(int)response.StatusCode}.");
             return (null, null);
         }

@@ -52,3 +52,6 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Ask TrayTrigger matching model files for local testing (published as a release asset, not committed)
+/.ask-model/

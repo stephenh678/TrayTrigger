@@ -1,11 +1,14 @@
 # MMCSS "Games" Task Priority (profile)
 
+MMCSS, the Multimedia Class Scheduler Service, is the part of Windows that gives audio, video and games regular CPU time so they play smoothly. It has a built-in task for games, with its own priority.
+
 ## What it changes
 
 Raises the Multimedia Class Scheduler's built-in "Games" task from its default Medium scheduling category to High while the game runs.
 
 ## Why it helps
 
+- **What you'd notice:** usually little. Games that register with Windows' multimedia scheduler get their important threads run sooner when other programs want the CPU; it isn't a frame rate boost.
 - Game engines can register their time-critical threads with MMCSS under the Games category. Windows then gives those threads priority CPU access.
 - Raising the category from Medium to High is the same sanctioned mechanism with more headroom. It is scheduling tuning, not a frame-rate boost, and the effect depends on what else is contending for the CPU.
 

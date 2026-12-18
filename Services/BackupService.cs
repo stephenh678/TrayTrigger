@@ -513,6 +513,12 @@ public sealed class BackupService
         restored.GameDetailsHeight = current?.GameDetailsHeight;
         restored.WindowSizes = current?.WindowSizes ?? new();
         restored.StartWithWindows = current?.StartWithWindows ?? false;
+        // The newer driver found for this PC's graphics card, not for the one the backup was made on.
+        restored.NvidiaDriverGpu = current?.NvidiaDriverGpu;
+        restored.NvidiaDriverVersion = current?.NvidiaDriverVersion;
+        restored.NvidiaDriverReleased = current?.NvidiaDriverReleased;
+        restored.NvidiaDriverUrl = current?.NvidiaDriverUrl;
+        restored.NvidiaDriverCheckedUtc = current?.NvidiaDriverCheckedUtc;
         if (current != null)
         {
             // A one-time prompt already answered on either side stays answered.
@@ -526,6 +532,8 @@ public sealed class BackupService
             restored.HasTurnedOnToolsFor148 |= current.HasTurnedOnToolsFor148;
             // And one from before 1.5.0 would switch the compact tray menu back on.
             restored.HasTurnedOnCompactTrayFor149 |= current.HasTurnedOnCompactTrayFor149;
+            // And one from before 2.3.0 would switch Smart Search back on.
+            restored.HasTurnedOnSmartSearchFor230 |= current.HasTurnedOnSmartSearchFor230;
             restored.SessionsStarted = Math.Max(restored.SessionsStarted, current.SessionsStarted);
         }
 

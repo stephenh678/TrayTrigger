@@ -73,6 +73,11 @@ Name: "startwithwindows"; Description: "&Start TrayTrigger when Windows starts (
 [Files]
 Source: "publish\bin\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "publish\bin\*.pdb"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+; ONNX Runtime, which Smart Search's models run on: beside the exe, so it never comes from a temp folder a cleanup can empty.
+Source: "publish\bin\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "publish\bin\onnxruntime_providers_shared.dll"; DestDir: "{app}"; Flags: ignoreversion
+; Smart Search's two models (Models\ask, Models\ask-mt), beside the exe where it looks for them.
+Source: "publish\bin\Models\*"; DestDir: "{app}\Models"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion

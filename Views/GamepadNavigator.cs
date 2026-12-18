@@ -333,6 +333,38 @@ public sealed class GamepadNavigator
 
         if (window is MainWindow main)
         {
+            // Smart Search's panel, or Search everything's (the same drawer): Up and Down choose a line, A runs it (or presses
+            // the focused button), B or Y closes. Nothing goes on to the games dimmed behind it.
+            if (main.AskPanel.IsOpen || main.SearchOverlay.IsOpen)
+            {
+                if (action is PadAction.Search)
+                {
+                    Sound(PadSound.Back);
+                    if (main.AskPanel.IsOpen) main.AskPanel.Close();
+                    else main.SearchOverlay.Close();
+                    return;
+                }
+                Key? key = action switch
+                {
+                    PadAction.Up => Key.Up, PadAction.Down => Key.Down,
+                    PadAction.Accept => Key.Enter, PadAction.Back => Key.Escape,
+                    PadAction.Left => Key.Left, PadAction.Right => Key.Right,
+                    _ => null,
+                };
+                if (key is { } k)
+                {
+                    Sound(action == PadAction.Back ? PadSound.Back : PadSound.Select);
+                    SendKey(k);
+                }
+                return;
+            }
+            // Smart Search is the desktop's: in Fullscreen mode Y is always the Library's own search, with the on-screen keyboard.
+            if (action == PadAction.Search && main.AskIsOn && !_main.IsFullScreenLibrary)
+            {
+                Sound(PadSound.Select);
+                main.OpenAskOrSearch();
+                return;
+            }
             var library = main.LibraryPage;
             if (library.SearchKeyboard.IsOpen && PerformOnKeyboard(action, library, repeat)) return;
             bool onGame = library.IsGameFocused(focused);

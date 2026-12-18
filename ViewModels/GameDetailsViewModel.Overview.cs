@@ -43,11 +43,24 @@ public partial class GameDetailsViewModel
         private set
         {
             if (SetProperty(ref _installSize, value))
+            {
                 OnPropertyChanged(nameof(HasInstallSize));
+                NotifyDiskRow();
+            }
         }
     }
 
     public bool HasInstallSize => InstallSize.Length > 0;
+
+    /// <summary>The Details card's On disk row, after the size: " · C: · NVMe SSD", or the drive alone while the size isn't counted.</summary>
+    public string DiskDetail => !HasInstallDrive ? string.Empty : HasInstallSize ? " · " + InstallDrive : InstallDrive;
+    public bool HasDiskRow => HasInstallSize || HasInstallDrive;
+
+    private void NotifyDiskRow()
+    {
+        OnPropertyChanged(nameof(DiskDetail));
+        OnPropertyChanged(nameof(HasDiskRow));
+    }
 
     /// <summary>Counts off the UI thread. A page closed first stops the count.</summary>
     public async Task LoadInstallSizeAsync()
@@ -129,6 +142,75 @@ public partial class GameDetailsViewModel
     }
 
     public bool HasHeroRatingChip => HeroRatingChip.Length > 0;
+
+    // --- Age rating and Steam's player tags ---
+
+    /// <summary>The ESRB rating: Steam's, or RAWG's while RAWG is showing. Null when neither gave one.</summary>
+    public AgeRating? AgeRating => IsRawgActive ? AgeRating.FromName(_rawgDetails?.EsrbRating) : _details?.Rating;
+
+    /// <summary>"Rated M", the header's quiet chip beside the review one; its tooltip says what the rating is for.</summary>
+    public string HeroAgeChip => AgeRating is { } r ? "Rated " + r.Short : string.Empty;
+    public bool HasHeroAgeChip => HeroAgeChip.Length > 0;
+
+    /// <summary>The Details card's Rating row: "M (Mature 17+)".</summary>
+    public string RatingDisplay => AgeRating is { } r ? $"{r.Short} ({r.Name})" : string.Empty;
+    public bool HasRating => AgeRating != null;
+
+    /// <summary>The Details card's rating badge: "T · Teen".</summary>
+    public string RatingBadge => AgeRating is { } r ? $"{r.Short} · {r.Name}" : string.Empty;
+
+    private List<string> ContentWarnings => IsRawgActive ? [] : _details?.ContentWarnings ?? [];
+
+    /// <summary>Under the rating: the first four things it is for, and how many more ("Blood and Gore, Intense Violence, and 2 more").</summary>
+    public string ContentWarningsLine
+    {
+        get
+        {
+            var all = ContentWarnings;
+            if (all.Count == 0) return string.Empty;
+            string shown = string.Join(", ", all.Take(4));
+            return all.Count > 4 ? $"{shown}, and {all.Count - 4} more" : shown;
+        }
+    }
+
+    public bool HasContentWarnings => ContentWarningsLine.Length > 0;
+
+    /// <summary>All of them, for the chip's and the row's tooltip.</summary>
+    public string ContentWarningsAll => ContentWarnings.Count > 0 ? string.Join(", ", ContentWarnings) : RatingDisplay;
+
+    /// <summary>The Details card's Tags row: the five tags Steam's players use most that the line under the name and the
+    /// store's pills below don't already say.</summary>
+    public string TagsDisplay => IsRawgActive ? string.Empty
+        : string.Join(", ", ShownTags(_details?.Tags ?? [], (_details?.Genres ?? []).Concat(PlayModes), Game.Category));
+    public bool HasTags => TagsDisplay.Length > 0;
+
+    /// <summary>The same tags, one chip each.</summary>
+    public List<string> TagChips => IsRawgActive ? []
+        : ShownTags(_details?.Tags ?? [], (_details?.Genres ?? []).Concat(PlayModes), Game.Category).ToList();
+
+    /// <summary>The store's features (play modes, HDR, anti-cheat) as one quiet line under the tags: "Single-player · Steam Achievements".</summary>
+    public string FeaturesLine => string.Join(" · ", TagList);
+    public bool HasFeatures => TagList.Count > 0;
+
+    /// <summary>The first five tags not already said, matched without case, spaces or hyphens ("Singleplayer" is the "Single-player" pill).</summary>
+    internal static IEnumerable<string> ShownTags(IEnumerable<string> tags, IEnumerable<string> alreadySaid, string? category)
+    {
+        static string Key(string s) => new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        var said = new HashSet<string>(alreadySaid.Select(Key));
+        if (!string.IsNullOrWhiteSpace(category)) said.Add(Key(category));
+        return tags.Where(t => !said.Contains(Key(t))).Take(5);
+    }
+
+    private void NotifyRatingAndTags()
+    {
+        foreach (var name in new[]
+        {
+            nameof(AgeRating), nameof(HeroAgeChip), nameof(HasHeroAgeChip), nameof(RatingDisplay), nameof(HasRating), nameof(RatingBadge),
+            nameof(ContentWarningsLine), nameof(HasContentWarnings), nameof(ContentWarningsAll), nameof(TagsDisplay), nameof(HasTags),
+            nameof(TagChips), nameof(FeaturesLine), nameof(HasFeatures),
+        })
+            OnPropertyChanged(name);
+    }
     public bool HasHeroStateChip => IsPlaying;
 
     // --- News: the latest three ---
@@ -156,6 +238,24 @@ public partial class GameDetailsViewModel
     }
 
     public bool HasLastSession => LastSession is not null;
+    public bool HasNoLastSession => !HasLastSession;
+
+    /// <summary>
+    /// What the Last Session card says when it has no session to show, so the card is on every game's Overview:
+    /// never played from TrayTrigger, or played longer ago than Activity &amp; History keeps (or since cleared). Empty with a session.
+    /// </summary>
+    public string LastSessionMissing
+    {
+        get
+        {
+            if (HasLastSession) return string.Empty;
+            if (Game.LastPlayed is not DateTime last) return "Not played from TrayTrigger yet. After you play it, what TrayTrigger changed and put back shows here.";
+            int days = (_activity ?? ActivityService.Current)?.RetentionDays ?? ActivityService.DefaultRetentionDays;
+            return DateTime.Now - last > TimeSpan.FromDays(days)
+                ? $"Activity & History no longer has this game's last session. It keeps the last {days} days."
+                : "Activity & History doesn't have this game's last session.";
+        }
+    }
 
     private LastSessionInfo? ReadLastSession()
     {

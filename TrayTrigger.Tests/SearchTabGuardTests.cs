@@ -31,8 +31,7 @@ public class SearchTabGuardTests
     }
 
     /// <summary>
-    /// A box that narrows the list under it says "Filter"; one that finds a card and takes you to it says
-    /// "Search". The Library, Tools and Activity boxes have no <c>ResultsHost</c>, so they are filters.
+    /// A box on a page narrows the list under it, so it says "Filter": only Library, Tools and Activity have one.
     /// </summary>
     [Theory]
     [InlineData("Views/LibraryView.xaml")]
@@ -46,7 +45,7 @@ public class SearchTabGuardTests
 
         Assert.Single(hints);
         Assert.StartsWith("Filter ", hints[0]);
-        // The clear x says the same: it clears a filter here, a search on the card pages.
+        // The clear x says the same.
         Assert.Contains("ClearText=\"Clear filter\"", Read(view));
     }
 
@@ -54,13 +53,10 @@ public class SearchTabGuardTests
     [InlineData("Views/SettingsView.xaml")]
     [InlineData("Views/AboutView.xaml")]
     [InlineData("Views/SystemView.xaml")]
-    public void CardPageBoxes_AreCalledSearches(string view)
+    public void CardPages_HaveNoSearchBoxOfTheirOwn(string view)
     {
-        var hints = Regex.Matches(Read(view), @"<views:SearchBox\b[^>]*Placeholder=""([^""]*)""")
-            .Select(m => m.Groups[1].Value)
-            .ToList();
-
-        Assert.Single(hints);
-        Assert.StartsWith("Search ", hints[0]);
+        // Settings, System and About are searched from the window's one search (Search everything, or Smart Search
+        // while it is on), which finds and lands on every card; a box here would be another way to search the same things.
+        Assert.DoesNotContain("<views:SearchBox", Read(view));
     }
 }

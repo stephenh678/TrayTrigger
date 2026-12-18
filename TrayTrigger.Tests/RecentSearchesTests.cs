@@ -9,6 +9,19 @@ public class RecentSearchesTests
     private static RecentSearchChoice Card(string title) => new() { Kind = nameof(GlobalHitKind.Setting), Key = title, Title = title };
 
     [Fact]
+    public void Remove_TakesOnlyThatOne()
+    {
+        var list = new List<RecentSearchChoice>();
+        RecentSearches.Add(list, Card("A"));
+        RecentSearches.Add(list, Card("B"));
+        RecentSearches.Add(list, Card("C"));
+
+        Assert.True(RecentSearches.Remove(list, Card("B")));
+        Assert.Equal(["C", "A"], list.Select(c => c.Key));
+        Assert.False(RecentSearches.Remove(list, Card("B")));
+    }
+
+    [Fact]
     public void Add_PutsTheNewestFirst_AndCutsToFive()
     {
         var list = new List<RecentSearchChoice>();

@@ -58,7 +58,7 @@ public class ToolSettingsDefaultsTests
     public void Restore_OfAnOlderBackup_KeepsTheUpgradeDone()
     {
         var restored = new AppSettings { EnableTools = false, HasTurnedOnToolsFor148 = false };
-        var current = new AppSettings { EnableTools = false, HasTurnedOnToolsFor148 = true, HasTurnedOnCompactTrayFor149 = true };
+        var current = new AppSettings { EnableTools = false, HasTurnedOnToolsFor148 = true, HasTurnedOnCompactTrayFor149 = true, HasTurnedOnSmartSearchFor230 = true };
 
         BackupService.MergeMachineSettings(restored, current, _ => true);
 
@@ -93,7 +93,7 @@ public class ToolSettingsDefaultsTests
     public void Restore_OfAPre149Backup_KeepsTheCompactUpgradeDone()
     {
         var restored = new AppSettings { CompactTrayMenu = false, HasTurnedOnToolsFor148 = true, HasTurnedOnCompactTrayFor149 = false };
-        var current = new AppSettings { CompactTrayMenu = false, HasTurnedOnToolsFor148 = true, HasTurnedOnCompactTrayFor149 = true };
+        var current = new AppSettings { CompactTrayMenu = false, HasTurnedOnToolsFor148 = true, HasTurnedOnCompactTrayFor149 = true, HasTurnedOnSmartSearchFor230 = true };
 
         BackupService.MergeMachineSettings(restored, current, _ => true);
 

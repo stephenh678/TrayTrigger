@@ -1,0 +1,2687 @@
+# Questions people would ask, for each Help section, written ahead of time from the section's own text.
+# Ask matches what is typed against these as well as against Help's words, and the matching model compares
+# question with question. A line under [topic#section] is one question; # starts a note.
+# Keep each question about its own section: AskQuestionsTests fails one that fits another section better.
+
+[dlss/override]
+what is dlss
+what does dlss mean
+what does dlss stand for
+what is deep learning super sampling
+explain dlss
+how does dlss work
+is dlss ai upscaling
+does dlss give more fps
+what is nvidia upscaling
+
+[dlss/override#what-it-does]
+what is dlss override
+what does dlss override do
+use the newer dlss from my driver
+update the dlss version in a game
+my game has an old dlss version
+can i upgrade dlss without swapping files
+is this the same as nvidia app dlss override
+does it cover frame generation and ray reconstruction
+
+[dlss/override#why-it-helps]
+benefit of dlss override
+is dlss override worth it
+does a newer dlss look better
+less ghosting and shimmer with dlss
+will a game update undo the dlss override
+does dlss override change my game files
+
+[dlss/override#turning-it-on-and-off]
+how do i turn on dlss override
+how do i turn off dlss override
+enable dlss override for a game
+where is the dlss override checkbox in edit game
+dlss override for several games at once
+when does dlss override take effect
+what are the two numbers beside the dlss switch
+why does it say this game doesn't include dlss
+put back the dlss settings of every game
+undo dlss override before uninstalling
+
+[dlss/override#preset]
+which dlss preset should i use
+what is the dlss preset choice
+nvidia recommended or default preset
+what does preset k mean
+dlss preset for rtx 20 or 30 cards
+change the dlss preset
+
+[dlss/override#checking-that-it-worked]
+how do i know dlss override is in effect
+is dlss override active
+which dlss version did the game load
+what does the last run line mean
+last run says nothing is recorded
+check the dlss preset in game
+
+[dlss/override#if-another-tool-changes-it]
+dlss swapper and traytrigger together
+nvidia profile inspector changed my dlss
+dlss override was changed by another app
+another tool keeps changing dlss
+ray reconstruction loaded from the game's own files
+which tool wins for dlss settings
+
+[dlss/override#trade-offs]
+dlss override not working
+game ignores dlss override
+anti-cheat and dlss override
+what driver do i need for dlss override
+nvidia global profile already overrides dlss
+is dlss override safe
+
+[dlss/override#details]
+what does dlss override write
+which nvidia profile settings does it change
+enable dll override forced preset letter
+dlss override for a game started by a launcher
+does it change nvidia app global settings
+
+[dlss/indicator#what-it-changes]
+what are the dlss overlays
+what is the dlss indicator
+show dlss info on screen
+what does the dlss corner line show
+what is the frame generation bar
+show the dlss version in game
+
+[dlss/indicator#why-it-helps]
+how do i see the active dlss preset letter
+why turn on the dlss overlays
+which driver profile is the game using
+
+[dlss/indicator#trade-offs]
+should i leave the dlss overlays on
+why do dlss overlays need administrator
+dlss overlay not showing
+frame generation bar is missing
+dlss overlays show in every game
+dlss overlays on amd
+
+[dlss/indicator#details]
+what registry values do the dlss overlays set
+showdlssindicator 1024
+dlssg_indicatortext
+turning off the dlss overlays put back what
+
+[profiles/hdr#what-it-changes]
+what is the hdr profile setting
+what is enable hdr
+turn on hdr when a game starts
+switch windows hdr on for games
+does traytrigger turn hdr off after the game
+
+[profiles/hdr#per-game]
+turn hdr on by itself when a game starts
+hdr only in games and off on the desktop
+switch hdr on for some games and not others
+hdr for one game only
+turn off hdr for one game
+hdr on for this game
+my game looks washed out in hdr
+two games running and hdr
+per game hdr setting
+
+[profiles/hdr#why-it-helps]
+benefit of hdr in games
+why does my game only show sdr
+do i have to turn on hdr by hand before playing
+
+[profiles/hdr#trade-offs]
+hdr looks washed out
+hdr crushed blacks
+why is enable hdr off by default
+hdr affects every app on the display
+display stuck in sdr after a game
+automatically manage color for apps and hdr
+
+[profiles/hdr#details]
+how does traytrigger switch hdr
+is hdr a registry setting
+hdr put back on exit
+
+[profiles/auto_hdr#what-it-changes]
+what is the auto hdr profile setting
+what does enable auto hdr do
+auto hdr while a game runs
+
+[profiles/auto_hdr#per-game]
+auto hdr for one game only
+turn off auto hdr for one game
+hud blows out with auto hdr
+per game auto hdr setting
+
+[profiles/auto_hdr#what-it-needs]
+auto hdr has no effect
+auto hdr requirements
+does auto hdr need the display in hdr mode
+which games support auto hdr
+auto hdr directx 11 and 12
+
+[profiles/auto_hdr#trade-offs]
+auto hdr makes whites clip
+auto hdr didn't change until restart
+auto hdr for a game started by a bat file
+auto hdr for a game windows switched off
+
+[profiles/auto_hdr#details]
+which registry entry does per game auto hdr write
+autohdrenable 2097
+is auto hdr put back after a crash
+
+[tweaks/auto_hdr#what-it-changes]
+turn on auto hdr for every game
+auto hdr for sdr games
+
+[tweaks/auto_hdr#why-it-helps]
+benefit of auto hdr
+does auto hdr raise fps
+make old games look like hdr
+
+[tweaks/auto_hdr#trade-offs]
+auto hdr looks washed out
+does auto hdr work on windows 10
+auto hdr only works when hdr is on
+
+[tweaks/auto_hdr#details]
+what registry value does auto hdr set
+auto hdr in windows graphics settings
+
+# ---- Game Scanner
+
+[scanner/overview]
+how does the game scanner work
+how do i find my installed games
+scan for new games
+why didn't traytrigger find my game
+add all my games automatically
+
+[scanner/overview#launcher-integrations]
+which launchers does traytrigger support
+stop scanning epic games
+turn off the steam integration
+how are steam games found
+
+[scanner/overview#xbox-and-pc-game-pass-games]
+add game pass games
+are xbox app games supported
+does it open the xbox app to start a game pass game
+
+[scanner/overview#scan-locations]
+add a games folder to scan
+scan my d drive games folder
+where do i add a scan location
+games outside any launcher
+
+[scanner/overview#running-a-scan]
+where is the scan for games button
+what happens when i scan
+new games found window
+
+[scanner/overview#games-that-are-no-longer-installed]
+i uninstalled a game but it's still in my library
+what does not installed mean
+game greyed out in the library
+remove uninstalled games
+what does drive missing mean
+
+[scanner/overview#when-a-game-comes-back]
+i reinstalled a game and it still says not installed
+plugged my drive back in and games are still missing
+
+[scanner/overview#ignoring-a-false-positive]
+the scanner found something that isn't a game
+ignore a program the scanner found
+unignore a game
+
+[scanner/overview#ignoring-a-whole-folder]
+ignore a folder when scanning
+stop the scanner finding my mods folder
+
+[scanner/overview#add-folder-vs-scan-locations]
+difference between add folder and scan locations
+add games from a folder just once
+
+# ---- Scripts
+
+[scripts/overview]
+what are pre-launch scripts
+run a script before a game starts
+run something after a game closes
+close discord when i play
+switch audio output when a game starts
+
+[scripts/overview#supported-file-types]
+which script types can i use
+can i use a batch file as a script
+powershell execution policy blocks my script
+
+[scripts/overview#when-they-run]
+when does the pre-launch script run
+does the post-exit script run after the profile is restored
+
+[scripts/overview#options]
+wait for the pre-launch script to finish
+script timeout
+cancel the launch if the script fails
+run a script hidden
+run a script as administrator
+
+[scripts/overview#example-scripts]
+which example scripts come with traytrigger
+use one script for before and after
+
+[scripts/overview#the-scripts-folder]
+where is the scripts folder
+open the scripts folder
+
+[scripts/overview#default-scripts-for-every-game]
+a script for every game
+default pre-launch script
+default post-exit script
+
+[scripts/overview#testing-a-script]
+test a script without launching the game
+how do i test my script
+what is the test button for scripts
+
+[scripts/overview#more-scripts]
+where can i get more scripts
+scripts catalogue
+change refresh rate for one game with a script
+
+[scripts/overview#troubleshooting]
+my script didn't run
+script not working
+where do script errors go
+
+[scripts/writing]
+how do i write my own script
+new script template
+simple script to close discord
+
+[scripts/writing#what-a-script-is-given]
+what arguments does a script get
+environment variables for scripts
+how does a script know which game is starting
+
+[scripts/writing#telling-the-player-what-you-did]
+show a message from my script
+what is the tt line in a script
+script message in activity
+
+[scripts/writing#script-arguments]
+what is the script arguments box
+pass my own arguments to a script
+
+[scripts/writing#passing-something-from-before-to-after]
+remember something between pre-launch and post-exit
+reopen the apps my script closed
+
+[scripts/writing#exit-codes]
+what does a script exit code do
+stop the game starting from a script
+
+[scripts/writing#the-game-name]
+why is the dash missing from the game name in my script
+
+[scripts/writing#getting-and-sharing-scripts]
+share a script
+download a script from github
+
+# ---- Tray menu
+
+[traymenu/overview]
+how does the tray menu work
+what does right clicking the tray icon do
+what does left clicking the tray icon do
+customise the tray menu
+
+[traymenu/overview#search]
+search box in the tray menu
+search games from the tray
+turn off the tray search box
+
+[traymenu/overview#icons-and-size]
+tray menu icons
+make the tray menu bigger
+hide game icons in the tray menu
+
+[traymenu/overview#now-playing]
+now playing in the tray menu
+close a game from the tray menu
+
+[traymenu/overview#recent-and-favorites]
+recent games in the tray menu
+favorites in the tray menu
+how many recent games show in the tray
+
+[traymenu/overview#the-rest-of-the-menu]
+group the tray menu by category
+show all games in the tray menu
+
+[traymenu/overview#when-you-launch-from-the-tray-or-a-hotkey]
+shift click a game in the tray
+launch a game from the tray without my settings
+
+[traymenu/overview#tools]
+tools in the tray menu
+show tools in the tray
+
+[traymenu/overview#shortcuts-at-the-bottom]
+exit traytrigger from the tray
+open settings from the tray icon
+scan for games from the tray
+
+[traymenu/overview#what-never-shows]
+hidden game missing from the tray menu
+
+# ---- Troubleshooting
+
+[troubleshooting/backup]
+back up traytrigger
+move traytrigger to a new pc
+save my library before reinstalling windows
+
+[troubleshooting/backup#what-a-backup-holds]
+what is in a backup
+does a backup include my playtime
+
+[troubleshooting/backup#backing-up]
+where should i save a backup
+save a backup to a usb drive
+
+[troubleshooting/backup#automatic-backups]
+automatic backups
+back up every week
+how many backups are kept
+
+[troubleshooting/backup#restoring]
+restore a backup
+how do i restore my library
+undo a change with a backup
+
+[troubleshooting/backup#kept-from-this-pc]
+does restoring a backup change start with windows
+are api keys in a backup
+
+[troubleshooting/logs#where-the-log-is]
+where is the log file
+where is debug.log
+open the log
+
+[troubleshooting/logs#when-something-you-pressed-didn-t-work]
+red couldn't message
+it says the log has the details
+something i pressed didn't work
+
+[troubleshooting/logs#when-traytrigger-will-not-start-or-stops]
+traytrigger won't start
+traytrigger crashed
+where is crash.log
+
+[troubleshooting/logs#if-traytrigger-stops-during-a-game]
+traytrigger closed while i was playing
+are my settings put back after a crash
+
+[troubleshooting/logs#what-is-in-it]
+what is in the log
+does the log have personal information
+
+[troubleshooting/logs#verbose-logging]
+verbose logging
+turn on detailed logging
+
+[troubleshooting/logs#reporting-a-problem]
+send feedback
+submit feedback
+report a bug
+open the traytrigger github
+report a bug
+how do i report a problem
+open an issue on github
+
+[troubleshooting/tool_fails_on_junction]
+error 448
+untrusted mount point
+tool fails but works from a command prompt
+
+# ---- Updates
+
+[updates/prerelease]
+how does traytrigger update
+what is the beta channel
+get beta versions
+
+[updates/prerelease#how-updates-work]
+check for updates
+does traytrigger update itself
+turn off automatic update checks
+
+[updates/prerelease#what-you-get]
+are betas safe
+what do betas give me
+
+[updates/prerelease#how-versions-are-chosen]
+why am i not offered the beta
+which version will i get
+
+[updates/prerelease#joining-from-a-build-you-installed-by-hand]
+i installed a beta by hand
+
+[updates/prerelease#leaving-the-beta-channel]
+leave the beta channel
+go back to the stable version
+
+# ---- Tools
+
+[tools/overview]
+what are tools
+what is the tools page
+add discord or afterburner to traytrigger
+manage the apps i use with games
+
+[tools/overview#finding-a-tool]
+find a tool in a long list
+search my tools
+
+[tools/overview#adding-a-tool]
+add chrome as a tool
+add a program to traytrigger
+how do i add a tool
+add a program as a tool
+drag a program onto tools
+
+[tools/overview#store-apps]
+add a store app as a tool
+add the xbox app as a tool
+browse start menu
+
+[tools/overview#scripts]
+add a script as a tool
+run a powershell script as a tool
+
+[tools/overview#categories-favorites-and-sorting]
+tool categories
+favorite a tool
+sort my tools
+
+[tools/overview#changing-several-tools-at-once]
+change several tools at once
+select all tools
+
+[tools/overview#launching]
+how do i start a tool
+launch a tool
+
+[tools/overview#run-as-administrator]
+run a tool as administrator
+tool needs admin rights
+
+[tools/overview#hotkeys]
+hotkey for a tool
+give a tool a shortcut key
+
+[tools/overview#in-fullscreen-mode]
+show a tool in fullscreen mode
+tools on the tv
+
+[tools/overview#turning-tools-off]
+turn off tools
+hide the tools page
+disable tools
+
+[tools/filtering]
+filter my tools
+filter button on the tools page
+
+[tools/filtering#how-it-relates-to-the-tabs-and-the-filter-box]
+tool tabs and filter together
+
+[tools/filtering#what-you-can-filter-on]
+filter tools by kind or needs attention
+
+[tools/filtering#the-opposite-of-a-setting]
+filter tools without a hotkey
+amber label in the tools filter
+
+[tools/filtering#how-the-ticks-combine]
+how do tool filter ticks combine
+
+[tools/filtering#saved-filters]
+save a tool filter
+
+[tools/filtering#clearing-and-what-the-filter-did]
+clear the tool filter
+
+[tools/start_with_games]
+start a tool with my games
+start discord when a game launches
+start afterburner with games
+open an app when i play
+
+[tools/start_with_games#which-games]
+start a tool only with some games
+tool for one collection only
+
+[tools/start_with_games#starting]
+tool already running when the game starts
+
+[tools/start_with_games#closing-it-again]
+close a tool when the game exits
+close afterburner after playing
+
+[tools/start_with_games#closing-a-tool-for-your-games]
+close an app before playing
+close discord before a game starts
+close every copy of a program for games
+
+[tools/start_with_games#what-isn-t-covered]
+why can't a store app start with games
+
+# ---- General: Activity & History
+
+[general/activity]
+what is activity and history
+what did traytrigger change
+what did traytrigger change for my game
+history of changes
+
+[general/activity#the-bell-and-what-s-new]
+what does the bell mean
+what is the dot on the bell
+mark everything as read
+
+[general/activity#needs-attention]
+what needs attention
+something needs fixing in activity
+a setting wasn't put back
+
+[general/activity#recent]
+clear my activity
+delete the activity history
+how long is activity kept
+keep activity for a year
+filter the activity list
+
+[general/activity#notifications]
+notifications after a game
+turn off traytrigger notifications
+does traytrigger interrupt my game
+
+[general/activity#for-bug-reports]
+include recent problems in a bug report
+
+# ---- General: Ask
+
+[general/smart-search]
+what is ask traytrigger
+how do i turn on ask
+what can this box do
+
+[general/smart-search#what-you-can-ask]
+what can i ask
+examples of things to ask
+what commands does ask understand
+
+[general/smart-search#how-it-understands-you]
+how does ask understand me
+do i have to use exact words
+can i use game initials
+
+[general/smart-search#talking-with-smart-search]
+how do i reply to ask
+what does typing yes do
+can ask remember the last game
+
+[general/smart-search#what-happens-when-you-press-enter]
+what does enter do in ask
+does ask change things without asking
+how do i undo something ask did
+
+[general/smart-search#learning-and-suggestions]
+does ask learn from me
+forget what ask learned
+turn off ask suggestions
+
+[general/smart-search#the-matching-models]
+what is the matching model
+what are the models
+does ask use ai
+is the matching model chatgpt
+
+[general/smart-search#where-the-models-are-and-removing-them]
+download the matching model
+where are the model files kept
+how big is the matching model
+delete the matching model
+remove the ai model
+
+[general/smart-search#memory]
+how much memory does ask use
+does the model run while i play
+
+[general/smart-search#turning-it-off]
+disable ask
+bring back the old search
+turn off ask
+go back to search everything
+
+# ---- General: window, tray, hotkeys
+
+[general/overview]
+how does traytrigger work day to day
+general settings
+
+[general/overview#closing-and-exiting]
+close traytrigger
+exit traytrigger
+quit traytrigger
+minimize traytrigger to the tray
+hide traytrigger in the tray
+closing the window doesn't quit traytrigger
+how do i exit traytrigger
+the x hides to the tray
+
+[general/overview#starting]
+start traytrigger with windows
+start minimized to the tray
+start hidden at sign in
+
+[general/overview#launching-a-game]
+minimize traytrigger when a game starts
+keep steam minimized when launching
+launch delay before a game starts
+
+[general/overview#moving-around-with-the-keyboard]
+keyboard navigation
+use traytrigger without a mouse
+
+[general/overview#using-the-library-from-the-keyboard]
+keyboard shortcuts in the library
+arrow keys in the poster grid
+
+[general/overview#the-showcase-view]
+what is the showcase view
+big banner view in the library
+
+[general/overview#using-a-game-controller]
+use a controller in traytrigger
+does it work with a ps5 controller
+xbox controller in the library
+controller buttons in traytrigger
+
+[general/overview#fullscreen-mode]
+controller friendly launcher for my tv
+couch gaming mode for the living room pc
+what is fullscreen mode
+how do i open fullscreen mode
+switch traytrigger to fullscreen mode
+use traytrigger on a tv
+big picture style mode
+traytrigger on a handheld like steam deck or rog ally
+
+[general/overview#searching-with-a-controller]
+search with a controller
+on screen keyboard in fullscreen mode
+
+[general/overview#search-and-filter]
+difference between search and filter
+how do i find things in traytrigger
+
+[general/overview#search-everything]
+what is search everything
+what does ctrl k do
+
+[general/overview#searching-settings-system-and-about]
+how do i search settings system and about
+find a setting
+
+[general/overview#this-install]
+what is this install on the about page
+what is traytrigger set to do on this pc
+
+[general/overview#window-sizes]
+dialog opens at the wrong size
+reset window sizes
+
+[general/overview#the-tray-icon]
+double click the tray icon
+hover over the tray icon
+
+[general/overview#traytrigger-s-own-hotkeys]
+what are traytrigger's hotkeys
+show the window with a hotkey
+ctrl alt g
+
+[general/overview#setting-a-hotkey]
+delete my hotkeys
+remove a hotkey
+clear all hotkeys
+how do i set a hotkey
+hotkey already in use
+can i use the windows key in a hotkey
+
+[general/overview#where-your-data-is-kept]
+where is my data stored
+where are my settings saved
+appdata traytrigger folder
+
+[general/overview#what-traytrigger-connects-to]
+does traytrigger monitor me
+does it upload my information
+does traytrigger do anything with my data
+does traytrigger collect data
+does traytrigger send telemetry
+what does traytrigger connect to online
+does traytrigger phone home
+is my data private
+
+[general/overview#uninstalling-traytrigger]
+if i uninstall do my settings go back
+does uninstalling undo the tweaks
+how do i uninstall traytrigger
+what happens when i uninstall
+
+# ---- General: Play Stats
+
+[general/play-stats]
+what is play stats
+how much did i play
+my gaming time
+
+[general/play-stats#what-it-counts]
+what does play stats count
+does play stats count games started from steam
+
+[general/play-stats#the-page]
+play stats by week or month
+which game did i play most
+
+[general/play-stats#all-time]
+why doesn't all time match the chart
+
+[general/play-stats#backups]
+is play stats in a backup
+
+# ---- General: Themes
+
+[general/themes#choosing-one]
+change the theme
+light mode
+dark theme
+change the colours
+
+[general/themes#text-size]
+make the text bigger
+text size
+font too small
+
+[general/themes#font]
+change the font
+
+[general/themes#making-your-own]
+make my own theme
+edit a theme
+
+[general/themes#corners-in-the-theme-file]
+rounded corners in a theme
+
+[general/themes#a-background-picture-for-your-own-theme]
+background picture for my theme
+use my own wallpaper in traytrigger
+
+[general/themes#the-color-names]
+theme colour names
+
+[general/themes#if-something-goes-wrong]
+my theme won't load
+
+# ---- Library: adding games
+
+[library/adding_games]
+how do i add a game
+add games to traytrigger
+ways to add a game
+
+[library/adding_games#scan-for-games]
+import my steam games
+import games from all my launchers
+which stores can traytrigger import from
+
+[library/adding_games#add-game]
+add a game from its exe
+add a desktop shortcut as a game
+add a game that isn't from a launcher
+
+[library/adding_games#add-folder]
+add a game from its install folder
+add folder button
+
+[library/adding_games#dropping-a-game-on-the-window]
+drag and drop a game onto traytrigger
+drop an exe on the window
+
+[library/adding_games#a-new-game-s-name-category-and-profile]
+what profile does a new game get
+which category does a new game go in
+
+[library/adding_games#if-a-game-isn-t-found]
+no games found when adding a folder
+my game wasn't found
+
+# ---- Library: API keys
+
+[library/api_keys]
+what is steamgriddb
+what is rawg
+do i need an api key
+why do i need steamgriddb
+
+[library/api_keys#getting-the-keys]
+how do i get a steamgriddb key
+how do i get a rawg key
+where do i paste the api key
+
+[library/api_keys#is-the-key-working]
+check the steamgriddb key
+api key not working
+invalid key message
+
+[library/api_keys#adding-a-key-later]
+added a key after adding games
+will old games get posters after adding a key
+
+[library/api_keys#privacy]
+are my api keys safe
+where are api keys stored
+
+# ---- Library: artwork
+
+[library/artwork]
+how is artwork found
+change a game's picture
+the three pictures of a game
+
+[library/artwork#hero-banners]
+what is a hero banner
+change the hero banner
+missing banner
+
+[library/artwork#posters-sources-in-order]
+where do posters come from
+change a game's poster
+custom cover art
+wrong poster for a game
+
+[library/artwork#linking-a-game-to-steam]
+link a game to steam
+set the steam app id
+
+[library/artwork#pointing-at-a-card]
+card grows when i point at it
+
+[library/artwork#show-details-on-hover]
+show game names on hover
+hide game names on posters
+eye button in the library
+
+[library/artwork#refresh-all-game-posters]
+refresh all posters
+missing posters
+posters not loading
+
+[library/artwork#where-art-is-stored]
+where are posters stored
+clear the poster cache
+
+# ---- Library: collections
+
+[library/collections]
+difference between collections and categories
+collections or categories
+what is a collection
+group games together
+make a kids collection
+
+[library/collections#making-a-collection-and-putting-games-in-it]
+add a game to a collection
+create a collection
+remove a game from a collection
+
+[library/collections#more-than-one-category]
+put a game in two categories
+more than one category for a game
+change a game's category
+
+[library/collections#the-collections-strip]
+show only one collection
+collections strip
+
+[library/collections#show-category-tabs]
+too many category tabs
+hide category tabs
+
+[library/collections#tools-for-a-collection]
+start a tool only for a collection
+
+# ---- Library: right-click menu
+
+[library/context_menu]
+game right click menu
+what is in the right click menu
+
+[library/context_menu#layout]
+how is the right click menu grouped
+
+[library/context_menu#quick-settings]
+change the profile from the right click menu
+quick settings in the game menu
+
+[library/context_menu#change]
+change submenu
+
+[library/context_menu#renaming-a-game]
+rename a game
+change a game's name
+wrong game name
+
+[library/context_menu#the-batch-menu]
+right click several games
+batch menu
+
+# ---- Library: filtering and sorting
+
+[library/filtering]
+filter my library
+filter button in the library
+show only some games
+
+[library/filtering#how-it-relates-to-the-tabs-and-the-filter-box]
+filter and category tabs together
+filter box versus filter button
+
+[library/filtering#what-you-can-filter-on]
+filter games by launcher
+show only steam games
+filter by last played
+show games i haven't played
+
+[library/filtering#the-opposite-of-a-setting]
+show games without a hotkey
+amber label in the filter
+
+[library/filtering#how-the-ticks-combine]
+how do filter ticks combine
+steam and epic ticked shows both
+
+[library/filtering#saved-filters]
+save a filter
+saved filters
+
+[library/filtering#clearing-and-what-the-filter-did]
+clear the library filter
+showing 3 of 40
+
+[library/filtering#the-count-badge]
+number on the filter button
+why are some games missing from my library
+
+[library/filtering#sorting]
+sort my games
+sort by last played
+sort by playtime
+favorites first
+
+[library/filtering#sorting-by-size]
+which games take the most space
+sort by size on disk
+biggest games
+
+[library/filtering#details]
+does filtering change my games
+
+# ---- Library: game details
+
+[library/game_info]
+does traytrigger use my steam account for game info
+where does traytrigger get game info
+what is game details
+open a game's page
+where does game info come from
+
+[library/game_info#media]
+game trailers
+watch a trailer
+screenshots of a game
+media tab
+
+[library/game_info#the-overview]
+steam news for a game
+patch notes for a game
+game synopsis
+
+[library/game_info#pc-system-requirements]
+system requirements
+can my pc run this game
+minimum requirements
+recommended specs
+
+[library/game_info#steam]
+steam reviews for a game
+why is the info from steam
+
+[library/game_info#rawg]
+info for games not on steam
+game pass game info
+
+[library/game_info#the-steam-rawg-switch]
+switch between steam and rawg info
+
+[library/game_info#pcgamingwiki]
+pcgamingwiki link
+ultrawide fixes for a game
+where are the save files
+
+[library/game_info#the-hdr-available-tag]
+what does hdr available mean
+does this game support hdr
+
+[library/game_info#the-anti-cheat-tag]
+does this game have anti-cheat
+easy anti-cheat tag
+battleye
+
+[library/game_info#what-rawg-adds-to-the-library]
+what does rawg add
+rawg genre categories
+
+[library/game_info#matching-and-change-match]
+wrong game info
+game details show the wrong game
+change match
+fix the game match
+
+[library/game_info#how-fresh-the-info-is]
+game info is out of date
+refresh game details
+does game details work offline
+
+# ---- Library: launching
+
+[library/launch]
+how is a game launched
+launch tab in edit game
+
+[library/launch#while-the-game-runs]
+does traytrigger use memory while i play
+what does traytrigger do while a game runs
+
+[library/launch#play-without-changes]
+play without changes
+start a game without traytrigger's settings
+is traytrigger causing my crash
+test a game without tweaks
+
+[library/launch#repairing-a-game]
+game won't start
+game keeps crashing
+verify game files
+repair a game
+
+[library/launch#play-from-a-shortcut-or-the-command-line]
+command line to play a game
+stream deck button for a game
+desktop shortcut that uses traytrigger
+play a game from sunshine or moonlight
+
+[library/launch#which-route-a-game-takes]
+does traytrigger launch through steam
+how does traytrigger start a steam game
+
+[library/launch#launcher-options]
+launcher options for a game
+imported from steam
+
+[library/launch#keeping-the-launcher-minimized]
+keep the epic launcher minimized
+stop steam popping up when i launch
+
+[library/launch#executable-shortcut-target]
+change a game's exe
+executable path
+shortcut target
+
+[library/launch#working-directory]
+working directory
+game starts in the wrong folder
+
+[library/launch#launch-arguments]
+launch arguments
+add launch options to a game
+command line options for a game
+
+[library/launch#run-as-administrator]
+game wants administrator rights every time it starts
+always start a game as administrator
+run a game as administrator
+game needs admin
+
+[library/launch#games-started-by-a-script-bat-or-cmd]
+game started by a bat file
+game uses a cmd launcher
+
+[library/launch#global-launch-hotkey]
+hotkey to launch a game
+give a game a hotkey
+keyboard shortcut for a game
+
+# ---- Library: selecting several games
+
+[library/select_mode]
+select several games
+change many games at once
+edit multiple games
+
+[library/select_mode#selecting]
+ctrl click games
+select all games
+shift click to select
+
+[library/select_mode#acting-on-the-selection]
+hide several games
+favorite several games
+remove several games from the library
+
+[library/select_mode#clearing]
+clear the selection
+deselect games
+
+# ---- Library: suspend
+
+[library/suspend]
+suspend a game
+pause a game
+freeze a game and come back later
+
+[library/suspend#how-to-use-it]
+suspend hotkey
+resume a suspended game
+
+[library/suspend#what-happens]
+game minimized when suspended
+
+[library/suspend#limits]
+suspend an online game
+can i suspend a game with anti-cheat
+
+[library/suspend#nothing-is-left-frozen]
+game stuck suspended
+traytrigger crashed with a game suspended
+
+# ---- Library: titles
+
+[library/titles]
+how are game names worked out
+how are titles detected
+
+[library/titles#the-local-guess]
+game name taken from the exe
+
+[library/titles#online-title-search]
+search official game titles online
+find the steam app id automatically
+
+[library/titles#categories-from-store-genres]
+automatic categories from genre
+uncategorized games
+
+[library/titles#fixing-a-wrong-result]
+fix a wrong game title
+game matched to the wrong steam game
+enter the steam app id
+
+# ---- Performance Profiles
+
+[profiles/overview]
+what is a performance profile
+how do profiles work
+what does a profile change while i play
+does traytrigger change settings only while i play
+
+[profiles/overview#new-games]
+which profile do new games start on
+change the profile for new games
+
+[profiles/overview#optimized-versus-aggressive]
+optimized or aggressive
+difference between optimized and aggressive
+is aggressive safe
+
+[profiles/overview#how-a-profile-card-reads]
+how do i read a profile card
+what does the number on a profile card mean
+
+[profiles/overview#order-of-events]
+when is a profile applied
+when are settings put back after a game
+
+[profiles/overview#two-games-at-once]
+two games running at once
+second game and the power plan
+
+[profiles/overview#steam-and-other-launchers]
+how does traytrigger know a steam game closed
+profile with steam games
+
+[profiles/overview#now-playing-close-game-and-force-close]
+close a game from traytrigger
+force close a frozen game
+what is the playing badge
+
+[profiles/above_normal_priority#what-it-changes]
+raise a game's process priority
+set game priority to high
+
+[profiles/above_normal_priority#why-it-helps]
+does higher priority help games
+
+[profiles/above_normal_priority#trade-offs]
+why not realtime priority
+
+[profiles/above_normal_priority#details]
+when is the priority set
+
+[profiles/cpu_affinity#what-it-does]
+what is cpu cores in edit game
+cpu affinity for a game
+keep a game on performance cores
+x3d cores for a game
+
+[profiles/cpu_affinity#why-it-helps]
+my game runs on the wrong cpu cores
+game not using the cache ccd on my x3d
+force a game onto the v-cache cores
+game runs badly on efficiency cores
+does cpu affinity help
+which ccd should my game use
+
+[profiles/cpu_affinity#trade-offs]
+should i change cpu cores for every game
+anti-cheat blocks cpu affinity
+
+[profiles/cpu_affinity#details]
+how does traytrigger tell p cores from e cores
+
+[profiles/defender_exclusion#what-it-changes]
+what is the defender exclusion
+exclude a game from windows defender
+stop antivirus scanning my game
+
+[profiles/defender_exclusion#why-it-helps]
+does windows defender cause stutter
+antivirus shader compilation hitches
+
+[profiles/defender_exclusion#trade-offs]
+is a defender exclusion safe
+why is the defender exclusion off in aggressive
+
+[profiles/defender_exclusion#details]
+tamper protection and defender exclusions
+
+[profiles/display_mode#what-it-does]
+display and sound tab
+per game display settings
+
+[profiles/display_mode#resolution-and-refresh-rate]
+switch resolution by itself when a game opens
+a different screen resolution for each game
+change resolution for one game
+set refresh rate for a game
+game starts at 60hz
+run a game at 1080p on a 4k monitor
+
+[profiles/display_mode#monitor]
+which monitor does the game use
+choose a monitor for a game
+
+[profiles/display_mode#make-this-monitor-the-main-display]
+make my tv the main display for a game
+game opens on the wrong screen
+switch main monitor while playing
+
+[profiles/display_mode#keep-the-mouse-on-the-game-s-screen]
+mouse slides onto my other monitor
+lock the mouse to the game screen
+keep the cursor on one monitor
+
+[profiles/display_mode#dim-the-other-screens]
+dim my second monitor while gaming
+darken other screens
+
+[profiles/display_mode#sound-output]
+play sound through headphones for one game
+switch speakers for a game
+change audio device per game
+
+[profiles/display_mode#microphone]
+use a different microphone for a game
+change mic per game
+
+[profiles/display_mode#what-the-settings-do-not-do]
+can display settings change colour depth or scaling
+
+[profiles/display_mode#putting-it-back]
+resolution not put back after a game
+monitor stuck at the game's resolution
+
+[profiles/display_mode#things-to-know]
+desktop icons moved after a game
+
+[profiles/do_not_disturb#what-it-does]
+what is do not disturb while playing
+turn off notifications while i play
+block windows notifications during games
+
+[profiles/do_not_disturb#why-it-helps]
+notifications pop up in borderless games
+teams and discord popups while gaming
+
+[profiles/do_not_disturb#trade-offs]
+will i miss messages with do not disturb
+
+[profiles/do_not_disturb#details]
+which setting does do not disturb change
+
+[profiles/frame_cap#what-it-changes]
+cap fps under my refresh rate
+limit fps for g-sync
+
+[profiles/frame_cap#why-it-helps]
+why cap fps below the refresh rate
+g-sync and v-sync input lag
+freesync tearing above refresh rate
+
+[profiles/frame_cap#trade-offs]
+frame cap without g-sync
+frame cap makes judder
+
+[profiles/frame_cap#details]
+frame cap nvidia max frame rate setting
+
+[profiles/gpu_preference#what-it-changes]
+make a game use my nvidia card
+force the dedicated gpu
+
+[profiles/gpu_preference#why-it-helps]
+game runs on integrated graphics
+laptop game uses the wrong gpu
+very low fps on a laptop
+
+[profiles/gpu_preference#trade-offs]
+gpu preference on a desktop with one card
+
+[profiles/gpu_preference#details]
+gpupreference registry value
+
+[profiles/mmcss_games_priority#what-it-changes]
+games task priority
+
+[profiles/mmcss_games_priority#why-it-helps]
+benefit of mmcss
+
+[profiles/mmcss_games_priority#trade-offs]
+sfio priority
+
+[profiles/mmcss_games_priority#details]
+which registry key does mmcss change
+
+[profiles/nvidia_max_performance#what-it-changes]
+max performance mode for my gpu
+
+[profiles/nvidia_max_performance#why-it-helps]
+fps dips in light games
+benefit of prefer maximum performance
+
+[profiles/nvidia_max_performance#trade-offs]
+gpu runs hotter while playing
+more gpu power draw
+
+[profiles/nvidia_max_performance#details]
+which nvidia setting is power management mode
+
+[profiles/power_plan#what-it-changes]
+traytrigger power plan
+switch power plan for games
+ultimate performance power plan
+
+[profiles/power_plan#why-it-helps]
+does the power plan help fps
+balanced plan causes hitches
+
+[profiles/power_plan#trade-offs]
+power plan drains my laptop battery
+does the power plan use more electricity
+
+[profiles/power_plan#details]
+how is the ultimate plan made
+powercfg
+
+[profiles/power_throttling#what-it-changes]
+exempt a game from power throttling
+
+[profiles/power_throttling#why-it-helps]
+game slows down when alt tabbed
+game moved to efficiency cores in the background
+
+[profiles/power_throttling#trade-offs]
+any downside to the power throttling exemption
+
+[profiles/power_throttling#details]
+setprocessinformation power throttling
+
+[profiles/resizable_bar#what-it-changes]
+turn on rebar
+resizable bar for all games
+
+[profiles/resizable_bar#why-it-helps]
+does resizable bar give more fps
+
+[profiles/resizable_bar#trade-offs]
+resizable bar causes stutter
+game runs worse with rebar
+
+[profiles/resizable_bar#details]
+rbar feature setting
+
+[profiles/system_responsiveness#what-it-changes]
+reserve less cpu for background tasks
+
+[profiles/system_responsiveness#why-it-helps]
+benefit of system responsiveness
+
+[profiles/system_responsiveness#trade-offs]
+downloads slower while i play
+
+[profiles/system_responsiveness#details]
+systemresponsiveness registry value
+
+[profiles/timer_resolution#what-it-does]
+what is the timer resolution request
+0.5 ms timer
+
+[profiles/timer_resolution#why-it-helps]
+smoother frame pacing with timer resolution
+
+[profiles/timer_resolution#what-it-needs]
+timer resolution not working on windows 11
+per process timer resolution
+
+[profiles/timer_resolution#trade-offs]
+does timer resolution use more power
+
+[profiles/unmute_audio#what-it-does]
+what is unmute speakers while playing
+unmute my speakers when a game starts
+
+[profiles/unmute_audio#why-it-helps]
+game starts with no sound
+my pc boots muted
+
+[profiles/unmute_audio#trade-offs]
+i muted during a game and it unmuted
+
+[profiles/unmute_audio#details]
+how does unmute work
+
+# ---- Performance Tweaks
+
+[tweaks/overview]
+what are performance tweaks
+is traytrigger a registry cleaner
+are the tweaks safe
+what does the system page change
+
+[tweaks/overview#how-a-group-reads]
+how do i read a tweak group
+
+[tweaks/overview#the-score]
+what does 12 of 14 tweaks applied mean
+preset tweaks score
+
+[tweaks/overview#apply-performance-preset-and-put-back-preset]
+apply performance preset
+put back preset
+undo all tweaks
+what does put back do
+turn on all recommended tweaks
+
+[tweaks/overview#permanent-tweaks-versus-performance-profiles]
+difference between tweaks and profiles
+are tweaks permanent
+
+[tweaks/core_isolation#what-it-is]
+what is memory integrity
+what is core isolation
+what is hvci
+
+[tweaks/core_isolation#why-it-is-shown-here]
+does memory integrity cost fps
+should i turn off memory integrity for gaming
+
+[tweaks/core_isolation#reading-the-badge]
+memory integrity badge says on
+
+[tweaks/core_isolation#details]
+how is memory integrity read
+
+[tweaks/delivery_opt#what-it-changes]
+stop windows uploading updates to other pcs
+
+[tweaks/delivery_opt#why-it-helps]
+windows using my upload bandwidth
+lag from windows update uploads
+
+[tweaks/delivery_opt#trade-offs]
+will updates still download without delivery optimization
+
+[tweaks/delivery_opt#details]
+dodownloadmode
+
+[tweaks/dx_shader_cache#what-it-changes]
+stop windows deleting the shader cache
+storage sense deletes shader cache
+
+[tweaks/dx_shader_cache#why-it-helps]
+stutter the first time a level loads
+shader compilation stutter after cleanup
+
+[tweaks/dx_shader_cache#trade-offs]
+how big is the directx shader cache
+
+[tweaks/dx_shader_cache#details]
+d3d shader cache autorun
+
+[tweaks/fse_behavior#what-it-changes]
+disable fullscreen optimizations
+true exclusive fullscreen
+
+[tweaks/fse_behavior#why-it-helps]
+old game micro stutter in fullscreen
+dx9 game frame pacing
+
+[tweaks/fse_behavior#trade-offs]
+should i disable fullscreen optimizations on windows 11
+
+[tweaks/fse_behavior#details]
+gamedvr_fsebehavior
+
+[tweaks/game_bar_overlay#what-it-changes]
+disable the xbox game bar
+turn off win g
+stop the xbox overlay
+
+[tweaks/game_bar_overlay#why-it-helps]
+xbox overlay pops up in games
+game bar clashes with steam overlay
+
+[tweaks/game_bar_overlay#trade-offs]
+lose game bar widgets
+
+[tweaks/game_bar_overlay#details]
+usenexusforgamebarenabled
+
+[tweaks/game_dvr#what-it-changes]
+disable background recording
+turn off game dvr
+stop windows recording my games
+record what happened
+
+[tweaks/game_dvr#why-it-helps]
+does background recording cost fps
+is game dvr bad for performance
+does game bar recording lower my frame rate
+can windows recording in the background cause lag
+
+[tweaks/game_dvr#trade-offs]
+can i still use shadowplay or obs
+
+[tweaks/game_dvr#details]
+appcaptureenabled
+
+[tweaks/game_mode#what-it-changes]
+turn on game mode
+
+[tweaks/game_mode#why-it-helps]
+windows update restarted my pc in the middle of a game
+updates installing while i play
+stop windows update restarting during games
+does game mode improve fps
+
+[tweaks/game_mode#trade-offs]
+game mode causes stutter
+
+[tweaks/game_mode#details]
+autogamemodeenabled
+
+[tweaks/hags#what-it-changes]
+turn on gpu scheduling
+
+[tweaks/hags#why-it-helps]
+do i need hags for frame generation
+benefit of hags
+
+[tweaks/hags#trade-offs]
+does my gpu support hags
+hags causes stutter
+
+[tweaks/hags#details]
+hwschmode
+
+[tweaks/mouse_accel#what-it-changes]
+turn off enhance pointer precision
+disable mouse acceleration
+
+[tweaks/mouse_accel#why-it-helps]
+my aim is inconsistent
+fast flicks move further
+
+[tweaks/mouse_accel#trade-offs]
+mouse acceleration on the desktop
+
+[tweaks/mouse_accel#details]
+mousespeed mousethreshold
+
+[tweaks/mpo_disable#what-it-changes]
+disable mpo
+
+[tweaks/mpo_disable#why-it-helps]
+flicker in borderless games
+black screen flash in games
+screen flickers when gaming
+
+[tweaks/mpo_disable#trade-offs]
+should i disable mpo if nothing is wrong
+
+[tweaks/mpo_disable#details]
+overlaytestmode
+
+[tweaks/nagle_disable#what-it-changes]
+disable nagle
+tcp no delay
+
+[tweaks/nagle_disable#why-it-helps]
+does disabling nagle lower ping
+online lag in mmo
+
+[tweaks/nagle_disable#trade-offs]
+do games use udp or tcp
+
+[tweaks/nagle_disable#details]
+tcpackfrequency
+
+[tweaks/net_throttling#what-it-changes]
+mmcss network throttling index
+
+[tweaks/net_throttling#why-it-helps]
+online games lag while music plays
+
+[tweaks/net_throttling#trade-offs]
+is disabling network throttling proven
+
+[tweaks/net_throttling#details]
+networkthrottlingindex ffffffff
+
+[tweaks/nv_shader_cache#what-it-changes]
+nvidia shader cache size
+unlimited shader cache
+make the nvidia shader cache bigger
+
+[tweaks/nv_shader_cache#why-it-helps]
+shaders recompiling every time
+benefit of an unlimited shader cache
+
+[tweaks/nv_shader_cache#trade-offs]
+dxcache folder is huge
+driver update cleared the shader cache
+
+[tweaks/nv_shader_cache#details]
+shader disk cache maximum size
+
+[tweaks/power_plan#what-it-changes]
+keep the ultimate plan on all the time
+always on power plan
+
+[tweaks/power_plan#why-it-helps]
+run the cpu at full clock all the time
+
+[tweaks/power_plan#trade-offs]
+ultimate plan 24/7 heat and fan noise
+
+[tweaks/power_plan#details]
+which plan comes back after removing the ultimate plan
+
+[tweaks/priority_separation#what-it-changes]
+win32priorityseparation
+give the foreground app more cpu
+
+[tweaks/priority_separation#why-it-helps]
+game slows down when discord is busy
+
+[tweaks/priority_separation#trade-offs]
+video encoding slower while gaming
+
+[tweaks/priority_separation#details]
+priority separation 0x26
+
+[tweaks/restore_point#what-it-is]
+what is a restore point
+system restore
+
+[tweaks/restore_point#when-traytrigger-creates-one]
+does traytrigger make a restore point
+restore point before applying the preset
+
+[tweaks/restore_point#limits-to-know]
+restore point wasn't created
+
+[tweaks/restore_point#rolling-back]
+how do i roll back with system restore
+undo tweaks with a restore point
+
+[tweaks/sticky_keys#what-it-changes]
+disable sticky keys
+turn off filter keys
+shift five times popup
+
+[tweaks/sticky_keys#why-it-helps]
+sticky keys popup in games
+holding shift to sprint turns on filter keys
+
+[tweaks/sticky_keys#trade-offs]
+i use sticky keys
+
+[tweaks/sticky_keys#details]
+sticky keys flags 506
+
+[tweaks/stutter_apo#why-it-matters]
+what is intel apo
+intel application optimization
+core ultra game threads on the wrong cores
+
+[tweaks/stutter_apo#how-to-install-it]
+how do i install intel apo
+intel dynamic tuning driver
+
+[tweaks/stutter_apo#details]
+apo check says not needed
+
+[tweaks/stutter_channels#why-it-matters]
+one stick of ram
+single channel memory
+is dual channel ram faster
+
+[tweaks/stutter_channels#what-to-do]
+buy a second ram stick
+which ram should i add
+
+[tweaks/stutter_channels#details]
+how does traytrigger know i have one ram stick
+
+[tweaks/stutter_check#what-it-does]
+stutter check
+my game stutters
+fix stuttering
+what is the stutter check
+why does my game stutter
+check my pc for stutter
+why is my game choppy
+
+[tweaks/stutter_check#what-it-checks]
+which apps and settings does the stutter check list
+
+[tweaks/stutter_check#the-buttons]
+run the stutter check again
+fix it button in stutter check
+
+[tweaks/stutter_check#details]
+how does the stutter check find overlays
+
+[tweaks/stutter_hw_accel#why-it-matters]
+browser using video memory while gaming
+chrome hardware acceleration and games
+discord using vram
+
+[tweaks/stutter_hw_accel#two-ways-to-fix-it]
+turn off hardware acceleration in chrome
+turn off hardware acceleration in discord
+
+[tweaks/stutter_hw_accel#details]
+how does traytrigger see browser acceleration
+
+[tweaks/stutter_overlays#why-it-matters]
+too many overlays
+discord and nvidia overlay together stutter
+should i only use one overlay
+
+[tweaks/stutter_overlays#where-each-switch-is]
+turn off the discord overlay
+turn off the nvidia overlay
+turn off rivatuner
+
+[tweaks/stutter_overlays#details]
+overlay not listed in stutter check
+
+[tweaks/stutter_search#why-it-matters]
+windows search indexing while gaming
+searchindexer high cpu
+
+[tweaks/stutter_search#what-to-do]
+pause windows search indexing
+
+[tweaks/stutter_search#details]
+when does the indexer count as busy
+
+[tweaks/stutter_vcache#why-it-matters]
+what is v-cache
+what is 3d v-cache
+what is x3d
+amd v-cache optimizer
+7950x3d game on the wrong ccd
+3d v-cache service
+
+[tweaks/stutter_vcache#what-to-try]
+install amd chipset drivers for x3d
+v-cache service not running
+
+[tweaks/stutter_vcache#details]
+amd3dvcachesvc
+
+[tweaks/stutter_xmp#why-it-matters]
+what is xmp
+what is expo
+ram running slower than rated
+ddr5 running at 4800
+
+[tweaks/stutter_xmp#how-to-turn-it-on]
+how do i turn on xmp in the bios
+enable expo
+
+[tweaks/stutter_xmp#details]
+how does traytrigger check memory speed
+
+[tweaks/telemetry_sweeps#what-it-changes]
+disable windows telemetry
+diagnostic data lowest level
+
+[tweaks/telemetry_sweeps#why-it-helps]
+does turning off telemetry improve performance
+
+[tweaks/telemetry_sweeps#trade-offs]
+can windows home turn telemetry fully off
+
+[tweaks/telemetry_sweeps#details]
+allowtelemetry 0
+
+[tweaks/timer_resolution#what-it-changes]
+global timer resolution requests
+
+[tweaks/timer_resolution#why-it-helps]
+fps stuck at an odd number
+uneven frame pacing in older games
+
+[tweaks/timer_resolution#trade-offs]
+timer resolution idle power
+
+[tweaks/timer_resolution#details]
+globaltimerresolutionrequests
+
+[tweaks/visual_fx#what-it-changes]
+turn off windows animations
+disable window shadows
+visual effects performance mode
+
+[tweaks/visual_fx#why-it-helps]
+do windows animations slow games
+
+[tweaks/visual_fx#trade-offs]
+is turning off visual effects worth it
+
+[tweaks/visual_fx#details]
+visualfxsetting
+
+[tweaks/vrr_global#what-it-changes]
+variable refresh rate for windowed games
+g-sync in borderless
+freesync in windowed mode
+
+[tweaks/vrr_global#why-it-helps]
+tearing in borderless games
+
+[tweaks/vrr_global#trade-offs]
+windowed vrr on windows 10
+game misbehaves with windowed vrr
+
+[tweaks/vrr_global#details]
+vrroptimizeenable
+
+[tweaks/windowed_opts#what-it-changes]
+optimizations for windowed games
+flip model for borderless games
+
+[tweaks/windowed_opts#why-it-helps]
+borderless input lag
+alt tab black screen
+
+[tweaks/windowed_opts#trade-offs]
+exclude a game from windowed optimizations
+
+[tweaks/windowed_opts#details]
+swapeffectupgradeenable
+
+[tweaks/wu_driver_exclude#what-it-changes]
+stop windows update installing drivers
+exclude drivers from windows update
+
+[tweaks/wu_driver_exclude#why-it-helps]
+windows update replaced my gpu driver
+nvidia driver changed by itself
+
+[tweaks/wu_driver_exclude#trade-offs]
+how do i update drivers without windows update
+
+[tweaks/wu_driver_exclude#details]
+excludewudriversinqualityupdate
+
+# =====================================================================================================
+[general/overview#your-accounts-and-passwords]
+is my steam password saved
+does traytrigger store my passwords
+does traytrigger sign in to steam
+does it use my account
+
+[general/overview#is-traytrigger-safe]
+is traytrigger safe
+any security concerns
+why was there a warning when i installed
+smartscreen warning on install
+why is traytrigger not signed
+is traytrigger open source
+
+[tweaks/overview#why-some-tweaks-ask-for-administrator-permission]
+why a uac prompt
+why do some tweaks need admin
+administrator prompt for tweaks
+
+[tweaks/overview#why-some-tweaks-name-nvidia]
+why is traytrigger mostly nvidia
+does traytrigger support amd graphics
+nvidia only tweaks
+what about amd and intel
+
+[general/smart-search#it-is-still-learning]
+is smart search experimental
+is ask finished
+why does ask get things wrong
+
+[general/smart-search#smart-search-and-search-everything]
+what happened to search
+why is ask better than search
+search was replaced by ask
+ask or search
+
+# Ask's own wordings. [> wording] is something Ask already understands; what is typed that fits one of
+# its questions is asked as the wording. {game} stands for any game in the library. A change found this
+# way is only offered ("Did you mean"), never run on one Enter.
+# =====================================================================================================
+
+# ---- Playing
+
+
+# ---- What things are (each page's opening, and the Glossary)
+
+[tweaks/auto_hdr]
+what does windows auto hdr do
+what is windows auto hdr
+what is auto hdr
+
+[profiles/hdr]
+what is hdr
+what does hdr mean
+what is high dynamic range
+
+[tweaks/dx_shader_cache]
+what is a shader
+what is the shader cache
+what is the directx shader cache
+what is keep the directx shader cache
+
+[tweaks/nv_shader_cache]
+what is the nvidia shader cache
+
+[tweaks/fse_behavior]
+what are fullscreen optimizations
+what is exclusive fullscreen
+
+[tweaks/game_bar_overlay]
+what is the xbox game bar
+what is game bar
+
+[tweaks/game_dvr]
+what is game dvr
+what is background recording
+
+[tweaks/game_mode]
+windows game mode
+what is game mode
+what is windows game mode
+
+[tweaks/hags]
+hardware accelerated gpu scheduling
+what is hags
+what is hardware accelerated gpu scheduling
+
+[tweaks/mpo_disable]
+what is mpo
+what is multiplane overlay
+
+[tweaks/nagle_disable]
+what is nagle
+what is nagle's algorithm
+
+[tweaks/net_throttling]
+what is network throttling
+
+[profiles/mmcss_games_priority]
+multimedia class scheduler
+what is the multimedia class scheduler
+what is mmcss
+
+[profiles/system_responsiveness]
+what is system responsiveness
+
+[tweaks/priority_separation]
+what is foreground priority boost
+what is priority separation
+
+[tweaks/timer_resolution]
+what is timer resolution
+what is the system timer
+what is system timer resolution
+
+[tweaks/vrr_global]
+what is vrr
+what is variable refresh rate
+
+[tweaks/windowed_opts]
+directflip
+what is directflip
+what is the flip model
+
+[tweaks/mouse_accel]
+what is mouse acceleration
+what is enhance pointer precision
+
+[tweaks/delivery_opt]
+what is delivery optimization
+
+[tweaks/telemetry_sweeps]
+what is telemetry
+what is windows diagnostic data
+
+[tweaks/power_plan]
+what is a power plan
+
+[profiles/power_plan]
+what is the ultimate plan
+
+[profiles/power_throttling]
+ecoqos
+what is ecoqos
+what is power throttling
+
+[profiles/resizable_bar]
+what is resizable bar
+what is rebar
+
+[profiles/nvidia_max_performance]
+nvidia power management mode
+what is nvidia power management mode
+what is prefer maximum performance
+
+[profiles/gpu_preference]
+what is integrated graphics
+what is a discrete gpu
+what is the high performance gpu preference
+
+[profiles/above_normal_priority]
+what is process priority
+what is above normal priority
+
+[profiles/frame_cap]
+what is a frame cap
+what is an fps limit
+what is the frame cap
+
+[general/glossary#fps-and-frame-rate]
+what is fps
+what does fps mean
+what is frame rate
+
+[general/glossary#frame-time]
+what is frame time
+what is frametime
+
+[general/glossary#stutter]
+what is stutter
+what is a stutter
+stutter or low fps
+
+[general/glossary#refresh-rate-hz]
+what is refresh rate
+what does hz mean
+what is 144hz
+
+[general/glossary#tearing-and-v-sync]
+what is tearing
+what is v-sync
+what is vsync
+
+[general/glossary#g-sync-freesync-and-adaptive-sync]
+what is g-sync
+what is gsync
+what is freesync
+what is adaptive sync
+
+[general/glossary#exclusive-fullscreen-borderless-and-windowed]
+what is borderless
+borderless or fullscreen
+what is windowed mode
+
+[general/glossary#sdr]
+what is sdr
+
+[general/glossary#upscaling-and-frame-generation]
+what is upscaling
+what is frame generation
+what is fsr
+what is xess
+
+[general/glossary#directx-and-vulkan]
+what is directx
+what is vulkan
+what is dx12
+
+[general/glossary#gpu-and-vram]
+what is a gpu
+what is vram
+what is video memory
+
+[general/glossary#driver]
+what is a driver
+what is a graphics driver
+
+[general/glossary#anti-cheat]
+what is anti-cheat
+what is anticheat
+
+[general/glossary#launcher]
+what is a launcher
+what is a game launcher
+
+[general/glossary#user-account-control-uac]
+what is uac
+what is user account control
+
+[general/glossary#smartscreen]
+what is smartscreen
+what is windows smartscreen
+
+[general/glossary]
+glossary
+what does this word mean
+gaming terms explained
+what do these terms mean
+
+[> play {game}]
+i want to play {game}
+fire up {game}
+boot up {game}
+let's play {game}
+open {game} for me
+
+[> play {game} without changes]
+start {game} with no tweaks
+launch {game} plain
+run {game} without traytrigger changing anything
+test {game} without my settings
+
+[> what will {game} change]
+what happens when i launch {game}
+what does traytrigger do when {game} starts
+what settings does {game} change
+
+[> play last game]
+continue where i left off
+start the game i played last
+resume my last game
+same game as yesterday
+
+[> play something]
+pick a game for me
+i'm bored pick something
+random game
+surprise me
+
+[> undo]
+undo that
+take that back
+reverse the last change
+oops go back
+
+# ---- A game's page and settings
+
+[> {game} details]
+tell me about {game}
+info on {game}
+show me {game}
+game page for {game}
+
+[> edit {game}]
+open edit game for {game}
+{game} settings
+
+[> favorite {game}]
+add {game} to favorites
+heart {game}
+mark {game} as a favourite
+star {game}
+
+[> unfavorite {game}]
+take {game} out of favorites
+unheart {game}
+
+[> hide {game}]
+hide {game} from the library
+i don't want to see {game}
+
+[> unhide {game}]
+show {game} again
+bring back hidden {game}
+
+[> profile aggressive for {game}]
+max out {game}
+give {game} the aggressive profile
+squeeze more fps out of {game}
+
+[> profile optimized for {game}]
+normal tweaks for {game}
+optimized profile for {game}
+
+[> profile off for {game}]
+no tweaks for {game}
+stop changing things for {game}
+turn off the profile for {game}
+
+[> hdr on for {game}]
+use hdr in {game}
+switch hdr on when i play {game}
+
+[> hdr off for {game}]
+no hdr for {game}
+{game} looks washed out in hdr
+
+[> auto hdr on for {game}]
+fake hdr for {game}
+turn on auto hdr in {game}
+
+[> auto hdr off for {game}]
+no auto hdr for {game}
+auto hdr ruins {game}
+
+[> dlss on for {game}]
+newer dlss for {game}
+upgrade dlss in {game}
+dlss override for {game}
+
+[> dlss off for {game}]
+original dlss for {game}
+stop overriding dlss in {game}
+
+[> cores vcache for {game}]
+put {game} on the vcache cores
+x3d cores for {game}
+
+[> cores auto for {game}]
+let windows pick cores for {game}
+reset cpu cores for {game}
+
+[> run {game} as admin]
+{game} needs administrator
+launch {game} elevated
+
+[> close launcher for {game}]
+close steam after {game}
+shut the launcher when {game} exits
+
+[> suspend]
+pause my game
+freeze the game
+put the game on hold
+
+[> close game]
+quit the game
+exit my game
+stop the game i'm playing
+
+[> force close game]
+the game is frozen
+kill the game
+game not responding
+
+[> open folder for {game}]
+where is {game} installed
+show {game} files
+install folder of {game}
+
+[> open store page for {game}]
+steam page for {game}
+store link for {game}
+
+[> pcgamingwiki for {game}]
+fixes for {game}
+ultrawide support in {game}
+where does {game} keep its saves
+
+[> verify files for {game}]
+repair {game}
+check {game} files
+{game} is corrupted
+
+[> refresh info for {game}]
+update details for {game}
+{game} info is wrong or old
+
+[> create shortcut for {game}]
+desktop shortcut for {game}
+put {game} on my desktop
+
+[> rename {game}]
+change the name of {game}
+{game} has the wrong name
+
+[> change cover for {game}]
+new poster for {game}
+different box art for {game}
+{game} has the wrong picture
+
+[> remove {game}]
+delete {game} from the library
+take {game} off traytrigger
+get rid of {game}
+
+# ---- Records about a game
+
+[> how long {game} this week]
+hours on {game} this week
+how much have i played {game} lately
+{game} playtime this week
+
+[> how long {game} all time]
+total hours in {game}
+how much time have i sunk into {game}
+{game} playtime
+how many hours do i have in {game}
+
+[> when did i last play {game}]
+last time i played {game}
+when was i last on {game}
+have i played {game} recently
+
+[> who developed {game}]
+who made {game}
+which studio made {game}
+publisher of {game}
+
+[> when was {game} released]
+release date of {game}
+how old is {game}
+what year did {game} come out
+
+[> does {game} support controller]
+can i play {game} with a gamepad
+controller support in {game}
+does {game} work with a controller
+
+[> does {game} support hdr]
+hdr support in {game}
+
+[> requirements for {game}]
+can my pc run {game}
+will {game} run on my pc
+system requirements for {game}
+is my pc good enough for {game}
+
+[> which store is {game} from]
+where did i buy {game}
+which launcher is {game} on
+is {game} on steam or epic
+
+# ---- Problems with a game
+
+[> {game} won't start]
+{game} doesn't launch
+{game} crashes on start
+nothing happens when i start {game}
+{game} closes straight away
+
+[> {game} stutters]
+{game} is laggy
+{game} is choppy
+{game} frame drops
+{game} hitches
+
+# ---- Play Stats and records
+
+[> stats this week]
+how much did i game this week
+what have i been playing lately
+my gaming this week
+how many hours did i play this week
+
+[> stats this month]
+how much did i play this month
+my gaming this month
+
+[> most played]
+my top games
+which game do i play the most
+favourite game by hours
+most hours
+
+[> what did i play yesterday]
+yesterday's games
+what was i playing yesterday
+
+[> how many games]
+how big is my library
+number of games i have
+count my games
+
+[> biggest games]
+what's taking up all my disk space
+largest installs
+which games are huge
+
+[> games i never played]
+games i haven't started
+my backlog
+unplayed games
+
+[> games with anti-cheat]
+which games have anti-cheat
+anti-cheat games in my library
+
+# ---- Activity and putting back
+
+[> what changed last night]
+what did traytrigger do last night
+changes from last night
+
+[> any problems this week]
+did anything go wrong this week
+errors this week
+was there a problem recently
+
+[> what changed for {game}]
+what did traytrigger change for {game}
+what did tt do to my pc for {game}
+changes made when i played {game}
+history for {game}
+
+[> problems with {game}]
+did anything go wrong with {game}
+errors in {game}
+{game} warnings
+did {game} have a problem
+
+[> is my pc back to normal]
+did everything get restored after the game
+is my pc how it was before the game
+are my settings restored
+
+[> what's changed?]
+what is changed right now
+what's different while i play
+
+[> put back now]
+restore everything now
+undo the game's changes now
+put my pc back
+
+[> what is running]
+what am i playing right now
+which game is open
+is a game running
+
+# ---- Hardware and TrayTrigger
+
+[> my gpu]
+what graphics card do i have
+which video card is in my pc
+what gpu is this
+
+[> my cpu]
+what processor do i have
+which cpu is in my pc
+
+[> how much memory]
+how much ram do i have
+how much memory is in my pc
+
+[> what version]
+which version of traytrigger is this
+traytrigger version
+
+[> check for updates]
+is there an update available
+is traytrigger up to date
+is there a new version
+update traytrigger
+any updates
+
+[> what can i ask]
+help me use ask
+what can you do
+what do you understand
+
+# ---- Pages and modes
+
+[> open settings]
+take me to settings
+preferences
+options page
+
+[> open play stats]
+show my play stats
+gaming statistics page
+
+[> open activity]
+show activity and history
+the bell page
+
+[> couch time]
+i'm on the sofa
+tv mode
+switch to the tv
+big screen mode
+
+[> back to desktop]
+leave fullscreen mode
+back to the normal window
+exit tv mode
+
+# ---- Problems
+
+[> my game stutters]
+my games are choppy
+games lag
+frame drops in every game
+stuttering in games
+
+[> game won't start]
+games won't launch
+nothing happens when i press play
+
+[> sound comes out of the wrong speakers]
+no sound through my headphones
+audio plays from the tv
+game sound on the wrong device
+
+[> screen looks washed out]
+colours look faded
+game looks grey
+hdr looks wrong
+
+[> wrong monitor]
+game opens on the other screen
+game on the wrong display
+
+[> launcher stays open]
+steam window stays open over my game
+launcher won't close
+
+[> background apps]
+what's running in the background
+apps slowing my games
+
+[> low fps]
+bad frame rate
+my fps is low
+games run slow
+poor performance
+
+[> fans are loud]
+pc is noisy when gaming
+fans spin up too much
+pc gets hot
+
+[> controller doesn't work]
+gamepad not working
+controller not detected
+my controller does nothing
+
+[> my game is missing]
+where did my game go
+a game disappeared
+can't find a game in my library
+
+[> run stutter check]
+check my pc for stutter
+scan for stutter causes

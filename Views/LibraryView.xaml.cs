@@ -269,7 +269,7 @@ public partial class LibraryView : UserControl
     /// 10-second window pauses. Also re-read when the toast shows or hides: a hidden toast can keep
     /// keyboard focus (Undo pressed with Enter), which must not leave the next toast's window paused.
     /// </summary>
-    private void OnUndoToastHoldChanged(object sender, RoutedEventArgs e) => UpdateUndoToastHold(sender);
+    private void OnUndoToastHoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateUndoToastHold(sender);
 
     private void OnUndoToastFocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateUndoToastHold(sender);
 

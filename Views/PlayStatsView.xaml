@@ -179,6 +179,8 @@
                         <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding AverageLabel}" FontFamily="{DynamicResource AppFont}"/>
                     </StackPanel>
                 </WrapPanel>
+                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding WhenYouPlay}" FontFamily="{DynamicResource AppFont}"
+                           TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding HasWhenYouPlay, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
 
             <!-- The game played most, bottom right, with a way into its Game Details. Its poster only without a banner: the banner already shows the game. -->

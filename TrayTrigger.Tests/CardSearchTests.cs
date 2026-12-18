@@ -22,6 +22,37 @@ public class CardSearchTests
         Assert.True(CardSearch.Matches(text, CardSearch.SplitTerms(null)));
     }
 
+    /// <summary>A description built of runs (a System tweak's, ending in Learn more) is searched like any other line, Learn more left out.</summary>
+    [Fact]
+    public void CollectText_ReadsADescriptionBuiltOfRuns_NotItsLearnMore()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var card = new StackPanel();
+            var description = new TextBlock();
+            description.Inlines.Add(new System.Windows.Documents.Run("Silences Windows toast notifications for the session. "));
+            description.Inlines.Add(new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Learn\u00A0more")));
+            card.Children.Add(description);
+
+            string text = CardSearch.CollectText(card);
+
+            Assert.Contains("toast notifications", text);
+            Assert.DoesNotContain("Learn", text);
+        });
+    }
+
+    /// <summary>A plural finds the word as written ("logs" finds "Logging" and "the log"); "access" and "news" stay as typed.</summary>
+    [Fact]
+    public void APlural_FindsTheWordAsWritten()
+    {
+        Assert.True(CardSearch.Matches("Diagnostic Logging", CardSearch.SplitTerms("logs")));
+        Assert.True(CardSearch.Matches("Reading the log", CardSearch.SplitTerms("logs")));
+        Assert.False(CardSearch.Matches("Process access", CardSearch.SplitTerms("accesss")));
+        Assert.False(CardSearch.Matches("What's new", CardSearch.SplitTerms("news")));
+        // Only in matching: the words as typed are what rank a line first.
+        Assert.Equal(["windows", "game", "mode"], CardSearch.SplitTerms("windows game mode"));
+    }
+
     [Fact]
     public void CollectText_ReadsLabelsAndTooltips_NotWhatWasTyped()
     {

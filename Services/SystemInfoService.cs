@@ -356,9 +356,16 @@ public partial class SystemInfoService
                     {
                         gpu.VramGigabytes = Math.Round(lBytes / (1024.0 * 1024.0 * 1024.0), 1);
                     }
-                    else if (vramBytes is int iBytes && iBytes > 0)
+                    else if (vramBytes is int iBytes && iBytes != 0)
                     {
+                        // A REG_DWORD is unsigned: 2 GB and more reads as a negative int.
                         gpu.VramGigabytes = Math.Round((uint)iBytes / (1024.0 * 1024.0 * 1024.0), 1);
+                    }
+                    else if (vramBytes is byte[] raw && raw.Length is 4 or 8)
+                    {
+                        // Some drivers write it as REG_BINARY.
+                        ulong size = raw.Length == 8 ? BitConverter.ToUInt64(raw) : BitConverter.ToUInt32(raw);
+                        if (size > 0) gpu.VramGigabytes = Math.Round(size / (1024.0 * 1024.0 * 1024.0), 1);
                     }
 
                     gpu.IsDedicated = !IsIntegratedGpu(vendor, desc);

@@ -330,6 +330,7 @@ public partial class MainViewModel : ViewModelBase
             CurrentSection = NavSection.PlayStats;
             PlayStatsVM.ShowGameAllTime(gameId);
         };
+        Library.PlayStatsHasSessions = () => PlayStatsVM.HasRecordedSessions;
         // A snapshot taken on the UI thread; the per-drive count then runs off it.
         SystemVM.GetLibraryGames = () => Library.Games.Select(card => card.Game).ToList();
 
@@ -374,7 +375,7 @@ public partial class MainViewModel : ViewModelBase
         OpenGitHubCommand = new RelayCommand(() =>
             ShellOpen.Open($"https://github.com/{UpdateService.Repository}", "Main", "the GitHub page"));
         // The Bug Report form itself, with the two versions it asks for already in it.
-        ReportProblemCommand = new RelayCommand(() =>
+        OpenBugReportCommand = new RelayCommand(() =>
             ShellOpen.Open(FeedbackLinks.BugReport(), "Main", "GitHub's bug report page"));
         CopySystemInfoCommand = new RelayCommand(() =>
         {
@@ -443,6 +444,12 @@ public partial class MainViewModel : ViewModelBase
         if (holdPosters) Library.HoldPosters();
         Library.LoadLibrary();
         Import.EnrichLibraryAsync().LogFailures("Library");
+        // Steam details saved before tags and age ratings get both, 50 games a call, for Game Details and Smart Search.
+        if (_settings.MetadataRefreshInterval != MetadataRefreshInterval.Never)
+        {
+            var steamIds = Library.Games.Select(c => c.Game.SteamAppId).OfType<string>().ToList();
+            Task.Run(() => SteamMetadataService.CatchUpStoreItemsAsync(steamIds)).LogFailures("SteamMetadata");
+        }
 
         if (_settings.AutoScanForGamesOnStartup)
         {
@@ -734,7 +741,7 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Asks the window to show the Settings card with this heading, outlined, as choosing it in Search everything does.</summary>
     public event Action<string>? ShowSettingsCardRequested;
     public ICommand OpenGitHubCommand { get; }
-    public ICommand ReportProblemCommand { get; }
+    public ICommand OpenBugReportCommand { get; }
     public ICommand CopySystemInfoCommand { get; }
 
     /// <summary>The report buttons are on About and on Settings > Diagnostics &amp; Storage, and

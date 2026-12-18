@@ -124,7 +124,7 @@ Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a
 
 ### Also in the box
 
-Search everything with Ctrl+K, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Search everything with Ctrl+K (or Smart Search, on by default, which also answers questions and changes settings in your own words, on your PC), your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 
@@ -190,7 +190,7 @@ Only the profiles, tweaks, and scripts you enable. Per-game profile settings res
 Not to run. A few tweaks write machine-wide settings (`HKEY_LOCAL_MACHINE`, the Defender exclusion list, NVIDIA's Resizable BAR setting) and show a UAC prompt when you enable them. TrayTrigger never runs elevated by default.
 
 **Does it phone home?**
-No telemetry. Outbound calls are Steam's public API (metadata and artwork for games you add, and a game's screenshots when you open its Media tab; a trailer you press plays in Game Details through Windows' WebView2, or in your browser, streamed from Steam), SteamGridDB and RAWG (only if you enter your own key), NVIDIA's driver service (only when you press Check for Newer Driver on an NVIDIA GPU), and GitHub Releases (update checks, which you can turn off).
+No telemetry. Outbound calls are Steam's public API (metadata, player tags, age ratings and artwork for games you add, and a game's screenshots when you open its Media tab; a trailer you press plays in Game Details through Windows' WebView2, or in your browser, streamed from Steam), SteamGridDB and RAWG (only if you enter your own key), NVIDIA's driver service (only when you press Check for Newer Driver on an NVIDIA GPU), and GitHub Releases (update checks, which you can turn off). What you type in Smart Search stays on your PC.
 
 **Can changes be reverted?**
 Per-game profile settings restore on exit, with recovery on the next start after a crash. System-wide tweaks can be reverted individually or with Put Back Preset. Custom scripts are not automatically undone; configure a post-exit script for any cleanup they need.
