@@ -2058,4 +2058,77 @@ public class PerformanceProfileServiceTests : IDisposable
         _service.OnGameProcessStarted(Game("h", _exeA, PerformanceProfileMode.Aggressive), process);
         Assert.DoesNotContain("throttling:exempt", _backend.Log);
     }
+
+    // --- A Steam game's program, remembered from its last session ---
+
+    private GameEntry SteamGame(string id, string? remembered) => new()
+    {
+        Id = id, Name = id, ExecutablePath = "steam://rungameid/42", IsSteamGame = true, SteamAppId = "42",
+        PerformanceProfile = PerformanceProfileMode.Optimized, LastRunExePath = remembered
+    };
+
+    [Fact]
+    public void SteamGame_UsesItsRememberedProgram_InsideItsInstallFolder_AndPutsItBack()
+    {
+        _service.SteamInstallDirLookup = id => id == "42" ? _dir : null;
+        var game = SteamGame("steam", _exeA);
+
+        Assert.True(_service.BeginGameSession(game));
+        Assert.Equal("GpuPreference=2;", _backend.GpuPrefs[_exeA]);
+
+        Assert.True(_service.EndGameSession("steam"));
+        Assert.False(_backend.GpuPrefs.ContainsKey(_exeA));
+    }
+
+    [Fact]
+    public void SteamGame_WithNoRememberedProgram_SkipsGpuPreference_AndSaysItIsLearnedOnThisLaunch()
+    {
+        _service.SteamInstallDirLookup = _ => _dir;
+        var game = SteamGame("first", null);
+        LaunchRecord.Begin(game.Id);
+
+        Assert.True(_service.BeginGameSession(game));
+        Assert.Empty(_backend.GpuPrefs);
+        Assert.Contains(LaunchRecord.SkippedPrefix + "GPU preference, the game's program isn't known yet: TrayTrigger sees it on this launch and uses it from the next",
+            LaunchRecord.Peek(game.Id, LaunchRecord.Profile));
+        _service.EndGameSession("first");
+    }
+
+    [Fact]
+    public void RememberedSteamExe_IsUsedOnlyWhenItStillFits()
+    {
+        string other = Path.Combine(Path.GetTempPath(), "elsewhere", "game.exe");
+        Func<string, string?> lookup = _ => _dir;
+
+        Assert.Equal(_exeA, PerformanceProfileService.RememberedSteamExe(SteamGame("ok", _exeA), lookup));
+        // Outside the folder Steam has the game in now (moved, or a path from another PC).
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("moved", other), lookup, _ => true));
+        // Gone from disk.
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("gone", Path.Combine(_dir, "deleted.exe")), lookup));
+        // Steam doesn't have the game installed, or no lookup at all.
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("uninstalled", _exeA), _ => null));
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("nolookup", _exeA), null));
+        // A helper program, a non-exe, a folder whose name only starts the same.
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("helper", Path.Combine(_dir, "UnityCrashHandler64.exe")), lookup, _ => true));
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("dll", Path.Combine(_dir, "game.dll")), lookup, _ => true));
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(SteamGame("sibling", _dir + "2\\game.exe"), lookup, _ => true));
+        // Not a Steam game: its own file is what counts.
+        var local = Game("local", "", PerformanceProfileMode.Optimized);
+        local.LastRunExePath = _exeA;
+        Assert.Null(PerformanceProfileService.RememberedSteamExe(local, lookup));
+    }
+
+    [Fact]
+    public void ASteamGameLaunchedDirectly_KeepsUsingItsOwnFile()
+    {
+        _service.SteamInstallDirLookup = _ => _dir;
+        var game = SteamGame("direct", _exeB);
+        game.ExecutablePath = _exeA;
+        game.LaunchDirectly = true;
+
+        Assert.True(_service.BeginGameSession(game));
+        Assert.True(_backend.GpuPrefs.ContainsKey(_exeA));
+        Assert.False(_backend.GpuPrefs.ContainsKey(_exeB));
+        _service.EndGameSession("direct");
+    }
 }

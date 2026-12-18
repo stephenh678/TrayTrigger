@@ -619,6 +619,11 @@ public partial class GameEditViewModel : StatusPageViewModel
             {
                 SourceGame.IconPath = cached;
             }
+            else if (CustomIconPath == string.Empty)
+            {
+                // Use Automatic with no program to take an icon from (a steam:// game): the custom icon goes, as asked.
+                SourceGame.IconPath = string.Empty;
+            }
         }
 
         CommitPoster();

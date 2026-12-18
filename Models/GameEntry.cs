@@ -145,6 +145,13 @@ public class GameEntry
     /// re-search RAWG by name each time it opens. 0 when unresolved.</summary>
     public int RawgId { get; set; }
     public DateTime? LastPlayed { get; set; }
+    /// <summary>
+    /// The program TrayTrigger saw running for this game on its last Steam session, or null before one.
+    /// A steam:// launch names no program, and GPU preference, Auto HDR and the Defender exclusion
+    /// are set for one program before it starts, so the next launch uses this one - only while it
+    /// still exists inside the game's Steam install folder (see PerformanceProfileService.RememberedSteamExe).
+    /// </summary>
+    public string? LastRunExePath { get; set; }
     public long CumulativePlaytimeMinutes { get; set; }
     /// <summary>The bytes in the game's folder when it was last counted (<see cref="Services.InstallSizeService"/>), or null
     /// before it has been, or when it has no folder to count. For the Largest First sort and Game Details.</summary>

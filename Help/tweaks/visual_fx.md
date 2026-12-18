@@ -6,6 +6,7 @@ Turns off two desktop effects the Desktop Window Manager pays for on every frame
 
 ## Why it helps
 
+- **What you'd notice:** windows minimize and restore without animating, and have no drop shadow. The effect on games is very small.
 - Frees a small amount of compositor GPU time, which matters most on integrated graphics and older GPUs.
 
 ## Trade-offs

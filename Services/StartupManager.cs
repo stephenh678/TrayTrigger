@@ -73,7 +73,8 @@ public class StartupManager
         }
     }
 
-    public void SetStartupEnabled(bool enabled, bool startMinimized = true)
+    /// <param name="keepTaskManagerChoice">Leave a Task Manager "Disable" in place: the path is being moved, not startup turned on.</param>
+    public void SetStartupEnabled(bool enabled, bool startMinimized = true, bool keepTaskManagerChoice = false)
     {
         try
         {
@@ -89,7 +90,7 @@ public class StartupManager
                 {
                     string command = startMinimized ? $"\"{exePath}\" --minimized" : $"\"{exePath}\"";
                     key.SetValue(AppName, command);
-                    ClearTaskManagerDisabledFlag();
+                    if (!keepTaskManagerChoice) ClearTaskManagerDisabledFlag();
                 }
             }
             else
@@ -132,7 +133,8 @@ public class StartupManager
 
             bool startMinimized = val.Contains("--minimized", StringComparison.OrdinalIgnoreCase);
             LoggingService.Info("StartupManager", $"Startup entry's exe no longer exists at '{storedPath}'; rewriting to current path '{exePath}'.");
-            SetStartupEnabled(true, startMinimized);
+            // Still disabled if you disabled it in Task Manager: only where it points changes.
+            SetStartupEnabled(true, startMinimized, keepTaskManagerChoice: true);
         }
         catch (Exception ex)
         {

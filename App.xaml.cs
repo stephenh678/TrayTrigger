@@ -186,7 +186,8 @@ public partial class App : Application
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int nIndex);
     private MainWindow? _mainWindow;
-    private bool _isShuttingDown = false;
+    // Read by the single-instance listener thread as well as the UI thread.
+    private volatile bool _isShuttingDown = false;
     /// <summary>Set by the first shutdown save (see <see cref="SaveSettingsOnShutdown"/>), so the
     /// paths that follow it - OnExit, the ProcessExit fallback - do not write the same file again.</summary>
     private volatile bool _settingsSavedOnExit;
@@ -407,6 +408,8 @@ public partial class App : Application
         // page opens with a verdict rather than an empty card. Not while a game is running.
         _ = RunStutterCheckAfterStartupAsync();
         _launcherService.SessionStarted += s => Dispatcher.BeginInvoke(() => _launchPopup?.OnSessionStarted(s.GameId, s.PlatformLabel));
+        // Smart Search closes as a game starts, so its models aren't in memory while you play.
+        _launcherService.SessionStarted += _ => Dispatcher.BeginInvoke(() => _mainWindow?.CloseAskForGame());
         _launcherService.SessionGameStarted += s => Dispatcher.BeginInvoke(() => _launchPopup?.OnGameStarted(s.GameId));
         _launcherService.SessionEnded += s => Dispatcher.BeginInvoke(() => _launchPopup?.OnSessionEnded(s.GameId));
 
@@ -570,6 +573,8 @@ public partial class App : Application
                 _restoreResult = new BackupService(_storageService).ApplyPendingRestore();
                 startupSettings = _storageService.LoadSettings();
                 LoggingService.Initialize(startupSettings.VerboseLoggingEnabled);
+                // The appearance was set from the settings before the restore; the restored theme, font and text size show now, not after another restart.
+                ApplyStartupAppearance(startupSettings, e.Args);
             }
         }
 
@@ -585,10 +590,18 @@ public partial class App : Application
                 {
                     while (!_isShuttingDown)
                     {
-                        int which = WaitHandle.WaitAny(wakeUps);
-                        if (_isShuttingDown) break;
-                        if (which == 1) Dispatcher.Invoke(OpenFullScreenLibrary);
-                        else Dispatcher.Invoke(ShowMainWindow);
+                        try
+                        {
+                            int which = WaitHandle.WaitAny(wakeUps);
+                            if (_isShuttingDown) break;
+                            if (which == 1) Dispatcher.Invoke(OpenFullScreenLibrary);
+                            else Dispatcher.Invoke(ShowMainWindow);
+                        }
+                        catch (Exception ex) when (_isShuttingDown || ex is ObjectDisposedException or TaskCanceledException or OperationCanceledException)
+                        {
+                            // A second launch while this one closes: the handles or the dispatcher are already gone. Nothing to show.
+                            break;
+                        }
                     }
                 })
                 {
@@ -645,7 +658,11 @@ public partial class App : Application
             _storageService,
             () => _mainViewModel?.Settings ?? startupSettings,
             new WindowsTweakBackend(),
-            new NvApiDrsBackend());
+            new NvApiDrsBackend())
+        {
+            // A Steam game's program, remembered from its last session, counts only inside its install folder.
+            SteamInstallDirLookup = _steamScannerService.FindInstallDirForAppId
+        };
         // A screenshot run skips the single-instance check, so the snapshot on disk may belong to
         // a game the real instance is running right now - not a crash to recover from.
         if (!isScreenshot)
@@ -789,6 +806,10 @@ public partial class App : Application
         SessionEnding += (s, args) =>
         {
             LoggingService.Info("App", $"Windows session ending ({args.ReasonSessionEnding}); restoring active Performance Profile state.");
+            // Closing, as ExitApplication would say: no prompt opens and no timer starts more work during a sign-out.
+            _isShuttingDown = true;
+            _trayToolTipTimer?.Stop();
+            _autoBackupTimer?.Stop();
             try
             {
                 _launcherService?.ResumeAllOnShutdown();

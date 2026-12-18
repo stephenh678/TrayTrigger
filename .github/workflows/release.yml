@@ -69,10 +69,16 @@ jobs:
             echo "C:\Program Files\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Append
           }
 
+      # Smart Search's models ship in the release: fetched from TrayTrigger's own model releases and checked against the
+      # checksums pinned in AskModel.cs (a mismatch stops the release). The publish then fails if they aren't there.
+      - name: Get Smart Search's models
+        shell: pwsh
+        run: ./tools/Get-AskModels.ps1
+
       - name: Publish Single-File Application
         shell: pwsh
         run: |
-          dotnet publish TrayTrigger.csproj -c Release -r win-x64 --self-contained -o publish/bin /p:Version=${{ env.VERSION }}
+          dotnet publish TrayTrigger.csproj -c Release -r win-x64 --self-contained -o publish/bin /p:Version=${{ env.VERSION }} /p:RequireAskModels=true
 
       # ---------------------------------------------------------------------------------------
       # Code signing (SignPath Foundation). DORMANT: the project's application was declined in

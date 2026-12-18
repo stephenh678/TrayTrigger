@@ -545,6 +545,29 @@ public class GameDetailsHeroTests : IDisposable
     });
 
     [Fact]
+    public void WithoutASession_TheCardSaysWhy() => StaThread.Run(() =>
+    {
+        Directory.CreateDirectory(_root);
+        var log = new ActivityService(_root);
+
+        var never = Game("Never");
+        Assert.True(Page(never, log).HasNoLastSession);
+        Assert.StartsWith("Not played from TrayTrigger yet.", Page(never, log).LastSessionMissing);
+
+        var old = Game("Old");
+        old.LastPlayed = DateTime.Now.AddDays(-200);
+        Assert.Equal("Activity & History no longer has this game's last session. It keeps the last 90 days.", Page(old, log).LastSessionMissing);
+
+        var cleared = Game("Cleared");
+        cleared.LastPlayed = DateTime.Now.AddDays(-2);
+        Assert.Equal("Activity & History doesn't have this game's last session.", Page(cleared, log).LastSessionMissing);
+
+        log.Record(ActivityLevel.Change, "Played " + cleared.Name + " · 5m", subject: cleared.Name, detail: "Played: from 09:00 to 09:05.");
+        Assert.Equal(string.Empty, Page(cleared, log).LastSessionMissing);
+        Assert.False(Page(cleared, log).HasNoLastSession);
+    });
+
+    [Fact]
     public void SeeItInPlayStats_ClosesThePageThenOpensIt() => StaThread.Run(() =>
     {
         int opened = 0, closed = 0;

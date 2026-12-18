@@ -1,5 +1,7 @@
 # Enable HDR (profile)
 
+HDR (High Dynamic Range) is a display mode with a far wider range of brightness and colour than the standard SDR: brighter highlights, deeper shadows and more saturated colour, on a display that supports it. Windows has a Use HDR switch for each display; games that support HDR use it when it is on.
+
 ## What it changes
 
 Turns on Windows' native "Use HDR" display mode for the duration of the session, then puts every display back to whatever it was set to before the game launched.
@@ -18,6 +20,7 @@ This is for games that support HDR. Auto HDR, which adds HDR-style brightness an
 
 ## Why it helps
 
+- **What you'd notice:** an HDR game shows its full HDR colour and brightness without you turning Windows HDR on before playing and off again after.
 - Some games only render their full HDR color and brightness range when Windows itself is already in HDR mode - if HDR is off system-wide, the game falls back to SDR even if it supports HDR.
 - This flips the same switch as Settings > System > Display > HDR, so you don't have to turn it on by hand before playing and remember to turn it back off after.
 

@@ -107,17 +107,21 @@ public partial class App
             foreach (var card in gameMatches) results.Add(CreateGameMenuItem(card));
             if (gameMatches.Count > 0 && toolMatches.Count > 0) results.Add(new Separator());
             foreach (var tool in toolMatches) results.Add(CreateToolMenuItem(tool));
-            if (results.Count == 0)
+            // The last row searches everything for the words: Smart Search when it is on, else Search everything, the
+            // window opening with them typed. With no game matching it is the only row, so Enter on "hdr on" or "theme"
+            // searches instead of finding nothing.
+            if (results.Count > 0) results.Add(new Separator());
+            string asked = query.Trim();
+            results.Add(new MenuItem
             {
-                results.Add(new MenuItem
+                Header = $"{(_mainViewModel.Settings.AskEnabled ? "Smart Search" : "Search everything")}: \u201C{asked}\u201D",
+                Style = TrayItemStyle,
+                Command = new RelayCommand(() =>
                 {
-                    Header = "No games match",
-                    Style = TrayItemStyle,
-                    IsEnabled = false,
-                    IsHitTestVisible = false,
-                    Foreground = (Brush)FindResource("BrushTextMuted"),
-                });
-            }
+                    ShowMainWindow();
+                    _mainWindow?.Dispatcher.BeginInvoke(() => _mainWindow.OpenAskOrSearch(asked + " "), DispatcherPriority.Input);
+                }),
+            });
 
             int at = 2; // after the search row and its separator
             foreach (var r in results) menu.Items.Insert(at++, r);
@@ -142,7 +146,7 @@ public partial class App
                     break;
                 case Key.Down:
                     // Into the results, or into the menu's own first row when nothing is typed.
-                    // A query with no match leaves only the disabled "No games match" row, so Down goes on to the menu's own rows.
+                    // A query with no match leaves only the row that searches everything for it.
                     var target = FirstResult()
                         ?? menu.Items.OfType<MenuItem>().Skip(1).FirstOrDefault(m => m.IsVisible && m.IsEnabled && m.Focusable);
                     if (target != null)

@@ -1,11 +1,14 @@
 # Disable Nagle's Algorithm (TCP Send Delay)
 
+Nagle's algorithm is part of how Windows sends data over the network (TCP): it holds back small pieces of data for a moment so it can send them together, which saves bandwidth but adds a small delay.
+
 ## What it changes
 
 Tells the TCP stack to send small packets immediately instead of batching them, and to acknowledge every packet instead of every other one, on every network interface.
 
 ## Why it helps
 
+- **What you'd notice:** usually nothing, because games send their real-time traffic another way (UDP). It can only lower lag in the few online games and apps that send it over TCP.
 - A TCP-based real-time app that does not set TCP_NODELAY itself can see up to 200 ms of extra delay from Nagle plus delayed ACK.
 
 ## Trade-offs

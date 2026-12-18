@@ -23,6 +23,7 @@ public class BackupCoverageTests
         ["pending-removal.json"] = "a removal still inside its undo window",
         ["suspended-games.json"] = "games frozen on this PC right now",
         ["steam-cache.json"] = "Steam details; fetched again",
+        ["steam-tags.json"] = "Steam's tag names; fetched again",
         ["rawg-cache.json"] = "RAWG details; fetched again",
         ["poster-sources.json"] = "where each cached poster came from; a poster without a record is looked at once more",
         ["nvidia-products.xml"] = "NVIDIA's own product list, downloaded for this PC's driver",

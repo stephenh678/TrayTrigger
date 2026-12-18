@@ -56,6 +56,10 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   (Scan for Games: "No new games found."), a message box when the user's own action needs advice to try again
   (dropping a folder with no games in it says to drop the game's own folder).
 - A row that says a menu or list is empty is plain words, no brackets ("No games match", "No recently played games").
+- An action is a button. A link only opens Help or a web page, with no exceptions: a name or a figure that opens
+  something (a game's time played) is plain, with a button beside it or nearby (See It in Play Stats). Search everything
+  and Smart Search follow this too, with the rest of their standard in `docs/search-standard.md`.
+  *(test: `ConsistencyGuardTests`, `AskReplyRulesTests`)*
 - One action has one name everywhere: Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
   menu or as a button; "Steam Store Page" in Game Details' list of links).
 
@@ -113,6 +117,10 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - A list of on/off settings of the same kind (the launchers on Launcher Integrations, the tweaks on
   System) is one row each: its name (and logo), its grey description, an On/Off switch on the right,
   a thin line between rows. Not a stack of "Enable X" checkboxes. *(test)*
+- A list in a card (`ItemsControl` with an `ItemsSource`) has an `ItemTemplate`: search reads the rows of a tab
+  you haven't opened from that template and the row's data, so every row is found from a fresh start. A setting
+  that is a list's rows (a tweak, a profile switch) is given to Smart Search from its data, named by the card the
+  page shows. Check a new setting with the dev check `--test-search-coverage` (MainWindow.SearchCoverage.cs). *(test)*
 
 ## Capitals, in short
 

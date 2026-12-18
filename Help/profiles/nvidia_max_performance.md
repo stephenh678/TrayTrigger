@@ -1,11 +1,14 @@
 # NVIDIA: Prefer Maximum Performance (profile)
 
+NVIDIA's driver has a power management mode for each game: it can let the graphics card slow down when the game asks less of it, to save power and heat, or keep it at full speed.
+
 ## What it changes
 
 Sets the NVIDIA driver's power management mode to "Prefer maximum performance" when the game launches, and puts back what you had when the last game exits.
 
 ## Why it helps
 
+- **What you'd notice:** steadier frame times, with fewer dips, in lighter or CPU-bound games; the average frame rate barely changes. The graphics card uses more power while you play.
 - By default the driver lowers the GPU's clocks whenever a scene asks less of it, and takes a moment to raise them again when the action picks up. That moment shows up as an uneven frame time.
 - Keeping the clocks up steadies the 1% lows. It matters most in lighter or CPU-bound games, where the GPU keeps dropping into its lower clocks. The average frame rate barely changes.
 

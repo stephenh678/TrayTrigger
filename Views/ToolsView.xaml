@@ -384,7 +384,7 @@
             <StackPanel>
                 <DockPanel>
                     <!-- One split button, as Game Details' Play: Add Tool itself, and beside it the page's other ways to add. -->
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="AddToolBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button AutomationProperties.Name="Add Tool" Command="{Binding AddToolCommand}" Style="{StaticResource SplitAccentHalf}"
                                 views:SplitButtonMenu.OpensMenu="True">
                             <StackPanel Orientation="Horizontal">
@@ -463,8 +463,8 @@
                              Text="{Binding SearchText}" Placeholder="Filter tools by name, category, or path..." ClearText="Clear filter"/>
 
             <!-- The sort, and beside it which way it runs: the Library's pair. -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
-                <ComboBox AutomationProperties.Name="Sort order" Width="190"
+            <StackPanel x:Name="ToolsSortBar" Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
+                <ComboBox AutomationProperties.Name="Tools sort order" Width="190"
                           ItemsSource="{Binding SortOptions}"
                           SelectedItem="{Binding SelectedSortOption, Mode=TwoWay}"
                           Style="{StaticResource ModernComboBox}" Margin="0,0,6,0"/>
@@ -484,7 +484,7 @@
             <views:FilterFlyout x:Name="FilterFlyoutControl" Grid.Column="2" Margin="0,0,10,0"
                                 DataContext="{Binding Filter}" HelpTopic="tools/filtering"/>
 
-            <Border Grid.Column="3" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+            <Border x:Name="ToolsViewModeBar" AutomationProperties.Name="Tools view" Grid.Column="3" Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3">
                 <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
                     <Button Command="{Binding SetViewModeCommand}" CommandParameter="Large Icons"
@@ -730,7 +730,7 @@
                  have no Hide. Named for MainWindow's click-away, which must not drop the selection. The
                  undo toast for removed tools sits under it, as the Library's does. -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" Panel.ZIndex="100">
-            <Border x:Name="ToolsSelectionBar" Style="{StaticResource SelectionBarStyle}" HorizontalAlignment="Center"
+            <views:FloatingSurface x:Name="ToolsSelectionBar" Style="{StaticResource SelectionBarStyle}" HorizontalAlignment="Center"
                     Visibility="{Binding HasMultipleSelection, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0"
@@ -765,11 +765,11 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </Border>
+            </views:FloatingSurface>
 
             <!-- Undo toast for removed tools, the Library's: the 10-second window pauses while the
                  pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
-            <Border Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
+            <views:FloatingSurface Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
                     <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
@@ -779,7 +779,7 @@
                             Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
                             AutomationProperties.Name="Dismiss"/>
                 </StackPanel>
-            </Border>
+            </views:FloatingSurface>
             </StackPanel>
 
             <!-- Empty: no tools yet. The whole page is the drop target. -->

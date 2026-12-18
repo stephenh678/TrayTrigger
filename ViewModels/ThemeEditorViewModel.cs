@@ -506,7 +506,8 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     {
         PictureChoice.Remove => false,
         PictureChoice.Replace => true,
-        _ => ThemeCatalog.ResolveBackground(_source) != null,
+        // The picture that will be saved: a new theme's follows the Dark/Light base it adopted (FollowBasePicture).
+        _ => ThemeCatalog.ResolveBackground(_editingFile ? _source : _pictureTheme) != null,
     };
 
     public BitmapSource? Thumbnail => _thumbnail;

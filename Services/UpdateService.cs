@@ -204,6 +204,20 @@ public class UpdateService
             else
             {
                 release = JsonSerializer.Deserialize(json, AppJsonContext.Default.GitHubReleaseInfo);
+                // "Latest" is whichever release GitHub was told is latest. A files-only release (the Smart Search
+                // models) marked that way by mistake has no version, and every stable install would say "up to
+                // date" for good: read the list and take the newest stable version instead.
+                if (release != null && !string.IsNullOrWhiteSpace(release.TagName) && release.SemVer == null)
+                {
+                    LoggingService.Warn("Update", $"The latest release on GitHub ({release.TagName}) isn't a TrayTrigger version; looking through the release list instead.");
+                    using var listResponse = await _httpClient.GetAsync($"https://api.github.com/repos/{targetRepo}/releases?per_page=30",
+                        HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token).ConfigureAwait(false);
+                    if (!listResponse.IsSuccessStatusCode)
+                        return new UpdateCheckResult(UpdateStatus.Error, null, $"GitHub API returned {(int)listResponse.StatusCode} {listResponse.ReasonPhrase}");
+                    var list = JsonSerializer.Deserialize(await listResponse.Content.ReadAsStringAsync(timeoutCts.Token).ConfigureAwait(false),
+                        AppJsonContext.Default.ListGitHubReleaseInfo);
+                    release = list == null ? null : SelectLatest(list, includePrerelease: false);
+                }
             }
 
             if (release == null || string.IsNullOrWhiteSpace(release.TagName))

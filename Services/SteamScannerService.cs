@@ -52,7 +52,9 @@ public partial class SteamScannerService
         return Directory.Exists(defaultPath) ? defaultPath : null;
     }
 
-    public List<string> GetLibraryFolders(string steamPath)
+    /// <param name="includeMissing">Also list a library whose folder isn't there now (a drive unplugged or asleep), so the
+    /// install check can tell it apart from a game that was uninstalled. Scanning leaves them out.</param>
+    public List<string> GetLibraryFolders(string steamPath, bool includeMissing = false)
     {
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -76,7 +78,7 @@ public partial class SteamScannerService
                     string key = match.Groups[1].Value;
                     string val = match.Groups[2].Value.Replace(@"\\", @"\");
 
-                    if (key.Equals("path", StringComparison.OrdinalIgnoreCase) && Directory.Exists(val))
+                    if (key.Equals("path", StringComparison.OrdinalIgnoreCase) && (includeMissing || Directory.Exists(val)))
                     {
                         // Steam writes its own registry path in lowercase; the vdf has the real casing,
                         // so it replaces the registry spelling of the same folder rather than being dropped.
@@ -120,9 +122,13 @@ public partial class SteamScannerService
         foreach (var folder in libraryFolders)
         {
             string steamappsDir = Path.Combine(folder, "steamapps");
+            string libraryFolder = folder;
             if (!Directory.Exists(steamappsDir))
             {
+                // A library given as its "...\steamapps" folder itself: the manifests are here, and the games are
+                // under its "common", so the library is the folder above (as GetInstalledGameEntries reads it).
                 steamappsDir = folder;
+                libraryFolder = Path.GetDirectoryName(folder.TrimEnd('\\', '/')) ?? folder;
             }
 
             if (!Directory.Exists(steamappsDir))
@@ -137,7 +143,7 @@ public partial class SteamScannerService
                 LoggingService.Verbose("SteamScanner", $"'{steamappsDir}': {manifestFiles.Length} app manifest(s).");
                 foreach (var manifest in manifestFiles)
                 {
-                    var game = ParseManifest(manifest, folder, steamPath, existingSet);
+                    var game = ParseManifest(manifest, libraryFolder, steamPath, existingSet);
                     if (game != null)
                     {
                         results.Add(game);
@@ -226,7 +232,7 @@ public partial class SteamScannerService
         bool everyLibraryRead = true;
         int librariesRead = 0;
 
-        foreach (var folder in GetLibraryFolders(steamPath))
+        foreach (var folder in GetLibraryFolders(steamPath, includeMissing: true))
         {
             string? steamappsDir = ResolveSteamappsDir(folder);
             if (steamappsDir == null)

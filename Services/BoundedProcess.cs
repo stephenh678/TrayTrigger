@@ -27,16 +27,26 @@ internal static class BoundedProcess
         if (!proc.WaitForExit(timeoutMs))
         {
             try { proc.Kill(entireProcessTree: true); } catch (Exception) { /* already gone */ }
+            // The reads end when the streams close (the process gone, or disposed on return): their errors are expected, not news.
+            Observe(output);
+            Observe(error);
             return new Result(false, -1, string.Empty, string.Empty);
         }
 
         // The streams normally close with the process, but a grandchild it started can hold them open
         // (powershell leaving something running), so the read is bounded too rather than waiting for EOF.
-        bool drained = Task.WaitAll([output, error], DrainTimeoutMs);
+        try { Task.WaitAll([output, error], DrainTimeoutMs); }
+        catch (AggregateException ex) { LoggingService.Swallowed("BoundedProcess", ex, "reading a finished program's output"); }
+        Observe(output);
+        Observe(error);
         return new Result(true, proc.ExitCode,
-            drained || output.IsCompletedSuccessfully ? output.Result : string.Empty,
-            drained || error.IsCompletedSuccessfully ? error.Result : string.Empty);
+            output.IsCompletedSuccessfully ? output.Result : string.Empty,
+            error.IsCompletedSuccessfully ? error.Result : string.Empty);
     }
+
+    /// <summary>Marks a read's failure as seen, so a stream closed under it doesn't surface later as an unobserved task error.</summary>
+    private static void Observe(Task task) =>
+        task.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
     /// <summary>How long to wait for the output after the process has exited.</summary>
     internal const int DrainTimeoutMs = 2000;

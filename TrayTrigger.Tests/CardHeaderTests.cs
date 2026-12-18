@@ -167,7 +167,8 @@ public class CardHeaderTests
     public void SettingsLabels_AreSentenceCase()
     {
         string[] names = ["Windows", "TrayTrigger", "Steam", "SteamGridDB", "RAWG", "NVIDIA", "DLSS", "Tools", "Library", "Recent", "Favorites",
-                          "AppData", "LocalAppData", "UAC", "GPU", "PlayStation", "Xbox", "Fullscreen", "Desktop" /* the modes' names */];
+                          "AppData", "LocalAppData", "UAC", "GPU", "PlayStation", "Xbox", "Fullscreen", "Desktop" /* the modes' names */,
+                          "Smart", "Search" /* Smart Search and Search everything, the features' names */];
         var label = new Regex(@"<CheckBox\b[^>]*\bContent=""([^""{]+)""|<TextBlock\b[^>]*Style=""\{StaticResource (?:CardLabel|StrongText|FieldLabel)\}""[^>]*\bText=""([^""{]+)""");
         var found = new List<string>();
         foreach (Match m in label.Matches(Read("Views/SettingsView.xaml")))
@@ -191,7 +192,8 @@ public class CardHeaderTests
     {
         string[] names = ["Windows", "TrayTrigger", "Steam", "SteamGridDB", "RAWG", "NVIDIA", "DLSS", "Tools", "Library", "Recent", "Favorites",
                           "UAC", "GPU", "Settings", "Local", "Override" /* DLSS Override, the feature's name */,
-                          "Fullscreen", "Desktop" /* Fullscreen mode and Desktop mode, the modes' names */];
+                          "Fullscreen", "Desktop" /* Fullscreen mode and Desktop mode, the modes' names */,
+                          "Smart", "Search" /* Smart Search and Search everything, the features' names */];
         // Labels that name the buttons they go with, in those buttons' own words.
         string[] namingCommands = ["Create a System Restore point before Apply Performance Preset or Put Back Preset"];
         var checkBox = new Regex(@"<CheckBox\b[^>]*\bContent=""([^""{]+)""", RegexOptions.Singleline);

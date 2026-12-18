@@ -1,0 +1,78 @@
+<UserControl x:Class="TrayTrigger.Views.AskPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TrayTrigger.Views"
+             Visibility="Collapsed" Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary>
+        <!-- Search everything's right-click menus on a game or tool result and its result row, the same on Smart Search's. -->
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="SearchResultMenus.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <!-- The window dimmed behind the panel, as behind Game Details' side panel; a click on it closes Ask. -->
+        <Border x:Name="Scrim" Background="{DynamicResource BrushScrim}" MouseLeftButtonDown="OnScrimClick"/>
+
+        <!-- The sheet as Game Details' side panel draws it (SidePanelHost): the same inset, surface, corners and line; the app's floating shadow.
+             Tab goes round the drawer's own controls, never to the page dimmed behind it, as in Search everything's. -->
+        <views:FloatingSurface x:Name="Sheet" HorizontalAlignment="Right" Width="500" Margin="0,10,10,10" KeyboardNavigation.TabNavigation="Cycle"
+                Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorderStrong}"
+                BorderThickness="1" CornerRadius="{DynamicResource RadiusWindow}">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="SlideIn"/>
+            </Border.RenderTransform>
+            <DockPanel>
+                <!-- Header band: the name, what it is, and close. -->
+                <Border DockPanel.Dock="Top" Background="{DynamicResource BrushHeaderWash}" CornerRadius="{DynamicResource RadiusInnerTop}" Padding="16,12,10,12">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}"
+                                VerticalAlignment="Center" Click="OnCloseClick" AutomationProperties.Name="Close Smart Search" ToolTip="Close (Esc)"/>
+                        <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource ModernGhostButton}" Margin="0,0,4,0"
+                                VerticalAlignment="Center" x:Name="ClearButton" Click="OnClearClick" AutomationProperties.Name="Clear the conversation"
+                                ToolTip="Clear the conversation and start again"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <!-- The bolt the sidebar's magnifier shows while Smart Search is on, in the same blue: which drawer this is, at a glance. -->
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Height="{DynamicResource FontSizeSubhead}" VerticalAlignment="Center" Margin="0,1,6,0" IsHitTestVisible="False">
+                                    <Path Data="{x:Static views:SearchGlyph.Bolt}" Fill="{DynamicResource BrushAccentText}" Stretch="Fill" Width="11" Height="20"/>
+                                </Viewbox>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Smart Search"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource DescriptionText}" Text="Answers from Help and your own records, never made up."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Chat-sized text: one step up the type scale from the rest of the app (Subhead for what is read, Body for small labels). -->
+                <!-- The box and what it offers, at the bottom where the eye ends up after reading a reply; a line parts it from the thread. -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="0,1,0,0" Margin="0,6,0,0">
+                    <StackPanel Margin="12,6,12,12">
+                        <ScrollViewer x:Name="ResultsScroll" VerticalScrollBarVisibility="Auto" MaxHeight="300" Visibility="Collapsed"
+                                      AutomationProperties.Name="What Ask offers">
+                            <StackPanel x:Name="ResultsList"/>
+                        </ScrollViewer>
+                        <TextBlock x:Name="ContextLabel" Margin="4,8,4,4" Visibility="Collapsed" TextTrimming="CharacterEllipsis"
+                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
+                        <Grid Margin="0,4,0,0">
+                            <!-- The rest of the top line's wording, grey behind what was typed; Tab takes it. -->
+                            <TextBlock x:Name="Ghost" Padding="10,8,10,8" Margin="1" VerticalAlignment="Center" IsHitTestVisible="False"
+                                       FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextDisabled}" TextTrimming="CharacterEllipsis"/>
+                            <TextBox x:Name="Box" Style="{StaticResource ModernTextBox}" VerticalContentAlignment="Center" Padding="9,7,9,7" FontSize="{DynamicResource FontSizeBody}"
+                                     Background="Transparent" Tag="Search, run a command, or ask a question"
+                                     AutomationProperties.Name="Smart Search" TextChanged="OnTextChanged" PreviewKeyDown="OnBoxKeyDown"/>
+                        </Grid>
+                        <TextBlock x:Name="KeysHint" Margin="4,6,4,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBadge}" Foreground="{DynamicResource BrushTextMuted}"
+                                   Text="Enter asks · Tab completes · ↑↓ choose · Esc closes"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- The thread: what was asked and what Ask said, newest at the bottom. -->
+                <ScrollViewer x:Name="ThreadScroll" VerticalScrollBarVisibility="Auto" Padding="12,8,12,0" AutomationProperties.Name="Replies">
+                    <StackPanel x:Name="Thread"/>
+                </ScrollViewer>
+            </DockPanel>
+        </views:FloatingSurface>
+    </Grid>
+</UserControl>

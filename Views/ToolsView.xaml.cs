@@ -56,7 +56,7 @@ public partial class ToolsView : UserControl
     /// The undo toast is held while the pointer is over it or keyboard focus is inside it, and its 10-second window
     /// pauses. Also re-read when the toast shows or hides, as the Library's: a hidden toast can keep keyboard focus.
     /// </summary>
-    private void OnUndoToastHoldChanged(object sender, RoutedEventArgs e) => UpdateUndoToastHold(sender);
+    private void OnUndoToastHoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateUndoToastHold(sender);
 
     private void OnUndoToastFocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateUndoToastHold(sender);
 

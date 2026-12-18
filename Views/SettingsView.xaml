@@ -98,7 +98,7 @@
 
         <!-- Undo toast for removed scan locations and ignored games / folders (UX-11): the
              Library's toast, floated over the bottom of the settings list. -->
-        <Border Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged">
+        <views:FloatingSurface Style="{StaticResource FloatingToast}" Grid.Row="2" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
                 <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
@@ -108,7 +108,7 @@
                         Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
                         AutomationProperties.Name="Dismiss"/>
             </StackPanel>
-        </Border>
+        </views:FloatingSurface>
 
         <!-- Header -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
@@ -127,20 +127,9 @@
         </DockPanel>
 
         <!-- Category Segmented Tabs -->
-        <!-- A DockPanel, not two Grid columns: the search box is docked first, so it keeps its
-             width, and the strip gets what is left. At any normal width the strip hugs its tabs
-             and the box sits beside it, exactly as before; only when the six tabs no longer fit
-             (a 720px window) does the strip start scrolling behind its edge chevrons. -->
+        <!-- The strip hugs its tabs; only when they no longer fit (a 720px window) does it scroll behind its edge
+             chevrons. Settings are searched from the app's one search (sidebar, Ctrl+K or Ctrl+F), not a box here. -->
         <DockPanel Grid.Row="1" Margin="0,0,0,16" HorizontalAlignment="Left" KeyboardNavigation.TabNavigation="Local">
-        <!-- Card search (Views/CardSearch, Views/SearchBox), on every tab: a dropdown of matching cards
-             from every tab, and the text stays as you switch tabs (SettingsViewModel.SettingsSearchText). -->
-        <!-- Docked first so it keeps its width, but still second in the tab order, as it
-             reads on screen. -->
-        <views:SearchBox x:Name="SettingsSearchBox" DockPanel.Dock="Right" HorizontalAlignment="Left" Margin="12,0,0,0"
-                         ResultsHost="{Binding ElementName=SettingsCardsPanel}"
-                         KeyboardNavigation.TabIndex="1"
-                         Text="{Binding SettingsSearchText}" Placeholder="Search settings..."
-                         NoResultsHint="Search everything (Ctrl+K) looks in every page."/>
         <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                 BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}" HorizontalAlignment="Left" VerticalAlignment="Center"
                 KeyboardNavigation.TabIndex="0" KeyboardNavigation.TabNavigation="Local"
@@ -252,6 +241,70 @@
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="0,12,0,0"/>
                             <TextBlock Style="{StaticResource HintText}" Text="Search everything (Ctrl+K) lists the last few things you opened while its box is empty. Turning this off forgets them. They stay on this PC."
                                        Margin="24,3,0,0"/>
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Smart Search: on by default from 2.3.0. While it is off, Search everything, Ctrl+K and the tray's
+                         search are as they were. Its options show only while it is on. -->
+                    <Border Style="{StaticResource PageCard}">
+                        <StackPanel>
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE721;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Smart Search"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}">
+                                            <Run Text="Search that also answers questions and changes things in TrayTrigger. Its answers come from Help and your own records, never made up, and nothing you type leaves this PC."/>
+                                            <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="general/smart-search">What you can ask, and how it learns</Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <CheckBox Content="Use Smart Search"
+                                      IsChecked="{Binding AskEnabled}"
+                                      Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
+                            <TextBlock Style="{StaticResource HintText}" Text="Search also runs commands (play rdr2), answers questions (what did I play this week) and helps with problems (my game stutters). Its two small language models come with TrayTrigger and run on this PC; nothing you type leaves it."
+                                       Margin="24,3,0,0"/>
+
+                            <!-- Why Smart Search turned itself off (its models missing or broken), also while unticked. -->
+                            <views:NoteBar Kind="Info" Text="{Binding AskModelStatus}" Margin="24,4,0,0"
+                                           Visibility="{Binding HasAskModelStatus, Converter={StaticResource BoolToVis}}"/>
+
+                            <!-- Smart Search's own options show once it is on, so turning it on is one checkbox. -->
+                            <StackPanel Visibility="{Binding AskEnabled, Converter={StaticResource BoolToVis}}">
+                                <CheckBox Content="Learn and suggest"
+                                          IsChecked="{Binding AskLearning}"
+                                          Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="24,12,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="When you pick a line that wasn't first, Smart Search puts it first for those words next time; lines that change a game or Windows still ask first. A dot on the Search button after you play, or when a new problem is recorded, puts a question like &#x201C;is my PC back to normal&#x201D; one click away: never more than one dot, and never a pop-up. Wordings Smart Search didn't understand are listed in ask-not-understood.txt in TrayTrigger's data folder, to send in feedback if you choose. All of it stays on this PC; nothing is sent by itself."
+                                           Margin="48,3,0,0"/>
+                                <TextBlock Style="{StaticResource HintText}" Text="{Binding AskLearnedSummary}" Margin="48,6,0,0"/>
+                                <ItemsControl ItemsSource="{Binding AskLearnedPhrases}" Margin="48,4,0,0"
+                                              Visibility="{Binding HasAskLearned, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,2,0,2" LastChildFill="True">
+                                                <Button DockPanel.Dock="Right" Content="Forget" Style="{StaticResource ModernGhostButton}"
+                                                        Command="{Binding DataContext.ForgetAskPhraseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Text, StringFormat='Forget {0}'}"/>
+                                                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}">
+                                                    <Run Text="{Binding Text, Mode=OneWay}" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                    <Run Text=" → "/>
+                                                    <Run Text="{Binding Title, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="Forget Everything Learned" Command="{Binding ForgetAllAskPhrasesCommand}" HorizontalAlignment="Left"
+                                        Style="{StaticResource ModernOutlineButton}" Margin="48,6,0,0"
+                                        Visibility="{Binding HasAskLearned, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
 
                         </StackPanel>
                     </Border>
@@ -1411,7 +1464,7 @@
                                             <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+F" Foreground="{DynamicResource BrushTextPrimary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Focus the search or filter box of the page you are on"/>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Focus the filter box (Library, Tools, Activity); on Settings, System and About, open Search"/>
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,9">

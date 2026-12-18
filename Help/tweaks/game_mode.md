@@ -1,11 +1,14 @@
 # Windows Game Mode
 
+Game Mode is a Windows setting that gives the game in front priority: while it runs, Windows holds back things like Windows Update installs and driver installs, and favours the game over background work.
+
 ## What it changes
 
 Enables Windows Game Mode, which Windows turns on automatically when it detects a game running.
 
 ## Why it helps
 
+- **What you'd notice:** fewer interruptions while you play: Windows Update doesn't install drivers or ask to restart in the middle of a game.
 - Windows Update will not install drivers or send restart notifications while a game is active.
 - Background processes get less CPU time, and the game's threads are prioritised on the main cores.
 - Microsoft's default and their recommended state for gaming PCs.

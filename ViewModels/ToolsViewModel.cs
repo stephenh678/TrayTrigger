@@ -37,6 +37,8 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     private string _selectedCategory;
     private string _searchText = string.Empty;
+    /// <summary>The box's words are read with a typo allowed: no tool matched them as typed.</summary>
+    private bool _searchTypos;
 
     public ToolsViewModel(StorageService storage, IconExtractorService icons, ShortcutService shortcuts, ToolLauncherService launcher, XboxScannerService xboxScanner, AppSettings settings)
         : base("Tools")
@@ -72,7 +74,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         {
             Filter = item => item is ToolCardViewModel card
                 && ToolCatalog.IsInTab(card.Tool, SelectedCategory)
-                && ToolCatalog.MatchesSearch(card.Tool, SearchText)
+                && ToolCatalog.MatchesSearch(card.Tool, SearchText, _searchTypos)
                 && Filter.Matches(card),
             CustomSort = new CardComparer(this)
         };
@@ -108,7 +110,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         int inView = 0, shown = 0;
         foreach (var card in Tools)
         {
-            if (!ToolCatalog.IsInTab(card.Tool, SelectedCategory) || !ToolCatalog.MatchesSearch(card.Tool, SearchText)) continue;
+            if (!ToolCatalog.IsInTab(card.Tool, SelectedCategory) || !ToolCatalog.MatchesSearch(card.Tool, SearchText, _searchTypos)) continue;
             inView++;
             if (Filter.Matches(card)) shown++;
         }
@@ -191,6 +193,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
             string next = value ?? string.Empty;
             if (_searchText == next) return;
             _searchText = next;
+            _searchTypos = ToolCatalog.SearchNeedsTypos(Tools.Select(c => c.Tool), next);
             OnPropertyChanged();
             RefreshView();
             SelectionClearRequested?.Invoke();
@@ -448,6 +451,13 @@ public sealed class ToolsViewModel : StatusPageViewModel
     }
 
     private void Save() => _storage.SaveTools(Tools.Select(c => c.Tool));
+
+    /// <summary>Saves the tools after Smart Search changed one's fields, and refreshes its card.</summary>
+    internal void SaveChanged(ToolCardViewModel card)
+    {
+        card.Refresh();
+        Save();
+    }
 
     /// <summary>The tools limited to a collection, by name: what deleting it would change.</summary>
     public IReadOnlyList<string> ToolsLimitedTo(string collection) => Tools

@@ -39,3 +39,45 @@ TrayTrigger is MIT-licensed (see LICENSE). It also ships the following third-par
   Kept in `Assets/ThirdParty/material-sounds/`.
 - **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0). Copyright Google LLC. The licence text is at
   https://creativecommons.org/licenses/by/4.0/.
+
+## mdbr-leaf-ir (MongoDB)
+
+- **What it does here:** Smart Search's matching model, shipped with TrayTrigger in Models\ask
+  (Services/Ask/AskModel.cs). It turns a sentence
+  into numbers so that sentences with the same meaning can be compared, on this PC, while Smart Search is open.
+- **Source:** https://huggingface.co/MongoDB/mdbr-leaf-ir , the files `onnx/model_quantized.onnx`,
+  `onnx/model_quantized.onnx_data`, `vocab.txt` and `2_Dense/model.safetensors` (shipped as `dense.safetensors`),
+  unmodified, verified against the SHA-256 values in AskModel.cs. The build takes them from TrayTrigger's own GitHub
+  release `ask-model-2`.
+- **Licence:** Apache License 2.0. The model card states it; the licence text is at
+  https://www.apache.org/licenses/LICENSE-2.0 and ships beside the files as `LICENSE.txt`.
+
+## mdbr-leaf-mt (MongoDB)
+
+- **What it does here:** Smart Search's command model, shipped with TrayTrigger in Models\ask-mt. It matches
+  wordings with commands and with wordings the user taught Smart Search, on this PC, while Smart Search is open.
+- **Source:** https://huggingface.co/MongoDB/mdbr-leaf-mt , the files `onnx/model_quantized.onnx`,
+  `onnx/model_quantized.onnx_data`, `vocab.txt` and `2_Dense/model.safetensors` (shipped as `dense.safetensors`),
+  unmodified, verified against the SHA-256 values in AskModel.cs. The build takes them from TrayTrigger's own GitHub
+  release `ask-model-mt-1`.
+- **Licence:** Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0 , beside the files as `LICENSE.txt`.
+
+## snowflake-arctic-embed-m-v1.5 (Snowflake)
+
+- **What it does here:** the larger model mdbr-leaf-ir is paired with. It is not shipped: it reads Help and the
+  commands while TrayTrigger is built, and the numbers it gives are kept in the app (Services/Ask/AskStoredVectors.bin).
+- **Source:** https://huggingface.co/Snowflake/snowflake-arctic-embed-m-v1.5 , `onnx/model_int8.onnx`.
+- **Licence:** Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0 .
+
+## ONNX Runtime 1.32.0
+
+- **What it does here:** runs the two models above.
+- **Source:** the `Microsoft.ML.OnnxRuntime` package on NuGet. https://github.com/microsoft/onnxruntime
+- **Licence:** MIT License. Copyright (c) Microsoft Corporation. Its third-party notices are in the package's
+  `ThirdPartyNotices.txt`.
+
+## Microsoft.ML.Tokenizers 3.0.0
+
+- **What it does here:** splits a sentence into the model's word pieces (BertTokenizer).
+- **Source:** the `Microsoft.ML.Tokenizers` package on NuGet. https://github.com/dotnet/machinelearning
+- **Licence:** MIT License. Copyright (c) .NET Foundation and Contributors.

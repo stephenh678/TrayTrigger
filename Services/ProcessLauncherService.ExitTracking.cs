@@ -197,13 +197,7 @@ public partial class ProcessLauncherService
             pendingPid = found.Pid;
             if (sightings < RequiredStableSightings) return true;
 
-            Process? real = null;
-            try
-            {
-                real = Process.GetProcessById(found.Pid);
-                if (real.HasExited) { real.Dispose(); real = null; }
-            }
-            catch { real = null; /* gone again */ }
+            Process? real = OpenIfRunning(found.Pid);
             if (real == null)
             {
                 pendingPid = null;
@@ -372,6 +366,29 @@ public partial class ProcessLauncherService
     /// Calls <paramref name="onGone"/> when the process is gone, for a process whose exit can't be subscribed to.
     /// False when it isn't running to begin with, so the caller handles its end at once.
     /// </summary>
+    /// <summary>
+    /// The process with this id, or null when it has exited. A game running as administrator, or one an
+    /// anti-cheat guards, refuses to say whether it has exited (Access Denied); it is still in the process
+    /// list, so it counts as running, and <see cref="AttachExitTracking"/> watches it by polling.
+    /// </summary>
+    internal static Process? OpenIfRunning(int pid)
+    {
+        Process process;
+        try { process = Process.GetProcessById(pid); }
+        catch (Exception) { return null; /* gone */ }
+        try
+        {
+            if (!process.HasExited) return process;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return process; // refused, not exited
+        }
+        catch (Exception) { /* exited in between */ }
+        process.Dispose();
+        return null;
+    }
+
     private bool TryWatchByPolling(ActiveGameSession session, Process process, Action onGone)
     {
         int pid;

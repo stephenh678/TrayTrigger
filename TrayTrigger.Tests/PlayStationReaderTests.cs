@@ -81,8 +81,12 @@ public class PlayStationReaderTests
         report[0] = 0x01; // zeros otherwise: read as a controller, that would be D-pad Up and the stick up-left
         report[31] = 0x04; // the adapter's "no controller connected"
         Assert.Null(PlayStationReader.Parse(report, adapter, bluetooth: false));
+        // The read loop lets go of what was held when this arrives; a controller's own report never says it.
+        Assert.True(PlayStationReader.IsAdapterWithoutController(report, adapter));
+        Assert.False(PlayStationReader.IsAdapterWithoutController(report, DualShock4));
 
         report[31] = 0;
+        Assert.False(PlayStationReader.IsAdapterWithoutController(report, adapter));
         report[1] = report[2] = report[3] = report[4] = 0x80;
         report[5] = 0x28; // Cross, D-pad centred
         Assert.Equal(new PadState(XInputReader.A, 0, 0), PlayStationReader.Parse(report, adapter, false));

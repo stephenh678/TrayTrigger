@@ -16,6 +16,10 @@ If TrayTrigger cannot start, or stops on its own, it says so in a message box an
 
 Attach crash.log when you report it. It is a short file, and it holds the one thing the report needs most.
 
+## If TrayTrigger stops during a game
+
+What TrayTrigger changed for the game is noted before it changes it, so nothing is lost if it stops while you play. The next time it starts, it puts the game's Performance Profile, display and sound back by itself, and Activity & History notes it. Anything it couldn't put back then is listed in a message that offers Put Back Now, and stays in Activity & History with Put Back until it is done. System tweaks aren't part of this: they stay on until you put them back.
+
 ## What is in it
 
 - Every run starts with a banner giving the TrayTrigger version, your Windows build, the machine and user name, and the .NET runtime. When a log covers several runs, the banners are what separate them.

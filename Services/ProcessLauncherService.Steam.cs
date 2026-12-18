@@ -164,6 +164,10 @@ public partial class ProcessLauncherService
         string? installDir = null;
         bool installDirResolved = false;
         int processSearchTicks = 0;
+        int handoffs = 0;
+        bool dlssObserved = false;
+        // The game's program as last seen, saved on the entry when the session ends (see GameEntry.LastRunExePath).
+        string? seenExe = null;
 
         // Registered up front (not on the Running flip) so a TrayTrigger exit during Steam's
         // own startup still runs the post-exit script on shutdown.
@@ -196,11 +200,23 @@ public partial class ProcessLauncherService
 
             if (!isRunning)
             {
+                RememberSteamExe(game, seenExe);
                 if (session.Process == null && game.DlssSettings.Count > 0)
                     LoggingService.Info("Dlss", $"'{game.Name}': its process was never found under the Steam install folder, so what DLSS it loaded could not be read.");
                 LoggingService.Verbose("Launcher", $"Steam reports '{game.Name}' session ended.");
                 FinishSession(session, gameRan: true, "Steam reports the game closed");
                 return false;
+            }
+
+            // A launcher in the game's folder that started the game and closed: look again, so the
+            // game's own program is the one followed (focus, priority, Force Close) and remembered.
+            if (session.Process is { } tracked && SafeProcess.HasExited(tracked) && handoffs < SteamMaxHandoffs)
+            {
+                handoffs++;
+                processSearchTicks = 0;
+                session.Process = null;
+                try { tracked.Dispose(); } catch { /* already disposed */ }
+                LoggingService.Verbose("Launcher", $"'{game.Name}': the program followed has closed while Steam still reports the game running; looking for the game's own program again.");
             }
 
             if (session.Process == null && processSearchTicks < SteamProcessSearchTicks)
@@ -222,6 +238,7 @@ public partial class ProcessLauncherService
                     if (proc != null)
                     {
                         session.Process = proc;
+                        seenExe = ProcessPathResolver.GetProcessPath(proc.Id) ?? seenExe;
                         LoggingService.Verbose("Launcher", $"Found Steam game process for '{game.Name}' (PID {proc.Id}).");
                         if (!session.WithoutChanges)
                         {
@@ -230,13 +247,31 @@ public partial class ProcessLauncherService
                             CpuTopologyService.ApplyCpuCores(proc, game);
                         }
                         WaitForWindowAndActivate(session, proc);
-                        StartDlssObservation(session, proc);
+                        // Once: it finds the renderer by name, so a hand-over needs no second one.
+                        if (!dlssObserved)
+                        {
+                            dlssObserved = true;
+                            StartDlssObservation(session, proc);
+                        }
                     }
                 }
             }
             return true;
         });
         session.CancelTracking = () => poller?.Stop();
+    }
+
+    /// <summary>
+    /// Saves the program seen in a Steam session on the entry, for the next launch's GPU preference,
+    /// Auto HDR and Defender exclusion. Nothing seen (the process was never found) keeps the last one.
+    /// </summary>
+    private void RememberSteamExe(GameEntry game, string? seenExe)
+    {
+        if (string.IsNullOrEmpty(seenExe) || ProcessPathResolver.IsKnownHelperProcess(seenExe)) return;
+        if (string.Equals(game.LastRunExePath, seenExe, StringComparison.OrdinalIgnoreCase)) return;
+        game.LastRunExePath = seenExe;
+        LoggingService.Verbose("Launcher", $"'{game.Name}': remembered its program for the next launch: {seenExe}");
+        GameUpdated?.Invoke(game);
     }
 
     // ==========================================================================================

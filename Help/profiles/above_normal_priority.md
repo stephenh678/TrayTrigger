@@ -1,11 +1,14 @@
 # Above Normal Process Priority (profile)
 
+Each program in Windows has a priority class, which decides who goes first when programs want the processor at the same time. Programs normally run at Normal; Above Normal goes ahead of them.
+
 ## What it changes
 
 Sets the game's own process to the Above Normal CPU scheduling class as soon as it starts.
 
 ## Why it helps
 
+- **What you'd notice:** fewer of the worst stutters when a background program wants the CPU at the same moment as the game. The effect varies by game.
 - When the game and a background process both want the CPU, the scheduler favours the game. Worst-case frame-time spikes caused by background work get shorter.
 - This is a real Windows scheduling class, the same one Task Manager lets you set by hand, not a registry trick.
 

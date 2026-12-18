@@ -68,9 +68,33 @@ public static partial class HelpContentService
                 int dot = n.IndexOf('.');
                 return dot < 0 ? n : n.Substring(0, dot) + "/" + n.Substring(dot + 1);
             })
+            .Append(WhatsNewTopicId)
             .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    /// <summary>
+    /// What's new in each release, as a Help page: built from the embedded WhatsNew.md (one heading per release, one per
+    /// feature), so Help and both searches find a feature by what its note says, and there is no second copy to keep.
+    /// </summary>
+    internal const string WhatsNewTopicId = "updates/whats-new";
+
+    /// <summary>WhatsNew.md as a Help page: "## 2.2.0" is "## New in 2.2.0", each "- **Feature** - text" a "### Feature" and its text.</summary>
+    internal static string WhatsNewAsHelp(string notes)
+    {
+        var sb = new System.Text.StringBuilder("# What's new in each release\n\nWhat each stable release added, newest first. The full list of changes is in the changelog on GitHub.\n");
+        foreach (string raw in notes.Replace("\r\n", "\n").Split('\n'))
+        {
+            string line = raw.TrimEnd();
+            if (line.StartsWith("## ", StringComparison.Ordinal)) sb.Append("\n## New in ").Append(line[3..].Trim()).Append('\n');
+            else if (sb.ToString().Contains("\n## New in ", StringComparison.Ordinal) && FeatureLine().Match(line) is { Success: true } m)
+                sb.Append("\n### ").Append(m.Groups[1].Value.Trim()).Append("\n\n").Append(m.Groups[2].Value.Trim()).Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    [GeneratedRegex(@"^- \*\*(.+?)\*\*\s+[-–—]\s+(.+)$")]
+    private static partial Regex FeatureLine();
 
     /// <summary>Exposed for tests: whether Help has a page for <paramref name="topicId"/>.</summary>
     internal static bool HasTopic(string topicId) => GetTopic(topicId) != null;
@@ -150,6 +174,13 @@ public static partial class HelpContentService
             HelpTopic? topic = null;
             try
             {
+                if (string.Equals(topicId.Trim(), WhatsNewTopicId, StringComparison.OrdinalIgnoreCase))
+                {
+                    using var notes = typeof(HelpContentService).Assembly.GetManifestResourceStream("WhatsNew.md");
+                    topic = notes == null ? null : Parse(WhatsNewTopicId, WhatsNewAsHelp(new StreamReader(notes).ReadToEnd()));
+                    _cache[topicId] = topic;
+                    return topic;
+                }
                 string resourceName = ResourcePrefix + topicId.Trim().Replace('/', '.').Replace('\\', '.') + ".md";
                 using var stream = typeof(HelpContentService).Assembly.GetManifestResourceStream(resourceName);
                 if (stream != null)
@@ -221,7 +252,8 @@ public static partial class HelpContentService
             if (line.StartsWith("## ", StringComparison.Ordinal) || line.StartsWith("### ", StringComparison.Ordinal))
             {
                 FlushParagraph();
-                blocks.Add(new HelpBlock(HelpBlockKind.Heading, line.TrimStart('#').Trim()));
+                // A ### heading is under the ## before it: Indent 1, so Ask can read it as part of that section.
+                blocks.Add(new HelpBlock(HelpBlockKind.Heading, line.TrimStart('#').Trim(), Indent: line.StartsWith("### ", StringComparison.Ordinal) ? 1 : 0));
                 continue;
             }
 

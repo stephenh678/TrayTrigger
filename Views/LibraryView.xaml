@@ -204,7 +204,7 @@
                            <StackPanel>
                                <DockPanel>
                                    <!-- One split button, as Game Details' Play: Add Game itself, and beside it the page's other ways to add. -->
-                                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                   <StackPanel x:Name="AddGameBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                        <Button AutomationProperties.Name="Add Game" Command="{Binding AddGameCommand}" Style="{StaticResource SplitAccentHalf}"
                                                views:SplitButtonMenu.OpensMenu="True">
                                            <StackPanel Orientation="Horizontal">
@@ -435,11 +435,11 @@
                            <!-- The same search box as Settings, About and System, with its clear x;
                                 stretched to fill the bar instead of their fixed 160. -->
                            <views:SearchBox x:Name="LibrarySearchBox" Grid.Column="0" Width="Auto" Margin="0,0,10,0"
-                                            Text="{Binding SearchText}" Placeholder="Filter games by title, category, or path..." ClearText="Clear filter"/>
+                                            Text="{Binding SearchText}" Placeholder="Filter games by title, category, tag or path..." ClearText="Clear filter"/>
 
                            <!-- The sort, and beside it which way it runs: the same as clicking a Details List column header twice. -->
-                           <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
-                               <ComboBox AutomationProperties.Name="Sort order" Width="190"
+                           <StackPanel x:Name="LibrarySortBar" Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
+                               <ComboBox AutomationProperties.Name="Library sort order" Width="190"
                                          ItemsSource="{Binding SortOptions}"
                                          SelectedItem="{Binding SelectedSortOption, Mode=TwoWay}"
                                          Style="{StaticResource ModernComboBox}" Margin="0,0,6,0"/>
@@ -778,16 +778,20 @@
                                    <!-- are different designs and stay separate.                        -->
                                    <!-- ============================================================== -->
                                    <!-- The games are one Tab stop: Tab lands on the game you were last on, the arrow keys move between them (OnCardGridKeyDown). -->
-                                   <ItemsControl x:Name="PosterItems" ItemsSource="{Binding FilteredGames}" Focusable="False" KeyboardNavigation.TabNavigation="Once">
+                                   <!-- The games only while this view shows: a hidden view bound to them would build a card for every game again on each search. -->
+                                   <ItemsControl x:Name="PosterItems" Focusable="False" KeyboardNavigation.TabNavigation="Once">
                                        <ItemsControl.Style>
                                            <Style TargetType="ItemsControl">
                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                               <Setter Property="ItemsSource" Value="{x:Null}"/>
                                                <Style.Triggers>
                                                    <DataTrigger Binding="{Binding SettingsVM.IsGridView}" Value="True">
                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                       <Setter Property="ItemsSource" Value="{Binding FilteredGames}"/>
                                                    </DataTrigger>
                                                    <DataTrigger Binding="{Binding SettingsVM.IsExtraLargeView}" Value="True">
                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                       <Setter Property="ItemsSource" Value="{Binding FilteredGames}"/>
                                                    </DataTrigger>
                                                </Style.Triggers>
                                            </Style>
@@ -1347,13 +1351,15 @@
                                    <!-- ============================================================== -->
                                    <!-- VIEW 2: COMPACT ICONS VIEW                                     -->
                                    <!-- ============================================================== -->
-                                   <ItemsControl x:Name="IconItems" ItemsSource="{Binding FilteredGames}" Focusable="False" KeyboardNavigation.TabNavigation="Once">
+                                   <ItemsControl x:Name="IconItems" Focusable="False" KeyboardNavigation.TabNavigation="Once">
                                        <ItemsControl.Style>
                                            <Style TargetType="ItemsControl">
                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                               <Setter Property="ItemsSource" Value="{x:Null}"/>
                                                <Style.Triggers>
                                                    <DataTrigger Binding="{Binding SettingsVM.IsIconsView}" Value="True">
                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                       <Setter Property="ItemsSource" Value="{Binding FilteredGames}"/>
                                                    </DataTrigger>
                                                </Style.Triggers>
                                            </Style>
@@ -2144,7 +2150,7 @@
                            <!-- Selection bar (UX-06): says a selection exists and offers what the batch
                                 menu does. The menu stays the fast path; More opens it. Named so the
                                 window's click-away (Window_PreviewMouseDown) leaves the selection alone. -->
-                           <Border x:Name="SelectionBar" Style="{StaticResource SelectionBarStyle}"
+                           <views:FloatingSurface x:Name="SelectionBar" Style="{StaticResource SelectionBarStyle}"
                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
                                <!-- Wraps onto a second line in a narrow window or at a large text size, rather than
                                     cutting off More and Clear at the ends. -->
@@ -2196,11 +2202,11 @@
                                        </StackPanel>
                                    </Button>
                                </WrapPanel>
-                           </Border>
+                           </views:FloatingSurface>
 
                            <!-- Floating Non-Blocking Undo Toast. The 10-second window pauses while the
                                 pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
-                           <Border Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
+                           <views:FloatingSurface Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                    <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
                                    <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
@@ -2210,7 +2216,7 @@
                                            Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
         AutomationProperties.Name="Dismiss"/>
                                </StackPanel>
-                           </Border>
+                           </views:FloatingSurface>
 
                            </StackPanel>
 

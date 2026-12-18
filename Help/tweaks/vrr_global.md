@@ -1,5 +1,7 @@
 # Variable Refresh Rate for Windowed Games
 
+Variable refresh rate (VRR) lets the display change its refresh rate to match the game's frame rate, frame by frame, instead of refreshing at a fixed rate. That avoids tearing (parts of two frames on screen at once) without the delay of V-Sync. NVIDIA calls it G-SYNC, AMD FreeSync, and the open standard is Adaptive-Sync; the display and the graphics card both have to support it.
+
 ## What it changes
 
 Lets Windows 11 engage G-SYNC, FreeSync, or Adaptive-Sync for windowed and borderless DirectX 11 games, not only exclusive fullscreen ones.

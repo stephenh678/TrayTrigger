@@ -99,16 +99,9 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- 2. Category Segmented Tabs, with the card search beside them. One tab at a time, as on Settings and
-             System: the page opens on Overview (MainViewModel.CurrentAboutSection). -->
+        <!-- 2. Category Segmented Tabs. One tab at a time, as on Settings and System: the page opens on Overview
+             (MainViewModel.CurrentAboutSection). Searched from the app's one search, not a box here. -->
         <DockPanel Grid.Row="1" Margin="0,0,0,16" HorizontalAlignment="Left" KeyboardNavigation.TabNavigation="Local">
-        <!-- Card search (Views/CardSearch, Views/SearchBox), as on Settings: a dropdown of matching cards
-             from every tab, and the text stays as you switch tabs (MainViewModel.AboutSearchText).
-             Docked first so it keeps its width, but still second in the tab order, as it reads on screen. -->
-        <views:SearchBox x:Name="AboutSearchBox" DockPanel.Dock="Right" HorizontalAlignment="Left" Margin="12,0,0,0"
-                         KeyboardNavigation.TabIndex="1"
-                         Text="{Binding AboutSearchText}" Placeholder="Search about..." ResultsHost="{Binding ElementName=AboutCardsPanel}"
-                         NoResultsHint="Search everything (Ctrl+K) looks in every page."/>
         <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                 BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}" HorizontalAlignment="Left" VerticalAlignment="Center"
                 KeyboardNavigation.TabIndex="0" KeyboardNavigation.TabNavigation="Local"
@@ -506,7 +499,7 @@
                             <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Padding="0,10,0,10">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <Button Content="Report" Command="{Binding ReportProblemCommand}" MinWidth="150"
+                                        <Button Content="Report" Command="{Binding OpenBugReportCommand}" MinWidth="150"
                                                 Style="{StaticResource ModernOutlineButton}" AutomationProperties.Name="Report a problem"/>
                                         <Button Content="Copy Diagnostic Info" Command="{Binding CopySystemInfoCommand}" MinWidth="150" Margin="0,6,0,0"
                                                 Style="{StaticResource ModernOutlineButton}"

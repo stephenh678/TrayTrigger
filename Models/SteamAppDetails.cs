@@ -34,10 +34,30 @@ public class SteamAppDetails
     /// <summary>What a saved copy was fetched with. A copy older than <see cref="CurrentDataVersion"/> is missing something
     /// the page now shows, so it is fetched again the next time the page opens, once, whatever the refresh interval says
     /// (except Never). 1: before 1.7.6; 2: the review rating counted from Steam's histogram; 3: the screenshots and
-    /// trailers on the Media tab; 4: each trailer's stream, so it plays in the trailer viewer.</summary>
+    /// trailers on the Media tab; 4: each trailer's stream, so it plays in the trailer viewer; 5: Steam's player tags and
+    /// the age rating (an older copy gets those two in a batch at startup, <see cref="Services.SteamMetadataService.CatchUpStoreItemsAsync"/>).</summary>
     public int DataVersion { get; set; }
 
-    public const int CurrentDataVersion = 4;
+    public const int CurrentDataVersion = 5;
+
+    /// <summary>The first <see cref="DataVersion"/> with the Media tab's trailers and screenshots as it shows them: an older
+    /// copy may lack them, so opening the tab asks Steam (a later version, for other things, doesn't).</summary>
+    public const int MediaDataVersion = 4;
+
+    /// <summary>Steam's store lookup has answered for this copy (tags and rating, if it has them), so the startup catch-up skips it.</summary>
+    public bool StoreItemsChecked { get; set; }
+
+    /// <summary>The tags Steam's players gave it, most used first ("Open World", "Story Rich", "Souls-like"); at most 20.</summary>
+    public List<string> Tags { get; set; } = new();
+
+    /// <summary>Steam's code for its ESRB rating ("m", "e10"); null when it has none. <see cref="Rating"/> reads it.</summary>
+    public string? AgeRatingCode { get; set; }
+
+    /// <summary>What the rating is for ("Blood and Gore", "Intense Violence"), in Steam's words.</summary>
+    public List<string> ContentWarnings { get; set; } = new();
+
+    [JsonIgnore]
+    public AgeRating? Rating => AgeRating.FromSteamCode(AgeRatingCode);
 
     /// <summary>The store page's screenshots, in Steam's order, for Game Details' Media tab. Only Steam's own image servers' addresses are kept.</summary>
     public List<SteamScreenshot> Screenshots { get; set; } = new();

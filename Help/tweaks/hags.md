@@ -1,11 +1,14 @@
 # Hardware-Accelerated GPU Scheduling (HAGS)
 
+Hardware-Accelerated GPU Scheduling (HAGS) is a Windows setting for how the graphics card is given its work. Normally Windows, on the processor, queues and orders the work for the graphics card; with HAGS on, the graphics card schedules its own work. It needs a recent graphics card and driver, and a restart to change.
+
 ## What it changes
 
 Lets the GPU manage its own command queue instead of the CPU scheduling every batch of work. Windows calls this HAGS.
 
 ## Why it helps
 
+- **What you'd notice:** usually nothing on its own. It is needed for DLSS Frame Generation, and it can make frame pacing a little steadier when the CPU is what holds a game back.
 - Reduces CPU overhead and interrupt latency in the graphics driver.
 - Required for NVIDIA DLSS 3 Frame Generation and some other modern driver features.
 - Can slightly improve frame pacing on CPU-limited systems.

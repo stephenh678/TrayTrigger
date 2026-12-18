@@ -315,6 +315,9 @@ public partial class SteamMetadataService
                 // 2. Fetch Reviews Summary
                 await FetchReviewSummaryAsync(trimmedId, details, cancellationToken).ConfigureAwait(false);
 
+                // 2b. Steam's player tags and age rating (SteamMetadataService.StoreItems.cs)
+                await FetchStoreItemAsync(trimmedId, details, cancellationToken).ConfigureAwait(false);
+
                 // 3. Fetch News / Patch Notes
                 await FetchNewsItemsAsync(trimmedId, details, cancellationToken).ConfigureAwait(false);
 

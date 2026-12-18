@@ -78,6 +78,8 @@ public partial class LibraryViewModel : StatusPageViewModel
     private readonly RawgService _rawgService = new();
 
     private string _searchText = string.Empty;
+    private Services.SearchQuery _searchQuery = Services.SearchQuery.Parse(null);
+    private bool _searchTypos;
     private string _selectedCategory = LibraryConstants.AllCategory;
     private string _selectedSortOption = SortAlphabetical;
 
@@ -161,6 +163,8 @@ public partial class LibraryViewModel : StatusPageViewModel
     public event Action<string>? RequestShowActivity;
     /// <summary>Game Details asked for Play Stats on this game (its id).</summary>
     public event Action<string>? RequestShowPlayStats;
+    /// <summary>Whether Play Stats has a page to show (a session recorded); without one, Game Details offers no way there.</summary>
+    public Func<bool>? PlayStatsHasSessions { get; set; }
     public event Action<GameCardViewModel>? RequestQuickRename;
     public event Action<GameCardViewModel>? RequestQuickCategory;
     public event Action<GameCardViewModel>? RequestEditSteamAppId;
@@ -242,6 +246,9 @@ public partial class LibraryViewModel : StatusPageViewModel
         set
         {
             _searchText = value;
+            // Read once per change, not per card; a typo is allowed only when no game matches as typed (SearchQuery).
+            _searchQuery = Services.SearchQuery.Parse(value);
+            _searchTypos = _searchQuery.HasTypoWords && !Games.Any(c => _searchQuery.Matches(c.Name, SearchFieldsOf(c)));
             OnPropertyChanged();
             FilteredGames.Refresh();
             // A selection made under one filter must not be acted on invisibly under another.
@@ -787,16 +794,16 @@ public partial class LibraryViewModel : StatusPageViewModel
     /// is no second copy of that logic at the library level.
     /// </summary>
     public void OpenGameDetails(GameCardViewModel card, bool openMatchPicker = false, bool startOnSettings = false,
-        GameEditViewModel.EditField? showField = null)
+        GameEditViewModel.EditField? showField = null, GameDetailsTab? startTab = null)
     {
         // LT/RT in the side panel: the game before or after opens in its place, until the panel is closed another way.
-        var next = ShowGameDetailsOnce(card, openMatchPicker, startOnSettings, showField, openInPlace: false);
+        var next = ShowGameDetailsOnce(card, openMatchPicker, startOnSettings, showField, openInPlace: false, startTab);
         while (next != null) next = ShowGameDetailsOnce(next, openMatchPicker: false, startOnSettings: false, showField: null, openInPlace: true);
     }
 
     /// <summary>Game Details for one game, until it closes; the game LT/RT moved its side panel on to, else null.</summary>
     private GameCardViewModel? ShowGameDetailsOnce(GameCardViewModel card, bool openMatchPicker, bool startOnSettings,
-        GameEditViewModel.EditField? showField, bool openInPlace)
+        GameEditViewModel.EditField? showField, bool openInPlace, GameDetailsTab? startTab = null)
     {
         bool requestedLaunch = false;
         bool requestedLaunchWithoutChanges = false;
@@ -831,8 +838,9 @@ public partial class LibraryViewModel : StatusPageViewModel
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,
-            openPlayStatsAction: () => requestedPlayStats = true);
+            openPlayStatsAction: PlayStatsHasSessions?.Invoke() == false ? null : () => requestedPlayStats = true);
         if (startOnSettings) vm.ShowSettings(field: showField);
+        else if (startTab is { } tab) vm.SelectedTab = tab;
 
         vm.OpenInPlace = openInPlace;
         vm.PanelWidth = _settings.GameDetailsPanelWidth;

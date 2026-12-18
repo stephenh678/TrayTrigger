@@ -67,7 +67,7 @@ internal static class SearchHighlight
             {
                 // Plain string check first: asking a TextBlock for text positions switches it to its
                 // slower rich-text form for good, so only blocks that actually match pay for that.
-                if (FindRanges(block.Text, highlightTerms).Count == 0) continue;
+                if (FindRanges(CardSearch.TextOf(block), highlightTerms).Count == 0) continue;
                 List<Rect> rects = MatchRects(block, highlightTerms);
                 if (rects.Count == 0) continue;
                 if (AdornerLayer.GetAdornerLayer(block) is not { } layer) continue;
@@ -180,9 +180,11 @@ internal static class SearchHighlight
     internal static List<(int Start, int Length)> FindRanges(string text, IReadOnlyCollection<string> terms)
     {
         var hits = new List<(int Start, int End)>();
-        foreach (string term in terms)
+        foreach (string typed in terms)
         {
-            if (term.Length == 0) continue;
+            if (typed.Length == 0) continue;
+            // As search found it: a plural typed marks the singular the text has (CardSearch.Matches).
+            string term = CardSearch.AsFound(text, typed);
             for (int i = text.IndexOf(term, StringComparison.OrdinalIgnoreCase); i >= 0;
                  i = text.IndexOf(term, i + term.Length, StringComparison.OrdinalIgnoreCase))
             {

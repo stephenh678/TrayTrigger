@@ -546,6 +546,8 @@
                 <DataTrigger Binding="{Binding IsSidebarExpanded}" Value="True">
                     <Setter Property="HorizontalContentAlignment" Value="Left"/>
                     <Setter Property="Padding" Value="10,0"/>
+                    <!-- The label is showing: no tooltip on any item, Search's and the bell's own included. -->
+                    <Setter Property="ToolTipService.IsEnabled" Value="False"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSidebarExpanded}" Value="False">
                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -708,7 +710,7 @@
                                 BorderThickness="{TemplateBinding BorderThickness}" 
                                 CornerRadius="{DynamicResource RadiusSmall}">
                             <Grid>
-                                <TextBlock Text="{TemplateBinding Tag}" Foreground="{DynamicResource BrushTextDisabled}" FontSize="{DynamicResource FontSizeBody}" 
+                                <TextBlock Text="{TemplateBinding Tag}" Foreground="{DynamicResource BrushTextDisabled}" FontSize="{TemplateBinding FontSize}" 
                                            Margin="9,5" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -1182,18 +1184,15 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
-                        <Border Background="{TemplateBinding Background}" 
+                        <views:FloatingSurface Background="{TemplateBinding Background}" 
                                 BorderBrush="{TemplateBinding BorderBrush}" 
                                 BorderThickness="{TemplateBinding BorderThickness}" 
                                 CornerRadius="{DynamicResource RadiusCard}" Padding="{TemplateBinding Padding}"
                                 MinWidth="{TemplateBinding MinWidth}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                            </Border.Effect>
                             <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{DynamicResource MenuMaxHeight}">
                                 <StackPanel IsItemsHost="True"/>
                             </ScrollViewer>
-                        </Border>
+                        </views:FloatingSurface>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -1304,6 +1303,10 @@
         <!-- A floating toast at the bottom of a page: launching, importing, applying a preset, an Undo after a removal.
              An icon (FloatingToastIcon), the message (FloatingToastText, one line, cut short past 420) and any
              buttons. A page sets Visibility and, where it sits somewhere other than 14 above the bottom, Margin. -->
+        <!-- The shadow under everything that floats (FloatingSurface draws it outside the card's edge, so the text in the
+             card keeps ClearType). Nothing else uses a DropShadowEffect over text: SharpTextGuardTests. -->
+        <DropShadowEffect x:Key="FloatingShadowEffect" BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
+
         <Style x:Key="FloatingToast" TargetType="Border">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Bottom"/>
@@ -1314,11 +1317,6 @@
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
             <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                </Setter.Value>
-            </Setter>
         </Style>
         <Style x:Key="FloatingToastIcon" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
@@ -1383,11 +1381,6 @@
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="TextElement.FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                </Setter.Value>
-            </Setter>
         </Style>
         <Style x:Key="SelectionBarButton" TargetType="Button" BasedOn="{StaticResource ModernGhostButton}">
             <Setter Property="Padding" Value="9,4"/>
@@ -1617,14 +1610,11 @@
                                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" 
                                        IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" 
                                        Placement="Right" VerticalOffset="-5" HorizontalOffset="4">
-                                    <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="6,6" MinWidth="220">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
-                                        </Border.Effect>
+                                    <views:FloatingSurface Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="6,6" MinWidth="220">
                                         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{DynamicResource MenuMaxHeight}">
                                             <StackPanel IsItemsHost="True"/>
                                         </ScrollViewer>
-                                    </Border>
+                                    </views:FloatingSurface>
                                 </Popup>
                             </Grid>
                         </Border>

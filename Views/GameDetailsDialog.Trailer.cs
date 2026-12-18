@@ -191,12 +191,22 @@ public partial class GameDetailsDialog
         if (_trailerView?.CoreWebView2 != null) return _trailerView;
         if (_trailerView != null) return null; // still starting: its own start shows the newest page
 
-        var environment = await (_trailerEnvironment ??= CoreWebView2Environment.CreateAsync(
+        CoreWebView2Environment environment;
+        try
+        {
+            environment = await (_trailerEnvironment ??= CoreWebView2Environment.CreateAsync(
             browserExecutableFolder: null,
             userDataFolder: TrailerPage.WebViewDataFolder,
             // The trailer starts with its sound, as the viewer is opened by pressing it. The cache is cleared when the
             // viewer closes (ClearTrailerCacheAsync); its cap only bounds what one long sitting can keep meanwhile.
             options: new CoreWebView2EnvironmentOptions($"--autoplay-policy=no-user-gesture-required --disk-cache-size={TrailerCacheCapBytes}")));
+        }
+        catch
+        {
+            // A start that failed once (while Edge updates, say) isn't kept: the next trailer tries WebView2 again.
+            _trailerEnvironment = null;
+            throw;
+        }
         // Closed while WebView2 started (the viewer, or the whole window), or another call (a step, or the viewer opened
         // again) has made the view meanwhile: that one shows the newest page, and a second view would never be disposed.
         if (_trailerWindowClosed || !_viewModel.IsTrailerViewerOpen || _trailerView != null) return null;

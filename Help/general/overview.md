@@ -1,4 +1,4 @@
-# The window, the tray icon and hotkeys
+﻿# The window, the tray icon and hotkeys
 
 TrayTrigger lives in the system tray. The window is for setting things up; day to day, the tray icon and hotkeys are all you need. These options are under Settings > General, apart from the three about launching a game, which are under Settings > Launching > Launching Games, and the hotkeys, which are under Settings > Controls.
 
@@ -76,6 +76,7 @@ Turn on **Use a game controller in the Library** in Settings > Controls > Contro
 - **LB and RB** - the previous and next category tab.
 - **LT and RT** - the previous and next collection, when you have any. In Game Details opened from the Showcase view or Fullscreen mode they show the game before or after instead.
 - **Y** - search: puts the cursor in the search box. In Fullscreen mode it also opens a keyboard for the controller (see Searching with a controller, below). B goes back to the games.
+- **In Search everything or Smart Search** (opened with Ctrl+K, say) - Up and Down choose a result, A opens it, and B or Y closes the panel. Nothing goes on to the games behind it.
 
 **Up from the top row of games** goes to the bar above them: Filters, Sort, the view buttons, the search box and the category tabs (and, in Fullscreen mode, Power). There the D-pad moves to the next control that way, and A presses a button or opens Sort; Down from the bar, or B, goes back to the games. Up again goes back to the control you used last. Holding Up to scroll to the top of your games stops on the top row; press Up again to go on into the bar. Add Game, Add Folder and Scan for Games aren't reached from the controller: they open Windows' own file pickers, which a controller can't use.
 
@@ -137,30 +138,26 @@ It closes as soon as you type on a real keyboard, and doesn't open when you star
 
 ## Search and filter
 
-Three ways to find something, named for what they do. A **filter** (Library, Tools and Activity) narrows the list you are looking at to what matches. A **page search** (Settings, About and System) finds a card on any tab of that page and takes you to it. **Search everything** looks in all of them at once. Ctrl+F puts the cursor in the filter or search box of the page you are on, Ctrl+K opens Search everything, and Esc clears or closes either.
+Two ways to find something, named for what they do. A **filter** (Library, Tools and Activity) narrows the list you are looking at to what matches. **Search everything** looks in every place at once, settings, System and About included, and takes you to what you pick. Ctrl+F puts the cursor in the filter box of the page you are on (on Settings, System and About, which have no box of their own, it opens Search), Ctrl+K opens Search from any page, and Esc clears or closes either.
 
 ### Search everything
 
-The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from any page, opens a search box over the window that looks in every place at once. Results are grouped: Games, Tools, then the cards of Settings, System and About, one line for Activity & History when its entries match, and Play Stats: the page itself for words such as "stats" or "playtime", and a game you've played ("Elden Ring in Play Stats"), which opens on that game's All Time.
+The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from any page, opens Search, which looks in every place at once. It slides in from the right as a panel down the side of the window, with the page dimmed beside it, the same panel Smart Search uses: type in the box at the bottom, and the results show just above it. Drag the panel's left edge to make it wider or narrower; it keeps that width, the same for Smart Search. Results are grouped: Games, Tools, then the cards of Settings, System and About, the Help pages whose names hold your words ("enable hdr" lists Enable HDR before Enable Auto HDR), Activity & History (the page itself for words such as "activity" or "what changed", else one line when its entries match), and Play Stats: the page itself for words such as "stats" or "playtime", and a game you've played ("Elden Ring in Play Stats"), which opens on that game's All Time.
 
-- Up and Down pick a result and Enter or a click opens it. A game opens its Game Details (over the Showcase, it is picked in the strip first); a tool is shown on the Tools page, outlined; a setting, system or About card is shown on its page and tab, outlined, with your words marked; the Activity line opens Activity & History with the filter set.
-- **Right-click** a game for Play, Play Without Changes, Game Details, Edit Game..., Add to Favorites and Open File Location, or a tool for Launch, Edit Tool..., Add to Favorites, Run as Administrator and Open File Location. They are the first commands of the Library's and the Tools page's own menus; nothing that removes or renames is here. Using one closes the search. A setting, system or About card has no menu: Enter or a click already takes you to it.
-- Each group shows the best few, so a settings card never pushes a game out of sight. When a game search finds more than five, the last line, "Show all 8 games matching ...", opens the Library with that word in its filter box.
-- Every word you type must be in the game's or tool's name or category, or in the card. Hidden games and tools you have turned off are not listed.
-- With the box empty it lists the last five things you opened, newest first, under Recent. Enter or a click opens one as if you had searched for it. **Clear Recent** empties the list, and **Remember recent searches** in Settings > General turns it off and forgets it. A game, tool or card that has gone is left out. The list stays on this PC.
-- Esc, a click outside the box, or Ctrl+K again closes it. Ctrl+K does nothing while a hotkey is being recorded.
+- Up and Down pick a result and Enter or a click opens it. A game opens its Game Details (over the Showcase, it is picked in the strip first); a tool is shown on the Tools page, outlined; a setting, system or About card is shown on its page and tab, outlined, with your words marked; a Help line opens that Help page, as **Read in Help** does in Smart Search; the Activity line opens Activity & History, with the filter set to your words when it listed the entries that match.
+- **Right-click** a game for Play, Play Without Changes, Game Details, Edit Game..., Add to Favorites and Open File Location, or a tool for Launch, Edit Tool..., Add to Favorites, Run as Administrator and Open File Location. They are the first commands of the Library's and the Tools page's own menus; nothing that removes or renames is here. Using one closes the search. A setting, system, About card or Help page has no menu: Enter or a click already takes you to it.
+- Each group lists up to ten, best first, and the list scrolls; Smart Search lists the same groups the same way. When a game search finds more than ten, the last line, "Show all 14 games matching ...", opens the Library with that word in its filter box.
+- Every word you type must be in the game's or tool's name or category, or in the card. Capitals, accents, punctuation and roman numerals don't matter: **pokemon** finds Pokémon, **baldurs gate** Baldur's Gate 3, **spiderman** Spider-Man, **dark souls 3** Dark Souls III. One word can be a name's initials, **rdr2** or **gta**, and when nothing matches, a word one letter off counts, so **cypberpunk** still finds Cyberpunk 2077. The Library, Tools and tray menu read your words the same way. A card's rows count too, from the moment TrayTrigger starts: each System tweak and Performance Profile option is found before you have ever opened System, and choosing one takes you to its row: the one with your words as you typed them, so "game mode" lands on Windows Game Mode. A tweak's description counts as well ("notifications" finds Do Not Disturb While Playing), and a plural finds the word as it is written ("logs" finds Diagnostic Logging). Hidden games and tools you have turned off are not listed.
+- With the box empty it lists the last five things you opened, newest first, under Recent. Enter or a click opens one as if you had searched for it. The small **x** at the right of one removes just that one (or choose it with ↑ ↓ and press **Delete**); **Clear Recent** empties the list, and **Remember recent searches** in Settings > General turns it off and forgets it. A game, tool or card that has gone is left out. The list stays on this PC.
+- Esc, the **x** at the top or a click beside the panel closes it. Ctrl+K while it is open puts the cursor back in its box, with what you typed selected. Ctrl+K does nothing while a hotkey is being recorded.
 
-### Searching the pages
+### Searching Settings, System and About
 
-Settings, About and System each have a search box beside their tabs. Type a word or two and a list drops down with every matching card from every tab, not only the one you are on. Each result shows the card's name, the tab it is on, and the line that matched.
+Settings, System and About have no search box of their own: Search (the magnifier, Ctrl+K, or Ctrl+F on those pages) finds every card on every tab of all three, even tabs you haven't opened yet. Choosing one switches to its tab, scrolls to the card (or to the row inside it, such as one tweak among several) and outlines it, with the words you typed marked in yellow. Esc clears the marked words.
 
-- Up and Down pick a result, and Enter or a click takes you to it: TrayTrigger switches to its tab, scrolls to the card (or to the row inside it, such as one tweak among several) and outlines it, with the words you typed marked in yellow.
-- The page itself does not change while you type, and the outline stays until you search for something else or clear the box.
-- Every word you type must appear in the card (its title, description, option names or tooltip) or in the tab's name. Whatever you have typed into a box, such as an API key, is never searched.
-- The list searches the page you are on. When it finds nothing it says so and points to Search everything (Ctrl+K), which looks in every page.
+- Every word you type must appear in the card (its title, description, option names, a setting's own name or tooltip, or the rows of a list in it, such as each tweak and its description) or in the tab's name. A plural finds the word as it is written: "logs" finds "log". Whatever you have typed into a box, such as an API key, is never searched.
 - A setting your PC can't use (an NVIDIA option without an NVIDIA card, the monitor options with one monitor) is not listed.
-- Press Enter in the box again to bring the list back after choosing. Esc, or the x in the box, clears the search.
-- Leaving the page by the sidebar clears the search, puts the page back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity do the same for their filter box (the category tab, sort and view you chose stay). Play Stats keeps the range you chose (Week, Month, Year, All Time) and opens on the current one.
+- Leaving the page by the sidebar puts it back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity clear their filter box the same way (the category tab, sort and view you chose stay). Play Stats keeps the range you chose (Week, Month, Year, All Time) and opens on the current one.
 
 ## This Install
 
@@ -197,3 +194,23 @@ Click the box and press the keys. The combination is recorded from what you pres
 - A combination already in use, by a game, a tool, another TrayTrigger hotkey or another program, is refused with the reason.
 - Escape keeps the old value; Backspace, Delete or the x clears it. A cleared hotkey is simply off.
 - If a game or tool already has the combination, it keeps it and the tray menu, suspend or launch last played hotkey gives way until you choose another.
+
+## Where your data is kept
+
+Your library, settings, themes and scripts are in %AppData%\TrayTrigger. Posters, banners and the log are in %LocalAppData%\TrayTrigger. Settings > Diagnostics & Storage shows where they are. Back Up... in Settings > Diagnostics & Storage > Backup & Restore saves what you'd need on a new PC in one file (see Back up and restore TrayTrigger).
+
+## What TrayTrigger connects to
+
+TrayTrigger sends no telemetry, and what you type in Smart Search stays on your PC. It goes online only for what you use: Steam for the details (player tags and age ratings included), artwork and Media tab of games you add, SteamGridDB and RAWG only with your own key, NVIDIA's driver service when you press Check for Newer Driver, and GitHub for update checks (which you can turn off). A trailer you play streams from Steam.
+
+## Your accounts and passwords
+
+TrayTrigger never asks for, sees or keeps the password of Steam or any other launcher, and it doesn't sign in to them. It finds your games in the files each launcher keeps on this PC, and a game it starts goes through its launcher, which uses its own sign-in (see How a game is launched). Game details and artwork come from Steam's public store pages, not from your account. The only keys it keeps are the SteamGridDB and RAWG keys, if you choose to enter them, and those are encrypted for your Windows account (see SteamGridDB and RAWG keys).
+
+## Is TrayTrigger safe?
+
+TrayTrigger is open source: its code, and the GitHub workflow that builds each release, are public. Releases aren't code-signed, so Windows SmartScreen may warn the first time you run the installer (More info, then Run anyway), and a User Account Control prompt for TrayTrigger shows an unknown publisher. Every release comes with a signed SHA256SUMS.txt, and the in-app updater refuses an installer that doesn't match it. It sends no telemetry (see What TrayTrigger connects to). Windows is changed only by what you switch on, Activity & History records each change, and Put Back Preset undoes the system tweaks.
+
+## Uninstalling TrayTrigger
+
+Uninstall it from Windows Settings > Apps > Installed apps. Before the program goes, the uninstaller puts every game's DLSS Override back and removes the power plan TrayTrigger made. It then asks about your data: your settings, library and cached artwork are kept unless you tick Also delete my settings, game library, and cached artwork, so a reinstall picks up where you left off. Your backups are kept unless you also tick Also delete my backups. System tweaks stay as they are, so put them back first with Put Back Preset on System & Performance > Performance Tweaks if you want Windows as it was. The portable version has no uninstaller: put the tweaks back, exit it, and delete its folder and the two data folders above.

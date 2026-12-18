@@ -459,23 +459,26 @@ public partial class ProcessLauncherService
 
     private void BringSessionToFront(ActiveGameSession session)
     {
+        List<Process> processes = [];
         try
         {
-            foreach (var process in CollectSessionProcesses(session))
+            processes = CollectSessionProcesses(session);
+            foreach (var process in processes)
             {
-                using (process)
-                {
-                    process.Refresh();
-                    IntPtr hWnd = process.MainWindowHandle;
-                    if (hWnd == IntPtr.Zero) continue;
-                    ActivateWindow(hWnd);
-                    return;
-                }
+                process.Refresh();
+                IntPtr hWnd = process.MainWindowHandle;
+                if (hWnd == IntPtr.Zero) continue;
+                ActivateWindow(hWnd);
+                return;
             }
         }
         catch (Exception ex)
         {
             LoggingService.Verbose("Suspend", $"Could not bring '{session.Game.Name}' to the front after resuming it: {ex.Message}");
+        }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
         }
     }
 

@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using TrayTrigger.Services;
 
 namespace TrayTrigger.Models;
@@ -79,6 +79,9 @@ public class AppSettings
     /// until then: half the window. Fullscreen mode's panel doesn't use it.
     /// </summary>
     public double? GameDetailsPanelWidth { get; set; }
+
+    /// <summary>The search drawer's width (Smart Search and Search everything), as last dragged by its left edge. Null until then: 500.</summary>
+    public double? AskPanelWidth { get; set; }
     /// <summary>
     /// The size each dialog that can be resized was last left at, by name (see WindowSizeMemory). A window the player never
     /// resized has no entry, and opens at its own default size.
@@ -275,6 +278,9 @@ public class AppSettings
     /// file - see <see cref="ApplyOneTimeUpgrades"/>. Named while 1.5.0 was still 1.4.9; the name
     /// stays, since it is the key saved in settings.json.</summary>
     public bool HasTurnedOnCompactTrayFor149 { get; set; } = false;
+    /// <summary>Set once 2.3.0's one-time "Smart Search on for everyone" has run on this settings
+    /// file - see <see cref="ApplyOneTimeUpgrades"/>. After that, Smart Search stays however the user leaves it.</summary>
+    public bool HasTurnedOnSmartSearchFor230 { get; set; } = false;
 
     /// <summary>
     /// The changes a release makes once to a settings file it finds, run at startup. Returns true
@@ -286,6 +292,9 @@ public class AppSettings
     ///
     /// <para>1.5.0: compact tray menu on. It had been off by default, and every settings file saves
     /// the value, so a saved "off" is mostly the old default too.</para>
+    ///
+    /// <para>2.3.0: Smart Search on. Before 2.3.0 it was off by default (and only in betas), so a saved
+    /// "off" is the old default; its models now come with TrayTrigger.</para>
     /// </summary>
     public bool ApplyOneTimeUpgrades()
     {
@@ -310,6 +319,17 @@ public class AppSettings
             LoggingService.Info("Settings", wasOff
                 ? "1.5.0 upgrade: turned the compact tray menu on (it was off; Settings > Tray Menu turns it off again)."
                 : "1.5.0 upgrade: the compact tray menu was already on.");
+            changed = true;
+        }
+
+        if (!HasTurnedOnSmartSearchFor230)
+        {
+            HasTurnedOnSmartSearchFor230 = true;
+            bool wasOff = !AskEnabled;
+            AskEnabled = true;
+            LoggingService.Info("Settings", wasOff
+                ? "2.3.0 upgrade: turned Smart Search on (it was off; Settings > General turns it off again)."
+                : "2.3.0 upgrade: Smart Search was already on.");
             changed = true;
         }
 
@@ -371,6 +391,24 @@ public class AppSettings
 
     /// <summary>"Remember recent searches": Search everything (Ctrl+K) lists what you last chose while its box is empty.</summary>
     public bool RememberRecentSearches { get; set; } = true;
+
+    /// <summary>"Use Smart Search" (on by default from 2.3.0): the Smart Search panel, opened by the sidebar's Search,
+    /// replaces Search everything, and Ctrl+K and the tray search understand commands, questions and problems.</summary>
+    public bool AskEnabled { get; set; } = true;
+
+
+    /// <summary>
+    /// "Learn and suggest": a line picked for wording Ask didn't know is remembered for next time, one quiet note on the
+    /// Search button after a game or when a problem is recorded, and a list of what Ask didn't understand (on this PC only,
+    /// for feedback if you choose).
+    /// </summary>
+    public bool AskLearning { get; set; } = true;
+
+    /// <summary>Wording Ask learned on this PC: what was typed, and the phrase and line it meant. Backed up with settings.</summary>
+    public List<AskLearnedPhrase> AskLearnedPhrases { get; set; } = [];
+
+    /// <summary>How often each Ask line was chosen, so lines you use rise a little. Window state, not a preference.</summary>
+    public Dictionary<string, int> AskUseCounts { get; set; } = [];
 
     /// <summary>What Search everything last opened, newest first: a kind, the key that finds it again, and its name as a fallback. Window state, not a preference, so Reset Settings leaves it.</summary>
     public List<RecentSearchChoice> RecentSearchChoices { get; set; } = [];

@@ -181,6 +181,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
     {
         get
         {
+            // No session yet: the page says "Nothing to show yet" whatever a game's playtime, so search offers none.
+            if (!HasRecordedSessions) return [];
             var cards = _library();
             var names = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var card in cards) names.TryAdd(card.Game.Id, card.Game.Name);
@@ -214,6 +216,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
     // ---- What the page shows
 
     public bool HasAnySessions { get; private set; }
+    /// <summary>Whether a session is recorded, read now rather than at the last <see cref="Refresh"/>.</summary>
+    public bool HasRecordedSessions => _log.Sessions.Count > 0;
     public bool ShowNothingYet => !HasAnySessions;
     public bool ShowStats => HasAnySessions;
     public string PeriodLabel => _result?.PeriodLabel ?? string.Empty;
@@ -289,6 +293,9 @@ public sealed class PlayStatsViewModel : ViewModelBase
     public bool ShowGamesFigure => !IsSingleGame;
     public string AverageValue => PlayStats.FormatDuration(_result?.AverageSessionMinutes ?? 0);
     public string AverageLabel => "average session";
+    /// <summary>When the period's play happens, as a line under the figures; empty (and hidden) with too few sessions or nothing that stands out.</summary>
+    public string WhenYouPlay => _result?.WhenYouPlay ?? string.Empty;
+    public bool HasWhenYouPlay => WhenYouPlay.Length > 0;
 
     /// <summary>The period's longest run of days in a row, called the current streak when the run still going is that one.</summary>
     private bool StreakIsCurrent => _result is { CurrentStreak: > 0 } r && r.CurrentStreak >= r.LongestStreak;

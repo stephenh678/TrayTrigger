@@ -1,0 +1,67 @@
+# Fresh real-world wordings for Smart Search, set 2 (collected 2026-12-14)
+#
+# A measure only: never copied into AskQuestions*.txt, Help or code, and never tuned to. Run it before and after a
+# change and report the score; don't fix single misses. Topics are ones set 1 (real-questions.txt) covers thinly or
+# not at all. Post titles and questions shortened or paraphrased, no usernames or post text.
+# Each line: wording | what Smart Search should offer first | source. "not covered": TrayTrigger has no answer.
+
+[measure]
+
+# Monitor
+game keeps launching on the wrong monitor | A game opens on the wrong monitor (problem) / its Display settings | https://www.reddit.com/r/Battalion1944/comments/bt6p8q/
+game launches on my secondary monitor | A game opens on the wrong monitor (problem) | https://www.reddit.com/r/pcmasterrace/comments/1r3fthr/
+fullscreen goes to the wrong screen | A game opens on the wrong monitor (problem) | https://www.reddit.com/r/FortNiteBR/comments/7movzn/
+
+# Mouse leaving the game
+mouse escaping to second monitor while in game | The mouse leaves the game (problem) | https://www.reddit.com/r/leagueoflegends/comments/1gue29n/
+cursor moves onto other monitor while playing | The mouse leaves the game (problem) | https://www.reddit.com/r/pcmasterrace/comments/1g8l5c0/
+stop mouse going to second monitor | The mouse leaves the game (problem) | https://www.reddit.com/r/GlobalOffensive/comments/zysydh/
+
+# X3D cores
+game isn't using the 3d vcache cores | CPU cores per game (cores vcache) / Help: CPU affinity | https://www.reddit.com/r/AMDHelp/comments/1hkt1ul/
+some games still run on the wrong cores | CPU cores per game / Help: CPU affinity | https://www.reddit.com/r/AMDHelp/comments/1m5bbyu/
+7950x3d game using the wrong ccd | CPU cores per game / Help: CPU affinity | https://www.reddit.com/r/ASRock/comments/1jhxzfk/
+
+# HDR per game
+automatically turn on hdr when a game launches | Enable HDR (per game) / Help: HDR | https://www.reddit.com/r/OLED_Gaming/comments/1uov8rg/
+switch hdr on only for the games i want | Enable HDR (per game) / Help: HDR | https://www.reddit.com/r/Windows11/comments/1orzmew/
+keep hdr off on the desktop but on in games | Enable HDR (per game) / Help: HDR | https://www.reddit.com/r/OLED_Gaming/comments/1w6o7oc/
+
+# Resolution per game
+change resolution automatically when i open a game | Display per game: resolution and refresh rate | https://www.reddit.com/r/buildapc/comments/l3yvfp/
+set a different resolution for each game | Display per game: resolution and refresh rate | https://www.reddit.com/r/ROGAlly/comments/1bp2tet/
+
+# Launchers
+steam keeps running after i close the game | A launcher gets in the way (problem) / close the launcher after | https://www.reddit.com/r/Steam/comments/177fz25/
+quit the epic launcher after the game starts | A launcher gets in the way (problem) / close the launcher after | https://www.reddit.com/r/FortniteBR/comments/a3bsq8/
+epic launcher starts itself up | not covered (startup apps are Windows') | https://www.reddit.com/r/FortniteBR/comments/holchm/
+
+# Background apps
+app that kills background processes while gaming | Other apps run while I play (problem) / Tools: close for games | https://www.reddit.com/r/lowendgaming/comments/1kzyntl/
+should i close background apps while gaming | Other apps run while I play (problem) | https://www.reddit.com/r/RigBuild/comments/1q27zi9/
+
+# Windows Update
+windows restarted my pc mid game for an update | Windows Game Mode (answer: keeps restarts away during play) | https://www.reddit.com/r/pcmasterrace/comments/1sm7jlv/
+windows updated while i was playing | Windows Game Mode (answer) | https://www.reddit.com/r/techsupport/comments/1plgs56/
+
+# Missing games
+steam not detecting my games on another drive | Where did my game go (problem) / Scan for Games | https://www.reddit.com/r/steamsupport/comments/1d9uz4c/
+games not showing in my library after reinstalling windows | Where did my game go (problem) / Scan for Games | https://www.reddit.com/r/Steam/comments/ke45x8/
+
+# Fans
+how to reduce fan noise on my gaming laptop | The fan is loud (problem) | https://www.reddit.com/r/GamingLaptops/comments/y3h39y/
+laptop fans sound like a jet engine in games | The fan is loud (problem) | https://www.reddit.com/r/techsupport/comments/bk9x5l/
+
+# Admin
+game asks for administrator every time | Run as admin per game / Help | https://www.reddit.com/r/OnceHumanOfficial/comments/1ddd16u/
+set a game to always run as admin | Run as admin per game | https://www.reddit.com/r/sysadmin/comments/y2b36o/
+
+# Tweaks
+does core isolation affect gaming | Core isolation (memory integrity) (answer) | https://www.reddit.com/r/GamingLaptops/comments/1reni3g/
+should memory integrity be off for games | Core isolation (memory integrity) (answer) | https://www.reddit.com/r/radeon/comments/1roqwnc/
+does disabling nagle's algorithm lower ping | Nagle's algorithm (answer) | https://www.reddit.com/r/Competitiveoverwatch/comments/6c1jhy/
+
+# Library and requirements
+can my pc run this game | Can my PC run {game} (asks which game) / Requirements | https://www.reddit.com/r/pcmasterrace/comments/14d6eqz/
+which of my games take up the most space | Biggest games (answer) | https://www.reddit.com/r/gaming/comments/15qdaq9/
+launcher i can use with a controller on my tv | Fullscreen mode | https://www.reddit.com/r/windowsapps/comments/1xldahw/

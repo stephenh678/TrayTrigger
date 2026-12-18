@@ -13,8 +13,6 @@ public partial class AboutView : UserControl
         InitializeComponent();
     }
 
-    /// <summary>The page's card search box, for the window's Ctrl+F / Escape handling.</summary>
-    public SearchBox PageSearchBox => AboutSearchBox;
 
     /// <summary>The panel of the page's sections, which the window's search reads (<see cref="CardSearch"/>).</summary>
     internal Panel CardsPanel => AboutCardsPanel;

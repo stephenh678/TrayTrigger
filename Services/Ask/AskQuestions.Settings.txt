@@ -1,0 +1,433 @@
+# Questions for TrayTrigger's own settings and pages, keyed by the wording Ask already understands for each
+# ("<setting label> on", "open <page>"). Same format as AskQuestions.txt. These name the real app's settings, which
+# the unit tests' host doesn't have: AskPhraseQuestionsTests checks the questions, the app's --screenshot-ask
+# capture checks the wordings. A change found this way is only offered, never run on one Enter.
+
+# ---- Window and tray
+
+[> start with windows on]
+open traytrigger when my pc starts
+launch traytrigger at startup
+run traytrigger on boot
+
+[> start with windows off]
+don't open traytrigger at startup
+stop traytrigger starting with my pc
+
+[> start minimized to tray on]
+start traytrigger hidden
+open traytrigger in the background at startup
+
+[> always show icon in tray (prevent collapsing into overflow) on]
+keep the traytrigger icon visible on the taskbar
+tray icon keeps hiding in the overflow
+
+[> left-click on the tray icon opens the game menu on]
+one click on the tray icon shows my games
+
+[> show what's new after an update off]
+stop the what's new window after updates
+
+[> remember recent searches off]
+don't keep my search history
+forget my recent searches
+
+# ---- Ask
+
+[> use smart search on]
+turn on smart search
+turn on the matching model
+
+[> learn and suggest off]
+stop ask learning from me
+
+# ---- Appearance
+
+[> theme]
+change the colour scheme
+switch theme
+pick a different look
+
+[> show the theme's background picture off]
+remove the background image
+plain background
+
+[> edit theme...]
+customise my theme colours
+
+[> text size]
+make the text bigger
+the text is too small
+make everything smaller
+increase the size of the writing
+traytrigger is hard to read
+
+# ---- Tools and updates
+
+[> tools off]
+hide the tools page
+i don't use tools
+
+[> automatically check for updates off]
+stop checking for updates
+
+[> receive pre-release (beta) updates on]
+join the beta
+get beta builds
+early access versions
+
+[> receive pre-release (beta) updates off]
+leave the beta
+stable releases only
+
+# ---- Launchers and scanning
+
+[> find steam games off]
+stop importing steam games
+ignore my steam library
+
+[> find epic games games off]
+stop importing epic games
+ignore the epic launcher
+
+[> find xbox / pc game pass games on]
+import game pass games
+find my xbox app games
+
+[> automatically scan on startup on]
+look for new games every time traytrigger opens
+scan for games at startup
+
+[> notify me when a scan finds new games off]
+stop telling me about new games found
+
+[> search official game titles off]
+don't look up game names online
+
+[> + add a scan location]
+add my games drive
+scan another folder for games
+
+[> + ignore a folder]
+skip a folder when scanning
+
+[> automatically categorize games from store genres on]
+sort my games into genres automatically
+
+[> show category tabs off]
+hide the category tabs
+
+# ---- Art and info
+
+[> use steamgriddb for fallback poster art (optional) on]
+get posters from steamgriddb
+
+[> use rawg for non-steam game info (optional) on]
+get game info from rawg
+
+[> refresh all game posters]
+redownload all the posters
+fix all my missing posters
+
+[> refresh all game info]
+update the info for every game
+
+[> clear cached game info]
+delete the saved game details
+
+# ---- Library view
+
+[> library view]
+change the library layout
+show my games as a list
+bigger game cards
+switch to the poster grid
+
+[> show details on hover on]
+names only when i point at a game
+
+[> playtime on]
+show playtime on game cards
+
+[> last played off]
+hide last played on the cards
+
+[> launcher logo off]
+hide the store logos on cards
+
+# ---- Controller and tray menu
+
+[> use a game controller in the library on]
+let me use my gamepad in traytrigger
+turn on controller navigation
+
+[> play controller sounds off]
+mute the controller clicks
+no menu sounds
+
+[> show a search box at the top of the tray menu off]
+no search in the tray menu
+
+[> group the tray menu by category on]
+tray menu in folders by category
+
+[> tools in the tray menu on]
+put my tools in the tray menu
+
+[> show game icons in the tray menu off]
+no icons in the tray menu
+
+[> compact tray menu on]
+smaller tray menu
+tighter tray menu rows
+
+# ---- Launching
+
+[> minimize to system tray when launching a game on]
+hide traytrigger when a game starts
+
+[> keep game launchers minimized when launching a game on]
+stop steam popping up when a game starts
+
+[> show a launch popup by the tray icon off]
+no popup when a game starts
+hide the launching notice
+
+[> enable scripts (per-game and default) on]
+turn on game scripts
+let traytrigger run my scripts
+
+[> open scripts folder]
+where are my scripts kept
+
+[> show the nvidia dlss overlays in games (asks for administrator permission) on]
+show the dlss indicator in games
+show which dlss version is running
+
+# ---- Diagnostics, storage, backup
+
+[> enable verbose logging on]
+turn on detailed logs
+more logging for a bug report
+
+[> open log]
+show me the log
+open debug.log
+
+[> copy diagnostic info]
+copy system info for a bug report
+
+[> save report...]
+make a bug report file
+
+[> open data folder]
+open my traytrigger data
+where is my library file
+
+[> back up...]
+make a backup now
+save a copy of my library
+
+[> restore...]
+restore from a backup
+load my old library
+
+[> how often to back up]
+back up every month
+
+[> reset to defaults]
+reset all settings
+start over with default settings
+factory reset traytrigger
+
+# ---- System page
+
+[> task manager]
+open task manager
+
+[> device manager]
+open device manager
+
+[> directx diagnostic (dxdiag)]
+run dxdiag
+
+[> apply performance preset]
+optimize my pc for gaming
+turn on the recommended tweaks
+make windows faster for games
+
+[> put back preset]
+undo the performance tweaks
+remove all the tweaks traytrigger made
+
+[> create a system restore point before apply performance preset or put back preset on]
+make a restore point before tweaking
+
+[> profile for new games]
+what profile do new games get
+default profile for new games
+
+# ---- Profile tweaks (what changes while a game runs)
+
+[> enable hdr on]
+turn hdr on whenever i play
+switch on windows hdr while gaming
+
+[> enable auto hdr on]
+auto hdr while i play
+
+[> do not disturb while playing on]
+silence notifications during games
+no popups while gaming
+
+[> unmute speakers while playing on]
+make sure my sound is on when a game starts
+
+[> frame cap just under your refresh rate on]
+cap my fps for g-sync
+limit fps below my refresh rate
+
+[> windows high-performance gpu preference on]
+always use my graphics card for games
+
+[> nvidia: prefer maximum performance on]
+max gpu power while gaming
+
+[> resizable bar for games nvidia hasn't decided on on]
+force resizable bar for more games
+
+[> windows defender exclusion for game files on]
+stop defender scanning games while i play
+
+# ---- Performance tweaks (permanent until put back)
+
+[> mouse acceleration (enhanced pointer precision) off]
+stop windows changing my mouse speed
+raw mouse input in windows
+my mouse moves inconsistently
+
+[> sticky, filter, and toggle keys shortcuts off]
+stop the sticky keys popup
+pressing shift five times opens a window
+
+[> multiplane overlay (mpo) off]
+fix flickering in borderless games
+
+[> fullscreen optimization compatibility shims off]
+true fullscreen for old games
+
+[> optimizations for windowed games (directflip model) on]
+faster borderless games
+less lag in windowed mode
+
+[> variable refresh rate for windowed games on]
+g-sync for borderless games
+freesync in windowed games
+
+[> nvidia shader cache: unlimited on]
+bigger nvidia shader cache
+stop shaders recompiling
+
+[> keep the directx shader cache on]
+stop windows clearing the shader cache
+
+[> windows game mode on]
+turn on windows game mode
+
+[> windows game mode off]
+game mode is causing stutter
+
+[> system timer resolution on]
+smoother frame pacing in old games
+
+[> windows visual effects (performance mode) on]
+turn off window animations
+less eye candy more speed
+
+[> foreground priority boost on]
+give my game more cpu than background apps
+
+[> mmcss network throttling off]
+remove the network throttling limit
+
+[> nagle's algorithm (tcp send delay) off]
+lower latency for tcp games
+
+[> delivery optimization off]
+stop sharing updates with other pcs
+
+[> game bar captures and background recording off]
+stop windows recording my gameplay
+turn off xbox clips
+
+[> game bar captures and background recording]
+is game dvr hurting my fps
+does background recording make games lag
+is xbox game bar recording costing me performance
+
+[> diagnostic telemetry sweeps off]
+reduce windows telemetry
+stop windows spying
+
+[> xbox game bar overlay off]
+get rid of the xbox game bar
+stop win g opening
+
+[> exclude drivers from windows update on]
+stop windows replacing my gpu driver
+keep my nvidia driver version
+
+[> "ultimate plan - traytrigger" power plan (always on) on]
+full cpu speed all the time
+
+# ---- Pages and tabs
+
+[> open library]
+go to the library
+
+[> open system]
+system page
+pc settings page
+
+[> open tools]
+show my tools
+tools page
+
+[> open about]
+about traytrigger
+credits and licenses
+which version do i have
+
+[> open settings › controls]
+hotkey settings
+controller settings
+
+[> open system › hardware specs]
+show my pc specs
+hardware info
+
+[> open system › performance profiles]
+show the profiles page
+edit the optimized profile
+
+[> open system › performance tweaks]
+show the windows tweaks
+
+[> open system › stutter check]
+stutter check page
+
+[> open activity & history › problems]
+show problems
+what went wrong page
+
+[> open activity & history › changes]
+show the changes tab
+list of changes traytrigger made
+
+[> open activity & history › activity]
+show the activity tab
+full activity log
+
+[> open about › help topics]
+help index
+all help topics

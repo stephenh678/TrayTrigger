@@ -5,7 +5,7 @@ The filter button sits beside the sort box in the library toolbar, under the sta
 ## How it relates to the tabs and the filter box
 
 - The category tabs and the collections beside them are the primary cut. The filter works inside whichever tab and collection are selected. See Collections.
-- The filter box is a text match on title, category, and path.
+- The filter box keeps the games with every word you type somewhere in their title, categories or path, so **witcher rpg** finds The Witcher in RPG, as Search everything does, reading accents, punctuation, roman numerals, initials (**rdr2**) and a typo the same way. It also reads what Game Details shows from a game's store listing: its player tags, genres, features, developer, publisher and age rating, so **co-op horror**, **souls-like**, **fromsoftware** or **mature** work too. Type a rating's name (Everyone, Teen, Mature), not its letter. Only a game matched to Steam (or RAWG) has a listing, so a game without one matches on its title, categories and path only.
 - All three apply together. On the RPG tab, with "steam" typed and the Steam filter on, you see RPG games from Steam whose title, category, or path contains "steam".
 
 ## What you can filter on
@@ -26,6 +26,10 @@ The flyout is in groups, each under a small blue heading. The options under a he
 - Has a hotkey, Has launch scripts, Runs as administrator.
 - DLSS Override on, CPU Cores set, HDR set for this game. DLSS Override is listed on a PC with an NVIDIA driver, CPU Cores where Windows offers a choice, and HDR where a display can do HDR - or when a game already has the setting, so it can still be found.
 
+**Age rating** - Everyone, Everyone 10+, Teen, Mature 17+, Adults Only 18+, from the game's store listing, as Game Details shows it, and **No rating known** for games with none (not matched to Steam or RAWG, or never rated), so they are never hidden without you choosing it. Only ratings your games have are listed.
+
+**Features** - Co-op, Multiplayer, Single-player, Controller support, HDR, Steam Cloud and Achievements, from the store listing. Only features your games have are listed. Like TrayTrigger settings, each has an opposite ("Not co-op"), and ticking two shows only games with both.
+
 **Needs attention** - what is unfinished or broken.
 - Executable missing - games you added yourself whose file has moved, after a drive letter change or a reinstall.
 - Not installed - launcher games their launcher no longer has.
@@ -33,16 +37,16 @@ The flyout is in groups, each under a small blue heading. The options under a he
 
 ## The opposite of a setting
 
-The options in TrayTrigger settings are yes/no facts, so each has an opposite. Press one once to tick it (a blue check appears), press it again and its label turns amber and changes its wording to the opposite (the check stays blue) - "DLSS Override on" becomes "DLSS Override off", "Has a hotkey" becomes "No hotkey", "Has launch scripts" becomes "No launch scripts" - and press a third time to clear it. The opposite leaves out the games that match the original: it finds the games without it.
+The options in TrayTrigger settings and Features are yes/no facts, so each has an opposite. Press one once to tick it (a blue check appears), press it again and its label turns amber and changes its wording to the opposite (the check stays blue) - "DLSS Override on" becomes "DLSS Override off", "Has a hotkey" becomes "No hotkey", "Has launch scripts" becomes "No launch scripts" - and press a third time to clear it. The opposite leaves out the games that match the original: it finds the games without it.
 
 The other groups have no opposite. They are choices between values, so ticking the other values says the same thing.
 
 ## How the ticks combine
 
-- Within Launcher, Last played, Performance Profile and Needs attention, ticking two shows games that match either. A game is only from one launcher, so Steam and Epic ticked together shows games from both. Within TrayTrigger settings, ticking two shows only games that match both, so Has a hotkey and Has launch scripts shows games with a hotkey and scripts.
+- Within Launcher, Last played, Performance Profile, Age rating and Needs attention, ticking two shows games that match either; Teen and Everyone together shows games rated either. A game is only from one launcher, so Steam and Epic ticked together shows games from both. Within TrayTrigger settings and Features, ticking two shows only games that match both, so Has a hotkey and Has launch scripts shows games with a hotkey and scripts, and Co-op and Controller support shows games with both.
 - Across groups they are "and". Steam plus Never played shows Steam games you have not played.
 - An opposite in TrayTrigger settings leaves out the games that match the original, so "Has launch scripts" with "No hotkey" shows games with scripts and no hotkey.
-- A group with nothing ticked places no restriction. Ticking every box in Launcher, Last played, Performance Profile or Needs attention is the same as ticking none.
+- A group with nothing ticked places no restriction. Ticking every box in Launcher, Last played, Performance Profile, Age rating or Needs attention is the same as ticking none.
 
 ## Saved filters
 

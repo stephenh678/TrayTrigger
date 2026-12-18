@@ -339,6 +339,34 @@ public partial class App
             navigator.RunTimerForTest(false);
             report.AppendLine($"  Game Details open: {Current.Windows.OfType<GameDetailsDialog>().Any()}");
 
+            // Search everything's drawer (Smart Search off), as Smart Search's: the D-pad chooses in it, A opens the result,
+            // Y and B close it, and nothing reaches the games dimmed behind it. The settings files are put back at the end.
+            report.AppendLine("## Search drawer");
+            main.CurrentSection = NavSection.Library;
+            Settle(window);
+            navigator.Tick(); // a fresh reading, so the first press below is a new one
+            bool askWas = main.Settings.AskEnabled;
+            main.Settings.AskEnabled = false;
+            void OpenSearch(string query)
+            {
+                window.OpenGlobalSearch(query);
+                Settle(window);
+                report.AppendLine($"  open '{query}'  -> {Focus()}");
+            }
+            OpenSearch("e");
+            Press("Down", XInputReader.DPadDown);
+            Press("Up", XInputReader.DPadUp);
+            report.AppendLine($"  search open: {window.SearchOverlay.IsOpen}");
+            Press("Y", XInputReader.Y);
+            report.AppendLine($"  search open: {window.SearchOverlay.IsOpen}");
+            OpenSearch("e");
+            Press("B", XInputReader.B);
+            report.AppendLine($"  search open: {window.SearchOverlay.IsOpen}");
+            OpenSearch("updates");
+            Press("A", XInputReader.A);
+            report.AppendLine($"  search open: {window.SearchOverlay.IsOpen}, page {main.CurrentSection}");
+            main.Settings.AskEnabled = askWas;
+
             File.WriteAllText(outPath, report.ToString());
         }
         catch (Exception ex)

@@ -8,6 +8,47 @@ Format: one `## x.y.z` heading per stable version (no `v` prefix), then a few bu
 Pre-release builds (`-beta.N`, `-rc.N`) do not get their own section; they roll up into the
 stable version they lead to.
 
+## 2.3.0
+
+TrayTrigger 2.3 brings Smart Search: the search box, made to also answer questions and change things for you. It is on by default, and one untick in Settings > General goes back to Search everything.
+
+- **Smart Search** - on by default; untick **Use Smart Search** in Settings > General to go back to Search everything. Search, Ctrl+K and the tray menu's search open it (Fullscreen mode keeps its own search on Y); a lightning bolt in the Search magnifier shows it is on. It finds everything Search everything did, and also:
+  - runs commands in your own words: "play rdr2", "hdr on for this game", "theme abyssal", "zoom 130", "hags off";
+  - answers from your own records: "what did I play this week", "what changed last night", "is my PC back to normal";
+  - helps with problems: "my game stutters", "sound comes out of my TV", and Enter takes you to the setting;
+  - answers from Help, in Help's own words: "what is hags", "how do I back up TrayTrigger".
+
+  Anything that changes a game or Windows shows what will change and waits for your yes; changes to TrayTrigger itself can be undone. Every reply is laid out the same way: where the answer comes from, the answer, and one row of actions, with Enter opening what it names. It runs on your PC and nothing you type is sent anywhere.
+- **Learns your words** - pick a line that wasn't first and it comes first for those words next time. Settings lists what it learned, to forget any of it.
+- **Its models run on your PC** - two small language models help Smart Search understand your own wordings, find the right Help section, and recognise a wording you taught it put another way. They come with TrayTrigger (the installer is about 40 MB larger), nothing is downloaded, and they load only while Smart Search is open.
+- **Tweaks say what you'd notice** - System's tweaks and the Performance Profile options now say in plain words what you'd notice, and say so when it's usually nothing.
+- **Recent searches** - an x on each removes just that one.
+- **When you play** - Play Stats says when you usually play, such as "You play most on Fridays and Saturdays, usually in the evening", once a week, month or year has 10 sessions.
+- **GPU preference, Auto HDR and the Defender exclusion for Steam games** - these three profile settings now work for Steam games started from TrayTrigger. Windows sets them for the game's program before it starts, and a Steam launch doesn't name it, so TrayTrigger notes the program on a game's first launch and uses it from the next. A game whose own launcher starts the real game is now followed to the game, for window focus, priority and Force Close too.
+- **One look for search** - Search everything now opens in the same panel as Smart Search: it slides in from the right, with the box at the bottom and the results above it. It now finds every setting from the moment TrayTrigger starts, such as each System tweak and Performance Profile option, even on tabs you haven't opened, and takes you to that setting. Each group lists up to ten results, and the list scrolls.
+- **One search for settings** - the search boxes on Settings, System and About are gone: Search (Ctrl+K, or Ctrl+F on those pages) finds every card and setting on them and takes you to it, with your words marked.
+- **Filters match every word** - the Library, Tools and Activity filter boxes find what has every word you type, in any order, as Search everything does: **witcher rpg** finds The Witcher in RPG.
+- **Search forgives how you type** - every search box (Search, the tray menu, and the Library, Tools and Activity filters) now ignores accents, punctuation and roman numerals (**pokemon**, **baldurs gate**, **spiderman**, **dark souls 3**), takes a name's initials (**rdr2**, **gta**), and when nothing matches, reads a word one letter off (**cypberpunk**).
+- **Tags and age ratings** - Game Details shows the tags Steam's players use most for a game and its ESRB age rating, with what the rating is for. Its Details card is tidier for it: the scores and rating as badges at the top, size and drive on one line, tags as chips, and the store's features on one line under them. The Library's filter box finds games by them too ("co-op horror", "souls-like", "mature"), and Filters has two new groups, Age rating and Features (Co-op, Controller support, HDR and more), with No rating known for games without a store listing.
+- **Find games your way** - Smart Search also reads a game's developer and Steam tags ("a souls-like game", "a western"), and keeps to the games you mean with "haven't played", "installed", "favorite", "for kids", "by" a developer, a launcher ("Epic games"), a feature ("controller games") or one of your collections ("in my Couch collection"). Show in Library opens the Library filtered to the same games.
+- **Last Session on every game** - Game Details shows the Last Session card for every game; for one with no session on record, it says why: not played from TrayTrigger yet, or older than Activity & History keeps.
+
+Fixed:
+
+- **Profiles stay on while the game runs** - a game run as administrator or guarded by anti-cheat, which won't say whether it is still running, is now watched until it ends, instead of being taken for closed and its Performance Profile put back mid-game.
+- **Steam libraries on another drive** - a library on an unplugged or sleeping drive no longer marks its games as uninstalled.
+- **Restoring a backup** - the restored theme, font and text size show at once, and this PC's NVIDIA driver notice is kept.
+- **Banners** - SteamGridDB being busy for a moment no longer leaves a game without its banner for a week.
+- **Start with Windows** - moving the portable copy keeps a startup you disabled in Task Manager disabled.
+- **PS4 wireless adapter** - a button held when the controller drops off is let go.
+- **The tray** - Now Playing's time is current each time the menu opens, and Force Close on a hidden game asks first.
+- **Administrator prompt** - declining it when a game starts no longer asks again when the game ends.
+- **Putting back tweaks** - putting back Game DVR no longer turns on "Record what happened" background recording, and cancelling the administrator prompt while putting back the DLSS indicator or Priority Separation keeps what to put back for the next try.
+- **Accessibility shortcuts** - the tweak takes effect at once, as it says, instead of after you sign out.
+- **Reset Settings to Defaults** - Smart Search's switches, the tray search and the backup's Activity option show their reset values at once, and what Smart Search learned is kept.
+- **Updates** - closing the update window just as the download finishes no longer starts the installer.
+- **Smaller fixes** - trailers play in Game Details again after WebView2 failed to start once; the Steam side says why it is empty after switching from RAWG; Use Automatic removes a Steam game's custom icon; the theme editor shows the picture a new theme takes from Dark or Light; and Hardware Specs shows video memory of 2 GB and more when the driver only gives the older value.
+
 ## 2.2.0
 
 TrayTrigger 2.2 is made for the couch: Fullscreen mode, a new Showcase view and a controller for nearly everything. It also takes up less of your PC while you play.

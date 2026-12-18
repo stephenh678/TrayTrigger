@@ -383,15 +383,13 @@ public static class ToolCatalog
     }
 
     /// <summary>Search matches the name, any category, target path or Store app ID, case-insensitively. Blank matches everything.</summary>
-    public static bool MatchesSearch(ToolEntry tool, string? text)
-    {
-        string query = text?.Trim() ?? string.Empty;
-        if (query.Length == 0) return true;
-        return tool.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || CategoriesOf(tool).Any(c => c.Contains(query, StringComparison.OrdinalIgnoreCase))
-            || tool.TargetPath.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || tool.AppId.Contains(query, StringComparison.OrdinalIgnoreCase);
-    }
+    public static bool MatchesSearch(ToolEntry tool, string? text, bool typos = false) =>
+        // Every word in the name, a category, the path or the app id, as every search matches (docs/search-standard.md).
+        SearchQuery.Parse(text).Matches(tool.Name, [.. CategoriesOf(tool), tool.TargetPath, tool.AppId], typos);
+
+    /// <summary>Whether the box reads a word one typo off: only when no tool matches as typed.</summary>
+    public static bool SearchNeedsTypos(IEnumerable<ToolEntry> tools, string? text) =>
+        SearchQuery.Parse(text) is { HasTypoWords: true } && !tools.Any(t => MatchesSearch(t, text));
 
     /// <summary>A tool added while a category tab is selected goes into that category; from All or Favorites it is Uncategorized.</summary>
     public static string CategoryForNewTool(string? selectedTab) => NormalizeCategory(selectedTab);

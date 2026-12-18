@@ -49,6 +49,22 @@ public partial class GameEditPanel : UserControl
         GameEditViewModel.EditField.DlssCard => DlssCard,
         GameEditViewModel.EditField.DisplayCard => DisplayCard,
         GameEditViewModel.EditField.ScriptsCard => ScriptsCard,
+        GameEditViewModel.EditField.CpuCores => CpuCoresRow,
+        GameEditViewModel.EditField.Hdr => HdrRow,
+        GameEditViewModel.EditField.Monitor => MonitorRow,
+        GameEditViewModel.EditField.KeepMouse => KeepMouseRow,
+        GameEditViewModel.EditField.SoundOutput => SoundOutputRow,
+        GameEditViewModel.EditField.IdentityCard => IdentityCard,
+        GameEditViewModel.EditField.Hidden => HiddenRow,
+        GameEditViewModel.EditField.ArtworkCard => ArtworkCard,
+        GameEditViewModel.EditField.HowItStartsCard => HowItStartsCard,
+        GameEditViewModel.EditField.CloseLauncher => CloseLauncherRow,
+        GameEditViewModel.EditField.RunAsAdmin => RunAsAdminRow,
+        GameEditViewModel.EditField.AutoHdr => AutoHdrRow,
+        GameEditViewModel.EditField.SteamBadge => SteamBadgeRow,
+        GameEditViewModel.EditField.SteamClient => SteamClientRow,
+        GameEditViewModel.EditField.MainDisplay => MainDisplayRow,
+        GameEditViewModel.EditField.ScriptOptionsCard => ScriptOptionsCard,
         _ => null,
     };
 
@@ -56,6 +72,7 @@ public partial class GameEditPanel : UserControl
     /// The setting a link pointed at (About's hotkey list, Game Details' "Your setup"): scrolled to and outlined
     /// once it is on screen. A tab that has only just changed may not have shown the card yet, so it looks again
     /// after the next layout, a few times, before giving up on a card this PC doesn't show (DLSS without an NVIDIA card).
+    /// A row this PC leaves out (HDR without an HDR display) outlines the card it would be in.
     /// </summary>
     private void ShowRequestedField(int attempt = 0)
     {
@@ -64,11 +81,48 @@ public partial class GameEditPanel : UserControl
         if (target is not { IsVisible: true })
         {
             if (attempt < 3) Dispatcher.BeginInvoke(() => ShowRequestedField(attempt + 1), DispatcherPriority.Loaded);
-            else _viewModel.TakeFieldToShow();
+            else
+            {
+                _viewModel.TakeFieldToShow();
+                if (target != null && CardAround(target) is { IsVisible: true } card) FieldHighlight.Show(card);
+                else if (target != null) ShowOnceVisible(target);
+            }
             return;
         }
         _viewModel.TakeFieldToShow();
         FieldHighlight.Show(target);
+    }
+
+    /// <summary>
+    /// A card that is still reading what it shows (DLSS asks the NVIDIA driver first) appears a moment after its tab: it is
+    /// outlined when it does, if within a few seconds. One this PC never shows (no NVIDIA card) is left alone.
+    /// </summary>
+    private void ShowOnceVisible(FrameworkElement target)
+    {
+        var giveUp = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        void Appeared(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!target.IsVisible) return;
+            Stop();
+            if (IsVisible) Dispatcher.BeginInvoke(() => FieldHighlight.Show(target), DispatcherPriority.Loaded);
+        }
+        void Stop()
+        {
+            target.IsVisibleChanged -= Appeared;
+            giveUp.Stop();
+        }
+        target.IsVisibleChanged += Appeared;
+        giveUp.Tick += (_, _) => Stop();
+        giveUp.Start();
+    }
+
+    /// <summary>The card a row sits in, or null for a card itself.</summary>
+    private FrameworkElement? CardAround(FrameworkElement row)
+    {
+        var card = TryFindResource("DialogCard");
+        for (var at = System.Windows.Media.VisualTreeHelper.GetParent(row); at != null; at = System.Windows.Media.VisualTreeHelper.GetParent(at))
+            if (at is Border border && border.Style == card) return border;
+        return null;
     }
 
     // --- A picture dropped on an Artwork card ---

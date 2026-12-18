@@ -38,9 +38,9 @@ public class GlobalSearchTests
     }
 
     [Fact]
-    public void Games_AreCappedAt5_WithAShowAllLineThatCarriesTheQuery()
+    public void Games_AreCapped_WithAShowAllLineThatCarriesTheQuery()
     {
-        var games = Enumerable.Range(1, 8).Select(n => Item($"Star Game {n}")).ToList();
+        var games = Enumerable.Range(1, GlobalSearch.MaxGames + 3).Select(n => Item($"Star Game {n}")).ToList();
 
         var group = Assert.Single(Find("star", games));
 
@@ -48,7 +48,7 @@ public class GlobalSearchTests
         Assert.All(group.Hits.Take(GlobalSearch.MaxGames), h => Assert.Equal(GlobalHitKind.Game, h.Kind));
         var more = group.Hits.Last();
         Assert.Equal(GlobalHitKind.MoreGames, more.Kind);
-        Assert.Contains("Show all 8 games", more.Title);
+        Assert.Contains($"Show all {GlobalSearch.MaxGames + 3} games", more.Title);
         Assert.Equal("star", more.Target);
     }
 
@@ -84,9 +84,9 @@ public class GlobalSearchTests
         WpfTestHost.Run(() =>
         {
             var settings = new StackPanel();
-            Section(settings, "General", Enumerable.Range(1, 9).Select(n => $"Hotkey setting {n}").ToArray());
+            Section(settings, "General", Enumerable.Range(1, GlobalSearch.MaxPerGroup + 2).Select(n => $"Hotkey setting {n}").ToArray());
             var system = new StackPanel();
-            Section(system, "Tweaks", Enumerable.Range(1, 9).Select(n => $"Hotkey tweak {n}").ToArray());
+            Section(system, "Tweaks", Enumerable.Range(1, GlobalSearch.MaxPerGroup + 2).Select(n => $"Hotkey tweak {n}").ToArray());
 
             var groups = Find("hotkey", games: [Item("Hotkey Hero")], settings: settings, system: system);
 
@@ -126,6 +126,16 @@ public class GlobalSearchTests
         Assert.Empty(Find("crash", activity: 0));
     }
 
+    /// <summary>Activity & History is found by its own words as Play Stats is, opening the page unfiltered.</summary>
+    [Fact]
+    public void Activity_ThePageIsFoundByItsWords_AsPlayStatsIs()
+    {
+        var page = Find("activity", activity: 3).Single().Hits.Single();
+        Assert.Equal(GlobalHitKind.Activity, page.Kind);
+        Assert.Null(page.Target);
+        Assert.Equal(GlobalHitKind.Activity, Find("what changed").Single().Hits.Single().Kind);
+    }
+
     [Fact]
     public void PlayStats_IsFoundByItsWords_AndAGameWithTimeByItsName()
     {
@@ -141,6 +151,62 @@ public class GlobalSearchTests
         Assert.Equal("elden", game.Target);
 
         Assert.Empty(GlobalSearch.Find("doom", [], [], null, null, null, 0, played));
+    }
+
+    /// <summary>Help is listed as Smart Search offers it, Read in Help: each page on its own line, the one with the words as
+    /// typed first, opening that page. About's index of every page isn't a Help line: it matched nearly anything.</summary>
+    [Fact]
+    public void Help_ListsEachPage_TheWordsAsTypedFirst_AndNotTheIndexCard()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var help = new[]
+            {
+                Item("Enable Auto HDR (profile)", "Performance Profiles", "profiles/auto_hdr"),
+                Item("Enable HDR (profile)", "Performance Profiles", "profiles/hdr"),
+                Item("Themes", "General", "general/themes"),
+            };
+            var about = new StackPanel();
+            var index = new StackPanel();
+            index.Children.Add(new TextBlock { Text = "Help Topics" });
+            index.Children.Add(new TextBlock { Text = "Enable Auto HDR (profile)" });
+            index.Children.Add(new TextBlock { Text = "Enable HDR (profile)" });
+            var section = new StackPanel();
+            CardSearch.SetTab(section, TrayTrigger.ViewModels.AboutSubSection.HelpTopics);
+            section.Children.Add(new Border { Child = index });
+            about.Children.Add(section);
+
+            var groups = GlobalSearch.Find("enable hdr", [], [], null, null, about, 0, help: help);
+
+            var group = Assert.Single(groups);
+            Assert.Equal("Help", group.Name);
+            Assert.Equal(["Enable HDR (profile)", "Enable Auto HDR (profile)"], group.Hits.Select(h => h.Title));
+            Assert.All(group.Hits, h => Assert.Equal(GlobalHitKind.Help, h.Kind));
+            Assert.Equal("profiles/hdr", group.Hits[0].Target);
+            Assert.Equal("Help · Performance Profiles", group.Hits[0].Detail);
+            Assert.Equal("profiles/hdr", RecentSearches.ToChoice(group.Hits[0])!.Key);
+
+            // The index card is still found by its name.
+            Assert.Contains(GlobalSearch.Find("help topics", [], [], null, null, about, 0, help: help), g => g.Name == "About");
+        });
+    }
+
+    /// <summary>A card's line and the row a search lands on are the ones that say the words as typed, not the first that has them apart.</summary>
+    [Fact]
+    public void ACardsSnippet_IsTheLineWithTheWordsAsTyped()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var page = new StackPanel();
+            var lines = new StackPanel();
+            foreach (string text in new[] { "Display tweaks", "Optimizations for Windowed Games (DirectFlip Model)", "Windows Game Mode" })
+                lines.Children.Add(new TextBlock { Text = text });
+            var section = new StackPanel();
+            section.Children.Add(new Border { Child = lines });
+            page.Children.Add(section);
+
+            Assert.Equal("Windows Game Mode", CardSearch.Find(page, "game mode").Single().Snippet);
+        });
     }
 
     [Fact]

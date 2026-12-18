@@ -2036,8 +2036,7 @@ public partial class App
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 // Search once the page has been laid out, so the help topic rows it reads exist.
-                _mainViewModel.AboutSearchText = e.Args[i + 2];
-                _mainWindow.ChooseFirstSearchResult();
+                _mainWindow.ChooseFirstSearchResult(e.Args[i + 2]);
                 _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 _mainWindow.UpdateLayout();
                 CaptureVisual(_mainWindow, 960, 750, targetPng);
@@ -2061,10 +2060,8 @@ public partial class App
                 _mainViewModel.CurrentSection = NavSection.Settings;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
-                // Typed once the page is on screen, as a person would: a search that's already set when
-                // the page appears highlights without moving.
-                _mainViewModel.SettingsVM.SettingsSearchText = e.Args[i + 2];
-                _mainWindow.ChooseFirstSearchResult();
+                // Chosen once the page is on screen, as from the window's search.
+                _mainWindow.ChooseFirstSearchResult(e.Args[i + 2]);
                 // Let the deferred pass (the jump, the outline and the marked words) run first.
                 _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 _mainWindow.UpdateLayout();
@@ -2073,49 +2070,30 @@ public partial class App
                 return;
             }
 
-            // --screenshot-search-list <out.png> <query> [Settings|About|System]: a real screen grab (popups
-            // don't render into a RenderTargetBitmap) of the page's search with its results list open.
-            if ((e.Args[i].Equals("--screenshot-search-list", StringComparison.OrdinalIgnoreCase) ||
-                 e.Args[i].Equals("-screenshot-search-list", StringComparison.OrdinalIgnoreCase)) &&
-                i + 2 < e.Args.Length)
-            {
-                string targetPng = e.Args[i + 1];
-                string query = e.Args[i + 2];
-                _skipSettingsSaveOnExit = true;
-                _mainViewModel.CurrentSection = i + 3 < e.Args.Length && Enum.TryParse<NavSection>(e.Args[i + 3], ignoreCase: true, out var listPage)
-                    ? listPage
-                    : NavSection.Settings;
-                _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
-                _mainWindow.Left = 0;
-                _mainWindow.Top = 0;
-                _mainWindow.Width = 1020;
-                _mainWindow.Height = 750;
-                // On top, so the screen grab is this window and not whatever is in front of it.
-                _mainWindow.Topmost = true;
-                _mainWindow.Show();
-                WindowThemeService.WhenContentRendered(_mainWindow, () =>
-                {
-                    var type = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
-                    type.Tick += (s, args) =>
-                    {
-                        type.Stop();
-                        _mainWindow.TypeInPageSearch(query);
-                        var grab = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
-                        grab.Tick += (s2, args2) =>
-                        {
-                            grab.Stop();
-                            CaptureScreen(_mainWindow, targetPng);
-                            ExitApplication();
-                        };
-                        grab.Start();
-                    };
-                    type.Start();
-                });
-                return;
-            }
 
             // --test-global-search <out.txt> <query>: what the window's search lists for the query, and where
             // choosing the first result of each group goes (a game's details dialog is not opened here).
+            // --test-search-coverage truth <out.tsv> | find <truth.tsv> <out.tsv> | land <truth.tsv> <out.tsv> <tabKey> <mechanism> <smart|everything>:
+            // every setting and card through every search from a fresh start (tools/Test-SearchCoverage.ps1 runs it).
+            if (e.Args[i].Equals("--test-search-coverage", StringComparison.OrdinalIgnoreCase) && i + 2 < e.Args.Length)
+            {
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                PumpDispatcher(TimeSpan.FromMilliseconds(300));
+                Action<TimeSpan, Func<bool>?> pump = (t, until) => PumpDispatcher(t, until);
+                switch (e.Args[i + 1].ToLowerInvariant())
+                {
+                    case "truth": _mainWindow.WriteSearchCoverageTruth(e.Args[i + 2], pump); break;
+                    case "find" when i + 3 < e.Args.Length: _mainWindow.WriteSearchCoverageFind(e.Args[i + 2], e.Args[i + 3], pump); break;
+                    case "inventory": _mainWindow.WriteSearchInventory(e.Args[i + 2], pump); break;
+                    case "land" when i + 6 < e.Args.Length: _mainWindow.WriteSearchCoverageLand(e.Args[i + 2], e.Args[i + 3], e.Args[i + 4], e.Args[i + 5], e.Args[i + 6], pump); break;
+                }
+                ExitApplication();
+                return;
+            }
+
             if ((e.Args[i].Equals("--test-global-search", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-test-global-search", StringComparison.OrdinalIgnoreCase)) &&
                 i + 2 < e.Args.Length)
@@ -2178,6 +2156,69 @@ public partial class App
                             grab.Stop();
                             CaptureScreen(_mainWindow, targetPng);
                             ExitApplication();
+                        };
+                        grab.Start();
+                    };
+                    open.Start();
+                });
+                return;
+            }
+
+            // --screenshot-library-filter <out.png> [typed words] [option keys...]: the Library with this PC's games, the
+            // filter box holding the words (or nothing, for "-"), the given ticks on (rating:m, feature:coop, !feature:hdr)
+            // and the Filters flyout open. A real screen grab, as --screenshot-tools-filter.
+            if ((e.Args[i].Equals("--screenshot-library-filter", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("-screenshot-library-filter", StringComparison.OrdinalIgnoreCase)) &&
+                i + 1 < e.Args.Length)
+            {
+                string targetPng = e.Args[i + 1];
+                string typed = i + 2 < e.Args.Length && e.Args[i + 2] != "-" ? e.Args[i + 2] : string.Empty;
+                var wanted = e.Args.Skip(i + 3).ToHashSet(StringComparer.Ordinal);
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _mainWindow.Left = 0;
+                _mainWindow.Top = 0;
+                _mainWindow.Width = 1280;
+                _mainWindow.Height = 900;
+                _mainWindow.Topmost = true;
+                _mainWindow.Show();
+                WindowThemeService.WhenContentRendered(_mainWindow, () =>
+                {
+                    var open = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
+                    open.Tick += (s1, a1) =>
+                    {
+                        open.Stop();
+                        var filter = _mainViewModel.Library.Filter;
+                        filter.ClearAll();
+                        foreach (var option in filter.Groups.SelectMany(g => g.Options))
+                        {
+                            if (wanted.Contains(option.Key)) option.IsChecked = true;
+                            else if (wanted.Contains("!" + option.Key)) option.IsExcluded = true;
+                        }
+                        _mainViewModel.Library.SearchText = typed;
+                        filter.IsOpen = wanted.Count > 0 || typed.Length == 0;
+                        var grab = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+                        grab.Tick += (s2, a2) =>
+                        {
+                            grab.Stop();
+                            // "end" scrolls the open flyout to its last groups.
+                            if (wanted.Contains("end"))
+                            {
+                                foreach (var source in PresentationSource.CurrentSources.OfType<System.Windows.Interop.HwndSource>())
+                                    if (source.RootVisual is DependencyObject root)
+                                        foreach (var scroller in FindVisualChildren<System.Windows.Controls.ScrollViewer>(root))
+                                            if (scroller.ScrollableHeight > 0) scroller.ScrollToVerticalOffset(scroller.ScrollableHeight - 160);
+                                _mainWindow.UpdateLayout();
+                            }
+                            var shot = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                            shot.Tick += (s3, a3) =>
+                            {
+                                shot.Stop();
+                                CaptureScreen(_mainWindow, targetPng);
+                                ExitApplication();
+                            };
+                            shot.Start();
                         };
                         grab.Start();
                     };
@@ -2255,6 +2296,10 @@ public partial class App
                 _mainViewModel.CurrentSection = i + 2 < e.Args.Length && Enum.TryParse<NavSection>(e.Args[i + 2], ignoreCase: true, out var keysPage)
                     ? keysPage
                     : NavSection.Library;
+                // Search everything's keys: with Smart Search on, Ctrl+K would open that instead. Each pick below saves the
+                // settings (its recent searches), so the switch is put back, and saved, when the check ends.
+                bool askWas = _mainViewModel.Settings.AskEnabled;
+                _mainViewModel.Settings.AskEnabled = false;
                 _mainWindow.Topmost = true;
                 _mainWindow.Show();
                 _mainWindow.Activate();
@@ -2305,7 +2350,124 @@ public partial class App
                 PumpDispatcher(TimeSpan.FromSeconds(4));
                 report.AppendLine($"   after dialog: open={_mainWindow.GlobalSearchIsOpen}, focus={Focused()}, active={_mainWindow.IsActive}");
                 Tap("Ctrl+K after the dialog", 0x11, 0x4B);
+                if (askWas)
+                {
+                    _mainViewModel.Settings.AskEnabled = true;
+                    _mainViewModel.SettingsVM.AutoSaveSettings();
+                }
                 File.WriteAllText(targetTxt, report.ToString());
+                ExitApplication();
+                return;
+            }
+
+            // --screenshot-ask-vectors <out.bin>: Help's passages and the phrasings read by the larger model the matching model is
+            // aligned to (snowflake-arctic-embed-m-v1.5, from the repo's .ask-model\arctic-m-v15), written as the stored
+            // numbers TrayTrigger ships (Services\Ask\AskStoredVectors.bin). Run it after Help or a setting's label changes.
+            if ((e.Args[i].Equals("--screenshot-ask-vectors", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("-screenshot-ask-vectors", StringComparison.OrdinalIgnoreCase)) &&
+                i + 1 < e.Args.Length)
+            {
+                string target = e.Args[i + 1];
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.Settings.AskEnabled = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                // The model reads on this thread for about a minute: a window on screen would show "Not Responding" beside
+                // the user's own TrayTrigger. Laid out off screen and out of the taskbar instead; nothing here needs it seen.
+                _mainWindow.ShowInTaskbar = false;
+                _mainWindow.ShowActivated = false;
+                _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _mainWindow.Left = -32000;
+                _mainWindow.Top = -32000;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                var tweaks = _mainViewModel.SystemVM.LoadTweaksAsync();
+                for (int wait = 0; wait < 100 && !tweaks.IsCompleted; wait++) PumpDispatcher(TimeSpan.FromMilliseconds(100));
+                string root = AppContext.BaseDirectory;
+                while (root.Length > 3 && !File.Exists(Path.Combine(root, "TrayTrigger.csproj"))) root = Path.GetDirectoryName(root)!;
+                string big = Path.Combine(root, ".ask-model", "arctic-m-v15");
+                var texts = _mainWindow.AskStoredTexts().Distinct().ToList();
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                using (var model = TrayTrigger.Services.Ask.AskModel.LoadStoredSide(Path.Combine(big, "model.onnx"), Path.Combine(big, "vocab.txt")))
+                    TrayTrigger.Services.Ask.AskStoredVectors.Write(target, texts.Select(t => (t, model.Embed(t))).ToList());
+                LoggingService.Info("Ask", $"Stored numbers for {texts.Count} texts written to {target} in {timer.Elapsed.TotalSeconds:0} s.");
+                ExitApplication();
+                return;
+            }
+
+            // --screenshot-ask <out-prefix> <text> [text...]: Ask TrayTrigger open over the Library (turned on for this run
+            // only) with each text typed; <prefix>-N.png for each, and <prefix>.txt listing every line offered. A text ending
+            // in "!" also presses Enter - only when the top line is an answer or a confirm card, which change nothing.
+            if ((e.Args[i].Equals("--screenshot-ask", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("-screenshot-ask", StringComparison.OrdinalIgnoreCase)) &&
+                i + 2 < e.Args.Length)
+            {
+                string prefix = e.Args[i + 1];
+                var texts = e.Args.Skip(i + 2).TakeWhile(a => !a.StartsWith('-')).ToList();
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.Settings.AskEnabled = true;
+                // "+model" first: the models on too (both, when both are on this PC), waited for before the texts.
+                bool withModel = texts.Remove("+model");
+                bool checkKeys = texts.Remove("+keys");
+                bool checkShows = texts.Remove("+show");
+                _mainWindow.AskModelsOffForCapture = !withModel;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                // System's tweaks, read now as the panel would on its first open, waited for here.
+                var tweaks = _mainViewModel.SystemVM.LoadTweaksAsync();
+                for (int wait = 0; wait < 100 && !tweaks.IsCompleted; wait++) PumpDispatcher(TimeSpan.FromMilliseconds(100));
+                var report = new System.Text.StringBuilder();
+                for (int n = 0; n < texts.Count; n++)
+                {
+                    if (n == 0 && withModel)
+                    {
+                        _mainWindow.OpenAskOrSearch();
+                        PumpDispatcher(TimeSpan.FromSeconds(240), () => _mainWindow.AskModelsReadyForCapture); // Help vectors may be worked out again first
+                        report.AppendLine("model: " + (_mainWindow.AskModelsReadyForCapture ? "ready" : "not ready after 240 s"));
+                        report.AppendLine($"model load (first): {_mainWindow.AskModelLoadMs} ms");
+                        // Closed and opened again, as each Ctrl+K does: how long "Getting ready" shows.
+                        for (int again = 0; again < 3; again++)
+                        {
+                            _mainWindow.AskPanel.Close();
+                            PumpDispatcher(TimeSpan.FromMilliseconds(500));
+                            _mainWindow.OpenAskOrSearch();
+                            PumpDispatcher(TimeSpan.FromSeconds(60), () => _mainWindow.AskModelsReadyForCapture);
+                            report.AppendLine($"model load (reopen {again + 1}): {_mainWindow.AskModelLoadMs} ms");
+                        }
+                    }
+                    // "@Show more": press that button on the newest reply, then capture.
+                    if (texts[n].StartsWith('@'))
+                    {
+                        _mainWindow.AskPanel.PressReplyButton(texts[n][1..]);
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        _mainWindow.UpdateLayout();
+                        CaptureVisual(_mainWindow, 1100, 800, $"{prefix}-{n + 1}.png");
+                        continue;
+                    }
+                    bool enter = texts[n].EndsWith('!');
+                    string text = enter ? texts[n][..^1] : texts[n];
+                    _mainWindow.OpenAskOrSearch();
+                    _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    var lines = _mainWindow.DescribeAsk(text);
+                    report.AppendLine($"[{text}] {timer.ElapsedMilliseconds} ms");
+                    foreach (string line in lines) report.AppendLine("  " + line);
+                    _mainWindow.AskPanel.SetQuery(text);
+                    if (enter && _mainWindow.AskTopIsSafe(text))
+                    {
+                        _mainWindow.AskPanel.PressEnter();
+                        // A reply that comes later (hardware read for the driver) gets a moment to arrive.
+                        PumpDispatcher(TimeSpan.FromSeconds(4));
+                    }
+                    _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    _mainWindow.UpdateLayout();
+                    if (checkKeys) report.AppendLine("  keys: " + _mainWindow.AskPanel.DescribeLinkKeys());
+                    CaptureVisual(_mainWindow, 1100, 800, $"{prefix}-{n + 1}.png");
+                }
+                // "+show": every setting's Show it, pressed from the Library, and whether it outlined that setting.
+                if (checkShows) report.AppendLine(_mainWindow.CheckAskShows(t => PumpDispatcher(t)));
+                report.AppendLine(_mainWindow.DescribeAskHost());
+                File.WriteAllText(prefix + ".txt", report.ToString());
                 ExitApplication();
                 return;
             }
@@ -2325,9 +2487,11 @@ public partial class App
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 _mainWindow.OpenGlobalSearch(query);
+                // The drawer slides in over 340 ms: captured once it has stopped.
+                PumpDispatcher(TimeSpan.FromMilliseconds(600));
                 _mainWindow.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 _mainWindow.UpdateLayout();
-                CaptureVisual(_mainWindow, 960, 750, targetPng);
+                CaptureVisual(_mainWindow, 1100, 800, targetPng);
                 ExitApplication();
                 return;
             }
@@ -2595,8 +2759,7 @@ public partial class App
                 string query = e.Args[i + 2];
                 CaptureSystemOnceSpecsLoad(targetPng, () =>
                 {
-                    _mainViewModel.SystemVM.SystemSearchText = query;
-                    _mainWindow.ChooseFirstSearchResult();
+                    _mainWindow.ChooseFirstSearchResult(query);
                 });
                 return;
             }
@@ -4266,6 +4429,10 @@ public partial class App
                 sampleDetails.PlayModes.Add("Single-player");
                 sampleDetails.PlayModes.Add("Steam Achievements");
                 sampleDetails.PlayModes.Add("Steam Cloud");
+                // Steam's player tags and age rating, as the store lookup gives them (the first four tags repeat the genres, so the row skips them).
+                sampleDetails.Tags.AddRange(["Open World", "RPG", "Dark Fantasy", "Action", "Story Rich", "Vampire", "Atmospheric", "Medieval", "Singleplayer"]);
+                sampleDetails.AgeRatingCode = "m";
+                sampleDetails.ContentWarnings.AddRange(["Blood and Gore", "Intense Violence", "Strong Language", "Sexual Themes", "Use of Alcohol"]);
                 sampleDetails.NewsItems.Add(new SteamNewsItem
                 {
                     Title = "Developer Update #4: World Building & Combat Systems",
@@ -4296,6 +4463,10 @@ public partial class App
                 if (e.Args.Any(a => a.Equals("settings", StringComparison.OrdinalIgnoreCase))) dlg.ShowSettings();
                 // "--screenshot-details <out.png> hotkey": the Settings tab at the launch hotkey, outlined (About's list of hotkeys).
                 if (e.Args.Any(a => a.Equals("hotkey", StringComparison.OrdinalIgnoreCase))) vm.ShowSettings(field: GameEditViewModel.EditField.LaunchHotkey);
+                // "--screenshot-details <out.png> field:<EditField>": the Settings tab at that field, outlined (Smart Search's buttons).
+                if (e.Args.FirstOrDefault(a => a.StartsWith("field:", StringComparison.OrdinalIgnoreCase)) is { } fieldArg
+                    && Enum.TryParse<GameEditViewModel.EditField>(fieldArg["field:".Length..], ignoreCase: true, out var askField))
+                    vm.ShowSettings(field: askField);
                 // "--screenshot-details <out.png> scripts-link": the Overview's "Edit Scripts" button, which lands on the Scripts card.
                 if (e.Args.Any(a => a.Equals("scripts-link", StringComparison.OrdinalIgnoreCase))) vm.EditSectionCommand.Execute(GameEditViewModel.EditField.ScriptsCard);
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.

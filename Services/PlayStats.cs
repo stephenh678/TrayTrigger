@@ -57,6 +57,8 @@ public sealed class PlayStatsResult
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
     public IReadOnlyList<PlayStatsBucket> Buckets { get; init; } = [];
     /// <summary>The bar with the most time, or null when nothing was played.</summary>
+    /// <summary>"You play most on Fridays and Saturdays, usually in the evening (6 pm to midnight).", or empty (see <see cref="PlayStats.WhenYouPlay"/>).</summary>
+    public string WhenYouPlay { get; init; } = string.Empty;
     public PlayStatsBucket? Busiest => Buckets.Where(b => b.TotalMinutes > 0).OrderByDescending(b => b.TotalMinutes).FirstOrDefault();
 }
 
@@ -293,6 +295,72 @@ public static class PlayStats
             Games = top,
             Names = names,
             Buckets = buckets,
+            WhenYouPlay = sessionCount >= WhenYouPlayMinSessions ? WhenYouPlay(sessions, start, end) : string.Empty,
+        };
+    }
+
+    /// <summary>Fewer sessions than this in a period, and "when you play" says nothing: a handful is noise.</summary>
+    internal const int WhenYouPlayMinSessions = 10;
+
+    private static readonly string[] DayNames = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+    private static readonly string[] TimesOfDay =
+        ["late at night (midnight to 6 am)", "in the morning (6 am to noon)", "in the afternoon (noon to 6 pm)", "in the evening (6 pm to midnight)"];
+
+    /// <summary>
+    /// When the period's play happens, from the sessions that began in it: the one or two weekdays that
+    /// stand out (above 1.5 times an even share), and the quarter of the day that holds at least 40% of
+    /// the time. Each session's minutes are spread over the hours it ran. Empty when neither stands out.
+    /// </summary>
+    internal static string WhenYouPlay(IReadOnlyList<PlaySession> sessions, DateTime startLocal, DateTime endLocal)
+    {
+        var byDay = new double[7];
+        var byQuarter = new double[4];
+        foreach (var s in sessions)
+        {
+            var from = s.StartUtc.ToLocalTime();
+            var to = s.EndUtc.ToLocalTime();
+            if (from < startLocal || from >= endLocal || s.Minutes <= 0) continue;
+            double span = (to - from).TotalMinutes;
+            if (span <= 0)
+            {
+                byDay[(int)from.DayOfWeek] += s.Minutes;
+                byQuarter[from.Hour / 6] += s.Minutes;
+                continue;
+            }
+            // Hour by hour, each slice getting its share of the minutes played (a suspended stretch makes them fewer than the span).
+            for (var a = from; a < to;)
+            {
+                var hourEnd = new DateTime(a.Year, a.Month, a.Day, a.Hour, 0, 0, a.Kind).AddHours(1);
+                var b = hourEnd < to ? hourEnd : to;
+                double minutes = s.Minutes * (b - a).TotalMinutes / span;
+                byDay[(int)a.DayOfWeek] += minutes;
+                byQuarter[a.Hour / 6] += minutes;
+                a = b;
+            }
+        }
+
+        double total = byDay.Sum();
+        if (total <= 0) return string.Empty;
+
+        // Monday first, so two days read in week order ("Fridays and Saturdays", "Sundays" last).
+        var standOut = Enumerable.Range(0, 7).Where(d => byDay[d] / total > 1.5 / 7)
+            .OrderByDescending(d => byDay[d]).Take(2).OrderBy(d => (d + 6) % 7).ToList();
+        string? days = standOut.Count switch
+        {
+            0 => null,
+            1 => DayNames[standOut[0]],
+            _ when standOut.Contains((int)DayOfWeek.Saturday) && standOut.Contains((int)DayOfWeek.Sunday) => "weekends",
+            _ => $"{DayNames[standOut[0]]} and {DayNames[standOut[1]]}",
+        };
+        int quarter = Array.IndexOf(byQuarter, byQuarter.Max());
+        string? time = byQuarter[quarter] / total >= 0.4 ? TimesOfDay[quarter] : null;
+
+        return (days, time) switch
+        {
+            (null, null) => string.Empty,
+            (not null, not null) => $"You play most on {days}, usually {time}.",
+            (not null, null) => $"You play most on {days}, at no particular time of day.",
+            _ => $"You play most {time}, on no particular day.",
         };
     }
 

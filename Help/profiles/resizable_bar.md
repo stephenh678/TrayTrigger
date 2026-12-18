@@ -1,11 +1,14 @@
 # Resizable BAR for Games NVIDIA Hasn't Decided On (profile)
 
+Resizable BAR is a PCI Express feature that lets the processor reach all of the graphics card's memory at once, instead of through a 256 MB window. It needs support from the motherboard, the processor and the graphics card, and it is switched on in the BIOS; NVIDIA's driver then decides, game by game, whether to use it.
+
 ## What it changes
 
 Turns on NVIDIA's Resizable BAR while an Aggressive game runs, for every game NVIDIA hasn't made a decision about. Games NVIDIA approved or rejected keep NVIDIA's choice. Turned back off when the last game exits.
 
 ## Why it helps
 
+- **What you'd notice:** in many games a higher frame rate, a few percent on average and more in some newer DirectX 12 games. A few games may stutter more instead.
 - Resizable BAR lets the CPU reach all of the graphics card's memory at once, instead of through a 256 MB window.
 - NVIDIA switches it on only for games it has tested and approved, about 60 of them. It switches it off for the games where it tested worse, such as Final Fantasy XVI, Delta Force, Hogwarts Legacy and Alan Wake 2. Every other game, thousands of them, gets nothing, including many recent ones that would gain.
 - Tested gains range from nothing to around 20% (Gears 5) and 46% (Dead Space), and average a few percent. Newer DirectX 12 games, built to stream a lot of data to the graphics card, tend to gain the most.

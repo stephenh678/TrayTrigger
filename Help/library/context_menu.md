@@ -30,6 +30,10 @@ Match, Category, Collections, Icon, Poster Artwork, and Steam App ID moved into 
 
 Change > Steam App ID takes Steam's number for the game, as in its store page address; leave the box empty to unlink the game. Anything else is explained under the box, and the dialog stays open.
 
+## Renaming a game
+
+**Rename...** in a game's menu asks for a new title and shows the game by it everywhere in TrayTrigger. Only the name TrayTrigger shows changes: the game's files, its launcher and its settings in TrayTrigger stay as they were.
+
 ## The batch menu
 
 The batch menu carries the same quick settings, applied to the whole selection. Favorite, Hide, Run as Administrator, and Close Launcher are all-or-nothing: a mixed selection turns every game on, and only a selection where all of them are already on turns them off. The label says which way the next click goes.

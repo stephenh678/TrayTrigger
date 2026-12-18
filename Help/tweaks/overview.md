@@ -9,7 +9,7 @@ Each group (Display & Input, CPU & Scheduling Priority, Network & Background Act
 - **In the Performance Preset**: the tweaks Apply Performance Preset turns on and Put Back Preset reverts. The count on the Performance Preset card is these rows.
 - **Opt-in**: tweaks with a real trade-off. They stay off by default and are skipped by Apply Performance Preset, so they only change if you switch them on yourself.
 
-Each row has a switch at the right, and the switch is its state, read live from Windows (for HAGS, straight from the display driver): **On** means TrayTrigger's value is in place, **Off** means the value TrayTrigger found. Flip it to apply the tweak or put it back. While the change is applied it says "Working...", and if Windows refuses it (a declined administrator prompt, say) the switch goes back to what Windows actually has.
+Each row has a switch at the right, and the switch is its state, read live from Windows (for HAGS, the setting Windows applies at the next restart, or what the display driver runs when none has been made): **On** means TrayTrigger's value is in place, **Off** means the value TrayTrigger found. Flip it to apply the tweak or put it back. While the change is applied it says "Working...", and if Windows refuses it (a declined administrator prompt, say) the switch goes back to what Windows actually has.
 
 A tag beside the name appears only for what the switch can't say:
 
@@ -31,6 +31,14 @@ The Performance Preset card counts only the preset's tweaks: available, toggleab
 - Put Back Preset reverts the preset's tweaks that are currently applied, putting each back to what TrayTrigger found before it changed it, again with at most one prompt. An opt-in tweak you switched on yourself is left as you set it; switch it off on its own row. That is not always the Windows default. Switching a single tweak off does the same for that one tweak. A power plan or visual-effects state you set yourself is never overwritten.
 - A restart is suggested only when a restart-required tweak actually changed in that pass.
 - Both can create a System Restore point first, controlled by the box on the Performance Preset card. The confirmation before either says whether one will be made; the status line at the bottom says afterwards whether a restore point was actually created, skipped, or refused by Windows. Restore points are the safety net if something on your PC behaves differently afterward.
+
+## Why some tweaks ask for administrator permission
+
+A tweak that changes a setting for the whole PC, rather than only for your Windows account, needs administrator rights, so Windows shows a User Account Control prompt when it is applied or put back. A tweak that changes only your own account's settings doesn't ask. The prompt names TrayTrigger and shows an unknown publisher, because TrayTrigger isn't code-signed.
+
+## Why some tweaks name NVIDIA
+
+Most tweaks are Windows settings and work the same on any PC. A few change NVIDIA's driver settings, which NVIDIA's driver lets an app set for each game: NVIDIA: Prefer Maximum Performance, Resizable BAR, NVIDIA Shader Cache: Unlimited and DLSS Override. TrayTrigger doesn't change AMD or Intel graphics driver settings, so those few are NVIDIA only. For processors, Stutter Check looks at both makers: AMD's V-Cache optimizer and Intel's Application Optimization (APO).
 
 ## Permanent tweaks versus Performance Profiles
 

@@ -116,9 +116,12 @@ public class SystemTweakViewModel : ViewModelBase
         get => IsOptimal;
         set
         {
-            if (value != IsOptimal && CanExecuteToggle) FlipAsync().LogFailures("System");
+            SetSwitchAsync(value).LogFailures("System");
         }
     }
+
+    /// <summary>The switch set from Smart Search: done when the change is applied (or refused) and the switch re-read.</summary>
+    internal Task SetSwitchAsync(bool on) => on != IsOptimal && CanExecuteToggle ? FlipAsync() : Task.CompletedTask;
 
     /// <summary>
     /// The switch's flip, started from the binding (no command around it), so it does what AsyncRelayCommand
@@ -687,19 +690,37 @@ public class SystemViewModel : StatusPageViewModel
     public bool HasOptimizedProfileOptIns => OptimizedProfileOptIns.Any();
     public bool HasAggressiveProfileOptIns => AggressiveProfileOptIns.Any();
 
-    /// <summary>After the tweak list is loaded or re-read: every group's lists, and the parts under each sub-heading.</summary>
+    /// <summary>
+    /// After the tweak list is loaded or re-read: every group's lists, and the parts under each sub-heading. A list whose
+    /// rows and order are the same as last time isn't raised: raising one makes the page build all its rows again, which
+    /// drops the row a search or a link has just outlined (a Stutter Check re-reading the tweaks as System first opens).
+    /// </summary>
     private void RaiseTweakLists()
     {
+        foreach (var (name, rows) in new (string, IEnumerable<SystemTweakViewModel>)[]
+        {
+            (nameof(InputAndDisplayTweaks), InputAndDisplayTweaks), (nameof(CpuAndPowerTweaks), CpuAndPowerTweaks),
+            (nameof(NetworkAndBackgroundTweaks), NetworkAndBackgroundTweaks), (nameof(SecurityAndAdvancedTweaks), SecurityAndAdvancedTweaks),
+            (nameof(InputAndDisplayPreset), InputAndDisplayPreset), (nameof(InputAndDisplayOptIn), InputAndDisplayOptIn),
+            (nameof(CpuAndPowerPreset), CpuAndPowerPreset), (nameof(CpuAndPowerOptIn), CpuAndPowerOptIn),
+            (nameof(NetworkAndBackgroundPreset), NetworkAndBackgroundPreset), (nameof(NetworkAndBackgroundOptIn), NetworkAndBackgroundOptIn),
+        })
+        {
+            var now = rows.ToArray();
+            if (_shownTweakLists.TryGetValue(name, out var shown) && shown.SequenceEqual(now)) continue;
+            _shownTweakLists[name] = now;
+            OnPropertyChanged(name);
+        }
         foreach (string name in new[]
         {
-            nameof(InputAndDisplayTweaks), nameof(CpuAndPowerTweaks), nameof(NetworkAndBackgroundTweaks), nameof(SecurityAndAdvancedTweaks),
-            nameof(InputAndDisplayPreset), nameof(InputAndDisplayOptIn), nameof(CpuAndPowerPreset), nameof(CpuAndPowerOptIn),
-            nameof(NetworkAndBackgroundPreset), nameof(NetworkAndBackgroundOptIn),
             nameof(HasInputAndDisplayPreset), nameof(HasInputAndDisplayOptIn), nameof(HasCpuAndPowerPreset), nameof(HasCpuAndPowerOptIn),
             nameof(HasNetworkAndBackgroundPreset), nameof(HasNetworkAndBackgroundOptIn),
         })
             OnPropertyChanged(name);
     }
+
+    /// <summary>Each tweak list's rows as last raised (<see cref="RaiseTweakLists"/>).</summary>
+    private readonly Dictionary<string, SystemTweakViewModel[]> _shownTweakLists = new();
 
     // The count line under each group heading ("8 tweaks · 6 optimal"), so a group reads as a group
     // rather than as one more card. Kept current by NotifyTweakStateChanged and the profile toggle
@@ -876,8 +897,8 @@ public class SystemViewModel : StatusPageViewModel
         {
             new("\"Ultimate Plan - TrayTrigger\" Power Plan (profile)",
                 SystemTweaksService.KeepsCoreParking(CpuTopologyService.GetTopology().Layout)
-                    ? "Switches to a full-clock power plan (no PCIe/USB power saving) while the game runs, then switches back. " + SystemTweaksService.X3dCoreParkingNote
-                    : "Switches to a full-clock power plan (no core parking, no PCIe/USB power saving) while the game runs, then switches back.",
+                    ? "Switches to a full-clock power plan (no PCIe/USB power saving) while the game runs, then switches back. Can cut hitches when the action picks up. " + SystemTweaksService.X3dCoreParkingNote
+                    : "Switches to a full-clock power plan (no core parking, no PCIe/USB power saving) while the game runs, then switches back. Can cut hitches when the action picks up.",
                 "The Windows 'Balanced' plan downclocks cores and parks idle ones during quiet moments, taking 5–15ms to ramp back up and inducing 1% low frame drops when action begins. \"Ultimate Plan - TrayTrigger\" pins the CPU at 100% min/max state with aggressive boost and active cooling, and disables PCIe Link State Power Management and USB selective suspend so the GPU and input devices never stutter through a power-state transition mid-match.",
                 "profiles/power_plan",
                 () => config.PowerPlanEnabled,
@@ -889,7 +910,7 @@ public class SystemViewModel : StatusPageViewModel
                 () => config.GpuPreferenceEnabled,
                 v => { config.GpuPreferenceEnabled = v; Save(); }),
             new("NVIDIA: Prefer Maximum Performance",
-                "Sets NVIDIA's power management mode to \"Prefer maximum performance\" while the game runs, then puts back what you had.",
+                "Sets NVIDIA's power management mode to \"Prefer maximum performance\" while the game runs, then puts back what you had. Fewer frame dips in lighter games.",
                 "By default the driver lowers the GPU's clocks whenever a scene asks less of it, and raising them again takes a moment - long enough to show up as an uneven frame time when the action picks up again, most often in lighter or CPU-bound games. Prefer maximum performance keeps the clocks up, which steadies the 1% lows; the average frame rate barely moves. It's the Control Panel's own setting, written to the Global profile for the length of the session, so it covers Steam games too, and the GPU idles normally again once you stop playing. A game whose own NVIDIA profile sets a power mode keeps it. If the setting is changed elsewhere during the session, TrayTrigger leaves that change alone at the end.",
                 "profiles/nvidia_max_performance",
                 () => config.NvidiaMaxPerformanceEnabled,
@@ -947,21 +968,21 @@ public class SystemViewModel : StatusPageViewModel
         return new ObservableCollection<ProfileTweakToggleViewModel>
         {
             new("System Responsiveness",
-                "Reduces the CPU reserve for lower-priority MMCSS tasks to the supported minimum.",
+                "Reduces the CPU reserve for lower-priority MMCSS tasks to the supported minimum, leaving a little more CPU time for the game.",
                 "Windows reserves 20% of CPU resources for low-priority background tasks by default. Microsoft's MMCSS documentation clamps any value below 10 back up to 20, so 10 is the lowest reserve Windows actually honors - it leaves more scheduling headroom for latency-sensitive foreground workloads like games.",
                 "profiles/system_responsiveness",
                 () => config.SystemResponsivenessEnabled,
                 v => { config.SystemResponsivenessEnabled = v; Save(); },
                 requiresAdmin: true),
             new("MMCSS \"Games\" Task Priority",
-                "Raises the Multimedia Class Scheduler's built-in \"Games\" task from its Medium default to High.",
+                "Raises the Multimedia Class Scheduler's built-in \"Games\" task from its Medium default to High. Scheduling tuning, not an FPS boost.",
                 "Officially documented by Microsoft, MMCSS grants time-sensitive threads registered under the \"Games\" task category prioritized CPU access - the same mechanism game engines request via AvSetMmThreadCharacteristics. Windows ships this task at Scheduling Category=Medium by default; raising it to High uses the same sanctioned mechanism with more headroom. This is scheduling tuning, not a guaranteed FPS boost - the effect depends on what else is contending for the CPU. (Other fields some optimizer tools also touch here, like SFIO Priority, are documented by Microsoft as not used, so this tweak leaves them alone.)",
                 "profiles/mmcss_games_priority",
                 () => config.MmcssGamesPriorityEnabled,
                 v => { config.MmcssGamesPriorityEnabled = v; Save(); },
                 requiresAdmin: true),
             new("Above Normal Process Priority",
-                "Raises the game's own process to Above Normal CPU scheduling priority for the duration of the session.",
+                "Raises the game's own process to Above Normal CPU scheduling priority for the duration of the session. Can reduce the worst stutters caused by background programs.",
                 "A real Windows scheduling class (SetPriorityClass), not a registry trick. Community benchmarking consistently finds Above Normal reduces worst-case frame-time stutters with low risk, while pushing further to High priority shows only marginal extra gain and a real risk of starving audio/input threads. Effect varies by game and is not guaranteed. Applied as soon as TrayTrigger finds the game's process - for Steam games too, once Steam reports the game running and its process is found under the install folder.",
                 "profiles/above_normal_priority",
                 () => config.AboveNormalPriorityEnabled,
@@ -976,14 +997,14 @@ public class SystemViewModel : StatusPageViewModel
                 requiresAdmin: true,
                 note: "Expect a User Account Control prompt when the game starts and again when it exits."),
             new("0.5 ms Timer Resolution Request",
-                "Holds a high-resolution system timer request (NtSetTimerResolution, 0.5 ms) while the game runs, released when the last session ends.",
+                "Holds a high-resolution system timer request (NtSetTimerResolution, 0.5 ms) while the game runs, released when the last session ends. Can smooth frame pacing in some games.",
                 "What TimerTool and ISLC do: a finer scheduler tick means Sleep()/timer waits inside the game and its driver stack wake on time instead of up to 15.6 ms late, which shows up as smoother frame pacing in engines that don't request a fine timer themselves. On Windows 10 2004+ and Windows 11 timer resolution is per-process, so this request only reaches the game when the permanent \"System Timer Resolution\" tweak (GlobalTimerResolutionRequests) is on - turn that on under Performance Tweaks first. Costs a little idle power only while a game is running.",
                 "profiles/timer_resolution",
                 () => config.TimerResolutionEnabled,
                 v => { config.TimerResolutionEnabled = v; Save(); },
                 note: "Only reaches the game while the permanent \"System Timer Resolution\" tweak (Performance Tweaks tab) is on - turn that on first, then restart once."),
             new("Resizable BAR for Games NVIDIA Hasn't Decided On",
-                "Turns on NVIDIA's Resizable BAR for the games NVIDIA hasn't tested, while the game runs. Games NVIDIA approved or rejected keep NVIDIA's choice.",
+                "Turns on NVIDIA's Resizable BAR for the games NVIDIA hasn't tested, while the game runs, which can raise frame rates a few percent. Games NVIDIA approved or rejected keep NVIDIA's choice.",
                 "Resizable BAR lets the CPU reach all of the graphics card's memory at once instead of through a 256 MB window. NVIDIA only switches it on for the games it has tested and approved, about 60 of them, and switches it off for the ones it rejected, such as Final Fantasy XVI, Delta Force and Hogwarts Legacy. Every other game gets nothing, though many of them gain: tested gains run from nothing to around 20% (Gears 5) and 46% (Dead Space), averaging a few percent. This sets it on the Global profile for the length of the session. A game's own NVIDIA profile outranks the Global one, so the approved games stay on and the rejected ones stay off; only the undecided games are affected. Some of those may run worse - lower 1% lows or stutter, more often in older games - which is why it's in Aggressive: if a game runs worse, move it to Optimized in Edit Game. Skipped when Resizable BAR is off in the BIOS (Hardware Specs says), and when you've set it on the Global profile yourself.",
                 "profiles/resizable_bar",
                 () => config.ResizableBarEnabled,

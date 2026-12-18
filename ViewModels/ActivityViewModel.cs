@@ -291,7 +291,7 @@ public sealed class ActivityViewModel : ViewModelBase
         });
         if (query.Length > 0)
         {
-            entries = entries.Where(e => Matches(e.Text, query) || Matches(e.Subject, query) || Matches(e.Detail, query));
+            entries = entries.Where(e => Matches(e, query));
         }
 
         // A row the user opened stays open when a new entry, or the page being seen, rebuilds the list.
@@ -330,11 +330,11 @@ public sealed class ActivityViewModel : ViewModelBase
     {
         string query = text?.Trim() ?? string.Empty;
         if (query.Length == 0) return 0;
-        return _service.Entries.Count(e => Matches(e.Text, query) || Matches(e.Subject, query) || Matches(e.Detail, query));
+        return _service.Entries.Count(e => Matches(e, query));
     }
 
-    private static bool Matches(string? text, string query) =>
-        text != null && text.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+    /// <summary>Every word in the entry's text, game or tool, or detail, as every search matches (docs/search-standard.md).</summary>
+    private static bool Matches(ActivityEntry e, string query) => Services.TraySearch.HasEveryWord(query, e.Text, e.Subject, e.Detail);
 
     /// <summary>
     /// Which date header a row sits under: the calendar sections Outlook and File Explorer use,

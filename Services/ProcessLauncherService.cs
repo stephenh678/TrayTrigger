@@ -1240,6 +1240,8 @@ public partial class ProcessLauncherService
     // How many polls after Steam reports "running" to keep looking for the game's own process
     // (for window focus / priority / force-close) before giving up on finding one.
     private const int SteamProcessSearchTicks = 15;
+    // How many times a closed program is replaced by a fresh search (launcher -> game, and one more).
+    private const int SteamMaxHandoffs = 2;
 
     private bool LaunchDirectExe(GameEntry game, out string? errorMessage, out bool isMissing)
     {
@@ -1687,14 +1689,7 @@ public partial class ProcessLauncherService
 
                 if (pendingCandidateSightings >= RequiredStableSightings)
                 {
-                    Process? proc = null;
-                    try
-                    {
-                        proc = Process.GetProcessById(best.Pid);
-                        if (proc.HasExited) { proc.Dispose(); proc = null; }
-                    }
-                    catch { /* the process has already exited */ proc = null; }
-
+                    Process? proc = OpenIfRunning(best.Pid);
                     if (proc != null)
                     {
                         LoggingService.Verbose("Launcher", $"Found running process for '{game.Name}' (PID {proc.Id}, {Path.GetFileName(best.Path)}) after launching via {platformLabel}.");

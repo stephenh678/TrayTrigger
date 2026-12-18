@@ -147,7 +147,7 @@ public partial class SystemTweaksService
             Id = "hags",
             Name = "Hardware-Accelerated GPU Scheduling (HAGS)",
             Category = TweakCategory.InputAndDisplay,
-            ShortDescription = "Offloads high-frequency graphics scheduling directly to the GPU's dedicated processor.",
+            ShortDescription = "Offloads high-frequency graphics scheduling directly to the GPU's dedicated processor. Needed for DLSS Frame Generation; otherwise most people notice no difference.",
             WhyItMatters = "Reduces CPU interrupt latency and driver overhead. Mandatory prerequisite for modern tech like DLSS 3 Frame Generation.",
             IsOptimal = hagsEnabled,
             StatusText = !hagsSupported
@@ -167,7 +167,7 @@ public partial class SystemTweaksService
             Id = "windowed_opts",
             Name = "Optimizations for Windowed Games (DirectFlip Model)",
             Category = TweakCategory.InputAndDisplay,
-            ShortDescription = "Upgrades borderless windowed DX10/DX11 games to the modern low-latency flip presentation.",
+            ShortDescription = "Upgrades borderless windowed DX10/DX11 games to the modern low-latency flip presentation: lower input lag, and instant Alt+Tab with no black screen.",
             WhyItMatters = "Delivers true exclusive fullscreen input latency while letting you seamlessly alt-tab without screen blackouts or monitor mode resets.",
             IsOptimal = windowedOptsEnabled,
             StatusText = !IsWindows11 ? "Windows 11 only" : windowedOptsEnabled ? "Optimal (DirectFlip Active)" : "Standard (Legacy Blt)",
@@ -200,7 +200,7 @@ public partial class SystemTweaksService
             Id = "auto_hdr",
             Name = "Auto HDR",
             Category = TweakCategory.InputAndDisplay,
-            ShortDescription = "Lets Windows 11 render DX11/DX12 SDR games in HDR on an HDR display.",
+            ShortDescription = "Lets Windows 11 render DX11/DX12 SDR games in HDR on an HDR display. A visual upgrade only: brighter highlights and colour, no extra frames.",
             WhyItMatters = "Microsoft's own Auto HDR feature: games that only render SDR get their highlights and colour range expanded to HDR at the compositor, the same tone-mapping Xbox uses. Purely a visual upgrade - it does not raise frame rates and can look wrong on a display with poor HDR, so it's opt-in. Only meaningful when the display has HDR turned on (see the HDR option under Performance Profiles).",
             IsOptimal = autoHdrEnabled,
             StatusText = !IsWindows11 ? "Windows 11 only" : !hasHdrDisplay ? "No HDR-capable display detected" : autoHdrEnabled ? "Auto HDR On" : "Auto HDR Off",
@@ -246,7 +246,7 @@ public partial class SystemTweaksService
             Id = "fse_behavior",
             Name = "Disable Fullscreen Optimization Compatibility Shims",
             Category = TweakCategory.InputAndDisplay,
-            ShortDescription = "Bypasses legacy DWM compatibility hooks on older DirectX 9 / 11 engines.",
+            ShortDescription = "Bypasses legacy DWM compatibility hooks on older DirectX 9 / 11 engines. Can fix micro-stutter and odd frame rate caps in some older games.",
             WhyItMatters = "Prevents micro-stutters, unexpected frame rate caps, and frame-pacing judder in older competitive game engines.",
             IsOptimal = fseDisabled,
             StatusText = fseDisabled ? "Shims Disabled" : "Standard (Default Shims)",
@@ -275,8 +275,8 @@ public partial class SystemTweaksService
             Name = "\"Ultimate Plan - TrayTrigger\" Power Plan (always on)",
             Category = TweakCategory.CpuAndPower,
             ShortDescription = (KeepsCoreParking(CpuTopologyService.GetTopology().Layout)
-                    ? "Keeps the CPU at full clock with PCIe/USB power saving off, all the time - not just during a game session. " + X3dCoreParkingNote
-                    : "Keeps the CPU at full clock with core parking and PCIe/USB power saving off, all the time - not just during a game session.")
+                    ? "Keeps the CPU at full clock with PCIe/USB power saving off, all the time - not just during a game session. Can cut hitches, at the cost of more heat and power use. " + X3dCoreParkingNote
+                    : "Keeps the CPU at full clock with core parking and PCIe/USB power saving off, all the time - not just during a game session. Can cut hitches, at the cost of more heat and power use.")
                 + (SystemInfoService.HasBattery() ? " Laptop detected: this applies on battery too and will cut battery life and raise temperatures." : ""),
             WhyItMatters = "The Windows 'Balanced' plan downclocks cores and parks idle ones during quiet moments, taking 5-15ms to ramp back up. This pins the CPU at 100% min/max state and disables PCIe/USB power-saving states so nothing stutters through a power-state transition. Running this 24/7 (rather than only during a game session via a Performance Profile) trades away idle power savings, heat, and laptop battery life for that headroom at all times, so it's off by default.",
             IsOptimal = ultimatePlanActive,
@@ -292,7 +292,7 @@ public partial class SystemTweaksService
             Id = "game_mode",
             Name = "Windows Game Mode",
             Category = TweakCategory.CpuAndPower,
-            ShortDescription = "Prioritizes game process threads on high-performance cores and halts background updates.",
+            ShortDescription = "Prioritizes game process threads on high-performance cores and halts background updates, so Windows Update doesn't install drivers or ask to restart mid-game.",
             WhyItMatters = "Prevents Windows Update from downloading or installing drivers mid-match and isolates game threads on primary CPU cores.",
             IsOptimal = gameModeEnabled,
             StatusText = gameModeEnabled ? "Optimal (Game Mode On)" : "Standard (Game Mode Off)",
@@ -306,7 +306,7 @@ public partial class SystemTweaksService
             Id = "timer_resolution",
             Name = "System Timer Resolution",
             Category = TweakCategory.CpuAndPower,
-            ShortDescription = "Lets any program's request for a fine system timer apply system-wide again, instead of only to itself - so games that don't ask for one no longer sit on the coarse 15.6 ms tick.",
+            ShortDescription = "Lets any program's request for a fine system timer apply system-wide again, instead of only to itself - so games that don't ask for one no longer sit on the coarse 15.6 ms tick, which can show up as stutter.",
             WhyItMatters = "Windows 10 (2004+) and 11 changed timer resolution requests to apply per-process instead of system-wide. Games/engines that don't request a high-resolution timer themselves can silently fall back to the coarse default tick, showing up as stutter or an effective low frame-pacing ceiling. This restores the old system-wide high-precision behavior.",
             IsOptimal = timerResolutionOptimal,
             StatusText = timerResolutionOptimal ? "Optimal (System-Wide High Precision)" : "Standard (Per-Process Default)",
@@ -320,7 +320,7 @@ public partial class SystemTweaksService
             Id = "visual_fx",
             Name = "Windows Visual Effects (Performance Mode)",
             Category = TweakCategory.CpuAndPower,
-            ShortDescription = "Disables desktop window minimize animations and drop shadows to reduce compositor load.",
+            ShortDescription = "Disables desktop window minimize animations and drop shadows to reduce compositor load. Little effect on games.",
             WhyItMatters = "Frees a small amount of Desktop Window Manager (DWM) GPU overhead. On modern GPUs/compositors the gaming performance impact is marginal - this is mostly a visual-polish-for-a-small-gain tradeoff, so it's off by default and left to you to decide.",
             IsOptimal = visualFxPerformance,
             StatusText = visualFxPerformance ? "Optimal (Performance Profile)" : "Standard (Visual Effects On)",
@@ -341,7 +341,7 @@ public partial class SystemTweaksService
             Id = "net_throttling",
             Name = "Disable MMCSS Network Throttling",
             Category = TweakCategory.NetworkAndBackground,
-            ShortDescription = "Lifts the packet-rate cap Windows applies to non-multimedia traffic while audio or video is playing.",
+            ShortDescription = "Lifts the packet-rate cap Windows applies to non-multimedia traffic while audio or video is playing. May help online games while Discord or music runs; not guaranteed.",
             WhyItMatters = "MMCSS's NetworkThrottlingIndex can cap non-multimedia network throughput while a multimedia task (like game audio) is active - potentially relevant on 64/128-tick competitive servers when Discord or audio is also running. The real-world gaming benefit isn't guaranteed and varies by system; some testing has also found disabling it can increase NDIS DPC activity, so treat this as a situational tweak rather than a sure win.",
             IsOptimal = netThrottlingDisabled,
             StatusText = netThrottlingDisabled ? "Optimal (Uncapped Packet Rate)" : "Standard (Throttled)",
@@ -356,7 +356,7 @@ public partial class SystemTweaksService
             Id = "nagle_disable",
             Name = "Disable Nagle's Algorithm (TCP Send Delay)",
             Category = TweakCategory.NetworkAndBackground,
-            ShortDescription = "Sends small TCP packets immediately instead of batching them. Rarely matters for games, which use UDP.",
+            ShortDescription = "Sends small TCP packets immediately instead of batching them. Rarely matters for games, which use UDP; it can only lower lag in the few that use TCP.",
             WhyItMatters = "Real-time multiplayer games (FPS/MOBA-style) overwhelmingly use UDP for latency-sensitive traffic specifically to avoid Nagle/ACK-delay coupling in the first place - TCP in a modern game is typically reserved for matchmaking/chat/patching, where the delay doesn't matter. A TCP-based app that actually cares about latency can also request TCP_NODELAY itself. This makes the tweak largely situational rather than a broad win, so it's off by default.",
             IsOptimal = nagleDisabled,
             StatusText = nagleDisabled ? "Nagle Disabled" : "Standard (Nagle Enabled)",
@@ -387,7 +387,7 @@ public partial class SystemTweaksService
             Id = "game_dvr",
             Name = "Disable Game Bar Captures and Background Recording",
             Category = TweakCategory.NetworkAndBackground,
-            ShortDescription = "Turns off Game Bar's capture feature, including the continuous background recording loop that writes clips to disk.",
+            ShortDescription = "Turns off Game Bar's capture feature, including the continuous background recording loop that writes clips to disk. Windows stops recording your gameplay in the background.",
             WhyItMatters = "Background recording (\"Record what happened\") constantly ties up NVENC/AMD GPU encoders and writes temporary files to your SSD, introducing encoder contention and frame dips. This disables Game Bar capture as a whole - background recording, Win+Alt+R manual recording, and Game Bar screenshots - so use OBS/ShadowPlay/ReLive for clips if you want them.",
             IsOptimal = gameDvrDisabled,
             StatusText = gameDvrDisabled ? "Optimal (Background DVR Off)" : "Standard (Recording In Background)",
@@ -401,7 +401,7 @@ public partial class SystemTweaksService
             Id = "telemetry_sweeps",
             Name = "Disable Diagnostic Telemetry Sweeps",
             Category = TweakCategory.NetworkAndBackground,
-            ShortDescription = "Sets the telemetry policy to its lowest level to reduce automated background collection tasks.",
+            ShortDescription = "Sets the telemetry policy to its lowest level to reduce automated background collection tasks. Windows collects and sends less diagnostic data.",
             WhyItMatters = "Lowers how often Windows CompatTelRunner and related diagnostic tasks spin up CPU threads and disk I/O in the background. On Home/Pro editions Windows silently floors this policy at \"Basic\" rather than fully off (only Enterprise/Education can reach zero), so treat this as a reduction, not a complete elimination, of telemetry activity.",
             IsOptimal = telemetryDisabled,
             StatusText = telemetryDisabled ? "Optimal (Telemetry Minimal)" : "Standard (Full Telemetry)",
@@ -415,7 +415,7 @@ public partial class SystemTweaksService
             Id = "game_bar_overlay",
             Name = "Disable Xbox Game Bar Overlay",
             Category = TweakCategory.NetworkAndBackground,
-            ShortDescription = "Disables the background GameBar overlay processes if you use Steam/Discord overlays.",
+            ShortDescription = "Disables the background GameBar overlay processes if you use Steam/Discord overlays. The Xbox overlay no longer opens over your games.",
             WhyItMatters = "Frees ~150MB of RAM and prevents overlay hook collisions with OBS, RivaTuner, or Discord.",
             IsOptimal = gameBarDisabled,
             StatusText = gameBarDisabled ? "Optimal (Overlay Disabled)" : "Standard (Overlay Active)",
@@ -444,7 +444,7 @@ public partial class SystemTweaksService
             Id = "priority_separation",
             Name = "Foreground Priority Boost",
             Category = TweakCategory.CpuAndPower,
-            ShortDescription = "Gives the foreground program short, variable CPU quanta with a 3:1 boost over background processes.",
+            ShortDescription = "Gives the foreground program short, variable CPU quanta with a 3:1 boost over background processes, so the game you're playing keeps the CPU when background apps want it.",
             WhyItMatters = "The documented scheduler setting behind System Properties > Performance > \"Adjust for best performance of: Programs\". Windows client already favours the foreground (0x02); 0x26 sharpens it with shorter quanta so a CPU-bound game keeps the core when Discord, a browser, or an updater wants it. Modest, real, and reversible to the exact prior value - but it can make heavy background work (encoding, compiling) slower while a game has focus, so it's opt-in.",
             IsOptimal = prioritySeparationOptimal,
             StatusText = prioritySeparationOptimal ? "Foreground Boost (0x26)" : "Standard scheduling",
@@ -765,19 +765,18 @@ public partial class SystemTweaksService
     }
 
     /// <summary>
-    /// What the driver reports (D3DKMT WDDM 2.7 caps) when the query works; the registry request
-    /// only as a fallback. The registry alone is wrong in both directions: "2" on an unsupported
-    /// GPU changes nothing, and an absent value on a modern driver often means HAGS is on by default.
+    /// HAGS as it will be: off when the driver (D3DKMT WDDM 2.7 caps) reports no support, as "2" there changes nothing;
+    /// else the request in HwSchMode (2 on, 1 off) once one is made, which Windows applies at the next restart; with
+    /// none, what the driver runs, since an absent value on a modern driver often means HAGS is on by default. The
+    /// driver's own report changes only after that restart, so reading it alone made a change that worked look refused.
     /// </summary>
     private static bool CheckHagsEnabled(HagsQuery.HagsState? known = null)
     {
         var state = known ?? HagsQuery.Query();
-        if (state.Queried)
-        {
-            return state.Supported && state.Enabled;
-        }
-
-        return RegistryValues.Dword(Registry.LocalMachine, GraphicsDriversKey, "HwSchMode", "SystemTweaks") == 2;
+        if (state.Queried && !state.Supported) return false;
+        int? requested = RegistryValues.Dword(Registry.LocalMachine, GraphicsDriversKey, "HwSchMode", "SystemTweaks");
+        if (requested is 1 or 2) return requested == 2;
+        return state.Queried && state.Enabled;
     }
 
     private static bool CheckWindowedOptsEnabled() => IsWindows11 && DirectXGlobalSettings.IsEnabled(DirectXGlobalSettings.SwapEffectUpgrade);
@@ -1073,6 +1072,10 @@ public partial class SystemTweaksService
             Write(StickyKeysPath, disable ? StickyKeysOff : StickyKeysDefault);
             Write(FilterKeysPath, disable ? FilterKeysOff : FilterKeysDefault);
             Write(ToggleKeysPath, disable ? ToggleKeysOff : ToggleKeysDefault);
+            // Windows reads these values only at sign-in; telling it directly makes the change count now.
+            SetShortcutLive(SPI_GETSTICKYKEYS, SPI_SETSTICKYKEYS, 8, !disable);
+            SetShortcutLive(SPI_GETFILTERKEYS, SPI_SETFILTERKEYS, 24, !disable);
+            SetShortcutLive(SPI_GETTOGGLEKEYS, SPI_SETTOGGLEKEYS, 8, !disable);
             NotifySettingsChanged();
             return true;
 
@@ -1086,6 +1089,37 @@ public partial class SystemTweaksService
         {
             LoggingService.Warn("SystemTweaks", $"SetAccessibilityShortcutsDisabled failed: {ex.Message}");
             return false;
+        }
+    }
+
+    private const uint SPI_GETFILTERKEYS = 0x32, SPI_SETFILTERKEYS = 0x33, SPI_GETTOGGLEKEYS = 0x34, SPI_SETTOGGLEKEYS = 0x35,
+        SPI_GETSTICKYKEYS = 0x3A, SPI_SETSTICKYKEYS = 0x3B;
+
+    /// <summary>
+    /// Turns one accessibility feature's keyboard shortcut on or off for this sign-in. STICKYKEYS, TOGGLEKEYS (8 bytes)
+    /// and FILTERKEYS (24 bytes) all start with cbSize and dwFlags; only the "hotkey active" bit changes, so a feature
+    /// someone has on stays on.
+    /// </summary>
+    private static void SetShortcutLive(uint get, uint set, int size, bool active)
+    {
+        IntPtr buffer = Marshal.AllocHGlobal(size);
+        try
+        {
+            for (int i = 0; i < size; i += 4) Marshal.WriteInt32(buffer, i, 0);
+            Marshal.WriteInt32(buffer, 0, size);
+            if (!SystemParametersInfo(get, (uint)size, buffer, 0))
+            {
+                LoggingService.Verbose("SystemTweaks", $"Couldn't read accessibility shortcut 0x{get:X}: error {Marshal.GetLastWin32Error()}.");
+                return;
+            }
+            int flags = Marshal.ReadInt32(buffer, 4);
+            Marshal.WriteInt32(buffer, 4, active ? flags | HotkeyActiveFlag : flags & ~HotkeyActiveFlag);
+            if (!SystemParametersInfo(set, (uint)size, buffer, SPIF_SENDCHANGE))
+                LoggingService.Verbose("SystemTweaks", $"Couldn't set accessibility shortcut 0x{set:X}: error {Marshal.GetLastWin32Error()}.");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
         }
     }
 
@@ -1187,9 +1221,20 @@ public partial class SystemTweaksService
         {
             entries.Add(RestoreNgxValue("dlss_indicator", DlssIndicatorValue));
             entries.Add(RestoreNgxValue("dlss_g_indicator", DlssGIndicatorValue));
+            // The record is let go only once it is back: a declined administrator prompt keeps it for the next try.
+            if (!ApplyHklmEntries(entries)) return false;
+            ForgetNgxPriors();
+            return true;
         }
 
         return ApplyHklmEntries(entries);
+    }
+
+    /// <summary>Lets go of both overlay records once they have been put back.</summary>
+    internal void ForgetNgxPriors()
+    {
+        TakePrior("dlss_indicator");
+        TakePrior("dlss_g_indicator");
     }
 
     /// <summary>
@@ -1198,7 +1243,7 @@ public partial class SystemTweaksService
     /// whether the value exists.
     /// </summary>
     internal RegFileEntry RestoreNgxValue(string priorId, string valueName) =>
-        int.TryParse(TakePrior(priorId), out int prior)
+        int.TryParse(PeekPrior(priorId), out int prior)
             ? new RegFileEntry(NgxCoreKey, valueName, prior, RegistryValueKind.DWord, Delete: false)
             : new RegFileEntry(NgxCoreKey, valueName, null, RegistryValueKind.None, Delete: true);
 
@@ -1225,9 +1270,12 @@ public partial class SystemTweaksService
             return SetHklmDword(PriorityControlKey, "Win32PrioritySeparation", PrioritySeparationBoost);
         }
 
-        string? prior = TakePrior("priority_separation");
+        // Read, not taken: a declined administrator prompt keeps the record for the next try.
+        string? prior = PeekPrior("priority_separation");
         int restore = int.TryParse(prior, out int p) ? p : PrioritySeparationClientDefault;
-        return SetHklmDword(PriorityControlKey, "Win32PrioritySeparation", restore);
+        if (!SetHklmDword(PriorityControlKey, "Win32PrioritySeparation", restore)) return false;
+        TakePrior("priority_separation");
+        return true;
     }
 
     // =========================================================================
@@ -1971,8 +2019,11 @@ public partial class SystemTweaksService
             if (appKey != null)
             {
                 appKey.SetValue("AppCaptureEnabled", enableDvr ? 1 : 0, RegistryValueKind.DWord);
-                // The specific "Record what happened" (background recording) switch on Windows 11.
-                appKey.SetValue("HistoricalCaptureEnabled", enableDvr ? 1 : 0, RegistryValueKind.DWord);
+                // The specific "Record what happened" (background recording) switch on Windows 11. Windows has it off
+                // until someone turns it on, so putting back removes the value (Windows' own off) rather than writing 1,
+                // which would start background recording on a PC that never had it.
+                if (enableDvr) appKey.DeleteValue("HistoricalCaptureEnabled", throwOnMissingValue: false);
+                else appKey.SetValue("HistoricalCaptureEnabled", 0, RegistryValueKind.DWord);
             }
             return true;
         }

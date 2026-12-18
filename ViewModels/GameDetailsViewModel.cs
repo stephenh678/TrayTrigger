@@ -184,6 +184,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(HasReviewSummary));
                 OnPropertyChanged(nameof(HeroRatingChip));
                 OnPropertyChanged(nameof(HasHeroRatingChip));
+                NotifyRatingAndTags();
                 OnPropertyChanged(nameof(DeveloperLabel));
                 OnPropertyChanged(nameof(ShowPublisherRow));
                 OnPropertyChanged(nameof(VisibleNews));
@@ -194,6 +195,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(PlayModes));
                 OnPropertyChanged(nameof(TagList));
                 OnPropertyChanged(nameof(HasPlayModes));
+                NotifyRatingAndTags();
                 OnPropertyChanged(nameof(GenresDisplay));
                 OnPropertyChanged(nameof(HasRequirements));
                 NotifyRequirementsChanged();
@@ -337,7 +339,10 @@ public partial class GameDetailsViewModel : ViewModelBase
         private set
         {
             if (SetProperty(ref _installDrive, value))
+            {
                 OnPropertyChanged(nameof(HasInstallDrive));
+                NotifyDiskRow();
+            }
         }
     }
     public bool HasInstallDrive => InstallDrive.Length > 0;
@@ -422,16 +427,14 @@ public partial class GameDetailsViewModel : ViewModelBase
     public int? MetacriticScore => IsRawgActive ? _rawgDetails?.Metacritic : _details?.MetacriticScore;
     public bool HasMetacritic => MetacriticScore is > 0;
 
-    // RAWG-only badges: the community rating (0-5) covers the many titles with no Metacritic
-    // score, and the ESRB rating has no Steam-side equivalent.
+    // RAWG-only badge: the community rating (0-5) covers the many titles with no Metacritic score. The ESRB
+    // rating, from either source, is the Details card's Rating row (GameDetailsViewModel.Overview.cs).
     public string RawgRatingDisplay => _rawgDetails?.Rating is double r && r > 0
         ? (_rawgDetails.RatingsCount > 0
             ? $"{r:0.0} / 5  ({_rawgDetails.RatingsCount:N0} ratings)"
             : $"{r:0.0} / 5")
         : string.Empty;
     public bool HasRawgRating => IsRawgActive && !string.IsNullOrWhiteSpace(RawgRatingDisplay);
-    public string EsrbRating => _rawgDetails?.EsrbRating ?? string.Empty;
-    public bool HasEsrbRating => IsRawgActive && !string.IsNullOrWhiteSpace(EsrbRating);
 
     // Steam's own review summary and (further down) news/patch notes have no RAWG equivalent, so
     // they hide while RAWG is the active source.
@@ -1065,8 +1068,8 @@ public partial class GameDetailsViewModel : ViewModelBase
             nameof(Developers), nameof(HasDevelopers), nameof(Publishers), nameof(HasPublishers),
             nameof(ReleaseDate), nameof(HasReleaseDate), nameof(ShortDescription), nameof(GenresDisplay),
             nameof(MetacriticScore), nameof(HasMetacritic), nameof(RawgRatingDisplay), nameof(HasRawgRating),
-            nameof(EsrbRating), nameof(HasEsrbRating), nameof(ReviewSummary), nameof(HasReviewSummary),
-            nameof(PlayModes), nameof(HasPlayModes), nameof(TagList),
+            nameof(ReviewSummary), nameof(HasReviewSummary),
+            nameof(PlayModes), nameof(HasPlayModes), nameof(TagList), nameof(TagChips), nameof(FeaturesLine), nameof(HasFeatures),
             nameof(HasRawgPage), nameof(ShowSteamStoreButton),
             nameof(LastUpdatedCaption), nameof(ShowFreshness), nameof(RefreshNowToolTip),
             nameof(DisplayCoverImage), nameof(AmbientImage), nameof(Category),
@@ -1078,6 +1081,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         {
             OnPropertyChanged(name);
         }
+        NotifyRatingAndTags();
     }
 
     public async Task LoadDetailsAsync()
@@ -1121,9 +1125,9 @@ public partial class GameDetailsViewModel : ViewModelBase
 
             if (string.IsNullOrWhiteSpace(targetAppId))
             {
-                // Only surface the "not on Steam" notice when Steam is the source being viewed.
-                // A non-Steam game showing RAWG shouldn't flash a Steam error.
-                if (_details == null && _activeSource == MetadataSource.Steam)
+                // Set whichever side is showing: HasError hides it while RAWG is on screen, and switching to Steam then
+                // shows it, rather than a blank Steam side.
+                if (_details == null)
                 {
                     ErrorMessage = CanToggleSource
                         ? "This game has no Steam store entry. Select RAWG above to show its info, or set its Steam App ID on the Settings tab."
@@ -1218,10 +1222,10 @@ public partial class GameDetailsViewModel : ViewModelBase
                     EnsureRawgLoadedAsync().LogFailures("GameDetails");
                 }
             }
-            else if (_details == null && _activeSource == MetadataSource.Steam)
+            else if (_details == null)
             {
                 // No Steam store page for this App ID. RAWG can still categorise it.
-                if (_autoCategorize && CanToggleSource && LibraryConstants.IsEnrichableCategory(Game))
+                if (_activeSource == MetadataSource.Steam && _autoCategorize && CanToggleSource && LibraryConstants.IsEnrichableCategory(Game))
                     EnsureRawgLoadedAsync().LogFailures("GameDetails");
 
                 // Distinguish a real "Steam has no store data for this AppId" (delisted /
@@ -1234,7 +1238,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Warn("GameDetails", $"Error loading Steam details for '{Game.Name}': {ex.Message}");
-            if (loadVersion == _steamLoadVersion && _details == null && _activeSource == MetadataSource.Steam)
+            if (loadVersion == _steamLoadVersion && _details == null)
             {
                 ErrorMessage = "Couldn't load Steam's details. The log has the details.";
             }

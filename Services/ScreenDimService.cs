@@ -196,11 +196,14 @@ internal sealed class OverlayDimSurface : IDimSurface
 /// <summary>Runs work on the thread with the message loop, which the overlay windows and the foreground hook belong to.</summary>
 internal static class WindowThread
 {
-    /// <summary>Queues the work and returns at once; without a message loop (a test), runs it here.</summary>
+    /// <summary>Queues the work and returns at once; without a message loop (a test), runs it here; from another thread while the app closes, drops it.</summary>
     public static void Post(Action work)
     {
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) work();
+        if (dispatcher == null || dispatcher.CheckAccess()) work();
+        // Closing: the windows and the hook go with the app, and their calls only work on the window thread,
+        // so a timer or a Windows event arriving now from another thread does nothing.
+        else if (dispatcher.HasShutdownStarted) return;
         else dispatcher.BeginInvoke(work);
     }
 }

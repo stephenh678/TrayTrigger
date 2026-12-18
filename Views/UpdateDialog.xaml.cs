@@ -199,7 +199,9 @@ public partial class UpdateDialog : Window
         DownloadProgressBar.Value = 0;
         ProgressPercentText.Text = "0%";
 
+        _downloadCts?.Dispose();
         _downloadCts = new CancellationTokenSource();
+        var token = _downloadCts.Token;
 
         var progress = new Progress<double>(pct =>
         {
@@ -214,7 +216,7 @@ public partial class UpdateDialog : Window
                 installer,
                 _release.ChecksumsAsset,
                 progress,
-                _downloadCts.Token,
+                token,
                 _release.ChecksumsSignatureAsset,
                 _release.TagName);
 
@@ -222,7 +224,8 @@ public partial class UpdateDialog : Window
             ProgressPercentText.Text = "100%";
             DownloadProgressBar.Value = 100;
 
-            await Task.Delay(400);
+            // Closing the dialog in this moment cancels: the installer doesn't start behind a dialog that is gone.
+            await Task.Delay(400, token);
 
             UpdateService.LaunchInstallerAndExit(downloadedPath);
         }

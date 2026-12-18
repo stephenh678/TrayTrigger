@@ -284,6 +284,14 @@
                                 <TextBlock Text="{Binding HeroRatingChip}" Style="{StaticResource BadgeText}"
                                            Foreground="{DynamicResource BrushAccentText}"/>
                             </Border>
+                            <!-- The age rating, as quiet as the review chip; what it is for is its tooltip. -->
+                            <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding HasHeroAgeChip, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="{Binding ContentWarningsAll}">
+                                <TextBlock Text="{Binding HeroAgeChip}" Style="{StaticResource BadgeText}"
+                                           Foreground="{DynamicResource BrushTextSecondary}"/>
+                            </Border>
                             <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding HasHeroStateChip, Converter={StaticResource BoolToVis}}">
@@ -404,23 +412,8 @@
             <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="16,0,0,8">
                 <StackPanel Margin="22,0,0,0">
                     <TextBlock Text="Played" Style="{StaticResource HeroFigureLabel}"/>
-                    <!-- The time is a link into Play Stats, on this game: when and how much it was played. Never played, it's a plain dash. -->
-                    <Button Command="{Binding OpenPlayStatsCommand}" Style="{StaticResource ModernGhostButton}" Padding="0" HorizontalAlignment="Left"
-                            Visibility="{Binding CanSeeInPlayStats, Converter={StaticResource BoolToVis}}"
-                            ToolTip="See this game in Play Stats" AutomationProperties.Name="{Binding PlayedStat, StringFormat=Played {0}. See this game in Play Stats}">
-                        <TextBlock Text="{Binding PlayedStat}" Style="{StaticResource StatValue}" Foreground="{DynamicResource BrushAccentText}"/>
-                    </Button>
-                    <TextBlock Text="{Binding PlayedStat}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatValue}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CanSeeInPlayStats}" Value="True">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                    <!-- A plain figure: the Overview's "See It in Play Stats" button opens this game there (docs/ui-card-standard.md: an action is a button). -->
+                    <TextBlock Text="{Binding PlayedStat}" Style="{StaticResource StatValue}"/>
                 </StackPanel>
                 <StackPanel Margin="22,0,0,0">
                     <TextBlock Text="Last played" Style="{StaticResource HeroFigureLabel}"/>
@@ -689,28 +682,8 @@
                         <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
                                 <TextBlock Text="Details" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
-                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasDevelopers, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{Binding DeveloperLabel}" Style="{StaticResource DetailLabel}"/>
-                                    <TextBlock Text="{Binding Developers}" Style="{StaticResource DetailValue}" ToolTip="{Binding Developers}"/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,4" Visibility="{Binding ShowPublisherRow, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Publisher" Style="{StaticResource DetailLabel}"/>
-                                    <TextBlock Text="{Binding Publishers}" Style="{StaticResource DetailValue}" ToolTip="{Binding Publishers}"/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasReleaseDate, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Release date" Style="{StaticResource DetailLabel}"/>
-                                    <TextBlock Text="{Binding ReleaseDate}" Style="{StaticResource DetailValue}"/>
-                                </DockPanel>
-                                <!-- The drive it loads from: a game on a hard drive loads slower than on an SSD. -->
-                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasInstallDrive, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Installed on" Style="{StaticResource DetailLabel}"/>
-                                    <TextBlock Text="{Binding InstallDrive}" Style="{StaticResource DetailValue}"/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasInstallSize, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Size on disk" Style="{StaticResource DetailLabel}"/>
-                                    <TextBlock Text="{Binding InstallSize}" Style="{StaticResource DetailValue}"/>
-                                </DockPanel>
-                <WrapPanel Orientation="Horizontal" Margin="0,4,0,8">
+                                <!-- How it was received and who it is for: the scores and the ESRB rating as badges, what the rating is for under them. -->
+                                <WrapPanel Orientation="Horizontal">
                     <!-- Metacritic Score -->
                     <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" 
                             Padding="8,4" Margin="0,0,8,4" VerticalAlignment="Center">
@@ -742,39 +715,61 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- ESRB rating (RAWG source only) -->
-                    <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}"
-                            Padding="8,4" Margin="0,0,8,4" VerticalAlignment="Center"
-                            Visibility="{Binding HasEsrbRating, Converter={StaticResource BoolToVis}}"
-                            ToolTip="ESRB age rating">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="ESRB" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <TextBlock Text="{Binding EsrbRating}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center"/>
-                        </StackPanel>
+                    <!-- The ESRB rating; its tooltip has everything it is for. -->
+                    <Border BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}"
+                            Padding="8,4" Margin="0,0,8,4" VerticalAlignment="Center" ToolTip="{Binding ContentWarningsAll}"
+                            Visibility="{Binding HasRating, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding RatingBadge}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"/>
                     </Border>
-
-                </WrapPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,0" MaxHeight="90">
-                    <ItemsControl ItemsSource="{Binding TagList}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorder}" 
-                                        BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="8,3" Margin="0,0,6,6">
-                                    <TextBlock Text="{Binding}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ContentWarningsLine}" Style="{StaticResource DescriptionText}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           ToolTip="{Binding ContentWarningsAll}"
+                                           Visibility="{Binding HasContentWarnings, Converter={StaticResource BoolToVis}}"/>
+                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasDevelopers, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding DeveloperLabel}" Style="{StaticResource DetailLabel}"/>
+                                    <TextBlock Text="{Binding Developers}" Style="{StaticResource DetailValue}" ToolTip="{Binding Developers}"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,4" Visibility="{Binding ShowPublisherRow, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Publisher" Style="{StaticResource DetailLabel}"/>
+                                    <TextBlock Text="{Binding Publishers}" Style="{StaticResource DetailValue}" ToolTip="{Binding Publishers}"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasReleaseDate, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Released" Style="{StaticResource DetailLabel}"/>
+                                    <TextBlock Text="{Binding ReleaseDate}" Style="{StaticResource DetailValue}"/>
+                                </DockPanel>
+                                <!-- How big it is and the drive it loads from (a game on a hard drive loads slower than on an SSD). -->
+                                <DockPanel Margin="0,0,0,4" Visibility="{Binding HasDiskRow, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="On disk" Style="{StaticResource DetailLabel}"/>
+                                    <TextBlock Style="{StaticResource DetailValue}">
+                                        <Run Text="{Binding InstallSize, Mode=OneWay}"/><Run Text="{Binding DiskDetail, Mode=OneWay}" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                    </TextBlock>
+                                </DockPanel>
+                                <!-- The tags Steam's players use most, as chips; the store's features as one quiet line under them. -->
+                                <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,6,0,10"
+                                        Visibility="{Binding HasTags, Converter={StaticResource BoolToVis}}"/>
+                                <ItemsControl ItemsSource="{Binding TagChips}" Visibility="{Binding HasTags, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource BrushSurfaceHover}" BorderBrush="{DynamicResource BrushBorder}"
+                                                    BorderThickness="1" CornerRadius="{DynamicResource RadiusCard}" Padding="8,3" Margin="0,0,6,6">
+                                                <TextBlock Text="{Binding}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding FeaturesLine}" Style="{StaticResource DescriptionText}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Visibility="{Binding HasFeatures, Converter={StaticResource BoolToVis}}"/>
+                                <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
+                                        Visibility="{Binding ShowLinks, Converter={StaticResource BoolToVis}}"/>
 
                                 <!-- Where to read more: only the links that exist for this game -->
                                 <WrapPanel Margin="0,8,0,0" Visibility="{Binding ShowLinks, Converter={StaticResource BoolToVis}}" views:FocusGroup.IsGroup="True">
-                                    <Button Content="Steam Store Page" Command="{Binding OpenStorePageCommand}" Visibility="{Binding ShowSteamStoreButton, Converter={StaticResource BoolToVis}}"
+                                    <Button Content="Steam Store" Command="{Binding OpenStorePageCommand}" Visibility="{Binding ShowSteamStoreButton, Converter={StaticResource BoolToVis}}"
                                             Style="{StaticResource ModernGhostButton}" Padding="0" Margin="0,0,14,4" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
                                     <Button Content="PCGamingWiki" Command="{Binding OpenPcGamingWikiCommand}" Visibility="{Binding HasPcGamingWikiPage, Converter={StaticResource BoolToVis}}"
                                             Style="{StaticResource ModernGhostButton}" Padding="0" Margin="0,0,14,4" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
@@ -837,13 +832,17 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Last session: what Activity & History has for the game's latest session, kept short. Only when it has one. -->
-                        <Border Style="{StaticResource DialogCard}"
-                                Visibility="{Binding HasLastSession, Converter={StaticResource BoolToVis}}">
+                        <!-- Last session: what Activity & History has for the game's latest session, kept short. On every game: without
+                             one, a line says why (never played, or longer ago than Activity keeps). -->
+                        <Border Style="{StaticResource DialogCard}">
                             <StackPanel>
                                 <TextBlock Text="Last Session" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="{Binding LastSession.Title}"/>
-                                <ItemsControl ItemsSource="{Binding LastSession.Lines}" Margin="0,4,0,6">
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding LastSessionMissing}" TextWrapping="Wrap"
+                                           Visibility="{Binding HasNoLastSession, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="{Binding LastSession.Title}"
+                                           Visibility="{Binding HasLastSession, Converter={StaticResource BoolToVis}}"/>
+                                <ItemsControl ItemsSource="{Binding LastSession.Lines}" Margin="0,4,0,6"
+                                              Visibility="{Binding HasLastSession, Converter={StaticResource BoolToVis}}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding}" Margin="0,2,0,0"/>
@@ -852,9 +851,10 @@
                                 </ItemsControl>
                                 <!-- One above the other: side by side they don't fit the column's width. -->
                                 <StackPanel>
-                                    <Button Content="See This Game in Activity" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}"
+                                    <Button Content="See This Game in Activity" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}" Margin="0,0,0,8"
+                                            Visibility="{Binding HasLastSession, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding OpenActivityCommand}"/>
-                                    <Button Content="See It in Play Stats" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}" Margin="0,8,0,0"
+                                    <Button Content="See It in Play Stats" HorizontalAlignment="Left" Style="{StaticResource ModernOutlineButton}"
                                             Visibility="{Binding CanSeeInPlayStats, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding OpenPlayStatsCommand}"/>
                                 </StackPanel>

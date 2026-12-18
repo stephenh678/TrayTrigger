@@ -670,7 +670,7 @@ public partial class PerformanceProfileService
         if (AutoHdrTarget(game, settings) == null) return false;
         if (exePath == null)
         {
-            Skipped("Auto HDR, the game's program isn't known for this launch type");
+            Skipped(ExeUnknownReason(game, "Auto HDR"));
             return false;
         }
         var perGame = new PerGameProfileSnapshot { GameId = game.Id };
@@ -709,7 +709,7 @@ public partial class PerformanceProfileService
                 Skipped("HDR, as another game's session already decided it");
             }
             // Auto HDR is per game, so it does not wait for the first session.
-            return ApplyAutoHdrStep(game, settings, snapshot, ResolveRealExecutablePath(game));
+            return ApplyAutoHdrStep(game, settings, snapshot, ResolveExePath(game));
         }
 
         if (!isFirstSession) Skipped("the machine-wide tweaks, already on for another game's session");
@@ -723,7 +723,7 @@ public partial class PerformanceProfileService
 
             if (hdrOnly)
             {
-                return ApplyAutoHdrStep(game, settings, snapshot, ResolveRealExecutablePath(game)) || applied;
+                return ApplyAutoHdrStep(game, settings, snapshot, ResolveExePath(game)) || applied;
             }
 
             // The two HKLM tweaks are captured first and written together, so one administrator
@@ -755,6 +755,7 @@ public partial class PerformanceProfileService
             if (hklmChanges.Count > 0 || adminNvidia.Count > 0)
             {
                 // This session has ADMIN tweaks of its own, so its end asks for permission anyway, and puts back what was left too.
+                var leftover = _leftoverSnapshot;
                 _leftoverSnapshot = null;
                 var result = _backend.ApplyAdminChanges(hklmChanges, adminNvidia);
                 if (hklmChanges.Count > 0)
@@ -769,6 +770,12 @@ public partial class PerformanceProfileService
                     }
                 }
                 if (resizableBar != null) FinishResizableBar(game, snapshot, resizableBar, result);
+
+                // Permission refused, so nothing of this launch's needs it to be put back: what was left stays the
+                // user's to put back, and the game's end doesn't ask a second time.
+                bool ownAdminChanges = (hklmChanges.Count > 0 && (result.RegistryOk || result.Unfinished))
+                    || (resizableBar != null && snapshot.NvidiaSettings.Contains(resizableBar));
+                if (!ownAdminChanges) _leftoverSnapshot = leftover;
             }
 
             if (settings.OptimizedProfileTweaks.DoNotDisturbEnabled)
@@ -798,7 +805,7 @@ public partial class PerformanceProfileService
         }
 
         // --- Per-executable (every session; needs a real file path) ---
-        string? resolvedExePath = ResolveRealExecutablePath(game);
+        string? resolvedExePath = ResolveExePath(game);
         PerGameProfileSnapshot? perGame = null;
 
         if (settings.OptimizedProfileTweaks.GpuPreferenceEnabled && resolvedExePath != null)
@@ -809,12 +816,12 @@ public partial class PerformanceProfileService
         }
         else if (settings.OptimizedProfileTweaks.GpuPreferenceEnabled)
         {
-            Skipped("GPU preference, the game's program isn't known for this launch type");
+            Skipped(ExeUnknownReason(game, "GPU preference"));
         }
 
         if (AutoHdrTarget(game, settings) != null)
         {
-            if (resolvedExePath == null) Skipped("Auto HDR, the game's program isn't known for this launch type");
+            if (resolvedExePath == null) Skipped(ExeUnknownReason(game, "Auto HDR"));
             else
             {
                 perGame ??= new PerGameProfileSnapshot { GameId = game.Id };
@@ -1029,17 +1036,61 @@ public partial class PerformanceProfileService
     }
 
     /// <summary>
-    /// Only a real, existing local file path can be used for the per-executable tweaks - a Steam
-    /// game's ExecutablePath is a "steam://rungameid/&lt;id&gt;" URL, not a path on disk, so GPU
-    /// Preference and the Defender exclusion silently have nothing to key themselves to for those
-    /// launches rather than guessing at a path.
+    /// The Steam install folder of an App ID, or null when Steam has none. App sets it to
+    /// SteamScannerService.FindInstallDirForAppId; left null, a Steam game's remembered program is never used.
     /// </summary>
-    private static string? ResolveRealExecutablePath(GameEntry game)
+    public Func<string, string?>? SteamInstallDirLookup { get; set; }
+
+    /// <summary>
+    /// The program the per-executable tweaks (GPU preference, Auto HDR, Defender exclusion) are set
+    /// for: the entry's own file when it is one, otherwise a Steam game's program remembered from
+    /// its last session (<see cref="RememberedSteamExe"/>). Null when neither is known - nothing is guessed.
+    /// </summary>
+    private string? ResolveExePath(GameEntry game) =>
+        ResolveRealExecutablePath(game) ?? RememberedSteamExe(game, SteamInstallDirLookup);
+
+    /// <summary>
+    /// Only a real, existing local file path can be used for the per-executable tweaks - a Steam
+    /// game's ExecutablePath is a "steam://rungameid/&lt;id&gt;" URL, not a path on disk.
+    /// </summary>
+    internal static string? ResolveRealExecutablePath(GameEntry game)
     {
         if (string.IsNullOrWhiteSpace(game.ExecutablePath)) return null;
         if (ProcessLauncherService.IsNonFileProtocolUrl(game.ExecutablePath)) return null;
         return File.Exists(game.ExecutablePath) ? game.ExecutablePath : null;
     }
+
+    /// <summary>
+    /// A Steam game's <see cref="GameEntry.LastRunExePath"/>, used only while it is still an .exe that
+    /// exists inside the folder Steam has the game installed in now (read fresh, so a moved,
+    /// uninstalled or restored-from-another-PC game gives null) and isn't a known helper program.
+    /// </summary>
+    internal static string? RememberedSteamExe(GameEntry game, Func<string, string?>? installDirLookup, Func<string, bool>? fileExists = null)
+    {
+        string? path = game.LastRunExePath;
+        if (installDirLookup == null || string.IsNullOrWhiteSpace(path)) return null;
+        bool steam = game.IsSteamGame || (game.ExecutablePath?.StartsWith("steam://", StringComparison.OrdinalIgnoreCase) ?? false);
+        if (!steam || !UrlProtocolHelper.IsValidSteamAppId(game.SteamAppId)) return null;
+        if (!ProfileSnapshotValidator.IsValidLocalExePath(path) || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;
+        if (ProcessPathResolver.IsKnownHelperProcess(path)) return null;
+
+        string? installDir;
+        try { installDir = installDirLookup(game.SteamAppId!.Trim()); }
+        catch (Exception ex) { LoggingService.Swallowed("PerformanceProfile", ex, "finding the Steam install folder"); return null; }
+        if (string.IsNullOrWhiteSpace(installDir)) return null;
+
+        string full;
+        try { full = Path.GetFullPath(path); }
+        catch { /* not a usable path: nothing remembered to use */ return null; }
+        if (!full.StartsWith(ProcessPathResolver.NormalizeDirectory(installDir), StringComparison.OrdinalIgnoreCase)) return null;
+        return (fileExists ?? File.Exists)(full) ? full : null;
+    }
+
+    /// <summary>Why the per-executable tweaks are skipped: a Steam game's program is learned on its first launch.</summary>
+    private static string ExeUnknownReason(GameEntry game, string tweak) =>
+        game.IsSteamGame || (game.ExecutablePath?.StartsWith("steam://", StringComparison.OrdinalIgnoreCase) ?? false)
+            ? $"{tweak}, the game's program isn't known yet: TrayTrigger sees it on this launch and uses it from the next"
+            : $"{tweak}, the game's program isn't known for this launch type";
 
 }
 

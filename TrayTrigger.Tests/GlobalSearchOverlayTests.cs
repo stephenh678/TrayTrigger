@@ -30,7 +30,7 @@ public class GlobalSearchOverlayTests
     }
 
     private static string[] RowTitles(GlobalSearchOverlay overlay) =>
-        FindAll<Button>(overlay).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToArray();
+        FindAll<Button>(overlay.ResultsList).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToArray();
 
     private static List<T> FindAll<T>(DependencyObject root) where T : DependencyObject
     {
@@ -66,6 +66,31 @@ public class GlobalSearchOverlayTests
             Assert.True(overlay.IsOpen);
             Assert.Empty(RowTitles(overlay));
             Assert.Contains("Type to find", FindAll<TextBlock>(overlay).Select(t => t.Text).First(t => t.StartsWith("Type")));
+        });
+    }
+
+    /// <summary>Delete in the empty box takes off the recent pick chosen on screen, never a row of the search the box just held.</summary>
+    [Fact]
+    public void Delete_TakesOffOnlyARecentPickOnScreen()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var recent = new List<GlobalHit> { Hit(GlobalHitKind.Game, "Hades"), Hit(GlobalHitKind.Game, "Doom") };
+            var forgotten = new List<string>();
+            var overlay = NewOverlay([]);
+            overlay.Recent = () => [new GlobalGroup("Recent", [.. recent])];
+            overlay.Forget = hit => { forgotten.Add(hit.Title); recent.RemoveAll(h => h.Title == hit.Title); };
+            overlay.Open();
+            overlay.SetQuery("witcher");
+
+            // The box was just emptied: until the typing delay ends, the rows are still the search's.
+            FindAll<TextBox>(overlay).First().Text = string.Empty;
+            Press(overlay, Key.Delete);
+            Assert.Empty(forgotten);
+
+            overlay.SetQuery(string.Empty);
+            Press(overlay, Key.Delete);
+            Assert.Equal(["Hades"], forgotten);
         });
     }
 
@@ -195,7 +220,7 @@ public class GlobalSearchOverlayTests
             overlay.Open();
             overlay.SetQuery("witcher");
 
-            var second = FindAll<Button>(overlay)[1];
+            var second = FindAll<Button>(overlay.ResultsList)[1];
             second.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
             Assert.Equal("Witcher Tales", Assert.Single(chosen).Hit.Title);
