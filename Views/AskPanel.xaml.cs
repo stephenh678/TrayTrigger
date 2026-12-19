@@ -250,14 +250,14 @@ public partial class AskPanel : UserControl
             return;
         }
 
-        // The chips: All, Games, Tools, Settings and Help, with how many; a chosen one lists only its results.
-        _group = SearchDrawer.FillChips(FilterChips, items.Select(ChipOf).ToList(), _group, picked =>
+        // The chips: All, then each section heading, with how many; a chosen one lists only the rows under it.
+        _group = SearchDrawer.FillChips(FilterChips, items.Select(i => i.Group).ToList(), _group, picked =>
         {
             _group = picked;
             Refresh();
             Box.Focus();
         });
-        if (_group != null) items = items.Where(i => ChipOf(i) == _group).ToList();
+        if (_group != null) items = items.Where(i => i.Group == _group).ToList();
 
         ResultsScroll.Visibility = Visibility.Visible;
         string? group = null;
@@ -407,18 +407,6 @@ public partial class AskPanel : UserControl
         }
         return button;
     }
-
-    /// <summary>
-    /// Which filter chip a line is under: Search everything's groups as it sorts them; of Smart Search's own, a setting's
-    /// answer under Settings, a game's answer or command under Games, a tool's under Tools, the rest under Settings; records and pages only under All.
-    /// </summary>
-    internal static string? ChipOf(AskItem item) => item.Group switch
-    {
-        "Answers" => item.Key.StartsWith("control|", StringComparison.Ordinal) ? SearchDrawer.ChipSettings
-            : item.Subject is AskGame ? SearchDrawer.ChipGames : null,
-        "Commands" => item.Subject switch { AskGame => SearchDrawer.ChipGames, AskTool => SearchDrawer.ChipTools, _ => SearchDrawer.ChipSettings },
-        _ => SearchDrawer.ChipOf(item.Group),
-    };
 
     /// <summary>What Enter does with the line, said beside it, so nothing that changes Windows is a surprise.</summary>
     private static string TierWord(AskTier tier) => tier switch

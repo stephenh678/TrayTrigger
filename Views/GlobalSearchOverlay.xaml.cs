@@ -142,7 +142,8 @@ public partial class GlobalSearchOverlay : UserControl
         bool recent = query.Length == 0;
         _recentShown = recent;
         var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(query) ?? [];
-        List<string?> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => SearchDrawer.ChipOf(g.Name))).ToList();
+        // The chips: All, then each section heading, with how many; a chosen one lists only the rows under it.
+        List<string> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => g.Name)).ToList();
         _group = SearchDrawer.FillChips(FilterChips, chips, _group, picked =>
         {
             _group = picked;
@@ -163,7 +164,7 @@ public partial class GlobalSearchOverlay : UserControl
         ResultsScroll.Visibility = Visibility.Visible;
         foreach (var group in groups)
         {
-            if (_group != null && SearchDrawer.ChipOf(group.Name) != _group) continue;
+            if (_group != null && group.Name != _group) continue;
             var heading = new TextBlock { Text = group.Name.ToUpperInvariant(), Margin = new Thickness(10, 8, 10, 2), FontWeight = FontWeights.SemiBold };
             heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
             heading.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccentText");

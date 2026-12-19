@@ -10,11 +10,11 @@ reply rules" (2026-12-15).
 - **One drawer:** Smart Search's panel, the same look, size and keys for both; the box at the bottom, the results above
   it under group headings, each with its kind's icon (`GlobalSearch.GlyphOf`). *(test: `SearchParityGuardTests`)*
 - **The drawer's parts** (agreed 2026-12-19, from the mockups): each result is a bordered row with a chevron
-  (`SearchRowTemplate`, a reply's game rows too); above the box, filter chips on one line (All, Games, Tools, Settings, Help, with counts,
-  `SearchDrawer.FillChips`, `ChipOf`), outlined in the game chip's look (`SearchChipButton`), shown once the results fall
-  under more than one, a click listing only that chip's; Games is games and a game's answers or commands, Tools is tools,
-  Settings is Settings, System, About, a setting's answer and other commands, Help is Help, and the rest (Activity,
-  Play Stats, pages, records) only under All; under the box the keys as key pills (`SearchDrawer.FillKeys`, Settings' shortcut look). Smart Search adds,
+  (`SearchRowTemplate`, a reply's game rows too); above the box, filter chips that are the section headings (agreed 2026-12-19):
+  All, then one chip per heading in the results, named as the heading and in its order, with its count, so they add up
+  to All and a chip lists exactly the rows under its heading (`SearchDrawer.FillChips`), outlined in the game chip's look
+  (`SearchChipButton`), shown only with two headings or more; on one line, those that don't fit behind a last "+N" chip
+  that shows them all (All and the chosen chip always kept); under the box the keys as key pills (`SearchDrawer.FillKeys`, Settings' shortcut look). Smart Search adds,
   under the chips, a chip for the game "this game" means and why ("Modern Warfare 4 · Showcase") and one for what
   "it" means, each with an x that forgets it until the panel next opens; and under its title a green shield with
   "Runs on this PC. Answers come only from Help and your own records, never made up."
