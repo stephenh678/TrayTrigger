@@ -1,11 +1,17 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- A result row in Search everything and Smart Search: no chrome of its own, the hover wash while it is the one Enter
-         would choose (set from code as its Background), the pointer is over it, or (Smart Search's rows, which a controller
-         moves through) it has the keyboard. -->
+    <!-- A result row in Search everything and Smart Search: a bordered row with a chevron, the hover wash while it is the one
+         Enter would choose (set from code as its Background), the pointer is over it, or (Smart Search's rows, which a
+         controller moves through) it has the keyboard. -->
     <ControlTemplate x:Key="SearchRowTemplate" TargetType="Button">
-        <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusControl}" Padding="10,6">
-            <ContentPresenter/>
+        <!-- A result is a bordered row with a chevron: a click goes to it. The selected one (Enter's) and the hovered one get the hover wash. -->
+        <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusControl}" Padding="10,7,8,7" Margin="0,0,0,4"
+                BorderThickness="1" BorderBrush="{DynamicResource BrushBorder}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBadge}"
+                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <ContentPresenter/>
+            </DockPanel>
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -16,6 +22,34 @@
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
+    <!-- A filter chip above the box (All, Games, Tools, Settings, Help): the outline, corners and size of Smart Search's game chip;
+         the chosen one is set in the accent, with its wash, by SearchDrawer.Chip. -->
+    <Style x:Key="SearchChipButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chip" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource RadiusSmall}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <!-- The right-click menus on a game or tool result in Search everything and Smart Search: the first group of the
          Library's and the Tools page's menus, the same commands on the same card, and nothing that removes or renames.
          Each opens with the row's card as its DataContext, as those menus do. Each control merging this has its own copies. -->

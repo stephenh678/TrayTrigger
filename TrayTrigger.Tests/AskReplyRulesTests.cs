@@ -183,7 +183,9 @@ public class AskReplyRulesTests
         var engine = new AskEngine(host);
         var item = engine.Ask("verbose logging on ", includeFind: false).First(i => i.Key.StartsWith("control|", StringComparison.Ordinal));
         var reply = item.Run!()!;
-        Assert.NotNull(reply.Undo);
+        // A setting changes as on its page: no Undo, its switch flips it back; and a second Enter does nothing.
+        Assert.Null(reply.Undo);
+        Assert.NotNull(reply.Switch);
         Assert.Null(reply.EnterAction);
     }
 

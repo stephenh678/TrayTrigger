@@ -170,4 +170,83 @@ internal sealed class SearchDrawer
         FocusManager.SetFocusedElement(window, window);
         window.Focus();
     }
+
+    /// <summary>The filter chips, always on one line. A result in no chip (Activity, Play Stats, a page) shows under All.</summary>
+    internal const string ChipGames = "Games", ChipTools = "Tools", ChipSettings = "Settings", ChipHelp = "Help";
+    private static readonly string[] Chips = [ChipGames, ChipTools, ChipSettings, ChipHelp];
+
+    /// <summary>Which chip a result group belongs to: games; tools; settings, System, About and commands; Help.</summary>
+    internal static string? ChipOf(string group) => group switch
+    {
+        "Games" => ChipGames,
+        "Tools" => ChipTools,
+        "Settings" or "System" or "About" or "Commands" => ChipSettings,
+        "Help" => ChipHelp,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The filter chips above the box: All and each of Games, Tools, Settings and Help with something in it, with how many, outlined as Smart
+    /// Search's game chip. Shown only when the results fall in more than one (a result in no chip counts as one more).
+    /// A click shows only that chip's results. Returns the chip still chosen: one with nothing left falls back to All.
+    /// </summary>
+    internal static string? FillChips(Panel host, IReadOnlyList<string?> chipOfEach, string? selected, Action<string?> pick)
+    {
+        host.Children.Clear();
+        var kinds = new HashSet<string?>(chipOfEach);
+        if (selected != null && !kinds.Contains(selected)) selected = null;
+        host.Visibility = kinds.Count < 2 ? Visibility.Collapsed : Visibility.Visible;
+        if (kinds.Count < 2) return null;
+        host.Children.Add(Chip("All", chipOfEach.Count, selected == null, () => pick(null)));
+        foreach (string chip in Chips)
+        {
+            int count = 0;
+            foreach (var c in chipOfEach) if (c == chip) count++;
+            if (count > 0) host.Children.Add(Chip(chip, count, selected == chip, () => pick(chip)));
+        }
+        return selected;
+    }
+
+    private static Button Chip(string name, int count, bool on, Action pick)
+    {
+        var words = new StackPanel { Orientation = Orientation.Horizontal };
+        words.Children.Add(new TextBlock { Text = name });
+        var number = new TextBlock { Text = count.ToString(), Margin = new Thickness(6, 0, 0, 0) };
+        if (!on) number.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+        words.Children.Add(number);
+        var chip = new Button { Content = words };
+        chip.SetResourceReference(FrameworkElement.StyleProperty, "SearchChipButton");
+        if (on)
+        {
+            chip.SetResourceReference(Control.ForegroundProperty, "BrushAccentText");
+            chip.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+            chip.SetResourceReference(Control.BackgroundProperty, "BrushAccentWash");
+            AutomationProperties.SetItemStatus(chip, "selected");
+        }
+        AutomationProperties.SetName(chip, $"Show {(name == "All" ? "all results" : name.ToLowerInvariant())}, {count}");
+        chip.Click += (_, _) => pick();
+        return chip;
+    }
+
+    /// <summary>The keys under the box, each as a key pill (Settings' shortcut list's look) with what it does beside it.</summary>
+    internal static void FillKeys(Panel host, params (string Key, string Does)[] keys)
+    {
+        host.Children.Clear();
+        foreach (var (key, does) in keys)
+        {
+            var label = new TextBlock { Text = key };
+            label.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
+            label.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            var pill = new Border { Child = label, VerticalAlignment = VerticalAlignment.Center };
+            pill.SetResourceReference(FrameworkElement.StyleProperty, "KeyPill");
+            var text = new TextBlock { Text = does, Margin = new Thickness(5, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+            text.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
+            text.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextMuted");
+            var pair = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
+            pair.Children.Add(pill);
+            pair.Children.Add(text);
+            host.Children.Add(pair);
+        }
+        AutomationProperties.SetName(host, string.Join(" · ", Array.ConvertAll(keys, k => $"{k.Key} {k.Does.ToLowerInvariant()}")));
+    }
 }

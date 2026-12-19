@@ -96,53 +96,61 @@ internal static partial class AskCatalogue
     }
 
     /// <summary>
-    /// A toggle's Turn on / Turn off button, the other way from how it is now: on its card however it was asked ("hags",
-    /// "is hags on?", "hags on" while on). A Windows change shows its confirm card first; that card's own button makes it.
+    /// A setting's card as its page shows it: its own name and how it is set ("Disable Mouse Acceleration ... is on", never
+    /// a "Disable" turned round), Show setting, the switch, and Help's page. However it was asked, the same card.
     /// </summary>
-    private static void TurnButton(AskReply r, AskControl c)
+    private static AskReply SettingCard(AskControl c, IAskHost host, string heading, bool justChanged = false)
     {
-        if (c.Kind != AskControlKind.Toggle || c.IsOn == null || c.SetOn == null || c.Enabled?.Invoke() == false || c.Tier == AskTier.Open) return;
-        bool now = c.IsOn(), target = !now;
-        r.Button("Turn " + StateOf(c, target), () => c.Tier == AskTier.Confirm
-            ? ToggleCard(c, target, now).Also(x => x.Button(x.ConfirmLabel, () => ToggleApply(c, target, now)))
-            : ToggleApply(c, target, now), stay: true);
+        var r = AskReply.Setting(c.Page + " › " + c.Card, heading).Open(() => c.Show?.Invoke());
+        if (c.Note.Length > 0) r.Line(c.Note);
+        SwitchFor(r, c, host, heading: true);
+        // Right after a change, Enter does nothing: a second Enter changes nothing back.
+        if (justChanged) r.JustDid = true;
+        HelpLink(r, host, c);
+        return r;
     }
 
+    /// <summary>
+    /// A toggle's switch on a reply (its own card, or a problem's that it fixes), when it can be changed from here: a click
+    /// changes it straight away and the reply becomes the setting's card, changed.
+    /// </summary>
+    /// <paramref name="heading"/>: the card is the setting's own, so its title follows the setting too ("... is off").
+    private static void SwitchFor(AskReply r, AskControl c, IAskHost host, bool heading = false)
+    {
+        if (c.Kind != AskControlKind.Toggle || c.IsOn is not { } isOn || c.SetOn == null || c.Enabled?.Invoke() == false || c.Tier == AskTier.Open) return;
+        r.Switch = new AskSwitch(c.Label, isOn(), to => ToggleApply(c, host, to), isOn, heading ? on => $"{c.Label} is {OnOff(on)}" : null);
+    }
+
+    /// <summary>"on" or "off" for a control as its name is spoken without a leading "Disable".</summary>
     private static string StateOf(AskControl c, bool control) => c.Inverted ? OnOff(!control) : OnOff(control);
 
-    /// <summary>Sets a toggle and says whether it took. A System tweak applies later: the reply waits for it.</summary>
-    private static AskReply ToggleApply(AskControl c, bool target, bool now)
+    /// <summary>Sets a toggle, as its page's switch does, and draws its card again. A System tweak applies later: the card waits for it.</summary>
+    private static AskReply ToggleApply(AskControl c, IAskHost host, bool target)
     {
         if (c.SetOnAsync is { } setLater)
         {
             // Started now, so a chain of steps that shows no follow-up still makes the change.
             var applying = setLater(target);
-            var waiting = AskReply.Status($"Turning {Subject(c)} {StateOf(c, target)}...");
-            waiting.Then = async () => { await applying; return ToggleResult(c, target, now); };
+            var waiting = AskReply.Status($"Turning {c.Label} {OnOff(target)}...");
+            waiting.Replaces = true;
+            waiting.Then = async () => { await applying; return ToggleResult(c, host, target); };
             return waiting;
         }
         c.SetOn!(target);
-        return ToggleResult(c, target, now);
+        return ToggleResult(c, host, target);
     }
 
-    private static AskReply ToggleResult(AskControl c, bool target, bool now)
+    private static AskReply ToggleResult(AskControl c, IAskHost host, bool target)
     {
-        string where = c.Page + " › " + c.Card, subject = Subject(c);
         bool done = c.IsOn!() == target;
-        var reply = AskReply.Setting(where, done ? $"{subject} is now {StateOf(c, target)}" : $"{subject} didn't change").Open(() => c.Show?.Invoke());
-        if (!done) reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
-        if (done) { reply.Undo = () => c.SetOn!(now); reply.UndoText = $"{subject}: {StateOf(c, target)}"; }
-        else reply.JustDid = true;
-        if (!done) c.Show?.Invoke();
+        var reply = SettingCard(c, host, done ? $"{c.Label} is now {OnOff(target)}" : $"{c.Label} didn't change", justChanged: true);
+        reply.Replaces = true;
+        if (!done)
+        {
+            reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
+            c.Show?.Invoke();
+        }
         return reply;
-    }
-
-    private static AskReply ToggleCard(AskControl c, bool target, bool now)
-    {
-        var card = AskReply.Setting(c.Page + " › " + c.Card, $"Turn {Subject(c)} {StateOf(c, target)}?").Fact("Now", StateOf(c, now)).Fact("After", StateOf(c, target));
-        if (c.Note.Length > 0) card.Line(c.Note);
-        card.ConfirmLabel = "Turn " + StateOf(c, target);
-        return card;
     }
 
     private static IEnumerable<AskItem> BuildControl(AskParse p, AskControl c, IAskHost host)
@@ -192,35 +200,23 @@ internal static partial class AskCatalogue
             {
                 bool now = c.IsOn();
                 bool target = p.On is bool on ? (c.Inverted ? !on : on) : !now;
-                string subject = Subject(c);
-                // Already as asked ("enable hdr" while it is on): the same card as asking how it is, its button the other way.
+                // Already as asked ("enable hdr" while it is on): the same card as asking how it is.
                 bool already = p.On != null && target == now;
-                if (already) target = !now;
-                string title = $"{subject}: {State(target)}";
-                string phrase = $"{Spoken(c, host)} {State(target)}";
-                AskReply Apply() => ToggleApply(c, target, now);
-                AskReply Card() => ToggleCard(c, target, now);
-                // Named without on or off ("controller", "is hags on?"), or already as asked: says how it is, with Show setting,
-                // the change as a button and Help's page, the same on every setting. Nothing runs on Enter.
+                string phrase = $"{Spoken(c, host)} {State(already ? now : target)}";
+                // Named without on or off ("controller", "is hags on?"), or already as asked: the setting's card, as its page
+                // shows it, with its switch. Nothing runs on Enter.
                 if (p.On == null || already)
                 {
-                    string heading = already ? $"{subject} is already {State(now)}" : $"{subject} is {State(now)}";
-                    var answer = Answer(key + "?", already ? heading : $"{subject}: {State(now)}", where, () =>
-                    {
-                        var r = AskReply.Setting(where, heading).Open(Show);
-                        if (c.Note.Length > 0) r.Line(c.Note);
-                        TurnButton(r, c);
-                        HelpLink(r, host, c);
-                        return r;
-                    }, already ? c.Label : phrase, null, GlyphSettings);
+                    string heading = already ? $"{c.Label} is already {OnOff(now)}" : $"{c.Label} is {OnOff(now)}";
+                    var answer = Answer(key + "?", already ? heading : $"{c.Label}: {OnOff(now)}", where, () => SettingCard(c, host, heading),
+                        already ? c.Label : phrase, null, GlyphSettings);
                     if (!already) answer.Score = p.Score - 0.05;
                     yield return answer;
                     yield break;
                 }
-                if (c.Tier == AskTier.Confirm)
-                    yield return Confirm(key + "|" + target, title, "Confirm", Card, Apply, phrase, null, GlyphSettings);
-                else
-                    yield return Do(key + "|" + target, title, where, Apply, phrase);
+                // With an on or off ("mouse acceleration on"): Enter makes it, as a click on its page's switch does, and the
+                // reply is the same card, changed, its switch there to flip it back. No confirm, no Undo.
+                yield return Do(key + "|" + target, $"{c.Label}: {OnOff(target)}", where, () => ToggleApply(c, host, target), phrase);
                 break;
             }
             case AskControlKind.Choice when c.Current != null && c.Choose != null:
@@ -277,16 +273,18 @@ internal static partial class AskCatalogue
                 AskItem ChoiceItem(string pick)
                 {
                     string title = $"{c.Label}: {pick}";
+                    // Made at once, as its page's list does: no confirm, no Undo; its other choices stay on the card to switch back.
                     AskReply Apply()
                     {
                         c.Choose(pick);
-                        var reply = AskReply.Setting(where, $"{c.Label} is now {pick}").Open(Show);
-                        if (current != null) { reply.Undo = () => c.Choose(current); reply.UndoText = title; }
+                        current = c.Current();
+                        var reply = AskReply.Setting(where, $"{c.Label} is now {pick}").Open(Show).Also(r => r.JustDid = true);
+                        reply.Replaces = true;
+                        OtherChoices(reply);
+                        HelpLink(reply, host, c);
                         return reply;
                     }
-                    return c.Tier == AskTier.Confirm
-                        ? Confirm(key + "|" + pick, title, "Confirm", () => AskReply.Setting(where, $"Set {c.Label} to {pick}?").Fact("Now", current ?? "not set").Fact("After", pick).Also(r => { if (c.Note.Length > 0) r.Line(c.Note); r.ConfirmLabel = "Set " + pick; }), Apply, $"{c.Label} {pick}", null, GlyphSettings)
-                        : Do(key + "|" + pick, title, where, Apply, $"{c.Label} {pick}");
+                    return Do(key + "|" + pick, title, where, Apply, $"{c.Label} {pick}");
                 }
 
                 // Its other choices as buttons, as a toggle's Turn on or off, when they are few enough to show: a long list

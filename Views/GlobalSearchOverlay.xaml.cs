@@ -29,6 +29,8 @@ public partial class GlobalSearchOverlay : UserControl
     private List<(GlobalHit Hit, Button Row)> _rows = [];
     private int _selected;
     private IInputElement? _previousFocus;
+    /// <summary>The filter chip chosen (Games, Tools, Settings, Help): only its results are listed. Null is All.</summary>
+    private string? _group;
 
     internal Func<string, IReadOnlyList<GlobalGroup>>? Search { get; set; }
     internal Action<GlobalHit, string>? Chosen { get; set; }
@@ -54,7 +56,8 @@ public partial class GlobalSearchOverlay : UserControl
         _typing.Tick += (_, _) => { _typing.Stop(); Refresh(); };
         Unloaded += (_, _) => _typing.Stop();
         // Many results fill the drawer up to its header; the header, box and keys line keep their room.
-        SizeChanged += (_, _) => ResultsScroll.MaxHeight = Math.Max(160, ActualHeight - 20 - 70 - 110);
+        SizeChanged += (_, _) => ResultsScroll.MaxHeight = Math.Max(160, ActualHeight - 20 - 70 - 150);
+        SearchDrawer.FillKeys(KeysHint, ("↑↓", "Choose"), ("Enter", "Open"), ("Esc", "Close"));
         _drawer = new SearchDrawer(this, Sheet, SlideIn, Scrim, "Resize Search", () => Settings, () => SaveSettings);
         foreach (string key in new[] { "GameResultMenu", "ToolResultMenu" })
         {
@@ -75,6 +78,7 @@ public partial class GlobalSearchOverlay : UserControl
             _previousFocus = Keyboard.FocusedElement;
             _drawer.Open();
         }
+        _group = null;
         Box.Text = string.Empty;
         Refresh();
         Dispatcher.BeginInvoke(() =>
@@ -138,6 +142,13 @@ public partial class GlobalSearchOverlay : UserControl
         bool recent = query.Length == 0;
         _recentShown = recent;
         var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(query) ?? [];
+        List<string?> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => SearchDrawer.ChipOf(g.Name))).ToList();
+        _group = SearchDrawer.FillChips(FilterChips, chips, _group, picked =>
+        {
+            _group = picked;
+            Refresh();
+            Box.Focus();
+        });
         if (groups.Count == 0)
         {
             Message.Text = recent
@@ -152,6 +163,7 @@ public partial class GlobalSearchOverlay : UserControl
         ResultsScroll.Visibility = Visibility.Visible;
         foreach (var group in groups)
         {
+            if (_group != null && SearchDrawer.ChipOf(group.Name) != _group) continue;
             var heading = new TextBlock { Text = group.Name.ToUpperInvariant(), Margin = new Thickness(10, 8, 10, 2), FontWeight = FontWeights.SemiBold };
             heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
             heading.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccentText");

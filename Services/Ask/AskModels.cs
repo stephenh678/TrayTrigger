@@ -48,6 +48,14 @@ internal sealed record AskLine(string Text, AskTone Tone = AskTone.Normal, IRead
 internal sealed record AskButton(string Label, Func<AskReply?> Run, bool Stay = false, bool Link = false);
 
 /// <summary>
+/// A setting's switch on its card, as its page has it: a click changes the setting straight away, no confirm and no Undo
+/// (the switch flips it back), and the card is drawn again in its place, as <see cref="Flip"/> returns it for the state
+/// clicked to. <see cref="Read"/> reads the setting again when Smart Search opens, so a card left in the thread follows a
+/// change made on its page or anywhere else; <see cref="Heading"/>, when given, is the card's title for that state.
+/// </summary>
+internal sealed record AskSwitch(string Name, bool On, Func<bool, AskReply?> Flip, Func<bool>? Read = null, Func<bool, string>? Heading = null);
+
+/// <summary>
 /// One of your games in a reply that lists them ("4 games with co-op"), drawn as Search's game row: the game's icon, its
 /// name, a grey line (the answer's own detail, such as its size, else its category), and <paramref name="Open"/> on a
 /// click, which opens its Game Details. <paramref name="Card"/> is the game's card, for its right-click menu.
@@ -125,6 +133,8 @@ internal sealed class AskReply
     public List<AskAlso> AlsoItems { get; } = [];
     /// <summary>A reply that comes later (an answer from NVIDIA's site): shown under this one when it arrives.</summary>
     public Func<System.Threading.Tasks.Task<AskReply?>>? Then { get; set; }
+    /// <summary>The setting's switch, top right of its card (docs/search-standard.md, rule 8); null for anything else.</summary>
+    public AskSwitch? Switch { get; set; }
     /// <summary>Reverses what this reply did; null when there is nothing to undo.</summary>
     public Action? Undo { get; set; }
     /// <summary>What the undo says it reverses ("HDR off for The Witcher 3").</summary>
@@ -186,6 +196,8 @@ internal sealed class AskReply
         r.OpenRun = OpenRun;
         r.Subject = Subject;
         r.ConfirmLabel = ConfirmLabel;
+        r.Switch = Switch;
+        r.JustDid = JustDid;
         r.Replaces = true;
         return r;
     }

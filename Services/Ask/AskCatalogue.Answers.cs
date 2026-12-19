@@ -70,7 +70,7 @@ internal static partial class AskCatalogue
                     // With Tools turned off the list is empty, though the tools are kept: say it's off, not "0 tools".
                     if (tools.Count == 0 && p.Host.Controls.FirstOrDefault(c => c.Label.Equals("Enable Tools", StringComparison.OrdinalIgnoreCase)) is { IsOn: { } isOn } enable && !isOn())
                         return [Answer("library.count|tools", "Tools is turned off", "Tools", () => AskReply.Smart("Tools is turned off")
-                            .Line("Your tools are kept while it's off.").Also(r => TurnButton(r, enable)), "how many tools", null, GlyphTool)];
+                            .Line("Your tools are kept while it's off.").Also(r => SwitchFor(r, enable, p.Host)), "how many tools", null, GlyphTool)];
                     string count = EnglishText.Count(tools.Count, "tool");
                     return [Answer("library.count|tools", count, "Tools", () => AskReply.Page("Tools", $"You have {count}").Open(GoTo(p.Host, "page.Tools"))
                         .Line(string.Join(" · ", tools.Select(t => t.Named.Name).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Take(12)), AskTone.Muted),

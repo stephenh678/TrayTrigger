@@ -2409,6 +2409,8 @@ public partial class App
                 bool withModel = texts.Remove("+model");
                 bool checkKeys = texts.Remove("+keys");
                 bool checkShows = texts.Remove("+show");
+                // "+game": one game selected in the Library, so the panel shows its "this game" chip.
+                if (texts.Remove("+game") && _mainViewModel.Games.Count > 0) _mainViewModel.Games[0].IsSelected = true;
                 _mainWindow.AskModelsOffForCapture = !withModel;
                 _mainViewModel.CurrentSection = NavSection.Library;
                 _mainWindow.Show();

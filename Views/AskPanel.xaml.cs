@@ -42,6 +42,8 @@ public partial class AskPanel : UserControl
     private bool _asked;
     /// <summary>The result whose right-click menu is open.</summary>
     private GlobalHit? _menuHit;
+    /// <summary>The filter chip chosen (Games, Tools, Settings, Help): only its lines are listed. Null is All.</summary>
+    private string? _group;
 
     internal AskEngine? Engine { get; set; }
     internal AppSettings? Settings { get; set; }
@@ -69,6 +71,8 @@ public partial class AskPanel : UserControl
         InitializeComponent();
         _drawer = new SearchDrawer(this, Sheet, SlideIn, Scrim, "Resize Smart Search", () => Settings, () => SaveSettings);
         Thread.PreviewKeyDown += OnThreadKeyDown;
+        // Back to the panel after changing something elsewhere (the window, the tray), its setting cards read it again.
+        IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is true && IsOpen) ReadSwitchesAgain(); };
         // Typing while on a link goes on in the box.
         Thread.PreviewTextInput += (_, e) =>
         {
@@ -80,6 +84,7 @@ public partial class AskPanel : UserControl
         };
         _typing.Tick += (_, _) => { _typing.Stop(); Refresh(); };
         Unloaded += (_, _) => _typing.Stop();
+        SearchDrawer.FillKeys(KeysHint, ("↑↓", "Choose"), ("Enter", "Ask"), ("Tab", "Complete"), ("Esc", "Close"));
         foreach (string key in new[] { "GameResultMenu", "ToolResultMenu" })
         {
             var menu = (ContextMenu)Resources[key];
@@ -110,8 +115,10 @@ public partial class AskPanel : UserControl
         {
             _previousFocus = Keyboard.FocusedElement;
             _drawer.Open();
+            _group = null;
         }
         Opening?.Invoke();
+        ReadSwitchesAgain();
         ShowContext();
         if (Thread.Children.Count == 0) AddWelcome();
         Box.Text = text ?? string.Empty;
@@ -211,6 +218,7 @@ public partial class AskPanel : UserControl
         _selected = 0;
         _recentShown = false;
         Ghost.Text = string.Empty;
+        FilterChips.Visibility = Visibility.Collapsed;
         if (Engine == null) return;
 
         string text = Box.Text;
@@ -241,6 +249,15 @@ public partial class AskPanel : UserControl
                 ResultsList.Children.Add(Muted("Press Enter to ask.", new Thickness(10, 8, 10, 8)));
             return;
         }
+
+        // The chips: All, Games, Tools, Settings and Help, with how many; a chosen one lists only its results.
+        _group = SearchDrawer.FillChips(FilterChips, items.Select(ChipOf).ToList(), _group, picked =>
+        {
+            _group = picked;
+            Refresh();
+            Box.Focus();
+        });
+        if (_group != null) items = items.Where(i => ChipOf(i) == _group).ToList();
 
         ResultsScroll.Visibility = Visibility.Visible;
         string? group = null;
@@ -390,6 +407,18 @@ public partial class AskPanel : UserControl
         }
         return button;
     }
+
+    /// <summary>
+    /// Which filter chip a line is under: Search everything's groups as it sorts them; of Smart Search's own, a setting's
+    /// answer under Settings, a game's answer or command under Games, a tool's under Tools, the rest under Settings; records and pages only under All.
+    /// </summary>
+    internal static string? ChipOf(AskItem item) => item.Group switch
+    {
+        "Answers" => item.Key.StartsWith("control|", StringComparison.Ordinal) ? SearchDrawer.ChipSettings
+            : item.Subject is AskGame ? SearchDrawer.ChipGames : null,
+        "Commands" => item.Subject switch { AskGame => SearchDrawer.ChipGames, AskTool => SearchDrawer.ChipTools, _ => SearchDrawer.ChipSettings },
+        _ => SearchDrawer.ChipOf(item.Group),
+    };
 
     /// <summary>What Enter does with the line, said beside it, so nothing that changes Windows is a surprise.</summary>
     private static string TierWord(AskTier tier) => tier switch
@@ -815,8 +844,22 @@ public partial class AskPanel : UserControl
         }
         var body = new StackPanel();
         Grid.SetIsSharedSizeScope(body, true);
-        if (reply.Source.Length > 0) body.Children.Add(Muted(reply.Source, new Thickness(0, 0, 0, 2)));
-        body.Children.Add(Title(reply));
+        var head = new StackPanel();
+        if (reply.Source.Length > 0) head.Children.Add(Muted(reply.Source, new Thickness(0, 0, 0, 2)));
+        var titleBlock = Title(reply);
+        head.Children.Add(titleBlock);
+        if (reply.Switch is { } flip)
+        {
+            // A setting's switch, top right, as its page has it: a click changes it at once and the card is drawn again here.
+            var top = new DockPanel();
+            var toggle = SettingSwitch(flip, keepOpen, card);
+            _switches.Add((card, toggle, titleBlock, flip));
+            DockPanel.SetDock(toggle, Dock.Right);
+            top.Children.Add(toggle);
+            top.Children.Add(head);
+            body.Children.Add(top);
+        }
+        else body.Children.Add(head);
         bool firstHelp = true;
         foreach (var line in reply.Lines)
         {
@@ -908,6 +951,48 @@ public partial class AskPanel : UserControl
     }
 
     private readonly List<UIElement> _undos = [];
+    /// <summary>The setting cards in the thread, read again each time Smart Search opens.</summary>
+    private readonly List<(Border Card, CheckBox Toggle, TextBlock Title, AskSwitch Switch)> _switches = [];
+
+    /// <summary>
+    /// A setting changed on its page, or anywhere, since its card was drawn: the card's switch and title follow it, as
+    /// the page would show it now, so a card in the thread never says what is no longer so.
+    /// </summary>
+    private void ReadSwitchesAgain()
+    {
+        _switches.RemoveAll(s => !Thread.Children.Contains(s.Card));
+        foreach (var (_, toggle, title, flip) in _switches)
+        {
+            if (flip.Read == null) continue;
+            bool now;
+            try { now = flip.Read(); }
+            catch (Exception ex) { LoggingService.Error("Ask", $"Reading {flip.Name} again failed: {ex.Message}", ex); continue; }
+            if (toggle.IsChecked == now) continue;
+            toggle.IsChecked = now;
+            toggle.Tag = now ? "On" : "Off";
+            if (flip.Heading != null) title.Text = flip.Heading(now);
+        }
+    }
+
+    /// <summary>The app's On/Off switch (ToggleSwitch, as System's tweaks), for a setting's card: its state beside it, its name read out.</summary>
+    private CheckBox SettingSwitch(AskSwitch flip, bool keepOpen, Border card)
+    {
+        var toggle = new CheckBox { IsChecked = flip.On, Tag = flip.On ? "On" : "Off", VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, 2, 0, 0) };
+        // To the state it was clicked to: what the card showed, read again on opening, turned the other way.
+        toggle.SetResourceReference(FrameworkElement.StyleProperty, "ToggleSwitch");
+        toggle.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "KeyboardFocusRing");
+        AutomationProperties.SetName(toggle, flip.Name);
+        bool done = false;
+        void Flip()
+        {
+            if (done) return;
+            done = true;
+            bool to = toggle.IsChecked == true;
+            RunLink(new AskButton(flip.Name, () => flip.Flip(to)?.Also(r => r.Replaces = true), Stay: true), keepOpen, card);
+        }
+        toggle.Click += (_, _) => Flip();
+        return toggle;
+    }
 
     private Border Place(Border card, AskReply reply, Border? replacing)
     {
@@ -1044,10 +1129,10 @@ public partial class AskPanel : UserControl
         if (next == null || !Thread.Children.Contains(waiting)) return;
         // Closed meanwhile: the answer still takes the note's place, so it is there when Ask opens again; it offers nothing to Enter then.
         bool open = IsOpen;
-        Thread.Children.Remove(waiting);
         // A change that finished later (a System tweak) can be undone by typing "undo", like one that finished at once.
         if (next.Undo != null) Engine?.RememberUndo(next.UndoText.Length > 0 ? next.UndoText : next.Title, next.Undo);
-        AddReply(next);
+        // In the note's place, so a setting's card changed by its switch stays where it was.
+        AddReply(next, replacing: waiting);
         if (!open) _offer = null;
     }
 
@@ -1197,8 +1282,7 @@ public partial class AskPanel : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Background = Brushes.Transparent,
             FocusVisualStyle = null,
-            // Level with the reply's text: the row's own padding sits outside it.
-            Margin = new Thickness(-10, 1, -10, 0),
+            Margin = new Thickness(0, 2, 0, 0),
         };
         AutomationProperties.SetName(button, row.Detail.Length > 0 ? $"{row.Title}, {row.Detail}" : row.Title);
         var open = new AskButton("Open Game Details", row.Open);
@@ -1273,19 +1357,52 @@ public partial class AskPanel : UserControl
         ThreadScroll.ScrollToVerticalOffset(Math.Max(0, top - 48));
     }, DispatcherPriority.Loaded);
 
-    /// <summary>"This game: X · open in Game Details", so "this" is never a guess; and what "it" still means.</summary>
+    /// <summary>
+    /// The game "this game" means, as a chip by the filter chips ("Modern Warfare 4 · Showcase"), so "this" is never a
+    /// guess; and what "it" still means, when that is another game. Each chip's x forgets it until the panel next opens.
+    /// </summary>
     private void ShowContext()
     {
+        ContextChips.Children.Clear();
         var context = Engine?.Context;
-        var parts = new List<string>();
-        if (context?.ThisGame is { } game) parts.Add($"This game: {game.Name}" + (context.ThisGameWhy.Length > 0 ? $" ({context.ThisGameWhy})" : string.Empty));
+        if (context?.ThisGame is { } game)
+            ContextChips.Children.Add(ContextChip($"{game.Name} · {Where(context.ThisGameWhy)}",
+                $"“This game” means {game.Name}" + (context.ThisGameWhy.Length > 0 ? $", {context.ThisGameWhy}" : string.Empty) + ", so you can say “play it” or “how long did I play this game”.",
+                $"Forget {game.Name} as this game", () =>
+                {
+                    context.ThisGame = null;
+                    context.ThisGameWhy = string.Empty;
+                    if (ReferenceEquals(context.Carried, game)) context.Carried = null;
+                }));
         if (context != null && context.CarriedIsFresh(DateTime.UtcNow) && context.Carried is AskGame carried && carried != context.ThisGame)
-            parts.Add($"“it” means {carried.Name}");
-        ContextLabel.Text = string.Join("  ·  ", parts);
-        ContextLabel.ToolTip = parts.Count > 0
-            ? "The game “this game” and “it” mean, so you can say “play it” or “how long did I play it”. “It” is the game of the last reply, for five minutes."
-            : null;
-        ContextLabel.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            ContextChips.Children.Add(ContextChip($"“it”: {carried.Name}",
+                "“It” is the game of the last reply, for five minutes.", $"Forget {carried.Name} as “it”", () => context.Carried = null));
+        ContextChips.Visibility = ContextChips.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Where "this game" came from, short for its chip: Showcase, Selected, Running.</summary>
+    internal static string Where(string why) =>
+        why.Contains("Showcase", StringComparison.OrdinalIgnoreCase) ? "Showcase"
+        : why.Length > 0 ? char.ToUpperInvariant(why[0]) + why[1..] : "This game";
+
+    private Border ContextChip(string text, string tip, string forgetName, Action forget)
+    {
+        var words = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        words.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
+        words.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccentText");
+        var x = RecentSearches.ForgetButton(text, () => { forget(); ShowContext(); Refresh(); Box.Focus(); });
+        x.ToolTip = forgetName;
+        x.Margin = new Thickness(6, 0, 0, 0);
+        x.Padding = new Thickness(5, 0, 5, 0); // as tall as the text, so the chip matches the filter chips' height
+        AutomationProperties.SetName(x, forgetName);
+        var line = new DockPanel();
+        line.Children.Add(x);
+        line.Children.Add(words);
+        // The filter chips' look (SearchChipButton): the same outline, corners and size.
+        var chip = new Border { Child = line, Padding = new Thickness(10, 3, 3, 3), Margin = new Thickness(0, 0, 0, 4), BorderThickness = new Thickness(1), ToolTip = tip, HorizontalAlignment = HorizontalAlignment.Left };
+        chip.SetResourceReference(Border.CornerRadiusProperty, "RadiusSmall");
+        chip.SetResourceReference(Border.BorderBrushProperty, "BrushBorderStrong");
+        return chip;
     }
 
     private void OnScrimClick(object sender, MouseButtonEventArgs e)
@@ -1302,7 +1419,9 @@ public partial class AskPanel : UserControl
         CancelPending();
         _offer = null;
         Thread.Children.Clear();
+        _switches.Clear();
         _asked = false;
+        _group = null;
         if (Engine?.Context is { } context)
         {
             context.Carried = null;

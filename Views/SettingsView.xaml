@@ -10,14 +10,7 @@
              d:DesignHeight="900" d:DesignWidth="1100">
 
     <UserControl.Resources>
-        <!-- Controls > Keyboard & Mouse: a key pill, and the text beside it. -->
-        <Style x:Key="KeyPill" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
-        </Style>
+        <!-- Controls > Keyboard & Mouse: the text beside a key pill (KeyPill, in App.xaml, shared with the searches' key hints). -->
         <Style x:Key="ShortcutText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>

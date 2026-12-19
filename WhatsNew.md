@@ -8,7 +8,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 - **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC, and its answers come from Help and your own records, never made up. It is on by default, and Settings > General turns it off; a lightning bolt in the Search magnifier shows it is on.
 - **Tweaks say what you'd notice** - System's tweaks and the Performance Profile options now say in plain words what you'd notice.
-- **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own.
+- **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own. Chips above the box narrow the results to one group.
 - **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
 - **When you play** - Play Stats now says which days and time of day you play most.
 - **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.

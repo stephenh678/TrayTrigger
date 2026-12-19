@@ -122,6 +122,19 @@ public class SearchParityGuardTests
             "GamepadNavigator gives Smart Search's panel its own presses; give Search everything's drawer the same (D-pad, A, B and Y).");
     }
 
+    /// <summary>Both drawers draw the same parts: filter chips above the box, the keys as key pills, bordered result rows.</summary>
+    [Fact]
+    public void BothDrawers_HaveTheChipsKeysAndRows()
+    {
+        foreach (string file in new[] { "AskPanel.xaml.cs", "GlobalSearchOverlay.xaml.cs" })
+        {
+            string code = Source("Views", file);
+            Assert.True(code.Contains("SearchDrawer.FillChips(FilterChips", StringComparison.Ordinal), $"{file} should list its filter chips with SearchDrawer.FillChips.");
+            Assert.True(code.Contains("SearchDrawer.FillKeys(KeysHint", StringComparison.Ordinal), $"{file} should show its keys with SearchDrawer.FillKeys.");
+            Assert.True(code.Contains("\"SearchRowTemplate\"", StringComparison.Ordinal), $"{file} should draw its rows with SearchRowTemplate.");
+        }
+    }
+
     [Fact]
     public void EveryKindOfResult_SmartSearchDrawsOnPurpose()
     {

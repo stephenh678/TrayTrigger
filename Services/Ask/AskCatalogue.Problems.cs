@@ -212,7 +212,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A problem a setting fixes answers as that setting's own card does, however it was asked (docs/search-standard.md):
-    /// Show setting on Enter, how it is now, Turn on or off, and its Help as Show more.
+    /// Show setting on Enter, how it is now, its switch, and its Help as Show more.
     /// </summary>
     private static void OfferSetting(AskReply r, IAskHost host, string label, string topicId, string heading = "")
     {
@@ -224,7 +224,7 @@ internal static partial class AskCatalogue
             if (StateOf(c, on) == "on" && r.Title.StartsWith("Turn on ", StringComparison.Ordinal)) r.Title = r.Title["Turn on ".Length..] + " is already on";
             else r.Line($"It is {StateOf(c, on)} now.", AskTone.Muted);
         }
-        if (c != null) TurnButton(r, c);
+        if (c != null) SwitchFor(r, c, host);
         if (c != null && c.HelpTopic.Length > 0) HelpLink(r, host, c);
         else HelpAt(r, host, topicId, heading);
     }

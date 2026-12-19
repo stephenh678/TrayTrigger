@@ -461,6 +461,15 @@
             </Style.Triggers>
         </Style>
 
+        <!-- A key on a key pill: Settings' shortcut list and the searches' key hints under the box. -->
+        <Style x:Key="KeyPill" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
+        </Style>
+
         <!-- Segmented Tab Button: for pill/segmented switchers (System page's Specs/Tweaks
              tabs, library view-mode switcher). Bind Tag to a bool indicating "this segment is
              active". Background/Foreground are driven by MultiBinding converters (not XAML

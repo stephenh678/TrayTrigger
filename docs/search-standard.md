@@ -9,6 +9,16 @@ reply rules" (2026-12-15).
 
 - **One drawer:** Smart Search's panel, the same look, size and keys for both; the box at the bottom, the results above
   it under group headings, each with its kind's icon (`GlobalSearch.GlyphOf`). *(test: `SearchParityGuardTests`)*
+- **The drawer's parts** (agreed 2026-12-19, from the mockups): each result is a bordered row with a chevron
+  (`SearchRowTemplate`, a reply's game rows too); above the box, filter chips on one line (All, Games, Tools, Settings, Help, with counts,
+  `SearchDrawer.FillChips`, `ChipOf`), outlined in the game chip's look (`SearchChipButton`), shown once the results fall
+  under more than one, a click listing only that chip's; Games is games and a game's answers or commands, Tools is tools,
+  Settings is Settings, System, About, a setting's answer and other commands, Help is Help, and the rest (Activity,
+  Play Stats, pages, records) only under All; under the box the keys as key pills (`SearchDrawer.FillKeys`, Settings' shortcut look). Smart Search adds,
+  under the chips, a chip for the game "this game" means and why ("Modern Warfare 4 · Showcase") and one for what
+  "it" means, each with an x that forgets it until the panel next opens; and under its title a green shield with
+  "Runs on this PC. Answers come only from Help and your own records, never made up."
+
 - **They find the same things:** Smart Search lists every group Search everything does (Games, Tools, Settings,
   System, About, Help, Activity, Play Stats) after its own lines, from the same code (`GlobalSearch.Find`). A change to
   what Search everything finds is a change to Smart Search too. *(test: `SearchParityGuardTests`)*
@@ -84,14 +94,21 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    Change, Switch to *choice*, Run *tool*, Play, Undo, Cancel. A few more are allowed where nothing above says it (Play
    Without Changes, Put back now, What it changed, Suspend, Resume, Check for a new driver, Check for Updates, Verify
    files, Follow its profile); a new one is added to the test's list and here.
-8. **A setting's card is the same however it is asked** ("power throttling", "is it on?", "enable it" while on): Show
-   setting, then Turn on or Turn off (the other way from now), then Show more when Help has its page (rule 10). A
+8. **A setting acts in Smart Search as it does on its page** (agreed 2026-12-19): named and set as the page shows it
+   ("Disable Mouse Acceleration ... is on", never a "Disable" turned round), changed at once with no confirm card and no
+   Undo, as the page's switch or list does. **Its card is the same however it is asked** ("power throttling", "is it
+   on?", "enable it" while on, "power throttling off"): Show setting, the page's On/Off switch top right
+   (`AskReply.Switch`, the ToggleSwitch look), then Show more when Help has its page (rule 10). A click on the switch
+   changes it and draws the card again in its place ("... is now off"), the switch there to flip it back. A card left in the thread reads its setting again when the panel opens or takes focus (`AskSwitch.Read`), so it follows a change made on the page; a command
+   with an on or off ("hags off") makes the change on Enter, its reply that same card. Only what isn't a setting and
+   its page confirms (closing or removing a game, a button that adds or deletes) still asks first. A
    choice's card lists its choices, and offers the others as buttons: the one other as its own button, two or more
-   behind **Change**, which shows them (Switch to Optimized) in the reply's place. A list longer than three (fonts, a
+   behind **Change**, which shows them (Switch to Optimized) in the reply's place; a pick is made at once. A list longer than three (fonts, a
    run of sizes, CPU cores, which depend on the processor) is chosen by typing or on its page. A game's settings
    (profile, HDR, DLSS Override) follow the same rule, and so does a problem a setting fixes ("notifications pop up"
-   offers Do Not Disturb's Turn on). Guarded by `SettingCards_OfferShowTurnAndHelp_AlikeEveryWay` and
-   `GameSettings_OfferTheirChoicesAndHelp`.
+   offers Do Not Disturb's switch). Guarded by `SettingCards_OfferShowSwitchAndHelp_AlikeEveryWay`,
+   `GameSettings_OfferTheirChoicesAndHelp`, `GameSettings_ChangeAtOnce_AsTheirPageDoes` and
+   `SystemTweaks_ChangeAtOnce_NamedAsOnTheirPage`.
 9. **"Also:" items say their kind**, each a button, the kind muted after the name: "Glossary · Help", "Enable HDR ·
    setting". Never in brackets: a name can end in its own ("Enable Auto HDR (profile) · Help").
 10. **Help in the chat first, everywhere.** A reply that leads to Help (a setting's card, a problem's advice) offers
@@ -120,5 +137,5 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
     (anti-cheat, size, not played in N months, a description), or with no games, keeps Open Library. Guarded by
     `ListsOfYourGames_AreRowsThatOpenGameDetails` and `ListsThatAreFilters_ShowTheSameGamesInTheLibrary`.
 
-- **Undo** stays until the next reply.
+- **Undo** stays until the next reply; a setting has none, its switch or choices change it back (rule 8).
 - **Exception:** "What can I ask?" may be long, its examples each a button that types the question into the box.
