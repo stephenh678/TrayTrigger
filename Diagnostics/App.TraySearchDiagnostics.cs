@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace TrayTrigger;
@@ -78,7 +79,135 @@ public partial class App
             RunTraySearchTest(e.Args[i + 1]);
             return true;
         }
+
+        if (e.Args[i].Equals("--test-tray-fit", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+        {
+            RunTrayFitTest(e.Args[i + 1], i + 2 < e.Args.Length ? e.Args[i + 2] : null);
+            return true;
+        }
         return false;
+    }
+
+    /// <summary>
+    /// --test-tray-fit &lt;out.txt&gt; [out.png]: opens the real tray menu (through the hotkey's handler, so where a
+    /// right-click opens it) with every game listed flat and up to 20 recent games, so it is taller than most screens,
+    /// and checks that it stays on the screen, its rows scroll, and Exit TrayTrigger stays in view below them and is
+    /// reached and pressed from the keyboard (its exit swapped for a recorder). Nothing is saved.
+    /// </summary>
+    private void RunTrayFitTest(string outPath, string? pngPath)
+    {
+        _skipSettingsSaveOnExit = true;
+        if (_trayIcon == null) InitializeTrayIcon();
+        _mainViewModel.Settings.GroupTrayMenuByCategory = false;
+        _mainViewModel.Settings.ShowRecentInTray = true;
+        _mainViewModel.Settings.MaxRecentInTray = 20;
+        UpdateTrayContextMenu();
+        var menu = _trayIcon.ContextMenu as Views.TrayContextMenu ?? throw new Exception("The tray menu is not a TrayContextMenu.");
+        var report = new StringBuilder();
+        void Check(string what, bool ok, string detail = "") =>
+            report.AppendLine($"{(ok ? "PASS" : "FAIL")}  {what}{(detail.Length > 0 ? "  (" + detail + ")" : "")}");
+
+        var exit = (menu.Footer as Panel)?.Children.OfType<Views.TrayFooterMenuItem>().FirstOrDefault();
+        Check("Exit TrayTrigger is in the footer, not among the scrolling rows",
+            exit != null && (exit.Header as string) == "Exit TrayTrigger"
+            && !menu.Items.OfType<MenuItem>().Any(m => (m.Header as string) == "Exit TrayTrigger"));
+        var settingsRow = menu.Items.OfType<MenuItem>().LastOrDefault(m => (m.Header as string) == "Settings");
+        string? exited = null;
+
+        OnTrayMenuHotkeyTriggered();
+        var steps = new Queue<Action>();
+        steps.Enqueue(() =>
+        {
+            Check("the menu opens", menu.IsOpen);
+            Check("the menu's height cap is the screen's", menu.Resources["MenuMaxHeight"] is double cap && Math.Abs(cap - TrayMenuMaxHeight()) < 0.5,
+                $"cap {menu.Resources["MenuMaxHeight"]}, work area {SystemParameters.WorkArea.Height:0}");
+            CheckInView("at full height");
+            SaveMenuPicture("");
+            // A short screen: the rows have to scroll, and Exit must stay in view.
+            menu.Resources["MenuMaxHeight"] = 360.0;
+        });
+        steps.Enqueue(() =>
+        {
+            var viewer = FindVisualChild<ScrollViewer>(menu);
+            Check("on a short screen the rows scroll", viewer != null && viewer.ScrollableHeight > 0,
+                $"{menu.Items.Count} rows, scrollable {viewer?.ScrollableHeight:0}, menu {menu.ActualHeight:0} tall");
+            CheckInView("on a short screen");
+            SaveMenuPicture("-short");
+            settingsRow?.Focus();
+        });
+
+        void CheckInView(string when)
+        {
+            // In screen units: the menu's corner sits on the tray icon, so its bottom is over the taskbar, as ever.
+            var dpi = VisualTreeHelper.GetDpi(menu);
+            double Y(Visual v, double y) => v.PointToScreen(new Point(0, y)).Y / dpi.DpiScaleY;
+            double top = Y(menu, 0), bottom = Y(menu, menu.ActualHeight), screen = SystemParameters.PrimaryScreenHeight;
+            Check($"the menu is on the screen {when}", top >= -1 && bottom <= screen + 1,
+                $"menu {top:0}-{bottom:0} ({menu.ActualHeight:0} tall), screen 0-{screen:0}");
+            if (exit == null) return;
+            double exitTop = Y(exit, 0), exitBottom = Y(exit, exit.ActualHeight);
+            Check($"Exit TrayTrigger is in view at the bottom {when}", exit.IsVisible && exitTop >= top && exitBottom <= bottom + 1 && bottom - exitBottom < 16,
+                $"exit {exitTop:0}-{exitBottom:0}");
+        }
+
+        void SaveMenuPicture(string suffix)
+        {
+            if (pngPath == null) return;
+            var dpi = VisualTreeHelper.GetDpi(menu);
+            var rtb = new RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(menu.ActualHeight * dpi.DpiScaleY),
+                dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+            rtb.Render(menu);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(rtb));
+            using var file = File.Create(Path.ChangeExtension(pngPath, null) + suffix + ".png");
+            encoder.Save(file);
+        }
+        steps.Enqueue(() => SendTestKey(Key.Down));
+        steps.Enqueue(() =>
+        {
+            Check("Down from Settings reaches Exit TrayTrigger", Keyboard.FocusedElement == exit && exit!.IsHighlighted,
+                $"focused: {(Keyboard.FocusedElement as MenuItem)?.Header ?? Keyboard.FocusedElement?.GetType().Name}");
+            SendTestKey(Key.Up);
+        });
+        steps.Enqueue(() =>
+        {
+            Check("Up from Exit TrayTrigger goes back to Settings", Keyboard.FocusedElement == settingsRow && !exit!.IsHighlighted,
+                $"focused: {(Keyboard.FocusedElement as MenuItem)?.Header ?? Keyboard.FocusedElement?.GetType().Name}");
+            exit!.Command = new ViewModels.RelayCommand(() => exited = "pressed");
+            exit.Focus();
+        });
+        steps.Enqueue(() => SendTestKey(Key.Enter));
+        steps.Enqueue(() =>
+            Check("Enter on Exit TrayTrigger presses it and closes the menu", exited != null && !menu.IsOpen,
+                $"pressed: {exited ?? "no"}, open: {menu.IsOpen}"));
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        timer.Tick += (_, _) =>
+        {
+            if (steps.Count == 0)
+            {
+                timer.Stop();
+                menu.IsOpen = false;
+                File.WriteAllText(outPath, report.ToString());
+                Console.WriteLine(report.ToString());
+                ExitApplication();
+                return;
+            }
+            try { steps.Dequeue()(); }
+            catch (Exception ex) { report.AppendLine("ERROR " + ex.Message); }
+        };
+        timer.Start();
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int c = 0; c < VisualTreeHelper.GetChildrenCount(parent); c++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, c);
+            if (child is T found) return found;
+            if (FindVisualChild<T>(child) is { } deeper) return deeper;
+        }
+        return null;
     }
 
     private static TextBox? FindTraySearchBox(ContextMenu menu) =>
@@ -181,7 +310,10 @@ public partial class App
         steps.Enqueue(() => Type("zzqq"));
         steps.Enqueue(() =>
         {
-            Check("no match shows one disabled row", menu.Items.OfType<MenuItem>().Any(m => m.IsVisible && (m.Header as string) == "No games match"));
+            // No game matches: the one row left searches everything for the words (Smart Search when it is on).
+            var left = menu.Items.OfType<MenuItem>().Skip(1).TakeWhile(m => (m.Header as string) != "Library").Where(m => m.IsVisible).Select(m => m.Header as string).ToList();
+            Check("no match leaves only the row that searches everything", left.Count == 1 && left[0]?.EndsWith("\u201Czzqq\u201D") == true,
+                $"visible: {string.Join(" | ", left)}");
             Keyboard.Focus(box);
             SendTestKey(Key.Escape);
         });

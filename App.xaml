@@ -1198,6 +1198,29 @@
             </Setter>
         </Style>
 
+        <!-- The tray menu: the same look, as tall as the screen allows (App.Tray sets MenuMaxHeight on the menu from the
+             screen's work area), with its Footer (Exit TrayTrigger) below the rows and outside their scrolling. -->
+        <Style x:Key="TrayContextMenuStyle" TargetType="views:TrayContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="views:TrayContextMenu">
+                        <views:FloatingSurface Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource RadiusCard}" Padding="{TemplateBinding Padding}"
+                                MinWidth="{TemplateBinding MinWidth}">
+                            <DockPanel MaxHeight="{DynamicResource MenuMaxHeight}" LastChildFill="True">
+                                <ContentPresenter DockPanel.Dock="Bottom" Content="{TemplateBinding Footer}"/>
+                                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel IsItemsHost="True"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </views:FloatingSurface>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Tooltips: dark, like the context menus, instead of the stock light Windows box. Many
              are full sentences, so they wrap at MaxWidth. The TextBlock style inside the
              presenter reaches the TextBlock WPF generates for a plain string tooltip, and leaves

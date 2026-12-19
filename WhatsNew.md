@@ -12,6 +12,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
 - **When you play** - Play Stats now says which days and time of day you play most.
 - **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.
+- **The tray menu fits your screen** - it grows with your games up to the screen's height, and Exit TrayTrigger stays at the bottom.
 - **Fixes** - A game run as administrator or with anti-cheat keeps its profile until it closes, Steam games on a sleeping drive no longer show as uninstalled, and a restored backup shows its theme and text size at once.
 
 ## 2.2.0
