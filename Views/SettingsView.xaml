@@ -281,7 +281,7 @@
                                 <CheckBox Content="Learn and suggest"
                                           IsChecked="{Binding AskLearning}"
                                           Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}" Margin="24,12,0,0"/>
-                                <TextBlock Style="{StaticResource HintText}" Text="When you pick a line that wasn't first, Smart Search puts it first for those words next time; lines that change a game or Windows still ask first. A dot on the Search button after you play, or when a new problem is recorded, puts a question like &#x201C;is my PC back to normal&#x201D; one click away: never more than one dot, and never a pop-up. Wordings Smart Search didn't understand are listed in ask-not-understood.txt in TrayTrigger's data folder, to send in feedback if you choose. All of it stays on this PC; nothing is sent by itself."
+                                <TextBlock Style="{StaticResource HintText}" Text="When you pick a line that wasn't first, Smart Search puts it first for those words next time; lines that change a game or Windows still ask first. Wordings Smart Search didn't understand are listed in ask-not-understood.txt in TrayTrigger's data folder, to send in feedback if you choose. All of it stays on this PC; nothing is sent by itself."
                                            Margin="48,3,0,0"/>
                                 <TextBlock Style="{StaticResource HintText}" Text="{Binding AskLearnedSummary}" Margin="48,6,0,0"/>
                                 <ItemsControl ItemsSource="{Binding AskLearnedPhrases}" Margin="48,4,0,0"

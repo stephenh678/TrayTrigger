@@ -26,7 +26,8 @@ internal static class RecentSearches
         GlobalHitKind.Setting or GlobalHitKind.System or GlobalHitKind.About =>
             new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = hit.Title, Title = hit.Title },
         GlobalHitKind.Help when hit.Target is string topicId => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = topicId, Title = hit.Title },
-        GlobalHitKind.Activity => new RecentSearchChoice { Kind = hit.Kind.ToString(), Title = hit.Title },
+        // The page, whichever entry the row showed: it comes back as the page.
+        GlobalHitKind.Activity => new RecentSearchChoice { Kind = hit.Kind.ToString(), Title = "Activity & History" },
         GlobalHitKind.PlayStats => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = hit.Target as string ?? string.Empty, Title = hit.Title },
         _ => null,
     };

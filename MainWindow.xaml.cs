@@ -617,7 +617,7 @@ public partial class MainWindow : Window
         settings: SettingsPage.CardsPanel,
         system: SystemPage.CardsPanel,
         about: AboutPage.CardsPanel,
-        activityMatches: _viewModel.ActivityVM.CountMatches(query),
+        activity: _viewModel.ActivityVM.Match(query),
         playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)),
         help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))));
 

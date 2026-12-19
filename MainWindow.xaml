@@ -295,10 +295,7 @@
                                 Style="{StaticResource SidebarNavButton}" Margin="0,0,0,6">
                             <DockPanel LastChildFill="True" VerticalAlignment="Center">
                                 <Grid Width="26" Height="20" DockPanel.Dock="Left">
-                                    <views:SearchGlyph x:Name="SearchNavGlyph" TextElement.FontSize="{DynamicResource FontSizeTitle}"/>
-                                    <Ellipse x:Name="AskNoteDot" Width="8" Height="8" Fill="{DynamicResource BrushAccent}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                             Margin="0,-2,-1,0" Visibility="Collapsed" IsHitTestVisible="False"/>
-                                </Grid>
+                                    <views:SearchGlyph x:Name="SearchNavGlyph" TextElement.FontSize="{DynamicResource FontSizeTitle}"/>                                </Grid>
                                 <TextBlock x:Name="SearchNavLabel" Text="Search" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">

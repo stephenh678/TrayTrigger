@@ -54,12 +54,6 @@ public partial class MainWindow
 
         _ = LoadAskPcAsync();
         UpdateAskButton();
-        if (ActivityService.Current is { } activity)
-            activity.Recorded += entry => Dispatcher.BeginInvoke(() =>
-            {
-                if (entry.Level is ActivityLevel.Problem or ActivityLevel.Critical) ShowAskNote("any problems today");
-                else if (entry.GroupKey.StartsWith("played|", StringComparison.Ordinal)) ShowAskNote("is my pc back to normal");
-            });
         _viewModel.SettingsVM.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(SettingsViewModel.AskEnabled))
@@ -83,7 +77,6 @@ public partial class MainWindow
         SearchNavGlyph.ShowBolt = ask;
         AutomationProperties.SetName(SearchNavButton, ask ? "Smart Search" : "Search");
         SearchNavButton.ToolTip = ask ? "Smart Search (Ctrl+K)" : "Search everything (Ctrl+K)";
-        if (!ask) { AskNoteDot.Visibility = Visibility.Collapsed; _askNoteText = string.Empty; }
     }
 
     /// <summary>Opens Ask, or Search everything while Ask is off or in Fullscreen mode (Smart Search is the desktop's).</summary>
@@ -95,11 +88,6 @@ public partial class MainWindow
             return;
         }
         if (SearchOverlay.IsOpen) SearchOverlay.Close(restoreFocus: false);
-        // A note waiting on the button: the question it was about is typed in, ready for Enter.
-        if (text == null && AskNoteDot.Visibility == Visibility.Visible && _askNoteText.Length > 0) text = _askNoteText + " ";
-        AskNoteDot.Visibility = Visibility.Collapsed;
-        _askNoteText = string.Empty;
-        UpdateAskButton();
         AskPanel.Open(text);
     }
 
@@ -168,22 +156,6 @@ public partial class MainWindow
     }
 
     internal const string AskMissesFile = "ask-not-understood.txt";
-
-    private string _askNoteText = string.Empty;
-
-    /// <summary>
-    /// A note on the Search button (the dot) after a game ends or a new problem is recorded: at most one, and only with
-    /// Smart Search and Learn and suggest on. Opening it then has the question typed in. A problem's note isn't replaced by a game's.
-    /// </summary>
-    internal void ShowAskNote(string question)
-    {
-        if (!AskIsOn || !_viewModel.Settings.AskLearning || AskPanel.IsOpen) return;
-        if (AskNoteDot.Visibility == Visibility.Visible && _askNoteText.StartsWith("any problems", StringComparison.Ordinal)) return;
-        _askNoteText = question;
-        AskNoteDot.Visibility = Visibility.Visible;
-        SearchNavButton.ToolTip = question.StartsWith("any problems", StringComparison.Ordinal)
-            ? "Smart Search (Ctrl+K) · a new problem was recorded" : "Smart Search (Ctrl+K) · ask whether your PC is back to normal";
-    }
 
     // ---- the models ----
 

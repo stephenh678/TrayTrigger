@@ -74,10 +74,9 @@ Each line says what Enter does:
 
 ## Learning and suggestions
 
-**Learn and suggest** is one switch for three things, all kept on this PC:
+**Learn and suggest** is one switch for two things, all kept on this PC:
 
 - **Your words:** when you pick a line that wasn't first, or take one from **Did you mean**, Smart Search puts it first for those words next time. An answer or a page is learned from one pick. A line that runs straight away, such as starting a game, comes first as **Did you mean** after one pick and only runs on Enter once you've picked it twice, so one misclick isn't learned. Pressing **Undo** on a change you just picked also forgets the words. Words you taught it with a game in them work for your other games too: after "fire up rdr2" means Play, "fire up the witcher" is offered as **Did you mean** Play The Witcher 3. It never learns a line that asks first, so learned words can't change Windows on one Enter. The words it has learned are listed under the setting, and you can forget any of them, or all.
-- **A dot on the Search button:** after you finish playing, or when a new problem is recorded, so a question like "is my PC back to normal" is one click away. Never more than one, and never a pop-up.
 - **What Smart Search didn't understand:** wordings that found nothing are added to ask-not-understood.txt in TrayTrigger's data folder. Nothing is sent by itself; you can attach it to feedback if you choose.
 
 Smart Search also counts which lines you use, so a line you pick often comes a little higher. A better match always comes first.

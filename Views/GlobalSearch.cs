@@ -17,6 +17,9 @@ internal sealed record GlobalHit(GlobalHitKind Kind, string Title, string Detail
 /// <summary>A heading and the lines under it.</summary>
 internal sealed record GlobalGroup(string Name, IReadOnlyList<GlobalHit> Hits);
 
+/// <summary>The Activity & History entries with every word typed: how many, and the newest of them.</summary>
+internal sealed record ActivityMatch(int Count, string Newest, DateTime NewestUtc);
+
 /// <summary>
 /// The window's search (Ctrl+K): games, tools, the cards of Settings, System and About, and Help's pages, in that order,
 /// plus one line for Activity and Play Stats' page or games. Each group has its own cap, so a settings card never pushes a game down the
@@ -66,7 +69,7 @@ internal static class GlobalSearch
         Panel? settings,
         Panel? system,
         Panel? about,
-        int activityMatches,
+        ActivityMatch? activity,
         IEnumerable<NamedItem>? playStatsGames = null,
         IEnumerable<NamedItem>? help = null)
     {
@@ -101,13 +104,15 @@ internal static class GlobalSearch
         if (helpHits.Count > 0)
             groups.Add(new GlobalGroup("Help", helpHits.Take(MaxHelp).Select(i => new GlobalHit(GlobalHitKind.Help, i.Name, "Help · " + i.Detail, string.Empty, i.Target)).ToList()));
 
-        // Activity & History: the page, for words about it, as Play Stats has; else its entries with the words, filtered to them.
+        // Activity & History: the page, for words about it, as Play Stats has; else the newest entry with the words, and when,
+        // which is often the whole answer ("when did HDR last go on?"). It opens the page filtered to every entry with them.
         if (CardSearch.Matches(ActivityWords, terms))
             groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", "What TrayTrigger changed, and when", string.Empty, null)]));
-        else if (activityMatches > 0)
+        else if (activity is { Count: > 0 } found)
         {
-            string entries = activityMatches == 1 ? "1 entry" : $"{activityMatches} entries";
-            groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", $"{entries} matching “{typed}”", string.Empty, typed)]));
+            string when = ViewModels.ActivityViewModel.FormatWhen(found.NewestUtc, DateTime.Now);
+            string more = found.Count == 1 ? string.Empty : $" · and {found.Count - 1} more";
+            groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, found.Newest, $"Activity & History · {when}{more}", string.Empty, typed)]));
         }
 
         // Play Stats: the page, for words about it; a game with time recorded, by its name alone, opens on that game's All Time.
