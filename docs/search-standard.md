@@ -53,6 +53,13 @@ reply rules" (2026-12-15).
   (pokemon, baldurs, spiderman, dark souls 3), one word can be a name's initials (rdr2, gta) as Smart Search reads
   them, and a word of five letters or more one typo off counts only when nothing matches as typed.
   *(test: `TraySearchTests`, `GlobalSearchTests`, `SearchQueryTests`)*
+- **A typo is fixed before both searches the same way** (agreed 2026-12-19, `AskSpelling`, through
+  `MainWindow.SpellSearch`): toward TrayTrigger's own words only (games, tools, settings, pages, Help, Smart Search's
+  words), never a dictionary. A known word, a word that starts a known one (still being typed), a word of three letters or
+  fewer, or with a digit or an apostrophe is never touched; four letters: two swapped; five or more: one typo; two words
+  equally close: no guess. The drawer says "Showing results for …" above the results, with a button that searches as
+  typed; fixed words that find nothing fall back to the words as typed. Check with `--test-spelling <in.txt> <out.tsv>`.
+  *(test: `AskSpellingTests`)*
 - **One search for Settings, System and About:** those pages have no search box of their own; Search everything and
   Smart Search find their cards, and Ctrl+F there opens the search. Only Library, Tools and Activity have a box, a
   filter, which keeps what has every word somewhere in it, as every search matches (`TraySearch.HasEveryWord`).

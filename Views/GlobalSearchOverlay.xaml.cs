@@ -33,6 +33,10 @@ public partial class GlobalSearchOverlay : UserControl
     private string? _group;
 
     internal Func<string, IReadOnlyList<GlobalGroup>>? Search { get; set; }
+    /// <summary>The words with a typo fixed, or null when none needed fixing.</summary>
+    internal Func<string, string?>? Spell { get; set; }
+    /// <summary>Words searched as typed after "Search for …": not fixed again until they change.</summary>
+    private string? _asTyped;
     internal Action<GlobalHit, string>? Chosen { get; set; }
     /// <summary>What the empty box lists: the results chosen last, in a group of their own.</summary>
     internal Func<IReadOnlyList<GlobalGroup>>? Recent { get; set; }
@@ -141,7 +145,10 @@ public partial class GlobalSearchOverlay : UserControl
         string query = Box.Text.Trim();
         bool recent = query.Length == 0;
         _recentShown = recent;
-        var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(query) ?? [];
+        string? spelled = recent || query == _asTyped ? null : Spell?.Invoke(query);
+        var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(spelled ?? query) ?? [];
+        // The fixed words find nothing: the words as typed, as before.
+        if (spelled != null && groups.Count == 0) { spelled = null; groups = Search?.Invoke(query) ?? []; }
         // The chips: All, then each section heading, with how many; a chosen one lists only the rows under it.
         List<string> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => g.Name)).ToList();
         _group = SearchDrawer.FillChips(FilterChips, chips, _group, picked =>
@@ -162,6 +169,12 @@ public partial class GlobalSearchOverlay : UserControl
 
         Message.Visibility = Visibility.Collapsed;
         ResultsScroll.Visibility = Visibility.Visible;
+        if (spelled != null) ResultsList.Children.Add(SearchDrawer.SpellingNote(spelled, query, () =>
+        {
+            _asTyped = query;
+            Refresh();
+            Box.Focus();
+        }));
         foreach (var group in groups)
         {
             if (_group != null && group.Name != _group) continue;

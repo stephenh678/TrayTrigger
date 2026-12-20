@@ -98,18 +98,87 @@ public partial class MainWindow
     private void PrepareAsk()
     {
         RealizeSearchPages();
-        if (_askHost == null)
-        {
-            _askHost = new AskWindowHost(this);
-            _askEngine = new AskEngine(_askHost);
-            _askEngine.ActedOn = RememberAskSubject;
-            AskPanel.Engine = _askEngine;
-        }
-        _askHost.Refresh();
+        EnsureAskHost();
+        _askHost!.Refresh();
         _askEngine!.Reload();
+        _spellKey = string.Empty;
         LoadSearchData();
         UpdateAskContext(_askEngine.Context);
         TryLoadAskModel();
+    }
+
+    private void EnsureAskHost()
+    {
+        if (_askHost != null) return;
+        _askHost = new AskWindowHost(this);
+        _askEngine = new AskEngine(_askHost);
+        _askEngine.ActedOn = RememberAskSubject;
+        AskPanel.Engine = _askEngine;
+    }
+
+    private HashSet<string> _spellWords = [];
+    private string _spellKey = string.Empty;
+
+    /// <summary>
+    /// The words typed with a typo fixed, toward TrayTrigger's own words (<see cref="AskSpelling"/>), for both
+    /// searches; null when nothing needed fixing. The words are read again when the games, tools, settings or pages change.
+    /// </summary>
+    internal string? SpellSearch(string text)
+    {
+        try
+        {
+            if (_askHost == null)
+            {
+                RealizeSearchPages();
+                EnsureAskHost();
+                _askHost!.Refresh();
+            }
+            var host = _askHost!;
+            string key = $"{host.Games.Count}|{host.Tools.Count}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}";
+            if (key != _spellKey)
+            {
+                _spellWords = AskSpelling.Known(SpellingTexts(host));
+                _spellKey = key;
+            }
+            return AskSpelling.Correct(text, _spellWords);
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Swallowed("Ask", ex, "fixing a typo");
+            return null;
+        }
+    }
+
+    private IEnumerable<string?> SpellingTexts(IAskHost host)
+    {
+        foreach (var g in host.Games) yield return g.Name;
+        foreach (var t in host.Tools) yield return t.Name;
+        foreach (var c in host.Controls)
+        {
+            yield return c.Label;
+            yield return c.Card;
+            foreach (var a in c.Aliases) yield return a;
+            foreach (var o in c.Options) yield return o;
+        }
+        foreach (var p in host.Places)
+        {
+            yield return p.Title;
+            yield return p.Words;
+            yield return p.Detail;
+        }
+        foreach (var h in host.Help)
+        {
+            yield return h.TopicTitle;
+            yield return h.Heading;
+            yield return h.Text;
+        }
+        if (_askEngine != null)
+            foreach (var command in _askEngine.Commands)
+                foreach (var w in command.Words.Concat(command.Also).Concat(command.Values)) yield return w;
+        foreach (var (from, to) in AskText.Words) { yield return from; yield return to; }
+        foreach (var (from, to) in AskText.Phrases) { yield return from; yield return to; }
+        yield return GlobalSearch.ActivityWords;
+        yield return GlobalSearch.PlayStatsWords;
     }
 
     private void UpdateAskContext(AskContext context)

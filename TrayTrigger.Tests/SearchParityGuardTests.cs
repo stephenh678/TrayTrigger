@@ -27,6 +27,7 @@ public class SearchParityGuardTests
         ["Acted"] = "Acted",
         ["Forget"] = "Forget",
         ["SaveSettings"] = "SaveSettings", // the drawer's width, one for both drawers
+        ["Spell"] = "Spell",            // the typo fix, MainWindow.SpellSearch for both
     };
 
     /// <summary>Each key Search everything's box handles, and Smart Search's answer (it handles more: Tab, ↑ into replies).</summary>

@@ -2394,6 +2394,30 @@ public partial class App
                 return;
             }
 
+            // --test-spelling <in.txt> <out.tsv>: each line of in.txt as typed, and what the typo fix makes of it with this PC's
+            // own words (games, tools, settings, Help), so a word fixed that shouldn't be is seen before a release.
+            if (e.Args[i].Equals("--test-spelling", StringComparison.OrdinalIgnoreCase) && i + 2 < e.Args.Length)
+            {
+                string input = e.Args[i + 1], output = e.Args[i + 2];
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.Settings.AskEnabled = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.ShowInTaskbar = false;
+                _mainWindow.ShowActivated = false;
+                _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _mainWindow.Left = -32000;
+                _mainWindow.Top = -32000;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                var tweaks = _mainViewModel.SystemVM.LoadTweaksAsync();
+                for (int wait = 0; wait < 100 && !tweaks.IsCompleted; wait++) PumpDispatcher(TimeSpan.FromMilliseconds(100));
+                var lines = File.ReadAllLines(input).Where(l => l.Trim().Length > 0)
+                    .Select(l => l + "\t" + (_mainWindow.SpellSearch(l) ?? "-"));
+                File.WriteAllLines(output, lines);
+                ExitApplication();
+                return;
+            }
+
             // --screenshot-ask <out-prefix> <text> [text...]: Ask TrayTrigger open over the Library (turned on for this run
             // only) with each text typed; <prefix>-N.png for each, and <prefix>.txt listing every line offered. A text ending
             // in "!" also presses Enter - only when the top line is an answer or a confirm card, which change nothing.

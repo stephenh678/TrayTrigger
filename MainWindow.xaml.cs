@@ -50,6 +50,8 @@ public partial class MainWindow : Window
         _viewModel.ShowSettingsCardRequested += ShowSettingsCard;
         _viewModel.ShowSystemCardRequested += ShowSystemCard;
         SearchOverlay.Search = RunGlobalSearch;
+        SearchOverlay.Spell = SpellSearch;
+        AskPanel.Spell = SpellSearch;
         SearchOverlay.Chosen = ChooseGlobalHit;
         SearchOverlay.Recent = RecentGlobalGroups;
         SearchOverlay.ClearRecent = ClearRecentSearches;

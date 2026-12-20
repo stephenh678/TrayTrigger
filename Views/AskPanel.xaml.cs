@@ -65,6 +65,10 @@ public partial class AskPanel : UserControl
     internal Action<GlobalHit>? Forget { get; set; }
     /// <summary>While Smart Search's models load: what shows in place of lines ("Getting ready..."). Null once they are ready: Smart Search never answers without them.</summary>
     internal Func<string?>? NotReady { get; set; }
+    /// <summary>The words with a typo fixed, or null when none needed fixing.</summary>
+    internal Func<string, string?>? Spell { get; set; }
+    /// <summary>Words searched as typed after "Search for …": not fixed again until they change.</summary>
+    private string? _asTyped;
 
     public AskPanel()
     {
@@ -76,7 +80,7 @@ public partial class AskPanel : UserControl
         // Typing while on a link goes on in the box.
         Thread.PreviewTextInput += (_, e) =>
         {
-            if (Keyboard.FocusedElement is not Hyperlink || e.Text.Length == 0) return;
+            if (!IsThreadStop(Keyboard.FocusedElement) || e.Text.Length == 0) return;
             Box.Focus();
             Box.Text += e.Text;
             Box.CaretIndex = Box.Text.Length;
@@ -185,10 +189,10 @@ public partial class AskPanel : UserControl
         OnBoxKeyDown(Box, Press(Box, Key.Up));
         static string Text(Hyperlink l) => string.Concat(l.Inlines.OfType<Run>().Select(r => r.Text));
         string up = Keyboard.FocusedElement is Hyperlink h ? "link '" + Text(h) + "'" : Keyboard.FocusedElement?.GetType().Name ?? "nothing";
-        int links = Links().Count;
+        int links = Stops().OfType<Hyperlink>().Count();
         if (Keyboard.FocusedElement is Hyperlink) OnThreadKeyDown(Thread, Press((IInputElement)Keyboard.FocusedElement, Key.Down));
         string down = ReferenceEquals(Keyboard.FocusedElement, Box) ? "box" : Keyboard.FocusedElement?.GetType().Name ?? "nothing";
-        string all = string.Join(" | ", Links().Select(Text));
+        string all = string.Join(" | ", Stops().OfType<Hyperlink>().Select(Text));
         return $"links={links} up→{up} down→{down} offer={_offer?.Label ?? "none"} [{all}]";
     }
 #endif
@@ -236,7 +240,18 @@ public partial class AskPanel : UserControl
         List<AskItem> items;
         int own = 0;
         // Smart Search's own lines, a few; then everything Search everything finds, in the order the engine put them.
-        try { items = Engine.Ask(text).Where(i => i.Tier == AskTier.Find || own++ < MaxLines).ToList(); }
+        string? spelled = text.Trim() == _asTyped ? null : Spell?.Invoke(text);
+        try
+        {
+            items = Engine.Ask(spelled ?? text).Where(i => i.Tier == AskTier.Find || own++ < MaxLines).ToList();
+            // The fixed words find nothing: the words as typed, as before.
+            if (spelled != null && items.Count == 0)
+            {
+                spelled = null;
+                own = 0;
+                items = Engine.Ask(text).Where(i => i.Tier == AskTier.Find || own++ < MaxLines).ToList();
+            }
+        }
         catch (Exception ex)
         {
             LoggingService.Swallowed("Ask", ex, "listing lines");
@@ -260,6 +275,12 @@ public partial class AskPanel : UserControl
         if (_group != null) items = items.Where(i => i.Group == _group).ToList();
 
         ResultsScroll.Visibility = Visibility.Visible;
+        if (spelled != null) ResultsList.Children.Add(SearchDrawer.SpellingNote(spelled, text, () =>
+        {
+            _asTyped = text.Trim();
+            Refresh();
+            Box.Focus();
+        }));
         string? group = null;
         foreach (var item in items)
         {
@@ -444,8 +465,8 @@ public partial class AskPanel : UserControl
             case Key.Down: Select(_selected + 1); return true;
             // No line chosen (none, or the recent picks before ↓): ↑ goes up into the replies, to what Enter would take (Show more), else their last link.
             case Key.Up when _rows.Count == 0 || _selected < 0:
-                var links = Links();
-                return FocusLink(links.LastOrDefault(l => _offer != null && ReferenceEquals(l.Tag, _offer)) ?? links.LastOrDefault());
+                var stops = Stops();
+                return FocusStop(stops.OfType<Hyperlink>().LastOrDefault(l => _offer != null && ReferenceEquals(l.Tag, _offer)) ?? stops.LastOrDefault());
             case Key.Up: Select(_selected - 1); return true;
             case Key.Tab when Ghost.Text.Length > 0 && Keyboard.Modifiers == ModifierKeys.None:
                 Box.Text = Ghost.Text + " ";
@@ -732,46 +753,67 @@ public partial class AskPanel : UserControl
         _offer = null;
     }
 
-    /// <summary>The links of the replies that can still be used, top to bottom.</summary>
-    private List<Hyperlink> Links()
+    /// <summary>What ↑ and ↓ step through in the replies, top to bottom: each card's setting switch, then its links.</summary>
+    private List<IInputElement> Stops()
     {
-        var found = new List<Hyperlink>();
+        var found = new List<IInputElement>();
         foreach (var card in Thread.Children.OfType<Border>().Where(c => c.IsEnabled && c.IsVisible))
+        {
+            foreach (var s in _switches)
+                if (ReferenceEquals(s.Card, card) && s.Toggle.IsVisible && s.Toggle.IsEnabled) found.Add(s.Toggle);
             foreach (var block in AskPageReader.Descendants(card).OfType<TextBlock>().Where(b => b.IsVisible && b.IsEnabled))
                 foreach (var link in block.Inlines.OfType<Hyperlink>())
                     if (link.IsEnabled) found.Add(link);
+        }
         return found;
     }
 
-    private bool FocusLink(Hyperlink? link)
+    private bool IsThreadStop(IInputElement? element) =>
+        element is Hyperlink || (element is CheckBox box && _switches.Any(s => ReferenceEquals(s.Toggle, box)));
+
+    private bool FocusStop(IInputElement? stop)
     {
-        if (link == null) return false;
-        (link.Parent as FrameworkElement)?.BringIntoView();
-        return link.Focus();
+        switch (stop)
+        {
+            case Hyperlink link:
+                (link.Parent as FrameworkElement)?.BringIntoView();
+                return link.Focus();
+            case CheckBox toggle:
+                toggle.BringIntoView();
+                return toggle.Focus();
+            default:
+                return false;
+        }
     }
 
     /// <summary>
-    /// On a reply's link: ↑ ← and ↓ → step through the links, past the last back to the box; Enter (A) follows it;
-    /// Esc (B) or typing goes back to the box.
+    /// On a reply's link or setting switch: ↑ ← and ↓ → step through them, past the last back to the box; Enter (A)
+    /// follows the link or flips the switch; Esc (B) or typing goes back to the box.
     /// </summary>
     private void OnThreadKeyDown(object sender, KeyEventArgs e)
     {
-        if (Keyboard.FocusedElement is not Hyperlink link) return;
-        var links = Links();
-        int at = links.IndexOf(link);
+        if (Keyboard.FocusedElement is not { } focused || !IsThreadStop(focused)) return;
+        var stops = Stops();
+        int at = stops.IndexOf(focused);
         switch (e.Key)
         {
             case Key.Up or Key.Left:
-                if (at > 0) FocusLink(links[at - 1]);
+                if (at > 0) FocusStop(stops[at - 1]);
                 e.Handled = true;
                 break;
             case Key.Down or Key.Right:
-                if (at >= 0 && at < links.Count - 1) FocusLink(links[at + 1]);
+                if (at >= 0 && at < stops.Count - 1) FocusStop(stops[at + 1]);
                 else Box.Focus();
                 e.Handled = true;
                 break;
-            case Key.Enter or Key.Space:
+            case Key.Enter or Key.Space when focused is Hyperlink link:
                 link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent, link));
+                e.Handled = true;
+                break;
+            // As a click: the switch turns, then its Click changes the setting.
+            case Key.Enter or Key.Space when focused is CheckBox toggle:
+                toggle.IsChecked = toggle.IsChecked != true;
+                toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggle));
                 e.Handled = true;
                 break;
             case Key.Escape or Key.Tab:
@@ -946,12 +988,13 @@ public partial class AskPanel : UserControl
     /// A setting changed on its page, or anywhere, since its card was drawn: the card's switch and title follow it, as
     /// the page would show it now, so a card in the thread never says what is no longer so.
     /// </summary>
-    private void ReadSwitchesAgain()
+    private void ReadSwitchesAgain(Border? except = null)
     {
         _switches.RemoveAll(s => !Thread.Children.Contains(s.Card));
-        foreach (var (_, toggle, title, flip) in _switches)
+        foreach (var (card, toggle, title, flip) in _switches)
         {
-            if (flip.Read == null) continue;
+            // The card just drawn says what its reply found; a System tweak still being written would read as before.
+            if (flip.Read == null || ReferenceEquals(card, except)) continue;
             bool now;
             try { now = flip.Read(); }
             catch (Exception ex) { LoggingService.Error("Ask", $"Reading {flip.Name} again failed: {ex.Message}", ex); continue; }
@@ -992,6 +1035,8 @@ public partial class AskPanel : UserControl
         }
         else Thread.Children.Add(card);
         while (Thread.Children.Count > 60) Thread.Children.RemoveAt(0);
+        // A change here ("hags off", or a newer card's switch): the earlier cards for it say so at once.
+        ReadSwitchesAgain(except: card);
         ScrollTo(card);
         if (reply.Then is { } then) Follow(then, card);
         return card;

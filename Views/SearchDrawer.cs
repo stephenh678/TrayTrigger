@@ -149,6 +149,28 @@ internal sealed class SearchDrawer
         }
     }
 
+    /// <summary>
+    /// Above the results when a typo was fixed: "Showing results for hags", and a button that searches the words as typed.
+    /// </summary>
+    internal static DockPanel SpellingNote(string searched, string typed, Action asTyped)
+    {
+        var line = new DockPanel { Margin = new Thickness(10, 6, 4, 4), LastChildFill = true };
+        var again = new Button { Content = $"Search for “{typed.Trim()}”", Margin = new Thickness(8, 0, 0, 0), Focusable = false, VerticalAlignment = VerticalAlignment.Center };
+        again.SetResourceReference(FrameworkElement.StyleProperty, "ModernGhostButton");
+        AutomationProperties.SetName(again, $"Search for {typed.Trim()} as typed");
+        again.Click += (_, _) => asTyped();
+        DockPanel.SetDock(again, Dock.Right);
+        line.Children.Add(again);
+        var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+        text.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
+        text.Inlines.Add(new System.Windows.Documents.Run("Showing results for "));
+        text.Inlines.Add(new System.Windows.Documents.Run(searched.Trim()) { FontWeight = FontWeights.SemiBold });
+        line.Children.Add(text);
+        AutomationProperties.SetName(line, $"Showing results for {searched.Trim()}");
+        return line;
+    }
+
     /// <summary>The button under the recent list that empties it.</summary>
     internal static Button ClearRecentButton(Action clear)
     {
