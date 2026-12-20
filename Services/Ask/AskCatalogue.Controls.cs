@@ -278,8 +278,15 @@ internal static partial class AskCatalogue
                     {
                         c.Choose(pick);
                         current = c.Current();
-                        var reply = AskReply.Setting(where, $"{c.Label} is now {pick}").Open(Show).Also(r => r.JustDid = true);
+                        // As a toggle's: the page may refuse the pick, and then the card says so and its page opens.
+                        bool done = current == pick;
+                        var reply = AskReply.Setting(where, done ? $"{c.Label} is now {pick}" : $"{c.Label} didn't change").Open(Show).Also(r => r.JustDid = true);
                         reply.Replaces = true;
+                        if (!done)
+                        {
+                            reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
+                            Show();
+                        }
                         OtherChoices(reply);
                         HelpLink(reply, host, c);
                         return reply;
