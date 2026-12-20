@@ -491,8 +491,8 @@ public sealed class GamepadNavigator
         if (window is GameDetailsDialog notes)
         {
             if (notes.IsNotesKeyboardOpen && PerformOnNotesKeyboard(action, notes, repeat)) return;
-            // A on the note's box (the keyboard was closed with B): opens it again.
-            if (action == PadAction.Accept && focused is TextBox { Name: "NotesBox" })
+            // A on a box on the Notes tab (the keyboard was closed with B): opens it again.
+            if (action == PadAction.Accept && focused is TextBox box && notes.IsNotesTextBox(box))
             {
                 notes.OpenNotesKeyboard();
                 if (notes.IsNotesKeyboardOpen) Sound(PadSound.Select);

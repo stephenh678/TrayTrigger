@@ -927,59 +927,191 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- NOTES: the player's own note on the game. Read with its links working (Views/NoteText.cs); Edit opens the box,
-                 saved as you leave it, with Done, or as the page closes, the way a setting is (GameDetailsViewModel.Notes.cs). -->
+            <!-- NOTES, in two columns as the Overview has. Left, the note: what stays true, one plain text in one card, in a
+                 section for each "## " heading as Your Setup has (Services/NoteCards.cs: links alone on a line are buttons), Edit
+                 opens the box in the card. Right, the journal: what happened, dated entries stamped with the hours played, newest
+                 first, on a timeline; one can be pinned over the tab. Each card's Help link shows only while writing in it.
+                 Saved as you leave a box, with Done, or as the page closes (GameDetailsViewModel.Notes.cs). -->
             <ScrollViewer x:Name="NotesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Visibility="{Binding IsNotesTab, Converter={StaticResource BoolToVis}}">
-                <StackPanel Margin="0,0,10,0">
-                    <!-- No note yet -->
-                    <StackPanel HorizontalAlignment="Center" Margin="0,50,0,0" MaxWidth="520"
-                                Visibility="{Binding ShowNotesEmpty, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE70B;"/>
-                        <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No notes yet"/>
-                        <TextBlock Style="{StaticResource EmptyStateText}"
-                                   Text="Keep what you want to remember about this game: mods, save locations, settings that worked, where you got to. Web addresses and folders in it become links."/>
-                        <Button x:Name="AddNoteButton" Content="Add a Note" Command="{Binding EditNotesCommand}" Style="{StaticResource ModernAccentButton}"
-                                HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                <StackPanel Margin="0,0,10,12">
+                    <!-- The pinned journal entry, over everything -->
+                    <Border Background="{DynamicResource BrushAccentWash}" BorderBrush="{DynamicResource BrushBorderAccent}" BorderThickness="1"
+                            CornerRadius="{DynamicResource RadiusCard}" Padding="12,9" Margin="0,0,0,14"
+                            Visibility="{Binding HasPinnedEntry, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <Run Text="Pinned · "/><Run Text="{Binding PinnedEntry.When, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock DockPanel.Dock="Left" Text="&#xE718;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource BrushAccentText}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"/><!-- Pin -->
+                            <TextBlock Text="{Binding PinnedEntry.FirstLine}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Two columns, as the Overview has: your note on the left, the journal on the right -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <!-- Both grow with the page, the note more: the journal keeps between 260 and 420 wide -->
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="2*" MinWidth="260" MaxWidth="420"/>
+                        </Grid.ColumnDefinitions>
+                    <!-- Your note: one card, as Your Setup is, in a section for each "## " heading with a line between -->
+                    <Border Grid.Column="0" Style="{StaticResource DialogCard}" VerticalAlignment="Top" Margin="0,0,16,0">
+                    <StackPanel>
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button x:Name="EditNoteButton" Content="Edit Note" Command="{Binding EditNotesCommand}" Style="{StaticResource ModernOutlineButton}"
+                                    AutomationProperties.Name="Edit the note" Visibility="{Binding ShowNotesText, Converter={StaticResource BoolToVis}}"/>
+                            <Button x:Name="AddNoteButton" Content="Add a Note" Command="{Binding EditNotesCommand}" Style="{StaticResource ModernOutlineButton}"
+                                    Visibility="{Binding ShowNotesEmpty, Converter={StaticResource BoolToVis}}"/>
+                            <Button x:Name="DoneNoteButton" Content="Done" Command="{Binding DoneNotesCommand}" Style="{StaticResource ModernAccentButton}"
+                                    AutomationProperties.Name="Done editing the note" Visibility="{Binding IsEditingNotes, Converter={StaticResource BoolToVis}}"/>
+                        </Grid>
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="Your Note" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <TextBlock Text="{Binding NotesEditedCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding ShowNotesEmpty, Converter={StaticResource BoolToVis}}"
+                               Text="What stays true about this game: where its saves are, the mods you use, settings that work, a guide you follow."/>
+
+                    <ItemsControl x:Name="NoteCardsList" ItemsSource="{Binding NoteCardList}" Focusable="False"
+                                  Visibility="{Binding ShowNotesText, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Border BorderBrush="{DynamicResource BrushSurfaceHover}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
+                                            Visibility="{Binding HasLineAbove, Converter={StaticResource BoolToVis}}"/>
+                                    <!-- The section's title, after a blue dot as each journal entry has -->
+                                    <DockPanel Margin="0,10,0,0" Visibility="{Binding HasTitle, Converter={StaticResource BoolToVis}}">
+                                        <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,10,0" Fill="{DynamicResource BrushAccent}"/>
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <views:NoteCardContent Card="{Binding}" Margin="0,8,0,0"
+                                                           OpenCommand="{Binding DataContext.OpenNoteLinkCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Writing the note, in the same card; its Help link shows only while writing -->
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEditingNotes, Converter={StaticResource BoolToVis}}">
+                        <TextBox x:Name="NotesBox" Style="{StaticResource ModernTextBox}" Text="{Binding NotesDraft, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MinHeight="220" MaxHeight="520"
+                                 VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
+                                 MaxLength="20000" AutomationProperties.Name="Your note on this game" LostKeyboardFocus="NotesBox_LostKeyboardFocus"/>
+                        <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" TextWrapping="Wrap">
+                            <Run Text="Saved as you go. Start a line with ## and a title for a new section; a line starting with - is a bullet. Web addresses and folders become links, and one on a line of its own becomes a button. "/><Hyperlink
+                                Style="{StaticResource InlineHelpLink}" CommandParameter="library/notes">How notes work</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                    </StackPanel>
+                    </Border>
+
+                    <!-- The journal -->
+                    <Border Grid.Column="1" Style="{StaticResource DialogCard}" VerticalAlignment="Top" Margin="0">
+                    <StackPanel>
+                    <!-- Its heading, as Your Note's: Add Entry where the note has Edit Note; the box opens below it -->
+                    <DockPanel Margin="0,0,0,10">
+                        <Button x:Name="AddEntryButton" DockPanel.Dock="Right" Content="Add Entry" Command="{Binding StartAddingEntryCommand}"
+                                Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" AutomationProperties.Name="Add an entry to the journal"
+                                Visibility="{Binding ShowAddEntryButton, Converter={StaticResource BoolToVis}}"/>
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="Your Journal" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <TextBlock Text="{Binding JournalCountCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding IsAddingJournalEntry, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button x:Name="AddJournalButton" DockPanel.Dock="Right" Content="Add" Command="{Binding AddJournalEntryCommand}"
+                                Style="{StaticResource ModernAccentButton}" VerticalAlignment="Top" Margin="8,0,0,0" AutomationProperties.Name="Add the entry to the journal"/>
+                        <TextBox x:Name="JournalBox" Style="{StaticResource ModernTextBox}" Text="{Binding NewJournalText, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MaxHeight="200" VerticalScrollBarVisibility="Auto"
+                                 SpellCheck.IsEnabled="True" MaxLength="4000" PreviewKeyDown="JournalBox_PreviewKeyDown" SizeChanged="JournalBox_SizeChanged" LostKeyboardFocus="JournalBox_LostKeyboardFocus"
+                                 AutomationProperties.Name="New journal entry: where you got to, a tweak you tried, a problem you hit"/>
+                    </DockPanel>
+                    <!-- What the entry will carry, and the journal's Help link: shown only while writing -->
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,14" TextWrapping="Wrap">
+                        <Run Text="{Binding JournalStampCaption, Mode=OneWay}"/><Run Text=" "/><Hyperlink
+                            Style="{StaticResource InlineHelpLink}" CommandParameter="library/journal">How the journal works</Hyperlink>
+                    </TextBlock>
                     </StackPanel>
 
-                    <!-- The note -->
-                    <Border Style="{StaticResource DialogCard}" Visibility="{Binding ShowNotesText, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,10">
-                                <Button x:Name="EditNoteButton" DockPanel.Dock="Right" Content="Edit" Command="{Binding EditNotesCommand}"
-                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" AutomationProperties.Name="Edit the note"/>
-                                <WrapPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Your Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                    <TextBlock Text="{Binding NotesEditedCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                    <Button Style="{StaticResource HelpLinkButton}" Content="How notes work" VerticalAlignment="Center"
-                                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/notes"/>
-                                </WrapPanel>
-                            </DockPanel>
-                            <views:NoteText x:Name="NoteView" Parts="{Binding NoteParts}" OpenCommand="{Binding OpenNoteLinkCommand}"/>
-                        </StackPanel>
+                    <ItemsControl x:Name="JournalList" ItemsSource="{Binding JournalEntries}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid x:Name="Row" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="18"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- The hours played, along the timeline's edge -->
+                                    <TextBlock Text="{Binding Hours}" Style="{StaticResource HintText}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0"
+                                               ToolTip="{Binding HoursPlayed}"/>
+                                    <Rectangle Grid.Column="1" Width="1" HorizontalAlignment="Center" Fill="{DynamicResource BrushBorderStrong}"/>
+                                    <Ellipse x:Name="Dot" Grid.Column="1" Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0"
+                                             Fill="{DynamicResource BrushAccent}"/>
+                                    <StackPanel Grid.Column="2" Margin="0,0,0,16">
+                                        <DockPanel>
+                                            <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" Opacity="0">
+                                                <Button x:Name="PinButton" Content="&#xE718;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}"
+                                                        Padding="{StaticResource ButtonPaddingCompact}" ToolTip="Pin to the top" AutomationProperties.Name="Pin to the top"
+                                                        Command="{Binding DataContext.PinEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                                <Button Content="&#xE70F;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}"
+                                                        Padding="{StaticResource ButtonPaddingCompact}" ToolTip="Edit" AutomationProperties.Name="Edit the entry"
+                                                        Command="{Binding DataContext.EditEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                                <Button Content="&#xE74D;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}"
+                                                        Padding="{StaticResource ButtonPaddingCompact}" ToolTip="Delete" AutomationProperties.Name="Delete the entry"
+                                                        Command="{Binding DataContext.DeleteEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="PinMark" Text="&#xE718;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource BrushAccentText}"
+                                                           VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed"/><!-- Pin -->
+                                                <TextBlock Text="{Binding When}" Style="{StaticResource CardLabel}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <views:NoteText Parts="{Binding Parts}" Margin="0,2,0,0"
+                                                        OpenCommand="{Binding DataContext.OpenNoteLinkCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        Visibility="{Binding IsReading, Converter={StaticResource BoolToVis}}"/>
+                                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
+                                            <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" Tag="JournalEntryBox"
+                                                     AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MinHeight="60" MaxHeight="240" VerticalScrollBarVisibility="Auto"
+                                                     SpellCheck.IsEnabled="True" MaxLength="4000" AutomationProperties.Name="The journal entry"
+                                                     IsVisibleChanged="JournalEntryBox_IsVisibleChanged" LostKeyboardFocus="JournalEntryBox_LostKeyboardFocus"/>
+                                            <Button Content="Done" HorizontalAlignment="Right" Margin="0,6,0,0" Style="{StaticResource ModernAccentButton}"
+                                                    AutomationProperties.Name="Done editing the entry"
+                                                    Command="{Binding DataContext.DoneEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <!-- Pin, Edit and Delete stay quiet until the row is pointed at or reached with Tab or the controller -->
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <Trigger SourceName="Row" Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                        <Setter TargetName="PinMark" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="PinButton" Property="Content" Value="&#xE77A;"/><!-- Unpin -->
+                                        <Setter TargetName="PinButton" Property="ToolTip" Value="Unpin"/>
+                                        <Setter TargetName="PinButton" Property="AutomationProperties.Name" Value="Unpin"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
+                               Visibility="{Binding ShowJournalEmpty, Converter={StaticResource BoolToVis}}"
+                               Text="What happened: where you got to, a tweak you tried, a problem and what fixed it."/>
+                    </StackPanel>
                     </Border>
-
-                    <!-- Writing it -->
-                    <Border Style="{StaticResource DialogCard}" Visibility="{Binding IsEditingNotes, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,6">
-                                <Button x:Name="DoneNoteButton" DockPanel.Dock="Right" Content="Done" Command="{Binding DoneNotesCommand}"
-                                        Style="{StaticResource ModernAccentButton}" VerticalAlignment="Center" AutomationProperties.Name="Done editing the note"/>
-                                <WrapPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Your Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                    <Button Style="{StaticResource HelpLinkButton}" Content="How notes work" VerticalAlignment="Center"
-                                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/notes"/>
-                                </WrapPanel>
-                            </DockPanel>
-                            <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,8"
-                                       Text="Saved as you go. Web addresses (https://...) and paths (C:\..., %APPDATA%\...) become links; a path runs to the end of its line, or put it in quotes."/>
-                            <TextBox x:Name="NotesBox" Style="{StaticResource ModernTextBox}" Text="{Binding NotesDraft, UpdateSourceTrigger=PropertyChanged}"
-                                     AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MinHeight="220" MaxHeight="520"
-                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
-                                     MaxLength="20000" AutomationProperties.Name="Your notes on this game" LostKeyboardFocus="NotesBox_LostKeyboardFocus"/>
-                        </StackPanel>
-                    </Border>
+                    </Grid>
                 </StackPanel>
             </ScrollViewer>
 
@@ -1023,6 +1155,21 @@
         <!-- Fullscreen mode's keyboard for the note, when a controller opened the box (GameDetailsDialog.OpenNotesKeyboard).
              The Library's search has the same one. -->
         <views:CouchKeyboard x:Name="NotesKeyboard" Grid.RowSpan="4" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+
+        <!-- A journal entry deleted: Undo for a few seconds, the Library's toast. Its time pauses while pointed at or focused. -->
+        <views:FloatingSurface x:Name="JournalUndoToast" Grid.RowSpan="4" Panel.ZIndex="19" Style="{StaticResource FloatingToast}" Margin="0,0,0,24"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                               MouseEnter="JournalUndo_HoldChanged" MouseLeave="JournalUndo_HoldChanged" IsKeyboardFocusWithinChanged="JournalUndo_FocusChanged"
+                               Visibility="{Binding IsJournalUndoVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                <TextBlock Style="{StaticResource FloatingToastText}" Text="Journal entry deleted"/>
+                <Button Content="Undo" Command="{Binding UndoDeleteEntryCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissJournalUndoCommand}"
+                        Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
+                        AutomationProperties.Name="Dismiss"/>
+            </StackPanel>
+        </views:FloatingSurface>
 
         <!-- ============================================================== -->
         <!-- 5. THE SCREENSHOT VIEWER                                       -->

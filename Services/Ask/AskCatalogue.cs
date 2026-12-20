@@ -204,14 +204,28 @@ internal static partial class AskCatalogue
                 {
                     var r = AskReply.Game(g.Name, g.Entry.HasNotes ? $"Your notes on {g.Name}" : $"{g.Name} has no notes yet")
                         .Open(() => p.Host.OpenDetails(g, "Notes"));
-                    if (g.Entry.HasNotes)
+                    if (g.Entry.HasNoteText)
                     {
-                        var lines = g.Entry.Notes!.Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0).ToList();
+                        // The note's words without the marks that make its cards: "## Saves" reads "Saves", "- mod" "• mod".
+                        var lines = NoteCards.Plain(g.Entry.Notes).Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0).ToList();
                         foreach (var line in lines.Take(8)) r.NoteLine(line);
                         if (lines.Count > 8) r.Line($"and {lines.Count - 8} more lines", AskTone.Muted);
                         if (g.Entry.NotesEditedUtc is DateTime edited) r.Line("Edited " + edited.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.CurrentCulture) + ".", AskTone.Muted);
                     }
-                    else r.Line("Open its Game Details and choose Notes to add one: mods, save locations, settings that worked.");
+                    if (g.Entry.Journal is { Count: > 0 } journal)
+                    {
+                        // The journal: the pinned entry, then the newest, three in all, each with its date and hours played.
+                        var shown = journal.OrderByDescending(e => e.IsPinned).ThenByDescending(e => e.CreatedUtc).Take(3).ToList();
+                        r.Line(journal.Count == 1 ? "Journal, 1 entry:" : $"Journal, {journal.Count} entries:", AskTone.Muted);
+                        foreach (var entry in shown)
+                        {
+                            string hours = entry.PlayedMinutes is long m and > 0 ? $" · {GameEntry.FormatPlaytime(m)} played" : string.Empty;
+                            string pinned = entry.IsPinned ? "Pinned · " : string.Empty;
+                            r.NoteLine($"{pinned}{entry.CreatedUtc.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture)}{hours}: {entry.Text.Replace("\r\n", " ").Replace('\n', ' ')}");
+                        }
+                        if (journal.Count > shown.Count) r.Line($"and {journal.Count - shown.Count} more in Game Details", AskTone.Muted);
+                    }
+                    if (!g.Entry.HasNotes) r.Line("Open its Game Details and choose Notes to add one: mods, save locations, settings that worked, or a journal entry on where you got to.");
                     r.Button("Play", () => { p.Host.Play(g, false); return AskReply.Status($"Starting {g.Name}").Also(x => x.ClosePanel = true); });
                     return r.Also(x => x.Subject = g);
                 }, $"notes {g.Name}", g, Glyphs.QuickNote)),

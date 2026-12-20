@@ -316,8 +316,51 @@ public class GameEntry
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTime? NotesEditedUtc { get; set; }
 
+    /// <summary>
+    /// The game's journal (Game Details › Notes, under the note): dated entries of what happened, oldest first as written.
+    /// Null when there are none, so a game without one adds nothing to games.json.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<JournalEntry>? Journal { get; set; }
+
+    /// <summary>The note above the journal has words.</summary>
     [JsonIgnore]
-    public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
+    public bool HasNoteText => !string.IsNullOrWhiteSpace(Notes);
+
+    [JsonIgnore]
+    public bool HasJournal => Journal is { Count: > 0 };
+
+    /// <summary>A note or a journal entry: what Has notes, the Notes search group and "which games have notes" read.</summary>
+    [JsonIgnore]
+    public bool HasNotes => HasNoteText || HasJournal;
+
+    /// <summary>The note and every journal entry as one text, for the filter box and the spelling words.</summary>
+    [JsonIgnore]
+    public string AllNotesText
+    {
+        get
+        {
+            if (!HasJournal) return Notes ?? string.Empty;
+            var parts = new List<string>();
+            if (HasNoteText) parts.Add(Notes!);
+            foreach (var entry in Journal!) parts.Add(entry.Text);
+            return string.Join("\n", parts);
+        }
+    }
+
+    /// <summary>The latest change to the note or the journal, so a cache of their words knows when to read them again.</summary>
+    [JsonIgnore]
+    public long NotesStamp
+    {
+        get
+        {
+            long latest = NotesEditedUtc?.Ticks ?? 0;
+            if (Journal != null)
+                foreach (var entry in Journal) latest = Math.Max(latest, (entry.EditedUtc ?? entry.CreatedUtc).Ticks);
+            // The count too: a deleted entry changes no date.
+            return HashCode.Combine(latest, Journal?.Count ?? 0);
+        }
+    }
 
     [JsonIgnore]
     public bool HasScripts => !string.IsNullOrWhiteSpace(PreLaunchScriptPath) || !string.IsNullOrWhiteSpace(PostExitScriptPath);

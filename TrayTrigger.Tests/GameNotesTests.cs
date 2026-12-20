@@ -201,8 +201,8 @@ public class GameNotesTests : IDisposable
         var games = new[] { new NamedItem("Reshade Tester", "Tools", "g1") };
         var notes = new[]
         {
-            new NamedItem("The Witcher 3", "Installed the HD Reworked mod and Reshade preset from https://example.com", "w3"),
-            new NamedItem("Doom", "Nightmare is too hard", "doom"),
+            new NoteItem("The Witcher 3", "Note", "Installed the HD Reworked mod and Reshade preset from https://example.com", "w3"),
+            new NoteItem("Doom", "Note", "Nightmare is too hard", "doom"),
         };
         var groups = GlobalSearch.Find("reshade", games, [], null, null, null, null, notes: notes);
         Assert.Equal(["Games", "Notes"], groups.Select(g => g.Name).Take(2));

@@ -622,7 +622,24 @@ public partial class MainWindow : Window
         activity: _viewModel.ActivityVM.Match(query),
         playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)),
         help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))),
-        notes: _viewModel.Games.Where(c => !c.Game.IsHidden && c.Game.HasNotes).Select(c => new NamedItem(c.Name, c.Game.Notes!, c)));
+        notes: NoteItems(_viewModel.Games));
+
+    /// <summary>
+    /// Each game's note and journal entries for the Notes group, the note first and then the entries newest first, the
+    /// marks that make cards and bullets left out of the words.
+    /// </summary>
+    internal static IEnumerable<NoteItem> NoteItems(IEnumerable<GameCardViewModel> games)
+    {
+        foreach (var card in games)
+        {
+            var game = card.Game;
+            if (game.IsHidden || !game.HasNotes) continue;
+            if (game.HasNoteText) yield return new NoteItem(card.Name, "Note", NoteCards.Plain(game.Notes), card);
+            if (game.Journal is { } journal)
+                foreach (var entry in journal.OrderByDescending(e => e.CreatedUtc))
+                    yield return new NoteItem(card.Name, "Journal, " + entry.CreatedUtc.ToLocalTime().ToString("MMM d", System.Globalization.CultureInfo.CurrentCulture), entry.Text, card);
+        }
+    }
 
 #if DEBUG
     /// <summary>For dev checks: what the search lists for a query, and where choosing the first line of each group lands.</summary>

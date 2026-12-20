@@ -21,10 +21,12 @@ public sealed record NotePart(NotePartKind Kind, string Text, string? Target = n
 /// </summary>
 public static class NoteLinks
 {
-    // A quoted path; a web address; a path to the end of its line. Paths start with a drive (C:\) or a %VARIABLE%.
+    // A quoted path; a web address (or one written from www., opened as https); a path to the end of its line. Paths
+    // start with a drive (C:\) or a %VARIABLE%.
     private static readonly Regex Parts = new(
         "\"(?<quoted>(?:[A-Za-z]:\\\\|%[A-Za-z_][A-Za-z0-9_()]*%)[^\"\\r\\n]*)\""
         + "|(?<web>\\bhttps?://[^\\s<>\"]+)"
+        + "|(?<www>(?<![\\w./@-])www\\.[A-Za-z0-9-]+\\.[^\\s<>\"]+)"
         + "|(?<path>(?:(?<![\\w\\\\/])[A-Za-z]:\\\\|(?<![\\w%])%[A-Za-z_][A-Za-z0-9_()]*%(?=\\\\|[\\s]|$))[^\\r\\n\"<>|*?]*)",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
@@ -53,7 +55,9 @@ public static class NoteLinks
                 string trimmed = TrimEnd(raw);
                 text = trimmed;
                 length = trimmed.Length;
-                link = m.Groups["web"].Success ? WebPart(trimmed) : PathPart(trimmed, trimmed, expand);
+                link = m.Groups["web"].Success ? WebPart(trimmed)
+                    : m.Groups["www"].Success ? WwwPart(trimmed)
+                    : PathPart(trimmed, trimmed, expand);
             }
             if (link == null || length == 0) continue;
             if (start > at) parts.Add(new NotePart(NotePartKind.Text, note[at..start]));
@@ -87,6 +91,13 @@ public static class NoteLinks
 
     private static NotePart? WebPart(string url) =>
         IsWebAddress(url) ? new NotePart(NotePartKind.Web, url, url) : null;
+
+    /// <summary>"www.google.com" as written, opening https://www.google.com: people often leave the https:// off.</summary>
+    private static NotePart? WwwPart(string text)
+    {
+        string url = "https://" + text;
+        return IsWebAddress(url) ? new NotePart(NotePartKind.Web, text, url) : null;
+    }
 
     /// <summary>An absolute http or https address with a host: anything else (file:, javascript:, a bare word) is not opened.</summary>
     public static bool IsWebAddress(string? url) =>

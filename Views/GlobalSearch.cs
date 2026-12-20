@@ -11,6 +11,12 @@ internal enum GlobalHitKind { Game, MoreGames, Note, Tool, Setting, System, Abou
 /// <summary>A game or a tool as the search reads it: its name, the line shown under it, and what choosing it opens.</summary>
 internal sealed record NamedItem(string Name, string Detail, object Target);
 
+/// <summary>
+/// A game's note or one journal entry, for the Notes group: the game's name, what it is ("Note", "Journal, Dec 15"),
+/// its words, and the game it opens.
+/// </summary>
+internal sealed record NoteItem(string Name, string Label, string Text, object Target);
+
 /// <summary>One line of the results list. <c>Target</c> is the <see cref="NamedItem"/> target, a <see cref="CardHit"/>, or the query.</summary>
 internal sealed record GlobalHit(GlobalHitKind Kind, string Title, string Detail, string Snippet, object? Target);
 
@@ -73,7 +79,7 @@ internal static class GlobalSearch
         ActivityMatch? activity,
         IEnumerable<NamedItem>? playStatsGames = null,
         IEnumerable<NamedItem>? help = null,
-        IEnumerable<NamedItem>? notes = null)
+        IEnumerable<NoteItem>? notes = null)
     {
         var groups = new List<GlobalGroup>();
         string[] terms = CardSearch.SplitTerms(query);
@@ -89,10 +95,11 @@ internal static class GlobalSearch
             groups.Add(new GlobalGroup("Games", hits));
         }
 
-        // Notes: a game whose own note holds every word, by the game's name, the words found shown in the grey line. It
-        // opens the game's Notes tab. A game found by its name is still listed here when its note has the words too.
-        var noteHits = (notes ?? []).Where(n => CardSearch.Matches(n.Detail, terms)).Take(MaxNotes)
-            .Select(n => new GlobalHit(GlobalHitKind.Note, n.Name, $"Note: “{NoteSnippet(n.Detail, terms)}”", string.Empty, n.Target)).ToList();
+        // Notes: a game whose note, or one of its journal entries, holds every word, by the game's name, with which one and
+        // the words found in the grey line ("Journal, Dec 15: “…”"). Once per game, the note before its entries. It opens
+        // the game's Notes tab. A game found by its name is still listed here when its notes have the words too.
+        var noteHits = (notes ?? []).Where(n => CardSearch.Matches(n.Text, terms)).DistinctBy(n => n.Target).Take(MaxNotes)
+            .Select(n => new GlobalHit(GlobalHitKind.Note, n.Name, $"{n.Label}: “{NoteSnippet(n.Text, terms)}”", string.Empty, n.Target)).ToList();
         if (noteHits.Count > 0) groups.Add(new GlobalGroup("Notes", noteHits));
 
         var toolHits = Match(tools, terms);
