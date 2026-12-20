@@ -67,6 +67,8 @@ public partial class GameDetailsDialog : Window
             LoadDetailsInBackground();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
+        // Fullscreen's hints follow the keyboard that is showing: one left open in a closed window would keep them on typing.
+        Closed += (s, e) => NotesKeyboard.Close();
 
         // The screenshot viewer takes the arrows and Esc while it is open; focus goes into it, and back to the tile after.
         PreviewKeyDown += OnViewerPreviewKeyDown;

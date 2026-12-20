@@ -663,7 +663,9 @@ internal static partial class AskCatalogue
     /// </summary>
     internal static AskItem? GamesThatFit(IAskHost host, string raw, IReadOnlyList<(string GameId, double Similarity)> nearest)
     {
-        if (!DescribesAGame(raw)) return null;
+        // "which game did I play most" is a question, not a description to read by meaning: DescribesAGame lets "which
+        // games" through only for the conditions a filter reads ("which games have notes").
+        if (!DescribesAGame(raw) || AskText.Clean(raw).StartsWith("which ", StringComparison.Ordinal)) return null;
         var filters = LibraryFilters(host, raw);
         // A command with a condition ("favorite this game", "hdr on for installed games") is about a game to change.
         if (filters.Count > 0 && NamesAGameCommand(raw)) return null;

@@ -309,9 +309,11 @@ public class GameEntry
     /// and local paths in it show as links (<see cref="Services.NoteLinks"/>). Null when there is none, so an empty note
     /// adds nothing to games.json.
     /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Notes { get; set; }
 
     /// <summary>When <see cref="Notes"/> was last changed; null with no note.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTime? NotesEditedUtc { get; set; }
 
     [JsonIgnore]

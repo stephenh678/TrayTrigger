@@ -773,6 +773,18 @@ public partial class MainWindow : Window
         if (RecentSearches.Add(settings.RecentSearchChoices, choice)) _viewModel.SettingsVM.AutoSaveSettings();
     }
 
+    /// <summary>
+    /// Over the Showcase, a game from search is picked first, as a tool from search is picked in its strip: the banner
+    /// behind Game Details is its own, and closing it lands on its poster. Not one the strip doesn't show.
+    /// </summary>
+    private void PickOnShowcase(GameCardViewModel game)
+    {
+        var showcase = _viewModel.Library.Showcase;
+        if (!LibraryPage.IsVisible || !showcase.IsShown || !showcase.Strip.Contains(game)) return;
+        showcase.Current = game;
+        LibraryPage.FocusGames(game);
+    }
+
     /// <summary>Goes where a result points: a game opens its Game Details, a tool is selected on Tools, a card is shown on its page, tab and row.</summary>
     private void ChooseGlobalHit(GlobalHit hit, string query)
     {
@@ -780,17 +792,12 @@ public partial class MainWindow : Window
         switch (hit.Kind)
         {
             case GlobalHitKind.Game when hit.Target is GameCardViewModel game:
-                // Over the Showcase, the game is picked first, as a tool from search is picked in its strip: the banner
-                // behind Game Details is its own, and closing it lands on its poster. Not one the strip doesn't show.
-                var showcase = _viewModel.Library.Showcase;
-                if (LibraryPage.IsVisible && showcase.IsShown && showcase.Strip.Contains(game))
-                {
-                    showcase.Current = game;
-                    LibraryPage.FocusGames(game);
-                }
+                PickOnShowcase(game);
                 _viewModel.OpenGameDetails(game);
                 break;
+            // A note: its game, picked on the Showcase as a game result is, and Game Details on its Notes tab.
             case GlobalHitKind.Note when hit.Target is GameCardViewModel noted:
+                PickOnShowcase(noted);
                 _viewModel.Library.OpenGameDetails(noted, startTab: GameDetailsTab.Notes);
                 break;
             case GlobalHitKind.MoreGames:

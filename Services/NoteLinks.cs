@@ -116,9 +116,10 @@ public static class NoteLinks
     public readonly record struct Place(string Path, bool IsFile);
 
     /// <summary>
-    /// Where a path link goes. The path as written; else, as an unquoted path runs to the end of its line, the longest
-    /// start of it (cut at a space) that is there; else the nearest folder above it that is there, but not the drive
-    /// alone unless the note says just the drive. Null when none is, or the drive is a network one.
+    /// Where a path link goes: the path as written, else the longest start of it that is there, cut at a space (an
+    /// unquoted path runs to the end of its line, so words after it drop off) or at a backslash (a folder that has gone
+    /// gives way to the nearest one above it). Never the drive alone unless the note says just the drive. Null when none
+    /// is there, or the drive is a network one.
     /// </summary>
     public static Place? Resolve(string path, Func<string, bool>? folderExists = null, Func<string, bool>? fileExists = null,
         Func<string, bool>? isNetworkDrive = null)
@@ -127,25 +128,21 @@ public static class NoteLinks
         fileExists ??= File.Exists;
         isNetworkDrive ??= IsNetworkDrive;
         if (!IsLocalPath(path) || isNetworkDrive(path[..3])) return null;
-        string root = path[..3];
-
-        for (string candidate = path.TrimEnd(); candidate.Length >= 3;)
+        string full = path.TrimEnd();
+        if (full.Length == 3) return folderExists(full) ? new Place(full, false) : null;
+        // Longest first, so "C:\Program Files (x86)\Steam\...\mods" with its mods folder gone opens the folder above
+        // mods, not "C:\Program Files".
+        for (int end = full.Length; end > 3; end = full.LastIndexOfAny(Cuts, end - 1))
         {
-            string trimmed = candidate.Length > 3 ? candidate.TrimEnd('\\', ' ') : candidate;
-            if (folderExists(trimmed)) return new Place(trimmed, false);
-            if (fileExists(trimmed)) return new Place(trimmed, true);
-            int space = candidate.LastIndexOf(' ');
-            if (space < 3) break;
-            candidate = candidate[..space].TrimEnd();
-        }
-        string? parent = Path.GetDirectoryName(path.TrimEnd('\\', ' '));
-        while (!string.IsNullOrEmpty(parent) && parent.Length > root.Length)
-        {
-            if (folderExists(parent)) return new Place(parent, false);
-            parent = Path.GetDirectoryName(parent);
+            string candidate = full[..end].TrimEnd('\\', ' ');
+            if (candidate.Length <= 3) break;
+            if (folderExists(candidate)) return new Place(candidate, false);
+            if (fileExists(candidate)) return new Place(candidate, true);
         }
         return null;
     }
+
+    private static readonly char[] Cuts = [' ', '\\'];
 
     private static bool IsNetworkDrive(string root)
     {

@@ -110,6 +110,13 @@ public class GameNotesTests : IDisposable
         Assert.Equal(new NoteLinks.Place(@"C:\", false), Resolve(@"C:\", [@"C:\"], []));
     }
 
+    /// <summary>A folder with spaces above it that has gone: the nearest folder above it, not the first start cut at a space.</summary>
+    [Fact]
+    public void AGoneFolder_UnderFoldersWithSpaces_OpensTheNearestFolderAboveIt() =>
+        Assert.Equal(new NoteLinks.Place(@"C:\Program Files (x86)\Steam\steamapps\common\Dawnwalker", false),
+            Resolve(@"C:\Program Files (x86)\Steam\steamapps\common\Dawnwalker\mods",
+                [@"C:\Program Files", @"C:\Program Files (x86)", @"C:\Program Files (x86)\Steam\steamapps\common\Dawnwalker"], []));
+
     [Fact]
     public void ANetworkDrive_IsNeverOpened() => Assert.Null(Resolve(@"Z:\Mods", [@"Z:\Mods"], [], network: true));
 

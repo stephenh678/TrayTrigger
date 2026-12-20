@@ -753,13 +753,13 @@ public partial class AskPanel : UserControl
         _offer = null;
     }
 
-    /// <summary>What ↑ and ↓ step through in the replies, top to bottom: each card's setting switch, then its links.</summary>
     /// <summary>A link in a note's line: the browser, or Explorer on the folder; never runs anything.</summary>
     private static readonly System.Windows.Input.ICommand OpenNoteLink = new TrayTrigger.ViewModels.RelayCommand(p =>
     {
         if (p is TrayTrigger.Services.NotePart part) TrayTrigger.Services.TaskLogging.LogFailures(TrayTrigger.Services.NoteLinks.OpenAsync(part), "Notes");
     });
 
+    /// <summary>What ↑ and ↓ step through in the replies, top to bottom: each card's setting switch, then its links.</summary>
     private List<IInputElement> Stops()
     {
         var found = new List<IInputElement>();
@@ -1178,9 +1178,13 @@ public partial class AskPanel : UserControl
         bool open = IsOpen;
         // A change that finished later (a System tweak) can be undone by typing "undo", like one that finished at once.
         if (next.Undo != null) Engine?.RememberUndo(next.UndoText.Length > 0 ? next.UndoText : next.Title, next.Undo);
-        // In the note's place, so a setting's card changed by its switch stays where it was.
+        // In the note's place, so a setting's card changed by its switch stays where it was. Enter stays with the newest
+        // card when something was asked meanwhile: the reply that lands above it doesn't take it.
+        bool newest = ReferenceEquals(Thread.Children[^1], waiting);
+        var (offer, offerCard) = (_offer, _offerCard);
         AddReply(next, replacing: waiting);
         if (!open) _offer = null;
+        else if (!newest) (_offer, _offerCard) = (offer, offerCard);
     }
 
     /// <summary>Runs a reply's link: its reply goes in the thread; one that gives none closes the panel unless it stays.</summary>

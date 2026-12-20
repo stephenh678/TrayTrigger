@@ -134,10 +134,14 @@ public partial class MainWindow
                 _askHost!.Refresh();
             }
             var host = _askHost!;
+            // The games and tools as they are now, not as the host last read them: it is read again only when Smart Search
+            // opens, so a game added since (Smart Search off, or Fullscreen's Search everything) is known at once.
+            var games = LiveGameNames();
+            var tools = LiveToolNames();
             // The notes by how many and when last edited, so a note's new words are known as soon as it is saved.
             var noted = _viewModel.Games.Where(c => c.Game.HasNotes).ToList();
             long notesStamp = noted.Count == 0 ? 0 : noted.Max(c => c.Game.NotesEditedUtc?.Ticks ?? 0);
-            string key = $"{host.Games.Count}|{host.Tools.Count}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}|{noted.Count}|{notesStamp}";
+            string key = $"{games.Count}|{NamesStamp(games)}|{tools.Count}|{NamesStamp(tools)}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}|{noted.Count}|{notesStamp}";
             if (key != _spellKey)
             {
                 _spellWords = AskSpelling.Known(SpellingTexts(host));
@@ -152,10 +156,23 @@ public partial class MainWindow
         }
     }
 
+    private List<string> LiveGameNames() => _viewModel.Games.Select(c => c.Name ?? string.Empty).ToList();
+
+    private List<string> LiveToolNames() =>
+        _viewModel.IsToolsEnabled ? _viewModel.Tools.Tools.Select(t => t.Name ?? string.Empty).ToList() : [];
+
+    /// <summary>The names, in any order, as one number: a rename changes it, as an added or removed one changes the count.</summary>
+    private static int NamesStamp(List<string> names)
+    {
+        int stamp = 0;
+        foreach (string name in names) stamp = unchecked(stamp + StringComparer.Ordinal.GetHashCode(name));
+        return stamp;
+    }
+
     private IEnumerable<string?> SpellingTexts(IAskHost host)
     {
-        foreach (var g in host.Games) yield return g.Name;
-        foreach (var t in host.Tools) yield return t.Name;
+        foreach (var name in LiveGameNames()) yield return name;
+        foreach (var name in LiveToolNames()) yield return name;
         foreach (var c in host.Controls)
         {
             yield return c.Label;
