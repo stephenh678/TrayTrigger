@@ -461,6 +461,15 @@
             </Style.Triggers>
         </Style>
 
+        <!-- A key on a key pill: Settings' shortcut list and the searches' key hints under the box. -->
+        <Style x:Key="KeyPill" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
+        </Style>
+
         <!-- Segmented Tab Button: for pill/segmented switchers (System page's Specs/Tweaks
              tabs, library view-mode switcher). Bind Tag to a bool indicating "this segment is
              active". Background/Foreground are driven by MultiBinding converters (not XAML
@@ -1192,6 +1201,29 @@
                             <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="{DynamicResource MenuMaxHeight}">
                                 <StackPanel IsItemsHost="True"/>
                             </ScrollViewer>
+                        </views:FloatingSurface>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The tray menu: the same look, as tall as the screen allows (App.Tray sets MenuMaxHeight on the menu from the
+             screen's work area), with its Footer (Exit TrayTrigger) below the rows and outside their scrolling. -->
+        <Style x:Key="TrayContextMenuStyle" TargetType="views:TrayContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="views:TrayContextMenu">
+                        <views:FloatingSurface Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource RadiusCard}" Padding="{TemplateBinding Padding}"
+                                MinWidth="{TemplateBinding MinWidth}">
+                            <DockPanel MaxHeight="{DynamicResource MenuMaxHeight}" LastChildFill="True">
+                                <ContentPresenter DockPanel.Dock="Bottom" Content="{TemplateBinding Footer}"/>
+                                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel IsItemsHost="True"/>
+                                </ScrollViewer>
+                            </DockPanel>
                         </views:FloatingSurface>
                     </ControlTemplate>
                 </Setter.Value>
@@ -1974,6 +2006,20 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
             <Setter Property="TextDecorations" Value="{x:Null}"/>
             <Setter Property="Command" Value="{x:Static services:HelpCommands.ShowTopic}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- A web address or a path in a game's note (Views/NoteText.cs): the help link's look, but it takes focus, so Tab
+             and the controller reach it and Enter opens it. -->
+        <Style x:Key="NoteLink" TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+            <Setter Property="TextDecorations" Value="{x:Null}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="TextDecorations" Value="Underline"/>

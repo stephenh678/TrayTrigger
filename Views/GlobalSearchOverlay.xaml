@@ -40,14 +40,15 @@
                     <StackPanel Margin="12,6,12,12">
                         <TextBlock Style="{StaticResource HintText}" x:Name="Message" Margin="6,8,6,4" TextWrapping="Wrap"/>
                         <ScrollViewer x:Name="ResultsScroll" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Search results">
-                            <StackPanel x:Name="ResultsList"/>
+                            <!-- A gap on the right, so the rows never run into the scroll bar. -->
+                            <StackPanel x:Name="ResultsList" Margin="0,0,12,0"/>
                         </ScrollViewer>
+                        <WrapPanel x:Name="FilterChips" Visibility="Collapsed" Margin="0,8,0,0"/>
                         <TextBox x:Name="Box" Style="{StaticResource ModernTextBox}" VerticalContentAlignment="Center" Padding="9,7,9,7" Margin="0,4,0,0"
                                  FontSize="{DynamicResource FontSizeBody}"
                                  Tag="Search games, tools, settings and help..." AutomationProperties.Name="Search everything"
                                  TextChanged="OnTextChanged" PreviewKeyDown="OnBoxKeyDown"/>
-                        <TextBlock x:Name="KeysHint" Margin="4,6,4,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBadge}" Foreground="{DynamicResource BrushTextMuted}"
-                                   Text="Enter opens · ↑↓ choose · Esc closes"/>
+                        <WrapPanel x:Name="KeysHint" Margin="2,8,2,0"/>
                     </StackPanel>
                 </Border>
 

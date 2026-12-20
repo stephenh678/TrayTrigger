@@ -36,9 +36,8 @@ public partial class SettingsViewModel
     }
 
     /// <summary>
-    /// Learn and suggest: a line picked for some words comes first for them next time, a dot on the Search button after a
-    /// game or when a new problem is recorded, and a list of what Ask didn't understand in TrayTrigger's data folder.
-    /// One switch for the three; all of it stays on this PC.
+    /// Learn and suggest: a line picked for some words comes first for them next time, and a list of what Ask didn't
+    /// understand in TrayTrigger's data folder. One switch for the two; all of it stays on this PC.
     /// </summary>
     public bool AskLearning
     {

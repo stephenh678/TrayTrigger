@@ -75,6 +75,7 @@ public sealed class LibraryFilterViewModel : FilterFlyoutViewModel
         AddTo(_settings, "favorite", "Favorite", c => c.Game.IsFavorite, "Not a favorite");
         AddTo(_settings, "hotkey", "Has a hotkey", c => !string.IsNullOrWhiteSpace(c.Game.Hotkey), "No hotkey");
         AddTo(_settings, "scripts", "Has launch scripts", c => c.Game.HasScripts, "No launch scripts");
+        AddTo(_settings, "notes", "Has notes", c => c.Game.HasNotes, "No notes");
         AddTo(_settings, "admin", "Runs as administrator", c => c.Game.RunAsAdmin, "Doesn't run as administrator");
         AddTo(_settings, "dlss", "DLSS Override on", c => c.DlssOverrideOn, "DLSS Override off");
         AddTo(_settings, "cpucores", "CPU Cores set", c => c.Game.CpuAffinity != CpuAffinityMode.Default, "CPU Cores not set");

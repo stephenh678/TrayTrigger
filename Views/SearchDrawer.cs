@@ -149,6 +149,28 @@ internal sealed class SearchDrawer
         }
     }
 
+    /// <summary>
+    /// Above the results when a typo was fixed: "Showing results for hags", and a button that searches the words as typed.
+    /// </summary>
+    internal static DockPanel SpellingNote(string searched, string typed, Action asTyped)
+    {
+        var line = new DockPanel { Margin = new Thickness(10, 6, 4, 4), LastChildFill = true };
+        var again = new Button { Content = $"Search for “{typed.Trim()}”", Margin = new Thickness(8, 0, 0, 0), Focusable = false, VerticalAlignment = VerticalAlignment.Center };
+        again.SetResourceReference(FrameworkElement.StyleProperty, "ModernGhostButton");
+        AutomationProperties.SetName(again, $"Search for {typed.Trim()} as typed");
+        again.Click += (_, _) => asTyped();
+        DockPanel.SetDock(again, Dock.Right);
+        line.Children.Add(again);
+        var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+        text.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBody");
+        text.Inlines.Add(new System.Windows.Documents.Run("Showing results for "));
+        text.Inlines.Add(new System.Windows.Documents.Run(searched.Trim()) { FontWeight = FontWeights.SemiBold });
+        line.Children.Add(text);
+        AutomationProperties.SetName(line, $"Showing results for {searched.Trim()}");
+        return line;
+    }
+
     /// <summary>The button under the recent list that empties it.</summary>
     internal static Button ClearRecentButton(Action clear)
     {
@@ -169,5 +191,136 @@ internal sealed class SearchDrawer
         if (Window.GetWindow(inside) is not { } window) return;
         FocusManager.SetFocusedElement(window, window);
         window.Focus();
+    }
+
+    /// <summary>
+    /// The filter chips above the box: All, then one chip for each section heading in the results, named as the heading
+    /// and in its order, with how many rows it has, outlined as Smart Search's game chip. So the chips always add up to
+    /// All, and a chip shows exactly the rows under its heading. Shown only when there are two headings or more.
+    /// They stay on one line: those that don't fit wait behind a last "+N" chip, which shows them all.
+    /// Returns the chip still chosen: one with nothing left falls back to All.
+    /// </summary>
+    internal static string? FillChips(Panel host, IReadOnlyList<string> headingOfEach, string? selected, Action<string?> pick)
+    {
+        host.Children.Clear();
+        var headings = new List<string>();
+        foreach (string h in headingOfEach) if (!headings.Contains(h)) headings.Add(h);
+        if (selected != null && !headings.Contains(selected)) selected = null;
+        host.Visibility = headings.Count < 2 ? Visibility.Collapsed : Visibility.Visible;
+        if (headings.Count < 2) return null;
+        var state = ChipLines.GetValue(host, h =>
+        {
+            var line = new ChipLine();
+            h.SizeChanged += (_, e) => { if (e.WidthChanged) Fit(h); };
+            return line;
+        });
+        // Other results, other headings: back to one line.
+        string key = string.Join("|", headings);
+        if (key != state.Key) state.Expanded = false;
+        state.Key = key;
+        host.Children.Add(Chip("All", headingOfEach.Count, selected == null, () => pick(null)));
+        foreach (string heading in headings)
+        {
+            int count = 0;
+            foreach (string h in headingOfEach) if (h == heading) count++;
+            host.Children.Add(Chip(heading, count, selected == heading, () => pick(heading)));
+        }
+        state.Selected = selected;
+        var more = new Button { Visibility = Visibility.Collapsed };
+        more.SetResourceReference(FrameworkElement.StyleProperty, "SearchChipButton");
+        more.Click += (_, _) => { state.Expanded = true; Fit(host); };
+        host.Children.Add(more);
+        Fit(host);
+        // Shown just now, the line has no width yet: fitted again once it has.
+        host.Dispatcher.BeginInvoke(() => Fit(host), System.Windows.Threading.DispatcherPriority.Loaded);
+        return selected;
+    }
+
+    private sealed class ChipLine { public string Key = string.Empty; public bool Expanded; public string? Selected; }
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Panel, ChipLine> ChipLines = new();
+
+    /// <summary>
+    /// As many chips as fit on one line, in order, All and the chosen one always among them; the rest behind "+N".
+    /// Once "+N" is pressed, all of them, on as many lines as they need, until the results have other headings.
+    /// </summary>
+    private static void Fit(Panel host)
+    {
+        if (!ChipLines.TryGetValue(host, out var state) || host.Children.Count < 3 || host.Children[^1] is not Button more) return;
+        var chips = new List<UIElement>();
+        for (int i = 0; i < host.Children.Count - 1; i++) chips.Add(host.Children[i]);
+        foreach (var c in chips) c.Visibility = Visibility.Visible;
+        more.Visibility = Visibility.Collapsed;
+        double room = host.ActualWidth;
+        if (state.Expanded || room <= 0) return;
+        double Width(UIElement e)
+        {
+            e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return e.DesiredSize.Width;
+        }
+        var widths = chips.Select(Width).ToList();
+        if (widths.Sum() <= room) return;
+        int chosen = state.Selected == null ? 0 : 1 + chips.Skip(1).Select(c => AutomationProperties.GetItemStatus(c)).ToList().IndexOf("selected");
+        if (chosen < 0) chosen = 0;
+        // Measured while shown: a hidden chip measures nothing.
+        more.Content = "+" + (chips.Count - 1);
+        more.Visibility = Visibility.Visible;
+        double moreWidth = Width(more);
+        more.Visibility = Visibility.Collapsed;
+        double used = widths[0] + (chosen > 0 ? widths[chosen] : 0) + moreWidth;
+        int hidden = 0;
+        for (int i = 1; i < chips.Count; i++)
+        {
+            if (i == chosen) continue;
+            if (hidden == 0 && used + widths[i] <= room) { used += widths[i]; continue; }
+            chips[i].Visibility = Visibility.Collapsed;
+            hidden++;
+        }
+        if (hidden == 0) return;
+        more.Content = "+" + hidden;
+        AutomationProperties.SetName(more, $"Show {hidden} more filters");
+        more.Visibility = Visibility.Visible;
+    }
+
+    private static Button Chip(string name, int count, bool on, Action pick)
+    {
+        var words = new StackPanel { Orientation = Orientation.Horizontal };
+        words.Children.Add(new TextBlock { Text = name });
+        var number = new TextBlock { Text = count.ToString(), Margin = new Thickness(6, 0, 0, 0) };
+        if (!on) number.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+        words.Children.Add(number);
+        var chip = new Button { Content = words };
+        chip.SetResourceReference(FrameworkElement.StyleProperty, "SearchChipButton");
+        if (on)
+        {
+            chip.SetResourceReference(Control.ForegroundProperty, "BrushAccentText");
+            chip.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+            chip.SetResourceReference(Control.BackgroundProperty, "BrushAccentWash");
+            AutomationProperties.SetItemStatus(chip, "selected");
+        }
+        AutomationProperties.SetName(chip, $"Show {(name == "All" ? "all results" : name)}, {count}");
+        chip.Click += (_, _) => pick();
+        return chip;
+    }
+
+    /// <summary>The keys under the box, each as a key pill (Settings' shortcut list's look) with what it does beside it.</summary>
+    internal static void FillKeys(Panel host, params (string Key, string Does)[] keys)
+    {
+        host.Children.Clear();
+        foreach (var (key, does) in keys)
+        {
+            var label = new TextBlock { Text = key };
+            label.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
+            label.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            var pill = new Border { Child = label, VerticalAlignment = VerticalAlignment.Center };
+            pill.SetResourceReference(FrameworkElement.StyleProperty, "KeyPill");
+            var text = new TextBlock { Text = does, Margin = new Thickness(5, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+            text.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
+            text.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextMuted");
+            var pair = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
+            pair.Children.Add(pill);
+            pair.Children.Add(text);
+            host.Children.Add(pair);
+        }
+        AutomationProperties.SetName(host, string.Join(" · ", Array.ConvertAll(keys, k => $"{k.Key} {k.Does.ToLowerInvariant()}")));
     }
 }

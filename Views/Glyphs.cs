@@ -26,6 +26,7 @@ internal static class Glyphs
     public const string FavoriteStar = "\uE734";
     public const string FullScreen = "\uE740";
     public const string Game = "\uE7FC";
+    public const string Globe = "\uE774";
     public const string Help = "\uE897";
     public const string Hide = "\uED1A";
     public const string History = "\uE81C";
@@ -36,7 +37,9 @@ internal static class Glyphs
     public const string OpenInNewWindow = "\uE8A7";
     public const string Pause = "\uE769";
     public const string Play = "\uE768";
+    public const string Pin = "\uE718";
     public const string PowerButton = "\uE7E8";
+    public const string QuickNote = "\uE70B";
     public const string Recent = "\uE823";
     public const string Repair = "\uE90F";
     public const string Ringer = "\uEA8F";

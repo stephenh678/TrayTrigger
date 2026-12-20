@@ -29,8 +29,14 @@ public partial class GlobalSearchOverlay : UserControl
     private List<(GlobalHit Hit, Button Row)> _rows = [];
     private int _selected;
     private IInputElement? _previousFocus;
+    /// <summary>The filter chip chosen (Games, Tools, Settings, Help): only its results are listed. Null is All.</summary>
+    private string? _group;
 
     internal Func<string, IReadOnlyList<GlobalGroup>>? Search { get; set; }
+    /// <summary>The words with a typo fixed, or null when none needed fixing.</summary>
+    internal Func<string, string?>? Spell { get; set; }
+    /// <summary>Words searched as typed after "Search for …": not fixed again until they change.</summary>
+    private string? _asTyped;
     internal Action<GlobalHit, string>? Chosen { get; set; }
     /// <summary>What the empty box lists: the results chosen last, in a group of their own.</summary>
     internal Func<IReadOnlyList<GlobalGroup>>? Recent { get; set; }
@@ -54,7 +60,8 @@ public partial class GlobalSearchOverlay : UserControl
         _typing.Tick += (_, _) => { _typing.Stop(); Refresh(); };
         Unloaded += (_, _) => _typing.Stop();
         // Many results fill the drawer up to its header; the header, box and keys line keep their room.
-        SizeChanged += (_, _) => ResultsScroll.MaxHeight = Math.Max(160, ActualHeight - 20 - 70 - 110);
+        SizeChanged += (_, _) => ResultsScroll.MaxHeight = Math.Max(160, ActualHeight - 20 - 70 - 150);
+        SearchDrawer.FillKeys(KeysHint, ("↑↓", "Choose"), ("Enter", "Open"), ("Esc", "Close"));
         _drawer = new SearchDrawer(this, Sheet, SlideIn, Scrim, "Resize Search", () => Settings, () => SaveSettings);
         foreach (string key in new[] { "GameResultMenu", "ToolResultMenu" })
         {
@@ -75,6 +82,7 @@ public partial class GlobalSearchOverlay : UserControl
             _previousFocus = Keyboard.FocusedElement;
             _drawer.Open();
         }
+        _group = null;
         Box.Text = string.Empty;
         Refresh();
         Dispatcher.BeginInvoke(() =>
@@ -137,7 +145,18 @@ public partial class GlobalSearchOverlay : UserControl
         string query = Box.Text.Trim();
         bool recent = query.Length == 0;
         _recentShown = recent;
-        var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(query) ?? [];
+        string? spelled = recent || query == _asTyped ? null : Spell?.Invoke(query);
+        var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(spelled ?? query) ?? [];
+        // The fixed words find nothing: the words as typed, as before.
+        if (spelled != null && groups.Count == 0) { spelled = null; groups = Search?.Invoke(query) ?? []; }
+        // The chips: All, then each section heading, with how many; a chosen one lists only the rows under it.
+        List<string> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => g.Name)).ToList();
+        _group = SearchDrawer.FillChips(FilterChips, chips, _group, picked =>
+        {
+            _group = picked;
+            Refresh();
+            Box.Focus();
+        });
         if (groups.Count == 0)
         {
             Message.Text = recent
@@ -150,8 +169,15 @@ public partial class GlobalSearchOverlay : UserControl
 
         Message.Visibility = Visibility.Collapsed;
         ResultsScroll.Visibility = Visibility.Visible;
+        if (spelled != null) ResultsList.Children.Add(SearchDrawer.SpellingNote(spelled, query, () =>
+        {
+            _asTyped = query;
+            Refresh();
+            Box.Focus();
+        }));
         foreach (var group in groups)
         {
+            if (_group != null && group.Name != _group) continue;
             var heading = new TextBlock { Text = group.Name.ToUpperInvariant(), Margin = new Thickness(10, 8, 10, 2), FontWeight = FontWeights.SemiBold };
             heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeBadge");
             heading.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccentText");
@@ -218,7 +244,7 @@ public partial class GlobalSearchOverlay : UserControl
         button.Click += (_, _) => Choose(hit);
         string? menu = hit.Kind switch
         {
-            GlobalHitKind.Game when hit.Target is ViewModels.GameCardViewModel => "GameResultMenu",
+            GlobalHitKind.Game or GlobalHitKind.Note when hit.Target is ViewModels.GameCardViewModel => "GameResultMenu",
             GlobalHitKind.Tool when hit.Target is ViewModels.ToolCardViewModel => "ToolResultMenu",
             _ => null,
         };

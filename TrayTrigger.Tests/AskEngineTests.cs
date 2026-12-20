@@ -458,19 +458,19 @@ public class AskEngineTests
     }
 
     /// <summary>
-    /// Every card about a switch offers the same three things, however it was asked: Show setting, the change the other way,
-    /// and Show more when Help has its page, which opens Help's words here with Read in Help in its place. "power throttling",
-    /// "enable hdr" while on, and a Windows tweak alike.
+    /// Every card about a switch offers the same three things, however it was asked: Show setting, its switch as its page
+    /// has it, and Show more when Help has its page, which opens Help's words here with Read in Help in its place. "power
+    /// throttling", "enable hdr" while on, and a Windows tweak alike.
     /// </summary>
     [Theory]
-    [InlineData("power throttling", "Turn off")]
-    [InlineData("is power throttling on?", "Turn off")]
-    [InlineData("enable power throttling", "Turn off")]
-    [InlineData("power throttling on", "Turn off")]
-    [InlineData("power throttling off", null)]
-    [InlineData("hags", "Turn off")]
-    [InlineData("hags on", "Turn off")]
-    public void SettingCards_OfferShowTurnAndHelp_AlikeEveryWay(string typed, string? turn)
+    [InlineData("power throttling", true)]
+    [InlineData("is power throttling on?", true)]
+    [InlineData("enable power throttling", true)]
+    [InlineData("power throttling on", true)]
+    [InlineData("power throttling off", false)]
+    [InlineData("hags", true)]
+    [InlineData("hags on", true)]
+    public void SettingCards_OfferShowSwitchAndHelp_AlikeEveryWay(string typed, bool card)
     {
         var (engine, host) = New();
         bool on = true;
@@ -481,15 +481,20 @@ public class AskEngineTests
         });
         engine.Reload();
         var top = Top(engine, typed + " ");
-        if (turn == null)
+        if (!card)
         {
-            // Asked the other way: the change itself, which Enter makes.
-            Assert.NotEqual(AskTier.Answer, top.Tier);
+            // Asked the other way: the change itself, which Enter makes; its reply is the same card, changed.
+            Assert.Equal(AskTier.Do, top.Tier);
+            var changed = top.Run!();
+            Assert.False(on);
+            Assert.Equal("Exempt the Game From Power Throttling is now off", changed.Title);
+            Assert.False(changed.Switch!.On);
             return;
         }
         var reply = top.Run!();
         Assert.Equal("Show setting", reply.OpenLabel);
-        Assert.Contains(reply.Buttons, b => b.Label == turn && !b.Link);
+        Assert.NotNull(reply.Switch);
+        Assert.DoesNotContain(reply.Buttons, b => b.Label.StartsWith("Turn ", StringComparison.Ordinal));
         if (!typed.Contains("throttling")) return;
         Assert.DoesNotContain(reply.Buttons, b => b.Label == "Read in Help");
         var opened = reply.Buttons.Single(b => b.Label == "Show more").Run()!;
@@ -497,6 +502,7 @@ public class AskEngineTests
         Assert.Equal(reply.Title, opened.Title);
         Assert.Equal("Show setting", opened.OpenLabel);
         Assert.Equal(reply.Buttons.Select(b => b.Label == "Show more" ? "Read in Help" : b.Label), opened.Buttons.Select(b => b.Label));
+        Assert.NotNull(opened.Switch);
         Assert.True(opened.Lines.Count > reply.Lines.Count, "Show more opens Help's words out under the card.");
         opened.Buttons.Single(b => b.Label == "Read in Help").Run();
         Assert.Contains(host.Done, d => d.StartsWith("help:profiles/power_throttling", StringComparison.Ordinal));
@@ -556,10 +562,12 @@ public class AskEngineTests
         var choices = reply.Buttons[0].Run()!;
         Assert.True(choices.Replaces);
         Assert.InRange(choices.Buttons.Count, 2, 2);
-        // A choice shows its card to confirm, as typing it does; nothing changes until then.
-        var card = choices.Buttons[0].Run()!;
-        Assert.Contains(card.Buttons, b => b.Label == card.ConfirmLabel);
-        Assert.Equal(PerformanceProfileMode.Off, host.Game("rdr2").Entry.PerformanceProfile);
+        // A choice is made at once, as on the game's settings page: no confirm, no Undo, its other choices still there.
+        var done = choices.Buttons[0].Run()!;
+        Assert.Null(done.Undo);
+        Assert.Null(done.EnterAction);
+        Assert.True(done.Replaces);
+        Assert.Contains(done.Buttons, b => b.Label is "Change" or "Show more" || b.Label.StartsWith("Switch to ", StringComparison.Ordinal) || b.Label.StartsWith("Turn ", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -615,29 +623,31 @@ public class AskEngineTests
     }
 
     [Fact]
-    public void GameChanges_NeedTheConfirmCard_AndNothingHappensBeforeIt()
+    public void GameSettings_ChangeAtOnce_AsTheirPageDoes()
     {
         var (engine, host) = New();
         var top = Top(engine, "profile aggressive rdr2 ");
-        Assert.Equal(AskTier.Confirm, top.Tier);
-        var card = top.Preview!();
-        Assert.Contains("Aggressive", card.Title);
-        Assert.Empty(host.Done);
+        Assert.Equal(AskTier.Do, top.Tier);
         var done = top.Run!();
         Assert.Equal(PerformanceProfileMode.Aggressive, host.Game("rdr2").Entry.PerformanceProfile);
-        done.Undo!();
-        Assert.Equal(PerformanceProfileMode.Off, host.Game("rdr2").Entry.PerformanceProfile);
+        Assert.Contains("is now Aggressive", done.Title);
+        Assert.Null(done.Undo);
+        Assert.Null(done.EnterAction);
     }
 
     [Fact]
-    public void SystemTweaks_UseTheConfirmCard_WithTheirNote()
+    public void SystemTweaks_ChangeAtOnce_NamedAsOnTheirPage()
     {
         var (engine, host) = New();
         var top = Top(engine, "mouse acceleration off ");
-        Assert.Equal(AskTier.Confirm, top.Tier);
-        Assert.Contains("pointer acceleration", string.Join(" ", top.Preview!().Lines.Select(l => l.Text)));
-        top.Run!();
+        Assert.Equal(AskTier.Do, top.Tier);
+        var done = top.Run!();
         Assert.True(host.Switches["mouse"]);
+        // The page's own name and state: "Disable Mouse Acceleration ... is now on", never a "Disable" turned round.
+        Assert.StartsWith("Disable Mouse Acceleration", done.Title);
+        Assert.EndsWith("is now on", done.Title);
+        Assert.Contains("pointer acceleration", string.Join(" ", done.Lines.Select(l => l.Text)));
+        Assert.True(done.Switch!.On);
     }
 
     [Fact]
@@ -661,22 +671,26 @@ public class AskEngineTests
         applied.SetResult();
         var done = (await waiting.Then!())!;
         Assert.EndsWith("is now off", done.Title);
-        Assert.NotNull(done.Undo);
+        Assert.Null(done.Undo);
+        Assert.True(done.Replaces);
+        Assert.False(done.Switch!.On);
         Assert.False(host.Switches["hags"]);
     }
 
     [Fact]
-    public void AppSettings_RunAndUndo()
+    public void AppSettings_ChangeAtOnce_AndTheSwitchFlipsThemBack()
     {
         var (engine, host) = New();
         var reply = Top(engine, "controller on ").Run!();
         Assert.True(host.Switches["Use a game controller"]);
-        engine.Remember(Top(engine, "controller on "), reply);
-        var undo = Top(engine, "undo ");
-        Assert.StartsWith("Undo:", undo.Title);
-        undo.Run!();
+        Assert.Null(reply.Undo);
+        var back = reply.Switch!.Flip(false)!;
         Assert.False(host.Switches["Use a game controller"]);
-        Assert.Empty(engine.UndoStack);
+        Assert.EndsWith("is now off", back.Title);
+        // Changed on its page later: the card left in the thread reads it again and says so, as the page would.
+        host.Switches["Use a game controller"] = true;
+        Assert.True(back.Switch!.Read!());
+        Assert.EndsWith("is on", back.Switch.Heading!(true));
     }
 
     [Fact]
@@ -800,7 +814,9 @@ public class AskEngineTests
     public void Learning_NeverKeepsAConfirmLine()
     {
         var (engine, host) = New();
-        engine.Learn("make witcher fast", Top(engine, "profile aggressive witcher "));
+        var confirm = Top(engine, "remove witcher ");
+        Assert.Equal(AskTier.Confirm, confirm.Tier);
+        engine.Learn("get rid of witcher", confirm);
         Assert.Empty(host.Settings.AskLearnedPhrases);
     }
 
@@ -1050,7 +1066,7 @@ public class AskEngineTests
         Assert.Equal("Open Game Details", wontStart.EnterAction!.Label);
 
         var logging = Top(engine, "verbose logging ").Run!();
-        Assert.Contains(logging.Buttons, b => b.Label.StartsWith("Turn ") && !b.Link);
+        Assert.NotNull(logging.Switch);
         Assert.Equal("Show setting", logging.EnterAction!.Label);
         logging.EnterAction.Run();
         Assert.False(host.Switches.GetValueOrDefault("Verbose logging"));

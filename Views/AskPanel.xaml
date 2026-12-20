@@ -40,7 +40,12 @@
                                 </Viewbox>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="Smart Search"/>
                             </StackPanel>
-                            <TextBlock Style="{StaticResource DescriptionText}" Text="Answers from Help and your own records, never made up."/>
+                            <!-- What keeps it safe, said where it is read first: a green shield, then the sentence. -->
+                            <DockPanel Margin="0,2,0,0">
+                                <TextBlock DockPanel.Dock="Left" Text="{x:Static views:Glyphs.Shield}" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
+                                           Foreground="{DynamicResource BrushSuccessText}" VerticalAlignment="Top" Margin="0,2,6,0" AutomationProperties.Name="Safe"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="Runs on this PC. Answers come only from Help and your own records, never made up."/>
+                            </DockPanel>
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -51,10 +56,12 @@
                     <StackPanel Margin="12,6,12,12">
                         <ScrollViewer x:Name="ResultsScroll" VerticalScrollBarVisibility="Auto" MaxHeight="300" Visibility="Collapsed"
                                       AutomationProperties.Name="What Ask offers">
-                            <StackPanel x:Name="ResultsList"/>
+                            <!-- A gap on the right, so the rows never run into the scroll bar. -->
+                            <StackPanel x:Name="ResultsList" Margin="0,0,12,0"/>
                         </ScrollViewer>
-                        <TextBlock x:Name="ContextLabel" Margin="4,8,4,4" Visibility="Collapsed" TextTrimming="CharacterEllipsis"
-                                   FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"/>
+                        <!-- The filter chips (All, Games, Tools, Settings, Help, with counts), one line; under them the game "this game" means, and what "it" means, each a chip of the same look with an x to forget it. -->
+                        <WrapPanel x:Name="FilterChips" Visibility="Collapsed" Margin="0,8,0,0"/>
+                        <StackPanel x:Name="ContextChips" Visibility="Collapsed" Margin="0,6,0,0"/>
                         <Grid Margin="0,4,0,0">
                             <!-- The rest of the top line's wording, grey behind what was typed; Tab takes it. -->
                             <TextBlock x:Name="Ghost" Padding="10,8,10,8" Margin="1" VerticalAlignment="Center" IsHitTestVisible="False"
@@ -63,8 +70,7 @@
                                      Background="Transparent" Tag="Search, run a command, or ask a question"
                                      AutomationProperties.Name="Smart Search" TextChanged="OnTextChanged" PreviewKeyDown="OnBoxKeyDown"/>
                         </Grid>
-                        <TextBlock x:Name="KeysHint" Margin="4,6,4,0" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBadge}" Foreground="{DynamicResource BrushTextMuted}"
-                                   Text="Enter asks · Tab completes · ↑↓ choose · Esc closes"/>
+                        <WrapPanel x:Name="KeysHint" Margin="2,8,2,0"/>
                     </StackPanel>
                 </Border>
 

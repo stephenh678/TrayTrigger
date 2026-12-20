@@ -6,16 +6,25 @@ using System.Windows.Controls;
 namespace TrayTrigger.Views;
 
 /// <summary>What a result of the window's search is, which decides where choosing it goes.</summary>
-internal enum GlobalHitKind { Game, MoreGames, Tool, Setting, System, About, Help, Activity, PlayStats }
+internal enum GlobalHitKind { Game, MoreGames, Note, Tool, Setting, System, About, Help, Activity, PlayStats }
 
 /// <summary>A game or a tool as the search reads it: its name, the line shown under it, and what choosing it opens.</summary>
 internal sealed record NamedItem(string Name, string Detail, object Target);
+
+/// <summary>
+/// A game's note or one journal entry, for the Notes group: the game's name, what it is ("Note", "Journal, Dec 15"),
+/// its words, and the game it opens.
+/// </summary>
+internal sealed record NoteItem(string Name, string Label, string Text, object Target);
 
 /// <summary>One line of the results list. <c>Target</c> is the <see cref="NamedItem"/> target, a <see cref="CardHit"/>, or the query.</summary>
 internal sealed record GlobalHit(GlobalHitKind Kind, string Title, string Detail, string Snippet, object? Target);
 
 /// <summary>A heading and the lines under it.</summary>
 internal sealed record GlobalGroup(string Name, IReadOnlyList<GlobalHit> Hits);
+
+/// <summary>The Activity & History entries with every word typed: how many, and the newest of them.</summary>
+internal sealed record ActivityMatch(int Count, string Newest, DateTime NewestUtc);
 
 /// <summary>
 /// The window's search (Ctrl+K): games, tools, the cards of Settings, System and About, and Help's pages, in that order,
@@ -34,6 +43,7 @@ internal static class GlobalSearch
     internal static string GlyphOf(GlobalHitKind kind) => kind switch
     {
         GlobalHitKind.Game or GlobalHitKind.MoreGames => Glyphs.Game,
+        GlobalHitKind.Note => Glyphs.QuickNote,
         GlobalHitKind.Tool => Glyphs.Repair,
         GlobalHitKind.Activity => Glyphs.Ringer,
         GlobalHitKind.PlayStats => Glyphs.AreaChart,
@@ -51,7 +61,7 @@ internal static class GlobalSearch
     internal const int MaxPerGroup = 10;
 
     internal const int MaxGames = MaxPerGroup, MaxTools = MaxPerGroup, MaxSettings = MaxPerGroup, MaxSystem = MaxPerGroup,
-        MaxAbout = MaxPerGroup, MaxHelp = MaxPerGroup, MaxPlayStats = MaxPerGroup;
+        MaxAbout = MaxPerGroup, MaxHelp = MaxPerGroup, MaxPlayStats = MaxPerGroup, MaxNotes = MaxPerGroup;
 
     /// <summary>The words that find the Activity & History page itself, as Play Stats' words find it.</summary>
     internal const string ActivityWords = "Activity & History activity history log changes changed what changed events record put back";
@@ -66,9 +76,10 @@ internal static class GlobalSearch
         Panel? settings,
         Panel? system,
         Panel? about,
-        int activityMatches,
+        ActivityMatch? activity,
         IEnumerable<NamedItem>? playStatsGames = null,
-        IEnumerable<NamedItem>? help = null)
+        IEnumerable<NamedItem>? help = null,
+        IEnumerable<NoteItem>? notes = null)
     {
         var groups = new List<GlobalGroup>();
         string[] terms = CardSearch.SplitTerms(query);
@@ -83,6 +94,13 @@ internal static class GlobalSearch
                 hits.Add(new GlobalHit(GlobalHitKind.MoreGames, $"Show all {gameHits.Count} games matching “{typed}”", "In the Library", string.Empty, typed));
             groups.Add(new GlobalGroup("Games", hits));
         }
+
+        // Notes: a game whose note, or one of its journal entries, holds every word, by the game's name, with which one and
+        // the words found in the grey line ("Journal, Dec 15: “…”"). Once per game, the note before its entries. It opens
+        // the game's Notes tab. A game found by its name is still listed here when its notes have the words too.
+        var noteHits = (notes ?? []).Where(n => CardSearch.Matches(n.Text, terms)).DistinctBy(n => n.Target).Take(MaxNotes)
+            .Select(n => new GlobalHit(GlobalHitKind.Note, n.Name, $"{n.Label}: “{NoteSnippet(n.Text, terms)}”", string.Empty, n.Target)).ToList();
+        if (noteHits.Count > 0) groups.Add(new GlobalGroup("Notes", noteHits));
 
         var toolHits = Match(tools, terms);
         if (toolHits.Count > 0)
@@ -101,13 +119,15 @@ internal static class GlobalSearch
         if (helpHits.Count > 0)
             groups.Add(new GlobalGroup("Help", helpHits.Take(MaxHelp).Select(i => new GlobalHit(GlobalHitKind.Help, i.Name, "Help · " + i.Detail, string.Empty, i.Target)).ToList()));
 
-        // Activity & History: the page, for words about it, as Play Stats has; else its entries with the words, filtered to them.
+        // Activity & History: the page, for words about it, as Play Stats has; else the newest entry with the words, and when,
+        // which is often the whole answer ("when did HDR last go on?"). It opens the page filtered to every entry with them.
         if (CardSearch.Matches(ActivityWords, terms))
             groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", "What TrayTrigger changed, and when", string.Empty, null)]));
-        else if (activityMatches > 0)
+        else if (activity is { Count: > 0 } found)
         {
-            string entries = activityMatches == 1 ? "1 entry" : $"{activityMatches} entries";
-            groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, "Activity & History", $"{entries} matching “{typed}”", string.Empty, typed)]));
+            string when = ViewModels.ActivityViewModel.FormatWhen(found.NewestUtc, DateTime.Now);
+            string more = found.Count == 1 ? string.Empty : $" · and {found.Count - 1} more";
+            groups.Add(new GlobalGroup("Activity", [new GlobalHit(GlobalHitKind.Activity, found.Newest, $"Activity & History · {when}{more}", string.Empty, typed)]));
         }
 
         // Play Stats: the page, for words about it; a game with time recorded, by its name alone, opens on that game's All Time.
@@ -119,6 +139,25 @@ internal static class GlobalSearch
             statsHits.Add(new GlobalHit(GlobalHitKind.PlayStats, $"{game.Name} in Play Stats", "All its playtime, by month", string.Empty, game.Target));
         if (statsHits.Count > 0) groups.Add(new GlobalGroup("Play Stats", statsHits));
         return groups;
+    }
+
+    /// <summary>The note's words around the first word typed, on one line: "…the mod list is in C:\Games\Mods…".</summary>
+    internal static string NoteSnippet(string note, string[] terms, int width = 70)
+    {
+        string flat = System.Text.RegularExpressions.Regex.Replace(note, "\\s+", " ").Trim();
+        int at = -1;
+        foreach (string term in terms)
+        {
+            int i = flat.IndexOf(term, StringComparison.OrdinalIgnoreCase);
+            if (i >= 0 && (at < 0 || i < at)) at = i;
+        }
+        if (flat.Length <= width) return flat;
+        int start = Math.Max(0, Math.Min(at < 0 ? 0 : at - width / 3, flat.Length - width));
+        // Not halfway through a word.
+        if (start > 0) { int space = flat.IndexOf(' ', start); if (space > 0 && space < start + 12) start = space + 1; }
+        int end = Math.Min(flat.Length, start + width);
+        if (end < flat.Length) { int space = flat.LastIndexOf(' ', end); if (space > start + width / 2) end = space; }
+        return (start > 0 ? "…" : string.Empty) + flat[start..end].Trim() + (end < flat.Length ? "…" : string.Empty);
     }
 
     /// <summary>Every item whose name or category holds all the words, a name that starts with the first word first, then the rest by name.</summary>

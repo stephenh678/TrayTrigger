@@ -326,11 +326,13 @@ public sealed class ActivityViewModel : ViewModelBase
         MarkRead: row => _service.MarkRead(row.Group.EntryIds ?? []));
 
     /// <summary>How many entries the filter would show for this text, on any tab: what the window's search offers as "Activity".</summary>
-    public int CountMatches(string? text)
+    /// <summary>The entries with every word of <paramref name="text"/>: how many, and the newest. Null when none has them.</summary>
+    internal Views.ActivityMatch? Match(string? text)
     {
         string query = text?.Trim() ?? string.Empty;
-        if (query.Length == 0) return 0;
-        return _service.Entries.Count(e => Matches(e, query));
+        if (query.Length == 0) return null;
+        var found = _service.Entries.Where(e => Matches(e, query)).ToList(); // newest first
+        return found.Count == 0 ? null : new Views.ActivityMatch(found.Count, found[0].Text, found[0].TimeUtc);
     }
 
     /// <summary>Every word in the entry's text, game or tool, or detail, as every search matches (docs/search-standard.md).</summary>

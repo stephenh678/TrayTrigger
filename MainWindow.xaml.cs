@@ -50,6 +50,8 @@ public partial class MainWindow : Window
         _viewModel.ShowSettingsCardRequested += ShowSettingsCard;
         _viewModel.ShowSystemCardRequested += ShowSystemCard;
         SearchOverlay.Search = RunGlobalSearch;
+        SearchOverlay.Spell = SpellSearch;
+        AskPanel.Spell = SpellSearch;
         SearchOverlay.Chosen = ChooseGlobalHit;
         SearchOverlay.Recent = RecentGlobalGroups;
         SearchOverlay.ClearRecent = ClearRecentSearches;
@@ -617,9 +619,27 @@ public partial class MainWindow : Window
         settings: SettingsPage.CardsPanel,
         system: SystemPage.CardsPanel,
         about: AboutPage.CardsPanel,
-        activityMatches: _viewModel.ActivityVM.CountMatches(query),
+        activity: _viewModel.ActivityVM.Match(query),
         playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)),
-        help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))));
+        help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))),
+        notes: NoteItems(_viewModel.Games));
+
+    /// <summary>
+    /// Each game's note and journal entries for the Notes group, the note first and then the entries newest first, the
+    /// marks that make cards and bullets left out of the words.
+    /// </summary>
+    internal static IEnumerable<NoteItem> NoteItems(IEnumerable<GameCardViewModel> games)
+    {
+        foreach (var card in games)
+        {
+            var game = card.Game;
+            if (game.IsHidden || !game.HasNotes) continue;
+            if (game.HasNoteText) yield return new NoteItem(card.Name, "Note", NoteCards.Plain(game.Notes), card);
+            if (game.Journal is { } journal)
+                foreach (var entry in journal.OrderByDescending(e => e.CreatedUtc))
+                    yield return new NoteItem(card.Name, "Journal, " + entry.CreatedUtc.ToLocalTime().ToString("MMM d", System.Globalization.CultureInfo.CurrentCulture), entry.Text, card);
+        }
+    }
 
 #if DEBUG
     /// <summary>For dev checks: what the search lists for a query, and where choosing the first line of each group lands.</summary>
@@ -770,6 +790,18 @@ public partial class MainWindow : Window
         if (RecentSearches.Add(settings.RecentSearchChoices, choice)) _viewModel.SettingsVM.AutoSaveSettings();
     }
 
+    /// <summary>
+    /// Over the Showcase, a game from search is picked first, as a tool from search is picked in its strip: the banner
+    /// behind Game Details is its own, and closing it lands on its poster. Not one the strip doesn't show.
+    /// </summary>
+    private void PickOnShowcase(GameCardViewModel game)
+    {
+        var showcase = _viewModel.Library.Showcase;
+        if (!LibraryPage.IsVisible || !showcase.IsShown || !showcase.Strip.Contains(game)) return;
+        showcase.Current = game;
+        LibraryPage.FocusGames(game);
+    }
+
     /// <summary>Goes where a result points: a game opens its Game Details, a tool is selected on Tools, a card is shown on its page, tab and row.</summary>
     private void ChooseGlobalHit(GlobalHit hit, string query)
     {
@@ -777,15 +809,13 @@ public partial class MainWindow : Window
         switch (hit.Kind)
         {
             case GlobalHitKind.Game when hit.Target is GameCardViewModel game:
-                // Over the Showcase, the game is picked first, as a tool from search is picked in its strip: the banner
-                // behind Game Details is its own, and closing it lands on its poster. Not one the strip doesn't show.
-                var showcase = _viewModel.Library.Showcase;
-                if (LibraryPage.IsVisible && showcase.IsShown && showcase.Strip.Contains(game))
-                {
-                    showcase.Current = game;
-                    LibraryPage.FocusGames(game);
-                }
+                PickOnShowcase(game);
                 _viewModel.OpenGameDetails(game);
+                break;
+            // A note: its game, picked on the Showcase as a game result is, and Game Details on its Notes tab.
+            case GlobalHitKind.Note when hit.Target is GameCardViewModel noted:
+                PickOnShowcase(noted);
+                _viewModel.Library.OpenGameDetails(noted, startTab: GameDetailsTab.Notes);
                 break;
             case GlobalHitKind.MoreGames:
                 // "Every game matching": the whole library, so the tab and the attribute filters are put aside.

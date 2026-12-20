@@ -9,7 +9,17 @@ reply rules" (2026-12-15).
 
 - **One drawer:** Smart Search's panel, the same look, size and keys for both; the box at the bottom, the results above
   it under group headings, each with its kind's icon (`GlobalSearch.GlyphOf`). *(test: `SearchParityGuardTests`)*
-- **They find the same things:** Smart Search lists every group Search everything does (Games, Tools, Settings,
+- **The drawer's parts** (agreed 2026-12-19, from the mockups): each result is a bordered row with a chevron
+  (`SearchRowTemplate`, a reply's game rows too); above the box, filter chips that are the section headings (agreed 2026-12-19):
+  All, then one chip per heading in the results, named as the heading and in its order, with its count, so they add up
+  to All and a chip lists exactly the rows under its heading (`SearchDrawer.FillChips`), outlined in the game chip's look
+  (`SearchChipButton`), shown only with two headings or more; on one line, those that don't fit behind a last "+N" chip
+  that shows them all (All and the chosen chip always kept); under the box the keys as key pills (`SearchDrawer.FillKeys`, Settings' shortcut look). Smart Search adds,
+  under the chips, a chip for the game "this game" means and why ("Modern Warfare 4 · Showcase") and one for what
+  "it" means, each with an x that forgets it until the panel next opens; and under its title a green shield with
+  "Runs on this PC. Answers come only from Help and your own records, never made up."
+
+- **They find the same things:** Smart Search lists every group Search everything does (Games, Notes, Tools, Settings,
   System, About, Help, Activity, Play Stats) after its own lines, from the same code (`GlobalSearch.Find`). A change to
   what Search everything finds is a change to Smart Search too. *(test: `SearchParityGuardTests`)*
 - **Help is a page each:** each Help page whose name holds the words is its own line, the one with the words as typed
@@ -43,6 +53,18 @@ reply rules" (2026-12-15).
   (pokemon, baldurs, spiderman, dark souls 3), one word can be a name's initials (rdr2, gta) as Smart Search reads
   them, and a word of five letters or more one typo off counts only when nothing matches as typed.
   *(test: `TraySearchTests`, `GlobalSearchTests`, `SearchQueryTests`)*
+- **A typo is fixed before both searches the same way** (agreed 2026-12-19, `AskSpelling`, through
+  `MainWindow.SpellSearch`): toward TrayTrigger's own words only (games, tools, settings, pages, Help, Smart Search's
+  words), never a dictionary. A known word, a word that starts a known one (still being typed), a word of three letters or
+  fewer, or with a digit or an apostrophe is never touched; four letters: two swapped; five or more: one typo; two words
+  equally close: no guess. The drawer says "Showing results for …" above the results, with a button that searches as
+  typed; fixed words that find nothing fall back to the words as typed. Check with `--test-spelling <in.txt> <out.tsv>`.
+  *(test: `AskSpellingTests`)*
+- **A game's own note is searched as its own group** (agreed 2026-12-19): Notes, after Games, a game whose note or one of
+  its journal entries holds every word, once, by the game's name, with where and the words around them in the grey line
+  (`Note: “…”`, `Journal, Dec 15: “…”`; `GlobalSearch.NoteSnippet`, `MainWindow.NoteItems`; the ## and - marks left out);
+  choosing it opens Game Details on Notes, and it is kept in Recent as its game. The Library's filter box reads notes too,
+  and notes' words count as known to the typo fix. *(test: `GameNotesTests`)*
 - **One search for Settings, System and About:** those pages have no search box of their own; Search everything and
   Smart Search find their cards, and Ctrl+F there opens the search. Only Library, Tools and Activity have a box, a
   filter, which keeps what has every word somewhere in it, as every search matches (`TraySearch.HasEveryWord`).
@@ -76,7 +98,9 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    card, "Do you mean X?").
 4. **Colour:** only a leading Yes or No in the title (green or yellow), and yellow warning lines. Never a whole title.
 5. **No links inside sentences.** One row of at most three actions: the Enter action first, then buttons, then a link
-   to Help or a web page (see Actions above).
+   to Help or a web page (see Actions above). The one exception: a game's own note ("notes for witcher") is shown as the
+   Notes tab shows it, with its pinned and newest journal entries, its web addresses and paths links (`AskReply.NoteLine`,
+   `Views/NoteText.cs`).
 6. **Enter opens what the source line names:** Setting → Show setting, Records/Page → Open *page*, Game → Open Game
    Details, Help → Read in Help (or Show more, rule 10); a list of your games the Library's filters can show → Show in Library (rule 14). Smart Search's own replies have no Enter action. Right after a change (an Undo, or
    `JustDid`) there is none, so a double Enter does nothing. On a confirm card Enter confirms.
@@ -84,14 +108,21 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    Change, Switch to *choice*, Run *tool*, Play, Undo, Cancel. A few more are allowed where nothing above says it (Play
    Without Changes, Put back now, What it changed, Suspend, Resume, Check for a new driver, Check for Updates, Verify
    files, Follow its profile); a new one is added to the test's list and here.
-8. **A setting's card is the same however it is asked** ("power throttling", "is it on?", "enable it" while on): Show
-   setting, then Turn on or Turn off (the other way from now), then Show more when Help has its page (rule 10). A
+8. **A setting acts in Smart Search as it does on its page** (agreed 2026-12-19): named and set as the page shows it
+   ("Disable Mouse Acceleration ... is on", never a "Disable" turned round), changed at once with no confirm card and no
+   Undo, as the page's switch or list does. **Its card is the same however it is asked** ("power throttling", "is it
+   on?", "enable it" while on, "power throttling off"): Show setting, the page's On/Off switch top right
+   (`AskReply.Switch`, the ToggleSwitch look), then Show more when Help has its page (rule 10). A click on the switch
+   changes it and draws the card again in its place ("... is now off"), the switch there to flip it back. A card left in the thread reads its setting again when the panel opens or takes focus (`AskSwitch.Read`), so it follows a change made on the page; a command
+   with an on or off ("hags off") makes the change on Enter, its reply that same card. Only what isn't a setting and
+   its page confirms (closing or removing a game, a button that adds or deletes) still asks first. A
    choice's card lists its choices, and offers the others as buttons: the one other as its own button, two or more
-   behind **Change**, which shows them (Switch to Optimized) in the reply's place. A list longer than three (fonts, a
+   behind **Change**, which shows them (Switch to Optimized) in the reply's place; a pick is made at once. A list longer than three (fonts, a
    run of sizes, CPU cores, which depend on the processor) is chosen by typing or on its page. A game's settings
    (profile, HDR, DLSS Override) follow the same rule, and so does a problem a setting fixes ("notifications pop up"
-   offers Do Not Disturb's Turn on). Guarded by `SettingCards_OfferShowTurnAndHelp_AlikeEveryWay` and
-   `GameSettings_OfferTheirChoicesAndHelp`.
+   offers Do Not Disturb's switch). Guarded by `SettingCards_OfferShowSwitchAndHelp_AlikeEveryWay`,
+   `GameSettings_OfferTheirChoicesAndHelp`, `GameSettings_ChangeAtOnce_AsTheirPageDoes` and
+   `SystemTweaks_ChangeAtOnce_NamedAsOnTheirPage`.
 9. **"Also:" items say their kind**, each a button, the kind muted after the name: "Glossary · Help", "Enable HDR ·
    setting". Never in brackets: a name can end in its own ("Enable Auto HDR (profile) · Help").
 10. **Help in the chat first, everywhere.** A reply that leads to Help (a setting's card, a problem's advice) offers
@@ -120,5 +151,5 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
     (anti-cheat, size, not played in N months, a description), or with no games, keeps Open Library. Guarded by
     `ListsOfYourGames_AreRowsThatOpenGameDetails` and `ListsThatAreFilters_ShowTheSameGamesInTheLibrary`.
 
-- **Undo** stays until the next reply.
+- **Undo** stays until the next reply; a setting has none, its switch or choices change it back (rule 8).
 - **Exception:** "What can I ask?" may be long, its examples each a button that types the question into the box.

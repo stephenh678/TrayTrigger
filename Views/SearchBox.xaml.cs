@@ -69,25 +69,6 @@ public partial class SearchBox : UserControl
         Box.SelectAll();
     }
 
-    /// <summary>Types at the cursor, in place of what is selected, for Fullscreen mode's keyboard (<see cref="CouchKeyboard"/>).</summary>
-    internal void TypeText(string text)
-    {
-        Box.SelectedText = text;
-        Box.CaretIndex = Box.SelectionStart + Box.SelectionLength;
-    }
-
-    /// <summary>Takes away what is selected, or the character before the cursor; false when there is neither.</summary>
-    internal bool Backspace()
-    {
-        if (Box.SelectionLength == 0)
-        {
-            if (Box.CaretIndex == 0) return false;
-            Box.Select(Box.CaretIndex - 1, 1);
-        }
-        TypeText(string.Empty);
-        return true;
-    }
-
     /// <summary>Searches for what is in the box now, without waiting for the typing to stop; nothing when it already has.</summary>
     internal void SearchNow()
     {

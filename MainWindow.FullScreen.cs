@@ -56,7 +56,8 @@ public partial class MainWindow
             CouchBarViewModel.Instance.NoteKeyboard();
             LibraryPage.SearchKeyboard.Close(); // a real keyboard is at hand
         }), handledEventsToo: true);
-        LibraryPage.SearchKeyboard.OpenChanged += () => UpdateCouchContext(Keyboard.FocusedElement as DependencyObject);
+        // The Library's search keyboard, or Game Details' one for a note: the hints say what the buttons type.
+        CouchKeyboard.ShowingChanged += () => UpdateCouchContext(Keyboard.FocusedElement as DependencyObject);
         AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnPointerMove), handledEventsToo: true);
         AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => CouchBarViewModel.Instance.NotePointer()), handledEventsToo: true);
         AddHandler(PreviewTouchDownEvent, new EventHandler<TouchEventArgs>((_, _) => CouchBarViewModel.Instance.NotePointer()), handledEventsToo: true);
@@ -135,7 +136,7 @@ public partial class MainWindow
     private void UpdateCouchContext(DependencyObject? focused)
     {
         if (ReferenceEquals(focused, this)) FocusBackOnGame();
-        CouchContext context = LibraryPage.SearchKeyboard.IsOpen ? CouchContext.Typing
+        CouchContext context = CouchKeyboard.Showing != null ? CouchContext.Typing
             : IsInMenuOrDropDown(focused) || IsInPopup(focused) ? CouchContext.Menu
             : (LibraryPage.IsInTopBar(focused) || LibraryPage.IsInShowcaseActions(focused)) && !LibraryPage.IsGameFocused(focused) ? CouchContext.TopBar
             : LibraryPage.IsToolFocused(focused) ? CouchContext.Tools

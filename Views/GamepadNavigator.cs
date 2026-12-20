@@ -487,6 +487,19 @@ public sealed class GamepadNavigator
             return;
         }
 
+        // Game Details' note, typed with Fullscreen mode's keyboard: the keys take the controller until it closes.
+        if (window is GameDetailsDialog notes)
+        {
+            if (notes.IsNotesKeyboardOpen && PerformOnNotesKeyboard(action, notes, repeat)) return;
+            // A on a box on the Notes tab (the keyboard was closed with B): opens it again.
+            if (action == PadAction.Accept && focused is TextBox box && notes.IsNotesTextBox(box))
+            {
+                notes.OpenNotesKeyboard();
+                if (notes.IsNotesKeyboardOpen) Sound(PadSound.Select);
+                return;
+            }
+        }
+
         // Game Details, its prompts and the Library's dialogs: move between their buttons and links, press one, or close.
         bool inside = focused != null && IsInside(focused, window);
         // Game Details or Edit Tool as the side panel: LT/RT step to the one before or after; Left with nothing further left closes it.
@@ -629,6 +642,50 @@ public sealed class GamepadNavigator
             library.CloseSearchKeyboard();
             // The games found are laid out first, then the first gets focus.
             if (toGames) library.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => FocusGames(library));
+        }
+    }
+
+    /// <summary>
+    /// Game Details' keyboard for a note: as the search keyboard, the D-pad picks a key, A presses it, X is Backspace and Y
+    /// is Space; Menu starts a new line. B, or a direction pressed past the edge, closes it and the box keeps the cursor,
+    /// so Up goes on to Done. View closes it and works as ever (false).
+    /// </summary>
+    private bool PerformOnNotesKeyboard(PadAction action, GameDetailsDialog dialog, bool repeat)
+    {
+        var keyboard = dialog.NotesKeys;
+        switch (action)
+        {
+            case PadAction.Up or PadAction.Down or PadAction.Left or PadAction.Right:
+                if (keyboard.Move(action)) Sound(PadSound.Move);
+                else if (!repeat)
+                {
+                    Sound(PadSound.Move);
+                    dialog.CloseNotesKeyboard();
+                }
+                return true;
+            case PadAction.Accept:
+                if (keyboard.PressCurrent()) Sound(PadSound.Select);
+                return true;
+            case PadAction.Play:
+                if (keyboard.Backspace()) Sound(PadSound.Select);
+                return true;
+            case PadAction.Search:
+                keyboard.Type(" ");
+                Sound(PadSound.Select);
+                return true;
+            case PadAction.Menu:
+                keyboard.Type(Environment.NewLine);
+                Sound(PadSound.Select);
+                return true;
+            case PadAction.Back:
+                Sound(PadSound.Back);
+                dialog.CloseNotesKeyboard();
+                return true;
+            case PadAction.View:
+                dialog.CloseNotesKeyboard();
+                return false;
+            default:
+                return true;
         }
     }
 

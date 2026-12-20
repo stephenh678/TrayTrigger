@@ -213,7 +213,11 @@ public partial class App
                 return;
             }
 
-            var menu = new ContextMenu();
+            var menu = new TrayContextMenu { Style = (Style)FindResource("TrayContextMenuStyle") };
+            // As tall as the screen allows, so the menu grows with its rows and scrolls only when they would run off the
+            // screen. Again on each open: the taskbar or the display may have changed since the menu was built.
+            menu.Resources["MenuMaxHeight"] = TrayMenuMaxHeight();
+            menu.Opened += (_, _) => menu.Resources["MenuMaxHeight"] = TrayMenuMaxHeight();
 
             // Activity & History first, while something needs attention: the one row that is about TrayTrigger itself.
             if (AttentionMenuRow() is { } attention)
@@ -499,11 +503,20 @@ public partial class App
             }));
             menu.Items.Add(CreateNavMenuItem("Settings", Glyphs.Setting, () => OpenSection(NavSection.Settings)));
 
-            menu.Items.Add(new Separator());
-
+            // Exit TrayTrigger stays at the bottom, outside the rows' scrolling, so it is always in view.
             var exitBrush = (Brush)FindResource("BrushDanger");
-            var exitItem = CreateNavMenuItem("Exit TrayTrigger", Glyphs.PowerButton, RequestExit, exitBrush, exitBrush);
-            menu.Items.Add(exitItem);
+            var exitItem = new TrayFooterMenuItem
+            {
+                Header = "Exit TrayTrigger",
+                Style = TrayItemStyle,
+                Foreground = exitBrush,
+                Icon = CreateTrayGlyph(Glyphs.PowerButton, exitBrush),
+                Command = new RelayCommand(RequestExit),
+            };
+            var footer = new StackPanel();
+            footer.Children.Add(new Separator { Style = (Style)FindResource(MenuItem.SeparatorStyleKey) });
+            footer.Children.Add(exitItem);
+            menu.Footer = footer;
 
             // The optional search row at the very top (UX-16); with the setting off the menu is
             // exactly as before. Nothing to search in an empty library.
@@ -680,6 +693,13 @@ public partial class App
         brush.Freeze();
         return brush;
     }
+
+    /// <summary>
+    /// The tallest the tray menu's rows and footer get before the rows scroll: the height of the screen above the
+    /// taskbar, less a small gap. The notification area is on the main display's taskbar, so the main display's
+    /// work area is the one the menu opens in.
+    /// </summary>
+    internal static double TrayMenuMaxHeight() => Math.Max(200, SystemParameters.WorkArea.Height - 16);
 
     private bool TrayCompact => _mainViewModel?.Settings.CompactTrayMenu == true;
 

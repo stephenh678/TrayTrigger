@@ -5,7 +5,7 @@ The filter button sits beside the sort box in the library toolbar, under the sta
 ## How it relates to the tabs and the filter box
 
 - The category tabs and the collections beside them are the primary cut. The filter works inside whichever tab and collection are selected. See Collections.
-- The filter box keeps the games with every word you type somewhere in their title, categories or path, so **witcher rpg** finds The Witcher in RPG, as Search everything does, reading accents, punctuation, roman numerals, initials (**rdr2**) and a typo the same way. It also reads what Game Details shows from a game's store listing: its player tags, genres, features, developer, publisher and age rating, so **co-op horror**, **souls-like**, **fromsoftware** or **mature** work too. Type a rating's name (Everyone, Teen, Mature), not its letter. Only a game matched to Steam (or RAWG) has a listing, so a game without one matches on its title, categories and path only.
+- The filter box keeps the games with every word you type somewhere in their title, categories or path, so **witcher rpg** finds The Witcher in RPG, as Search everything does, reading accents, punctuation, roman numerals, initials (**rdr2**) and a typo the same way. It also reads what Game Details shows from a game's store listing: its player tags, genres, features, developer, publisher and age rating, so **co-op horror**, **souls-like**, **fromsoftware** or **mature** work too. Type a rating's name (Everyone, Teen, Mature), not its letter. Only a game matched to Steam (or RAWG) has a listing, so a game without one matches on its title, categories and path only. Your own note and journal on a game (Game Details › Notes) are read too, so **reshade** keeps the games whose note or journal mentions it.
 - All three apply together. On the RPG tab, with "steam" typed and the Steam filter on, you see RPG games from Steam whose title, category, or path contains "steam".
 
 ## What you can filter on
@@ -23,7 +23,7 @@ The flyout is in groups, each under a small blue heading. The options under a he
 
 **TrayTrigger settings** - what TrayTrigger has been told to do for a game.
 - Favorite - the same set as the Favorites tab, available here so you can combine it with the others.
-- Has a hotkey, Has launch scripts, Runs as administrator.
+- Has a hotkey, Has launch scripts, Runs as administrator, Has notes (your own note or a journal entry on the game, in Game Details › Notes).
 - DLSS Override on, CPU Cores set, HDR set for this game. DLSS Override is listed on a PC with an NVIDIA driver, CPU Cores where Windows offers a choice, and HDR where a display can do HDR - or when a game already has the setting, so it can still be found.
 
 **Age rating** - Everyone, Everyone 10+, Teen, Mature 17+, Adults Only 18+, from the game's store listing, as Game Details shows it, and **No rating known** for games with none (not matched to Steam or RAWG, or never rated), so they are never hidden without you choosing it. Only ratings your games have are listed.

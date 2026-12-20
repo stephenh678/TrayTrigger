@@ -7,11 +7,13 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 2.3.0
 
 - **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC, and its answers come from Help and your own records, never made up. It is on by default, and Settings > General turns it off; a lightning bolt in the Search magnifier shows it is on.
+- **Notes on each game** - Game Details has a Notes tab: your note on the game in sections (saves, mods, settings that work), and a journal of what happened, dated with the hours played, with one entry pinned on top. Links and folders open with a click, and search finds both.
 - **Tweaks say what you'd notice** - System's tweaks and the Performance Profile options now say in plain words what you'd notice.
-- **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own.
+- **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own. Chips above the box, one for each heading, narrow the results to that heading, and a small typo is fixed for you (hgas finds HAGS).
 - **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
 - **When you play** - Play Stats now says which days and time of day you play most.
 - **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.
+- **The tray menu fits your screen** - it grows with your games up to the screen's height, and Exit TrayTrigger stays at the bottom.
 - **Fixes** - A game run as administrator or with anti-cheat keeps its profile until it closes, Steam games on a sleeping drive no longer show as uninstalled, and a restored backup shows its theme and text size at once.
 
 ## 2.2.0

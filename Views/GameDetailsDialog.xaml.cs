@@ -53,6 +53,8 @@ public partial class GameDetailsDialog : Window
         viewModel.ConfirmLeave = ConfirmLeave;
         Closing += (s, e) =>
         {
+            // A note being typed is kept, as leaving its box keeps it: it never asks.
+            _viewModel.SaveNotes();
             if (!ConfirmLeave()) e.Cancel = true;
         };
         // After the prompt above: the panel slides out only once it is really closing.
@@ -65,12 +67,25 @@ public partial class GameDetailsDialog : Window
             LoadDetailsInBackground();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
+        // Fullscreen's hints follow the keyboard that is showing: one left open in a closed window would keep them on typing.
+        Closed += (s, e) => NotesKeyboard.Close();
 
         // The screenshot viewer takes the arrows and Esc while it is open; focus goes into it, and back to the tile after.
         PreviewKeyDown += OnViewerPreviewKeyDown;
+        // A real key: a keyboard is at hand, so the on-screen one goes, as the Library's does.
+        PreviewKeyDown += (_, e) => { if (!GamepadNavigator.IsSendingKey && NotesKeyboard.IsOpen) NotesKeyboard.Close(); };
+        // Focus leaves the box the keyboard types in (the note's, the journal's, an entry's): the keyboard goes.
+        NotesScroll.AddHandler(UIElement.LostKeyboardFocusEvent, new System.Windows.Input.KeyboardFocusChangedEventHandler((_, e) =>
+        {
+            if (e.OriginalSource is TextBox) NotesKeyboard.Close();
+        }), handledEventsToo: true);
         InitTrailerViewer();
         viewModel.PropertyChanged += (s, e) =>
         {
+            if (e.PropertyName == nameof(GameDetailsViewModel.IsEditingNotes))
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForNotes));
+            if (e.PropertyName == nameof(GameDetailsViewModel.IsAddingJournalEntry))
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForJournal));
             if (e.PropertyName == nameof(GameDetailsViewModel.IsViewerOpen))
             {
                 // Closed full screen (Close isn't there, but a picture that fails to load can close it): the window goes back.
@@ -79,6 +94,147 @@ public partial class GameDetailsDialog : Window
             }
         };
     }
+
+    /// <summary>Focus leaves the note's box: what was typed in it is saved, as a setting is. The journal's box is left as it is.</summary>
+    private void NotesBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) => _viewModel.SaveNoteBox();
+
+    /// <summary>Edit puts the cursor at the end of the note; Done goes back to Edit (or Add a Note, if it was emptied).</summary>
+    private void MoveFocusForNotes()
+    {
+        if (_viewModel.IsEditingNotes)
+        {
+            NotesBox.Focus();
+            NotesBox.CaretIndex = NotesBox.Text.Length;
+            OpenNotesKeyboard();
+        }
+        else
+        {
+            CloseNotesKeyboard();
+            if (!_viewModel.IsNotesTab) return;
+            if (_viewModel.HasNotes) EditNoteButton.Focus();
+            else AddNoteButton.Focus();
+        }
+    }
+
+    /// <summary>
+    /// A box on the Notes tab (the note's, the journal's, an entry's) has focus in Fullscreen mode with a controller:
+    /// TrayTrigger's own keyboard to type in it, as the Library's search has. A real keyboard, or a click, needs none.
+    /// </summary>
+    internal void OpenNotesKeyboard()
+    {
+        if (Owner is not MainWindow { IsFullScreen: true } || CouchBarViewModel.Instance.Input != CouchInput.Controller) return;
+        if (System.Windows.Input.Keyboard.FocusedElement is not TextBox box || !IsNotesTextBox(box)) return;
+        NotesKeyboard.Open(box);
+    }
+
+    /// <summary>A box to type in on the Notes tab: A on it opens the keyboard again (GamepadNavigator).</summary>
+    internal bool IsNotesTextBox(TextBox box) => IsNotesTab && NotesScroll.IsAncestorOf(box);
+
+    private bool IsNotesTab => _viewModel.IsNotesTab;
+
+    /// <summary>
+    /// Add is as tall as the box while it holds one line, as a button beside a text box is in Settings (the key boxes'
+    /// Check), and stays that height at the top as the box grows with more lines.
+    /// </summary>
+    private void JournalBox_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (JournalBox.LineCount <= 1 && JournalBox.ActualHeight > 0) AddJournalButton.Height = JournalBox.ActualHeight;
+    }
+
+    /// <summary>Enter adds the entry; Shift+Enter starts a new line in it; Esc closes the box, keeping what was typed.</summary>
+    private void JournalBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            e.Handled = true;
+            _viewModel.CloseAddingEntry();
+            return;
+        }
+        if (e.Key != System.Windows.Input.Key.Enter || System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Shift)) return;
+        e.Handled = true;
+        _viewModel.AddJournalEntry();
+    }
+
+    /// <summary>Focus left the journal's box: it closes if nothing is typed in it.</summary>
+    private void JournalBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+    {
+        // Not while focus only moves to Add beside it, which then adds what was typed.
+        if (ReferenceEquals(e.NewFocus, AddJournalButton)) return;
+        _viewModel.CloseAddingEntryIfEmpty();
+    }
+
+    /// <summary>Add Entry opens the box with the cursor in it (and the keyboard, in Fullscreen mode); once it closes, focus is back on Add Entry.</summary>
+    private void MoveFocusForJournal()
+    {
+        if (_viewModel.IsAddingJournalEntry)
+        {
+            JournalBox.Focus();
+            JournalBox.CaretIndex = JournalBox.Text.Length;
+            OpenNotesKeyboard();
+        }
+        else if (_viewModel.IsNotesTab)
+        {
+            // Only when focus went nowhere with the box (Enter, Esc, Add): never away from what was clicked instead.
+            var focused = System.Windows.Input.Keyboard.FocusedElement;
+            if (focused is null || ReferenceEquals(focused, this) || ReferenceEquals(focused, JournalBox) || ReferenceEquals(focused, AddJournalButton))
+                AddEntryButton.Focus();
+        }
+    }
+
+    /// <summary>Edit on an entry: its box takes focus, the cursor at the end, and the keyboard opens in Fullscreen mode.</summary>
+    private void JournalEntryBox_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true || sender is not TextBox box) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            box.Focus();
+            box.CaretIndex = box.Text.Length;
+            OpenNotesKeyboard();
+        }));
+    }
+
+    /// <summary>Focus leaves an entry's box: what was typed is saved, as the note's box saves.</summary>
+    private void JournalEntryBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: JournalEntryViewModel row }) _viewModel.SaveEntry(row);
+    }
+
+    /// <summary>
+    /// Delete on an entry (before its command removes the row): once the row has gone, focus goes to the entry that takes
+    /// its place (the next one down, else the one above), on its Pin and never its Delete, so a second press can't remove
+    /// another; with none left, to Add Entry. Otherwise focus went with the row and Tab or the D-pad began again at the top.
+    /// </summary>
+    private void JournalDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { IsKeyboardFocused: true, DataContext: JournalEntryViewModel row }) return;
+        int index = _viewModel.JournalEntries.IndexOf(row);
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            int count = _viewModel.JournalEntries.Count;
+            if (count == 0)
+            {
+                AddEntryButton.Focus();
+                return;
+            }
+            if (JournalList.ItemContainerGenerator.ContainerFromIndex(Math.Clamp(index, 0, count - 1)) is ContentPresenter presenter
+                && presenter.ContentTemplate?.FindName("PinButton", presenter) is Button pin)
+                pin.Focus();
+        }));
+    }
+
+    private void JournalUndo_HoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateJournalUndoHold();
+
+    private void JournalUndo_FocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateJournalUndoHold();
+
+    private void UpdateJournalUndoHold() =>
+        _viewModel.SetJournalUndoHeld(JournalUndoToast.IsVisible && (JournalUndoToast.IsMouseOver || JournalUndoToast.IsKeyboardFocusWithin));
+
+    internal void CloseNotesKeyboard() => NotesKeyboard.Close();
+
+    /// <summary>The keyboard for the note is open: the controller types on it (GamepadNavigator).</summary>
+    internal bool IsNotesKeyboardOpen => NotesKeyboard.IsOpen;
+
+    internal CouchKeyboard NotesKeys => NotesKeyboard;
 
     /// <summary>The install drive, size and PC summary, loading; the side panel waits a moment for them before it slides in.</summary>
     private System.Threading.Tasks.Task? _backgroundLoads;

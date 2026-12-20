@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
 using TrayTrigger.Models;
@@ -193,6 +194,41 @@ internal static partial class AskCatalogue
                     tab == "Media" ? "Game Details › Media" : "Game Details", () => { p.Host.OpenDetails(g, tab); return Went(g.Name, "Game Details"); },
                     $"{(tab == "Media" ? "trailer" : "details")} {g.Name}", g, GlyphGame);
             }),
+        };
+        yield return new AskCommand
+        {
+            // "notes for witcher": the player's own note on the game, read here; Enter opens Game Details on its Notes tab.
+            Id = "game.notes", Words = ["notes", "note"], Also = ["my", "show", "read", "open", "game"], Game = AskNeed.Required,
+            Build = p => ForEachGame(p, g => Answer($"game.notes|{g.Named.Id}",
+                g.Entry.HasNotes ? $"Your notes on {g.Name}" : $"{g.Name} has no notes yet", "Game Details › Notes", () =>
+                {
+                    var r = AskReply.Game(g.Name, g.Entry.HasNotes ? $"Your notes on {g.Name}" : $"{g.Name} has no notes yet")
+                        .Open(() => p.Host.OpenDetails(g, "Notes"));
+                    if (g.Entry.HasNoteText)
+                    {
+                        // The note's words without the marks that make its cards: "## Saves" reads "Saves", "- mod" "• mod".
+                        var lines = NoteCards.Plain(g.Entry.Notes).Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0).ToList();
+                        foreach (var line in lines.Take(8)) r.NoteLine(line);
+                        if (lines.Count > 8) r.Line($"and {lines.Count - 8} more lines", AskTone.Muted);
+                        if (g.Entry.NotesEditedUtc is DateTime edited) r.Line("Edited " + edited.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.CurrentCulture) + ".", AskTone.Muted);
+                    }
+                    if (g.Entry.Journal is { Count: > 0 } journal)
+                    {
+                        // The journal: the pinned entry, then the newest, three in all, each with its date and hours played.
+                        var shown = journal.OrderByDescending(e => e.IsPinned).ThenByDescending(e => e.CreatedUtc).Take(3).ToList();
+                        r.Line(journal.Count == 1 ? "Journal, 1 entry:" : $"Journal, {journal.Count} entries:", AskTone.Muted);
+                        foreach (var entry in shown)
+                        {
+                            string hours = entry.PlayedMinutes is long m and > 0 ? $" · {GameEntry.FormatPlaytime(m)} played" : string.Empty;
+                            string pinned = entry.IsPinned ? "Pinned · " : string.Empty;
+                            r.NoteLine($"{pinned}{entry.CreatedUtc.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture)}{hours}: {entry.Text.Replace("\r\n", " ").Replace('\n', ' ')}");
+                        }
+                        if (journal.Count > shown.Count) r.Line($"and {journal.Count - shown.Count} more in Game Details", AskTone.Muted);
+                    }
+                    if (!g.Entry.HasNotes) r.Line("Open its Game Details and choose Notes to add one: mods, save locations, settings that worked, or a journal entry on where you got to.");
+                    r.Button("Play", () => { p.Host.Play(g, false); return AskReply.Status($"Starting {g.Name}").Also(x => x.ClosePanel = true); });
+                    return r.Also(x => x.Subject = g);
+                }, $"notes {g.Name}", g, Glyphs.QuickNote)),
         };
         yield return new AskCommand
         {
@@ -446,13 +482,13 @@ internal static partial class AskCatalogue
             return Answer($"{id}?|{g.Named.Id}|{value}", $"{g.Name}: {what} is already {to}", "Answer",
                 () => AskReply.Setting(where, $"{what} is already {to} for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section)).Also(r => others?.Invoke(r)), phrase, g);
         string title = $"{what} {to} for {g.Name}";
-        return Confirm($"{id}|{g.Named.Id}|{value}", title, "Confirm",
-            () => AskReply.Setting(where, $"Set {what} to {to} for {g.Name}?").Fact("Now", from).Fact("After", to).Line(note).Also(r => r.ConfirmLabel = "Set " + to),
-            () =>
+        // Made at once, as the game's settings page does: no confirm, no Undo; its other choices stay on the card to switch back.
+        return Do($"{id}|{g.Named.Id}|{value}", title, "Do", () =>
             {
-                var undo = apply();
-                return AskReply.Setting(where, $"{what} is now {to} for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section)).Also(r => { r.Undo = undo; r.UndoText = title; r.Subject = g; });
-            }, phrase, g, repeat: new AskRepeat(id, value, null));
+                apply();
+                return AskReply.Setting(where, $"{what} is now {to} for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section))
+                    .Line(note).Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
+            }, phrase, g, GlyphSettings, repeat: new AskRepeat(id, value, null));
     }
 
     /// <summary>"follows its profile", "is on": an HDR setting in a sentence.</summary>
@@ -642,17 +678,17 @@ internal static partial class AskCatalogue
                 bool target = p.On ?? true;
                 string title = target ? $"Close {t.Name} while a game runs" : $"Leave {t.Name} open while a game runs";
                 if (t.Entry.CloseForGames == target) return Answer($"tool.close4games?|{t.Named.Id}", $"{t.Name}: already {(target ? "closed" : "left open")} for games", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "closed" : "left open")} while a game runs").Open(GoTo(p.Host, "page.Tools")), title, t);
-                return Confirm($"tool.close4games|{t.Named.Id}|{target}", title, "Confirm",
-                    () => AskReply.Page("Tools › Edit Tool", title + "?").Line(target ? "It is closed when a game starts and opened again after, as Edit Tool's \"Close for games\" does." : "It stays as it is while you play."),
+                // Made at once, as Edit Tool's "Close for games" box is: no confirm, no Undo.
+                return Do($"tool.close4games|{t.Named.Id}|{target}", title, "Do",
                     () =>
                     {
-                        bool was = t.Entry.CloseForGames, wasStart = t.Entry.StartWithGames;
                         t.Entry.CloseForGames = target;
                         // Never both, as Edit Tool unticks one when the other is ticked.
                         if (target) t.Entry.StartWithGames = false;
                         p.Host.SaveTool(t);
                         return AskReply.Page("Tools", target ? $"{t.Name} closes while a game runs now" : $"{t.Name} stays open while a game runs now").Open(GoTo(p.Host, "page.Tools"))
-                            .Also(r => { r.Undo = () => { t.Entry.CloseForGames = was; t.Entry.StartWithGames = wasStart; p.Host.SaveTool(t); }; r.UndoText = title; });
+                            .Line(target ? "It is closed when a game starts and opened again after, as Edit Tool's \"Close for games\" does." : "It stays as it is while you play.")
+                            .Also(r => r.JustDid = true);
                     }, title, t, GlyphTool);
             }),
         };

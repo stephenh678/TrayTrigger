@@ -12,7 +12,8 @@ public class GlobalSearchTests
 
     private static List<GlobalGroup> Find(string query, IEnumerable<NamedItem>? games = null, IEnumerable<NamedItem>? tools = null,
         Panel? settings = null, Panel? system = null, Panel? about = null, int activity = 0) =>
-        GlobalSearch.Find(query, games ?? [], tools ?? [], settings, system, about, activity);
+        GlobalSearch.Find(query, games ?? [], tools ?? [], settings, system, about,
+            activity == 0 ? null : new ActivityMatch(activity, "HDR turned on for The Witcher 3", DateTime.UtcNow));
 
     [Fact]
     public void NothingTyped_ListsNothing()
@@ -117,13 +118,19 @@ public class GlobalSearchTests
     }
 
     [Fact]
-    public void Activity_IsOneLineWithTheCount_AndOnlyWhenSomethingMatches()
+    public void Activity_IsOneLineWithTheNewestEntry_AndOnlyWhenSomethingMatches()
     {
-        var one = Find("crash", activity: 1).Single().Hits.Single();
+        // The newest entry with the words is the line, with when it happened: often the whole answer.
+        var one = Find("hdr", activity: 1).Single().Hits.Single();
         Assert.Equal(GlobalHitKind.Activity, one.Kind);
-        Assert.Contains("1 entry", one.Detail);
-        Assert.Contains("12 entries", Find("crash", activity: 12).Single().Hits.Single().Detail);
-        Assert.Empty(Find("crash", activity: 0));
+        Assert.Equal("HDR turned on for The Witcher 3", one.Title);
+        Assert.StartsWith("Activity & History · Today ", one.Detail);
+        Assert.DoesNotContain("more", one.Detail);
+        // The rest are counted, and the line opens the page filtered to all of them.
+        var twelve = Find("hdr", activity: 12).Single().Hits.Single();
+        Assert.EndsWith(" · and 11 more", twelve.Detail);
+        Assert.Equal("hdr", twelve.Target);
+        Assert.Empty(Find("hdr", activity: 0));
     }
 
     /// <summary>Activity & History is found by its own words as Play Stats is, opening the page unfiltered.</summary>
@@ -141,16 +148,16 @@ public class GlobalSearchTests
     {
         NamedItem[] played = [new("Elden Ring", "", "elden"), new("Hades", "", "hades")];
 
-        var page = GlobalSearch.Find("stats", [], [], null, null, null, 0, played).Single();
+        var page = GlobalSearch.Find("stats", [], [], null, null, null, null, played).Single();
         Assert.Equal("Play Stats", page.Name);
         Assert.Equal(GlobalHitKind.PlayStats, page.Hits.Single().Kind);
         Assert.Null(page.Hits.Single().Target);
 
-        var game = GlobalSearch.Find("elden", [], [], null, null, null, 0, played).Single().Hits.Single();
+        var game = GlobalSearch.Find("elden", [], [], null, null, null, null, played).Single().Hits.Single();
         Assert.Equal("Elden Ring in Play Stats", game.Title);
         Assert.Equal("elden", game.Target);
 
-        Assert.Empty(GlobalSearch.Find("doom", [], [], null, null, null, 0, played));
+        Assert.Empty(GlobalSearch.Find("doom", [], [], null, null, null, null, played));
     }
 
     /// <summary>Help is listed as Smart Search offers it, Read in Help: each page on its own line, the one with the words as
@@ -176,7 +183,7 @@ public class GlobalSearchTests
             section.Children.Add(new Border { Child = index });
             about.Children.Add(section);
 
-            var groups = GlobalSearch.Find("enable hdr", [], [], null, null, about, 0, help: help);
+            var groups = GlobalSearch.Find("enable hdr", [], [], null, null, about, null, help: help);
 
             var group = Assert.Single(groups);
             Assert.Equal("Help", group.Name);
@@ -187,7 +194,7 @@ public class GlobalSearchTests
             Assert.Equal("profiles/hdr", RecentSearches.ToChoice(group.Hits[0])!.Key);
 
             // The index card is still found by its name.
-            Assert.Contains(GlobalSearch.Find("help topics", [], [], null, null, about, 0, help: help), g => g.Name == "About");
+            Assert.Contains(GlobalSearch.Find("help topics", [], [], null, null, about, null, help: help), g => g.Name == "About");
         });
     }
 

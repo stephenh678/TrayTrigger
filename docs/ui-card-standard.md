@@ -56,7 +56,9 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   (Scan for Games: "No new games found."), a message box when the user's own action needs advice to try again
   (dropping a folder with no games in it says to drop the game's own folder).
 - A row that says a menu or list is empty is plain words, no brackets ("No games match", "No recently played games").
-- An action is a button. A link only opens Help or a web page, with no exceptions: a name or a figure that opens
+- An action is a button. A link only opens Help or a web page, with one exception: in your own note on a game (Game
+  Details › Notes, `Views/NoteText.cs`, `Views/NoteCardContent.cs`), a path is a link (or, alone on a line, a button) to its folder, since it is where you said to go; it only ever
+  opens Explorer, never runs anything (`Services/NoteLinks.cs`). Otherwise: a name or a figure that opens
   something (a game's time played) is plain, with a button beside it or nearby (See It in Play Stats). Search everything
   and Smart Search follow this too, with the rest of their standard in `docs/search-standard.md`.
   *(test: `ConsistencyGuardTests`, `AskReplyRulesTests`)*

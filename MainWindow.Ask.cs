@@ -54,12 +54,6 @@ public partial class MainWindow
 
         _ = LoadAskPcAsync();
         UpdateAskButton();
-        if (ActivityService.Current is { } activity)
-            activity.Recorded += entry => Dispatcher.BeginInvoke(() =>
-            {
-                if (entry.Level is ActivityLevel.Problem or ActivityLevel.Critical) ShowAskNote("any problems today");
-                else if (entry.GroupKey.StartsWith("played|", StringComparison.Ordinal)) ShowAskNote("is my pc back to normal");
-            });
         _viewModel.SettingsVM.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(SettingsViewModel.AskEnabled))
@@ -83,7 +77,6 @@ public partial class MainWindow
         SearchNavGlyph.ShowBolt = ask;
         AutomationProperties.SetName(SearchNavButton, ask ? "Smart Search" : "Search");
         SearchNavButton.ToolTip = ask ? "Smart Search (Ctrl+K)" : "Search everything (Ctrl+K)";
-        if (!ask) { AskNoteDot.Visibility = Visibility.Collapsed; _askNoteText = string.Empty; }
     }
 
     /// <summary>Opens Ask, or Search everything while Ask is off or in Fullscreen mode (Smart Search is the desktop's).</summary>
@@ -95,11 +88,6 @@ public partial class MainWindow
             return;
         }
         if (SearchOverlay.IsOpen) SearchOverlay.Close(restoreFocus: false);
-        // A note waiting on the button: the question it was about is typed in, ready for Enter.
-        if (text == null && AskNoteDot.Visibility == Visibility.Visible && _askNoteText.Length > 0) text = _askNoteText + " ";
-        AskNoteDot.Visibility = Visibility.Collapsed;
-        _askNoteText = string.Empty;
-        UpdateAskButton();
         AskPanel.Open(text);
     }
 
@@ -110,18 +98,111 @@ public partial class MainWindow
     private void PrepareAsk()
     {
         RealizeSearchPages();
-        if (_askHost == null)
-        {
-            _askHost = new AskWindowHost(this);
-            _askEngine = new AskEngine(_askHost);
-            _askEngine.ActedOn = RememberAskSubject;
-            AskPanel.Engine = _askEngine;
-        }
-        _askHost.Refresh();
+        EnsureAskHost();
+        _askHost!.Refresh();
         _askEngine!.Reload();
+        _spellKey = string.Empty;
         LoadSearchData();
         UpdateAskContext(_askEngine.Context);
         TryLoadAskModel();
+    }
+
+    private void EnsureAskHost()
+    {
+        if (_askHost != null) return;
+        _askHost = new AskWindowHost(this);
+        _askEngine = new AskEngine(_askHost);
+        _askEngine.ActedOn = RememberAskSubject;
+        AskPanel.Engine = _askEngine;
+    }
+
+    private HashSet<string> _spellWords = [];
+    private string _spellKey = string.Empty;
+
+    /// <summary>
+    /// The words typed with a typo fixed, toward TrayTrigger's own words (<see cref="AskSpelling"/>), for both
+    /// searches; null when nothing needed fixing. The words are read again when the games, tools, settings or pages change.
+    /// </summary>
+    internal string? SpellSearch(string text)
+    {
+        try
+        {
+            if (_askHost == null)
+            {
+                RealizeSearchPages();
+                EnsureAskHost();
+                _askHost!.Refresh();
+            }
+            var host = _askHost!;
+            // The games and tools as they are now, not as the host last read them: it is read again only when Smart Search
+            // opens, so a game added since (Smart Search off, or Fullscreen's Search everything) is known at once.
+            var games = LiveGameNames();
+            var tools = LiveToolNames();
+            // The notes by how many and when last edited, so a note's new words are known as soon as it is saved.
+            var noted = _viewModel.Games.Where(c => c.Game.HasNotes).ToList();
+            long notesStamp = noted.Aggregate(0L, (sum, c) => unchecked(sum * 31 + c.Game.NotesStamp));
+            string key = $"{games.Count}|{NamesStamp(games)}|{tools.Count}|{NamesStamp(tools)}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}|{noted.Count}|{notesStamp}";
+            if (key != _spellKey)
+            {
+                _spellWords = AskSpelling.Known(SpellingTexts(host));
+                _spellKey = key;
+            }
+            return AskSpelling.Correct(text, _spellWords);
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Swallowed("Ask", ex, "fixing a typo");
+            return null;
+        }
+    }
+
+    private List<string> LiveGameNames() => _viewModel.Games.Select(c => c.Name ?? string.Empty).ToList();
+
+    private List<string> LiveToolNames() =>
+        _viewModel.IsToolsEnabled ? _viewModel.Tools.Tools.Select(t => t.Name ?? string.Empty).ToList() : [];
+
+    /// <summary>The names, in any order, as one number: a rename changes it, as an added or removed one changes the count.</summary>
+    private static int NamesStamp(List<string> names)
+    {
+        int stamp = 0;
+        foreach (string name in names) stamp = unchecked(stamp + StringComparer.Ordinal.GetHashCode(name));
+        return stamp;
+    }
+
+    private IEnumerable<string?> SpellingTexts(IAskHost host)
+    {
+        foreach (var name in LiveGameNames()) yield return name;
+        foreach (var name in LiveToolNames()) yield return name;
+        foreach (var c in host.Controls)
+        {
+            yield return c.Label;
+            yield return c.Card;
+            foreach (var a in c.Aliases) yield return a;
+            foreach (var o in c.Options) yield return o;
+        }
+        foreach (var p in host.Places)
+        {
+            yield return p.Title;
+            yield return p.Words;
+            yield return p.Detail;
+        }
+        foreach (var h in host.Help)
+        {
+            yield return h.TopicTitle;
+            yield return h.Heading;
+            yield return h.Text;
+        }
+        if (_askEngine != null)
+            foreach (var command in _askEngine.Commands)
+                foreach (var w in command.Words.Concat(command.Also).Concat(command.Values)) yield return w;
+        foreach (var (from, to) in AskText.Words) { yield return from; yield return to; }
+        foreach (var (from, to) in AskText.Phrases) { yield return from; yield return to; }
+        yield return GlobalSearch.ActivityWords;
+        yield return GlobalSearch.PlayStatsWords;
+        // The player's own notes: their words are searched too (the Notes group), so a typo toward one is fixed, and one
+        // of their own words is never "fixed" away.
+        foreach (var card in _viewModel.Games)
+            if (card.Game.HasNotes && !card.Game.IsHidden) yield return card.Game.AllNotesText;
     }
 
     private void UpdateAskContext(AskContext context)
@@ -168,22 +249,6 @@ public partial class MainWindow
     }
 
     internal const string AskMissesFile = "ask-not-understood.txt";
-
-    private string _askNoteText = string.Empty;
-
-    /// <summary>
-    /// A note on the Search button (the dot) after a game ends or a new problem is recorded: at most one, and only with
-    /// Smart Search and Learn and suggest on. Opening it then has the question typed in. A problem's note isn't replaced by a game's.
-    /// </summary>
-    internal void ShowAskNote(string question)
-    {
-        if (!AskIsOn || !_viewModel.Settings.AskLearning || AskPanel.IsOpen) return;
-        if (AskNoteDot.Visibility == Visibility.Visible && _askNoteText.StartsWith("any problems", StringComparison.Ordinal)) return;
-        _askNoteText = question;
-        AskNoteDot.Visibility = Visibility.Visible;
-        SearchNavButton.ToolTip = question.StartsWith("any problems", StringComparison.Ordinal)
-            ? "Smart Search (Ctrl+K) · a new problem was recorded" : "Smart Search (Ctrl+K) · ask whether your PC is back to normal";
-    }
 
     // ---- the models ----
 

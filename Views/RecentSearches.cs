@@ -17,16 +17,18 @@ internal static class RecentSearches
     /// <summary>The entry a result is kept as, or null for one that isn't kept ("Show all N games matching" is a query, not a place).</summary>
     internal static RecentSearchChoice? ToChoice(GlobalHit hit) => hit.Kind switch
     {
-        GlobalHitKind.Game or GlobalHitKind.Tool => hit.Target switch
+        GlobalHitKind.Game or GlobalHitKind.Tool or GlobalHitKind.Note => hit.Target switch
         {
-            ViewModels.GameCardViewModel g => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = g.Id, Title = hit.Title },
+            // A note's line is kept as its game: it comes back as the game.
+            ViewModels.GameCardViewModel g => new RecentSearchChoice { Kind = nameof(GlobalHitKind.Game), Key = g.Id, Title = hit.Title },
             ViewModels.ToolCardViewModel t => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = t.Id, Title = hit.Title },
             _ => null,
         },
         GlobalHitKind.Setting or GlobalHitKind.System or GlobalHitKind.About =>
             new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = hit.Title, Title = hit.Title },
         GlobalHitKind.Help when hit.Target is string topicId => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = topicId, Title = hit.Title },
-        GlobalHitKind.Activity => new RecentSearchChoice { Kind = hit.Kind.ToString(), Title = hit.Title },
+        // The page, whichever entry the row showed: it comes back as the page.
+        GlobalHitKind.Activity => new RecentSearchChoice { Kind = hit.Kind.ToString(), Title = "Activity & History" },
         GlobalHitKind.PlayStats => new RecentSearchChoice { Kind = hit.Kind.ToString(), Key = hit.Target as string ?? string.Empty, Title = hit.Title },
         _ => null,
     };

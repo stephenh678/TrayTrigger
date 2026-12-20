@@ -70,7 +70,7 @@ internal static partial class AskCatalogue
                     // With Tools turned off the list is empty, though the tools are kept: say it's off, not "0 tools".
                     if (tools.Count == 0 && p.Host.Controls.FirstOrDefault(c => c.Label.Equals("Enable Tools", StringComparison.OrdinalIgnoreCase)) is { IsOn: { } isOn } enable && !isOn())
                         return [Answer("library.count|tools", "Tools is turned off", "Tools", () => AskReply.Smart("Tools is turned off")
-                            .Line("Your tools are kept while it's off.").Also(r => TurnButton(r, enable)), "how many tools", null, GlyphTool)];
+                            .Line("Your tools are kept while it's off.").Also(r => SwitchFor(r, enable, p.Host)), "how many tools", null, GlyphTool)];
                     string count = EnglishText.Count(tools.Count, "tool");
                     return [Answer("library.count|tools", count, "Tools", () => AskReply.Page("Tools", $"You have {count}").Open(GoTo(p.Host, "page.Tools"))
                         .Line(string.Join(" · ", tools.Select(t => t.Named.Name).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Take(12)), AskTone.Muted),
@@ -450,6 +450,8 @@ internal static partial class AskCatalogue
         if (words.Length == 0) return false;
         string[] notADescription = ["how", "why", "can", "could", "does", "do", "is", "are", "was", "were", "have", "has", "please", "add", "make",
             "set", "open", "enable", "disable", "turn", "when", "where", "who", "which", "will", "should", "remove", "delete", "close", "launch", "start", "run"];
+        // "which games have notes" asks for games, as "what games haven't i played" does; "which hdr setting" doesn't.
+        if (words[0] == "which" && words.Length > 1 && words[1] is "games" or "game") return true;
         return !notADescription.Contains(words[0]) && !(words[0] == "what" && words.Length > 1 && words[1] is "is" or "are" or "does" or "do");
     }
 
@@ -503,6 +505,7 @@ internal static partial class AskCatalogue
         "steam", "epic", "gog", "ea", "origin", "ubisoft", "uplay", "xbox", "pass", "gamepass", "battle", "net", "battlenet", "blizzard",
         "rockstar", "amazon", "itch", "io", "coop", "co", "op", "cooperative", "multiplayer", "multi", "online", "single", "player",
         "singleplayer", "solo", "controller", "gamepad", "support", "achievements", "achievement", "cloud", "save", "saves",
+        "notes", "note", "noted",
     };
 
     /// <summary>
@@ -566,6 +569,8 @@ internal static partial class AskCatalogue
         if (f.Contains(" unplayed ")) filters.Add(new(UnplayedSaid, g => g.Entry.LastPlayed == null, ["status:neverplayed"]));
         if (f.Contains(" installed ")) filters.Add(new("installed", g => g.IsInstalled));
         if (new[] { " favorite ", " favorites ", " favourite ", " favourites " }.Any(f.Contains)) filters.Add(new("in your favorites", g => g.Entry.IsFavorite, ["status:favorite"]));
+        // "which games have notes": the player's own notes, as the Library's Has notes filter reads them.
+        if (new[] { " notes ", " note ", " noted " }.Any(w => t.Contains(w) || f.Contains(w))) filters.Add(new("with notes", g => g.Entry.HasNotes, ["status:notes"]));
         if (new[] { " kid ", " kids ", " child ", " children ", " family friendly " }.Any(w => f.Contains(w) || t.Contains(w)))
             filters.Add(new("rated E or E10+", g => RatingOf(host, g)?.KidFriendly == true, ["rating:e", "rating:e10"]));
         // A developer one of the library's games has, by name ("by fromsoftware", "something from cd projekt red").
@@ -658,7 +663,9 @@ internal static partial class AskCatalogue
     /// </summary>
     internal static AskItem? GamesThatFit(IAskHost host, string raw, IReadOnlyList<(string GameId, double Similarity)> nearest)
     {
-        if (!DescribesAGame(raw)) return null;
+        // "which game did I play most" is a question, not a description to read by meaning: DescribesAGame lets "which
+        // games" through only for the conditions a filter reads ("which games have notes").
+        if (!DescribesAGame(raw) || AskText.Clean(raw).StartsWith("which ", StringComparison.Ordinal)) return null;
         var filters = LibraryFilters(host, raw);
         // A command with a condition ("favorite this game", "hdr on for installed games") is about a game to change.
         if (filters.Count > 0 && NamesAGameCommand(raw)) return null;

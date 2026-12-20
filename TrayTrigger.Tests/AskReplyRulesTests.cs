@@ -123,10 +123,12 @@ public class AskReplyRulesTests
     [InlineData("epic games i haven't played", "library::status:neverplayed,launcher:epic")]
     [InlineData("games in my couch collection", "library::collection:Couch")]
     [InlineData("controller games i haven't played", "library::status:neverplayed,feature:controller")]
+    [InlineData("which games have notes", "library::status:notes")]
     public void ConditionsAlone_ListTheGames_AndShowThemInTheLibrary(string typed, string opens)
     {
         var host = new FakeAskHost();
         var game = host.GameList[1];
+        game.Entry.Notes = "Use the Reshade preset";
         game.Entry.IsSteamGame = false;
         game.Entry.IsEpicGame = true;
         game.Entry.LastPlayed = null;
@@ -141,6 +143,24 @@ public class AskReplyRulesTests
         Assert.Equal("Show in Library", reply.OpenLabel);
         reply.EnterAction!.Run();
         Assert.Contains(opens, host.Done);
+    }
+
+    /// <summary>"notes for &lt;game&gt;": the note's lines, Enter opens its Game Details on Notes, and Play beside it.</summary>
+    [Fact]
+    public void NotesForAGame_ReadsItsNote_AndOpensItsNotesTab()
+    {
+        var host = new FakeAskHost();
+        var game = host.GameList[0];
+        game.Entry.Notes = "Mods in C:\\Games\\Mods\nUse the HD preset";
+        var item = new AskEngine(host).Ask($"notes for {game.Name} ", includeFind: false).First();
+        Assert.StartsWith("game.notes|", item.Key);
+        var reply = item.Run!()!;
+        Assert.Equal($"Your notes on {game.Name}", reply.Title);
+        Assert.Contains(reply.Lines, l => l.Text == "Use the HD preset" && l.Note);
+        Assert.Equal("Open Game Details", reply.OpenLabel);
+        Assert.Contains(reply.Buttons, b => b.Label == "Play");
+        reply.EnterAction!.Run();
+        Assert.Contains(host.Done, d => d.Contains("Notes", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -183,7 +203,9 @@ public class AskReplyRulesTests
         var engine = new AskEngine(host);
         var item = engine.Ask("verbose logging on ", includeFind: false).First(i => i.Key.StartsWith("control|", StringComparison.Ordinal));
         var reply = item.Run!()!;
-        Assert.NotNull(reply.Undo);
+        // A setting changes as on its page: no Undo, its switch flips it back; and a second Enter does nothing.
+        Assert.Null(reply.Undo);
+        Assert.NotNull(reply.Switch);
         Assert.Null(reply.EnterAction);
     }
 

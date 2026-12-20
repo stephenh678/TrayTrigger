@@ -289,15 +289,13 @@
                         <Separator Background="{DynamicResource BrushBorder}" Margin="2,0,2,8"/>
                         <!-- Search: finds a game, tool or setting from any page (Ctrl+K). Not a page, so it has no
                              selected state; it opens the box over whatever is on screen. -->
-                        <!-- With Smart Search on (Settings, on by default) it opens the Smart Search panel instead of the search box, its
-                             magnifier gets a lightning bolt, and a dot shows when Smart Search has a note (MainWindow.Ask.cs). -->
+                        <!-- With Smart Search on (Settings, on by default) it opens the Smart Search panel instead of the search box, and its
+                             magnifier gets a lightning bolt (MainWindow.Ask.cs). -->
                         <Button x:Name="SearchNavButton" Click="OnSearchButtonClick" AutomationProperties.Name="Search" ToolTip="Search everything (Ctrl+K)"
                                 Style="{StaticResource SidebarNavButton}" Margin="0,0,0,6">
                             <DockPanel LastChildFill="True" VerticalAlignment="Center">
                                 <Grid Width="26" Height="20" DockPanel.Dock="Left">
                                     <views:SearchGlyph x:Name="SearchNavGlyph" TextElement.FontSize="{DynamicResource FontSizeTitle}"/>
-                                    <Ellipse x:Name="AskNoteDot" Width="8" Height="8" Fill="{DynamicResource BrushAccent}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                             Margin="0,-2,-1,0" Visibility="Collapsed" IsHitTestVisible="False"/>
                                 </Grid>
                                 <TextBlock x:Name="SearchNavLabel" Text="Search" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="{DynamicResource AppFont}">
                                     <TextBlock.Style>

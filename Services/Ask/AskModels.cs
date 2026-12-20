@@ -27,8 +27,10 @@ internal enum AskTone { Normal, Good, Warn, Muted }
 /// opens its Game Details.
 /// </summary>
 internal sealed record AskLine(string Text, AskTone Tone = AskTone.Normal, IReadOnlyList<string>? Items = null, bool Fill = false, string? Label = null,
-    TrayTrigger.Services.HelpBlock? Help = null, AskRow? Row = null)
+    TrayTrigger.Services.HelpBlock? Help = null, AskRow? Row = null, bool Note = false)
 {
+    // Note: a line of the player's own note on a game, drawn as the Notes tab draws it, its web addresses and paths
+    // links (Views/NoteText.cs): the one exception to "no links inside sentences" (docs/search-standard.md, rule 5).
     /// <summary>
     /// The items of a plain line written as "a · b · c": shown each kept whole rather than wrapped mid-item. Only
     /// three or more; nothing is read as a heading, as a game's name can hold a colon ("Call of Duty: ...").
@@ -46,6 +48,14 @@ internal sealed record AskLine(string Text, AskTone Tone = AskTone.Normal, IRead
 /// <paramref name="Stay"/>: the panel stays open when it gives no reply.
 /// </summary>
 internal sealed record AskButton(string Label, Func<AskReply?> Run, bool Stay = false, bool Link = false);
+
+/// <summary>
+/// A setting's switch on its card, as its page has it: a click changes the setting straight away, no confirm and no Undo
+/// (the switch flips it back), and the card is drawn again in its place, as <see cref="Flip"/> returns it for the state
+/// clicked to. <see cref="Read"/> reads the setting again when Smart Search opens, so a card left in the thread follows a
+/// change made on its page or anywhere else; <see cref="Heading"/>, when given, is the card's title for that state.
+/// </summary>
+internal sealed record AskSwitch(string Name, bool On, Func<bool, AskReply?> Flip, Func<bool>? Read = null, Func<bool, string>? Heading = null);
 
 /// <summary>
 /// One of your games in a reply that lists them ("4 games with co-op"), drawn as Search's game row: the game's icon, its
@@ -125,6 +135,8 @@ internal sealed class AskReply
     public List<AskAlso> AlsoItems { get; } = [];
     /// <summary>A reply that comes later (an answer from NVIDIA's site): shown under this one when it arrives.</summary>
     public Func<System.Threading.Tasks.Task<AskReply?>>? Then { get; set; }
+    /// <summary>The setting's switch, top right of its card (docs/search-standard.md, rule 8); null for anything else.</summary>
+    public AskSwitch? Switch { get; set; }
     /// <summary>Reverses what this reply did; null when there is nothing to undo.</summary>
     public Action? Undo { get; set; }
     /// <summary>What the undo says it reverses ("HDR off for The Witcher 3").</summary>
@@ -142,6 +154,8 @@ internal sealed class AskReply
     public object? Subject { get; set; }
 
     internal AskReply Line(string text, AskTone tone = AskTone.Normal) { Lines.Add(new AskLine(text, tone)); return this; }
+    /// <summary>A line of a game's note, its links working as on the Notes tab.</summary>
+    internal AskReply NoteLine(string text) { Lines.Add(new AskLine(text, Note: true)); return this; }
     /// <summary>One of your games, as a row that opens its Game Details (docs/search-standard.md, rule 14).</summary>
     internal AskReply GameRow(AskGame game, Action open, string? detail = null)
     {
@@ -186,6 +200,8 @@ internal sealed class AskReply
         r.OpenRun = OpenRun;
         r.Subject = Subject;
         r.ConfirmLabel = ConfirmLabel;
+        r.Switch = Switch;
+        r.JustDid = JustDid;
         r.Replaces = true;
         return r;
     }

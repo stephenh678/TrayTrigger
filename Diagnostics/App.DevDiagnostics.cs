@@ -2394,6 +2394,30 @@ public partial class App
                 return;
             }
 
+            // --test-spelling <in.txt> <out.tsv>: each line of in.txt as typed, and what the typo fix makes of it with this PC's
+            // own words (games, tools, settings, Help), so a word fixed that shouldn't be is seen before a release.
+            if (e.Args[i].Equals("--test-spelling", StringComparison.OrdinalIgnoreCase) && i + 2 < e.Args.Length)
+            {
+                string input = e.Args[i + 1], output = e.Args[i + 2];
+                _skipSettingsSaveOnExit = true;
+                _mainViewModel.Settings.AskEnabled = true;
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.ShowInTaskbar = false;
+                _mainWindow.ShowActivated = false;
+                _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _mainWindow.Left = -32000;
+                _mainWindow.Top = -32000;
+                _mainWindow.Show();
+                _mainWindow.UpdateLayout();
+                var tweaks = _mainViewModel.SystemVM.LoadTweaksAsync();
+                for (int wait = 0; wait < 100 && !tweaks.IsCompleted; wait++) PumpDispatcher(TimeSpan.FromMilliseconds(100));
+                var lines = File.ReadAllLines(input).Where(l => l.Trim().Length > 0)
+                    .Select(l => l + "\t" + (_mainWindow.SpellSearch(l) ?? "-"));
+                File.WriteAllLines(output, lines);
+                ExitApplication();
+                return;
+            }
+
             // --screenshot-ask <out-prefix> <text> [text...]: Ask TrayTrigger open over the Library (turned on for this run
             // only) with each text typed; <prefix>-N.png for each, and <prefix>.txt listing every line offered. A text ending
             // in "!" also presses Enter - only when the top line is an answer or a confirm card, which change nothing.
@@ -2409,6 +2433,8 @@ public partial class App
                 bool withModel = texts.Remove("+model");
                 bool checkKeys = texts.Remove("+keys");
                 bool checkShows = texts.Remove("+show");
+                // "+game": one game selected in the Library, so the panel shows its "this game" chip.
+                if (texts.Remove("+game") && _mainViewModel.Games.Count > 0) _mainViewModel.Games[0].IsSelected = true;
                 _mainWindow.AskModelsOffForCapture = !withModel;
                 _mainViewModel.CurrentSection = NavSection.Library;
                 _mainWindow.Show();
@@ -4469,10 +4495,30 @@ public partial class App
                     vm.ShowSettings(field: askField);
                 // "--screenshot-details <out.png> scripts-link": the Overview's "Edit Scripts" button, which lands on the Scripts card.
                 if (e.Args.Any(a => a.Equals("scripts-link", StringComparison.OrdinalIgnoreCase))) vm.EditSectionCommand.Execute(GameEditViewModel.EditField.ScriptsCard);
+                // "--screenshot-details <out.png> notes | notes-empty | notes-edit": the Notes tab with a note in sections and a journal,
+                // with neither, or with the note's box open.
+                if (e.Args.FirstOrDefault(a => a.StartsWith("notes", StringComparison.OrdinalIgnoreCase)) is { } notesArg)
+                {
+                    if (!notesArg.Equals("notes-empty", StringComparison.OrdinalIgnoreCase))
+                    {
+                        game.Notes = "## Mods\n- HD Reworked Project\n- Reshade preset\nhttps://www.nexusmods.com/witcher3/mods/1021\n\n"
+                            + "## Saves and config\nSteam Cloud is off for these.\n%USERPROFILE%\\Documents\n\n"
+                            + "## Settings that work\n- DLSS Quality (Balanced stutters in the city)\n- Aggressive profile, HAGS on";
+                        game.Journal =
+                        [
+                            new() { Text = "Got to chapter 3. The bridge boss needs fire oil.", CreatedUtc = DateTime.UtcNow.AddDays(-1), PlayedMinutes = 3786, IsPinned = true },
+                            new() { Text = "Tried DLSS Balanced: stutters in the city. Back to Quality, smooth now.", CreatedUtc = DateTime.UtcNow.AddDays(-6), PlayedMinutes = 3504 },
+                            new() { Text = "Installed the HD Reworked mod, see https://www.nexusmods.com/witcher3/mods/1021", CreatedUtc = DateTime.UtcNow.AddDays(-18), PlayedMinutes = 2940 },
+                        ];
+                        game.NotesEditedUtc = DateTime.UtcNow.AddHours(-2);
+                    }
+                    vm.SelectedTab = GameDetailsTab.Notes;
+                    if (notesArg.Equals("notes-edit", StringComparison.OrdinalIgnoreCase)) vm.StartEditingNotes();
+                }
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.
                 if (e.Args.Any(a => a.Equals("scroll", StringComparison.OrdinalIgnoreCase)))
                 {
-                    dlg.ContentRendered += (_, _) => (dlg.FindName("DetailsScroll") as ScrollViewer)?.ScrollToEnd();
+                    dlg.ContentRendered += (_, _) => { (dlg.FindName("DetailsScroll") as ScrollViewer)?.ScrollToEnd(); (dlg.FindName("NotesScroll") as ScrollViewer)?.ScrollToEnd(); };
                 }
                 // "--screenshot-details <out.png> media [viewer] [all]": the Media tab, with the game's real trailers and
                 // screenshots fetched from Steam; "viewer" opens the first screenshot, "all" presses Show All.

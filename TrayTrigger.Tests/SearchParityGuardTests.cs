@@ -27,6 +27,7 @@ public class SearchParityGuardTests
         ["Acted"] = "Acted",
         ["Forget"] = "Forget",
         ["SaveSettings"] = "SaveSettings", // the drawer's width, one for both drawers
+        ["Spell"] = "Spell",            // the typo fix, MainWindow.SpellSearch for both
     };
 
     /// <summary>Each key Search everything's box handles, and Smart Search's answer (it handles more: Tab, ↑ into replies).</summary>
@@ -120,6 +121,19 @@ public class SearchParityGuardTests
         string pad = Source("Views", "GamepadNavigator.cs");
         Assert.True(pad.Contains("main.AskPanel.IsOpen || main.SearchOverlay.IsOpen", StringComparison.Ordinal),
             "GamepadNavigator gives Smart Search's panel its own presses; give Search everything's drawer the same (D-pad, A, B and Y).");
+    }
+
+    /// <summary>Both drawers draw the same parts: filter chips above the box, the keys as key pills, bordered result rows.</summary>
+    [Fact]
+    public void BothDrawers_HaveTheChipsKeysAndRows()
+    {
+        foreach (string file in new[] { "AskPanel.xaml.cs", "GlobalSearchOverlay.xaml.cs" })
+        {
+            string code = Source("Views", file);
+            Assert.True(code.Contains("SearchDrawer.FillChips(FilterChips", StringComparison.Ordinal), $"{file} should list its filter chips with SearchDrawer.FillChips.");
+            Assert.True(code.Contains("SearchDrawer.FillKeys(KeysHint", StringComparison.Ordinal), $"{file} should show its keys with SearchDrawer.FillKeys.");
+            Assert.True(code.Contains("\"SearchRowTemplate\"", StringComparison.Ordinal), $"{file} should draw its rows with SearchRowTemplate.");
+        }
     }
 
     [Fact]
