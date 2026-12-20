@@ -244,7 +244,7 @@ public partial class GlobalSearchOverlay : UserControl
         button.Click += (_, _) => Choose(hit);
         string? menu = hit.Kind switch
         {
-            GlobalHitKind.Game when hit.Target is ViewModels.GameCardViewModel => "GameResultMenu",
+            GlobalHitKind.Game or GlobalHitKind.Note when hit.Target is ViewModels.GameCardViewModel => "GameResultMenu",
             GlobalHitKind.Tool when hit.Target is ViewModels.ToolCardViewModel => "ToolResultMenu",
             _ => null,
         };

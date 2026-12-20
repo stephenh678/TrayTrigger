@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
 using TrayTrigger.Models;
@@ -193,6 +194,27 @@ internal static partial class AskCatalogue
                     tab == "Media" ? "Game Details › Media" : "Game Details", () => { p.Host.OpenDetails(g, tab); return Went(g.Name, "Game Details"); },
                     $"{(tab == "Media" ? "trailer" : "details")} {g.Name}", g, GlyphGame);
             }),
+        };
+        yield return new AskCommand
+        {
+            // "notes for witcher": the player's own note on the game, read here; Enter opens Game Details on its Notes tab.
+            Id = "game.notes", Words = ["notes", "note"], Also = ["my", "show", "read", "open", "game"], Game = AskNeed.Required,
+            Build = p => ForEachGame(p, g => Answer($"game.notes|{g.Named.Id}",
+                g.Entry.HasNotes ? $"Your notes on {g.Name}" : $"{g.Name} has no notes yet", "Game Details › Notes", () =>
+                {
+                    var r = AskReply.Game(g.Name, g.Entry.HasNotes ? $"Your notes on {g.Name}" : $"{g.Name} has no notes yet")
+                        .Open(() => p.Host.OpenDetails(g, "Notes"));
+                    if (g.Entry.HasNotes)
+                    {
+                        var lines = g.Entry.Notes!.Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0).ToList();
+                        foreach (var line in lines.Take(8)) r.NoteLine(line);
+                        if (lines.Count > 8) r.Line($"and {lines.Count - 8} more lines", AskTone.Muted);
+                        if (g.Entry.NotesEditedUtc is DateTime edited) r.Line("Edited " + edited.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.CurrentCulture) + ".", AskTone.Muted);
+                    }
+                    else r.Line("Open its Game Details and choose Notes to add one: mods, save locations, settings that worked.");
+                    r.Button("Play", () => { p.Host.Play(g, false); return AskReply.Status($"Starting {g.Name}").Also(x => x.ClosePanel = true); });
+                    return r.Also(x => x.Subject = g);
+                }, $"notes {g.Name}", g, Glyphs.QuickNote)),
         };
         yield return new AskCommand
         {

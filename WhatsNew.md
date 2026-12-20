@@ -7,6 +7,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 2.3.0
 
 - **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC, and its answers come from Help and your own records, never made up. It is on by default, and Settings > General turns it off; a lightning bolt in the Search magnifier shows it is on.
+- **Notes on each game** - Game Details has a Notes tab for mods, save locations and anything else you want to remember. Links and folders in a note open with a click, and search finds your notes.
 - **Tweaks say what you'd notice** - System's tweaks and the Performance Profile options now say in plain words what you'd notice.
 - **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own. Chips above the box, one for each heading, narrow the results to that heading, and a small typo is fixed for you (hgas finds HAGS).
 - **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.

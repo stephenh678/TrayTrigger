@@ -134,7 +134,10 @@ public partial class MainWindow
                 _askHost!.Refresh();
             }
             var host = _askHost!;
-            string key = $"{host.Games.Count}|{host.Tools.Count}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}";
+            // The notes by how many and when last edited, so a note's new words are known as soon as it is saved.
+            var noted = _viewModel.Games.Where(c => c.Game.HasNotes).ToList();
+            long notesStamp = noted.Count == 0 ? 0 : noted.Max(c => c.Game.NotesEditedUtc?.Ticks ?? 0);
+            string key = $"{host.Games.Count}|{host.Tools.Count}|{host.Controls.Count}|{host.Places.Count}|{host.Help.Count}|{noted.Count}|{notesStamp}";
             if (key != _spellKey)
             {
                 _spellWords = AskSpelling.Known(SpellingTexts(host));
@@ -179,6 +182,10 @@ public partial class MainWindow
         foreach (var (from, to) in AskText.Phrases) { yield return from; yield return to; }
         yield return GlobalSearch.ActivityWords;
         yield return GlobalSearch.PlayStatsWords;
+        // The player's own notes: their words are searched too (the Notes group), so a typo toward one is fixed, and one
+        // of their own words is never "fixed" away.
+        foreach (var card in _viewModel.Games)
+            if (card.Game.HasNotes && !card.Game.IsHidden) yield return card.Game.Notes;
     }
 
     private void UpdateAskContext(AskContext context)

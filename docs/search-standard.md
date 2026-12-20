@@ -19,7 +19,7 @@ reply rules" (2026-12-15).
   "it" means, each with an x that forgets it until the panel next opens; and under its title a green shield with
   "Runs on this PC. Answers come only from Help and your own records, never made up."
 
-- **They find the same things:** Smart Search lists every group Search everything does (Games, Tools, Settings,
+- **They find the same things:** Smart Search lists every group Search everything does (Games, Notes, Tools, Settings,
   System, About, Help, Activity, Play Stats) after its own lines, from the same code (`GlobalSearch.Find`). A change to
   what Search everything finds is a change to Smart Search too. *(test: `SearchParityGuardTests`)*
 - **Help is a page each:** each Help page whose name holds the words is its own line, the one with the words as typed
@@ -60,6 +60,10 @@ reply rules" (2026-12-15).
   equally close: no guess. The drawer says "Showing results for …" above the results, with a button that searches as
   typed; fixed words that find nothing fall back to the words as typed. Check with `--test-spelling <in.txt> <out.tsv>`.
   *(test: `AskSpellingTests`)*
+- **A game's own note is searched as its own group** (agreed 2026-12-19): Notes, after Games, a game whose note holds
+  every word, by the game's name, with the words around them in the grey line (`Note: “…”`, `GlobalSearch.NoteSnippet`);
+  choosing it opens Game Details on Notes, and it is kept in Recent as its game. The Library's filter box reads notes too,
+  and notes' words count as known to the typo fix. *(test: `GameNotesTests`)*
 - **One search for Settings, System and About:** those pages have no search box of their own; Search everything and
   Smart Search find their cards, and Ctrl+F there opens the search. Only Library, Tools and Activity have a box, a
   filter, which keeps what has every word somewhere in it, as every search matches (`TraySearch.HasEveryWord`).
@@ -93,7 +97,8 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    card, "Do you mean X?").
 4. **Colour:** only a leading Yes or No in the title (green or yellow), and yellow warning lines. Never a whole title.
 5. **No links inside sentences.** One row of at most three actions: the Enter action first, then buttons, then a link
-   to Help or a web page (see Actions above).
+   to Help or a web page (see Actions above). The one exception: a game's own note ("notes for witcher") is shown as the
+   Notes tab shows it, its web addresses and paths links (`AskReply.NoteLine`, `Views/NoteText.cs`).
 6. **Enter opens what the source line names:** Setting → Show setting, Records/Page → Open *page*, Game → Open Game
    Details, Help → Read in Help (or Show more, rule 10); a list of your games the Library's filters can show → Show in Library (rule 14). Smart Search's own replies have no Enter action. Right after a change (an Undo, or
    `JustDid`) there is none, so a double Enter does nothing. On a confirm card Enter confirms.

@@ -10,12 +10,13 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.ViewModels;
 
-/// <summary>The pages of Game Details: what is known about the game, its store page's trailers and screenshots, and its settings.</summary>
+/// <summary>The pages of Game Details: what is known about the game, its store page's trailers and screenshots, its settings, and the player's note.</summary>
 public enum GameDetailsTab
 {
     Overview,
     Media,
-    Settings
+    Settings,
+    Notes
 }
 
 /// <summary>
@@ -50,7 +51,9 @@ public partial class GameDetailsViewModel
         get => _selectedTab;
         set
         {
-            if (value == GameDetailsTab.Settings && !CanEdit) return;
+            if (value is GameDetailsTab.Settings or GameDetailsTab.Notes && !CanEdit) return;
+            // Leaving Notes with the box open keeps what was typed, as leaving the box does.
+            if (_selectedTab == GameDetailsTab.Notes && value != GameDetailsTab.Notes) FinishEditingNotes();
             if (!SetProperty(ref _selectedTab, value)) return;
             if (value == GameDetailsTab.Settings) EnsureEditor();
             if (value == GameDetailsTab.Media)
@@ -65,6 +68,9 @@ public partial class GameDetailsViewModel
             }
             OnPropertyChanged(nameof(IsOverviewTab));
             OnPropertyChanged(nameof(IsMediaTab));
+            OnPropertyChanged(nameof(IsNotesTab));
+            // Read again each time the tab comes on show, so it shows the note as it is saved now.
+            if (value == GameDetailsTab.Notes) RaiseNotesChanged();
             OnPropertyChanged(nameof(IsSettingsTab));
             // Read each time the Overview comes on show, so it shows the game as it was last saved.
             OnPropertyChanged(nameof(SetupCards));

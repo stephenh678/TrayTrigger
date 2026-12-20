@@ -53,6 +53,8 @@ public partial class GameDetailsDialog : Window
         viewModel.ConfirmLeave = ConfirmLeave;
         Closing += (s, e) =>
         {
+            // A note being typed is kept, as leaving its box keeps it: it never asks.
+            _viewModel.SaveNotes();
             if (!ConfirmLeave()) e.Cancel = true;
         };
         // After the prompt above: the panel slides out only once it is really closing.
@@ -68,9 +70,14 @@ public partial class GameDetailsDialog : Window
 
         // The screenshot viewer takes the arrows and Esc while it is open; focus goes into it, and back to the tile after.
         PreviewKeyDown += OnViewerPreviewKeyDown;
+        // A real key: a keyboard is at hand, so the on-screen one goes, as the Library's does.
+        PreviewKeyDown += (_, e) => { if (!GamepadNavigator.IsSendingKey && NotesKeyboard.IsOpen) NotesKeyboard.Close(); };
+        NotesBox.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false) NotesKeyboard.Close(); };
         InitTrailerViewer();
         viewModel.PropertyChanged += (s, e) =>
         {
+            if (e.PropertyName == nameof(GameDetailsViewModel.IsEditingNotes))
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusForNotes));
             if (e.PropertyName == nameof(GameDetailsViewModel.IsViewerOpen))
             {
                 // Closed full screen (Close isn't there, but a picture that fails to load can close it): the window goes back.
@@ -79,6 +86,45 @@ public partial class GameDetailsDialog : Window
             }
         };
     }
+
+    /// <summary>Focus leaves the note's box: what was typed is saved, as a setting is.</summary>
+    private void NotesBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) => _viewModel.SaveNotes();
+
+    /// <summary>Edit puts the cursor at the end of the note; Done goes back to Edit (or Add a Note, if it was emptied).</summary>
+    private void MoveFocusForNotes()
+    {
+        if (_viewModel.IsEditingNotes)
+        {
+            NotesBox.Focus();
+            NotesBox.CaretIndex = NotesBox.Text.Length;
+            OpenNotesKeyboard();
+        }
+        else
+        {
+            CloseNotesKeyboard();
+            if (!_viewModel.IsNotesTab) return;
+            if (_viewModel.HasNotes) EditNoteButton.Focus();
+            else AddNoteButton.Focus();
+        }
+    }
+
+    /// <summary>
+    /// The note's box opened in Fullscreen mode with a controller: TrayTrigger's own keyboard to type in it, as the
+    /// Library's search has. A real keyboard, or a click, needs none.
+    /// </summary>
+    internal void OpenNotesKeyboard()
+    {
+        if (Owner is not MainWindow { IsFullScreen: true } || CouchBarViewModel.Instance.Input != CouchInput.Controller) return;
+        if (!NotesBox.IsKeyboardFocused) return;
+        NotesKeyboard.Open(NotesBox);
+    }
+
+    internal void CloseNotesKeyboard() => NotesKeyboard.Close();
+
+    /// <summary>The keyboard for the note is open: the controller types on it (GamepadNavigator).</summary>
+    internal bool IsNotesKeyboardOpen => NotesKeyboard.IsOpen;
+
+    internal CouchKeyboard NotesKeys => NotesKeyboard;
 
     /// <summary>The install drive, size and PC summary, loading; the side panel waits a moment for them before it slides in.</summary>
     private System.Threading.Tasks.Task? _backgroundLoads;

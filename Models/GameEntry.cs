@@ -304,6 +304,19 @@ public class GameEntry
     /// </summary>
     public bool? LastKnownInstalled { get; set; }
 
+    /// <summary>
+    /// The player's own note on the game (Game Details › Notes): plain text, never filled by TrayTrigger. Web addresses
+    /// and local paths in it show as links (<see cref="Services.NoteLinks"/>). Null when there is none, so an empty note
+    /// adds nothing to games.json.
+    /// </summary>
+    public string? Notes { get; set; }
+
+    /// <summary>When <see cref="Notes"/> was last changed; null with no note.</summary>
+    public DateTime? NotesEditedUtc { get; set; }
+
+    [JsonIgnore]
+    public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
+
     [JsonIgnore]
     public bool HasScripts => !string.IsNullOrWhiteSpace(PreLaunchScriptPath) || !string.IsNullOrWhiteSpace(PostExitScriptPath);
 

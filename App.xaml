@@ -2015,6 +2015,20 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <!-- A web address or a path in a game's note (Views/NoteText.cs): the help link's look, but it takes focus, so Tab
+             and the controller reach it and Enter opens it. -->
+        <Style x:Key="NoteLink" TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+            <Setter Property="TextDecorations" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="StrongText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>

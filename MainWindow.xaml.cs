@@ -621,7 +621,8 @@ public partial class MainWindow : Window
         about: AboutPage.CardsPanel,
         activity: _viewModel.ActivityVM.Match(query),
         playStatsGames: _viewModel.PlayStatsVM.GamesWithPlay.Select(g => new NamedItem(g.Name, string.Empty, g.GameId)),
-        help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))));
+        help: _viewModel.HelpTopicIndex.SelectMany(g => g.Topics.Select(t => new NamedItem(t.Title, g.Label, t.Id))),
+        notes: _viewModel.Games.Where(c => !c.Game.IsHidden && c.Game.HasNotes).Select(c => new NamedItem(c.Name, c.Game.Notes!, c)));
 
 #if DEBUG
     /// <summary>For dev checks: what the search lists for a query, and where choosing the first line of each group lands.</summary>
@@ -788,6 +789,9 @@ public partial class MainWindow : Window
                     LibraryPage.FocusGames(game);
                 }
                 _viewModel.OpenGameDetails(game);
+                break;
+            case GlobalHitKind.Note when hit.Target is GameCardViewModel noted:
+                _viewModel.Library.OpenGameDetails(noted, startTab: GameDetailsTab.Notes);
                 break;
             case GlobalHitKind.MoreGames:
                 // "Every game matching": the whole library, so the tab and the attribute filters are put aside.

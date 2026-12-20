@@ -433,6 +433,8 @@
                         Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsMediaTab}"/>
                 <Button Content="Settings" Command="{Binding SelectTabCommand}" CommandParameter="Settings" Margin="22,0,0,0"
                         Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsSettingsTab}"/>
+                <Button Content="Notes" Command="{Binding SelectTabCommand}" CommandParameter="Notes" Margin="22,0,0,0"
+                        Style="{StaticResource UnderlineTabButton}" Tag="{Binding IsNotesTab}"/>
             </StackPanel>
             </DockPanel>
         </Border>
@@ -925,6 +927,62 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- NOTES: the player's own note on the game. Read with its links working (Views/NoteText.cs); Edit opens the box,
+                 saved as you leave it, with Done, or as the page closes, the way a setting is (GameDetailsViewModel.Notes.cs). -->
+            <ScrollViewer x:Name="NotesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding IsNotesTab, Converter={StaticResource BoolToVis}}">
+                <StackPanel Margin="0,0,10,0">
+                    <!-- No note yet -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,50,0,0" MaxWidth="520"
+                                Visibility="{Binding ShowNotesEmpty, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE70B;"/>
+                        <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No notes yet"/>
+                        <TextBlock Style="{StaticResource EmptyStateText}"
+                                   Text="Keep what you want to remember about this game: mods, save locations, settings that worked, where you got to. Web addresses and folders in it become links."/>
+                        <Button x:Name="AddNoteButton" Content="Add a Note" Command="{Binding EditNotesCommand}" Style="{StaticResource ModernAccentButton}"
+                                HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                    </StackPanel>
+
+                    <!-- The note -->
+                    <Border Style="{StaticResource DialogCard}" Visibility="{Binding ShowNotesText, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <Button x:Name="EditNoteButton" DockPanel.Dock="Right" Content="Edit" Command="{Binding EditNotesCommand}"
+                                        Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center" AutomationProperties.Name="Edit the note"/>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Your Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <TextBlock Text="{Binding NotesEditedCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <Button Style="{StaticResource HelpLinkButton}" Content="How notes work" VerticalAlignment="Center"
+                                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/notes"/>
+                                </WrapPanel>
+                            </DockPanel>
+                            <views:NoteText x:Name="NoteView" Parts="{Binding NoteParts}" OpenCommand="{Binding OpenNoteLinkCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Writing it -->
+                    <Border Style="{StaticResource DialogCard}" Visibility="{Binding IsEditingNotes, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <Button x:Name="DoneNoteButton" DockPanel.Dock="Right" Content="Done" Command="{Binding DoneNotesCommand}"
+                                        Style="{StaticResource ModernAccentButton}" VerticalAlignment="Center" AutomationProperties.Name="Done editing the note"/>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Your Notes" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <Button Style="{StaticResource HelpLinkButton}" Content="How notes work" VerticalAlignment="Center"
+                                            Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="library/notes"/>
+                                </WrapPanel>
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,8"
+                                       Text="Saved as you go. Web addresses (https://...) and paths (C:\..., %APPDATA%\...) become links; a path runs to the end of its line, or put it in quotes."/>
+                            <TextBox x:Name="NotesBox" Style="{StaticResource ModernTextBox}" Text="{Binding NotesDraft, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap" MinHeight="220" MaxHeight="520"
+                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
+                                     MaxLength="20000" AutomationProperties.Name="Your notes on this game" LostKeyboardFocus="NotesBox_LostKeyboardFocus"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
             <!-- SETTINGS: the same cards Edit Properties used to open in a window of its own -->
             <ContentControl Content="{Binding EditViewModel}" IsTabStop="False"
                             Visibility="{Binding IsSettingsTab, Converter={StaticResource BoolToVis}}"/>
@@ -961,6 +1019,10 @@
                 </DockPanel>
             </Grid>
         </DockPanel>
+
+        <!-- Fullscreen mode's keyboard for the note, when a controller opened the box (GameDetailsDialog.OpenNotesKeyboard).
+             The Library's search has the same one. -->
+        <views:CouchKeyboard x:Name="NotesKeyboard" Grid.RowSpan="4" Panel.ZIndex="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
 
         <!-- ============================================================== -->
         <!-- 5. THE SCREENSHOT VIEWER                                       -->

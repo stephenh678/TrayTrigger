@@ -55,6 +55,29 @@ public class LibraryFilterTests : IDisposable
         library.FilteredGames.Cast<GameCardViewModel>().Select(c => c.Name).ToList();
 
     [Fact]
+    public void HasNotes_KeepsTheGamesWithANote_AndTheFilterBoxReadsNoteText() => Sta(() =>
+    {
+        var noted = Local("A");
+        noted.Notes = "Use the Reshade preset";
+        var library = NewLibrary(null, noted, Local("B"));
+        Option(library.Filter, "status:notes").IsChecked = true;
+        Assert.Equal(["A"], Visible(library));
+        Option(library.Filter, "status:notes").IsChecked = false;
+        library.SearchText = "reshade";
+        Assert.Equal(["A"], Visible(library));
+    });
+
+    [Fact]
+    public void ANoteResult_IsRememberedAsItsGame() => Sta(() =>
+    {
+        var library = NewLibrary(null, Local("A"));
+        var card = library.Games[0];
+        var choice = TrayTrigger.Views.RecentSearches.ToChoice(new TrayTrigger.Views.GlobalHit(TrayTrigger.Views.GlobalHitKind.Note, "A", "Note", string.Empty, card));
+        Assert.Equal("Game", choice!.Kind);
+        Assert.Equal(card.Id, choice.Key);
+    });
+
+    [Fact]
     public void NoTicks_HidesNothing() => Sta(() =>
     {
         var library = NewLibrary(null, Steam("A"), Epic("B"), Local("C"));

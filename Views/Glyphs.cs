@@ -37,6 +37,7 @@ internal static class Glyphs
     public const string Pause = "\uE769";
     public const string Play = "\uE768";
     public const string PowerButton = "\uE7E8";
+    public const string QuickNote = "\uE70B";
     public const string Recent = "\uE823";
     public const string Repair = "\uE90F";
     public const string Ringer = "\uEA8F";

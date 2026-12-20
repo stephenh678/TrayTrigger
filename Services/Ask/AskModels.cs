@@ -27,8 +27,10 @@ internal enum AskTone { Normal, Good, Warn, Muted }
 /// opens its Game Details.
 /// </summary>
 internal sealed record AskLine(string Text, AskTone Tone = AskTone.Normal, IReadOnlyList<string>? Items = null, bool Fill = false, string? Label = null,
-    TrayTrigger.Services.HelpBlock? Help = null, AskRow? Row = null)
+    TrayTrigger.Services.HelpBlock? Help = null, AskRow? Row = null, bool Note = false)
 {
+    // Note: a line of the player's own note on a game, drawn as the Notes tab draws it, its web addresses and paths
+    // links (Views/NoteText.cs): the one exception to "no links inside sentences" (docs/search-standard.md, rule 5).
     /// <summary>
     /// The items of a plain line written as "a · b · c": shown each kept whole rather than wrapped mid-item. Only
     /// three or more; nothing is read as a heading, as a game's name can hold a colon ("Call of Duty: ...").
@@ -152,6 +154,8 @@ internal sealed class AskReply
     public object? Subject { get; set; }
 
     internal AskReply Line(string text, AskTone tone = AskTone.Normal) { Lines.Add(new AskLine(text, tone)); return this; }
+    /// <summary>A line of a game's note, its links working as on the Notes tab.</summary>
+    internal AskReply NoteLine(string text) { Lines.Add(new AskLine(text, Note: true)); return this; }
     /// <summary>One of your games, as a row that opens its Game Details (docs/search-standard.md, rule 14).</summary>
     internal AskReply GameRow(AskGame game, Action open, string? detail = null)
     {

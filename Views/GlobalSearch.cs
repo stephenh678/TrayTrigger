@@ -6,7 +6,7 @@ using System.Windows.Controls;
 namespace TrayTrigger.Views;
 
 /// <summary>What a result of the window's search is, which decides where choosing it goes.</summary>
-internal enum GlobalHitKind { Game, MoreGames, Tool, Setting, System, About, Help, Activity, PlayStats }
+internal enum GlobalHitKind { Game, MoreGames, Note, Tool, Setting, System, About, Help, Activity, PlayStats }
 
 /// <summary>A game or a tool as the search reads it: its name, the line shown under it, and what choosing it opens.</summary>
 internal sealed record NamedItem(string Name, string Detail, object Target);
@@ -37,6 +37,7 @@ internal static class GlobalSearch
     internal static string GlyphOf(GlobalHitKind kind) => kind switch
     {
         GlobalHitKind.Game or GlobalHitKind.MoreGames => Glyphs.Game,
+        GlobalHitKind.Note => Glyphs.QuickNote,
         GlobalHitKind.Tool => Glyphs.Repair,
         GlobalHitKind.Activity => Glyphs.Ringer,
         GlobalHitKind.PlayStats => Glyphs.AreaChart,
@@ -54,7 +55,7 @@ internal static class GlobalSearch
     internal const int MaxPerGroup = 10;
 
     internal const int MaxGames = MaxPerGroup, MaxTools = MaxPerGroup, MaxSettings = MaxPerGroup, MaxSystem = MaxPerGroup,
-        MaxAbout = MaxPerGroup, MaxHelp = MaxPerGroup, MaxPlayStats = MaxPerGroup;
+        MaxAbout = MaxPerGroup, MaxHelp = MaxPerGroup, MaxPlayStats = MaxPerGroup, MaxNotes = MaxPerGroup;
 
     /// <summary>The words that find the Activity & History page itself, as Play Stats' words find it.</summary>
     internal const string ActivityWords = "Activity & History activity history log changes changed what changed events record put back";
@@ -71,7 +72,8 @@ internal static class GlobalSearch
         Panel? about,
         ActivityMatch? activity,
         IEnumerable<NamedItem>? playStatsGames = null,
-        IEnumerable<NamedItem>? help = null)
+        IEnumerable<NamedItem>? help = null,
+        IEnumerable<NamedItem>? notes = null)
     {
         var groups = new List<GlobalGroup>();
         string[] terms = CardSearch.SplitTerms(query);
@@ -86,6 +88,12 @@ internal static class GlobalSearch
                 hits.Add(new GlobalHit(GlobalHitKind.MoreGames, $"Show all {gameHits.Count} games matching “{typed}”", "In the Library", string.Empty, typed));
             groups.Add(new GlobalGroup("Games", hits));
         }
+
+        // Notes: a game whose own note holds every word, by the game's name, the words found shown in the grey line. It
+        // opens the game's Notes tab. A game found by its name is still listed here when its note has the words too.
+        var noteHits = (notes ?? []).Where(n => CardSearch.Matches(n.Detail, terms)).Take(MaxNotes)
+            .Select(n => new GlobalHit(GlobalHitKind.Note, n.Name, $"Note: “{NoteSnippet(n.Detail, terms)}”", string.Empty, n.Target)).ToList();
+        if (noteHits.Count > 0) groups.Add(new GlobalGroup("Notes", noteHits));
 
         var toolHits = Match(tools, terms);
         if (toolHits.Count > 0)
@@ -124,6 +132,25 @@ internal static class GlobalSearch
             statsHits.Add(new GlobalHit(GlobalHitKind.PlayStats, $"{game.Name} in Play Stats", "All its playtime, by month", string.Empty, game.Target));
         if (statsHits.Count > 0) groups.Add(new GlobalGroup("Play Stats", statsHits));
         return groups;
+    }
+
+    /// <summary>The note's words around the first word typed, on one line: "…the mod list is in C:\Games\Mods…".</summary>
+    internal static string NoteSnippet(string note, string[] terms, int width = 70)
+    {
+        string flat = System.Text.RegularExpressions.Regex.Replace(note, "\\s+", " ").Trim();
+        int at = -1;
+        foreach (string term in terms)
+        {
+            int i = flat.IndexOf(term, StringComparison.OrdinalIgnoreCase);
+            if (i >= 0 && (at < 0 || i < at)) at = i;
+        }
+        if (flat.Length <= width) return flat;
+        int start = Math.Max(0, Math.Min(at < 0 ? 0 : at - width / 3, flat.Length - width));
+        // Not halfway through a word.
+        if (start > 0) { int space = flat.IndexOf(' ', start); if (space > 0 && space < start + 12) start = space + 1; }
+        int end = Math.Min(flat.Length, start + width);
+        if (end < flat.Length) { int space = flat.LastIndexOf(' ', end); if (space > start + width / 2) end = space; }
+        return (start > 0 ? "…" : string.Empty) + flat[start..end].Trim() + (end < flat.Length ? "…" : string.Empty);
     }
 
     /// <summary>Every item whose name or category holds all the words, a name that starts with the first word first, then the rest by name.</summary>

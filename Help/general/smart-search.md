@@ -20,6 +20,7 @@ The green shield under the panel's title is the promise above: it runs on this P
 - **Ask about your graphics driver**: is my driver up to date, are there new drivers for my video card. Smart Search says which driver you have and how old it is. On an NVIDIA card it offers to ask NVIDIA for a newer Game Ready driver, as **Check for Newer Driver** on Hardware Specs does; for AMD and Intel it opens their driver page.
 - **Ask about a game**: who developed doom, when was it released, does it support controllers, its reviews, can my PC run it. These come from the Steam details TrayTrigger already has for the game.
 - **Get help with a problem**: my game stutters, it won't start, sound comes out of my TV, colors look washed out, the mouse is jumping, notifications pop up while I play. Smart Search says what to check, and Enter goes to that setting.
+- **Read a game's notes**: notes for witcher shows your note on it, with Open Game Details (on its Notes tab) and Play; which games have notes lists them, with Show in Library. Notes also show as their own group when you search, as in Search everything.
 - **Preview a launch**: play witcher? shows a table of what TrayTrigger changes before, while you play, and after the game exits.
 
 Type **what can I ask** for a list by area. Each example is a button that types it into the box, ready for Enter.

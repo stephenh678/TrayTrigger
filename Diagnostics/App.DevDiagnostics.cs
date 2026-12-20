@@ -4495,6 +4495,21 @@ public partial class App
                     vm.ShowSettings(field: askField);
                 // "--screenshot-details <out.png> scripts-link": the Overview's "Edit Scripts" button, which lands on the Scripts card.
                 if (e.Args.Any(a => a.Equals("scripts-link", StringComparison.OrdinalIgnoreCase))) vm.EditSectionCommand.Execute(GameEditViewModel.EditField.ScriptsCard);
+                // "--screenshot-details <out.png> notes | notes-empty | notes-edit": the Notes tab with a note (its links drawn),
+                // with none, or with the box open on it.
+                if (e.Args.FirstOrDefault(a => a.StartsWith("notes", StringComparison.OrdinalIgnoreCase)) is { } notesArg)
+                {
+                    if (!notesArg.Equals("notes-empty", StringComparison.OrdinalIgnoreCase))
+                    {
+                        game.Notes = "Mods: HD Reworked Project and the Reshade preset from https://www.nexusmods.com/witcher3/mods/1021\n"
+                            + "Mod folder: C:\\Program Files (x86)\\Steam\\steamapps\\common\\Dawnwalker\\mods\n"
+                            + "Saves are in \"%USERPROFILE%\\Documents\\Dawnwalker\" and Steam Cloud is off for them.\n\n"
+                            + "Got to chapter 3. The bridge boss needs fire oil; set DLSS to Quality, Balanced stutters in the city.";
+                        game.NotesEditedUtc = DateTime.UtcNow.AddHours(-2);
+                    }
+                    vm.SelectedTab = GameDetailsTab.Notes;
+                    if (notesArg.Equals("notes-edit", StringComparison.OrdinalIgnoreCase)) vm.StartEditingNotes();
+                }
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.
                 if (e.Args.Any(a => a.Equals("scroll", StringComparison.OrdinalIgnoreCase)))
                 {

@@ -411,7 +411,7 @@ public partial class AskPanel : UserControl
         // A game or tool Search everything found: its right-click menu, the same as there.
         string? menu = item.Hit switch
         {
-            GlobalHit { Kind: GlobalHitKind.Game, Target: ViewModels.GameCardViewModel } => "GameResultMenu",
+            GlobalHit { Kind: GlobalHitKind.Game or GlobalHitKind.Note, Target: ViewModels.GameCardViewModel } => "GameResultMenu",
             GlobalHit { Kind: GlobalHitKind.Tool, Target: ViewModels.ToolCardViewModel } => "ToolResultMenu",
             _ => null,
         };
@@ -754,6 +754,12 @@ public partial class AskPanel : UserControl
     }
 
     /// <summary>What ↑ and ↓ step through in the replies, top to bottom: each card's setting switch, then its links.</summary>
+    /// <summary>A link in a note's line: the browser, or Explorer on the folder; never runs anything.</summary>
+    private static readonly System.Windows.Input.ICommand OpenNoteLink = new TrayTrigger.ViewModels.RelayCommand(p =>
+    {
+        if (p is TrayTrigger.Services.NotePart part) TrayTrigger.Services.TaskLogging.LogFailures(TrayTrigger.Services.NoteLinks.OpenAsync(part), "Notes");
+    });
+
     private List<IInputElement> Stops()
     {
         var found = new List<IInputElement>();
@@ -919,6 +925,14 @@ public partial class AskPanel : UserControl
             {
                 if (line.Text.Length > 0) body.Children.Add(SectionHeading(line.Text, new Thickness(0, 10, 0, 2)));
                 body.Children.Add(ListItems(given.ToArray(), line.Tone));
+                continue;
+            }
+            // A line of a game's note: its web addresses and paths are links, as on the Notes tab.
+            if (line.Note)
+            {
+                var note = new NoteText { Parts = TrayTrigger.Services.NoteLinks.Split(line.Text), OpenCommand = OpenNoteLink, Margin = new Thickness(0, 6, 0, 0) };
+                note.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+                body.Children.Add(note);
                 continue;
             }
             if (line.Label is { } label)

@@ -177,7 +177,8 @@ public partial class LibraryViewModel
         return true;
     }
 
-    /// <summary>What the filter box reads besides the name (which may also be typed as its initials).</summary>
+    /// <summary>What the filter box reads besides the name (which may also be typed as its initials): its categories, its
+    /// program, its store's words, and the player's own note on it.</summary>
     private static string?[] SearchFieldsOf(GameCardViewModel card) =>
-        [.. LibraryConstants.CategoriesOf(card.Game), card.Game.ExecutablePath, .. Services.StoreFacts.For(card.Game).Words];
+        [.. LibraryConstants.CategoriesOf(card.Game), card.Game.ExecutablePath, .. Services.StoreFacts.For(card.Game).Words, card.Game.Notes];
 }
