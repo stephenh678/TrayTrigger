@@ -26,7 +26,7 @@ public static class NoteLinks
     private static readonly Regex Parts = new(
         "\"(?<quoted>(?:[A-Za-z]:\\\\|%[A-Za-z_][A-Za-z0-9_()]*%)[^\"\\r\\n]*)\""
         + "|(?<web>\\bhttps?://[^\\s<>\"]+)"
-        + "|(?<www>(?<![\\w./@-])www\\.[A-Za-z0-9-]+\\.[^\\s<>\"]+)"
+        + "|(?<www>(?<![\\w./@\\\\-])www\\.[A-Za-z0-9-]+\\.[^\\s<>\"]+)"
         + "|(?<path>(?:(?<![\\w\\\\/])[A-Za-z]:\\\\|(?<![\\w%])%[A-Za-z_][A-Za-z0-9_()]*%(?=\\\\|[\\s]|$))[^\\r\\n\"<>|*?]*)",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 

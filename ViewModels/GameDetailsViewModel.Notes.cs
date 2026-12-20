@@ -84,7 +84,7 @@ public partial class GameDetailsViewModel
     public ICommand EditNotesCommand => _editNotesCommand ??= new RelayCommand(StartEditingNotes, () => CanEdit);
     private ICommand? _editNotesCommand;
 
-    public ICommand DoneNotesCommand => _doneNotesCommand ??= new RelayCommand(FinishEditingNotes);
+    public ICommand DoneNotesCommand => _doneNotesCommand ??= new RelayCommand(FinishEditingNote);
     private ICommand? _doneNotesCommand;
 
     /// <summary>A link in the note or the journal was clicked: the browser, or Explorer on the folder. Never runs anything.</summary>
@@ -103,7 +103,14 @@ public partial class GameDetailsViewModel
         IsEditingNotes = true;
     }
 
-    /// <summary>Done: saves what is in the box and shows the note.</summary>
+    /// <summary>Done on the note: saves what is in its box and shows the note. The journal is left as it is.</summary>
+    public void FinishEditingNote()
+    {
+        SaveNoteBox();
+        IsEditingNotes = false;
+    }
+
+    /// <summary>Another tab: everything typed is kept (<see cref="SaveNotes"/>) and every box on the tab closes.</summary>
     public void FinishEditingNotes()
     {
         SaveNotes();
@@ -112,9 +119,8 @@ public partial class GameDetailsViewModel
     }
 
     /// <summary>
-    /// Writes the note's box, and any journal entry being edited, onto the game when they differ from what is saved, and
-    /// saves the library. Called as focus leaves a box, by Done, and as the page closes. Spaces at the ends are dropped;
-    /// an empty note is no note.
+    /// The page is left (another tab, or it closes): everything typed is kept, as leaving a box keeps it. The note's box,
+    /// any journal entry being edited, and words typed in the journal's box and never added, as an entry.
     /// </summary>
     public void SaveNotes()
     {
@@ -122,6 +128,16 @@ public partial class GameDetailsViewModel
         // Words typed in the journal's box and never added are kept as an entry, as a box keeps what was typed.
         if (_newJournalText.Trim().Length > 0) AddJournalEntry();
         IsAddingJournalEntry = false;
+        SaveNoteBox();
+    }
+
+    /// <summary>
+    /// Writes the note's box onto the game when it differs from what is saved, and saves the library: as focus leaves the
+    /// box, with Done, and as the page is left. Spaces at the ends are dropped; an empty note is no note. The journal's
+    /// box is left alone: its words become an entry only with Enter, Add, or as the page is left.
+    /// </summary>
+    public void SaveNoteBox()
+    {
         if (!_isEditingNotes || _editHost == null) return;
         string? note = string.IsNullOrWhiteSpace(_notesDraft) ? null : _notesDraft.Trim();
         if (string.Equals(note, Game.Notes, StringComparison.Ordinal)) return;
@@ -315,24 +331,37 @@ public partial class GameDetailsViewModel
         RefreshJournal();
     }
 
-    /// <summary>Rebuilds the rows from the game's journal, keeping an entry's open box as it was.</summary>
+    /// <summary>
+    /// Brings the rows in line with the game's journal, newest first, in place: a row that stays is the same row, so a
+    /// button on it keeps focus (and a click on one isn't lost as the note saves) and its open box stays as it was.
+    /// </summary>
     private void RefreshJournal()
     {
-        var editing = JournalEntries.Where(e => e.IsEditing).ToDictionary(e => e.Entry, e => e.Draft);
-        JournalEntries.Clear();
-        if (Game.Journal != null)
-            foreach (var entry in Game.Journal.OrderByDescending(e => e.CreatedUtc))
-            {
-                var row = new JournalEntryViewModel(entry);
-                if (editing.TryGetValue(entry, out var draft)) { row.Draft = draft; row.IsEditing = true; }
-                JournalEntries.Add(row);
-            }
+        var entries = Game.Journal?.OrderByDescending(e => e.CreatedUtc).ToList() ?? [];
+        for (int i = JournalEntries.Count - 1; i >= 0; i--)
+            if (!entries.Contains(JournalEntries[i].Entry)) JournalEntries.RemoveAt(i);
+        for (int i = 0; i < entries.Count; i++)
+        {
+            int at = IndexOfRow(entries[i], from: i);
+            if (at < 0) JournalEntries.Insert(i, new JournalEntryViewModel(entries[i]));
+            else if (at != i) JournalEntries.Move(at, i);
+        }
+        // One pin per game: pinning one entry unpins another, so every row draws its mark again.
+        foreach (var row in JournalEntries) row.RefreshPin();
         OnPropertyChanged(nameof(HasJournal));
         OnPropertyChanged(nameof(ShowJournalEmpty));
         OnPropertyChanged(nameof(JournalCountCaption));
         OnPropertyChanged(nameof(PinnedEntry));
         OnPropertyChanged(nameof(HasPinnedEntry));
         OnPropertyChanged(nameof(JournalStampCaption));
+    }
+
+    /// <summary>Where the entry's row is, looking from <paramref name="from"/> on (the rows before it are placed); -1 for none.</summary>
+    private int IndexOfRow(JournalEntry entry, int from)
+    {
+        for (int i = from; i < JournalEntries.Count; i++)
+            if (ReferenceEquals(JournalEntries[i].Entry, entry)) return i;
+        return -1;
     }
 }
 
@@ -382,4 +411,7 @@ public sealed class JournalEntryViewModel : ViewModelBase
         OnPropertyChanged(nameof(Parts));
         OnPropertyChanged(nameof(FirstLine));
     }
+
+    /// <summary>It may have been pinned or unpinned: the row draws its pin mark and Pin or Unpin again.</summary>
+    internal void RefreshPin() => OnPropertyChanged(nameof(IsPinned));
 }

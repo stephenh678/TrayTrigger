@@ -95,8 +95,8 @@ public partial class GameDetailsDialog : Window
         };
     }
 
-    /// <summary>Focus leaves the note's box: what was typed is saved, as a setting is.</summary>
-    private void NotesBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) => _viewModel.SaveNotes();
+    /// <summary>Focus leaves the note's box: what was typed in it is saved, as a setting is. The journal's box is left as it is.</summary>
+    private void NotesBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) => _viewModel.SaveNoteBox();
 
     /// <summary>Edit puts the cursor at the end of the note; Done goes back to Edit (or Add a Note, if it was emptied).</summary>
     private void MoveFocusForNotes()
@@ -197,6 +197,29 @@ public partial class GameDetailsDialog : Window
     private void JournalEntryBox_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: JournalEntryViewModel row }) _viewModel.SaveEntry(row);
+    }
+
+    /// <summary>
+    /// Delete on an entry (before its command removes the row): once the row has gone, focus goes to the entry that takes
+    /// its place (the next one down, else the one above), on its Pin and never its Delete, so a second press can't remove
+    /// another; with none left, to Add Entry. Otherwise focus went with the row and Tab or the D-pad began again at the top.
+    /// </summary>
+    private void JournalDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { IsKeyboardFocused: true, DataContext: JournalEntryViewModel row }) return;
+        int index = _viewModel.JournalEntries.IndexOf(row);
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            int count = _viewModel.JournalEntries.Count;
+            if (count == 0)
+            {
+                AddEntryButton.Focus();
+                return;
+            }
+            if (JournalList.ItemContainerGenerator.ContainerFromIndex(Math.Clamp(index, 0, count - 1)) is ContentPresenter presenter
+                && presenter.ContentTemplate?.FindName("PinButton", presenter) is Button pin)
+                pin.Focus();
+        }));
     }
 
     private void JournalUndo_HoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateJournalUndoHold();

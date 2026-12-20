@@ -357,8 +357,9 @@ public class GameEntry
             long latest = NotesEditedUtc?.Ticks ?? 0;
             if (Journal != null)
                 foreach (var entry in Journal) latest = Math.Max(latest, (entry.EditedUtc ?? entry.CreatedUtc).Ticks);
-            // The count too: a deleted entry changes no date.
-            return HashCode.Combine(latest, Journal?.Count ?? 0);
+            // The count too: a deleted entry changes no date. And the note's length: an emptied note has no date, and a
+            // newer journal entry would leave the latest date as it was.
+            return HashCode.Combine(latest, Journal?.Count ?? 0, Notes?.Length ?? 0);
         }
     }
 

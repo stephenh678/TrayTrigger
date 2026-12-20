@@ -1066,7 +1066,8 @@
                                                         Command="{Binding DataContext.EditEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
                                                 <Button Content="&#xE74D;" FontFamily="{StaticResource IconFont}" Style="{StaticResource ModernGhostButton}"
                                                         Padding="{StaticResource ButtonPaddingCompact}" ToolTip="Delete" AutomationProperties.Name="Delete the entry"
-                                                        Command="{Binding DataContext.DeleteEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                                        Command="{Binding DataContext.DeleteEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                        Click="JournalDelete_Click"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <TextBlock x:Name="PinMark" Text="&#xE718;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource BrushAccentText}"

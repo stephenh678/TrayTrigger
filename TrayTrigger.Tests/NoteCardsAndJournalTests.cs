@@ -62,6 +62,14 @@ public class NoteCardsAndJournalTests
     }
 
     [Fact]
+    public void WwwInsideAPath_ToAnotherComputer_OrAFolder_IsNoWebLink()
+    {
+        // A share named like a site is still a place on another computer: plain words, never a website.
+        Assert.DoesNotContain(NoteLinks.Split(@"Backups: \\nas\www.example.com\backup"), p => p.Kind != NotePartKind.Text);
+        Assert.DoesNotContain(NoteLinks.Split(@"in mods\www.nexus.com\x"), p => p.Kind == NotePartKind.Web);
+    }
+
+    [Fact]
     public void WwwWithoutASite_OrInsideAnotherWord_IsNoLink()
     {
         Assert.DoesNotContain(NoteLinks.Split("the www. bit and awww.yes and mail me@www.example.com"), p => p.Kind == NotePartKind.Web);
@@ -190,6 +198,56 @@ public class NoteCardsAndJournalTests
         vm.SaveNotes();
         Assert.Equal("Never pressed Enter", Assert.Single(game.Journal!).Text);
         Assert.False(vm.IsAddingJournalEntry);
+    });
+
+    [Fact]
+    public void TheNotesBoxSaving_LeavesTheJournalsWordsInItsBox() => StaThread.Run(() =>
+    {
+        // Esc kept the words for when the box opens again; writing the note (focus leaving its box, or Done) mustn't add them.
+        var game = Game();
+        var (vm, _) = Open(game);
+        vm.StartAddingEntryCommand.Execute(null);
+        vm.NewJournalText = "Half typed";
+        vm.CloseAddingEntry();
+        vm.StartEditingNotes();
+        vm.NotesDraft = "Mods";
+        vm.SaveNoteBox();
+        vm.DoneNotesCommand.Execute(null);
+        Assert.Equal("Mods", game.Notes);
+        Assert.Null(game.Journal);
+        Assert.Equal("Half typed", vm.NewJournalText);
+
+        // Leaving the tab keeps them, as an entry.
+        vm.SelectedTab = GameDetailsTab.Overview;
+        Assert.Equal("Half typed", Assert.Single(game.Journal!).Text);
+    });
+
+    [Fact]
+    public void Pinning_Adding_AndSavingTheNote_KeepTheRowsThatStay() => StaThread.Run(() =>
+    {
+        // The same rows, so a button on one keeps focus and a click on one isn't lost as the rows change.
+        var game = Game();
+        var (vm, _) = Open(game);
+        vm.NewJournalText = "A"; vm.AddJournalEntry();
+        var a = Assert.Single(vm.JournalEntries);
+        vm.NewJournalText = "B"; vm.AddJournalEntry();
+        var b = vm.JournalEntries[0];
+        Assert.Equal(new[] { b, a }, vm.JournalEntries);
+
+        bool pinRedrawn = false;
+        a.PropertyChanged += (_, e) => pinRedrawn |= e.PropertyName == nameof(JournalEntryViewModel.IsPinned);
+        vm.TogglePin(a);
+        Assert.True(pinRedrawn);
+        vm.StartEditingNotes();
+        vm.NotesDraft = "Note";
+        vm.SaveNoteBox();
+        Assert.Equal(new[] { b, a }, vm.JournalEntries);
+
+        vm.DeleteEntry(b);
+        Assert.Equal(new[] { a }, vm.JournalEntries);
+        vm.UndoDeleteEntry();
+        Assert.Same(a, vm.JournalEntries[1]);
+        Assert.Equal("B", vm.JournalEntries[0].Entry.Text);
     });
 
     [Fact]
@@ -328,6 +386,22 @@ public class NoteCardsAndJournalTests
         Assert.Contains("fire oil", game.AllNotesText);
         long before = game.NotesStamp;
         game.Journal.Add(new JournalEntry { Text = "more" });
+        Assert.NotEqual(before, game.NotesStamp);
+    }
+
+    [Fact]
+    public void NotesStamp_Changes_WhenTheNoteIsEmptied_UnderANewerEntry()
+    {
+        // The newest date is the entry's either way, and the count is the same: the emptied note must still show.
+        var game = new GameEntry
+        {
+            Notes = "Mods",
+            NotesEditedUtc = DateTime.UtcNow.AddDays(-6),
+            Journal = [new() { Text = "fire oil", CreatedUtc = DateTime.UtcNow.AddDays(-2) }],
+        };
+        long before = game.NotesStamp;
+        game.Notes = null;
+        game.NotesEditedUtc = null;
         Assert.NotEqual(before, game.NotesStamp);
     }
 }
