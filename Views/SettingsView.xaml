@@ -1260,7 +1260,7 @@
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
                             <TextBlock Style="{StaticResource HintText}"
                                        Margin="24,3,0,14">
-                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, LB and RB switch category tabs, and LT and RT switch collections. Nothing is read while a game or any other window is in front, except a wireless controller's battery level, once a minute and never during a game, so TrayTrigger can tell you with a Windows notification when it runs low."/>
+                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, LB and RB switch category tabs, and LT and RT switch collections. Nothing is read while a game or any other window is in front, except a wireless controller's battery level, once a minute (every ten seconds in Fullscreen mode) and never during a game, so TrayTrigger can tell you with a Windows notification when it runs low."/>
                             </TextBlock>
 
                             <CheckBox Content="Play controller sounds"
@@ -1344,7 +1344,7 @@
                             </Grid>
 
                             <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
-                                       Text="The buttons are read only while TrayTrigger is the window in front, and the battery level once a minute; neither during a game. A wired Xbox controller reports no battery level, so none shows. In Fullscreen mode the hints along the bottom show these buttons once you use the controller, or the keys once you use the keyboard, and stay as they are while you use the mouse."/>
+                                       Text="The buttons are read only while TrayTrigger is the window in front, and the battery level once a minute (every ten seconds in Fullscreen mode); neither during a game. A wired Xbox controller reports no battery level, so none shows. In Fullscreen mode the hints along the bottom show these buttons once you use the controller, or the keys once you use the keyboard, and stay as they are while you use the mouse."/>
                         </StackPanel>
                     </Border>
 

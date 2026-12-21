@@ -79,6 +79,7 @@ public partial class LibraryViewModel
         ActivityService.Add(ActivityLevel.Change, removedLine.Text, subject: cards.Count == 1 ? cards[0].Name : null, detail: removedLine.Detail);
 
         UndoToastMessage = $"Removed {what}";
+        UndoToastGlyph = Glyphs.Delete;
         IsUndoToastVisible = true;
 
         _undoTimer.Start(() =>
@@ -102,6 +103,7 @@ public partial class LibraryViewModel
     {
         _undoTimer.Stop();
         IsUndoToastVisible = false;
+        _copyDone = null;
         if (_lastRemoved.Count == 0) return;
 
         var removed = _lastRemoved.Select(r => r.Game).ToList();
@@ -268,6 +270,12 @@ public partial class LibraryViewModel
 
     public void UndoRemove()
     {
+        // The toast is Copy Settings' just now: its Undo puts the copied settings back instead.
+        if (_copyDone != null)
+        {
+            UndoCopySettings();
+            return;
+        }
         _undoTimer.Stop();
         IsUndoToastVisible = false;
 

@@ -913,6 +913,9 @@ public partial class MainViewModel : ViewModelBase
         set => Library.UndoToastMessage = value;
     }
 
+    /// <summary>The Undo toast's icon: a bin after a removal, copy after Copy Settings.</summary>
+    public string UndoToastGlyph => Library.UndoToastGlyph;
+
     public bool IsLaunchToastVisible
     {
         get => Library.IsLaunchToastVisible;

@@ -392,6 +392,14 @@
                                             <MenuItem Header="Open the PCGamingWiki Page" Command="{Binding OpenPcGamingWikiCommand}"
                                                       Visibility="{Binding HasPcGamingWikiPage, Converter={StaticResource BoolToVis}}"/>
                                             <Separator/>
+                                            <!-- Its own group: it changes this game's settings, unlike the links above, and is not a removal. -->
+                                            <MenuItem Header="Copy Settings From..." Command="{Binding CopySettingsCommand}"
+                                                      Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"
+                                                      ToolTip="Copies another game's launch, performance, display, sound and script settings onto this one. You pick what to copy, and Undo puts it back."/>
+                                            <MenuItem Header="Reset to Defaults..." Command="{Binding ResetSettingsCommand}"
+                                                      Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"
+                                                      ToolTip="Puts this game's launch, performance, display, sound and script settings back to how a new game starts. It asks first, and Undo puts them back."/>
+                                            <Separator Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"/>
                                             <MenuItem Header="Remove from Library" Command="{Binding RemoveGameCommand}" Foreground="{DynamicResource BrushDanger}"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
@@ -1167,6 +1175,21 @@
                 <TextBlock Style="{StaticResource FloatingToastText}" Text="Journal entry deleted"/>
                 <Button Content="Undo" Command="{Binding UndoDeleteEntryCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                 <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissJournalUndoCommand}"
+                        Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
+                        AutomationProperties.Name="Dismiss"/>
+            </StackPanel>
+        </views:FloatingSurface>
+
+        <!-- Copy Settings saved a copy: Undo for a few seconds, the same toast. Its time pauses while pointed at or focused. -->
+        <views:FloatingSurface x:Name="CopyUndoToast" Grid.RowSpan="4" Panel.ZIndex="19" Style="{StaticResource FloatingToast}" Margin="0,0,0,24"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                               MouseEnter="CopyUndo_HoldChanged" MouseLeave="CopyUndo_HoldChanged" IsKeyboardFocusWithinChanged="CopyUndo_FocusChanged"
+                               Visibility="{Binding IsCopyUndoVisible, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource FloatingToastIcon}" Text="{Binding CopyUndoGlyph}"/>
+                <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding CopyUndoMessage}"/>
+                <Button Content="Undo" Command="{Binding UndoCopySettingsCommand}" Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Command="{Binding DismissCopyUndoCommand}"
                         Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}" VerticalAlignment="Center" ToolTip="Dismiss"
                         AutomationProperties.Name="Dismiss"/>
             </StackPanel>

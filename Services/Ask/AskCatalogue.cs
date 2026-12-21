@@ -321,6 +321,23 @@ internal static partial class AskCatalogue
             Never: p => p.Words.Contains("refresh") || p.Words.Contains("edit"));
         yield return GameAction("game.locate", ["locate", "relocate", "exe", "executable"], "RelocateCommand", g => $"Locate {g.Name}'s executable", "Opens the file picker");
 
+        // Reset to Defaults: the card's own command, which asks first naming what would change, then offers Undo.
+        yield return new AskCommand
+        {
+            Id = "game.reset", Words = ["reset", "defaults"], Also = ["settings", "default", "game", "restore", "back"], Game = AskNeed.Required,
+            Build = p => ForEachGame(p, g =>
+            {
+                var cmd = g.Command("ResetSettingsCommand");
+                if (cmd == null || !cmd.CanExecute(null)) return null;
+                return new AskItem
+                {
+                    Key = $"game.reset|{g.Named.Id}", Title = $"Reset {g.Name}'s settings to defaults", Detail = "Asks first", Tier = AskTier.Go,
+                    Group = "Commands", Subject = g, Glyph = GlyphSettings, Phrase = $"reset {g.Name}",
+                    Run = () => { Exec(cmd); return AskReply.Status($"Reset to Defaults for {g.Name}").Also(r => r.ClosePanel = true); },
+                };
+            }),
+        };
+
         yield return new AskCommand
         {
             Id = "game.remove", Words = ["remove", "delete", "uninstall"], Also = ["library", "game"], Game = AskNeed.Required,

@@ -27,11 +27,13 @@ public enum GameDetailsTab
 /// <param name="Saved">Called after Save has written onto the game: the library persists it and refreshes its card.</param>
 /// <param name="ScriptsEnabled">Settings' "Enable scripts" switch, read each time the Overview's cards are built.</param>
 /// <param name="DefaultScriptsConfigured">Settings has default scripts turned on.</param>
+/// <param name="CopySettings">Copy Settings From... on the ... menu; null hides it.</param>
 public sealed record GameEditHost(
     Func<GameEntry, GameEditViewModel> CreateEditor,
     Action<GameEntry> Saved,
     Func<bool> ScriptsEnabled,
-    Func<bool> DefaultScriptsConfigured);
+    Func<bool> DefaultScriptsConfigured,
+    CopySettingsHost? CopySettings = null);
 
 /// <summary>Game Details' header (the figures and Play), its tabs, and the Settings tab's editor.</summary>
 public partial class GameDetailsViewModel
@@ -122,6 +124,7 @@ public partial class GameDetailsViewModel
         }
         // The new editor opens on the tab this one was on, so Save or Discard leaves you where you were.
         var section = _editor?.SelectedSection;
+        var dlssSave = _editor?.DlssSave ?? Task.CompletedTask;
         if (_editor != null) _editor.RequestClose -= OnEditorClosed;
         _editor = null;
         // Shown as nothing for a moment first, so the Settings tab is built again for the new editor. A
@@ -140,6 +143,15 @@ public partial class GameDetailsViewModel
         // The banner may have been chosen, or put back to automatic, in Settings.
         LoadHeroAsync(replace: true).LogFailures("GameDetails");
         // Everything the page shows can have changed: the title, the category, the poster, the figures.
+        OnPropertyChanged(string.Empty);
+        if (!dlssSave.IsCompleted) AfterDlssSaveAsync(dlssSave).LogFailures("GameDetails");
+    }
+
+    /// <summary>The DLSS write Save started has finished: Your Setup and the library card show what it left.</summary>
+    private async Task AfterDlssSaveAsync(Task dlssSave)
+    {
+        await dlssSave.ConfigureAwait(true);
+        _editHost?.Saved(Game);
         OnPropertyChanged(string.Empty);
     }
 

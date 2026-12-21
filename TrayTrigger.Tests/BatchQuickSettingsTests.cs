@@ -369,6 +369,92 @@ vngx_dlss.dll", "310.1.0") }
         });
     }
 
+    /// <summary>Copy Settings' DLSS line writes the override to the driver, as Save does, and its Undo takes it off again.</summary>
+    [Fact]
+    public async Task CopySettings_CopiesTheDlssOverride_AndUndoTakesItOff()
+    {
+        await WpfTestHost.RunAsync(async () =>
+        {
+            var (library, _) = NewLibrary(DlssGame("Alpha"), DlssGame("Bravo"));
+            library.DlssOverrides = new DlssOverrideService(new Fakes.FakeDrsBackend());
+            library.DlssProbe = (_, _) => WithDlss();
+            MarkInstalled(library);
+            library.Games[0].Game.DlssPreset = DlssPresetChoice.Default;
+            library.Games[0].IsSelected = true;
+            await library.BatchToggleDlssOverrideAsync();
+            Assert.True(library.Games[0].DlssOverrideOn, library.StatusMessage);
+
+            var bravo = library.Games[1];
+            var box = library.CreateCopySettings(bravo);
+            for (int i = 0; i < 200 && !box.Lines.Any(l => l.Line.Item == CopyItem.Dlss && l.CanTick); i++) await Task.Delay(5);
+            Assert.Contains(box.Lines, l => l.Line.Item == CopyItem.Dlss && l.IsChecked);
+
+            var done = library.CopiedSettings(bravo, box.Choice!.Value.From, box.Choice.Value.Lines);
+            await (DlssCardViewModel.CommitFor(bravo.Id) ?? Task.CompletedTask);
+            Assert.True(bravo.DlssOverrideOn);
+            Assert.Equal(DlssPresetChoice.Default, bravo.Game.DlssPreset);
+
+            library.UndoCopiedSettings(done);
+            await (DlssCardViewModel.CommitFor(bravo.Id) ?? Task.CompletedTask);
+            Assert.False(bravo.DlssOverrideOn);
+            Assert.Empty(bravo.Game.DlssSettings);
+            Assert.Equal(DlssPresetChoice.Recommended, bravo.Game.DlssPreset);
+            Assert.False(bravo.IsDlssOverrideBusy);
+        });
+    }
+
+    /// <summary>Reset to Defaults asks first; Cancel changes nothing. Reset takes the DLSS Override off, and Undo turns it back on.</summary>
+    [Fact]
+    public async Task ResetToDefaults_AsksFirst_TakesTheDlssOverrideOff_AndUndoPutsItBack()
+    {
+        await WpfTestHost.RunAsync(async () =>
+        {
+            var (library, _) = NewLibrary(DlssGame("Alpha"));
+            library.DlssOverrides = new DlssOverrideService(new Fakes.FakeDrsBackend());
+            library.DlssProbe = (_, _) => WithDlss();
+            MarkInstalled(library);
+            var alpha = library.Games[0];
+            alpha.Game.RunAsAdmin = true;
+            alpha.IsSelected = true;
+            await library.BatchToggleDlssOverrideAsync();
+            alpha.IsSelected = false;
+            Assert.True(alpha.DlssOverrideOn, library.StatusMessage);
+
+            var dialogs = new FakeDialogHost { Answer = (_, _) => false };
+            using (DialogHost.Use(dialogs))
+                alpha.ResetSettingsCommand.Execute(null);
+            Assert.Equal("Reset Alpha's settings?", Assert.Single(dialogs.Asked).Message);
+            Assert.True(alpha.Game.RunAsAdmin);
+            Assert.False(library.IsUndoToastVisible);
+
+            using (DialogHost.Use(new FakeDialogHost()))
+                alpha.ResetSettingsCommand.Execute(null);
+            await (DlssCardViewModel.CommitFor(alpha.Id) ?? Task.CompletedTask);
+            Assert.False(alpha.Game.RunAsAdmin);
+            Assert.False(alpha.DlssOverrideOn);
+            Assert.True(library.IsUndoToastVisible);
+            Assert.Equal("Reset to defaults · Alpha", library.UndoToastMessage);
+
+            library.UndoRemoveCommand.Execute(null);
+            await (DlssCardViewModel.CommitFor(alpha.Id) ?? Task.CompletedTask);
+            Assert.True(alpha.Game.RunAsAdmin);
+            Assert.True(alpha.DlssOverrideOn);
+
+            // Already as a new game starts: it still asks, and still resets, with the same toast.
+            var again = new FakeDialogHost();
+            using (DialogHost.Use(again))
+            {
+                alpha.ResetSettingsCommand.Execute(null);
+                await (DlssCardViewModel.CommitFor(alpha.Id) ?? Task.CompletedTask);
+                library.DismissUndoToastCommand.Execute(null);
+                alpha.ResetSettingsCommand.Execute(null);
+            }
+            Assert.Equal(2, again.Asked.Count);
+            Assert.True(library.IsUndoToastVisible);
+            Assert.Equal("Reset to defaults · Alpha", library.UndoToastMessage);
+        });
+    }
+
     // The test games' paths are made up, so their cards start out as not installed.
     private static void MarkInstalled(LibraryViewModel library)
     {

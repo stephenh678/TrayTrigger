@@ -6,7 +6,7 @@ DLSS (Deep Learning Super Sampling) is NVIDIA's AI upscaling for GeForce RTX gra
 
 Runs a game on the DLSS files installed with your GeForce driver instead of the ones inside the game. Games ship with whatever DLSS version was current when they were built and often never update it; the driver keeps newer ones. It covers all three DLSS features the game supports: Super Resolution, Ray Reconstruction, and Frame Generation.
 
-It is the same setting NVIDIA App calls DLSS Override. TrayTrigger switches it on per game, in Edit Game, and can do it for games NVIDIA App does not list.
+It is the same setting NVIDIA App calls DLSS Override. TrayTrigger switches it on per game, in Game Details, and can do it for games NVIDIA App does not list.
 
 ## Why it helps
 
@@ -15,10 +15,10 @@ It is the same setting NVIDIA App calls DLSS Override. TrayTrigger switches it o
 
 ## Turning it on and off
 
-- Edit Game, Performance tab, **Enable DLSS Override for this game**, or right-click the game and tick **DLSS Override**. To switch it for several games at once, select them and right-click one; see Selecting several games at once. The card appears on any PC with an NVIDIA driver. For a game that ships no DLSS it is one line, "Not available. This game doesn't include DLSS.", with no switch: there is nothing in the game for the driver's files to replace.
+- Game Details, Settings tab, Performance: tick **Enable DLSS Override for this game** and press **Save**. Like every other setting there, nothing reaches NVIDIA's driver until you save, and **Discard Changes** drops it. Or right-click the game and tick **DLSS Override**, which acts at once. To switch it for several games at once, select them and right-click one; see Selecting several games at once. The card appears on any PC with an NVIDIA driver. For a game that ships no DLSS it is one line, "Not available. This game doesn't include DLSS.", with no switch: there is nothing in the game for the driver's files to replace.
 - The two numbers beside the switch are the version inside the game and the version your driver would use instead.
 - It takes effect the next time you start the game. TrayTrigger checks the setting again each time it launches the game and puts it back if NVIDIA App has reset it.
-- Unticking the switch returns that game's settings to exactly what they were before. It stays available to untick even if a game patch has since removed the game's DLSS. If NVIDIA's driver can't be reached when you untick it, the override is kept on record, so you can try again. **Put Back All** in Settings > Launching > NVIDIA DLSS does the same for every game at once - do that before uninstalling TrayTrigger, because the setting lives in NVIDIA's driver, not in TrayTrigger. Removing a game from the library also puts its override back.
+- Unticking the switch and saving (or pressing **Restore** and saving) returns that game's settings to exactly what they were before. It stays available to untick even if a game patch has since removed the game's DLSS. If NVIDIA's driver can't be reached when you untick it, the override is kept on record, so you can try again. **Put Back All** in Settings > Launching > NVIDIA DLSS does the same for every game at once - do that before uninstalling TrayTrigger, because the setting lives in NVIDIA's driver, not in TrayTrigger. Removing a game from the library also puts its override back.
 
 ## Preset
 
@@ -27,11 +27,11 @@ The **Preset** choice on the card says what the override does about DLSS presets
 - **NVIDIA recommended** (the default): NVIDIA picks the preset for each DLSS mode, whatever the game asks for. At the time of writing that is K for Quality, Balanced and Native, M for Performance and L for Ultra Performance. It is NVIDIA App's **Recommended** choice.
 - **Default**: no preset is written, so the game picks its own, as NVIDIA's own profiles leave it and as DLSS Swapper's Default does. The game still gets the newer DLSS version.
 
-Changing it while the override is on takes effect the next time you start the game. Newer presets can cost more performance on RTX 20 and 30 cards, so Default can suit them better. If NVIDIA App sets a preset for the game after you, NVIDIA App's choice stays.
+While the override is off the choice is greyed out: nothing is written, so the game runs its own DLSS files with its own preset. It still shows what will apply once you turn the override on. Like the switch, a new choice is written when you press **Save**, and takes effect the next time you start the game. Newer presets can cost more performance on RTX 20 and 30 cards, so Default can suit them better. If NVIDIA App sets a preset for the game after you, NVIDIA App's choice stays.
 
 ## Checking that it worked
 
-- The card's **Last run** line says nothing is recorded yet until you have played with the override on. After that it shows the DLSS version the game actually loaded, and whether it came from NVIDIA or from the game's own files.
+- The card's **Last run** line shows while the override is on. It says nothing is recorded yet until you have played with the override on. After that it shows the DLSS version the game actually loaded, and whether it came from NVIDIA or from the game's own files.
 - For the preset letter and render resolution, tick **Show the NVIDIA DLSS overlays in games** in Settings > Launching > NVIDIA DLSS. It draws NVIDIA's own overlays in the game: a corner line with the version, preset and resolution, and, where Frame Generation is running, a bar across the top that also names the driver profile the override was written to.
 
 ## If another tool changes it

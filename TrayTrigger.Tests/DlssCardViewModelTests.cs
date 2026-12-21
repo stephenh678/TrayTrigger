@@ -245,8 +245,7 @@ public class DlssCardViewModelTests
     [Fact]
     public async Task SwitchingOn_WritesTheOverrideAndSavesImmediately()
     {
-        // Immediately, not on Save Changes: the driver has already changed when this returns, so
-        // Cancel must not be able to strand an override with no record of it.
+        // The right-click menu's card acts at once; the record is saved the moment the driver changes.
         var driver = new FakeDrsBackend();
         driver.AddProfile("game.exe", "Test Game");
         var records = new List<DlssSettingRecord>();
@@ -667,4 +666,103 @@ public class DlssCardViewModelTests
         for (int i = 0; i < 200 && card.IsBusy; i++) await Task.Delay(5);
         await Task.Yield();
     }
+
+    // ---- Game Details: waits for Save ---------------------------------------------------------
+
+    private static DlssCardViewModel EditorCard(FakeDrsBackend driver, List<DlssSettingRecord> records, GameEntry game, Action? persist = null) =>
+        new(Exe, "Test Game", records, persist, new DlssOverrideService(driver),
+            (_, _) => Result(shipped: new[] { Ship("Super Resolution", "310.1.0") }), game) { WaitsForSave = true };
+
+    [Fact]
+    public async Task InGameDetails_TheSwitchWaitsForSave_AndDiscardLeavesTheDriverAlone()
+    {
+        var driver = new FakeDrsBackend();
+        driver.AddProfile("game.exe", "Test Game");
+        var records = new List<DlssSettingRecord>();
+        int persisted = 0;
+        var card = EditorCard(driver, records, new GameEntry { Id = "g1" }, () => persisted++);
+        await card.LoadAsync();
+
+        card.OverrideEnabled = true;
+
+        Assert.True(card.OverrideEnabled);
+        Assert.NotEqual(string.Empty, card.PendingState);
+        Assert.Empty(records);
+        Assert.Equal(0, driver.SaveCount);
+        Assert.Equal(0, persisted);
+
+        // Ticked back: nothing is waiting any more.
+        card.OverrideEnabled = false;
+        Assert.Equal(string.Empty, card.PendingState);
+        Assert.Equal(0, driver.SaveCount);
+    }
+
+    /// <summary>The preset is only written with the override: greyed out while it is off, still showing what will apply.</summary>
+    [Fact]
+    public async Task ThePreset_IsGreyedOutWhileTheOverrideIsOff_AndTheLastRunLineHidden()
+    {
+        var driver = new FakeDrsBackend();
+        driver.AddProfile("game.exe", "Test Game");
+        var card = EditorCard(driver, new List<DlssSettingRecord>(), new GameEntry { Id = "g9" });
+        await card.LoadAsync();
+
+        Assert.False(card.CanChoosePreset);
+        Assert.False(card.ShowLastRun);
+        Assert.Equal(DlssPresetChoice.Recommended, card.SelectedPreset);
+        Assert.StartsWith("Used once the override is on", card.PresetHint);
+
+        card.OverrideEnabled = true;
+        Assert.True(card.CanChoosePreset);
+        Assert.True(card.ShowLastRun);
+        Assert.StartsWith("Uses NVIDIA's preset", card.PresetHint);
+    }
+
+    [Fact]
+    public async Task InGameDetails_SaveWritesTheOverride_ThenRestoreAndSaveTakesItOff()
+    {
+        var driver = new FakeDrsBackend();
+        driver.AddProfile("game.exe", "Test Game");
+        var records = new List<DlssSettingRecord>();
+        var game = new GameEntry { Id = "g2" };
+        var card = EditorCard(driver, records, game);
+        await card.LoadAsync();
+
+        card.SelectedPreset = DlssPresetChoice.Default;
+        card.OverrideEnabled = true;
+        Assert.Equal(DlssPresetChoice.Recommended, game.DlssPreset);
+        await card.CommitAsync();
+
+        Assert.NotEmpty(records);
+        Assert.Equal(DlssPresetChoice.Default, game.DlssPreset);
+        Assert.Equal(string.Empty, card.PendingState);
+
+        card.RestoreCommand.Execute(null);
+        Assert.False(card.OverrideEnabled);
+        Assert.NotEmpty(records);
+        await card.CommitAsync();
+
+        Assert.Empty(records);
+        Assert.False(card.OverrideEnabled);
+    }
+
+    [Fact]
+    public async Task InGameDetails_ANewCardForTheGame_WaitsForTheSaveStillWriting()
+    {
+        var driver = new FakeDrsBackend();
+        driver.AddProfile("game.exe", "Test Game");
+        var records = new List<DlssSettingRecord>();
+        var game = new GameEntry { Id = "g3" };
+        var card = EditorCard(driver, records, game);
+        await card.LoadAsync();
+        card.OverrideEnabled = true;
+
+        var saving = card.CommitAsync();
+        var next = EditorCard(driver, records, game);
+        await next.LoadAsync();
+        await saving;
+
+        Assert.True(next.OverrideEnabled);
+        Assert.Null(DlssCardViewModel.CommitFor("g3"));
+    }
+
 }

@@ -4824,6 +4824,38 @@ public partial class App
                 return;
             }
 
+            // Copy Settings' box with sample games: a similar name picked, one played recently, one other.
+            if (e.Args[i].Equals("--screenshot-copy-settings", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                string targetPng = e.Args[i + 1];
+                // "all" after the path: the box with Show only what's different unticked.
+                bool all = i + 2 < e.Args.Length && e.Args[i + 2].Equals("all", StringComparison.OrdinalIgnoreCase);
+                GameEntry Sample(string name, Action<GameEntry> set)
+                {
+                    var g = new GameEntry { Name = name, SteamAppId = "1", IsSteamGame = true };
+                    set(g);
+                    return g;
+                }
+                var target = new GameEntry { Name = "Forza Horizon 5", SteamAppId = "1", IsSteamGame = true, PerformanceProfile = PerformanceProfileMode.Aggressive, AudioOutputDeviceId = "TV" };
+                var games = new List<GameEntry>
+                {
+                    target,
+                    Sample("Forza Horizon 4", g =>
+                    {
+                        g.PerformanceProfile = PerformanceProfileMode.Aggressive; g.CpuAffinity = CpuAffinityMode.PerformanceCoresOnly;
+                        g.Hdr = HdrMode.On; g.AutoHdr = HdrMode.Off; g.DisplayWidth = 2560; g.DisplayHeight = 1440; g.DisplayRefreshHz = 144;
+                        g.DimOtherScreens = true; g.KeepMouseOnGameScreen = true; g.RunAsAdmin = true; g.CloseLauncherOnExit = true;
+                        g.PreLaunchScriptPath = @"C:\Scripts\racing-wheel.ps1"; g.LastPlayed = DateTime.Now.AddDays(-3);
+                    }),
+                    Sample("Cyberpunk 2077", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.Hdr = HdrMode.On; g.LastPlayed = DateTime.Now.AddDays(-1); }),
+                    Sample("Alan Wake 2", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.RunAsAdmin = true; }),
+                };
+                var box = new CopySettingsDialog(new CopySettingsViewModel(target, games, CopyNames.FromThisPc(), DateTime.UtcNow, showOnlyDifferent: !all));
+                CaptureVisual(box, 800, 580, targetPng);
+                ExitApplication();
+                return;
+            }
+
             if ((e.Args[i].Equals("--screenshot-picker", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-picker", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)

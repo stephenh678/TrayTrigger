@@ -86,6 +86,18 @@ internal sealed class FakeDialogHost : IDialogHost
     public FolderImportChoice? PickFolderGames(string folderPath, List<GameCandidate> candidates, Func<GameCandidate, bool> isAlreadyImported,
         bool isAlreadyScanLocation, Action<GameCandidate> onIgnoreCandidate, Window? owner = null) => null;
 
+    /// <summary>Copy Settings: what the box is answered with (Copy, with whatever it has ticked, or Cancel).</summary>
+    public bool CopySettingsAnswer { get; set; }
+    /// <summary>What the "player" does in the box before answering, such as unticking a line.</summary>
+    public Action<CopySettingsViewModel>? InCopySettings { get; set; }
+    public CopySettingsViewModel? LastCopySettings { get; private set; }
+    public bool PickSettingsToCopy(CopySettingsViewModel viewModel, Window? owner = null)
+    {
+        LastCopySettings = viewModel;
+        InCopySettings?.Invoke(viewModel);
+        return CopySettingsAnswer;
+    }
+
     public IReadOnlyList<DetectedLauncher>? PickLaunchers(List<DetectedLauncherOption> detected, Window? owner = null) => null;
 
     public void ShowScanResults(MainViewModel main, List<DiscoveredSteamGame> steamGames, List<DiscoveredGogGame> gogGames, List<DiscoveredEaGame> eaGames,

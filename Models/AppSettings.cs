@@ -134,6 +134,10 @@ public class AppSettings
     /// <summary>The Tools page's filter ticks, kept between runs as the library's are (<see cref="LibraryFilterKeys"/>).</summary>
     public List<string> ToolFilterKeys { get; set; } = new();
 
+    /// <summary>Copy Settings' "Show only what's different", as the box was last left: on, the lines that would change;
+    /// off, the other game's whole setup.</summary>
+    public bool CopySettingsShowOnlyDifferent { get; set; } = true;
+
     /// <summary>Filters saved by name on the Tools page.</summary>
     public List<SavedFilter> SavedToolFilters { get; set; } = new();
     public bool ShowRecentInTray { get; set; } = true;

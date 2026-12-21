@@ -2230,7 +2230,7 @@
                                 pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
                            <views:FloatingSurface Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                   <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                                   <TextBlock Style="{StaticResource FloatingToastIcon}" Text="{Binding UndoToastGlyph}"/>
                                    <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
                                    <Button Content="Undo" Command="{Binding UndoRemoveCommand}"
                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>

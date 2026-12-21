@@ -624,7 +624,9 @@ public partial class LibraryViewModel : StatusPageViewModel
             onToggleDlssOverride: card => ToggleDlssOverrideAsync(card).LogFailures("Library"),
             onLaunchWithoutChanges: card => { if (!HasSelection) LaunchGame(card, withoutChanges: true); },
             onCreateShortcut: CreateGameShortcut,
-            onChangeCollections: card => RequestCollections?.Invoke(new List<GameCardViewModel> { card })
+            onChangeCollections: card => RequestCollections?.Invoke(new List<GameCardViewModel> { card }),
+            onCopySettings: CopySettingsInto,
+            onResetSettings: ResetSettingsOf
         );
         // Sessions outlive library reloads (a rescan while a game is running), so a fresh card
         // must pick up the live state rather than wait for the next SessionStarted event.
@@ -834,7 +836,9 @@ public partial class LibraryViewModel : StatusPageViewModel
                 // Save has written onto the game: the page stays open, and the library and its card follow at once.
                 _ => GameEdited?.Invoke(card),
                 () => _settings.EnableGameScripts,
-                () => _settings.ScriptDefaults is { Enabled: true, HasAny: true }),
+                () => _settings.ScriptDefaults is { Enabled: true, HasAny: true },
+                new CopySettingsHost(() => CreateCopySettings(card), (from, lines) => CopiedSettings(card, from, lines), UndoCopiedSettings,
+                    owner => ResetSettings(card, owner))),
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,

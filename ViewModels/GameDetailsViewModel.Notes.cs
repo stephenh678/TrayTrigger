@@ -230,8 +230,16 @@ public partial class GameDetailsViewModel
     public ICommand UndoDeleteEntryCommand => _undoDeleteEntryCommand ??= new RelayCommand(UndoDeleteEntry);
     private ICommand? _undoDeleteEntryCommand;
 
-    public ICommand DismissJournalUndoCommand => _dismissJournalUndoCommand ??= new RelayCommand(() => { _journalUndoTimer.Stop(); _deletedEntry = null; IsJournalUndoVisible = false; });
+    public ICommand DismissJournalUndoCommand => _dismissJournalUndoCommand ??= new RelayCommand(EndJournalUndo);
     private ICommand? _dismissJournalUndoCommand;
+
+    /// <summary>The deleted entry's Undo is no longer offered: the toast goes and the deletion stands.</summary>
+    private void EndJournalUndo()
+    {
+        _journalUndoTimer.Stop();
+        _deletedEntry = null;
+        IsJournalUndoVisible = false;
+    }
 
     /// <summary>The "Entry deleted" toast with Undo is showing.</summary>
     public bool IsJournalUndoVisible
@@ -311,6 +319,8 @@ public partial class GameDetailsViewModel
         Game.Journal.RemoveAt(index);
         if (Game.Journal.Count == 0) Game.Journal = null;
         _editHost.Saved(Game);
+        // One toast at a time: a copy's Undo still on offer ends here, as an earlier deletion's does.
+        EndCopyUndo();
         _deletedEntry = (row.Entry, index);
         IsJournalUndoVisible = true;
         _journalUndoTimer.Start(() => { _deletedEntry = null; IsJournalUndoVisible = false; });

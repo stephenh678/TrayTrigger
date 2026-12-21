@@ -105,6 +105,15 @@
         <MenuItem Header="Edit Game..." Command="{Binding EditCommand}">
             <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
         </MenuItem>
+        <!-- Another game's setup onto this one, in a box over the Library; the same item as Game Details' ... menu. -->
+        <MenuItem Header="Copy Settings From..." Command="{Binding CopySettingsCommand}"
+                  ToolTip="Copies another game's launch, performance, display, sound and script settings onto this one. You pick what to copy, and Undo puts it back.">
+            <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Reset to Defaults..." Command="{Binding ResetSettingsCommand}"
+                  ToolTip="Puts this game's launch, performance, display, sound and script settings back to how a new game starts. It asks first, and Undo puts them back.">
+            <MenuItem.Icon><TextBlock Text="&#xE777;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="Create Shortcut..." Command="{Binding CreateShortcutCommand}"
                   ToolTip="Makes a shortcut that plays this game through TrayTrigger, with its profile, so you can pin it or put it on a Stream Deck."/>
         <!-- Now Playing: one flyout to the right, as the tray menu's Now Playing row has. Only

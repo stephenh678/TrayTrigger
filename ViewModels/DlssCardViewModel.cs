@@ -19,9 +19,10 @@ namespace TrayTrigger.ViewModels;
 /// in one write, so there is no per-feature breakdown; the switch's sub-line names the three
 /// features instead.</para>
 ///
-/// <para>Turning the switch on writes to the driver and saves <i>immediately</i>, not on Save
-/// Changes: the driver change has already happened, so deferring the record would let Cancel
-/// strand an override TrayTrigger could no longer undo.</para>
+/// <para>In Game Details the switch, the preset and Restore wait for Save like every other setting
+/// (<see cref="WaitsForSave"/>): nothing reaches the driver until Save, so Discard has nothing to
+/// strand. The right-click menu's tick acts at once, as a menu action does. Either way the record is
+/// saved the moment the driver changes, never before or after.</para>
 /// </summary>
 public sealed class DlssCardViewModel : ViewModelBase
 {
@@ -81,7 +82,117 @@ public sealed class DlssCardViewModel : ViewModelBase
         _overrides = overrides ?? new DlssOverrideService();
         _probe = probe ?? ((path, root) => DlssProbeService.Probe(path, root));
 
-        RestoreCommand = new AsyncRelayCommand(RestoreAsync, () => CanRestore);
+        RestoreCommand = new AsyncRelayCommand(() =>
+        {
+            if (!WaitsForSave) return RestoreAsync();
+            Choose(IsOn ? false : null, _pendingPreset);
+            return Task.CompletedTask;
+        }, () => CanRestore);
+    }
+
+    /// <summary>
+    /// Game Details' card: the switch, the preset and Restore are held as a choice until <see cref="CommitAsync"/>, which
+    /// Save runs, and dropped with the editor on Discard. Off for the right-click menu, which writes at once.
+    /// </summary>
+    public bool WaitsForSave { get; init; }
+
+    private bool? _pendingOn;
+    private DlssPresetChoice? _pendingPreset;
+
+    /// <summary>Whether TrayTrigger holds an override for this game now, as saved: not what the switch shows.</summary>
+    private bool IsOn => _records.Count > 0;
+
+    /// <summary>The choice waiting for Save, as a comparable string; empty when there is none.</summary>
+    public string PendingState => _pendingOn == null && _pendingPreset == null ? string.Empty : $"{_pendingOn}|{_pendingPreset}";
+
+    /// <summary>
+    /// Writes the choice waiting for Save to the driver. Returns at once when there is none. The editor is replaced as
+    /// Save closes it, so the work is also kept per game: the next card for the game waits for it before it loads, and
+    /// shows its problem line if the driver refused.
+    /// </summary>
+    public Task CommitAsync()
+    {
+        if (PendingState.Length == 0) return Task.CompletedTask;
+        bool? on = _pendingOn;
+        var preset = _pendingPreset;
+        _pendingOn = null;
+        _pendingPreset = null;
+        var work = CommitCoreAsync(on, preset);
+        Track(work);
+        return work;
+    }
+
+    private static async Task ForgetWhenDone(string id, Task<string?> work)
+    {
+        try { await work.ConfigureAwait(true); }
+        finally { if (Commits.TryGetValue(id, out var t) && t == work) Commits.Remove(id); }
+    }
+
+    /// <summary>This card's own save, which its reload after the write must not wait for.</summary>
+    private Task<string?>? _ownCommit;
+
+    /// <summary>Saves in flight, by game id. Touched on the UI thread only.</summary>
+    private static readonly Dictionary<string, Task<string?>> Commits = new(StringComparer.Ordinal);
+
+    /// <summary>The save in flight for a game, if any, for a caller that has to wait for the driver write.</summary>
+    internal static Task? CommitFor(string gameId) => Commits.TryGetValue(gameId, out var t) ? t : null;
+
+    private async Task<string?> CommitCoreAsync(bool? on, DlssPresetChoice? preset)
+    {
+        if (on == false)
+        {
+            await RestoreAsync().ConfigureAwait(true);
+            if (preset is { } p && _game != null) { _game.DlssPreset = p; _persist?.Invoke(); }
+        }
+        else if (on == true)
+        {
+            if (!CanEnable) return Status = NotAvailableLine;
+            // The preset is read as the override is written, so it goes onto the game first.
+            if (preset is { } p && _game != null) { _game.DlssPreset = p; _persist?.Invoke(); }
+            await ApplyAsync().ConfigureAwait(true);
+        }
+        else if (preset is { } p)
+        {
+            await SetPresetAsync(p).ConfigureAwait(true);
+        }
+        return Status;
+    }
+
+    /// <summary>
+    /// Copy Settings, and its Undo: gives the game this override and preset, written to the driver as Save writes them.
+    /// Looks in the game's folder first. Kept per game like a Save, so Game Details' card, built again as the copy lands,
+    /// waits for it. Returns the problem line, or null.
+    /// </summary>
+    public Task<string?> ChangeToAsync(bool on, DlssPresetChoice preset)
+    {
+        var work = Core();
+        Track(work);
+        return work;
+
+        async Task<string?> Core()
+        {
+            await LoadAsync().ConfigureAwait(true);
+            bool? turn = on == IsOn ? null : on;
+            DlssPresetChoice? change = _game != null && preset == _game.DlssPreset ? null : preset;
+            return turn == null && change == null ? null : await CommitCoreAsync(turn, change).ConfigureAwait(true);
+        }
+    }
+
+    private void Track(Task<string?> work)
+    {
+        if (_game == null || work.IsCompleted) return;
+        string id = _game.Id;
+        _ownCommit = work;
+        Commits[id] = work;
+        ForgetWhenDone(id, work).LogFailures("Dlss");
+    }
+
+    private void Choose(bool? on, DlssPresetChoice? preset)
+    {
+        _pendingOn = on;
+        _pendingPreset = preset;
+        RaiseAll();
+        OnPropertyChanged(nameof(PendingState));
     }
 
     /// <summary>Records each switch in Activity &amp; History. Off for the batch menu, which records one line.</summary>
@@ -121,18 +232,21 @@ public sealed class DlssCardViewModel : ViewModelBase
     /// <summary><see cref="NotAvailableLine"/>, where the XAML can bind to it.</summary>
     public string NotAvailableText => NotAvailableLine;
 
+    /// <summary>The PC has an NVIDIA driver, once loaded. Without one the card is hidden.</summary>
+    public bool HasDriver => _content.HasDriver;
+
     /// <summary>False when the game ships no DLSS: there is nothing for an override to replace.</summary>
     public bool CanEnable => _content.HasDlss;
 
     /// <summary>The switch can be clicked: to turn it on the game must ship DLSS, but one TrayTrigger already holds an
     /// override for can always be turned off, whatever the game ships now.</summary>
-    public bool CanToggleOverride => CanEnable || OverrideEnabled;
+    public bool CanToggleOverride => CanEnable || IsOn;
 
     /// <summary>True while a driver write is in flight.</summary>
     public bool IsBusy
     {
         get => _isBusy;
-        private set { if (SetProperty(ref _isBusy, value)) OnPropertyChanged(nameof(IsNotBusy)); }
+        private set { if (SetProperty(ref _isBusy, value)) { OnPropertyChanged(nameof(IsNotBusy)); OnPropertyChanged(nameof(CanChoosePreset)); } }
     }
 
     public bool IsNotBusy => !_isBusy;
@@ -160,9 +274,15 @@ public sealed class DlssCardViewModel : ViewModelBase
     /// </summary>
     public bool OverrideEnabled
     {
-        get => _records.Count > 0;
+        get => _pendingOn ?? IsOn;
         set
         {
+            if (WaitsForSave)
+            {
+                if (IsBusy || (value && !CanEnable && !IsOn)) { OnPropertyChanged(); return; }
+                Choose(value == IsOn ? null : value, _pendingPreset);
+                return;
+            }
             var work = SetOverrideAsync(value);
             // A click that did nothing (busy, or no DLSS to override) must not leave the box ticked
             // while the switch is off; work that runs raises it itself when it ends.
@@ -177,7 +297,7 @@ public sealed class DlssCardViewModel : ViewModelBase
     /// </summary>
     public Task SetOverrideAsync(bool on)
     {
-        if (on == OverrideEnabled || IsBusy || (on && !CanEnable)) return Task.CompletedTask;
+        if (on == IsOn || IsBusy || (on && !CanEnable)) return Task.CompletedTask;
         return on ? ApplyAsync() : RestoreAsync();
     }
 
@@ -202,18 +322,32 @@ public sealed class DlssCardViewModel : ViewModelBase
     /// </summary>
     public DlssPresetChoice SelectedPreset
     {
-        get => _game?.DlssPreset ?? DlssPresetChoice.Recommended;
-        set => SetPresetAsync(value).LogFailures("Dlss");
+        get => _pendingPreset ?? _game?.DlssPreset ?? DlssPresetChoice.Recommended;
+        set
+        {
+            if (!WaitsForSave) { SetPresetAsync(value).LogFailures("Dlss"); return; }
+            if (_game == null || IsBusy) { OnPropertyChanged(); return; }
+            Choose(_pendingOn, value == _game.DlssPreset ? null : value);
+        }
     }
 
-    public string PresetHint => SelectedPreset == DlssPresetChoice.Recommended
-        ? "Uses NVIDIA's preset for each DLSS mode, whatever the game asks for."
-        : "The game picks its own preset, as it does without the override.";
+    /// <summary>The preset is only written with the override, so it is greyed out (still showing what will apply) while it is off.</summary>
+    public string PresetHint => !OverrideEnabled
+        ? "Used once the override is on. Until then the game picks its own preset."
+        : SelectedPreset == DlssPresetChoice.Recommended
+            ? "Uses NVIDIA's preset for each DLSS mode, whatever the game asks for."
+            : "The game picks its own preset, as it does without the override.";
+
+    /// <summary>The preset can be chosen while the override is on (or about to be, on Save) and nothing is being written.</summary>
+    public bool CanChoosePreset => IsNotBusy && OverrideEnabled;
+
+    /// <summary>The last run's line: only with the override on, as it reports what the override loaded.</summary>
+    public bool ShowLastRun => CanEnable && OverrideEnabled;
 
     /// <summary>Awaitable for tests: a property setter cannot hand its task back.</summary>
     public async Task SetPresetAsync(DlssPresetChoice choice)
     {
-        if (_game == null || choice == SelectedPreset) return;
+        if (_game == null || choice == _game.DlssPreset) return;
         if (IsBusy) { OnPropertyChanged(nameof(SelectedPreset)); return; }
 
         var previous = _game.DlssPreset;
@@ -293,7 +427,7 @@ public sealed class DlssCardViewModel : ViewModelBase
     /// <summary>Puts back everything TrayTrigger changed, whatever the switch currently says.</summary>
     public ICommand RestoreCommand { get; }
 
-    public bool CanRestore => !IsBusy && _records.Count > 0;
+    public bool CanRestore => !IsBusy && OverrideEnabled;
 
     /// <summary>Why the last change did not work. Null otherwise: when it works, the switch says so.</summary>
     public string? Status
@@ -374,6 +508,14 @@ public sealed class DlssCardViewModel : ViewModelBase
 
     private async Task LoadCoreAsync()
     {
+        // A Save in Game Details may still be writing to the driver for this game: wait, so the card reads what it left.
+        if (_game != null && Commits.TryGetValue(_game.Id, out var saving) && saving != _ownCommit)
+        {
+            IsBusy = true;
+            try { Status = await saving.ConfigureAwait(true); }
+            catch (Exception ex) { LoggingService.Warn("Dlss", $"Waiting for the DLSS save failed: {ex.Message}"); }
+            finally { IsBusy = false; }
+        }
         if (string.IsNullOrWhiteSpace(_executablePath) && string.IsNullOrWhiteSpace(_installDirectory))
         {
             LoggingService.Verbose("Dlss", $"DLSS card hidden for '{_gameName}': no executable and no install folder to look in.");
@@ -548,6 +690,8 @@ public sealed class DlssCardViewModel : ViewModelBase
         OnPropertyChanged(nameof(LastRunLine));
         OnPropertyChanged(nameof(SelectedPreset));
         OnPropertyChanged(nameof(PresetHint));
+        OnPropertyChanged(nameof(CanChoosePreset));
+        OnPropertyChanged(nameof(ShowLastRun));
     }
 
     // ---- Projection --------------------------------------------------------------------------

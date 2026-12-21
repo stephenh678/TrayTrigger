@@ -23,6 +23,7 @@ internal static class Glyphs
     public const string CheckMark = "\uE73E";
     public const string ChevronLeft = "\uE76B";
     public const string ChevronRight = "\uE76C";
+    public const string Copy = "\uE8C8";
     public const string Delete = "\uE74D";
     public const string DeviceLaptopNoPic = "\uE7F8";
     public const string Down = "\uE74B";

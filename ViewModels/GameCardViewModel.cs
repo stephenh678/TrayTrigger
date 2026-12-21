@@ -83,9 +83,13 @@ public class GameCardViewModel : ViewModelBase
         Action<GameCardViewModel>? onRestoreSettings = null,
         Action<GameCardViewModel>? onLaunchWithoutChanges = null,
         Action<GameCardViewModel>? onCreateShortcut = null,
-        Action<GameCardViewModel>? onChangeCollections = null)
+        Action<GameCardViewModel>? onChangeCollections = null,
+        Action<GameCardViewModel>? onCopySettings = null,
+        Action<GameCardViewModel>? onResetSettings = null)
     {
+        ResetSettingsCommand = new RelayCommand(() => onResetSettings?.Invoke(this), () => onResetSettings != null);
         ChangeCollectionsCommand = new RelayCommand(() => onChangeCollections?.Invoke(this), () => onChangeCollections != null);
+        CopySettingsCommand = new RelayCommand(() => onCopySettings?.Invoke(this), () => onCopySettings != null);
         CreateShortcutCommand = new RelayCommand(() => onCreateShortcut?.Invoke(this), () => onCreateShortcut != null);
         LaunchWithoutChangesCommand = new RelayCommand(() => onLaunchWithoutChanges?.Invoke(this), () => onLaunchWithoutChanges != null);
         PutBackSettingsCommand = new RelayCommand(() => onRestoreSettings?.Invoke(this), () => onRestoreSettings != null);
@@ -501,6 +505,12 @@ public class GameCardViewModel : ViewModelBase
     public ICommand ChangeCategoryCommand { get; }
     /// <summary>The card menu's "Collections...": which collections this game is in.</summary>
     public ICommand ChangeCollectionsCommand { get; }
+
+    /// <summary>Copy Settings From...: another game's launch, performance, display, sound and script settings onto this one.</summary>
+    public ICommand CopySettingsCommand { get; }
+
+    /// <summary>Reset to Defaults...: asks first, then puts the game's settings back to how a new game starts, with Undo.</summary>
+    public ICommand ResetSettingsCommand { get; }
     public ICommand ChangeIconCommand { get; }
     public ICommand ChangeCoverCommand { get; }
     public ICommand OpenFolderCommand { get; }
@@ -584,7 +594,7 @@ public class GameCardViewModel : ViewModelBase
     /// <summary>Re-reads the check mark after the driver write, and each time the menu opens.</summary>
     public void NotifyDlssOverrideChanged() => OnPropertyChanged(nameof(DlssOverrideOn));
 
-    private void NotifyQuickSettingsChanged()
+    internal void NotifyQuickSettingsChanged()
     {
         OnPropertyChanged(nameof(PerformanceProfile));
         OnPropertyChanged(nameof(ListProfileLabel));
