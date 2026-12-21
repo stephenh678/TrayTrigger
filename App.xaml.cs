@@ -167,6 +167,7 @@ public partial class App : Application
     }
     // Kept so the timer it owns lives as long as the app.
     private GamepadNavigator? _gamepadNavigator;
+    private ControllerBatteryWatch? _controllerBattery;
 
     private TaskbarIcon? _trayIcon;
 
@@ -750,7 +751,11 @@ public partial class App : Application
 
         // Settings > Controls "Use a game controller in the Library": reads nothing while it is off. Not in a
         // capture or test run, where a controller on the desk would move what is being checked.
-        if (!isScreenshot) _gamepadNavigator = new GamepadNavigator(_mainViewModel);
+        if (!isScreenshot)
+        {
+            _gamepadNavigator = new GamepadNavigator(_mainViewModel);
+            StartControllerBatteryWatch();
+        }
 
         // Constructing MainWindow initializes WPF's D3D render stack (GPU driver DLLs load
         // immediately) even if it's never shown, so skip it when starting minimized to the tray -

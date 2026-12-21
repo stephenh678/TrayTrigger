@@ -36,6 +36,9 @@ public sealed class PlayStationReader
     private long _nextScanMs;
     private long _lastAsked;
     private string? _announced;
+    // From the last report that carried it; kept while the device is let go (nothing asking), cleared once the
+    // controller is lost or can't be found.
+    private PadBattery? _battery;
 
     private sealed class Device
     {
@@ -56,6 +59,18 @@ public sealed class PlayStationReader
         get
         {
             lock (_lock) return _device is { Gone: false };
+        }
+    }
+
+    /// <summary>
+    /// The controller's battery, from the reports read the last time it was open, or null when none is connected or
+    /// its reports don't carry it (a controller over Bluetooth that no program has switched to full reports).
+    /// </summary>
+    public PadBattery? Battery
+    {
+        get
+        {
+            lock (_lock) return _battery;
         }
     }
 
@@ -87,7 +102,11 @@ public sealed class PlayStationReader
                     LoggingService.Swallowed("Controller", ex, "looking for a PlayStation controller");
                     _device = null;
                 }
-                if (_device == null) return null;
+                if (_device == null)
+                {
+                    _battery = null;
+                    return null;
+                }
                 var device = _device;
                 Task.Run(() => ReadLoop(device));
             }
@@ -129,11 +148,19 @@ public sealed class PlayStationReader
                     break;
                 }
                 if (Parse(buffer.AsSpan(0, n), device.ProductId, device.Bluetooth) is { } state)
-                    lock (_lock) device.State = state;
+                    lock (_lock)
+                    {
+                        device.State = state;
+                        if (ParseBattery(buffer.AsSpan(0, n), device.ProductId, device.Bluetooth) is { } battery) _battery = battery;
+                    }
                 // The wireless adapter with no controller on it: whatever was held when it dropped off is let go,
                 // not left pressed (a stick that keeps scrolling).
                 else if (IsAdapterWithoutController(buffer.AsSpan(0, n), device.ProductId))
-                    lock (_lock) device.State = null;
+                    lock (_lock)
+                    {
+                        device.State = null;
+                        _battery = null;
+                    }
             }
         }
         catch (Exception ex)
@@ -146,6 +173,8 @@ public sealed class PlayStationReader
         finally
         {
             timeout.Dispose();
+            if (device.Failed)
+                lock (_lock) _battery = null;
             device.Gone = true;
             device.Stream.Dispose();
         }
@@ -205,6 +234,39 @@ public sealed class PlayStationReader
         short lx = Axis(report[sticks] - 128), ly = Axis(128 - report[sticks + 1]);
         if (Math.Abs((int)lx) <= 8000 && Math.Abs((int)ly) <= 8000) lx = ly = 0;
         return new PadState(pad, lx, ly);
+    }
+
+    /// <summary>
+    /// The battery in one input report, or null for a report without it. Internal for the tests. A DualSense keeps it
+    /// in the status byte 45 bytes after the buttons (USB 0x01 and Bluetooth 0x31 alike): the low half is the level in
+    /// tenths, the high half 0 on battery, 1 charging, 2 fully charged. A DualShock 4 keeps it 25 bytes after the
+    /// buttons (USB 0x01 and Bluetooth 0x11): the low half is the level in tenths (up to 11 on the cable), bit 4 the
+    /// cable. The short Bluetooth 0x01 reports, before a program switches the controller to full ones, carry none.
+    /// </summary>
+    internal static PadBattery? ParseBattery(ReadOnlySpan<byte> report, ushort productId, bool bluetooth)
+    {
+        if (report.Length < 1 || IsAdapterWithoutController(report, productId)) return null;
+        bool dualSense = Array.IndexOf(DualSense, productId) >= 0;
+        int at = (report[0], dualSense) switch
+        {
+            (0x01, true) => bluetooth ? -1 : 53,
+            (0x31, true) => 54,
+            (0x01, false) => bluetooth ? -1 : 30,
+            (0x11, false) => 32,
+            _ => -1,
+        };
+        if (at < 0 || report.Length <= at) return null;
+        byte status = report[at];
+        int tenths = status & 0x0F;
+        if (dualSense)
+        {
+            int charge = status >> 4;
+            if (charge > 2) return null; // an error state (too hot or cold, a fault): no level to show
+            return new PadBattery(PadKind.PlayStation, charge == 2 ? PadBatteryLevel.Full : PadBattery.FromTenths(tenths), Charging: charge != 0);
+        }
+        bool cable = (status & 0x10) != 0;
+        if (tenths > 11) return null;
+        return new PadBattery(PadKind.PlayStation, PadBattery.FromTenths(Math.Min(tenths, 10)), Charging: cable && tenths < 11);
     }
 
     private static short Axis(int centred) => (short)Math.Clamp(centred * 256, short.MinValue, short.MaxValue);

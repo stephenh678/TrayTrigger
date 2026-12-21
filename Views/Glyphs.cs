@@ -10,6 +10,14 @@ internal static class Glyphs
     public const string Accept = "\uE8FB";
     public const string AreaChart = "\uE9D2";
     public const string BackToWindow = "\uE73F";
+    public const string Battery0 = "\uE850";
+    public const string Battery2 = "\uE852";
+    public const string Battery5 = "\uE855";
+    public const string Battery10 = "\uE83F";
+    public const string BatteryCharging0 = "\uE85A";
+    public const string BatteryCharging2 = "\uE85C";
+    public const string BatteryCharging5 = "\uE85F";
+    public const string BatteryCharging9 = "\uE83E";
     public const string BulletedList = "\uE8FD";
     public const string Cancel = "\uE711";
     public const string CheckMark = "\uE73E";

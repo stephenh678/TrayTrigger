@@ -1260,7 +1260,7 @@
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
                             <TextBlock Style="{StaticResource HintText}"
                                        Margin="24,3,0,14">
-                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, LB and RB switch category tabs, and LT and RT switch collections. Nothing is read while a game or any other window is in front."/>
+                                <Run Text="An Xbox or PlayStation controller, or a handheld's built-in controls, moves around the Library and Game Details while TrayTrigger is the window in front: the D-pad or left stick moves, A opens or presses, B goes back, X plays, Y searches, Menu opens a game's menu, LB and RB switch category tabs, and LT and RT switch collections. Nothing is read while a game or any other window is in front, except a wireless controller's battery level, once a minute and never during a game, so TrayTrigger can tell you with a Windows notification when it runs low."/>
                             </TextBlock>
 
                             <CheckBox Content="Play controller sounds"
@@ -1292,6 +1292,20 @@
                                     </Ellipse>
                                     <StackPanel>
                                         <TextBlock Text="{Binding StatusTitle}" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"/>
+                                        <!-- A wireless controller's battery; amber while low, when TrayTrigger also sends a notification. -->
+                                        <TextBlock Text="{Binding BatteryText}" Margin="0,2,0,0" FontSize="{DynamicResource FontSizeBody}"
+                                                   Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding BatteryIsLow}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <TextBlock Style="{StaticResource HintText}" Text="{Binding StatusDetail}" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </DockPanel>
@@ -1330,7 +1344,7 @@
                             </Grid>
 
                             <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
-                                       Text="Read only while TrayTrigger is the window in front, and never during a game. In Fullscreen mode the hints along the bottom show these buttons once you use the controller, or the keys once you use the keyboard, and stay as they are while you use the mouse."/>
+                                       Text="The buttons are read only while TrayTrigger is the window in front, and the battery level once a minute; neither during a game. A wired Xbox controller reports no battery level, so none shows. In Fullscreen mode the hints along the bottom show these buttons once you use the controller, or the keys once you use the keyboard, and stay as they are while you use the mouse."/>
                         </StackPanel>
                     </Border>
 

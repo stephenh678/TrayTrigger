@@ -47,6 +47,63 @@ public sealed class XInputReader
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern uint XInputGetState(uint userIndex, out XInputState state);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XInputBatteryInformation
+    {
+        public byte BatteryType;
+        public byte BatteryLevel;
+    }
+
+    private const byte BatteryDeviceGamepad = 0;
+
+    [DllImport("xinput1_4.dll", EntryPoint = "XInputGetBatteryInformation")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern uint XInputGetBatteryInformation(uint userIndex, byte deviceType, out XInputBatteryInformation information);
+
+    /// <summary>
+    /// What XInput's battery report means: a level for a controller on batteries (alkaline or rechargeable), and
+    /// none for one that is disconnected, wired, or of an unknown kind (a handheld's built-in controls, which run on
+    /// the handheld's own battery). Internal for the tests.
+    /// </summary>
+    internal static PadBattery? BatteryFrom(byte type, byte level) => type switch
+    {
+        0x02 or 0x03 => new PadBattery(PadKind.Xbox, level switch
+        {
+            0 => PadBatteryLevel.Empty,
+            1 => PadBatteryLevel.Low,
+            2 => PadBatteryLevel.Medium,
+            _ => PadBatteryLevel.Full,
+        }, Charging: false),
+        _ => null,
+    };
+
+    /// <summary>
+    /// The battery of the connected wireless Xbox controller lowest on charge, or null when none is connected or all
+    /// are wired. XInput doesn't say when one is charging: a controller on its cable reads as wired.
+    /// </summary>
+    public PadBattery? ReadBattery()
+    {
+        if (_unavailable) return null;
+        PadBattery? lowest = null;
+        for (uint slot = 0; slot < Slots; slot++)
+        {
+            XInputBatteryInformation info;
+            try
+            {
+                if (XInputGetState(slot, out _) != ErrorSuccess) continue;
+                if (XInputGetBatteryInformation(slot, BatteryDeviceGamepad, out info) != ErrorSuccess) continue;
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+            {
+                LoggingService.Swallowed("Controller", ex, "reading the controller's battery through XInput");
+                return null;
+            }
+            if (BatteryFrom(info.BatteryType, info.BatteryLevel) is { } battery && (lowest == null || battery.Level < lowest.Value.Level))
+                lowest = battery;
+        }
+        return lowest;
+    }
+
     /// <summary>The controllers' state, or null when none is connected (or this Windows has no XInput).</summary>
     public PadState? Read()
     {

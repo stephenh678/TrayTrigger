@@ -71,6 +71,18 @@ public partial class App
                 PumpDispatcher(TimeSpan.FromMilliseconds(400));
                 SaveWindowContentPng(window, Path.Combine(outDir, file));
             }
+            // The controller's battery beside the time, as a sample (no controller is read in a capture run).
+            foreach (var (file, battery) in new (string, Services.PadBattery)[]
+                     {
+                         ("fullscreen-battery.png", new(Services.PadKind.Xbox, Services.PadBatteryLevel.Medium, false)),
+                         ("fullscreen-battery-low.png", new(Services.PadKind.Xbox, Services.PadBatteryLevel.Low, false)),
+                     })
+            {
+                CouchBarViewModel.Instance.Battery = battery;
+                PumpDispatcher(TimeSpan.FromMilliseconds(300));
+                SaveWindowContentPng(window, Path.Combine(outDir, file));
+            }
+            CouchBarViewModel.Instance.Battery = null;
             // Search everything as Ctrl+K opens it. Smart Search is the desktop's, so Fullscreen mode never opens it.
             window.OpenAskOrSearch("star");
             PumpDispatcher(TimeSpan.FromMilliseconds(900));
