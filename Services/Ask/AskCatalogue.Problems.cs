@@ -21,7 +21,7 @@ internal static partial class AskCatalogue
         [
             new("stutter", ["stutter", "stutters", "smooth", "microstutter", "freezes", "hitch"], "stutters", (p, g) =>
             {
-                var r = AskReply.Page("System › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "tab.system.StutterCheck"));
+                var r = AskReply.Page("System › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "card.Stutter Check"));
                 if (g != null)
                 {
                     r.Fact("Profile", g.Entry.PerformanceProfile.ToString()).Fact("CPU cores", CoresLabel(g.Entry.CpuAffinity));
@@ -112,7 +112,7 @@ internal static partial class AskCatalogue
                     : AskReply.Page("System › Performance Profiles", "A profile removes common slowdowns from Windows").Open(GoTo(p.Host, "tab.system.GameProfiles"));
                 if (g != null) r.Fact("Profile", g.Entry.PerformanceProfile.ToString()).Fact("CPU cores", CoresLabel(g.Entry.CpuAffinity));
                 r.Line("So do the System tweaks. How much they help depends on the game and the PC, so TrayTrigger makes no promise of frames.", AskTone.Muted);
-                r.Button("Run Stutter Check", () => { p.Host.RunStutterCheck(); return AskReply.Status("Stutter Check is running").Also(x => x.ClosePanel = true); });
+                r.Button("Run Gaming Check", () => { p.Host.RunGamingCheck(); return AskReply.Status("Gaming Check is running").Also(x => x.ClosePanel = true); });
                 HelpAt(r, p.Host, "profiles/overview");
                 return r;
             }),

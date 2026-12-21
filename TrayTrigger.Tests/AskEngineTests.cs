@@ -136,6 +136,7 @@ internal sealed class FakeAskHost : IAskHost
     public void SaveGame(AskGame game) => Done.Add("save:" + game.Named.Id);
     public void SaveTool(AskTool tool) => Done.Add("savetool:" + tool.Named.Id);
     public void RunStutterCheck() => Done.Add("stuttercheck");
+    public void RunGamingCheck() => Done.Add("gamingcheck");
     public void ShowLibraryFilter(string text) => Done.Add("filter:" + text);
     public void ShowInLibrary(IReadOnlyList<string> filterKeys, string? tab = null) => Done.Add($"library:{tab}:{string.Join(",", filterKeys)}");
     public void OpenHelp(string topicId) => Done.Add("help:" + topicId);

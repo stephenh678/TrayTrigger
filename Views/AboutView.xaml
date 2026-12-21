@@ -374,8 +374,8 @@
                         <DockPanel>
                             <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE9D9;"/></Border>
                             <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Stutter Check"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="One click checks overlays, video memory, refresh rate, RAM speed, drives, Resizable BAR and shader caches. It only reports; it never changes anything by itself."/>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Stutter Check and Gaming Check"/>
+                                <TextBlock Style="{StaticResource FeatureText}" Text="One click checks what commonly causes stutter, and whether this PC is set up right for games: display, drives, drivers and Windows. They only report; they never change anything by themselves."/>
                             </StackPanel>
                         </DockPanel>
                     </Border>

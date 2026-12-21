@@ -227,7 +227,7 @@ public partial class App
         /// <summary>The System page's Performance Profiles: Optimized's tweaks, then what Aggressive adds.</summary>
         private async Task Profiles()
         {
-            _main.SystemVM.ShowStutterReportForCapture(SampleStutterReport());
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Page(NavSection.System, 1.4);
             _main.SystemVM.CurrentSubSection = SystemSubSection.GameProfiles;
             await Wait(1500);
@@ -245,13 +245,13 @@ public partial class App
         /// <summary>Stutter Check's result (a sample, not this PC's), then the Performance Tweaks with their state. Nothing is switched.</summary>
         private async Task Optimization()
         {
-            _main.SystemVM.ShowStutterReportForCapture(SampleStutterReport());
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Page(NavSection.System, 1.4);
             _main.SystemVM.CurrentSubSection = SystemSubSection.PerformanceTweaks;
             for (int n = 0; n < 40 && _main.SystemVM.Tweaks.Count == 0; n++) await Wait(250);
             await Wait(2500);
-            _main.SystemVM.CurrentSubSection = SystemSubSection.StutterCheck;
-            _main.SystemVM.ShowStutterReportForCapture(SampleStutterReport());
+            _main.SystemVM.CurrentSubSection = SystemSubSection.Checks;
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Wait(1200);
             var scroll = _window.SystemPage.ContentScroll;
             StartClip("system");
@@ -265,23 +265,32 @@ public partial class App
             await Hold(1.8);
         }
 
+        private static SystemHardwareReport SampleHardware() => new()
+        {
+            Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000, IsXmpActive = true },
+            Displays = { new DisplayHardwareInfo { MonitorName = "Main display", RefreshRateHz = 60, MaxRefreshRateHz = 165, Width = 2560, Height = 1440 } },
+            Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 14 } },
+            Gpus = { new GpuHardwareInfo { ModelName = "GeForce RTX 4070", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, LargestBarBytes = 12L << 30, VramGigabytes = 12, Vendor = GpuVendor.Nvidia } },
+        };
+
         private static StutterCheckReport SampleStutterReport()
         {
             static SystemTweakItem Tweak(string id, bool on) => new() { Id = id, IsOptimal = on, IsAvailable = true };
-            var hardware = new SystemHardwareReport
-            {
-                Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000, IsXmpActive = true },
-                Displays = { new DisplayHardwareInfo { MonitorName = "Main display", RefreshRateHz = 60, MaxRefreshRateHz = 165, Width = 2560, Height = 1440 } },
-                Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 14 } },
-                Gpus = { new GpuHardwareInfo { ModelName = "GeForce RTX 4070", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, LargestBarBytes = 12L << 30, VramGigabytes = 12, Vendor = GpuVendor.Nvidia } },
-            };
             return StutterCheckService.Run(new StutterCheckInputs
             {
-                Hardware = hardware, WindowsDriveLetter = "C:", OverlayApps = ["Steam", "Discord", "NVIDIA App"], SearchIndexerBusy = false,
+                Hardware = SampleHardware(), OverlayApps = ["Steam", "Discord", "NVIDIA App"], SearchIndexerBusy = false,
                 Tweaks = [Tweak("nv_shader_cache", false), Tweak("dx_shader_cache", true), Tweak("hags", true), Tweak("game_dvr", false), Tweak("game_mode", true), Tweak("power_plan", true)],
                 Pagefile = new PagefileState(PagefileKind.SystemManaged),
             }, DateTime.Now, TimeSpan.FromSeconds(1.2));
         }
+
+        private static StutterCheckReport SampleGamingReport() => GamingCheckService.Run(new GamingCheckInputs
+        {
+            Hardware = SampleHardware(), WindowsDriveLetter = "C:", Power = (false, false, false),
+            DriveHealth = [new DriveHealthState("SSD", true)], HardwareErrors = [], ActiveAntivirus = ["Windows Defender"],
+            SecureBootOn = true, RestartWaiting = false, Connection = ConnectionKind.Wired, BackgroundApps = [],
+            Tweaks = [new() { Id = "vrr_global", IsOptimal = false, IsAvailable = true }, new() { Id = "windowed_opts", IsOptimal = true, IsAvailable = true }],
+        }, DateTime.Now, TimeSpan.FromSeconds(1.2));
 
         private static FrameworkElement Heading(DependencyObject within, string text) =>
             FindVisualChildren<TextBlock>(within).First(t => t.IsVisible && t.Text == text);
@@ -542,11 +551,11 @@ public partial class App
                 edit.ExecutablePath = own;
             });
 
-            _main.SystemVM.ShowStutterReportForCapture(SampleStutterReport());
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Page(NavSection.System, 1.1);
             await Wait(2500);
-            _main.SystemVM.CurrentSubSection = SystemSubSection.StutterCheck;
-            _main.SystemVM.ShowStutterReportForCapture(SampleStutterReport());
+            _main.SystemVM.CurrentSubSection = SystemSubSection.Checks;
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Wait(1200);
             await Shoot("card-stutter", _window, "Stutter Check", new Size(960, 1100));
 

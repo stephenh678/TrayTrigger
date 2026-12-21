@@ -167,6 +167,8 @@ public class DisplayHardwareInfo
     /// <summary>The highest refresh rate this display offers at its current resolution.</summary>
     public int MaxRefreshRateHz { get; set; }
     public bool IsPrimary { get; set; } = true;
+    /// <summary>The LUID of the graphics card this display is driven by, packed as <see cref="GpuHardwareInfo.AdapterLuid"/>; 0 when unknown.</summary>
+    public long AdapterLuid { get; set; }
     public bool HdrSupported { get; set; }
     public bool HdrEnabled { get; set; }
 

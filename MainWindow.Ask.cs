@@ -380,7 +380,7 @@ public partial class MainWindow
             // Show must switch to its tab, not count on it being open.
             vm.CurrentSection = NavSection.Library;
             vm.SystemVM.CurrentSubSection = c.Id.StartsWith("System|", StringComparison.Ordinal) && vm.SystemVM.CurrentSubSection != SystemSubSection.HardwareSpecs
-                ? SystemSubSection.HardwareSpecs : SystemSubSection.StutterCheck;
+                ? SystemSubSection.HardwareSpecs : SystemSubSection.Checks;
             pump(TimeSpan.FromMilliseconds(150));
             c.Show();
             pump(TimeSpan.FromMilliseconds(400));
@@ -614,10 +614,14 @@ public partial class MainWindow
 
         public void SaveTool(AskTool tool) => _vm.Tools.SaveChanged((ToolCardViewModel)tool.Card!);
 
-        public void RunStutterCheck()
+        public void RunStutterCheck() => RunCheck("Stutter Check");
+        public void RunGamingCheck() => RunCheck("Gaming Check");
+
+        /// <summary>One run fills both cards; the one asked for is shown.</summary>
+        private void RunCheck(string card)
         {
             _vm.CurrentSection = NavSection.System;
-            _vm.SystemVM.CurrentSubSection = SystemSubSection.StutterCheck;
+            window.ShowSystemCard(card);
             if (_vm.SystemVM.RunStutterCheckCommand.CanExecute(null)) _vm.SystemVM.RunStutterCheckCommand.Execute(null);
         }
 
@@ -1128,7 +1132,7 @@ internal static class AskPageReader
             places.Add(new AskPlace("tab.settings." + tab, "Settings › " + name, name.ToLowerInvariant(), "Settings tab",
                 () => { vm.CurrentSection = NavSection.Settings; vm.SettingsVM.SelectedTab = tab; }, Glyphs.Setting));
         }
-        foreach (var (sub, name) in new[] { (SystemSubSection.HardwareSpecs, "Hardware Specs"), (SystemSubSection.PerformanceTweaks, "Performance Tweaks"), (SystemSubSection.GameProfiles, "Performance Profiles"), (SystemSubSection.StutterCheck, "Stutter Check") })
+        foreach (var (sub, name) in new[] { (SystemSubSection.HardwareSpecs, "Hardware Specs"), (SystemSubSection.PerformanceTweaks, "Performance Tweaks"), (SystemSubSection.GameProfiles, "Performance Profiles"), (SystemSubSection.Checks, "Checks") })
             places.Add(new AskPlace("tab.system." + sub, "System › " + name, name.ToLowerInvariant(), "System tab",
                 () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = sub; }, Glyphs.DeviceLaptopNoPic));
         // The Activity tab is the whole log ("full activity log"), not only the page.

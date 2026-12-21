@@ -2658,26 +2658,37 @@ public partial class App
                 return;
             }
 
-            // --screenshot-stutter <out.png>: the Stutter Check tab after a Stutter Check has run
-            // on this PC, with the list of fine checks open, so the card is captured with real rows.
+            // --screenshot-stutter <out.png>: the Checks tab after Stutter Check and Gaming Check have run
+            // on this PC, so the cards are captured with real rows. --screenshot-stutter-off turns the first
+            // row and three fine checks off first, on screen only: nothing is saved.
             if ((e.Args[i].Equals("--screenshot-stutter", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("--screenshot-stutter-off", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-stutter", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 _mainViewModel.CurrentSection = NavSection.System;
-                _mainViewModel.SystemVM.CurrentSubSection = SystemSubSection.StutterCheck;
+                _mainViewModel.SystemVM.CurrentSubSection = SystemSubSection.Checks;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 // Selecting the System section starts the run itself when one is due, and then this
                 // call is a no-op that completes at once: wait for the result, not for the task.
                 var systemVm = _mainViewModel.SystemVM;
                 _ = systemVm.RunStutterCheckAsync();
-                PumpDispatcher(TimeSpan.FromSeconds(30), () => systemVm.HasStutterReport && !systemVm.IsRunningStutterCheck);
+                PumpDispatcher(TimeSpan.FromSeconds(30), () => systemVm.HasCheckResults && !systemVm.IsRunningChecks);
+                var off = _mainViewModel.Settings.ChecksTurnedOff;
+                var before = off.ToList();
+                if (e.Args[i].EndsWith("-off", StringComparison.OrdinalIgnoreCase))
+                {
+                    off.AddRange(systemVm.StutterCard.Rows.Take(1).Select(r => r.Item.Id).Append("game_mode").Concat(["drive_health", "gsync"]));
+                    systemVm.RefreshCheckCards();
+                }
                 _mainWindow.UpdateLayout();
                 PumpDispatcher(TimeSpan.FromMilliseconds(400));
-                CaptureVisual(_mainWindow, 960, 1000, targetPng);
+                CaptureVisual(_mainWindow, 960, 1500, targetPng);
+                off.Clear();
+                off.AddRange(before);
                 ExitApplication();
                 return;
             }

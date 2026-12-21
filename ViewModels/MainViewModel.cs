@@ -217,7 +217,11 @@ public partial class MainViewModel : ViewModelBase
             getPlatformGameCount: Library.CountPlatformGames,
             removePlatformGames: Library.RemovePlatformGames,
             // SystemVM is constructed a few lines below; the closure resolves it at call time.
-            onProfileTweaksReset: () => SystemVM?.RefreshProfileTweakToggles()
+            onProfileTweaksReset: () =>
+            {
+                SystemVM?.RefreshProfileTweakToggles();
+                SystemVM?.RefreshCheckCards();
+            }
         );
 
         // Backup & Restore: a backup is taken from disk, so the library is written first (tools are
@@ -807,6 +811,7 @@ public partial class MainViewModel : ViewModelBase
             Sessions = sessions,
             AppliedTweaks = appliedTweaks,
             StutterCheck = SystemVM.StutterReportLines,
+            GamingCheck = SystemVM.GamingReportLines,
             TrayPromotionStatus = SettingsVM.TrayPromotionStatus,
             DataDirectory = _storageService.BaseDirectory,
             CacheDirectory = _storageService.LocalCacheDirectory,

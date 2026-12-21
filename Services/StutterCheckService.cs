@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using TrayTrigger.Models;
 
 namespace TrayTrigger.Services;
 
-/// <summary>What a Stutter Check row concluded, in the order the card lists them.</summary>
+/// <summary>What a Stutter Check or Gaming Check row concluded, in the order the cards list them.</summary>
 public enum StutterVerdict
 {
     /// <summary>Something outside TrayTrigger worth a look: it can only point the way.</summary>
@@ -49,8 +50,6 @@ public sealed record PagefileState(PagefileKind Kind, long CustomMaxMegabytes = 
 public sealed class StutterCheckInputs
 {
     public SystemHardwareReport? Hardware { get; init; }
-    /// <summary>"C:", the drive Windows is on; its free space matters for the pagefile and shader caches.</summary>
-    public string WindowsDriveLetter { get; init; } = "";
     public IReadOnlyList<SystemTweakItem> Tweaks { get; init; } = [];
     /// <summary>Whether the Optimized profile switches to the Ultimate plan while a game runs.</summary>
     public bool ProfileSwitchesPowerPlan { get; init; }
@@ -63,18 +62,36 @@ public sealed class StutterCheckInputs
     public IntelApoState IntelApo { get; init; } = IntelApoState.Unknown;
     public PagefileState Pagefile { get; init; } = new(PagefileKind.Unknown);
     public VCacheOptimizerState VCacheOptimizer { get; init; } = VCacheOptimizerState.NotApplicable;
+    /// <summary>MSI Afterburner and HWiNFO, when running: they read the card's sensors while a game plays.</summary>
+    public IReadOnlyList<string>? SensorTools { get; init; }
+    public WindowsVersion? Windows { get; init; }
+    /// <summary>The ids of the checks the user turned off.</summary>
+    public IReadOnlySet<string> TurnedOff { get; init; } = new HashSet<string>();
 }
+
+/// <summary>Windows' build and update revision ("26200.9711") and its edition ("Professional", "Enterprise").</summary>
+public sealed record WindowsVersion(int Build, int Revision, string Edition, string DisplayVersion);
+
+/// <summary>One check a card makes: its id, and the name shown for it while it is turned off.</summary>
+public sealed record CheckInfo(string Id, string Name);
 
 /// <summary>The outcome of a run: the rows, how long it took, and the lines Copy Results produces.</summary>
 public sealed class StutterCheckReport
 {
-    public StutterCheckReport(IReadOnlyList<StutterCheckItem> items, DateTime ranAt, TimeSpan took)
+    public StutterCheckReport(IReadOnlyList<StutterCheckItem> items, DateTime ranAt, TimeSpan took,
+        string name = "Stutter Check", IReadOnlyList<CheckInfo>? turnedOff = null)
     {
+        Name = name;
+        TurnedOff = turnedOff ?? [];
         Items = items;
         RanAt = ranAt;
         Took = took;
     }
 
+    /// <summary>The card's name: "Stutter Check" or "Gaming Check".</summary>
+    public string Name { get; }
+    /// <summary>The checks the user turned off: not run, not counted, listed as not checked.</summary>
+    public IReadOnlyList<CheckInfo> TurnedOff { get; }
     public IReadOnlyList<StutterCheckItem> Items { get; }
     public DateTime RanAt { get; }
     public TimeSpan Took { get; }
@@ -93,20 +110,20 @@ public sealed class StutterCheckReport
     {
         get
         {
-            if (Items.Count == 0) return "Nothing could be checked on this PC.";
+            if (Items.Count == 0) return TurnedOff.Count > 0 ? "Every check is turned off." : "Nothing could be checked on this PC.";
             var parts = new List<string>();
             if (NeedsLookCount > 0) parts.Add(NeedsLookCount == 1 ? "1 needs a look" : $"{NeedsLookCount} need a look");
             if (CanFixCount > 0) parts.Add($"{CanFixCount} TrayTrigger can fix");
             if (InfoCount > 0) parts.Add($"{InfoCount} to know about");
             parts.Add(FineCount == Items.Count ? "all fine" : $"{FineCount} fine");
-            return $"{Items.Count} checks: {string.Join(", ", parts)}";
+            return $"{EnglishText.Count(Items.Count, "check")}: {string.Join(", ", parts)}";
         }
     }
 
     /// <summary>Copy Results and the diagnostic report: one line per check, the ones needing attention first.</summary>
     public IReadOnlyList<string> ToLines()
     {
-        var lines = new List<string> { $"Stutter Check, {RanAt:yyyy-MM-dd HH:mm}: {Summary}" };
+        var lines = new List<string> { $"{Name}, {RanAt:yyyy-MM-dd HH:mm}: {Summary}" };
         foreach (var item in Attention.Concat(Fine))
         {
             string tag = item.Verdict switch
@@ -118,6 +135,7 @@ public sealed class StutterCheckReport
             };
             lines.Add($"[{tag}] {item.Title}" + (item.Detail.Length > 0 && item.Verdict != StutterVerdict.Fine ? $" - {item.Detail}" : ""));
         }
+        foreach (var off in TurnedOff) lines.Add($"[NOT CHECKED] {off.Name}");
         return lines;
     }
 
@@ -144,35 +162,41 @@ public static class StutterCheckService
 {
     public const string HelpTopic = "tweaks/stutter_check";
 
+    /// <summary>Every check, in the order the card lists them. A check's id is its row's id.</summary>
+    private static readonly (CheckInfo Info, Action<StutterCheckInputs, List<StutterCheckItem>> Look)[] AllChecks =
+    [
+        (new("overlays", "Overlay apps"), Overlays),
+        (new("app_accel", "Browser and chat video memory"), AppAcceleration),
+        (new("xmp", "Memory speed"), Memory),
+        (new("memory_channels", "Memory sticks"), MemoryChannels),
+        (new("hdd_games", "Games on a hard drive"), Drives),
+        (new("nv_shader_cache", "NVIDIA shader cache"), (inputs, items) => Tweak(inputs.Tweaks, items, "nv_shader_cache", "NVIDIA shader cache is unlimited", "NVIDIA shader cache is capped",
+            "A capped cache throws away the oldest compiled shaders, so a game you come back to recompiles them as you play: the most-cited cause of stutter in the fix threads. Fix it applies the NVIDIA Shader Cache tweak.")),
+        (new("dx_shader_cache", "DirectX shader cache"), (inputs, items) => Tweak(inputs.Tweaks, items, "dx_shader_cache", "Windows keeps the DirectX shader cache", "Windows cleanups delete the DirectX shader cache",
+            "Storage Sense and Disk Cleanup can wipe every game's compiled shaders, and the next launch compiles them again mid-game. Fix it applies the Keep the DirectX Shader Cache tweak.")),
+        (new("hags", "GPU scheduling"), (inputs, items) => Tweak(inputs.Tweaks, items, "hags", "Hardware-Accelerated GPU Scheduling is on", "Hardware-Accelerated GPU Scheduling is off",
+            "Lets the GPU manage its own command queue, which steadies frame pacing on CPU-limited PCs and is needed for DLSS Frame Generation. Fix it applies the HAGS tweak; it asks for administrator permission and needs a restart, and Put Back puts it back.")),
+        (new("game_dvr", "Game Bar recording"), (inputs, items) => Tweak(inputs.Tweaks, items, "game_dvr", "Game Bar background recording is off", "Game Bar is recording in the background",
+            "\"Record what happened\" keeps the GPU encoder busy and writes to your SSD the whole time you play. Fix it applies the Game Bar Captures tweak.")),
+        (new("game_mode", "Game Mode"), (inputs, items) => Tweak(inputs.Tweaks, items, "game_mode", "Windows Game Mode is on", "Windows Game Mode is off",
+            "Game Mode keeps Windows Update and driver installs from starting while a full-screen game runs. Microsoft recommends it on; some threads blame it for hitching in particular games, so if one still stutters, try it the other way for that game. On a dual-CCD Ryzen X3D (7900X3D, 7950X3D, 9950X3D), AMD's chipset driver relies on Windows recognizing the game, so leaving Game Mode off can cost the game its place on the V-Cache cores. Fix it applies the Game Mode tweak.")),
+        (new("power_plan", "Power plan"), PowerPlan),
+        (new("search_indexer", "Windows Search indexing"), SearchIndexer),
+        (new("pagefile", "Paging file"), Pagefile),
+        (new("vcache_optimizer", "AMD V-Cache optimizer"), VCacheOptimizer),
+        (new("sensor_tools", "Graphics card sensor tools"), SensorTools),
+        (new("known_fixes", "Known Windows and NVIDIA fixes"), KnownFixes),
+    ];
+
+    public static IReadOnlyList<CheckInfo> Checks { get; } = AllChecks.Select(c => c.Info).ToList();
+
     public static StutterCheckReport Run(StutterCheckInputs inputs, DateTime? now = null, TimeSpan? took = null)
     {
         var items = new List<StutterCheckItem>();
-        Overlays(inputs, items);
-        AppAcceleration(inputs, items);
-        Displays(inputs, items);
-        Memory(inputs, items);
-        MemoryChannels(inputs, items);
-        Drives(inputs, items);
-        DriveSpace(inputs, items);
-        Pcie(inputs, items);
-        ResizableBar(inputs, items);
-        Tweak(inputs, items, "nv_shader_cache", "NVIDIA shader cache is unlimited", "NVIDIA shader cache is capped",
-            "A capped cache throws away the oldest compiled shaders, so a game you come back to recompiles them as you play: the most-cited cause of stutter in the fix threads. Fix it applies the NVIDIA Shader Cache tweak below.");
-        Tweak(inputs, items, "dx_shader_cache", "Windows keeps the DirectX shader cache", "Windows cleanups delete the DirectX shader cache",
-            "Storage Sense and Disk Cleanup can wipe every game's compiled shaders, and the next launch compiles them again mid-game. Fix it applies the Keep the DirectX Shader Cache tweak below.");
-        Tweak(inputs, items, "hags", "Hardware-Accelerated GPU Scheduling is on", "Hardware-Accelerated GPU Scheduling is off",
-            "Lets the GPU manage its own command queue, which steadies frame pacing on CPU-limited PCs and is needed for DLSS Frame Generation. Fix it applies the HAGS tweak below; it asks for administrator permission and needs a restart, and Put Back puts it back.");
-        Tweak(inputs, items, "game_dvr", "Game Bar background recording is off", "Game Bar is recording in the background",
-            "\"Record what happened\" keeps the GPU encoder busy and writes to your SSD the whole time you play. Fix it applies the Game Bar Captures tweak below.");
-        Tweak(inputs, items, "game_mode", "Windows Game Mode is on", "Windows Game Mode is off",
-            "Game Mode keeps Windows Update and driver installs from starting while a full-screen game runs. Microsoft recommends it on; some threads blame it for hitching in particular games, so if one still stutters, try it the other way for that game. On a dual-CCD Ryzen X3D (7900X3D, 7950X3D, 9950X3D), AMD's chipset driver relies on Windows recognizing the game, so leaving Game Mode off can cost the game its place on the V-Cache cores. Fix it applies the Game Mode tweak below.");
-        PowerPlan(inputs, items);
-        CoreIsolation(inputs, items);
-        SearchIndexer(inputs, items);
-        IntelApo(inputs, items);
-        Pagefile(inputs, items);
-        VCacheOptimizer(inputs, items);
-        return new StutterCheckReport(items, now ?? DateTime.Now, took ?? TimeSpan.Zero);
+        foreach (var (info, look) in AllChecks)
+            if (!inputs.TurnedOff.Contains(info.Id)) look(inputs, items);
+        return new StutterCheckReport(items, now ?? DateTime.Now, took ?? TimeSpan.Zero, "Stutter Check",
+            Checks.Where(c => inputs.TurnedOff.Contains(c.Id)).ToList());
     }
 
     private static void Overlays(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -204,22 +228,6 @@ public static class StutterCheckService
         items.Add(new("app_accel", $"{EnglishText.JoinList(holding.Select(a => a.Name).ToList())} {(holding.Count == 1 ? "uses" : "use")} GPU hardware acceleration",
             $"A browser or Discord with hardware acceleration on keeps video memory while a game runs, which on an 8 or 12 GB card is the difference between textures fitting and not.{memory} Turn it off in each app's settings, or run them on the built-in GPU.",
             StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
-    }
-
-    private static void Displays(StutterCheckInputs inputs, List<StutterCheckItem> items)
-    {
-        var displays = inputs.Hardware?.Displays;
-        if (displays == null || displays.Count == 0) return;
-        var slow = displays.Where(d => d.IsBelowMaxRefresh).ToList();
-        if (slow.Count == 0)
-        {
-            items.Add(new("refresh_rate", displays.Count == 1 ? $"{displays[0].Title} is at its fastest refresh rate" : "Every display is at its fastest refresh rate", "", StutterVerdict.Fine));
-            return;
-        }
-        var d = slow[0];
-        items.Add(new("refresh_rate", $"{d.Title} is running at {d.RefreshRateHz} Hz, offers {d.MaxRefreshRateHz} Hz",
-            "A driver update or a new cable can leave a monitor at a lower rate than it offers. Windows lets you set it under Display > Advanced display." + (slow.Count > 1 ? $" {EnglishText.Count(slow.Count - 1, "more display")} {(slow.Count == 2 ? "is" : "are")} below their best too." : ""),
-            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Display Settings", "ms-settings:display-advanced"));
     }
 
     private static void Memory(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -270,55 +278,10 @@ public static class StutterCheckService
             StutterVerdict.NeedsLook));
     }
 
-    /// <summary>Under 10 % or 20 GB free on a drive that holds games or Windows: shader caches, the pagefile and patches all need room.</summary>
-    private static void DriveSpace(StutterCheckInputs inputs, List<StutterCheckItem> items)
+    /// <summary>A row for one of the System page's own tweaks: fine when it is on, Fix it when it is off, left out where this PC can't use it.</summary>
+    internal static void Tweak(IReadOnlyList<SystemTweakItem> tweaks, List<StutterCheckItem> items, string tweakId, string fineTitle, string offTitle, string detail)
     {
-        var drives = inputs.Hardware?.Drives.Where(d => d.TotalGigabytes > 0).ToList();
-        if (drives == null || drives.Count == 0) return;
-        var matters = drives.Where(d => d.GameCount > 0 || d.DriveLetter.Equals(inputs.WindowsDriveLetter, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (matters.Count == 0) return;
-        var full = matters.Where(d => d.FreeGigabytes < 20 || d.FreeGigabytes / d.TotalGigabytes < 0.10).ToList();
-        if (full.Count == 0)
-        {
-            items.Add(new("drive_space", matters.Count == 1 ? $"{matters[0].DriveLetter} has room to spare" : "Every game and Windows drive has room to spare", "", StutterVerdict.Fine));
-            return;
-        }
-        var d = full[0];
-        string what = d.DriveLetter.Equals(inputs.WindowsDriveLetter, StringComparison.OrdinalIgnoreCase) ? "the Windows drive" : "a game drive";
-        items.Add(new("drive_space", $"{d.DriveLetter} is nearly full: {d.FreeGigabytes:0} GB of {d.TotalGigabytes:0} GB free",
-            $"That's {what}. Shader caches, the pagefile and game patches all write there, and a drive this full makes an SSD slower and leaves Windows juggling. Free up 10 % or so: Settings > System > Storage shows what's taking the space." + (full.Count > 1 ? $" {EnglishText.Count(full.Count - 1, "more drive")} {(full.Count == 2 ? "is" : "are")} nearly full too." : ""),
-            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Storage Settings", "ms-settings:storagesense"));
-    }
-
-    private static void Pcie(StutterCheckInputs inputs, List<StutterCheckItem> items)
-    {
-        var gpus = inputs.Hardware?.Gpus.Where(g => g.IsDedicated && g.HasPcieLink).ToList();
-        if (gpus == null || gpus.Count == 0) return;
-        var narrow = gpus.FirstOrDefault(g => g.IsPcieNarrowed);
-        if (narrow == null)
-        {
-            items.Add(new("pcie_lanes", $"{gpus[0].ModelName} has all the PCIe lanes it supports", "", StutterVerdict.Fine));
-            return;
-        }
-        items.Add(new("pcie_lanes", $"{narrow.ModelName} is on x{narrow.PcieCurrentWidth} of its x{narrow.PcieMaxWidth} lanes", narrow.PcieWarning, StutterVerdict.NeedsLook));
-    }
-
-    private static void ResizableBar(StutterCheckInputs inputs, List<StutterCheckItem> items)
-    {
-        var gpus = inputs.Hardware?.Gpus.Where(g => g.ResizableBarEnabled != null).ToList();
-        if (gpus == null || gpus.Count == 0) return;
-        var off = gpus.FirstOrDefault(g => g.ResizableBarEnabled == false);
-        if (off == null)
-        {
-            items.Add(new("rebar", "Resizable BAR is on", "", StutterVerdict.Fine));
-            return;
-        }
-        items.Add(new("rebar", $"Resizable BAR is off for {off.ModelName}", off.ResizableBarWarning, StutterVerdict.NeedsLook));
-    }
-
-    private static void Tweak(StutterCheckInputs inputs, List<StutterCheckItem> items, string tweakId, string fineTitle, string offTitle, string detail)
-    {
-        var tweak = inputs.Tweaks.FirstOrDefault(t => t.Id == tweakId);
+        var tweak = tweaks.FirstOrDefault(t => t.Id == tweakId);
         if (tweak == null || !tweak.IsAvailable) return;
         items.Add(tweak.IsOptimal
             ? new(tweakId, fineTitle, "", StutterVerdict.Fine)
@@ -335,19 +298,8 @@ public static class StutterCheckService
             items.Add(new("power_plan", "The power plan switches to Ultimate while a game runs", "", StutterVerdict.Fine));
         else
             items.Add(new("power_plan", "The power plan is left as Windows has it",
-                "Neither the always-on tweak nor the Optimized profile changes the power plan, so the CPU can drop its clocks between busy moments and hitch when the action picks up. Turn Power Plan on under Performance Profiles for games only, or apply the always-on tweak below.",
+                "Neither the always-on tweak nor the Optimized profile changes the power plan, so the CPU can drop its clocks between busy moments and hitch when the action picks up. Turn Power Plan on under Performance Profiles for games only, or apply the always-on tweak.",
                 StutterVerdict.Info));
-    }
-
-    private static void CoreIsolation(StutterCheckInputs inputs, List<StutterCheckItem> items)
-    {
-        var tweak = inputs.Tweaks.FirstOrDefault(t => t.Id == "core_isolation");
-        if (tweak == null || !tweak.IsAvailable) return;
-        items.Add(tweak.IsOptimal
-            ? new("core_isolation", "Core Isolation (Memory Integrity) is on",
-                "Costs roughly 3 to 8 % in some games, but it is a real security boundary and Riot Vanguard wants it on. TrayTrigger never changes it; weigh it yourself in Windows Security.",
-                StutterVerdict.Info, StutterAction.OpenSetting, "Open Core Isolation", "windowsdefender://coreisolation")
-            : new("core_isolation", "Core Isolation (Memory Integrity) is off", "", StutterVerdict.Fine));
     }
 
     private static void SearchIndexer(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -356,26 +308,8 @@ public static class StutterCheckService
         items.Add(inputs.SearchIndexerBusy == true
             ? new("search_indexer", $"Windows Search is indexing right now ({inputs.SearchIndexerCpuPercent:0} % CPU)",
                 "The indexer reads and writes the drive while it catalogues files, and a game loading at the same time stutters. It settles on its own, or you can pause it for a day in Windows' indexing options.",
-                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_search")
+                StutterVerdict.Info, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_search")
             : new("search_indexer", "Windows Search is idle", "", StutterVerdict.Fine));
-    }
-
-    private static void IntelApo(StutterCheckInputs inputs, List<StutterCheckItem> items)
-    {
-        switch (inputs.IntelApo)
-        {
-            case IntelApoState.NotNeeded:
-                items.Add(new("intel_apo", "Intel Application Optimization isn't needed on this CPU", "", StutterVerdict.Fine));
-                break;
-            case IntelApoState.Present:
-                items.Add(new("intel_apo", "Intel Application Optimization is installed", "", StutterVerdict.Fine));
-                break;
-            case IntelApoState.Missing:
-                items.Add(new("intel_apo", "Intel Application Optimization isn't installed",
-                    "This CPU supports Intel's APO, which steers a game's threads to the right cores and is worth double-digit gains in the games Intel has profiled. It's a free app from the Microsoft Store that needs the Intel Dynamic Tuning driver.",
-                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_apo"));
-                break;
-        }
     }
 
     private static void VCacheOptimizer(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -412,4 +346,47 @@ public static class StutterCheckService
             "Without a paging file Windows can't use memory beyond your RAM, and some games (heavy ones such as Unreal Engine 5 titles) hitch or crash when they run out. Letting Windows manage the paging file is the default setting.",
             StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open System Properties", "SystemPropertiesAdvanced.exe"));
     }
+
+    private static void SensorTools(StutterCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.SensorTools is not { } tools || inputs.Hardware?.Gpus.Any(g => g.Vendor == GpuVendor.Nvidia) != true) return;
+        items.Add(tools.Count == 0
+            ? new("sensor_tools", "No graphics card sensor tools running", "", StutterVerdict.Fine)
+            : new("sensor_tools", $"{EnglishText.JoinList(tools)} {(tools.Count == 1 ? "is" : "are")} reading the graphics card's sensors",
+                "On some NVIDIA cards, reading the power sensors causes a small hitch each time. If games hitch at a steady beat, close it for one session to see, or turn off its power readings.",
+                StutterVerdict.Info));
+    }
+
+    /// <summary>
+    /// Fixes for stutter that Microsoft and NVIDIA have already shipped, and this PC doesn't have: the mouse input stutter in
+    /// Windows 11 fixed by KB5127648, and the slower games after KB5066835 fixed by NVIDIA's 581.94 driver.
+    /// </summary>
+    private static void KnownFixes(StutterCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.Windows is not { Build: 26100 or 26200 or 26300 } windows) return;
+        if (windows.Revision <= 0) return;
+        bool needsWindows = windows.Revision < MouseStutterFixRevision;
+        string? driver = windows.Revision >= SlowGamesUpdateRevision
+            ? inputs.Hardware?.Gpus.Where(g => g.Vendor == GpuVendor.Nvidia).Select(g => g.DriverVersion).FirstOrDefault(IsBeforeSlowGamesFix)
+            : null;
+        if (!needsWindows && driver == null)
+        {
+            items.Add(new("known_fixes", "The known Windows and NVIDIA stutter fixes are installed", "", StutterVerdict.Fine));
+            return;
+        }
+        string windowsText = "Windows' October 2026 update (KB5127648) fixed games stuttering while the mouse moves. This PC doesn't have it yet.";
+        string driverText = $"A Windows update from October 2025 slowed some games on NVIDIA cards, and driver 581.94 fixed it. This PC has {driver}.";
+        items.Add(needsWindows
+            ? new("known_fixes", "Windows is missing a fix for stutter", driver == null ? windowsText : $"{windowsText} {driverText}",
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Windows Update", "ms-settings:windowsupdate")
+            : new("known_fixes", "The NVIDIA driver is missing a fix for slow games", $"{driverText} Update it from the NVIDIA App or nvidia.com.", StutterVerdict.NeedsLook));
+    }
+
+    /// <summary>KB5127648 (13 October 2026): 26100.9711, 26200.9711 and 26300.9711.</summary>
+    internal const int MouseStutterFixRevision = 9711;
+    /// <summary>KB5066835 (14 October 2025): 26100.6899 and 26200.6899.</summary>
+    internal const int SlowGamesUpdateRevision = 6899;
+
+    internal static bool IsBeforeSlowGamesFix(string driverVersion) =>
+        double.TryParse(driverVersion, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double v) && v > 0 && v < 581.94;
 }

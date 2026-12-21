@@ -795,6 +795,12 @@ public partial class SystemInfoService
         catch { /* no answer: not treated as on battery, so the profile applies as before */ return false; }
     }
 
+    /// <summary>Whether the PC is running from its battery now, and whether Windows' Energy Saver is on. Null when Windows doesn't answer.</summary>
+    public static (bool HasBattery, bool OnBattery, bool EnergySaverOn)? ReadPowerSource() =>
+        GetSystemPowerStatus(out var status)
+            ? (status.BatteryFlag != 128 && status.BatteryLifePercent <= 100, IsOnBattery(), status.SystemStatusFlag == 1)
+            : null;
+
     private PowerBatteryInfo GetPowerInfo()
     {
         var info = new PowerBatteryInfo();
