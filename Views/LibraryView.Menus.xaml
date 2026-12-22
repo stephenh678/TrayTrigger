@@ -80,6 +80,11 @@
             <MenuItem Header="Close Launcher After Game Exits" IsCheckable="True" IsChecked="{Binding BatchAllCloseLauncher, Mode=OneWay}"
                       Command="{Binding BatchCloseLauncherCommand}"/>
         </MenuItem>
+        <!-- The single-game menu's two, for the whole selection: one box or one question, and one Undo. -->
+        <MenuItem Header="Copy Settings From..." Command="{Binding BatchCopySettingsCommand}"
+                  ToolTip="Copies one game's launch, performance, display, sound and script settings onto every selected game. You pick what to copy, and Undo puts it back."/>
+        <MenuItem Header="Reset to Defaults..." Command="{Binding BatchResetSettingsCommand}"
+                  ToolTip="Puts the launch, performance, display, sound and script settings of every selected game back to how a new game starts. It asks first, and Undo puts them back."/>
         <MenuItem Header="Refresh Poster &amp; Game Info" Command="{Binding BatchRefreshMetadataCommand}"/>
         <Separator/>
         <MenuItem Header="Remove from Library" Command="{Binding BatchRemoveCommand}" Foreground="{DynamicResource BrushDanger}"/>

@@ -1015,7 +1015,7 @@ public partial class MainWindow : Window
         if (_viewModel.CurrentSection == NavSection.Tools)
         {
             if (_viewModel.Tools.SelectedTools.Count == 0) return;
-            if (IsWithin(source, static fe => fe.DataContext is ToolCardViewModel)) return;
+            if (IsWithin(source, static fe => fe.DataContext is ToolCardViewModel or ToolShowcaseTile)) return;
             if (IsWithin(source, static fe => fe is System.Windows.Controls.TextBox or System.Windows.Controls.Primitives.ScrollBar)) return;
             if (IsWithin(source, static fe => fe.Name == "ToolsSelectionBar")) return;
             ToolsPage.ClearSelection();

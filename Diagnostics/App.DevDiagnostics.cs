@@ -4876,7 +4876,11 @@ public partial class App
                     Sample("Cyberpunk 2077", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.Hdr = HdrMode.On; g.LastPlayed = DateTime.Now.AddDays(-1); }),
                     Sample("Alan Wake 2", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.RunAsAdmin = true; }),
                 };
-                var box = new CopySettingsDialog(new CopySettingsViewModel(target, games, CopyNames.FromThisPc(), DateTime.UtcNow, showOnlyDifferent: !all));
+                // "many" after the path: the box for three selected games, one of them with no launcher.
+                var vm = e.Args.Contains("many")
+                    ? CopySettingsViewModel.ForMany([target, games[3], new GameEntry { Name = "Celeste" }], games, CopyNames.FromThisPc(), DateTime.UtcNow)
+                    : new CopySettingsViewModel(target, games, CopyNames.FromThisPc(), DateTime.UtcNow, showOnlyDifferent: !all);
+                var box = new CopySettingsDialog(vm);
                 CaptureVisual(box, 800, 580, targetPng);
                 ExitApplication();
                 return;

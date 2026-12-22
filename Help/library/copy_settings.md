@@ -7,6 +7,8 @@
 - In Game Details, on the **...** menu beside Play, in its own group above Remove from Library.
 - On a game's right-click menu in the Library, under Edit Game. The box opens over the Library, without opening Game Details.
 - In Fullscreen mode, on the same menus with the controller: the D-pad moves through the games, picking each as it goes, and on to what it would copy and the Copy button; A ticks or presses; B closes.
+- With several games selected in the Library, on the selection's menu, to copy onto all of them at once (below).
+- In Smart Search, by name: "copy settings to doom" opens the box for Doom, and "copy settings from forza to doom" opens it with Forza already picked. Nothing changes until you press **Copy**.
 
 ## The box
 
@@ -39,6 +41,15 @@ The settings are saved straight away and recorded in Activity & History, with ea
 
 If the Settings tab has changes you haven't saved, TrayTrigger asks first whether to save them, as it does when you close Game Details. Don't Save drops them straight away, even if you then close the box without copying. You stay on the tab you were on.
 
+## Copying to several games
+
+Select the games in the Library (Ctrl+click, Shift+click or Ctrl+A), right-click one and choose **Copy Settings From...**. The box is the same, for all of them: pick the game to copy from, which can be one of those you selected, and untick anything you don't want.
+
+- Each line says how many of the games it would change, such as "HDR on (changes 8 of 10 games)".
+- A setting that doesn't fit a game is skipped for that game, and the line names it: "Celeste has no DLSS", or "doesn't start through a launcher". The other games still get it.
+- One **Undo** puts all of them back, and Activity & History records the copy as one entry, with each game's old and new values.
+- With a DLSS Override to copy, TrayTrigger looks in each game's folder first, so that line can take a moment to be ready.
+
 ## Reset to Defaults
 
 **Reset to Defaults...**, under Copy Settings From... on the same menus, puts a game's settings back to how a new game starts. It covers the same settings Copy Settings does: launch options, the Performance Profile (the one you chose for new games on the System page), CPU Cores, HDR and Auto HDR, the DLSS Override, display, screen options, sound and scripts. The title, artwork, program, folder, arguments, hotkey, store, categories, collections, notes and play time are never touched.
@@ -46,5 +57,7 @@ If the Settings tab has changes you haven't saved, TrayTrigger asks first whethe
 It asks first, naming what would change, for example "Its Performance Profile, display and sound go back to how a new game starts." Press **Reset** to go ahead or **Cancel** to leave everything as it is. A DLSS Override is turned off in the driver, as unticking it on the Settings tab and pressing Save would.
 
 After Reset, a toast offers **Undo** for a few seconds, which puts everything back, the DLSS Override included. Activity & History records the reset with each old and new value, and the Undo too. It asks and resets even when the game is already set up the way a new game starts; Activity & History then says nothing was different.
+
+With several games selected, **Reset to Defaults...** on the selection's menu resets all of them: it asks once, and one Undo puts them all back.
 
 Smart Search does the same: type "reset" and the game's name.

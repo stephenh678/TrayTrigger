@@ -536,12 +536,19 @@ public partial class LibraryView : UserControl
 
     /// <summary>
     /// A click on a tile picks that game; a click on the game already picked, or a double-click, opens Game Details.
-    /// "Show as grid" opens on its own click. Right-click is the game's menu, as on a card.
+    /// "Show as grid" opens on its own click. Right-click is the game's menu, as on a card. Ctrl and Shift+click select, as
+    /// on a card, and leave the banner on its game; a plain click drops the selection.
     /// </summary>
     private void OnShowcaseMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is not DependencyObject source || CardOf(source) is not { } tile) return;
         if (tile.DataContext is not GameCardViewModel game) return;
+        if (ViewModel.Library.SelectFromShowcase(game, Keyboard.Modifiers))
+        {
+            e.Handled = true;
+            return;
+        }
+        ViewModel.ClearSelection();
         var showcase = ViewModel.Library.Showcase;
         bool wasCurrent = ReferenceEquals(showcase.Current, game);
         tile.Focus();
@@ -563,6 +570,8 @@ public partial class LibraryView : UserControl
             return;
         }
         if (ViewModel.Library.Showcase.Current is not { } game || ShowcaseMore.DataContext != game) return;
+        // This menu is about the banner's game alone, so a selection doesn't stay outlined behind it.
+        ViewModel.ClearSelection();
         var menu = (ContextMenu)FindResource("GameItemContextMenu");
         game.NotifyDlssOverrideChanged();
         // The menu reads its game from what it is placed on: the button, whose DataContext is the game.

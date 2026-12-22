@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using TrayTrigger.Models;
@@ -14,8 +16,8 @@ namespace TrayTrigger.ViewModels;
 /// </summary>
 public partial class LibraryViewModel
 {
-    /// <summary>The copy the toast's Undo would put back; null when the toast is a removal's or gone.</summary>
-    private GameSettingsCopy.Done? _copyDone;
+    /// <summary>The copy the toast's Undo would put back, a game each; null when the toast is a removal's or gone.</summary>
+    private IReadOnlyList<GameSettingsCopy.Done>? _copyDone;
 
     private string _undoToastGlyph = Glyphs.Delete;
 
@@ -30,13 +32,16 @@ public partial class LibraryViewModel
     /// The box for a game, offering the other games in the library with something set. Whether this game uses DLSS is
     /// found in its folder as the box opens. It opens showing only what would change, or as it was last left.
     /// </summary>
-    public CopySettingsViewModel CreateCopySettings(GameCardViewModel card) =>
+    /// <param name="from">The id of the game to open on, when one was asked for.</param>
+    public CopySettingsViewModel CreateCopySettings(GameCardViewModel card, string? from = null) =>
         new(card.Game, Games.Select(c => c.Game), CopyNames.FromThisPc(), DateTime.UtcNow, DlssOnAsync(card.Game),
-            _settings.CopySettingsShowOnlyDifferent, onlyDifferent =>
-            {
-                _settings.CopySettingsShowOnlyDifferent = onlyDifferent;
-                _storageService.SaveSettings(_settings);
-            });
+            _settings.CopySettingsShowOnlyDifferent, RememberShowOnlyDifferent, from);
+
+    private void RememberShowOnlyDifferent(bool onlyDifferent)
+    {
+        _settings.CopySettingsShowOnlyDifferent = onlyDifferent;
+        _storageService.SaveSettings(_settings);
+    }
 
     private DlssCardViewModel DlssCardFor(GameEntry game) => new(
         game.ExecutablePath, game.Name, game.DlssSettings,
@@ -51,32 +56,136 @@ public partial class LibraryViewModel
     }
 
     /// <summary>Copy, or its Undo, gives the game this DLSS Override and preset: written to NVIDIA's driver, as Save writes it.</summary>
-    private async Task ChangeDlssAsync(GameEntry game, bool on, DlssPresetChoice preset)
+    private Task ChangeDlssAsync(GameEntry game, bool on, DlssPresetChoice preset) => ChangeDlssAsync([(game, on, preset)]);
+
+    /// <summary>The DLSS writes of a copy, reset or Undo still going; the next ones wait for them.</summary>
+    internal Task DlssWrites { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Several games' DLSS Overrides, one game at a time. An Undo pressed while a copy is still writing waits for it, or the
+    /// copy would turn a game's override back on after Undo took it off.
+    /// </summary>
+    private Task ChangeDlssAsync(IReadOnlyList<(GameEntry Game, bool On, DlssPresetChoice Preset)> changes)
     {
-        var card = Games.FirstOrDefault(c => c.Id == game.Id);
-        if (card != null) card.IsDlssOverrideBusy = true;
-        try
+        if (changes.Count == 0) return Task.CompletedTask;
+        return DlssWrites = Write(DlssWrites);
+
+        async Task Write(Task before)
         {
-            if (await DlssCardFor(game).ChangeToAsync(on, preset).ConfigureAwait(true) is { Length: > 0 } problem)
-                ShowProblem($"\"{game.Name}\": {problem}");
-        }
-        finally
-        {
-            if (card != null)
+            var cards = changes.Select(c => Games.FirstOrDefault(card => card.Id == c.Game.Id)).ToList();
+            foreach (var card in cards) if (card != null) card.IsDlssOverrideBusy = true;
+            var problems = new List<string>();
+            try
             {
-                card.IsDlssOverrideBusy = false;
-                card.NotifyDlssOverrideChanged();
+                try { await before.ConfigureAwait(true); }
+                catch (Exception ex) { LoggingService.Swallowed("CopySettings", ex, "waiting for an earlier copy's DLSS writes"); }
+                foreach (var (game, on, preset) in changes)
+                    if (await DlssCardFor(game).ChangeToAsync(on, preset).ConfigureAwait(true) is { Length: > 0 } problem)
+                        problems.Add($"\"{game.Name}\": {problem}");
             }
+            finally
+            {
+                foreach (var card in cards)
+                {
+                    if (card == null) continue;
+                    card.IsDlssOverrideBusy = false;
+                    card.NotifyDlssOverrideChanged();
+                }
+            }
+            foreach (string problem in problems) LoggingService.Warn("CopySettings", problem);
+            if (problems.Count > 0) ShowProblem(problems.Count == 1 ? problems[0] : $"{problems[0]} {EnglishText.Count(problems.Count - 1, "more game")} had a problem too. The log has the details.");
         }
     }
 
     /// <summary>From the right-click menu: the box over the Library, then the copy, saved, with Undo on the toast.</summary>
-    public void CopySettingsInto(GameCardViewModel card)
+    /// <param name="from">The id of the game the box opens on, when one was asked for.</param>
+    public void CopySettingsInto(GameCardViewModel card, string? from = null)
     {
-        var box = CreateCopySettings(card);
+        var box = CreateCopySettings(card, from);
         if (!DialogHost.Current.PickSettingsToCopy(box, Application.Current?.MainWindow) || box.Choice is not { } choice) return;
         var done = CopiedSettings(card, choice.From, choice.Lines);
+        ShowCopyUndo([done]);
+    }
+
+    /// <summary>Copy Settings From... on a selection: one box for all of them, one copy, one Undo.</summary>
+    internal void BatchCopySettings()
+    {
+        var cards = SelectedCards;
+        if (cards.Count == 0) return;
+        if (cards.Count == 1)
+        {
+            CopySettingsInto(cards[0]);
+            return;
+        }
+        var targets = cards.Select(c => c.Game).ToList();
+        var names = CopyNames.FromThisPc();
+        using var closed = new CancellationTokenSource();
+        // The folders are only searched when there is a DLSS Override to copy.
+        var box = CopySettingsViewModel.ForMany(targets, Games.Select(c => c.Game), names, DateTime.UtcNow,
+            Games.Any(c => GameSettingsCopy.HasDlss(c.Game)) ? DlssOnEachAsync(targets, closed.Token) : null,
+            _settings.CopySettingsShowOnlyDifferent, RememberShowOnlyDifferent);
+        bool copy = DialogHost.Current.PickSettingsToCopy(box, Application.Current?.MainWindow);
+        closed.Cancel();
+        if (!copy || box.Choice is not { } choice) return;
+
+        var done = GameSettingsCopy.CopyToMany(choice.From, targets, choice.Lines.Select(l => l.Item).ToList(), names, box.Dlss);
+        if (done.Count == 0) return;
+        bool on = GameSettingsCopy.HasDlss(choice.From);
+        FinishBatch(done, done.Where(d => d.DlssBefore != null).Select(d => (d.Target, on, choice.From.DlssPreset)).ToList());
+    }
+
+    private async Task<Func<GameEntry, DlssHere>> DlssOnEachAsync(IReadOnlyList<GameEntry> games, CancellationToken closed)
+    {
+        var known = new Dictionary<string, DlssHere>();
+        foreach (var game in games)
+        {
+            if (closed.IsCancellationRequested) break;
+            known[game.Id] = await DlssOnAsync(game).ConfigureAwait(true);
+        }
+        return game => known.GetValueOrDefault(game.Id, DlssHere.No);
+    }
+
+    /// <summary>Reset to Defaults... on a selection: asks once, resets each that isn't already, one Undo.</summary>
+    internal void BatchResetSettings()
+    {
+        var cards = SelectedCards;
+        if (cards.Count == 0) return;
+        if (cards.Count == 1)
+        {
+            ResetSettingsOf(cards[0]);
+            return;
+        }
+        var games = cards.Select(c => c.Game).ToList();
+        var names = CopyNames.FromThisPc();
+        var (question, detail) = GameSettingsCopy.ResetManyQuestion(games, _settings.NewGameProfile, names);
+        if (!DialogHost.Current.Confirm(Application.Current?.MainWindow, "Reset to Defaults", question, detail, "Reset", "Cancel")) return;
+
+        var done = GameSettingsCopy.ResetMany(games, _settings.NewGameProfile, names);
+        if (done.Count == 0)
+        {
+            StatusMessage = $"These {games.Count} games already start as a new game does.";
+            return;
+        }
+        var preset = GameSettingsCopy.Defaults(_settings.NewGameProfile).DlssPreset;
+        FinishBatch(done, done.Where(d => d.DlssBefore != null).Select(d => (d.Target, false, preset)).ToList());
+    }
+
+    /// <summary>Saves a batch copy or reset, writes its DLSS changes, and offers one Undo.</summary>
+    private void FinishBatch(IReadOnlyList<GameSettingsCopy.Done> done, IReadOnlyList<(GameEntry, bool, DlssPresetChoice)> dlss)
+    {
+        SaveGamesOnly();
+        ChangeDlssAsync(dlss).LogFailures("CopySettings");
+        AfterBatchCopy(done);
+        StatusMessage = GameSettingsCopy.ToastText(done) + ".";
         ShowCopyUndo(done);
+    }
+
+    private void AfterBatchCopy(IReadOnlyList<GameSettingsCopy.Done> done)
+    {
+        var ids = done.Select(d => d.Target.Id).ToHashSet();
+        foreach (var card in Games) if (ids.Contains(card.Id)) card.NotifyQuickSettingsChanged();
+        RefreshAfterQuickSetting();
+        NotifySelectionChanged();
     }
 
     /// <summary>
@@ -85,7 +194,7 @@ public partial class LibraryViewModel
     /// </summary>
     public void ResetSettingsOf(GameCardViewModel card)
     {
-        if (ResetSettings(card, Application.Current?.MainWindow) is { } done) ShowCopyUndo(done);
+        if (ResetSettings(card, Application.Current?.MainWindow) is { } done) ShowCopyUndo([done]);
     }
 
     /// <summary>
@@ -135,13 +244,13 @@ public partial class LibraryViewModel
         RefreshAfterQuickSetting();
     }
 
-    private void ShowCopyUndo(GameSettingsCopy.Done done)
+    private void ShowCopyUndo(IReadOnlyList<GameSettingsCopy.Done> done)
     {
         // A removal still inside its window is final from here, as a second removal makes the first.
         FinalizePendingRemoval();
         _copyDone = done;
         UndoToastMessage = GameSettingsCopy.ToastText(done);
-        UndoToastGlyph = done.IsReset ? Glyphs.Undo : Glyphs.Copy;
+        UndoToastGlyph = done[0].IsReset ? Glyphs.Undo : Glyphs.Copy;
         IsUndoToastVisible = true;
         _undoTimer.Start(() =>
         {
@@ -156,6 +265,15 @@ public partial class LibraryViewModel
         IsUndoToastVisible = false;
         if (_copyDone is not { } done) return;
         _copyDone = null;
-        UndoCopiedSettings(done);
+        if (done.Count == 1)
+        {
+            UndoCopiedSettings(done[0]);
+            return;
+        }
+        GameSettingsCopy.UndoMany(done);
+        SaveGamesOnly();
+        ChangeDlssAsync(done.Where(d => d.DlssBefore != null).Select(d => (d.Target, d.DlssBefore!.Value.On, d.DlssBefore.Value.Preset)).ToList()).LogFailures("CopySettings");
+        AfterBatchCopy(done);
+        StatusMessage = $"The settings of {done.Count} games are back as they were.";
     }
 }

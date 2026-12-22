@@ -340,6 +340,12 @@ internal static partial class AskCatalogue
 
         yield return new AskCommand
         {
+            Id = "game.copysettings", Words = ["copysettings", "copy"], Also = ["settings", "setup", "from", "to", "into", "onto", "another", "other", "game"], Game = AskNeed.Required,
+            Build = CopySettingsItems,
+        };
+
+        yield return new AskCommand
+        {
             Id = "game.remove", Words = ["remove", "delete", "uninstall"], Also = ["library", "game"], Game = AskNeed.Required,
             Build = p => ForEachGame(p, g => Confirm($"game.remove|{g.Named.Id}", $"Remove {g.Name} from the Library", "Confirm",
                 () => AskReply.Game(g.Name, $"Remove {g.Name} from the Library?").Line("Only TrayTrigger's entry goes: the game stays installed. Undo is offered for a few seconds, as from its menu.").Also(r => r.ConfirmLabel = "Remove"),
@@ -360,6 +366,88 @@ internal static partial class AskCatalogue
         yield return EditSection("game.banner", ["banner", "hero"], "Artwork", "Hero banner", "artwork", why: "Choose a picture there, or use the automatic one.");
         yield return EditSection("game.launch", ["arguments", "args", "parameters", "working", "launchdirectly", "store", "steamclient"], "Launch", "How it starts",
             byWord: [("launchdirectly", "howitstarts"), ("store", "howitstarts"), ("steamclient", "steamclient")], why: "How it starts: through its launcher or the executable, with its folder and arguments.");
+    }
+
+    /// <summary>
+    /// "copy settings to doom", "copy settings from forza to doom", "copy doom's settings to hades": Copy Settings' box for
+    /// the game copied to, with the other game picked. The box is where it is chosen what to copy; nothing is copied here.
+    /// </summary>
+    private static IEnumerable<AskItem> CopySettingsItems(AskParse p)
+    {
+        if (ReadCopy(p) is not { } read) return [];
+        var pairs = read.To.SelectMany(to => read.From.Count == 0 ? [(To: to, From: (AskGame?)null)]
+                : read.From.Where(from => from.Named.Id != to.Named.Id).Select(from => (To: to, From: (AskGame?)from)))
+            .Take(4).ToList();
+        var items = new List<AskItem>();
+        foreach (var (to, from) in pairs)
+        {
+            var cmd = to.Command("CopySettingsCommand");
+            if (cmd == null || !cmd.CanExecute(null)) continue;
+            string key = $"game.copysettings|{to.Named.Id}|{from?.Named.Id}";
+            string phrase = from == null ? $"copy settings to {to.Name}" : $"copy settings from {from.Name} to {to.Name}";
+            var item = from != null && !GameSettingsCopy.HasSomethingToCopy(from.Entry, to.Entry)
+                ? Answer(key, $"{from.Name} has no settings to copy to {to.Name}", "Nothing to copy",
+                    () => AskReply.Game(to.Name, $"{from.Name} has nothing to copy to {to.Name}").Line("It has nothing set, or is set up the same way."), phrase, to)
+                : new AskItem
+                {
+                    Key = key, Title = from == null ? $"Copy settings to {to.Name}" : $"Copy settings from {from.Name} to {to.Name}",
+                    Detail = "Opens the box to choose what to copy", Tier = AskTier.Go, Group = "Commands", Subject = to, Glyph = Glyphs.Copy, Phrase = phrase,
+                    Run = () => { Exec(cmd, from?.Named.Id); return AskReply.Status($"Copy Settings for {to.Name}").Also(r => r.ClosePanel = true); },
+                };
+            item.Score = 0.98;
+            items.Add(item);
+        }
+        if (items.Count < 2) return items;
+        return items.Select(i =>
+        {
+            var tie = i.With(group: "Did you mean");
+            tie.Score = AskEngine.Confident - 0.02;
+            return tie;
+        });
+    }
+
+    /// <summary>
+    /// The games named after "from" and after "to" (each more than one only for a tie). A name can hold those words itself
+    /// ("Close to the Sun"), so every place they stand is tried and the reading that names games best is kept. With only
+    /// one named or none, the game whose page is open is the one copied to. Null: this isn't about copying settings.
+    /// </summary>
+    private static (List<AskGame> From, List<AskGame> To)? ReadCopy(AskParse p)
+    {
+        var words = AskText.Clean(p.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int copy = Array.IndexOf(words, "copy");
+        if (copy < 0 || p.Asking || !words.Any(w => w is "settings" or "setting" or "setup")) return null;
+        words = words[(copy + 1)..].Where(w => w is not ("settings" or "setting" or "setup" or "all" or "my")).ToArray();
+
+        static bool IsTo(string w) => w is "to" or "into" or "onto";
+        (List<AskGame> Games, double Score) Named(string[] name, bool last)
+        {
+            if (name.Length == 0) return ([], 0);
+            if (name is ["this"] or ["this", "game"] or ["it"]) return p.Context.ThisGame is { } here ? ([here], 1) : ([], 0);
+            if (name.All(w => AskText.IsStop(w) || w is "game" or "games" or "another" or "other")) return ([], 0);
+            var best = AskNames.Best(AskNames.Match(name, p.Host.Games.Select(g => g.Named), partial: last && p.Partial));
+            return best.Count == 0 ? ([], 0) : (best.Select(m => p.Host.Games.First(g => g.Named.Id == m.Item.Id)).ToList(), best[0].Score);
+        }
+
+        var top = (From: new List<AskGame>(), To: new List<AskGame>(), Score: 0.0);
+        void Try(string[] from, string[] to, bool toLast)
+        {
+            var (f, fs) = Named(from, !toLast);
+            var (t, ts) = Named(to, toLast);
+            // Words that name no game make this the wrong place to split, or a game that isn't in the library.
+            if ((from.Length > 0 && f.Count == 0) || (to.Length > 0 && t.Count == 0)) return;
+            if (fs + ts > top.Score) top = (f, t, fs + ts);
+        }
+        for (int i = 0; i < words.Length; i++)
+        {
+            if (words[i] == "from")
+            {
+                Try(words[(i + 1)..], words[..i].SkipWhile(IsTo).ToArray(), toLast: false);
+                for (int j = i + 1; j < words.Length; j++) if (IsTo(words[j])) Try(words[(i + 1)..j], words[(j + 1)..], toLast: true);
+            }
+            else if (IsTo(words[i])) Try(words[..i], words[(i + 1)..], toLast: true);
+        }
+        if (top.To.Count == 0 && p.Context.ThisGame is { } open && (top.From.Count > 0 || words.All(w => IsTo(w) || w is "from" or "another" or "other" or "game" or "a"))) top.To = [open];
+        return top.To.Count == 0 ? null : (top.From, top.To);
     }
 
     private static AskReply Went(string what, string where) => AskReply.Status($"Opened {what} in {where}").Also(r => r.ClosePanel = true);

@@ -1739,16 +1739,22 @@
                                                        <DataTrigger Binding="{Binding IsContextMenuOpen}" Value="True">
                                                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                                        </DataTrigger>
-                                                       <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
-                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
-                                                       </DataTrigger>
                                                        <!-- The game the banner is for, and the focused one: the card's focus look. -->
                                                        <DataTrigger Binding="{Binding IsShowcaseCurrent}" Value="True">
                                                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                                            <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
                                                        </DataTrigger>
                                                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=CardBorder}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
+                                                       </DataTrigger>
+                                                       <!-- While games are selected only they are outlined, or the banner's game would look like one of
+                                                            them; the banner says which game it is. -->
+                                                       <DataTrigger Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                           <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+                                                           <Setter TargetName="CardBorder" Property="BorderThickness" Value="1"/>
+                                                       </DataTrigger>
+                                                       <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                                            <Setter TargetName="CardBorder" Property="BorderThickness" Value="2"/>
                                                        </DataTrigger>

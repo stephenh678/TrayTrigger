@@ -986,6 +986,8 @@ public partial class MainViewModel : ViewModelBase
     public bool BatchProfileIsOff => Library.BatchProfileIsOff;
     public bool BatchProfileIsOptimized => Library.BatchProfileIsOptimized;
     public bool BatchProfileIsAggressive => Library.BatchProfileIsAggressive;
+    public ICommand BatchCopySettingsCommand => Library.BatchCopySettingsCommand;
+    public ICommand BatchResetSettingsCommand => Library.BatchResetSettingsCommand;
     public ICommand BatchRunAsAdminCommand => Library.BatchRunAsAdminCommand;
     public ICommand BatchCloseLauncherCommand => Library.BatchCloseLauncherCommand;
     public ICommand BatchSetCpuAffinityCommand => Library.BatchSetCpuAffinityCommand;

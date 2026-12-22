@@ -21,6 +21,7 @@ The green shield under the panel's title is the promise above: it runs on this P
 - **Ask about a game**: who developed doom, when was it released, does it support controllers, its reviews, can my PC run it. These come from the Steam details TrayTrigger already has for the game, or RAWG's for a game with no Steam listing; the reply says which.
 - **Get help with a problem**: my game stutters, it won't start, sound comes out of my TV, colors look washed out, the mouse is jumping, notifications pop up while I play. Smart Search says what to check, and Enter goes to that setting.
 - **Read a game's notes**: notes for witcher shows your note on it and its pinned and newest journal entries, with Open Game Details (on its Notes tab) and Play; which games have notes lists them, with Show in Library. Notes also show as their own group when you search, as in Search everything.
+- **Copy a game's settings**: copy settings to doom, copy settings from forza to doom. Smart Search opens the Copy Settings box for you, with the game picked; nothing changes until you press Copy.
 - **Preview a launch**: play witcher? shows a table of what TrayTrigger changes before, while you play, and after the game exits.
 
 Type **what can I ask** for a list by area. Each example is a button that types it into the box, ready for Enter.

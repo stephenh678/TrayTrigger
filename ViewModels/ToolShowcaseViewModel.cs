@@ -29,6 +29,15 @@ public sealed class ToolShowcaseTile : ViewModelBase
         get => _isCurrent;
         internal set => SetProperty(ref _isCurrent, value);
     }
+
+    private bool _isSelected;
+
+    /// <summary>One of the Tools page's selected tools (Ctrl+click, Shift+click, Ctrl+A).</summary>
+    public bool IsSelected
+    {
+        get => _isSelected;
+        internal set => SetProperty(ref _isSelected, value);
+    }
 }
 
 /// <summary>
@@ -73,6 +82,22 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
 
     /// <summary>A, Enter, or a click on the picked tile: Edit Tool, as a game's opens Game Details.</summary>
     public ICommand DetailsCommand { get; }
+
+    private bool _hasSelection;
+
+    /// <summary>Tools are selected: only they are outlined, not the tool the showcase is for.</summary>
+    public bool HasSelection
+    {
+        get => _hasSelection;
+        private set => SetProperty(ref _hasSelection, value);
+    }
+
+    /// <summary>The page's selection, shown on the strip's tiles.</summary>
+    internal void ShowSelection(IReadOnlyCollection<ToolCardViewModel> selected)
+    {
+        foreach (var tile in Strip) tile.IsSelected = selected.Contains(tile.Card);
+        HasSelection = selected.Count > 0;
+    }
 
     /// <summary>Opens Edit Tool for a tool (set by the page that owns the showcase).</summary>
     public Action<ToolCardViewModel>? OpenDetails { get; set; }

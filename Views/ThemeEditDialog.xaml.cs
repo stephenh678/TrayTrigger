@@ -76,7 +76,7 @@ public partial class ThemeEditDialog : Window
         // Cancel button (IsCancel), and an Esc a child already used (the color picker closing, a drop-down closing) never does.
         Closing += (s, e) =>
         {
-            if (DialogResult == true || !viewModel.HasUnsavedChanges) return;
+            if (DialogResult == true || _discardEdits || !viewModel.HasUnsavedChanges) return;
             // One click on Cancel can ask to close twice (the button's own close, then its command): answer the second the same.
             if (Environment.TickCount64 - _keptEditingAt < 500)
             {
@@ -156,6 +156,10 @@ public partial class ThemeEditDialog : Window
 
     private double _previewAdded;
     private long _keptEditingAt = long.MinValue / 2;
+    private bool _discardEdits;
+
+    /// <summary>For a check with nobody to answer: the next close lets the edits go without asking.</summary>
+    internal void DiscardEdits() => _discardEdits = true;
 
     /// <summary>
     /// Runs before the Save command. A number typed in the text size box is taken when the box loses focus, and Enter (the default

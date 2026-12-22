@@ -36,4 +36,4 @@ Change > Steam App ID takes Steam's number for the game, as in its store page ad
 
 ## The batch menu
 
-The batch menu carries the same quick settings, applied to the whole selection. Favorite, Hide, Run as Administrator, and Close Launcher are all-or-nothing: a mixed selection turns every game on, and only a selection where all of them are already on turns them off. The label says which way the next click goes.
+The batch menu carries the same quick settings, applied to the whole selection. Favorite, Hide, Run as Administrator, and Close Launcher are all-or-nothing: a mixed selection turns every game on, and only a selection where all of them are already on turns them off. The label says which way the next click goes. Copy Settings From... and Reset to Defaults... work on the whole selection too, with one Undo.

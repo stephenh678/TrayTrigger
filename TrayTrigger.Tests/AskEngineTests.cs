@@ -1314,4 +1314,20 @@ public class AskEngineTests
     [InlineData("north", false)]
     [InlineData("no sound", false)]
     public void ANo_LetsACardOrOfferGo(string typed, bool no) => Assert.Equal(no, TrayTrigger.Views.AskPanel.IsNo(typed));
+
+    /// <summary>"copy settings from x to y" opens the box for y on x, copies nothing itself, and says so when x has nothing for y.</summary>
+    [Fact]
+    public void CopySettings_OpensTheBoxOnTheGameNamed_OrSaysThereIsNothingToCopy()
+    {
+        var host = new FakeAskHost();
+        var engine = new AskEngine(host);
+        Assert.Equal(AskTier.Answer, Top(engine, "copy settings from rdr2 to hades").Tier);
+
+        host.Game("rdr2").Entry.Hdr = HdrMode.On;
+        var item = Top(engine, "copy settings from rdr2 to hades");
+        Assert.Equal(AskTier.Go, item.Tier);
+        item.Run!();
+        Assert.Contains("CopySettingsCommand:hades:rdr2", host.Done);
+        Assert.NotEqual(HdrMode.On, host.Game("hades").Entry.Hdr);
+    }
 }

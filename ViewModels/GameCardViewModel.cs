@@ -84,12 +84,12 @@ public class GameCardViewModel : ViewModelBase
         Action<GameCardViewModel>? onLaunchWithoutChanges = null,
         Action<GameCardViewModel>? onCreateShortcut = null,
         Action<GameCardViewModel>? onChangeCollections = null,
-        Action<GameCardViewModel>? onCopySettings = null,
+        Action<GameCardViewModel, string?>? onCopySettings = null,
         Action<GameCardViewModel>? onResetSettings = null)
     {
         ResetSettingsCommand = new RelayCommand(() => onResetSettings?.Invoke(this), () => onResetSettings != null);
         ChangeCollectionsCommand = new RelayCommand(() => onChangeCollections?.Invoke(this), () => onChangeCollections != null);
-        CopySettingsCommand = new RelayCommand(() => onCopySettings?.Invoke(this), () => onCopySettings != null);
+        CopySettingsCommand = new RelayCommand(from => onCopySettings?.Invoke(this, from as string), _ => onCopySettings != null);
         CreateShortcutCommand = new RelayCommand(() => onCreateShortcut?.Invoke(this), () => onCreateShortcut != null);
         LaunchWithoutChangesCommand = new RelayCommand(() => onLaunchWithoutChanges?.Invoke(this), () => onLaunchWithoutChanges != null);
         PutBackSettingsCommand = new RelayCommand(() => onRestoreSettings?.Invoke(this), () => onRestoreSettings != null);
@@ -506,7 +506,8 @@ public class GameCardViewModel : ViewModelBase
     /// <summary>The card menu's "Collections...": which collections this game is in.</summary>
     public ICommand ChangeCollectionsCommand { get; }
 
-    /// <summary>Copy Settings From...: another game's launch, performance, display, sound and script settings onto this one.</summary>
+    /// <summary>Copy Settings From...: another game's launch, performance, display, sound and script settings onto this one.
+    /// The parameter, when there is one, is the id of the game the box opens on (Smart Search's "copy settings from ...").</summary>
     public ICommand CopySettingsCommand { get; }
 
     /// <summary>Reset to Defaults...: asks first, then puts the game's settings back to how a new game starts, with Undo.</summary>
