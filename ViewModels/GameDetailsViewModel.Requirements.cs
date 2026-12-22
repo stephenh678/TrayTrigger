@@ -18,8 +18,9 @@ public partial class GameDetailsViewModel
 
     public bool IsShowingMinimumReqs => !IsShowingRecommendedReqs;
 
+    /// <summary>Steam's list, so none while RAWG is the source: the card says where the requirements are.</summary>
     private ParsedRequirements CurrentParsedRequirements =>
-        SystemRequirements.Parse(IsShowingRecommendedReqs ? _details?.PcRequirementsRec : _details?.PcRequirementsMin);
+        SystemRequirements.Parse(IsRawgActive ? null : IsShowingRecommendedReqs ? _details?.PcRequirementsRec : _details?.PcRequirementsMin);
 
     /// <summary>The rows of the list showing, each with this PC's part once it has been read.</summary>
     public IReadOnlyList<RequirementRow> RequirementRows
@@ -44,7 +45,7 @@ public partial class GameDetailsViewModel
     public bool HasRequirementRows => CurrentParsedRequirements.HasRows;
     public bool HasRequirementNotes => RequirementNotes.Length > 0;
     /// <summary>Steam's text as it is: for a list the card can't split into rows, or one with nothing in it.</summary>
-    public bool ShowRequirementsText => !HasRequirementRows;
+    public bool ShowRequirementsText => !HasRequirementRows && !IsRawgActive;
 
     private void NotifyRequirementsChanged()
     {

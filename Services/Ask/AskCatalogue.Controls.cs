@@ -50,6 +50,12 @@ internal static partial class AskCatalogue
         "on", "search", "check", "update", "refresh", "apply", "delete", "remove", "clear", "erase", "reset", "create",
     };
 
+    /// <summary>What buttons' labels start with to say what they do, as folded: alone, not enough to press one.</summary>
+    private static readonly HashSet<string> ButtonVerbs = new(DoingWords, StringComparer.Ordinal)
+    {
+        "copy", "report", "save", "get", "star", "run", "open", "scan", "edit", "import", "ask", "suggest",
+    };
+
     /// <summary>What the control's label is called without its "Disable" ("Mouse Acceleration (Enhanced Pointer Precision)").</summary>
     internal static string Subject(AskControl c)
     {
@@ -147,10 +153,22 @@ internal static partial class AskCatalogue
         reply.Replaces = true;
         if (!done)
         {
+            reply.Failed = true;
             reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
             c.Show?.Invoke();
         }
         return reply;
+    }
+
+    /// <summary>
+    /// The state said for a switch by its own "Disable ..." name, when the words have both the "disable" and an on or off
+    /// ("disable mouse acceleration off", "turn on disable mouse acceleration"); null when they don't.
+    /// </summary>
+    internal static bool? LabelStateSaid(string typed)
+    {
+        var words = AskText.Clean(typed).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool on = words.Contains("on"), off = words.Contains("off");
+        return words.Contains("disable") && on != off ? on : null;
     }
 
     private static IEnumerable<AskItem> BuildControl(AskParse p, AskControl c, IAskHost host)
@@ -199,7 +217,8 @@ internal static partial class AskCatalogue
             case AskControlKind.Toggle when c.IsOn != null && c.SetOn != null:
             {
                 bool now = c.IsOn();
-                bool target = p.On is bool on ? (c.Inverted ? !on : on) : !now;
+                // "disable mouse acceleration off": the switch's own name, then the state it is to have, not its subject turned round.
+                bool target = p.On is bool on ? (!c.Inverted ? on : LabelStateSaid(p.Text) ?? !on) : !now;
                 // Already as asked ("enable hdr" while it is on): the same card as asking how it is.
                 bool already = p.On != null && target == now;
                 string phrase = $"{Spoken(c, host)} {State(already ? now : target)}";
@@ -248,6 +267,8 @@ internal static partial class AskCatalogue
                     picks = best.Where(f => f.Extra == fewest).Select(f => f.Option).Take(4).ToList();
                 }
                 else picks = [];
+                // Asked ("is the theme abyssal?"): how it is, nothing changed. Its other choices are on the card.
+                if (p.Asking) picks = [];
                 if (picks.Count == 0)
                 {
                     yield return Answer(key + "?", $"{c.Label}: {current ?? "not set"}", where,
@@ -284,6 +305,7 @@ internal static partial class AskCatalogue
                         reply.Replaces = true;
                         if (!done)
                         {
+                            reply.Failed = true;
                             reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
                             Show();
                         }
@@ -308,6 +330,18 @@ internal static partial class AskCatalogue
                 {
                     c.Invoke();
                     return AskReply.Setting(where, $"Done: {c.Label}").Open(Show).Also(r => r.JustDid = true);
+                }
+                // Only what it does was typed, not what it does it to ("copy settings" for Copy Diagnostic Info, "report" for Report
+                // a problem): offered under "Did you mean", never pressed by Enter. A label that says no more than common words
+                // ("Scan for Games") is named by its verb alone.
+                var labelWords = KeyWords(c.Label);
+                string does = labelWords.FirstOrDefault() ?? string.Empty;
+                bool verbOnly = ButtonVerbs.Contains(does) && p.Hits == 1 && p.Words.Any(w => w.Length >= 2 && does.StartsWith(w, StringComparison.Ordinal))
+                    && labelWords.Skip(1).Any(w => !GenericWords.Contains(w));
+                if (verbOnly)
+                {
+                    yield return Do(key, c.Label, where, Apply, c.Label, null, GlyphSettings).Guessed(from: "only what it does was typed");
+                    break;
                 }
                 yield return c.Tier == AskTier.Confirm
                     ? Confirm(key, c.Label, "Confirm", () => AskReply.Setting(where, c.Label + "?").Also(r => { if (c.Note.Length > 0) r.Line(c.Note); r.ConfirmLabel = c.Label; }), Apply, c.Label, null, GlyphSettings)
@@ -337,6 +371,8 @@ internal static partial class AskCatalogue
                     if (p.Leftover.Count > p.Hits) return [];
                     // Help topics only come forward when help was asked for, or the words are all the topic's.
                     if (place.IsHelp && !p.Words.Contains("help") && !p.Words.Contains("explain") && !p.Words.Contains("works") && p.Score < 0.9) return [];
+                    // A page by its very name comes before a setting that means the same ("play stats" and the Playtime column).
+                    if (place.Id.StartsWith("page.", StringComparison.Ordinal) && AskText.Clean(p.Text) == AskText.Clean(place.Title)) p.Score = 1.03;
                     return [new AskItem
                     {
                         Key = "place|" + place.Id, Title = place.IsHelp ? "Help: " + place.Title : place.Title, Detail = place.Detail,
@@ -403,7 +439,7 @@ internal static partial class AskCatalogue
             {
                 if (!p.Words.Contains("couch") && !p.Words.Contains("sofa")) return [];
                 var full = p.Host.Places.FirstOrDefault(x => x.Id == "mode.fullscreen");
-                var pad = p.Host.Controls.FirstOrDefault(x => x.Id.EndsWith("|Use a game controller", StringComparison.Ordinal));
+                var pad = p.Host.Controls.FirstOrDefault(x => x.Kind == AskControlKind.Toggle && x.Label.StartsWith("Use a game controller", StringComparison.OrdinalIgnoreCase));
                 if (full == null) return [];
                 return [Do("routine.couch", "Couch time: Fullscreen mode, with the controller on", "Routine", () =>
                 {

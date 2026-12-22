@@ -30,6 +30,7 @@ reply rules" (2026-12-15).
 - **Every word a page shows is searched**, a description built of runs (a tweak's, ending in Learn more) included,
   Learn more itself left out. A plural typed finds the word as written ("logs" finds Diagnostic Logging and Reading
   the log), marked and landed on as found; the words as typed still rank first (`CardSearch.Matches`, `AsFound`).
+  Punctuation and spaces between words don't matter there either ("autohdr", "auto-hdr", "vcache").
   *(test: `CardSearchTests`)*
 - **Everything a page offers is found:** Smart Search reads every page of cards (Settings, System, About) for its
   switches, choices and buttons, and the page bars with something to do or set (Library's Add Game, Tools' Add Tool and
@@ -50,9 +51,12 @@ reply rules" (2026-12-15).
   starting with the first word first, then a name with every word, then the rest (`TraySearch.Match`, used by Search
   everything, Smart Search's list and the tray menu's search). Words are read the same in every box, the Library, Tools
   and Activity filters included (`SearchQuery`): case, accents, punctuation and roman numerals don't matter
-  (pokemon, baldurs, spiderman, dark souls 3), one word can be a name's initials (rdr2, gta) as Smart Search reads
+  (pokemon, baldurs, spiderman, dark souls 3; a run-together word starts where a word does and stays in one field), one word can be a name's initials (rdr2, gta) as Smart Search reads
   them, and a word of five letters or more one typo off counts only when nothing matches as typed.
   *(test: `TraySearchTests`, `GlobalSearchTests`, `SearchQueryTests`)*
+- **Enter presses a button only when it is named** (agreed 2026-12-22): its verb alone ("copy", "report") offers it under
+  Did you mean; with what it acts on ("copy diagnostic info") it runs. A label of only common words after the verb
+  ("Scan for Games") is named by the verb. *(test: `AskEngineTests.Enter_PressesAButton_OnlyWhenItIsNamed`)*
 - **A typo is fixed before both searches the same way** (agreed 2026-12-19, `AskSpelling`, through
   `MainWindow.SpellSearch`): toward TrayTrigger's own words only (games, tools, settings, pages, Help, Smart Search's
   words), never a dictionary. A known word, a word that starts a known one (still being typed), a word of three letters or
@@ -64,7 +68,8 @@ reply rules" (2026-12-15).
   its journal entries holds every word, once, by the game's name, with where and the words around them in the grey line
   (`Note: “…”`, `Journal, Dec 15: “…”`; `GlobalSearch.NoteSnippet`, `MainWindow.NoteItems`; the ## and - marks left out);
   choosing it opens Game Details on Notes, and it is kept in Recent as its game. The Library's filter box reads notes too,
-  and notes' words count as known to the typo fix. *(test: `GameNotesTests`)*
+  and notes' words count as known to the typo fix. Words are read as in every box (accents, punctuation, numerals), and a
+  plural finds its singular. *(test: `GameNotesTests`)*
 - **One search for Settings, System and About:** those pages have no search box of their own; Search everything and
   Smart Search find their cards, and Ctrl+F there opens the search. Only Library, Tools and Activity have a box, a
   filter, which keeps what has every word somewhere in it, as every search matches (`TraySearch.HasEveryWord`).
@@ -91,7 +96,7 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    - `From your records · page` (Play Stats, Activity & History, Library)
    - `Setting · Page › Card`, or for a game's setting `Setting · GameName › Display`
    - `Game · name`
-   - `Page · Page › tool` (System › Stutter Check)
+   - `Page · Page › tool` (System › PC Checks › Stutter Check)
    - `Smart Search` for its own replies (welcome, What can I ask, Which game do you mean, routines, Do you mean)
    - Short news (`AskReply.Status`) has no source: see rule 11.
 3. **The title is the answer in words** ("HDR is on"). A question only on a card that asks before acting (a confirm

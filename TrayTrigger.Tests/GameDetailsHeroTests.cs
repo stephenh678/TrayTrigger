@@ -525,6 +525,14 @@ public class GameDetailsHeroTests : IDisposable
         Assert.EndsWith("· 48m", info!.Title);
         Assert.Equal(3, info.Lines.Count);
         Assert.Contains("Put back", info.Lines[2]);
+
+        // Renamed since: its last session is still its own; another game now with its old name doesn't take it.
+        log.Record(ActivityLevel.Change, $"Played {game.Name} · 1h 02m", subject: game.Name, detail: "Played: today.", groupKey: $"played|{game.Id}");
+        var other = Game();
+        other.Name = game.Name;
+        game.Name += " (Steam)";
+        Assert.EndsWith("· 1h 02m", Page(game, log).LastSession!.Title);
+        Assert.EndsWith("· 48m", Page(other, log).LastSession!.Title);
     });
 
     [Fact]

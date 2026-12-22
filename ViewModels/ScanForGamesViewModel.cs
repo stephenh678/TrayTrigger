@@ -415,7 +415,7 @@ public class ScanForGamesViewModel : ViewModelBase
         if (obj is not ScannedGameItemViewModel item) return false;
         if (string.IsNullOrWhiteSpace(FilterText)) return true;
 
-        return item.Name.Contains(FilterText, StringComparison.OrdinalIgnoreCase);
+        return TraySearch.HasEveryWord(FilterText, item.Name);
     }
 
     private void SetAllSelected(bool selected)

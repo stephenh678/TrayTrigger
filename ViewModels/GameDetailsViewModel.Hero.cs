@@ -28,12 +28,14 @@ public enum GameDetailsTab
 /// <param name="ScriptsEnabled">Settings' "Enable scripts" switch, read each time the Overview's cards are built.</param>
 /// <param name="DefaultScriptsConfigured">Settings has default scripts turned on.</param>
 /// <param name="CopySettings">Copy Settings From... on the ... menu; null hides it.</param>
+/// <param name="ShowProblem">The library's status bar: a DLSS change that failed after Save, when the page may have closed.</param>
 public sealed record GameEditHost(
     Func<GameEntry, GameEditViewModel> CreateEditor,
     Action<GameEntry> Saved,
     Func<bool> ScriptsEnabled,
     Func<bool> DefaultScriptsConfigured,
-    CopySettingsHost? CopySettings = null);
+    CopySettingsHost? CopySettings = null,
+    Action<string>? ShowProblem = null);
 
 /// <summary>Game Details' header (the figures and Play), its tabs, and the Settings tab's editor.</summary>
 public partial class GameDetailsViewModel
@@ -144,13 +146,15 @@ public partial class GameDetailsViewModel
         LoadHeroAsync(replace: true).LogFailures("GameDetails");
         // Everything the page shows can have changed: the title, the category, the poster, the figures.
         OnPropertyChanged(string.Empty);
-        if (!dlssSave.IsCompleted) AfterDlssSaveAsync(dlssSave).LogFailures("GameDetails");
+        if (dlssSave is Task<string?>) AfterDlssSaveAsync(dlssSave).LogFailures("GameDetails");
     }
 
     /// <summary>The DLSS write Save started has finished: Your Setup and the library card show what it left.</summary>
     private async Task AfterDlssSaveAsync(Task dlssSave)
     {
         await dlssSave.ConfigureAwait(true);
+        // Saved from the prompt as the page closed, its card's line is never seen: the status bar says it too.
+        if (dlssSave is Task<string?> { Result: { Length: > 0 } problem }) _editHost?.ShowProblem?.Invoke(problem);
         _editHost?.Saved(Game);
         OnPropertyChanged(string.Empty);
     }

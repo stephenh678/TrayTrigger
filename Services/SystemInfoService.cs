@@ -224,7 +224,8 @@ public partial class SystemInfoService
         try
         {
             using var searcher = new ManagementObjectSearcher("SELECT CurrentClockSpeed FROM Win32_Processor");
-            foreach (ManagementObject obj in searcher.Get())
+            using var found = searcher.Get();
+            foreach (ManagementObject obj in found)
             {
                 using (obj)
                 {
@@ -436,7 +437,8 @@ public partial class SystemInfoService
             // and the module is running at its JEDEC default instead of its rated speed.
             using var searcher = new ManagementObjectSearcher("SELECT Speed, ConfiguredClockSpeed, FormFactor FROM Win32_PhysicalMemory");
             int modules = 0, socketed = 0;
-            foreach (ManagementObject obj in searcher.Get())
+            using var found = searcher.Get();
+            foreach (ManagementObject obj in found)
             {
                 using (obj)
                 {
@@ -562,18 +564,26 @@ public partial class SystemInfoService
 
             foreach (var d in drives)
             {
-                double totalGb = Math.Round(d.TotalSize / (1024.0 * 1024.0 * 1024.0), 1);
-                double freeGb = Math.Round(d.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0), 1);
-                string letter = d.Name.TrimEnd('\\');
-
-                list.Add(new DriveStorageInfo
+                // One that can't be read (unplugged meanwhile, locked by BitLocker) is left out; the others still show.
+                try
                 {
-                    DriveLetter = letter,
-                    VolumeLabel = string.IsNullOrWhiteSpace(d.VolumeLabel) ? "" : d.VolumeLabel,
-                    MediaTypeDisplay = mediaTypeByLetter.GetValueOrDefault(letter, ""),
-                    TotalGigabytes = totalGb,
-                    FreeGigabytes = freeGb
-                });
+                    double totalGb = Math.Round(d.TotalSize / (1024.0 * 1024.0 * 1024.0), 1);
+                    double freeGb = Math.Round(d.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0), 1);
+                    string letter = d.Name.TrimEnd('\\');
+
+                    list.Add(new DriveStorageInfo
+                    {
+                        DriveLetter = letter,
+                        VolumeLabel = string.IsNullOrWhiteSpace(d.VolumeLabel) ? "" : d.VolumeLabel,
+                        MediaTypeDisplay = mediaTypeByLetter.GetValueOrDefault(letter, ""),
+                        TotalGigabytes = totalGb,
+                        FreeGigabytes = freeGb
+                    });
+                }
+                catch (Exception ex)
+                {
+                    LoggingService.Warn("SystemInfo", $"Failed to read drive {d.Name}: {ex.Message}");
+                }
             }
         }
         catch (Exception ex)
@@ -605,7 +615,8 @@ public partial class SystemInfoService
                 @"root\Microsoft\Windows\Storage",
                 "SELECT DeviceId, MediaType, BusType FROM MSFT_PhysicalDisk"))
             {
-                foreach (ManagementObject pd in physicalDiskSearcher.Get())
+                using var physicalDiskFound = physicalDiskSearcher.Get();
+                foreach (ManagementObject pd in physicalDiskFound)
                 {
                     using (pd)
                     {
@@ -631,17 +642,20 @@ public partial class SystemInfoService
             if (displayByIndex.Count == 0) return result;
 
             using var diskSearcher = new ManagementObjectSearcher("SELECT DeviceID, Index FROM Win32_DiskDrive");
-            foreach (ManagementObject disk in diskSearcher.Get())
+            using var diskFound = diskSearcher.Get();
+            foreach (ManagementObject disk in diskFound)
             {
                 using (disk)
                 {
                     string index = disk["Index"]?.ToString() ?? "";
                     if (!displayByIndex.TryGetValue(index, out string? display)) continue;
 
-                    foreach (ManagementBaseObject partition in disk.GetRelated("Win32_DiskPartition"))
+                    using var partitions = disk.GetRelated("Win32_DiskPartition");
+                    foreach (ManagementBaseObject partition in partitions)
                     {
                         using var part = (ManagementObject)partition;
-                        foreach (ManagementBaseObject logicalDisk in part.GetRelated("Win32_LogicalDisk"))
+                        using var logicalDisks = part.GetRelated("Win32_LogicalDisk");
+                        foreach (ManagementBaseObject logicalDisk in logicalDisks)
                         {
                             using var logical = (ManagementObject)logicalDisk;
                             string? letter = logical["DeviceID"] as string;
@@ -700,7 +714,8 @@ public partial class SystemInfoService
         try
         {
             using var boardSearcher = new ManagementObjectSearcher("SELECT Manufacturer, Product FROM Win32_BaseBoard");
-            foreach (ManagementObject obj in boardSearcher.Get())
+            using var boardFound = boardSearcher.Get();
+            foreach (ManagementObject obj in boardFound)
             {
                 using (obj)
                 {
@@ -711,7 +726,8 @@ public partial class SystemInfoService
             }
 
             using var biosSearcher = new ManagementObjectSearcher("SELECT SMBIOSBIOSVersion FROM Win32_BIOS");
-            foreach (ManagementObject obj in biosSearcher.Get())
+            using var biosFound = biosSearcher.Get();
+            foreach (ManagementObject obj in biosFound)
             {
                 using (obj)
                 {

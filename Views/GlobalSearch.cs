@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
@@ -98,7 +98,7 @@ internal static class GlobalSearch
         // Notes: a game whose note, or one of its journal entries, holds every word, by the game's name, with which one and
         // the words found in the grey line ("Journal, Dec 15: “…”"). Once per game, the note before its entries. It opens
         // the game's Notes tab. A game found by its name is still listed here when its notes have the words too.
-        var noteHits = (notes ?? []).Where(n => CardSearch.Matches(n.Text, terms)).DistinctBy(n => n.Target).Take(MaxNotes)
+        var noteHits = (notes ?? []).Where(n => terms.All(t => NoteHas(n.Text, t))).DistinctBy(n => n.Target).Take(MaxNotes)
             .Select(n => new GlobalHit(GlobalHitKind.Note, n.Name, $"{n.Label}: “{NoteSnippet(n.Text, terms)}”", string.Empty, n.Target)).ToList();
         if (noteHits.Count > 0) groups.Add(new GlobalGroup("Notes", noteHits));
 
@@ -141,6 +141,25 @@ internal static class GlobalSearch
         return groups;
     }
 
+    /// <summary>
+    /// The note has the word typed: as the cards' search finds it (as written, or a plural's singular), or as every search box
+    /// reads words (<see cref="Services.SearchQuery"/>: accents, punctuation and roman numerals don't matter).
+    /// </summary>
+    private static bool NoteHas(string text, string term) =>
+        CardSearch.Matches(text, [term]) || (Services.SearchQuery.Parse(term) is { IsEmpty: false } query && query.Matches(null, [text]));
+
+    /// <summary>Where the word typed is in the note: as written, else at the first word, or two in a row, that reads as it. -1 when nowhere.</summary>
+    private static int NoteIndexOf(string flat, string term)
+    {
+        int plain = flat.IndexOf(term, StringComparison.OrdinalIgnoreCase);
+        if (plain >= 0) return plain;
+        string[] words = flat.Split(' ');
+        for (int run = 1; run <= 2; run++)
+            for (int i = 0, at = 0; i + run <= words.Length; at += words[i].Length + 1, i++)
+                if (NoteHas(string.Join(' ', words[i..(i + run)]), term)) return at;
+        return -1;
+    }
+
     /// <summary>The note's words around the first word typed, on one line: "…the mod list is in C:\Games\Mods…".</summary>
     internal static string NoteSnippet(string note, string[] terms, int width = 70)
     {
@@ -148,7 +167,7 @@ internal static class GlobalSearch
         int at = -1;
         foreach (string term in terms)
         {
-            int i = flat.IndexOf(term, StringComparison.OrdinalIgnoreCase);
+            int i = NoteIndexOf(flat, term);
             if (i >= 0 && (at < 0 || i < at)) at = i;
         }
         if (flat.Length <= width) return flat;

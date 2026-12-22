@@ -86,6 +86,124 @@ public class AskReplyRulesTests
         Assert.Contains(host.Done, d => d.StartsWith("details:", StringComparison.Ordinal));
     }
 
+    /// <summary>A hidden game stays out of the biggest games, as it does out of every other list, and out of their total.</summary>
+    [Fact]
+    public void BiggestGames_LeaveOutHiddenOnes()
+    {
+        var host = new FakeAskHost();
+        host.Game("w3").Entry.InstallSizeBytes = 100L << 30;
+        host.Game("w3").Entry.IsHidden = true;
+        host.Game("doom").Entry.InstallSizeBytes = 50L << 30;
+        var reply = new AskEngine(host).Ask("biggest games ", includeFind: false).First(i => i.Key == "library.size").Run!()!;
+        Assert.StartsWith(host.Game("doom").Name, reply.Title);
+        Assert.Single(reply.Lines, l => l.Row != null);
+        Assert.Contains(reply.Lines, l => l.Text.StartsWith("50 GB in all", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Play time is counted as Play Stats counts it: all time is a game's whole playtime, from before Play Stats too, and a
+    /// session past midnight is shared between the periods it ran in.
+    /// </summary>
+    [Fact]
+    public void PlayTime_IsCountedAsPlayStatsDoes()
+    {
+        var host = new FakeAskHost();
+        host.Game("w3").Entry.CumulativePlaytimeMinutes = 63 * 60;
+        // 11 pm to 1 am, from yesterday to today.
+        var midnight = host.NowLocal.Date;
+        host.SessionList.Add(new Models.PlaySession { GameId = "rdr2", GameName = "Red Dead Redemption 2", StartUtc = midnight.AddHours(-1).ToUniversalTime(), EndUtc = midnight.AddHours(1).ToUniversalTime(), Minutes = 120 });
+        host.Game("rdr2").Entry.LastPlayed = null;
+        var engine = new AskEngine(host);
+        string Title(string typed) => engine.Ask(typed + " ", includeFind: false).First(i => i.Key.StartsWith("stats", StringComparison.Ordinal)).Title;
+
+        Assert.Equal("63h 00m of The Witcher 3: Wild Hunt in all", Title("how long have i played witcher"));
+        Assert.Equal("65h 00m played in all", Title("total hours played"));
+        Assert.Equal("Most played in all: The Witcher 3: Wild Hunt", Title("most played"));
+        Assert.Equal("1h 00m of Red Dead Redemption 2 today", Title("how long rdr2 today"));
+        Assert.Equal("1h 00m of Red Dead Redemption 2 yesterday", Title("how long rdr2 yesterday"));
+        // A day is "on", never "in Friday"; "since" and "all time" keep their own words, in Play Stats and in Activity.
+        Assert.Matches("^(Nothing played|.* played) on [A-Z]", Title("what did i play on dec 9"));
+        Assert.EndsWith(" since November 2026", Title("what did i play since november"));
+        Assert.EndsWith(" since Dec 9", Title("what did i play since dec 9"));
+        string Changed(string typed) => engine.Ask(typed + " ", includeFind: false).First(i => i.Key.StartsWith("activity.", StringComparison.Ordinal)).Title;
+        Assert.Contains(" on Dec 9", Changed("what changed on dec 9"));
+        Assert.DoesNotContain("in since", Changed("what changed since monday"));
+        Assert.EndsWith("in the last 24 hours", Changed("what changed"));
+        var streak = engine.Ask("longest streak ", includeFind: false).First(i => i.Key == "stats.streak").Run!()!;
+        Assert.Equal("Your longest run is 2 days in a row", streak.Title);
+    }
+
+    /// <summary>"what changed for doom" keeps a renamed game's older rows and leaves out Doom Eternal's.</summary>
+    [Theory]
+    [InlineData("played|a", "Old Name", "Played Old Name", true)]
+    [InlineData("played|b", "Doom Eternal", "Played Doom Eternal", false)]
+    [InlineData("played|b", "Doom", "Played Doom", false)]
+    [InlineData("tool.close|x", "Discord", "Closed Discord for Doom", true)]
+    [InlineData("tool.close|x", "Discord", "Closed Discord for Doom Eternal", false)]
+    [InlineData("Change|Added", null, "Added Doom Eternal and Doom", true)]
+    [InlineData("profile|1", "Doom", "Profile set", true)]
+    public void AnActivityRow_IsTheGamesOwn(string key, string? subject, string text, bool own)
+    {
+        static AskGame Game(string id, string name)
+        {
+            var entry = new Models.GameEntry { Id = id, Name = name };
+            return new AskGame { Named = new FakeAskHost().GameList[0].Named with { Id = id, Name = name }, Entry = entry, Command = _ => null, IsInstalled = true };
+        }
+        var games = new[] { Game("a", "Doom"), Game("b", "Doom Eternal") };
+        Assert.Equal(own, AskCatalogue.IsAbout(new Models.ActivityEntry { GroupKey = key, Subject = subject, Text = text }, games[0], games));
+    }
+
+    /// <summary>A hidden game that isn't installed is counted once, as hidden, as "games not installed" counts it.</summary>
+    [Fact]
+    public void WhereDidMyGameGo_CountsAHiddenGameOnce()
+    {
+        var host = new FakeAskHost();
+        foreach (var g in host.GameList.ToList())
+            host.GameList[host.GameList.IndexOf(g)] = new AskGame { Named = g.Named, Entry = g.Entry, Command = g.Command, IsInstalled = false };
+        int before = NotInstalled();
+        host.GameList[0].Entry.IsHidden = true;
+        Assert.Equal(before - 1, NotInstalled());
+
+        int NotInstalled()
+        {
+            var reply = new AskEngine(host).Ask("where did my game go ", includeFind: false).First(i => i.Key.StartsWith("problem.missing", StringComparison.Ordinal)).Run!()!;
+            return int.Parse(Regex.Match(string.Join(" ", reply.Lines.Select(l => l.Text)), @"(\d+) games? not installed").Groups[1].Value);
+        }
+    }
+
+    /// <summary>A developer only RAWG names is a condition too, and a game hidden since the model read it isn't listed.</summary>
+    [Fact]
+    public void GamesByDescription_ReadRawg_AndLeaveOutHiddenOnes()
+    {
+        var host = new FakeAskHost();
+        host.Rawg["cp"] = new Models.RawgGameDetails { Developer = "CD Projekt Red", Genres = ["RPG"], PlayModes = ["Single-player", "Co-op"], Description = string.Concat(Enumerable.Repeat("a dark future ", 100)) };
+        var by = Assert.Single(AskCatalogue.LibraryFilters(host, "something by cd projekt red"));
+        Assert.True(by.Keeps(host.Game("cp")));
+        string text = AskModelHook.GameText(host, host.Game("cp"));
+        Assert.Contains("By CD Projekt Red. RPG", text);
+        Assert.Contains("Co-op. a dark future", text);
+        Assert.True(text.Length < 420, text);
+
+        host.Game("cp").Entry.IsHidden = true;
+        Assert.Null(AskCatalogue.GamesThatFit(host, "a dark game", [("cp", 0.9)]));
+    }
+
+    /// <summary>A game only RAWG lists is answered from RAWG, so "games with co-op" and "does it support co-op" agree.</summary>
+    [Theory]
+    [InlineData("does cyberpunk 2077 support coop", "Yes: RAWG lists co-op for Cyberpunk 2077")]
+    [InlineData("does cyberpunk 2077 support achievements", "Cyberpunk 2077: not known (it has no Steam listing, and RAWG doesn't say)")]
+    [InlineData("does cyberpunk 2077 support multiplayer", "RAWG doesn't list multiplayer for Cyberpunk 2077")]
+    [InlineData("who made cyberpunk 2077", "Cyberpunk 2077 is by CD Projekt Red")]
+    [InlineData("does ori and the blind forest support coop", "Ori and the Blind Forest: not known (no store listing)")]
+    public void FactsOfAGameNotOnSteam_ComeFromRawg(string typed, string title)
+    {
+        var host = new FakeAskHost();
+        host.Rawg["cp"] = new Models.RawgGameDetails { Developer = "CD Projekt Red", PlayModes = ["Co-op"] };
+        var item = new AskEngine(host).Ask(typed + " ", includeFind: false).First(i => i.Key.StartsWith("facts|", StringComparison.Ordinal));
+        Assert.Equal(title, item.Title);
+        Assert.Contains(item.Run!()!.Lines, l => l.Text.Contains("RAWG", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// A list whose every condition is a Library filter opens the Library showing the same games, with just those ticks;
     /// any other keeps a plain Open Library (docs/search-standard.md, rule 14).

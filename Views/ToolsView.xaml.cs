@@ -17,6 +17,8 @@ public partial class ToolsView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        ToolsShowcase.SelectClick = SelectFromShowcase;
+        ToolsShowcase.SelectionMenu = OpenSelectionMenuFromShowcase;
         // The menu is App.xaml's (Fullscreen mode's Apps tab opens it too): a card it was opened on is let go when it closes.
         ((ContextMenu)FindResource("ToolItemContextMenu")).Closed += OnCardContextMenuClosed;
     }
@@ -34,6 +36,7 @@ public partial class ToolsView : UserControl
     /// <summary>Drops every selected tool: a click away from the tools, a search or a tab change.</summary>
     public void ClearSelection()
     {
+        _showcaseAnchor = null;
         if (ToolsList.SelectedItems.Count > 0) ToolsList.UnselectAll();
     }
 
@@ -45,8 +48,63 @@ public partial class ToolsView : UserControl
     /// </summary>
     public void SelectAllTools()
     {
-        // The Showcase view picks one tool at a time: nothing to select there.
-        if (ViewModel?.IsShowcaseView != true) ToolsList.SelectAll();
+        ToolsList.SelectAll();
+    }
+
+    /// <summary>The tool Ctrl+clicked last on the Showcase strip: Shift+click selects from it.</summary>
+    private ToolCardViewModel? _showcaseAnchor;
+
+    /// <summary>
+    /// A click on the Showcase strip. Ctrl+click adds a tool to the selection or takes it out, Shift+click selects from the
+    /// last one clicked, and a plain click drops the selection, as on the Library's strip. The list behind the Showcase holds
+    /// the selection, so the bar, the menu and the keys work as in the other views.
+    /// </summary>
+    internal bool SelectFromShowcase(ToolCardViewModel tool, ModifierKeys modifiers)
+    {
+        if (modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            int from = ToolsList.Items.IndexOf(_showcaseAnchor ?? ViewModel?.Showcase.Current), to = ToolsList.Items.IndexOf(tool);
+            if (from < 0) from = to;
+            for (int i = Math.Min(from, to); i <= Math.Max(from, to); i++)
+                if (i >= 0 && !ToolsList.SelectedItems.Contains(ToolsList.Items[i])) ToolsList.SelectedItems.Add(ToolsList.Items[i]);
+            return true;
+        }
+        if (!modifiers.HasFlag(ModifierKeys.Control))
+        {
+            ClearSelection();
+            return false;
+        }
+        if (ToolsList.SelectedItems.Contains(tool)) ToolsList.SelectedItems.Remove(tool);
+        else ToolsList.SelectedItems.Add(tool);
+        _showcaseAnchor = tool;
+        return true;
+    }
+
+    /// <summary>A right-click or the menu key on the strip: the selection's menu for a tool in it, else the selection goes and the tool's own opens.</summary>
+    private bool OpenSelectionMenuFromShowcase(ToolCardViewModel tool, FrameworkElement tile, bool atPointer)
+    {
+        if (ViewModel is not { } viewModel) return false;
+        if (!viewModel.HasMultipleSelection || !viewModel.SelectedTools.Contains(tool))
+        {
+            ClearSelection();
+            return false;
+        }
+        var menu = (ContextMenu)FindResource("ToolBatchContextMenu");
+        menu.DataContext = viewModel;
+        if (!atPointer)
+        {
+            ButtonMenu.Open(menu, tile);
+            // Its first item focused, as the tool's own menu is for the keyboard and the controller.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+            {
+                if (menu.IsOpen && menu.Items.OfType<MenuItem>().FirstOrDefault() is { } first) first.Focus();
+            });
+            return true;
+        }
+        menu.PlacementTarget = tile;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
+        return true;
     }
 
     /// <summary>True while the filter flyout is open, so the window can leave Escape to it.</summary>
@@ -214,10 +272,10 @@ public partial class ToolsView : UserControl
         e.Handled = true;
     }
 
-    /// <summary>The Showcase view has no selection: one made in another view is dropped, so its bar doesn't stay up over it.</summary>
+    /// <summary>A plain click selects one tool in the other views but not in the Showcase: changing to or from it drops the selection.</summary>
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ToolsViewModel.IsShowcaseView) && ViewModel?.IsShowcaseView == true) ClearSelection();
+        if (e.PropertyName == nameof(ToolsViewModel.IsShowcaseView)) ClearSelection();
     }
 
     /// <summary>The card whose own right-click menu is open, if any (see <see cref="ToolCardViewModel.IsContextMenuOpen"/>).</summary>

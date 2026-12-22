@@ -105,7 +105,7 @@
                                    Text="No game matches. Try fewer letters."
                                    Visibility="{Binding FilterMatchesNothing, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Style="{StaticResource HintText}" Margin="10,8" TextWrapping="Wrap"
-                                   Text="No other game has settings this one doesn't. Set one up in its Game Details › Settings tab first."
+                                   Text="{Binding NoCandidatesText}"
                                    Visibility="{Binding HasNoCandidates, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
                 </DockPanel>

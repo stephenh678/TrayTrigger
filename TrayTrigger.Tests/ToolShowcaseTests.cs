@@ -287,4 +287,33 @@ public class ToolShowcaseTests : IDisposable
 
         Assert.Equal("Brave", opened);
     }
+
+    /// <summary>The Tools page's strip selects as the Library's does, through the list behind it; Fullscreen mode's Apps tab doesn't.</summary>
+    [Fact]
+    public void ToolsPage_CtrlAndShiftClickSelect_AndAPlainClickClears() => StartupSmokeTests.WithAppResources(_ =>
+    {
+        var tools = NewTools(Program("Alpha"), Program("Brave"), Program("Chrome"));
+        tools.ViewMode = ToolCatalog.ViewShowcase;
+        var page = new TrayTrigger.Views.ToolsView { DataContext = tools };
+        page.Measure(new System.Windows.Size(1200, 800));
+        page.Arrange(new System.Windows.Rect(0, 0, 1200, 800));
+        page.UpdateLayout();
+        var showcase = tools.Showcase;
+        ToolCardViewModel Card(string name) => tools.Tools.Single(t => t.Name == name);
+        string[] Selected() => showcase.Strip.Where(t => t.IsSelected).Select(t => t.Card.Name).ToArray();
+        showcase.Current = Card("Alpha");
+
+        Assert.True(page.SelectFromShowcase(Card("Brave"), System.Windows.Input.ModifierKeys.Shift));
+        Assert.Equal(["Alpha", "Brave"], Selected());
+        Assert.True(tools.HasMultipleSelection && showcase.HasSelection);
+        Assert.True(page.SelectFromShowcase(Card("Alpha"), System.Windows.Input.ModifierKeys.Control));
+        Assert.Equal(["Brave"], Selected());
+        page.SelectAllTools();
+        Assert.Equal(3, tools.SelectedTools.Count);
+
+        Assert.False(page.SelectFromShowcase(Card("Chrome"), System.Windows.Input.ModifierKeys.None));
+        Assert.Empty(Selected());
+        Assert.False(showcase.HasSelection);
+        Assert.Equal("Alpha", showcase.Current?.Name);
+    });
 }

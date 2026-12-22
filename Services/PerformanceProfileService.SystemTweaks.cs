@@ -223,11 +223,6 @@ public partial class PerformanceProfileService
     }
 
     /// <summary>
-    /// Restores the machine-wide tweaks. With <paramref name="skipElevated"/> the HKLM values are
-    /// left captured in the snapshot (for crash recovery to finish later) when a UAC prompt would
-    /// be needed to write them; the power plan and HDR never need one and are always restored.
-    /// </summary>
-    /// <summary>
     /// Windows' global toast switch, the value the notification centre's "Do not disturb" toggle
     /// writes. Captured so a user who already had notifications off keeps them off after the game.
     /// </summary>
@@ -350,6 +345,11 @@ public partial class PerformanceProfileService
         LoggingService.Verbose("PerformanceProfile", "Timer resolution: request released.");
     }
 
+    /// <summary>
+    /// Restores the machine-wide tweaks. With <paramref name="skipElevated"/> the HKLM values are
+    /// left captured in the snapshot (for crash recovery to finish later) when a UAC prompt would
+    /// be needed to write them; the power plan and HDR never need one and are always restored.
+    /// </summary>
     private void RestoreGlobalTweaks(PerformanceProfileSessionSnapshot snapshot, bool skipElevated)
     {
         RestorePowerPlan(snapshot);

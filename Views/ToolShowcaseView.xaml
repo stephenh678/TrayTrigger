@@ -129,6 +129,15 @@
                                     <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
                                     <Setter TargetName="ToolTile" Property="BorderThickness" Value="2"/>
                                 </DataTrigger>
+                                <!-- While tools are selected only they are outlined, as on the game strip. -->
+                                <DataTrigger Binding="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+                                    <Setter TargetName="ToolTile" Property="BorderThickness" Value="1"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter TargetName="ToolTile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                                    <Setter TargetName="ToolTile" Property="BorderThickness" Value="2"/>
+                                </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

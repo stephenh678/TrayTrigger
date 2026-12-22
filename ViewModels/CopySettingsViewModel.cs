@@ -70,6 +70,7 @@ public sealed class CopySettingsViewModel : ViewModelBase
         /// <summary>The value it would copy: what it replaces when it would change, else why there is nothing to copy.</summary>
         public string Value => Line.NotHere is { } why ? $"{Line.Value} · {why}"
             : Line.Same ? $"{Line.Value} · already the same"
+            : Line.Reach is { } reach ? $"{Line.Value} ({reach})"
             : $"{Line.Value} (now: {Line.Was})";
         public string Spoken => $"{Line.Label}: {Value}";
 
@@ -84,11 +85,12 @@ public sealed class CopySettingsViewModel : ViewModelBase
         }
     }
 
-    private readonly GameEntry _target;
+    /// <summary>The game copied to, or several at once from the Library's selection.</summary>
+    private readonly IReadOnlyList<GameEntry> _targets;
     private readonly CopyNames _names;
     private string _filter = string.Empty;
     private Candidate? _selected;
-    private DlssHere _dlss = DlssHere.NoDriver;
+    private Func<GameEntry, DlssHere> _dlss = _ => DlssHere.NoDriver;
     private bool _showOnlyDifferent;
     private readonly Action<bool>? _rememberShowOnlyDifferent;
 
@@ -96,28 +98,50 @@ public sealed class CopySettingsViewModel : ViewModelBase
     /// Override says it is being looked for. Null: no DLSS line (no NVIDIA driver, or a test).</param>
     /// <param name="showOnlyDifferent">How the box opens: only the lines that would change, or the other game's whole setup.</param>
     /// <param name="rememberShowOnlyDifferent">Keeps the choice for the next time the box opens.</param>
+    /// <param name="open">The id of the game to open on, asked for by name; the first in the list otherwise.</param>
     public CopySettingsViewModel(GameEntry target, IEnumerable<GameEntry> games, CopyNames names, DateTime utcNow, Task<DlssHere>? dlss = null,
-        bool showOnlyDifferent = true, Action<bool>? rememberShowOnlyDifferent = null)
+        bool showOnlyDifferent = true, Action<bool>? rememberShowOnlyDifferent = null, string? open = null)
+        : this([target], GameSettingsCopy.Candidates(target, games, utcNow, open), names, AsLookup(dlss), showOnlyDifferent, rememberShowOnlyDifferent, open)
+    {
+    }
+
+    /// <summary>For several games at once, <paramref name="dlss"/> saying what is known of DLSS on each.</summary>
+    public static CopySettingsViewModel ForMany(IReadOnlyList<GameEntry> targets, IEnumerable<GameEntry> games, CopyNames names, DateTime utcNow,
+        Task<Func<GameEntry, DlssHere>>? dlss = null, bool showOnlyDifferent = true, Action<bool>? rememberShowOnlyDifferent = null) =>
+        new(targets, GameSettingsCopy.CandidatesForMany(targets, games, utcNow), names, dlss, showOnlyDifferent, rememberShowOnlyDifferent, open: null);
+
+    private static Task<Func<GameEntry, DlssHere>>? AsLookup(Task<DlssHere>? dlss)
+    {
+        if (dlss == null) return null;
+        return dlss.IsCompletedSuccessfully ? Task.FromResult(Same(dlss.Result)) : Wait();
+        async Task<Func<GameEntry, DlssHere>> Wait() => Same(await dlss.ConfigureAwait(true));
+        static Func<GameEntry, DlssHere> Same(DlssHere here) => _ => here;
+    }
+
+    private CopySettingsViewModel(IReadOnlyList<GameEntry> targets, IReadOnlyList<(GameEntry Game, GameSettingsCopy.Group Group)> candidates, CopyNames names,
+        Task<Func<GameEntry, DlssHere>>? dlss, bool showOnlyDifferent, Action<bool>? rememberShowOnlyDifferent, string? open)
     {
         _showOnlyDifferent = showOnlyDifferent;
         _rememberShowOnlyDifferent = rememberShowOnlyDifferent;
-        _target = target;
+        _targets = targets;
         _names = names;
-        Games = new ObservableCollection<Candidate>(GameSettingsCopy.Candidates(target, games, utcNow)
+        Games = new ObservableCollection<Candidate>(candidates
             .Select(c => new Candidate(c.Game, GameSettingsCopy.Summary(c.Game, names), GameSettingsCopy.GroupLabel(c.Group))));
         GamesView = CollectionViewSource.GetDefaultView(Games);
         GamesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Candidate.Group)));
         // Narrowed in the view rather than by refilling the list: a list emptied and filled again would drop the pick
         // (the ListBox writes back null), and with it what was unticked, even when the picked game still matches.
         GamesView.Filter = o => o is Candidate c && (_filter.Length == 0 || TraySearch.HasEveryWord(_filter, c.Name));
-        if (dlss != null) _dlss = dlss.IsCompletedSuccessfully ? dlss.Result : dlss.IsCompleted ? DlssHere.NoDriver : DlssHere.Checking;
-        Selected = Games.FirstOrDefault();
-        if (_dlss == DlssHere.Checking) WhenDlssKnownAsync(dlss!).LogFailures("CopySettings");
+        bool checking = dlss is { IsCompleted: false };
+        if (checking) _dlss = _ => DlssHere.Checking;
+        else if (dlss is { IsCompletedSuccessfully: true }) _dlss = dlss.Result;
+        Selected = Games.FirstOrDefault(g => g.Game.Id == open) ?? Games.FirstOrDefault();
+        if (checking) WhenDlssKnownAsync(dlss!).LogFailures("CopySettings");
     }
 
-    private async Task WhenDlssKnownAsync(Task<DlssHere> dlss)
+    private async Task WhenDlssKnownAsync(Task<Func<GameEntry, DlssHere>> dlss)
     {
-        var known = DlssHere.NoDriver;
+        Func<GameEntry, DlssHere> known = _ => DlssHere.NoDriver;
         try { known = await dlss.ConfigureAwait(true); }
         finally
         {
@@ -150,7 +174,7 @@ public sealed class CopySettingsViewModel : ViewModelBase
         // A new list each time rather than one refilled: the sections are then formed with all their lines, so a
         // section's Untick All knows at once whether it has anything to untick.
         Lines = new ObservableCollection<LineChoice>(_selected == null ? []
-            : GameSettingsCopy.Lines(_selected.Game, _target, _names, _dlss).Select(line => new LineChoice(line, OnTicksChanged, !unticked.Contains(line.Item))));
+            : LinesFrom(_selected.Game).Select(line => new LineChoice(line, OnTicksChanged, !unticked.Contains(line.Item))));
         LinesView = CollectionViewSource.GetDefaultView(Lines);
         LinesView.Filter = o => o is LineChoice l && (!_showOnlyDifferent || l.CanTick);
         LinesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LineChoice.Section)));
@@ -161,8 +185,21 @@ public sealed class CopySettingsViewModel : ViewModelBase
         OnTicksChanged();
     }
 
-    public string Title => $"Copy Settings to {_target.Name}";
-    public string TargetName => _target.Name;
+    private IReadOnlyList<CopyLine> LinesFrom(GameEntry from) => IsForMany
+        ? GameSettingsCopy.LinesForMany(from, _targets.Where(t => t.Id != from.Id).ToList(), _names, _dlss)
+        : GameSettingsCopy.Lines(from, _targets[0], _names, _dlss(_targets[0]));
+
+    /// <summary>Several games are copied to at once.</summary>
+    public bool IsForMany => _targets.Count > 1;
+
+    /// <summary>What is known of DLSS on a game copied to, as the lines were made with it.</summary>
+    public Func<GameEntry, DlssHere> Dlss => _dlss;
+
+    public string Title => IsForMany ? $"Copy Settings to {_targets.Count} Games" : $"Copy Settings to {_targets[0].Name}";
+    public string TargetName => IsForMany ? $"{_targets.Count} games" : _targets[0].Name;
+
+    /// <summary>No game to copy from: said in the list's place.</summary>
+    public string NoCandidatesText => $"No other game has settings {(IsForMany ? "these games don't" : "this one doesn't")}. Set one up in its Game Details › Settings tab first.";
 
     public ObservableCollection<Candidate> Games { get; }
     public ICollectionView GamesView { get; }
@@ -225,7 +262,7 @@ public sealed class CopySettingsViewModel : ViewModelBase
 
     /// <summary>"8 settings to copy", or what is missing.</summary>
     public string CountText => _selected == null ? string.Empty
-        : NothingDiffers ? (Lines.Any(l => l.Line.NotHere != null) ? "Nothing here can be copied to this game." : $"{_selected.Name} is set up the same way.")
+        : NothingDiffers ? (Lines.Any(l => l.Line.NotHere != null) ? $"Nothing here can be copied to {(IsForMany ? "these games" : "this game")}." : $"{_selected.Name} is set up the same way.")
         : CheckedCount == 0 ? "Tick what to copy." : $"{GameSettingsCopy.Settings(CheckedCount)} to copy";
 
     private void OnTicksChanged()

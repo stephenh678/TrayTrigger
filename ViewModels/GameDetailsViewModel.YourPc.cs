@@ -81,16 +81,19 @@ public partial class GameDetailsViewModel
     }, () => _openPcChecksAction != null);
     private ICommand? _openPcChecks;
 
+    private ParsedRequirements MinimumRequirements => SystemRequirements.Parse(IsRawgActive ? null : _details?.PcRequirementsMin);
+
     /// <summary>Requirement rows the PC falls short of, in the minimum list whichever list is showing: falling short of recommended is normal.</summary>
     private int ShortRequirements =>
-        SystemRequirements.Parse(_details?.PcRequirementsMin) is { HasRows: true } min && !IsRawgActive
+        MinimumRequirements is { HasRows: true } min
             ? SystemRequirements.Compare(min.Rows, _pcSummary, _installState).Count(r => r.IsShort)
             : 0;
 
-    /// <summary>What the pill counts: the checks' problems, the requirements this PC falls short of, and this game's drive when the card has no Storage row to show it.</summary>
+    /// <summary>What the pill counts: the checks' problems, the requirements this PC falls short of, and this game's drive when
+    /// there is no minimum list whose Storage row counts it (whichever list is showing, so the count stays the same).</summary>
     public int PcIssueCount =>
         PcChecksState.Problems(PcChecksState.Stutter).Count + PcChecksState.Problems(PcChecksState.Gaming).Count
-        + ShortRequirements + (ShowGameDriveRow && _installState.Drive is { HasProblem: true } ? 1 : 0);
+        + ShortRequirements + (!MinimumRequirements.HasRows && _installState.Drive is { HasProblem: true } ? 1 : 0);
 
     public PcPillState PcPill => PcIssueCount > 0 ? PcPillState.Issues : PcChecksState.HasRun ? PcPillState.Fine : PcPillState.NotRun;
     public bool IsPcPillFine => PcPill == PcPillState.Fine;

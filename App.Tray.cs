@@ -228,7 +228,10 @@ public partial class App
 
             var games = _mainViewModel.Games.Where(g => !g.Game.IsHidden).ToList();
 
-            if (games.Count == 0)
+            var activeSessions = _launcherService?.GetActiveSessions() ?? [];
+
+            // A hidden game that is running still gets its Now Playing row, whatever else there is to list.
+            if (games.Count == 0 && activeSessions.Count == 0)
             {
                 var emptyItem = new MenuItem
                 {
@@ -243,7 +246,6 @@ public partial class App
             {
                 // 0. "Now Playing": every session the launcher is tracking, with an escape hatch
                 //    for a stuck one (restore tweaks now) and a way to kill a hung game.
-                var activeSessions = _launcherService?.GetActiveSessions() ?? [];
                 if (activeSessions.Count > 0)
                 {
                     menu.Items.Add(CreateSectionHeader("Now Playing"));
@@ -305,7 +307,7 @@ public partial class App
                         sessionItem.Items.Add(forceClose);
                         menu.Items.Add(sessionItem);
                     }
-                    menu.Items.Add(new Separator());
+                    if (games.Count > 0) menu.Items.Add(new Separator());
                 }
 
                 // The Favorites section's games, worked out before Recent so that Recent can leave
@@ -326,7 +328,7 @@ public partial class App
                     _mainViewModel.Settings.MaxRecentInTray);
                 // Shown when it has rows, or when nothing has been played yet (the placeholder says
                 // so). Left out when every recent game is already listed under Favorites.
-                bool showRecent = _mainViewModel.Settings.ShowRecentInTray && _mainViewModel.Settings.MaxRecentInTray > 0
+                bool showRecent = games.Count > 0 && _mainViewModel.Settings.ShowRecentInTray && _mainViewModel.Settings.MaxRecentInTray > 0
                     && (recentIds.Count > 0 || !anyGamePlayed);
                 if (showRecent)
                 {
@@ -376,9 +378,9 @@ public partial class App
 
                 // The main list gets its own "All Games" / "Categories" header whenever any
                 // section precedes it, so it never runs straight on from Recent or Favorites.
-                bool mainListNeedsHeader = activeSessions.Count > 0
+                bool mainListNeedsHeader = games.Count > 0 && (activeSessions.Count > 0
                     || showRecent
-                    || favoritesSectionShown;
+                    || favoritesSectionShown);
 
                 // 2. Sorting helper, reused per-section with each section's own sort option
                 IEnumerable<GameCardViewModel> ApplySortOption(IEnumerable<GameCardViewModel> source, string sortOption)

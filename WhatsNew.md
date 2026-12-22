@@ -7,19 +7,15 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 2.3.0
 
 - **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC, and its answers come from Help and your own records, never made up. It is on by default, and Settings > General turns it off; a lightning bolt in the Search magnifier shows it is on.
+- **One look for search** - Search (Ctrl+K) now slides in from the right, finds every setting on Settings, System and About, and fixes a small typo for you (hgas finds HAGS).
 - **Notes on each game** - Game Details has a Notes tab: your note on the game in sections (saves, mods, settings that work), and a journal of what happened, dated with the hours played, with one entry pinned on top. Links and folders open with a click, and search finds both.
-- **Tweaks say what you'd notice** - System's tweaks and the Performance Profile options now say in plain words what you'd notice.
-- **One look for search** - Search (Ctrl+K) now slides in from the right, the same as Smart Search, and finds every setting from Settings, System and About, which no longer have search boxes of their own. Chips above the box, one for each heading, narrow the results to that heading, and a small typo is fixed for you (hgas finds HAGS).
-- **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
-- **When you play** - Play Stats now says which days and time of day you play most.
-- **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.
-- **Copy settings from another game** - Set a game up like another one in one go, DLSS Override included: Copy Settings From... on the game's menu lists what would change (or the other game's whole setup), you untick what you don't want, and Undo puts it back.
-- **Reset a game to defaults** - Reset to Defaults... on the game's menu puts its settings back to how a new game starts, after asking, with Undo.
-- **DLSS waits for Save** - The DLSS switch in Game Details' Settings tab now waits for Save like every other setting there.
+- **Copy or reset a game's settings** - Copy Settings From... on a game's menu sets it up like another one: untick what you don't want. Reset to Defaults... puts it back to how a new game starts. Both work on several selected games at once, and both have Undo.
 - **Gaming Check** - System's new PC Checks tab looks at whether your PC is set up right for games, beside Stutter Check: your display, drives, drivers and Windows. Click any check to stop checking it.
 - **Your PC on Game Details** - One card says whether your PC suits the game: the PC Checks and the game's requirements, with ticks and alerts, and a pill under the game's name sums it up.
+- **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
+- **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.
 - **Controller battery** - Fullscreen mode shows your wireless controller's battery beside the time, and a notification tells you when it runs low, never during a game.
-- **The tray menu fits your screen** - it grows with your games up to the screen's height, and Exit TrayTrigger stays at the bottom.
+- **Smaller things** - The DLSS switch in Game Details waits for Save, Play Stats says when you play most, tweaks say what you'd notice, the tray menu grows to fit your screen, and Showcase lets you select several games or tools.
 - **Fixes** - A game run as administrator or with anti-cheat keeps its profile until it closes, Steam games on a sleeping drive no longer show as uninstalled, and a restored backup shows its theme and text size at once.
 
 ## 2.2.0
@@ -49,7 +45,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.0.0
 
-- **Play from the couch with a controller** - Pick and play games with an Xbox or PlayStation controller, wired or Bluetooth, or a handheld's own controls: the D-pad moves, A opens a game, X plays it, and LB and RB switch categories. Turn it on in Settings > Library & Art.
+- **Play from the couch with a controller** - Pick and play games with an Xbox or PlayStation controller, wired or Bluetooth, or a handheld's own controls: the D-pad moves, A opens a game, X plays it, and LB and RB switch categories. Turn it on in Settings > Controls.
 - **Full-screen Library** - Your games as big posters for a TV or a handheld, with Game Details as a card on top. Press F11, choose it from the tray menu or press View on the controller, and TrayTrigger comes back full screen when your game exits.
 - **Amazon Games and itch.io** - Scan for Games now finds games from both apps, with their own badges, categories and filters, alongside the other eight stores.
 - **A redesigned System & Performance page** - One tab at a time, a Hardware Specs tab with live readings in tiles across the top, and a single on/off switch on every tweak that shows whether it's on.
@@ -70,8 +66,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 - **Collections** - Group games your own way (Co-op, Kids) from a game's right-click menu > Change > Collections. A row of collections below the category tabs narrows the Library to one.
 - **Tools for a collection** - Edit Tool can start or close a tool only for the games in a collection, such as Discord with your multiplayer games.
-- **Show category tabs** - Settings > Library can hide the category row if you have a lot of categories.
-- **Launch your last game (Ctrl+Alt+L)** - One shortcut plays the game you played most recently, or brings it forward if it's already running. Change it in Settings > General.
+- **Show category tabs** - Settings > Launchers can hide the category row if you have a lot of categories.
+- **Launch your last game (Ctrl+Alt+L)** - One shortcut plays the game you played most recently, or brings it forward if it's already running. Change it in Settings > Controls.
 - **Game updates don't confuse it** - If a launcher updates a game as it starts, TrayTrigger now waits for the game itself instead of treating the update as the game and ending early.
 - **Play from a shortcut or button** - Right-click a game and choose Create Shortcut, or run `TrayTrigger.exe --play "Game"` from a Stream Deck, Task Scheduler or a streaming host. The game starts through TrayTrigger with its profile.
 - **Play Without Changes** - Start a game once with none of TrayTrigger's settings, to see whether a problem is TrayTrigger's. It's in the game's right-click menu, or Shift+click the game in the tray menu.
@@ -107,8 +103,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 1.7.0
 
 - **A new theming engine** - You asked for more control over how TrayTrigger looks, so themes are now far more than a color swap. A theme sets the shape and roundness of tags, buttons, cards and posters, and its own text size and font, on top of its colors. Edit theme has a Corners card, a live preview that slides out beside it and Randomize for a new starting point, and Import theme... adds a theme file made elsewhere. The new Abyssal theme shows what's possible.
-- **Text size and font** - Make all of TrayTrigger's text larger or smaller and pick any font you have installed, in Settings > Appearance. A theme can have its own too.
-- **Restore Settings Now** - Done tweaking mid-game? Right-click a running game, in the library or the tray, and put Windows back as it was while the game keeps running.
+- **Text size and font** - Make all of TrayTrigger's text larger or smaller and pick any font you have installed, in Settings > General > Appearance. A theme can have its own too.
+- **Restore Settings Now** (now called Put Back Settings Now) - Done tweaking mid-game? Right-click a running game, in the library or the tray, and put Windows back as it was while the game keeps running.
 - **Auto HDR per game** - Turn Auto HDR on or off for a single game in Edit Game, or opt in through the Optimized profile.
 - **Smarter Stutter Check** - It now spots a missing or tiny paging file, and a stopped AMD V-Cache optimizer on the 7900X3D, 7950X3D and 9950X3D.
 - **And more** - An anti-cheat tag in Game Details, a message and a `crash.log` if TrayTrigger can't start, dialogs that remember their size, and no more dropdowns changing as you scroll past them.

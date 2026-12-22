@@ -250,7 +250,8 @@ internal static partial class AskCatalogue
             Id = "game.profile", Words = ["profile", "optimized", "aggressive"], Values = ProfileValues, Game = AskNeed.Required, Also = ["tier", "mode"],
             Build = p => ForEachGame(p, g =>
             {
-                string? v = p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
+                // Asked ("is hades on aggressive?"): how it is, nothing changed.
+                string? v = p.Asking ? null : p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
                 AskItem SetTo(string value)
                 {
                     var to = ProfileOf(value);
@@ -273,7 +274,7 @@ internal static partial class AskCatalogue
             Id = "game.cores", Words = ["cores", "affinity", "vcache", "pcores", "ccd"], Values = CoreValues, Game = AskNeed.Required,
             Build = p => ForEachGame(p, g =>
             {
-                string? v = p.Value ?? (p.Words.Contains("vcache") ? "vcache" : p.Words.Contains("pcores") ? "pcores" : p.Words.Contains("ccd") ? "ccd" : null);
+                string? v = p.Asking ? null : p.Value ?? (p.Words.Contains("vcache") ? "vcache" : p.Words.Contains("pcores") ? "pcores" : p.Words.Contains("ccd") ? "ccd" : null);
                 // Which cores there are to choose depends on the processor, so they are chosen on the page; Help says which.
                 void Others(AskReply r) => HelpAt(r, p.Host, "profiles/cpu_affinity");
                 if (v == null) return Answer($"game.cores?|{g.Named.Id}", $"{g.Name}'s CPU cores: {CoresLabel(g.Entry.CpuAffinity)}", "Answer",
@@ -290,7 +291,8 @@ internal static partial class AskCatalogue
         yield return HdrCommand("game.autohdr", "autohdr", "Auto HDR", g => g.Entry.AutoHdr, (g, m) => g.Entry.AutoHdr = m, auto: true);
 
         yield return GameSwitch("game.dlss", ["dlss"], "DLSS Override", g => g.Card is ViewModels.GameCardViewModel c && c.DlssOverrideOn, "ToggleDlssOverrideCommand", "Performance", "dlss",
-            "Uses the newest DLSS files for this game through the NVIDIA driver. Turning it on searches the game's folder first.", "dlss/override");
+            "Uses the newest DLSS files for this game through the NVIDIA driver. Turning it on searches the game's folder first.", "dlss/override",
+            settled: g => (g.Card as ViewModels.GameCardViewModel)?.DlssOverrideSettled());
         yield return GameSwitch("game.admin", ["admin", "elevated"], "Run as administrator", g => g.Entry.RunAsAdmin, "ToggleRunAsAdminCommand", "Launch", "admin",
             "Windows asks for permission each time the game starts.", "library/launch", "Run as Administrator");
         yield return GameSwitch("game.closelauncher", ["closelauncher"], "Close the launcher after the game", g => g.Entry.CloseLauncherOnExit, "ToggleCloseLauncherCommand", "Launch", "closelauncher",
@@ -340,6 +342,12 @@ internal static partial class AskCatalogue
 
         yield return new AskCommand
         {
+            Id = "game.copysettings", Words = ["copysettings", "copy"], Also = ["settings", "setup", "from", "to", "into", "onto", "another", "other", "game"], Game = AskNeed.Required,
+            Build = CopySettingsItems,
+        };
+
+        yield return new AskCommand
+        {
             Id = "game.remove", Words = ["remove", "delete", "uninstall"], Also = ["library", "game"], Game = AskNeed.Required,
             Build = p => ForEachGame(p, g => Confirm($"game.remove|{g.Named.Id}", $"Remove {g.Name} from the Library", "Confirm",
                 () => AskReply.Game(g.Name, $"Remove {g.Name} from the Library?").Line("Only TrayTrigger's entry goes: the game stays installed. Undo is offered for a few seconds, as from its menu.").Also(r => r.ConfirmLabel = "Remove"),
@@ -360,6 +368,88 @@ internal static partial class AskCatalogue
         yield return EditSection("game.banner", ["banner", "hero"], "Artwork", "Hero banner", "artwork", why: "Choose a picture there, or use the automatic one.");
         yield return EditSection("game.launch", ["arguments", "args", "parameters", "working", "launchdirectly", "store", "steamclient"], "Launch", "How it starts",
             byWord: [("launchdirectly", "howitstarts"), ("store", "howitstarts"), ("steamclient", "steamclient")], why: "How it starts: through its launcher or the executable, with its folder and arguments.");
+    }
+
+    /// <summary>
+    /// "copy settings to doom", "copy settings from forza to doom", "copy doom's settings to hades": Copy Settings' box for
+    /// the game copied to, with the other game picked. The box is where it is chosen what to copy; nothing is copied here.
+    /// </summary>
+    private static IEnumerable<AskItem> CopySettingsItems(AskParse p)
+    {
+        if (ReadCopy(p) is not { } read) return [];
+        var pairs = read.To.SelectMany(to => read.From.Count == 0 ? [(To: to, From: (AskGame?)null)]
+                : read.From.Where(from => from.Named.Id != to.Named.Id).Select(from => (To: to, From: (AskGame?)from)))
+            .Take(4).ToList();
+        var items = new List<AskItem>();
+        foreach (var (to, from) in pairs)
+        {
+            var cmd = to.Command("CopySettingsCommand");
+            if (cmd == null || !cmd.CanExecute(null)) continue;
+            string key = $"game.copysettings|{to.Named.Id}|{from?.Named.Id}";
+            string phrase = from == null ? $"copy settings to {to.Name}" : $"copy settings from {from.Name} to {to.Name}";
+            var item = from != null && !GameSettingsCopy.HasSomethingToCopy(from.Entry, to.Entry)
+                ? Answer(key, $"{from.Name} has no settings to copy to {to.Name}", "Nothing to copy",
+                    () => AskReply.Game(to.Name, $"{from.Name} has nothing to copy to {to.Name}").Line("It has nothing set, or is set up the same way."), phrase, to)
+                : new AskItem
+                {
+                    Key = key, Title = from == null ? $"Copy settings to {to.Name}" : $"Copy settings from {from.Name} to {to.Name}",
+                    Detail = "Opens the box to choose what to copy", Tier = AskTier.Go, Group = "Commands", Subject = to, Glyph = Glyphs.Copy, Phrase = phrase,
+                    Run = () => { Exec(cmd, from?.Named.Id); return AskReply.Status($"Copy Settings for {to.Name}").Also(r => r.ClosePanel = true); },
+                };
+            item.Score = 0.98;
+            items.Add(item);
+        }
+        if (items.Count < 2) return items;
+        return items.Select(i =>
+        {
+            var tie = i.With(group: "Did you mean");
+            tie.Score = AskEngine.Confident - 0.02;
+            return tie;
+        });
+    }
+
+    /// <summary>
+    /// The games named after "from" and after "to" (each more than one only for a tie). A name can hold those words itself
+    /// ("Close to the Sun"), so every place they stand is tried and the reading that names games best is kept. With only
+    /// one named or none, the game whose page is open is the one copied to. Null: this isn't about copying settings.
+    /// </summary>
+    private static (List<AskGame> From, List<AskGame> To)? ReadCopy(AskParse p)
+    {
+        var words = AskText.Clean(p.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int copy = Array.IndexOf(words, "copy");
+        if (copy < 0 || p.Asking || !words.Any(w => w is "settings" or "setting" or "setup")) return null;
+        words = words[(copy + 1)..].Where(w => w is not ("settings" or "setting" or "setup" or "all" or "my")).ToArray();
+
+        static bool IsTo(string w) => w is "to" or "into" or "onto";
+        (List<AskGame> Games, double Score) Named(string[] name, bool last)
+        {
+            if (name.Length == 0) return ([], 0);
+            if (name is ["this"] or ["this", "game"] or ["it"]) return p.Context.ThisGame is { } here ? ([here], 1) : ([], 0);
+            if (name.All(w => AskText.IsStop(w) || w is "game" or "games" or "another" or "other")) return ([], 0);
+            var best = AskNames.Best(AskNames.Match(name, p.Host.Games.Select(g => g.Named), partial: last && p.Partial));
+            return best.Count == 0 ? ([], 0) : (best.Select(m => p.Host.Games.First(g => g.Named.Id == m.Item.Id)).ToList(), best[0].Score);
+        }
+
+        var top = (From: new List<AskGame>(), To: new List<AskGame>(), Score: 0.0);
+        void Try(string[] from, string[] to, bool toLast)
+        {
+            var (f, fs) = Named(from, !toLast);
+            var (t, ts) = Named(to, toLast);
+            // Words that name no game make this the wrong place to split, or a game that isn't in the library.
+            if ((from.Length > 0 && f.Count == 0) || (to.Length > 0 && t.Count == 0)) return;
+            if (fs + ts > top.Score) top = (f, t, fs + ts);
+        }
+        for (int i = 0; i < words.Length; i++)
+        {
+            if (words[i] == "from")
+            {
+                Try(words[(i + 1)..], words[..i].SkipWhile(IsTo).ToArray(), toLast: false);
+                for (int j = i + 1; j < words.Length; j++) if (IsTo(words[j])) Try(words[(i + 1)..j], words[(j + 1)..], toLast: true);
+            }
+            else if (IsTo(words[i])) Try(words[..i], words[(i + 1)..], toLast: true);
+        }
+        if (top.To.Count == 0 && p.Context.ThisGame is { } open && (top.From.Count > 0 || words.All(w => IsTo(w) || w is "from" or "another" or "other" or "game" or "a"))) top.To = [open];
+        return top.To.Count == 0 ? null : (top.From, top.To);
     }
 
     private static AskReply Went(string what, string where) => AskReply.Status($"Opened {what} in {where}").Also(r => r.ClosePanel = true);
@@ -418,7 +508,7 @@ internal static partial class AskCatalogue
     {
         var pool = p.Host.Games.Where(g => !g.Entry.IsHidden && g.IsInstalled).ToList();
         string filter = string.Join(' ', p.Leftover.Where(w => w is not "play" and not "game" and not "random"));
-        // "play something co-op": what Steam lists the game as supporting, for the games it has details for.
+        // "play something co-op": what the game's store listing says it supports, for the games with one.
         if (filter is "coop" or "multiplayer" or "controller")
         {
             string fact = filter;
@@ -491,7 +581,8 @@ internal static partial class AskCatalogue
     /// Game's tab it is on; <paramref name="land"/>: the setting Show setting lands on there (LandingFor), when not the tab's first card.
     /// </summary>
     private static AskItem SetGameValue(AskParse p, AskGame g, string id, string value, string what, string? section, string from, string to,
-        Func<bool> already, Func<Action> apply, string note, string phrase, Action<AskReply>? others = null, string? land = null)
+        Func<bool> already, Func<Action> apply, string note, string phrase, Action<AskReply>? others = null, string? land = null,
+        Func<System.Threading.Tasks.Task<string>?>? settled = null)
     {
         string where = g.Name + " › " + (section ?? "Edit Game");
         // Already as asked: the same answer as asking how it is, with the same buttons (its other choices).
@@ -503,8 +594,29 @@ internal static partial class AskCatalogue
         return Do($"{id}|{g.Named.Id}|{value}", title, "Do", () =>
             {
                 apply();
-                return AskReply.Setting(where, $"{what} is now {to} for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section))
-                    .Line(note).Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
+                // A change that takes a while (the DLSS Override searches the game's folder): said once it is done, with why if it isn't.
+                if (settled?.Invoke() is { } later)
+                {
+                    var waiting = AskReply.Status($"Turning {what} {to} for {g.Name}...");
+                    waiting.Replaces = true;
+                    waiting.Subject = g;
+                    waiting.Then = async () => Result(await later);
+                    return waiting;
+                }
+                return Result();
+
+                AskReply Result(string problem = "")
+                {
+                    bool done = settled == null || already();
+                    var reply = AskReply.Setting(where, done ? $"{what} is now {to} for {g.Name}" : $"{what} didn't change for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section));
+                    if (done) reply.Line(note);
+                    else
+                    {
+                        reply.Failed = true;
+                        if (problem.Length > 0) reply.Line(problem, AskTone.Warn);
+                    }
+                    return reply.Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
+                }
             }, phrase, g, GlyphSettings, repeat: new AskRepeat(id, value, null));
     }
 
@@ -517,7 +629,7 @@ internal static partial class AskCatalogue
         Build = p => ForEachGame(p, g =>
         {
             if (!auto && p.Words.Contains("autohdr")) return null;
-            HdrMode? to = p.On is bool on ? (on ? HdrMode.On : HdrMode.Off) : p.Value != null ? HdrMode.ProfileDefault : null;
+            HdrMode? to = p.On is bool on ? (on ? HdrMode.On : HdrMode.Off) : p.Value != null && !p.Asking ? HdrMode.ProfileDefault : null;
             if (to is not HdrMode asked)
                 return Answer($"{id}?|{g.Named.Id}", $"{g.Name}'s {what}: {HdrLabel(get(g))}", "Answer",
                     () => AskReply.Setting(g.Name + " › Performance", $"{what} {HdrState(get(g))} for {g.Name}").Line("TrayTrigger switches it while the game runs and puts it back after.")
@@ -550,13 +662,15 @@ internal static partial class AskCatalogue
         }),
     };
 
-    private static AskCommand GameSwitch(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string tab, string land, string note, string help, string heading = "") => new()
+    private static AskCommand GameSwitch(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string tab, string land, string note, string help, string heading = "",
+        Func<AskGame, System.Threading.Tasks.Task<string>?>? settled = null) => new()
     {
         Id = id, Words = words, OnOff = true, Game = AskNeed.Required,
         Build = p => ForEachGame(p, g =>
         {
             AskItem SetTo(bool target) => SetGameValue(p, g, id, OnOff(target), what, tab, OnOff(isOn(g)), OnOff(target), () => isOn(g) == target,
-                () => { Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land);
+                () => { Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land,
+                settled == null ? null : () => settled(g));
             void Others(AskReply r)
             {
                 ChoiceButtons(r, [("Turn " + OnOff(!isOn(g)), SetTo(!isOn(g)))]);
@@ -577,6 +691,11 @@ internal static partial class AskCatalogue
             bool named = GamesOf(p).Count > 0;
             var games = named ? GamesOf(p) : p.Context.Running is { } r ? [r] : [];
             if (p.Leftover.Count > 0 && !named) return [];
+            // "close game", "put back now" with nothing running: said, rather than a line that only shares a word. By the whole
+            // word, not "for" on the way to "forza".
+            if (games.Count == 0 && p.Words.Any(words.Contains) && !p.Host.Games.Any(g => g.IsRunning)
+                && (p.Words.Contains("game") || id is "game.forceclose" or "game.suspend" || id == "game.putback" && p.Words.Contains("now")))
+                return [Answer("now.running", "No game is running", "Now", () => AskReply.Smart("No game is running"), "what's running", null, GlyphPlay)];
             // "close" or "exit" on its own most likely means the panel: closing the running game it wasn't named for asks first.
             bool ask = confirm || (id == "game.close" && !named);
             return games.Where(g => g.IsRunning).Select(g =>
@@ -675,6 +794,12 @@ internal static partial class AskCatalogue
             Id = "tool.favorite", Words = ["favorite", "unfavorite"], OnOff = true, Tool = AskNeed.Required,
             Build = p => p.Tools.Select(t =>
             {
+                // Asked ("is discord a favorite?"): how it is, nothing changed.
+                if (p.Asking)
+                {
+                    string how = $"{t.Name} is {(t.Entry.IsFavorite ? "a favorite" : "not a favorite")}";
+                    return Answer($"tool.favorite?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
+                }
                 bool target = p.On ?? !p.Words.Contains("unfavorite");
                 if (t.Entry.IsFavorite == target) return Answer($"tool.favorite?|{t.Named.Id}", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}").Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
                 string title = (target ? "Favorite " : "Unfavorite ") + t.Name;
@@ -692,6 +817,11 @@ internal static partial class AskCatalogue
             Id = "tool.close4games", Words = ["close"], Also = ["games", "game", "while", "playing", "when"], Tool = AskNeed.Required, OnOff = true, MinHits = 1,
             Build = p => !p.Words.Any(w => w is "games" or "game" or "playing" or "while") ? [] : p.Tools.Where(t => ToolCatalog.CanStartWithGames(t.Entry)).Select(t =>
             {
+                if (p.Asking)
+                {
+                    string how = t.Entry.CloseForGames ? $"{t.Name} closes while a game runs" : $"{t.Name} stays open while a game runs";
+                    return Answer($"tool.close4games?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"close {t.Name} for games", t);
+                }
                 bool target = p.On ?? true;
                 string title = target ? $"Close {t.Name} while a game runs" : $"Leave {t.Name} open while a game runs";
                 if (t.Entry.CloseForGames == target) return Answer($"tool.close4games?|{t.Named.Id}", $"{t.Name}: already {(target ? "closed" : "left open")} for games", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "closed" : "left open")} while a game runs").Open(GoTo(p.Host, "page.Tools")), title, t);

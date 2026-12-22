@@ -49,6 +49,8 @@ public sealed class PlayStationReader
         // Null until the first report arrives: until then nothing is known of what is held, and a neutral reading
         // would let a button already held count as a new press.
         public PadState? State;
+        /// <summary>The wireless adapter with no controller on it, which it is until a report says otherwise.</summary>
+        public volatile bool Empty;
         public volatile bool Gone;
         public volatile bool Failed;
     }
@@ -58,7 +60,7 @@ public sealed class PlayStationReader
     {
         get
         {
-            lock (_lock) return _device is { Gone: false };
+            lock (_lock) return _device is { Gone: false, Empty: false };
         }
     }
 
@@ -151,6 +153,7 @@ public sealed class PlayStationReader
                     lock (_lock)
                     {
                         device.State = state;
+                        device.Empty = false;
                         if (ParseBattery(buffer.AsSpan(0, n), device.ProductId, device.Bluetooth) is { } battery) _battery = battery;
                     }
                 // The wireless adapter with no controller on it: whatever was held when it dropped off is let go,
@@ -159,6 +162,7 @@ public sealed class PlayStationReader
                     lock (_lock)
                     {
                         device.State = null;
+                        device.Empty = true;
                         _battery = null;
                     }
             }
@@ -180,6 +184,10 @@ public sealed class PlayStationReader
         }
     }
 
+    /// <summary>The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.</summary>
+    internal static bool IsAdapterWithoutController(ReadOnlySpan<byte> report, ushort productId) =>
+        productId == DualShock4Adapter && report.Length > 31 && report[0] == 0x01 && (report[31] & 0x04) != 0;
+
     /// <summary>
     /// One input report as a <see cref="PadState"/>, or null for a report that carries no buttons. Internal for the
     /// tests. Layouts, by report ID (byte 0): DualShock 4 0x01 (USB, or Bluetooth before a program switches it to
@@ -187,10 +195,6 @@ public sealed class PlayStationReader
     /// DualSense 0x01 over USB has the buttons from byte 8; DualSense 0x31 and DualShock 4 0x11 are the full
     /// Bluetooth reports, one and two bytes further on.
     /// </summary>
-    /// <summary>The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.</summary>
-    internal static bool IsAdapterWithoutController(ReadOnlySpan<byte> report, ushort productId) =>
-        productId == DualShock4Adapter && report.Length > 31 && report[0] == 0x01 && (report[31] & 0x04) != 0;
-
     internal static PadState? Parse(ReadOnlySpan<byte> report, ushort productId, bool bluetooth)
     {
         if (report.Length < 1) return null;
@@ -338,7 +342,7 @@ public sealed class PlayStationReader
             handle.Dispose();
             throw;
         }
-        return new Device { Stream = stream, ProductId = productId, Bluetooth = bluetooth, ReportLength = reportLength };
+        return new Device { Stream = stream, ProductId = productId, Bluetooth = bluetooth, ReportLength = reportLength, Empty = productId == DualShock4Adapter };
     }
 
     private static string? InterfacePath(IntPtr set, ref SpDeviceInterfaceData data)

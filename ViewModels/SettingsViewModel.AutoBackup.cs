@@ -74,7 +74,7 @@ public partial class SettingsViewModel
             if (_settings.LastBackupUtc is { } last)
             {
                 bool byHand = _settings.LastAutoBackupUtc is not { } auto || last > auto;
-                lines.Add($"Last backup: {last.ToLocalTime():MMM d, h:mm tt}{(byHand ? " (made by hand)" : "")}");
+                lines.Add($"Last backup: {last.ToLocalTime():MMM d}, {last.ToLocalTime():t}{(byHand ? " (made by hand)" : "")}");
             }
             else
             {

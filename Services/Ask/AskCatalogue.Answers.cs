@@ -39,6 +39,8 @@ internal static partial class AskCatalogue
             Build = p => ForEachGame(p, g =>
             {
                 var last = p.Host.Sessions.Where(s => s.GameId == g.Named.Id).OrderByDescending(s => s.EndUtc).FirstOrDefault();
+                // Started again since, with no session recorded (it is running now, or closed at once): the Library's Last played.
+                if (last != null && g.Entry.LastPlayed?.ToUniversalTime() > last.EndUtc) last = null;
                 DateTime? when = last?.EndUtc.ToLocalTime() ?? g.Entry.LastPlayed?.ToLocalTime();
                 string title = when is DateTime w ? $"You last played {g.Name} {Ago(w, p.Host.NowLocal)}" : $"No play of {g.Name} is recorded";
                 return Answer($"stats.last|{g.Named.Id}", title, "Play Stats", () =>
@@ -114,12 +116,12 @@ internal static partial class AskCatalogue
                     return ForEachGame(p, g => Answer($"library.size|{g.Named.Id}", g.Entry.InstallSizeBytes is long b ? $"{g.Name} takes {Size(b)}" : $"{g.Name}'s size isn't counted yet", "Library",
                         () => AskReply.Game(g.Name, g.Entry.InstallSizeBytes is long b2 ? $"{g.Name} takes {Size(b2)} on disk" : $"{g.Name}'s size isn't counted yet").Line(Folder(g.Entry), AskTone.Muted).Open(() => p.Host.OpenDetails(g)), $"size of {g.Name}", g));
                 if (p.Leftover.Count > 0) return [];
-                var top = p.Host.Games.Where(g => g.Entry.InstallSizeBytes > 0).OrderByDescending(g => g.Entry.InstallSizeBytes).Take(8).ToList();
+                var top = p.Host.Games.Where(g => !g.Entry.IsHidden && g.Entry.InstallSizeBytes > 0).OrderByDescending(g => g.Entry.InstallSizeBytes).Take(8).ToList();
                 return [Answer("library.size", "Your biggest games", "Library", () =>
                 {
                     var r = AskReply.FromRecords("Library", top.Count > 0 ? $"{top[0].Name} is your biggest game" : "No game's size is counted yet").Open(GoTo(p.Host, "page.Library"));
                     foreach (var g in top) r.GameRow(g, () => p.Host.OpenDetails(g), Size(g.Entry.InstallSizeBytes!.Value));
-                    long all = p.Host.Games.Sum(g => g.Entry.InstallSizeBytes ?? 0);
+                    long all = p.Host.Games.Where(g => !g.Entry.IsHidden).Sum(g => g.Entry.InstallSizeBytes ?? 0);
                     if (all > 0) r.Line($"{Size(all)} in all for the games counted.", AskTone.Muted);
                     return r;
                 }, "biggest games", null, GlyphGame)];
@@ -129,7 +131,7 @@ internal static partial class AskCatalogue
         {
             Id = "library.store", Words = ["store", "platform", "launcher"], Also = ["which", "from", "where", "bought"], Game = AskNeed.Required, Bias = -0.02,
             Build = p => !(p.Question || p.Words.Contains("which") || p.Words.Contains("where")) ? [] : ForEachGame(p, g =>
-                Answer($"library.store|{g.Named.Id}", $"{g.Name} is from {g.Entry.PlatformLabel}", "Library", () => AskReply.Game(g.Name, $"{g.Name} is from {g.Entry.PlatformLabel}").Line(Folder(g.Entry), AskTone.Muted).Open(() => p.Host.OpenDetails(g)), $"which store is {g.Name} from", g)),
+                Answer($"library.store|{g.Named.Id}", StoreOf(g), "Library", () => AskReply.Game(g.Name, StoreOf(g)).Line(Folder(g.Entry), AskTone.Muted).Open(() => p.Host.OpenDetails(g)), $"which store is {g.Name} from", g)),
         };
         yield return new AskCommand
         {
@@ -215,27 +217,33 @@ internal static partial class AskCatalogue
         // ---- Hardware, TrayTrigger ----
         yield return new AskCommand
         {
-            Id = "hardware", Words = ["gpu", "cpu", "memory", "hardware", "specs", "spec", "drives", "drive", "vram", "directx", "windows"], Also = ["my", "what", "pc", "how", "much", "is", "have", "version"],
+            Id = "hardware", Words = ["gpu", "cpu", "memory", "hardware", "specs", "spec", "drives", "drive", "storage", "vram", "directx", "windows"], Also = ["my", "what", "pc", "how", "much", "howmuch", "is", "have", "version", "space"],
             Bias = -0.02,
             Build = p =>
             {
                 if (p.Leftover.Count > 0 || p.Host.Pc is not { } pc) return [];
-                string? want = p.Words.FirstOrDefault(w => w is "gpu" or "cpu" or "memory" or "vram" or "drives" or "drive" or "directx" or "windows");
+                string? want = p.Words.FirstOrDefault(w => w is "gpu" or "cpu" or "memory" or "vram" or "drives" or "drive" or "storage" or "directx" or "windows");
                 string title = want switch
                 {
                     "gpu" or "vram" => $"{pc.Gpu}" + (pc.GpuMemoryGb > 0 ? $", {pc.GpuMemoryGb:0.#} GB" : string.Empty),
                     "cpu" => $"{pc.Cpu}, {EnglishText.Count(pc.CpuCores, "core")}",
                     "memory" => $"{pc.InstalledRamGb:0.#} GB of memory",
-                    "drives" or "drive" => string.Join(" · ", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
+                    "drives" or "drive" or "storage" => string.Join(" · ", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
                     "directx" => pc.DirectXLabel,
                     "windows" => pc.Os,
                     _ => "Your PC",
                 };
-                return [Answer("hardware|" + want, title, "System › Hardware Specs", () => AskReply.Page("System › Hardware Specs", want == null ? "Your PC" : (want is "gpu" or "vram" ? "Your graphics card is " : want == "cpu" ? "Your processor is " : want == "windows" ? "You run " : string.Empty) + title).Open(GoTo(p.Host, "tab.system.HardwareSpecs"))
+                var item = Answer("hardware|" + want, title, "System › Hardware Specs", () => AskReply.Page("System › Hardware Specs", want == null ? "Your PC" : (want is "gpu" or "vram" ? "Your graphics card is " : want == "cpu" ? "Your processor is " : want == "windows" ? "You run " : string.Empty) + title).Open(GoTo(p.Host, "tab.system.HardwareSpecs"))
                     .Fact("CPU", $"{pc.Cpu} ({EnglishText.Count(pc.CpuCores, "core")})").Fact("Graphics", pc.Gpu + (pc.GpuMemoryGb > 0 ? $" ({pc.GpuMemoryGb:0.#} GB)" : string.Empty))
                     .Fact("Memory", $"{pc.InstalledRamGb:0.#} GB").Fact("Windows", pc.Os).Also(r => { if (pc.DirectXLabel.Length > 0) r.Fact("DirectX", pc.DirectXLabel); })
                     .List("Drives", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
-                    "my pc", null, Glyphs.TVMonitor)];
+                    "my pc", null, Glyphs.TVMonitor);
+                // This PC's own ("my gpu", "how much memory"): the answer, ahead of the Hardware Specs card of that name and of Help.
+                bool own = p.Words.Any(w => w is "my" or "howmuch" or "have");
+                if (want != null && own) item.Score = 1.02;
+                // "what is vram", "what is directx": what the word means, which Help says; this PC's own comes after.
+                else if (want != null && IsHelpQuestion(p.Text) && !p.Words.Contains("version")) item.Score = 0.6;
+                return [item];
             },
         };
         yield return new AskCommand
@@ -361,6 +369,16 @@ internal static partial class AskCatalogue
         };
     }
 
+    /// <summary>When an entry happened, before its text: "Tue 9:14 PM" in the last week, with its date from before that.</summary>
+    internal static string RowTime(ActivityEntry e, DateTime nowLocal)
+    {
+        var local = e.TimeUtc.ToLocalTime();
+        return local.ToString((nowLocal.Date - local.Date).Days < 7 ? "ddd " : "ddd MMM d, ", CultureInfo.CurrentCulture) + local.ToString("t", CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>"Hades II is from Steam"; one added by its own program says so ("Local" is the app's word for it, not a store).</summary>
+    private static string StoreOf(AskGame g) => g.Entry.PlatformLabel == "Local" ? $"{g.Name} is a local game, not from a launcher" : $"{g.Name} is from {g.Entry.PlatformLabel}";
+
     private static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.#} GB" : $"{bytes / (double)(1L << 20):0} MB";
     private static string Folder(GameEntry e) => string.IsNullOrWhiteSpace(e.ExecutablePath) ? e.PlatformLabel : System.IO.Path.GetDirectoryName(e.ExecutablePath) ?? e.PlatformLabel;
 
@@ -373,11 +391,15 @@ internal static partial class AskCatalogue
         bool askedTotal = p.Words.Any(w => w is "total" or "overall" or "altogether" or "lifetime");
         var period = p.Period ?? (mostOnly || game != null || askedTotal ? new AskPeriod(DateTime.MinValue, DateTime.MaxValue, "all time") : WeekOf(host.NowLocal));
         if (game == null && p.Leftover.Count > 0) yield break;
-        var sessions = host.Sessions.Where(s => period.Contains(s.StartUtc.ToLocalTime()) && (game == null || s.GameId == game.Named.Id)).ToList();
-        long total = sessions.Sum(s => s.Minutes);
+        // As Play Stats counts: a session past midnight is shared between its days, one counts where it began, and all time is
+        // each game's whole playtime, from before Play Stats too, as its card shows; a removed game keeps its recorded time.
+        bool allTime = period.Label == "all time";
+        var played = PlayedIn(host, period, allTime, game?.Named.Id);
+        var began = host.Sessions.Where(s => period.Contains(s.StartUtc.ToLocalTime()) && (game == null || s.GameId == game.Named.Id)).ToList();
+        long total = allTime ? played.Sum(g => g.Minutes) : (long)Math.Round(played.Sum(g => g.Exact));
         string title = game != null
-            ? (total > 0 ? $"{PlayStats.FormatDuration(total)} of {game.Name} {PeriodWords(period)}" : period.Label == "all time" ? $"No play of {game.Name} is recorded" : $"No {game.Name} {PeriodWords(period)}")
-            : mostOnly ? (sessions.Count > 0 ? $"Most played {PeriodWords(period)}: {Top(sessions).First().Name}" : Nothing(period))
+            ? (total > 0 ? $"{PlayStats.FormatDuration(total)} of {game.Name} {PeriodWords(period)}" : allTime ? $"No play of {game.Name} is recorded" : $"No {game.Name} {PeriodWords(period)}")
+            : mostOnly ? (played.Count > 0 ? $"Most played {PeriodWords(period)}: {played[0].Name}" : Nothing(period))
             : (total > 0 ? $"{PlayStats.FormatDuration(total)} played {PeriodWords(period)}" : Nothing(period));
         yield return Answer($"stats|{game?.Named.Id}|{period.Label}|{mostOnly}", title, "Play Stats", () =>
         {
@@ -385,21 +407,34 @@ internal static partial class AskCatalogue
             if (game != null)
             {
                 // An empty answer says so once, in its title: no "0 sessions." under it.
-                if (sessions.Count > 0) r.Line($"{EnglishText.Count(sessions.Count, "session")}, the longest {PlayStats.FormatDuration(sessions.Max(s => s.Minutes))}.");
+                if (began.Count > 0) r.Line($"{EnglishText.Count(began.Count, "session")}{(allTime ? " since Play Stats began" : string.Empty)}, the longest {PlayStats.FormatDuration(began.Max(s => s.Minutes))}.");
                 r.Subject = game;
             }
             else
             {
-                foreach (var (name, minutes, count) in Top(sessions).Take(mostOnly ? 5 : 3))
-                    r.Line($"{name} · {PlayStats.FormatDuration(minutes)} · {EnglishText.Count(count, "session")}");
-                if (sessions.Count > 0)
-                {
-                    var busiest = sessions.GroupBy(s => s.StartUtc.ToLocalTime().Date).OrderByDescending(d => d.Sum(s => s.Minutes)).First();
-                    r.Fact("Busiest day", $"{busiest.Key:dddd, MMM d} ({PlayStats.FormatDuration(busiest.Sum(s => s.Minutes))})", AskTone.Muted);
-                }
+                foreach (var g in played.Take(mostOnly ? 5 : 3))
+                    r.Line($"{g.Name} · {PlayStats.FormatDuration(g.Minutes)}" + (g.Sessions > 0 ? $" · {EnglishText.Count(g.Sessions, "session")}" : string.Empty));
+                var days = PlayStats.MinutesByDay(host.Sessions).Where(d => period.Contains(d.Key)).OrderByDescending(d => d.Value).ToList();
+                if (days.Count > 0)
+                    r.Fact("Busiest day", $"{days[0].Key:dddd, MMM d} ({PlayStats.FormatDuration((long)Math.Round(days[0].Value))})", AskTone.Muted);
             }
             return r;
         }, game != null ? $"how long {game.Name} {period.Label}" : $"stats {period.Label}", game, GlyphStats);
+    }
+
+    /// <summary>Each game's time in a period, the most first, as Play Stats' Top Games lists them; one game's alone when given.</summary>
+    private static List<(string Name, double Exact, long Minutes, int Sessions)> PlayedIn(IAskHost host, AskPeriod period, bool allTime, string? gameId)
+    {
+        var inLibrary = host.Games.GroupBy(g => g.Named.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var played = host.Sessions.Where(s => gameId == null || s.GameId == gameId).GroupBy(s => s.GameId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (
+            Name: inLibrary.TryGetValue(g.Key, out var now) ? now.Name : g.OrderByDescending(s => s.EndUtc).First().GameName,
+            Exact: g.Sum(s => PlayStats.MinutesIn(s, period.StartLocal, period.EndLocal)),
+            Sessions: g.Count(s => period.Contains(s.StartUtc.ToLocalTime()))), StringComparer.Ordinal);
+        if (allTime)
+            foreach (var g in host.Games.Where(g => g.Entry.CumulativePlaytimeMinutes > 0 && (gameId == null || g.Named.Id == gameId)))
+                played[g.Named.Id] = (g.Name, g.Entry.CumulativePlaytimeMinutes, played.TryGetValue(g.Named.Id, out var p) ? p.Sessions : 0);
+        return played.Values.Select(g => (g.Name, g.Exact, Minutes: (long)Math.Round(g.Exact), g.Sessions)).Where(g => g.Minutes > 0)
+            .OrderByDescending(g => g.Minutes).ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     /// <summary>Nothing in the period, as the other empty answers say it: "No play recorded yet" for all time.</summary>
@@ -410,17 +445,18 @@ internal static partial class AskCatalogue
         "all time" => "in all",
         "today" or "yesterday" or "last night" => p.Label,
         _ when p.Label.StartsWith("this ") || p.Label.StartsWith("last ") || p.Label.StartsWith("since ") => p.Label,
+        // One day by its name or date ("on Friday, Dec 18"); a month, or "the last 7 days", is in.
+        _ when p.EndLocal - p.StartLocal == TimeSpan.FromDays(1) && !p.Label.StartsWith("the ") => "on " + p.Label,
         _ => "in " + p.Label,
     };
 
     private static AskPeriod WeekOf(DateTime now) => AskDates.Find(["thisweek"], now)!.Value.Period;
 
-    private static IEnumerable<(string Name, long Minutes, int Count)> Top(List<PlaySession> sessions) =>
-        sessions.GroupBy(s => s.GameId).Select(g => (g.OrderByDescending(s => s.EndUtc).First().GameName, g.Sum(s => s.Minutes), g.Count())).OrderByDescending(x => x.Item2);
-
     private static AskReply StreakReply(IAskHost host)
     {
-        var days = host.Sessions.Select(s => s.StartUtc.ToLocalTime().Date).Distinct().OrderBy(d => d).ToList();
+        // The days with play as Play Stats counts them: a session past midnight is on both.
+        var minutes = PlayStats.MinutesByDay(host.Sessions);
+        var days = minutes.Keys.OrderBy(d => d).ToList();
         int best = 0, run = 0; DateTime? prev = null, bestEnd = null;
         foreach (var d in days)
         {
@@ -430,8 +466,11 @@ internal static partial class AskCatalogue
         }
         var r = AskReply.FromRecords("Play Stats", best == 0 ? "No play recorded yet" : $"Your longest run is {EnglishText.Count(best, "day")} in a row").Open(GoTo(host, "page.PlayStats"));
         if (bestEnd is DateTime end) r.Line($"Ending {end:MMM d, yyyy}.", AskTone.Muted);
-        var busiest = host.Sessions.GroupBy(s => s.StartUtc.ToLocalTime().Date).OrderByDescending(g => g.Sum(s => s.Minutes)).FirstOrDefault();
-        if (busiest != null) r.Line($"Busiest day ever: {busiest.Key:MMM d, yyyy}, {PlayStats.FormatDuration(busiest.Sum(s => s.Minutes))}.");
+        if (days.Count > 0)
+        {
+            var busiest = minutes.MaxBy(d => d.Value);
+            r.Line($"Busiest day ever: {busiest.Key:MMM d, yyyy}, {PlayStats.FormatDuration((long)Math.Round(busiest.Value))}.");
+        }
         return r;
     }
 
@@ -500,7 +539,7 @@ internal static partial class AskCatalogue
         "find", "list", "any", "all", "good", "great", "fun", "new", "tonight", "now",
         // How a question about the library is put, not what the game is ("what games haven't i played yet", "which are in my library").
         "what", "which", "are", "is", "do", "does", "have", "has", "had", "not", "yet", "still", "ever", "already", "currently", "right",
-        "in", "on", "off", "library", "collection", "you", "your", "these", "those", "them", "it", "there", "got", "own", "anything",
+        "in", "on", "off", "library", "collection", "you", "your", "these", "those", "them", "it", "there", "got", "own", "anything", "can",
         // Launchers and store features, now conditions of their own.
         "steam", "epic", "gog", "ea", "origin", "ubisoft", "uplay", "xbox", "pass", "gamepass", "battle", "net", "battlenet", "blizzard",
         "rockstar", "amazon", "itch", "io", "coop", "co", "op", "cooperative", "multiplayer", "multi", "online", "single", "player",
@@ -574,12 +613,12 @@ internal static partial class AskCatalogue
         if (new[] { " kid ", " kids ", " child ", " children ", " family friendly " }.Any(w => f.Contains(w) || t.Contains(w)))
             filters.Add(new("rated E or E10+", g => RatingOf(host, g)?.KidFriendly == true, ["rating:e", "rating:e10"]));
         // A developer one of the library's games has, by name ("by fromsoftware", "something from cd projekt red").
-        var named = host.Games.SelectMany(g => (host.SteamDetails(g)?.Developers ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries))
+        var named = host.Games.SelectMany(g => DevelopersOf(host, g).Split(',', StringSplitOptions.RemoveEmptyEntries))
             .Select(d => d.Trim()).Where(d => d.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(d => (Name: d, Clean: AskText.Clean(d))).Where(d => d.Clean.Length >= 4 && t.Contains(" " + d.Clean + " "))
             .OrderByDescending(d => d.Clean.Length).FirstOrDefault();
         if (named.Name != null)
-            filters.Add(new("by " + named.Name, g => (host.SteamDetails(g)?.Developers ?? string.Empty).Contains(named.Name, StringComparison.OrdinalIgnoreCase)));
+            filters.Add(new("by " + named.Name, g => DevelopersOf(host, g).Contains(named.Name, StringComparison.OrdinalIgnoreCase)));
         // The launcher a game is from, as the Library's Launcher filter reads it.
         foreach (var (words, platform, name) in LauncherWords)
             if (words.Any(w => t.Contains(" " + w + " ") || f.Contains(" " + w + " ")))
@@ -591,6 +630,8 @@ internal static partial class AskCatalogue
         foreach (var (words, key, said) in FeatureWords)
         {
             if (!words.Any(w => t.Contains(" " + w + " ") || f.Contains(" " + w + " "))) continue;
+            // "controller battery" is about the player's own controller; "controller games" and "with controller support" about games.
+            if (key == "controller" && !new[] { " game ", " games ", " support ", " with " }.Any(t.Contains)) continue;
             string needle = StoreFacts.Features.First(x => x.Key == key).Needle;
             filters.Add(new("with " + said, g => PlayModesOf(host, g).Any(m => m.Contains(needle, StringComparison.OrdinalIgnoreCase)), ["feature:" + key]));
         }
@@ -621,8 +662,16 @@ internal static partial class AskCatalogue
             return r;
         }, string.Empty, null, GlyphGame);
         // Ahead of a setting that only shares a word ("epic games i haven't played" isn't Find Epic Games games).
-        item.Score = AskEngine.Confident + 0.05;
+        item.Score = AsksWhichGames(raw) ? 0.99 : AskEngine.Confident + 0.05;
         return item;
+    }
+
+    /// <summary>"which games have notes", "what games are co-op", "my favorites": asks for the games, not for the Help topic on
+    /// notes or the setting for the heart.</summary>
+    private static bool AsksWhichGames(string raw)
+    {
+        string t = AskText.Clean(raw);
+        return new[] { "which games ", "what games ", "my favorite", "my favourite" }.Any(s => t.StartsWith(s, StringComparison.Ordinal));
     }
 
     /// <summary>"Your library has no games rated E or E10+": when the conditions in a description of a game leave none.</summary>
@@ -635,10 +684,10 @@ internal static partial class AskCatalogue
         {
             var r = AskReply.FromRecords("Library", title).Open(GoTo(host, "page.Library"));
             if (filters.Any(f => f.Said == "rated E or E10+"))
-                r.Line("The ESRB rating comes from Steam, so a game Steam hasn't rated, or one from another store, isn't counted.", AskTone.Muted);
+                r.Line("The ESRB rating comes from Steam, or from RAWG for a game with no Steam listing, so a game without one there isn't counted.", AskTone.Muted);
             return r;
         }, string.Empty, null, GlyphGame);
-        item.Score = 0.75;
+        item.Score = AsksWhichGames(raw) && !DescribesBeyondFilters(raw, filters) ? 0.99 : 0.75;
         return item;
     }
 
@@ -669,7 +718,7 @@ internal static partial class AskCatalogue
         var filters = LibraryFilters(host, raw);
         // A command with a condition ("favorite this game", "hdr on for installed games") is about a game to change.
         if (filters.Count > 0 && NamesAGameCommand(raw)) return null;
-        var games = nearest.Select(n => (Game: host.Games.FirstOrDefault(g => g.Named.Id == n.GameId), n.Similarity)).Where(n => n.Game != null).ToList();
+        var games = nearest.Select(n => (Game: host.Games.FirstOrDefault(g => g.Named.Id == n.GameId), n.Similarity)).Where(n => n.Game is { Entry.IsHidden: false }).ToList();
         if (games.Count == 0) return null;
         // The conditions alone ("games by cd projekt red"): every game they allow is meant, so the title counts them all.
         bool describes = filters.Count > 0 && DescribesBeyondFilters(raw, filters);
@@ -687,8 +736,7 @@ internal static partial class AskCatalogue
                     : AskReply.FromRecords("Library", title).Open(GoTo(host, "page.Library"));
             foreach (var (game, _) in games)
             {
-                var details = host.SteamDetails(game!);
-                string genres = string.Join(", ", (details?.Genres ?? []).Take(3));
+                string genres = string.Join(", ", GenresOf(host, game!).Take(3));
                 r.Line(genres.Length > 0 ? $"{game!.Name} · {genres}" : game!.Name);
             }
             if (conditionsOnly)
@@ -698,7 +746,7 @@ internal static partial class AskCatalogue
             else
             {
                 if (filters.Count > 0) r.Line("Only games " + ConditionsSaid(filters) + ".");
-                r.Line("Matched by meaning against each game's genres, Steam's tags and description, so a close fit isn't always a right one.", AskTone.Muted);
+                r.Line("Matched by meaning against each game's genres, tags and description, so a close fit isn't always a right one.", AskTone.Muted);
             }
             if (games.Count > 1)
                 foreach (var (game, _) in games.Take(3))
@@ -740,12 +788,32 @@ internal static partial class AskCatalogue
         {
             var r = AskReply.FromRecords("Activity & History", title).Open(GoTo(host, "page.Activity"));
             foreach (var e in rows)
-                r.Line($"{e.TimeUtc.ToLocalTime():ddd MMM d, h:mm tt} · {e.Text}", e.Level is ActivityLevel.Problem or ActivityLevel.Critical ? AskTone.Warn : AskTone.Normal);
+                r.Line($"{RowTime(e, DateTime.MaxValue)} · {e.Text}", e.Level is ActivityLevel.Problem or ActivityLevel.Critical ? AskTone.Warn : AskTone.Normal);
             r.Line("Matched by meaning, so a close fit isn't always a right one.", AskTone.Muted);
             return r;
         }, string.Empty, null, GlyphHistory);
         item.Score = 0.6 + 0.1 * Math.Min(1, nearest[0].Similarity);
         return item;
+    }
+
+    /// <summary>
+    /// The entry is this game's: recorded under its id (so a renamed game keeps its older rows), about it by name, or
+    /// naming it in its text. Never another game's whose name holds this one's: Doom Eternal's rows aren't Doom's.
+    /// </summary>
+    internal static bool IsAbout(ActivityEntry e, AskGame game, IEnumerable<AskGame> games)
+    {
+        string id = e.GroupKey[(e.GroupKey.LastIndexOf('|') + 1)..];
+        if (id == game.Named.Id) return true;
+        if (string.Equals(e.Subject, game.Name, StringComparison.OrdinalIgnoreCase)) return !games.Any(g => g.Named.Id == id);
+        string text = e.Text;
+        foreach (var other in games)
+        {
+            if (other.Named.Id == game.Named.Id) continue;
+            if (other.Named.Id == id || string.Equals(e.Subject, other.Name, StringComparison.OrdinalIgnoreCase)) return false;
+            if (other.Name.Length > game.Name.Length && NamesWhole(other.Name, game.Name))
+                text = text.Replace(other.Name, " ", StringComparison.OrdinalIgnoreCase);
+        }
+        return NamesWhole(text, game.Name);
     }
 
     private static IEnumerable<AskItem> ActivityAnswer(AskParse p, bool problems)
@@ -756,20 +824,18 @@ internal static partial class AskCatalogue
         var period = p.Period ?? (problems ? new AskPeriod(now.AddDays(-7), now.AddMinutes(1), "the last 7 days") : new AskPeriod(now.AddDays(-1), now.AddMinutes(1), "the last 24 hours"));
         var rows = p.Host.Activity.Where(e => period.Contains(e.TimeUtc.ToLocalTime())
                 && (problems ? e.Level is ActivityLevel.Problem or ActivityLevel.Critical : e.Level is ActivityLevel.Change or ActivityLevel.Problem or ActivityLevel.Critical || e.GroupKey.StartsWith("played|", StringComparison.Ordinal))
-                && (game == null || string.Equals(e.Subject, game.Name, StringComparison.OrdinalIgnoreCase) || NamesWhole(e.Text, game.Name)))
+                && (game == null || IsAbout(e, game, p.Host.Games)))
             .OrderByDescending(e => e.TimeUtc).ToList();
         string what = problems ? "problem" : "change";
         string title = rows.Count == 0
-            ? $"No {what}s {(game != null ? "for " + game.Name + " " : string.Empty)}in {period.Label}"
-            : $"{EnglishText.Count(rows.Count, what)} {(game != null ? "for " + game.Name + " " : string.Empty)}in {period.Label}";
-        if (p.Period != null && !p.Period.Label.Contains(' ') || p.Period?.Label.StartsWith("last ") == true || p.Period?.Label.StartsWith("this ") == true)
-            title = title.Replace("in " + period.Label, period.Label, StringComparison.Ordinal);
+            ? $"No {what}s {(game != null ? "for " + game.Name + " " : string.Empty)}{PeriodWords(period)}"
+            : $"{EnglishText.Count(rows.Count, what)} {(game != null ? "for " + game.Name + " " : string.Empty)}{PeriodWords(period)}";
         yield return Answer($"activity.{what}|{game?.Named.Id}|{period.Label}", title, "Activity & History", () =>
         {
             var r = AskReply.FromRecords("Activity & History", title).Open(GoTo(p.Host, problems ? "tab.activity.problems" : "page.Activity"));
             foreach (var e in rows.Take(6))
             {
-                r.Line($"{e.TimeUtc.ToLocalTime():ddd h:mm tt} · {e.Text}", e.Level is ActivityLevel.Problem or ActivityLevel.Critical ? AskTone.Warn : AskTone.Normal);
+                r.Line($"{RowTime(e, now)} · {e.Text}", e.Level is ActivityLevel.Problem or ActivityLevel.Critical ? AskTone.Warn : AskTone.Normal);
                 if (!string.IsNullOrWhiteSpace(e.Detail) && rows.Count <= 2)
                     foreach (string line in e.Detail.Split('\n', StringSplitOptions.RemoveEmptyEntries).Take(6)) r.Line("   " + line.Trim(), AskTone.Muted);
             }
@@ -792,12 +858,18 @@ internal static partial class AskCatalogue
             r.Button("What it changed", () => AskPreview.For(p.Host, g));
             return r;
         }
+        // What Activity & History shows as still not put back, however long ago; else the last week's entries never marked
+        // fixed, but for one an earlier run reported and a later put-back of the same thing settled.
+        var waiting = p.Host.Attention.Where(a => a.IsCritical).ToList();
         var since = p.Host.NowLocal.AddDays(-7);
-        var unfixed = p.Host.Activity.Where(e => e.Level is ActivityLevel.Critical && e.FixedUtc == null && e.TimeUtc.ToLocalTime() > since).OrderByDescending(e => e.TimeUtc).ToList();
-        if (unfixed.Count > 0)
+        var unfixed = p.Host.Activity.Where(e => e.Level is ActivityLevel.Critical && e.FixedUtc == null && e.TimeUtc.ToLocalTime() > since
+                && !p.Host.Activity.Any(f => f.GroupKey == e.GroupKey && f.FixedUtc > e.TimeUtc))
+            .OrderByDescending(e => e.TimeUtc).ToList();
+        if (waiting.Count > 0 || unfixed.Count > 0)
         {
             var r = AskReply.FromRecords("Activity & History › Problems", "No, something wasn't put back", AskTone.Warn).Open(GoTo(p.Host, "tab.activity.problems"));
-            foreach (var e in unfixed.Take(3)) r.Line($"{e.TimeUtc.ToLocalTime():ddd h:mm tt} · {e.Text}", AskTone.Warn);
+            if (waiting.Count > 0) foreach (var a in waiting) r.Line(a.Text + ".", AskTone.Warn);
+            else foreach (var e in unfixed.Take(3)) r.Line($"{RowTime(e, p.Host.NowLocal)} · {e.Text}", AskTone.Warn);
             return r;
         }
         var last = p.Host.Activity.Where(e => e.GroupKey.StartsWith("played|", StringComparison.Ordinal)).OrderByDescending(e => e.TimeUtc).FirstOrDefault();
@@ -855,35 +927,52 @@ internal static partial class AskCatalogue
     /// Filters read them (StoreFacts), so a list here and the Library it opens hold the same games.
     /// </summary>
     private static IReadOnlyList<string> PlayModesOf(IAskHost host, AskGame g) =>
-        host.SteamDetails(g) is { } d ? d.PlayModes : Rawg(g)?.PlayModes ?? [];
+        host.SteamDetails(g) is { } d ? d.PlayModes : host.RawgDetails(g)?.PlayModes ?? [];
 
     private static AgeRating? RatingOf(IAskHost host, AskGame g) =>
-        host.SteamDetails(g) is { } d ? d.Rating : AgeRating.FromName(Rawg(g)?.EsrbRating);
+        host.SteamDetails(g) is { } d ? d.Rating : AgeRating.FromName(host.RawgDetails(g)?.EsrbRating);
 
-    private static RawgGameDetails? Rawg(AskGame g) =>
-        g.Entry.RawgId > 0 && RawgService.TryGetCached(g.Entry.RawgId, out var r) ? r : null;
+    /// <summary>A game's developers, as Steam lists them ("A, B"), else RAWG's; empty when neither is stored.</summary>
+    internal static string DevelopersOf(IAskHost host, AskGame g) => host.SteamDetails(g) is { } d ? d.Developers : host.RawgDetails(g)?.Developer ?? string.Empty;
+
+    /// <summary>A game's genres, Steam's, else RAWG's.</summary>
+    internal static IReadOnlyList<string> GenresOf(IAskHost host, AskGame g) => host.SteamDetails(g) is { } d ? d.Genres : host.RawgDetails(g)?.Genres ?? [];
+
+    /// <summary>RAWG says nothing of HDR, cloud saves or achievements for any game, so their absence there is no answer.</summary>
+    private static bool RawgKnows(string fact) => fact is not ("hdr" or "cloud" or "achievements");
+
+    /// <summary>Whose listing a game's facts are read from: Steam's, else RAWG's, or null when neither is stored.</summary>
+    private static string? ListedBy(IAskHost host, AskGame g) => host.SteamDetails(g) != null ? "Steam" : host.RawgDetails(g) != null ? "RAWG" : null;
+
+    /// <summary>RAWG's date ("2017-07-25") as a person writes it; as it is when it isn't one.</summary>
+    private static string RawgDate(string date) =>
+        DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("MMM d, yyyy", CultureInfo.CurrentCulture) : date;
 
     private static string FactTitle(IAskHost host, AskGame g, string fact)
     {
         var d = host.SteamDetails(g);
+        var rawg = d == null ? host.RawgDetails(g) : null;
+        string developer = DevelopersOf(host, g), publisher = d?.Publishers ?? rawg?.Publisher ?? string.Empty;
+        string released = d?.ReleaseDate ?? RawgDate(rawg?.ReleaseDate ?? string.Empty);
+        var genres = GenresOf(host, g);
         return fact switch
         {
             "anticheat" or "cheat" => string.IsNullOrEmpty(g.Entry.DetectedAntiCheat) ? $"No anti-cheat found in {g.Name}'s folder" : $"{g.Name} uses {g.Entry.DetectedAntiCheat}",
-            "metacritic" or "score" or "rating" or "reviews" => d?.MetacriticScore is int m ? $"{g.Name}: Metacritic {m}" + (d.ReviewSummary is { Length: > 0 } rs ? $", {rs} on Steam" : string.Empty)
+            "metacritic" or "score" or "rating" or "reviews" => (d?.MetacriticScore ?? rawg?.Metacritic) is int m ? $"{g.Name}: Metacritic {m}" + (d?.ReviewSummary is { Length: > 0 } rs ? $", {rs} on Steam" : string.Empty)
                 : d?.ReviewSummary is { Length: > 0 } s ? $"{g.Name}: {s} on Steam" : $"No score known for {g.Name}",
-            "developer" or "developed" => d != null && d.Developers.Length > 0 ? $"{g.Name} is by {d.Developers}" : $"{g.Name}'s developer isn't known",
-            "publisher" => d != null && d.Publishers.Length > 0 ? $"{g.Name} is published by {d.Publishers}" : $"{g.Name}'s publisher isn't known",
-            "released" or "release" => d != null && d.ReleaseDate.Length > 0 ? $"{g.Name} came out {d.ReleaseDate}" : $"{g.Name}'s release date isn't known",
-            "genre" => d != null && d.Genres.Count > 0 ? $"{g.Name}: {string.Join(", ", d.Genres)}" : $"{g.Name}: {g.Entry.Category}",
+            "developer" or "developed" => developer.Length > 0 ? $"{g.Name} is by {developer}" : $"{g.Name}'s developer isn't known",
+            "publisher" => publisher.Length > 0 ? $"{g.Name} is published by {publisher}" : $"{g.Name}'s publisher isn't known",
+            "released" or "release" => released.Length > 0 ? $"{g.Name} came out {released}" : $"{g.Name}'s release date isn't known",
+            "genre" => genres.Count > 0 ? $"{g.Name}: {string.Join(", ", genres)}" : $"{g.Name}: {g.Entry.Category}",
             "dlss" => g.Entry.DlssLastRun != null ? $"{g.Name} uses DLSS" : $"No DLSS seen for {g.Name} yet",
             "requirements" or "run" => $"{g.Name}'s requirements beside your PC",
-            _ => d == null ? $"{g.Name}: not known (no Steam listing)" : Has(host, g, fact) ? $"Yes: Steam lists {FactName(fact)} for {g.Name}" : $"Steam doesn't list {FactName(fact)} for {g.Name}",
+            _ => ListedBy(host, g) is not { } store ? $"{g.Name}: not known (no store listing)"
+                : rawg != null && !RawgKnows(fact) ? $"{g.Name}: not known (it has no Steam listing, and RAWG doesn't say)" : Has(host, g, fact) ? $"Yes: {store} lists {FactName(fact)} for {g.Name}" : $"{store} doesn't list {FactName(fact)} for {g.Name}",
         };
     }
 
     private static AskReply FactReply(IAskHost host, AskGame g, string fact)
     {
-        var d = host.SteamDetails(g);
         var r = AskReply.Game(g.Name, FactTitle(host, g, fact), FactTitle(host, g, fact).StartsWith("Yes", StringComparison.Ordinal) ? AskTone.Good : AskTone.Normal)
             .Open(() => host.OpenDetails(g, null));
         r.Subject = g;
@@ -905,7 +994,14 @@ internal static partial class AskCatalogue
                 r.Line("Game Details shows each requirement beside your PC's.", AskTone.Muted);
                 return r;
         }
-        r.Line(d == null ? "Facts come from Steam's store listing; this game has none." : "From Steam's store listing.", AskTone.Muted);
+        // Anti-cheat and DLSS are what TrayTrigger saw in the game itself, not what a store says.
+        if (fact is "anticheat" or "cheat" or "dlss") return r;
+        r.Line(ListedBy(host, g) switch
+        {
+            "Steam" => "From Steam's store listing.",
+            "RAWG" => "From RAWG's listing: this game has none from Steam.",
+            _ => "Facts come from Steam's store listing, or RAWG's; this game has neither.",
+        }, AskTone.Muted);
         return r;
     }
 

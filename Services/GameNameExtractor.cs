@@ -335,14 +335,6 @@ public static partial class GameNameExtractor
     }
 
     /// <summary>
-    /// The exe/folder passes exist to rescue a game whose real title we <em>don't</em> know. When
-    /// the caller handed us a trusted platform title that Steam simply doesn't list (Fortnite,
-    /// Roblox, any Game Pass exclusive), those passes must not be allowed to rename it to whatever
-    /// its install folder happens to resemble - "D:\XboxGames\Fortnite\Content" once became
-    /// "Content Warning". A fallback match is kept only if its title also resembles the trusted
-    /// name; otherwise it's discarded and the trusted name survives with no SteamAppId.
-    /// </summary>
-    /// <summary>
     /// Whether two passes would send Steam the same question. Matches how SteamSearchService keys
     /// its cache - trimmed, case-insensitive - so "same query" here means the same cache entry.
     /// A null or blank side is never "the same": there was no earlier query to reuse.
@@ -351,6 +343,14 @@ public static partial class GameNameExtractor
         !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b) &&
         a.Trim().Equals(b.Trim(), StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The exe/folder passes exist to rescue a game whose real title we <em>don't</em> know. When
+    /// the caller handed us a trusted platform title that Steam simply doesn't list (Fortnite,
+    /// Roblox, any Game Pass exclusive), those passes must not be allowed to rename it to whatever
+    /// its install folder happens to resemble - "D:\XboxGames\Fortnite\Content" once became
+    /// "Content Warning". A fallback match is kept only if its title also resembles the trusted
+    /// name; otherwise it's discarded and the trusted name survives with no SteamAppId.
+    /// </summary>
     internal static SteamGameMatch? GuardAgainstKnownName(SteamGameMatch? match, string? knownName, double minConfidence, string pass)
     {
         if (match == null || string.IsNullOrWhiteSpace(knownName)) return match;

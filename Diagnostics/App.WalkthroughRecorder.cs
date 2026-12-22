@@ -101,11 +101,11 @@ public partial class App
             foreach (var (name, scene) in new (string, Func<Task>)[]
                      {
                          ("couch", Couch), ("desktop", Desktop), ("search", Search), ("profiles", Profiles), ("setup", Setup), ("system", Optimization), ("crop", Crop),
-                         ("popup", Popup), ("tray", Tray), ("activity", Activity), ("stats", Stats), ("stills", Stills),
+                         ("popup", Popup), ("tray", Tray), ("activity", Activity), ("stats", Stats), ("stills", Stills), ("checks", CheckStill),
                      })
             {
                 // The page's pictures are asked for by name: they aren't part of the clips.
-                if (only.Length == 0 && name == "stills") continue;
+                if (only.Length == 0 && name is "stills" or "checks") continue;
                 if (only.Length > 0 && !only.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
                 try { await scene(); }
                 catch (Exception ex) { File.AppendAllText(Path.Combine(outDir, "record-error.txt"), name + ": " + ex + Environment.NewLine); }
@@ -490,6 +490,18 @@ public partial class App
 
         // ---- The page's pictures ----
 
+        /// <summary>The Stutter Check card with a sample result. On its own as "checks": it needs no library.</summary>
+        private async Task CheckStill()
+        {
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
+            await Page(NavSection.System, 1.1);
+            await Wait(2500);
+            _main.SystemVM.CurrentSubSection = SystemSubSection.Checks;
+            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
+            await Wait(1200);
+            await Shoot("card-stutter", _window, "Stutter Check", new Size(960, 1100));
+        }
+
         /// <summary>The site's and README's pictures, one PNG each: whole pages at 1920x1080, single cards and dialogs at twice their size.</summary>
         private async Task Stills()
         {
@@ -551,13 +563,7 @@ public partial class App
                 edit.ExecutablePath = own;
             });
 
-            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
-            await Page(NavSection.System, 1.1);
-            await Wait(2500);
-            _main.SystemVM.CurrentSubSection = SystemSubSection.Checks;
-            _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
-            await Wait(1200);
-            await Shoot("card-stutter", _window, "Stutter Check", new Size(960, 1100));
+            await CheckStill();
 
             SeedActivity(out string title);
             await Page(NavSection.Activity, 1.55);

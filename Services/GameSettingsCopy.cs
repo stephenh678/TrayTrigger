@@ -17,6 +17,9 @@ public enum DlssHere { NoDriver, Checking, No, Yes }
 /// <paramref name="NotHere"/>: why it can't be copied to this game, when it can't.</summary>
 public sealed record CopyLine(CopyItem Item, string Section, string Label, string Value, string Was, bool Same = false, string? NotHere = null)
 {
+    /// <summary>Copying to several games: how many it changes, and which can't take it ("changes 8 of 10 games; Celeste has no DLSS"). Null for one game.</summary>
+    public string? Reach { get; init; }
+
     /// <summary>The line can be ticked: it differs, and this game can take it.</summary>
     public bool CanCopy => !Same && NotHere == null;
 }
@@ -101,7 +104,7 @@ public static class GameSettingsCopy
                 // Only an override to copy: taking one off is this game's own switch, not something to take from another game.
                 same => same ? null
                     : !HasDlss(from) ? "turn it off on this game's Settings tab"
-                    : dlss == DlssHere.Checking ? "looking for DLSS in this game..."
+                    : dlss == DlssHere.Checking ? LookingForDlss
                     : dlss == DlssHere.No ? "this game doesn't include DLSS" : null);
         Add(CopyItem.Display, DisplaySection, "Display", g => DisplayText(g, names), g => (Id(g.DisplayMonitorId), DisplayModeService.RequestedMode(g)));
         Add(CopyItem.Screens, DisplaySection, "Screens", ScreensText, g => (g.MakeMainDisplay, g.DimOtherScreens, g.KeepMouseOnGameScreen));
@@ -109,6 +112,45 @@ public static class GameSettingsCopy
         Add(CopyItem.Scripts, ScriptsSection, "Scripts and their options", ScriptsText, ScriptsKey);
         return lines;
     }
+
+    /// <summary>
+    /// The lines for copying to several games at once. One can be ticked when at least one of them would change, and says
+    /// how many would and which can't take it (<see cref="CopyLine.Reach"/>).
+    /// </summary>
+    public static IReadOnlyList<CopyLine> LinesForMany(GameEntry from, IReadOnlyList<GameEntry> to, CopyNames names, Func<GameEntry, DlssHere> dlss)
+    {
+        var each = to.Select(g => (Game: g, Lines: Lines(from, g, names, dlss(g)))).ToList();
+        return each.SelectMany(e => e.Lines.Select(l => (e.Game, Line: l))).GroupBy(x => x.Line.Item).OrderBy(g => g.Key).Select(group =>
+        {
+            var line = group.First().Line with { Was = string.Empty, Same = false, NotHere = null };
+            int change = group.Count(x => x.Line.CanCopy);
+            var unfit = group.Where(x => x.Line.NotHere != null).ToList();
+            if (unfit.FirstOrDefault(x => x.Line.NotHere == LookingForDlss).Line != null) return line with { NotHere = "looking for DLSS in these games..." };
+            if (change == 0 && unfit.Count == 0) return line with { Same = true };
+            if (change == 0)
+                return line with
+                {
+                    NotHere = line.Item == CopyItem.Dlss && !HasDlss(from) ? "turn it off with DLSS Override on the menu"
+                        : line.Item == CopyItem.CloseLauncher && !ClosesALauncher(from) ? $"{from.Name} doesn't start through a launcher"
+                        : unfit.Count < to.Count ? "already the same on the games that can take it"
+                        : line.Item == CopyItem.Dlss ? "none of these games include DLSS" : "none of these games start through a launcher",
+                };
+            string reach = change == to.Count && to.Count > 1 ? $"changes all {to.Count} games" : $"changes {change} of {EnglishText.Count(to.Count, "game")}";
+            if (unfit.Count > 0)
+            {
+                bool one = unfit.Count == 1;
+                reach += $"; {EnglishText.JoinList(NamesOf(unfit.Select(x => x.Game).ToList()))} "
+                    + (line.Item == CopyItem.Dlss ? (one ? "has no DLSS" : "have no DLSS") : one ? "doesn't start through a launcher" : "don't start through a launcher");
+            }
+            return line with { Reach = reach };
+        }).ToList();
+    }
+
+    /// <summary>Up to three names, then how many more.</summary>
+    private static List<string> NamesOf(IReadOnlyList<GameEntry> games) =>
+        games.Count <= 3 ? games.Select(g => g.Name).ToList() : [.. games.Take(2).Select(g => g.Name), $"{games.Count - 2} more"];
+
+    private const string LookingForDlss = "looking for DLSS in this game...";
 
     /// <summary>Whether a game has anything set worth copying: anything that differs from a new game's settings.</summary>
     public static bool HasSettings(GameEntry game) =>
@@ -118,6 +160,9 @@ public static class GameSettingsCopy
     /// not this game turns out to use DLSS, which is only found once the box is open.</summary>
     private static bool HasSomethingFor(GameEntry from, GameEntry to) =>
         Differences(from, to, CopyNames.Plain).Count > 0 || (HasDlss(from) && !Equals(DlssKey(from), DlssKey(to)));
+
+    /// <summary>Copy Settings would list <paramref name="from"/> for <paramref name="to"/>.</summary>
+    public static bool HasSomethingToCopy(GameEntry from, GameEntry to) => HasSettings(from) && HasSomethingFor(from, to);
 
     private const string DlssLabel = "NVIDIA DLSS Override";
     private static object DlssKey(GameEntry g) => (HasDlss(g), HasDlss(g) ? g.DlssPreset : default);
@@ -231,14 +276,78 @@ public static class GameSettingsCopy
 
     private static Done Write(GameEntry from, GameEntry to, IReadOnlyList<CopyLine> lines, (string Text, string Detail) said, bool reset)
     {
+        var done = Write(from, to, lines, reset);
+        RecordPerformance(done.Before, to);
+        Record(said.Text, said.Detail, to.Name);
+        return done;
+    }
+
+    private static Done Write(GameEntry from, GameEntry to, IReadOnlyList<CopyLine> lines, bool reset)
+    {
         var before = Snapshot(to);
         var items = lines.Select(l => l.Item).ToList();
         Apply(from, to, items);
-        RecordPerformance(before, to);
-        ActivityService.Add(ActivityLevel.Change, said.Text, subject: to.Name, detail: said.Detail);
-        LoggingService.Info("CopySettings", said.Text);
         return new Done(to, before, from.Name, items, items.Contains(CopyItem.Dlss) ? (HasDlss(to), to.DlssPreset) : null, reset);
     }
+
+    private static void Record(string text, string? detail, string? game)
+    {
+        ActivityService.Add(ActivityLevel.Change, text, subject: game, detail: detail);
+        LoggingService.Info("CopySettings", text);
+    }
+
+    // --- Several games at once ---
+
+    /// <summary>
+    /// Copies the ticked items onto each game, only what differs there and that it can take; a game with nothing to change is
+    /// left out of what is returned. One Activity &amp; History entry for all of them, each game's changes on its own line.
+    /// The caller saves the library.
+    /// </summary>
+    public static IReadOnlyList<Done> CopyToMany(GameEntry from, IReadOnlyList<GameEntry> to, IReadOnlyCollection<CopyItem> items, CopyNames names, Func<GameEntry, DlssHere> dlss)
+    {
+        var plan = to.Where(g => g.Id != from.Id).Select(g => (Game: g, Lines: (IReadOnlyList<CopyLine>)Lines(from, g, names, dlss(g)).Where(l => l.CanCopy && items.Contains(l.Item)).ToList()))
+            .Where(p => p.Lines.Count > 0).ToList();
+        if (plan.Count == 0) return [];
+        var done = plan.Select(p => Write(from, p.Game, p.Lines, reset: false)).ToList();
+        Record($"Settings copied from {from.Name} to {EnglishText.Count(done.Count, "game")}", DetailOf(plan), done.Count == 1 ? done[0].Target.Name : null);
+        return done;
+    }
+
+    /// <summary>Reset to Defaults for each game that isn't already as a new game starts, with one Activity &amp; History entry.</summary>
+    public static IReadOnlyList<Done> ResetMany(IReadOnlyList<GameEntry> games, PerformanceProfileMode newGameProfile, CopyNames names)
+    {
+        var plan = games.Select(g => (Game: g, Lines: ResetLines(g, newGameProfile, names))).Where(p => p.Lines.Count > 0).ToList();
+        if (plan.Count == 0) return [];
+        var done = plan.Select(p => Write(Defaults(newGameProfile), p.Game, p.Lines, reset: true)).ToList();
+        Record($"{EnglishText.Count(done.Count, "game")} reset to defaults", DetailOf(plan), done.Count == 1 ? done[0].Target.Name : null);
+        return done;
+    }
+
+    /// <summary>Undo for several games, as <see cref="Undo"/> does for one, with one entry.</summary>
+    public static void UndoMany(IReadOnlyList<Done> done)
+    {
+        if (done.Count == 0) return;
+        foreach (var one in done) Restore(one.Before, one.Target, one.Items);
+        string games = EnglishText.Count(done.Count, "game");
+        Record(done[0].IsReset ? $"{games}: reset to defaults undone" : $"{games}: settings copied from {done[0].FromName} put back",
+            string.Join("\n", done.Select(d => d.Target.Name)), done.Count == 1 ? done[0].Target.Name : null);
+    }
+
+    private static string DetailOf(IEnumerable<(GameEntry Game, IReadOnlyList<CopyLine> Lines)> plan) =>
+        string.Join("\n", plan.Select(p => $"{p.Game.Name} - {string.Join(" · ", p.Lines.Select(l => $"{l.Label}: {l.Was} -> {l.Value}"))}"));
+
+    /// <summary>"Reset the settings of 8 games?", naming what goes back on any of them.</summary>
+    public static (string Question, string Detail) ResetManyQuestion(IReadOnlyList<GameEntry> games, PerformanceProfileMode newGameProfile, CopyNames names)
+    {
+        var items = games.SelectMany(g => ResetLines(g, newGameProfile, names)).Select(l => l.Item).Distinct().OrderBy(i => i).Select(ShortName).ToList();
+        return ($"Reset the settings of {EnglishText.Count(games.Count, "game")}?",
+            $"Their {(items.Count == 0 ? "launch, performance, display, sound and script settings" : EnglishText.JoinList(items))} go back to how a new game starts. "
+            + "Their titles, art, notes and play time stay as they are, and Undo is offered after.");
+    }
+
+    /// <summary>The toast after several games.</summary>
+    public static string ToastText(IReadOnlyList<Done> done) => done.Count == 1 ? ToastText(done[0])
+        : done[0].IsReset ? $"Reset to defaults · {done.Count} games" : $"Copied settings from {done[0].FromName} to {done.Count} games";
 
     // --- Reset to Defaults ---
 
@@ -324,21 +433,32 @@ public static class GameSettingsCopy
     /// The games to copy from, likely ones first: those whose name starts with the same word as this one's (Forza
     /// Horizon 4 for Forza Horizon 5), then those played in the last 60 days (latest first), then the rest by name.
     /// Only games with something set that this one doesn't have (one set up the same way has nothing to copy), and
-    /// never the game itself.
+    /// never the game itself. A hidden game is left out, as from every list but the Hidden tab, unless this one is hidden too.
     /// </summary>
-    public static IReadOnlyList<(GameEntry Game, Group Group)> Candidates(GameEntry target, IEnumerable<GameEntry> games, DateTime utcNow)
+    /// <param name="named">A game asked for by name (its id): offered even when it is hidden.</param>
+    public static IReadOnlyList<(GameEntry Game, Group Group)> Candidates(GameEntry target, IEnumerable<GameEntry> games, DateTime utcNow, string? named = null)
     {
         string first = FirstWord(target.Name);
-        var list = games.Where(g => g.Id != target.Id && HasSettings(g) && HasSomethingFor(g, target))
+        var list = games.Where(g => g.Id != target.Id && (!g.IsHidden || target.IsHidden || g.Id == named) && HasSettings(g) && HasSomethingFor(g, target))
             .Select(g => (Game: g, Group: first.Length > 0 && FirstWord(g.Name) == first ? Group.SimilarName
                 : g.LastPlayed is { } played && utcNow - played.ToUniversalTime() <= TimeSpan.FromDays(60) ? Group.PlayedRecently : Group.Other))
             .ToList();
-        return list
-            .OrderBy(c => c.Group)
-            .ThenByDescending(c => c.Group == Group.Other ? DateTime.MinValue : c.Game.LastPlayed ?? DateTime.MinValue)
-            .ThenBy(c => c.Game.Name, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
+        return InOrder(list);
     }
+
+    /// <summary>
+    /// The games to copy from onto several: any with something set that one of the others doesn't have, one of the selected
+    /// games included, so it can be the one the rest follow. No similar names: they would be similar to one game of many.
+    /// </summary>
+    public static IReadOnlyList<(GameEntry Game, Group Group)> CandidatesForMany(IReadOnlyList<GameEntry> targets, IEnumerable<GameEntry> games, DateTime utcNow) =>
+        InOrder(games.Where(g => (!g.IsHidden || targets.All(t => t.IsHidden)) && HasSettings(g) && targets.Any(t => t.Id != g.Id && HasSomethingFor(g, t)))
+            .Select(g => (g, g.LastPlayed is { } played && utcNow - played.ToUniversalTime() <= TimeSpan.FromDays(60) ? Group.PlayedRecently : Group.Other)));
+
+    private static List<(GameEntry Game, Group Group)> InOrder(IEnumerable<(GameEntry Game, Group Group)> list) => list
+        .OrderBy(c => c.Group)
+        .ThenByDescending(c => c.Group == Group.Other ? DateTime.MinValue : c.Game.LastPlayed ?? DateTime.MinValue)
+        .ThenBy(c => c.Game.Name, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
 
     public static string GroupLabel(Group group) => group switch
     {

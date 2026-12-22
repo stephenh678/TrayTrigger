@@ -1436,6 +1436,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public void SetSelection(IEnumerable<ToolCardViewModel> cards)
     {
         _selectedTools = cards.ToList();
+        Showcase.ShowSelection(_selectedTools);
         NotifySelection();
     }
 

@@ -201,7 +201,7 @@
 
                     <TextBlock Style="{StaticResource PageTitle}" Text="System &amp; Performance" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, always-on performance tweaks, and per-game performance profiles."/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, PC checks, always-on performance tweaks, and per-game performance profiles."/>
             </StackPanel>
         </DockPanel>
 
@@ -559,7 +559,7 @@
                                                 <ProgressBar.Style>
                                                     <Style TargetType="ProgressBar" BasedOn="{StaticResource MeterBar}">
                                                         <Style.Triggers>
-                                                            <!-- Over 90% full: warning colour, and it says so to a screen reader. -->
+                                                            <!-- Nearly full: warning colour, and it says so to a screen reader. -->
                                                             <DataTrigger Binding="{Binding IsNearlyFull}" Value="True">
                                                                 <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
                                                                 <Setter Property="AutomationProperties.HelpText" Value="Nearly full"/>

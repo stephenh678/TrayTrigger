@@ -45,7 +45,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
         ((INotifyCollectionChanged)library.FilteredGames).CollectionChanged += (_, _) => QueueRebuild();
         OpenGridCommand = new RelayCommand(() => OpenGridRequested?.Invoke());
         _gridTile = new ShowcaseGridTile(OpenGridCommand);
-        PlayCommand = new RelayCommand(() => { if (Current?.LaunchCommand.CanExecute(null) == true) Current.LaunchCommand.Execute(null); }, () => Current != null);
+        PlayCommand = new RelayCommand(() => { Playing?.Invoke(); if (Current?.LaunchCommand.CanExecute(null) == true) Current.LaunchCommand.Execute(null); }, () => Current != null);
         DetailsCommand = new RelayCommand(() => Current?.ViewDetailsCommand.Execute(null), () => Current != null);
         QueueRebuild();
     }
@@ -75,6 +75,9 @@ public sealed class ShowcaseViewModel : ViewModelBase
 
     public ICommand OpenGridCommand { get; }
     public ICommand PlayCommand { get; }
+
+    /// <summary>The banner's Play was pressed, before the game starts: the Library drops its selection, or a card wouldn't launch.</summary>
+    internal Action? Playing { get; set; }
     public ICommand DetailsCommand { get; }
 
     private bool _isFullScreen;

@@ -1015,7 +1015,7 @@ public partial class MainWindow : Window
         if (_viewModel.CurrentSection == NavSection.Tools)
         {
             if (_viewModel.Tools.SelectedTools.Count == 0) return;
-            if (IsWithin(source, static fe => fe.DataContext is ToolCardViewModel)) return;
+            if (IsWithin(source, static fe => fe.DataContext is ToolCardViewModel or ToolShowcaseTile)) return;
             if (IsWithin(source, static fe => fe is System.Windows.Controls.TextBox or System.Windows.Controls.Primitives.ScrollBar)) return;
             if (IsWithin(source, static fe => fe.Name == "ToolsSelectionBar")) return;
             ToolsPage.ClearSelection();
@@ -1024,7 +1024,8 @@ public partial class MainWindow : Window
 
         if (!_viewModel.HasSelection) return;
         if (IsWithin(source, static fe => fe.DataContext is GameCardViewModel)) return;
-        if (IsWithin(source, static fe => fe is System.Windows.Controls.TextBox)) return;
+        // The scrollbar too, so scrolling to reach more games keeps the selection, as on Tools.
+        if (IsWithin(source, static fe => fe is System.Windows.Controls.TextBox or System.Windows.Controls.Primitives.ScrollBar)) return;
         // The selection bar acts on the selection, so a press on it must not drop it.
         if (IsWithin(source, static fe => fe.Name == "SelectionBar")) return;
         _viewModel.ClearSelection();

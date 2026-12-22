@@ -11,8 +11,10 @@ namespace TrayTrigger.Services.Ask;
 /// </summary>
 internal static class AskPreview
 {
-    internal static AskReply For(IAskHost host, AskGame game)
+    /// <param name="nvidia">Whether this PC has NVIDIA's driver: without it the profile's NVIDIA steps do nothing. Null: as this PC is.</param>
+    internal static AskReply For(IAskHost host, AskGame game, bool? nvidia = null)
     {
+        bool hasNvidia = nvidia ?? ViewModels.GameCardViewModel.NvidiaDriverPresent;
         var e = game.Entry;
         var s = host.Settings;
         var rows = new List<AskTimelineRow>();
@@ -20,13 +22,13 @@ internal static class AskPreview
         if (e.PerformanceProfile != PerformanceProfileMode.Off)
         {
             var o = s.OptimizedProfileTweaks;
-            if (o.PowerPlanEnabled) rows.Add(new("Power plan", "Yours", "High performance", "Yours again"));
+            if (o.PowerPlanEnabled) rows.Add(new("Power plan", "Yours", "Ultimate Performance", "Yours again"));
             if (o.GpuPreferenceEnabled) rows.Add(new("Graphics card for the game", "Windows decides", "High performance GPU", "Windows decides"));
-            if (o.NvidiaMaxPerformanceEnabled) rows.Add(new("NVIDIA power", "As set", "Prefer maximum performance", "As set"));
+            if (hasNvidia && o.NvidiaMaxPerformanceEnabled) rows.Add(new("NVIDIA power", "As set", "Prefer maximum performance", "As set"));
             if (o.PowerThrottlingExemptEnabled) rows.Add(new("Power throttling", "On for the game", "Off for the game", "On"));
             if (o.DoNotDisturbEnabled) rows.Add(new("Notifications", "As set", "Do not disturb", "As set"));
             if (o.UnmuteAudioEnabled) rows.Add(new("Sound", "As set", "Unmuted", "As set"));
-            if (o.FrameCapEnabled) rows.Add(new("Frame cap", "None", "Your display's refresh rate", "None"));
+            if (hasNvidia && o.FrameCapEnabled) rows.Add(new("Frame cap", "None", "Just under your display's refresh rate", "None"));
             if (o.HdrEnabled && e.Hdr == HdrMode.ProfileDefault) rows.Add(new("HDR", "As now", "On", "As before"));
             if (o.AutoHdrEnabled && e.AutoHdr == HdrMode.ProfileDefault) rows.Add(new("Auto HDR", "As now", "On", "As before"));
             if (e.PerformanceProfile == PerformanceProfileMode.Aggressive)
@@ -36,8 +38,8 @@ internal static class AskPreview
                 if (a.MmcssGamesPriorityEnabled) rows.Add(new("Game scheduling", "Default", "Games priority", "Default"));
                 if (a.AboveNormalPriorityEnabled) rows.Add(new("Game priority", "Normal", "Above normal", "Ends with the game", PutBack: true));
                 if (a.TimerResolutionEnabled) rows.Add(new("Timer resolution", "Default", "Fine", "Default"));
-                if (a.DefenderExclusionEnabled) rows.Add(new("Defender scanning of the game folder", "Scanned", "Skipped", "Scanned"));
-                if (a.ResizableBarEnabled) rows.Add(new("Resizable BAR (NVIDIA profile)", "As set", "On", "As set"));
+                if (a.DefenderExclusionEnabled) rows.Add(new("Defender's scan of the game's program", "Scanned", "Skipped", "Scanned"));
+                if (hasNvidia && a.ResizableBarEnabled) rows.Add(new("Resizable BAR (NVIDIA profile)", "As set", "On", "As set"));
             }
         }
         if (e.Hdr != HdrMode.ProfileDefault) rows.Add(new("HDR", "As now", e.Hdr == HdrMode.On ? "On" : "Off", "As before"));
@@ -59,9 +61,10 @@ internal static class AskPreview
             else if (ToolCatalog.StartsWithGames(tool))
                 rows.Add(new(tool.Name, "-", "Started" + (tool.WaitBeforeGame ? $" ({tool.WaitBeforeGameSeconds} s before the game)" : string.Empty), tool.CloseAfterGames ? "Closed" : "Left running", PutBack: tool.CloseAfterGames));
         }
+        // The script the launch runs: the game's own, else the default one from Settings.
         bool scriptsOn = s.EnableGameScripts;
-        if (scriptsOn && !string.IsNullOrWhiteSpace(e.PreLaunchScriptPath)) rows.Add(new("Script before launch", "-", System.IO.Path.GetFileName(e.PreLaunchScriptPath), "-", PutBack: false));
-        if (scriptsOn && !string.IsNullOrWhiteSpace(e.PostExitScriptPath)) rows.Add(new("Script after exit", "-", "-", System.IO.Path.GetFileName(e.PostExitScriptPath), PutBack: false));
+        if (scriptsOn && GameScriptService.ResolvePreLaunch(e, s.ScriptDefaults) is { } before) rows.Add(new("Script before launch", "-", System.IO.Path.GetFileName(before.Path), "-", PutBack: false));
+        if (scriptsOn && GameScriptService.ResolvePostExit(e, s.ScriptDefaults) is { } after) rows.Add(new("Script after exit", "-", "-", System.IO.Path.GetFileName(after.Path), PutBack: false));
         if (e.CloseLauncherOnExit) rows.Add(new("Store launcher", "As now", "-", "Closed", PutBack: false));
         if (e.RunAsAdmin) rows.Add(new("Runs as administrator", "-", "Yes (Windows asks)", "-", PutBack: false));
 

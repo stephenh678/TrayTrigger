@@ -1190,11 +1190,6 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// A game removed in the last 6 seconds is still inside its undo window, which lives only in
-    /// memory - finish its cleanup (cached art, Steam/RAWG details) before the process goes away.
-    /// Isolated so a failure here can't skip the settings save or profile restore around it.
-    /// </summary>
-    /// <summary>
     /// Headless: no window, no tray icon, no single-instance check. Reads the library, puts every
     /// DLSS Override back, saves, and exits. Never throws - an uninstall must not stall on it.
     /// </summary>
@@ -1215,6 +1210,11 @@ public partial class App : Application
         Shutdown(0);
     }
 
+    /// <summary>
+    /// A game removed in the last 6 seconds is still inside its undo window, which lives only in
+    /// memory - finish its cleanup (cached art, Steam/RAWG details) before the process goes away.
+    /// Isolated so a failure here can't skip the settings save or profile restore around it.
+    /// </summary>
     private void FinalizePendingRemovalOnShutdown()
     {
         try

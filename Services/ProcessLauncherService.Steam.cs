@@ -166,8 +166,8 @@ public partial class ProcessLauncherService
         int processSearchTicks = 0;
         int handoffs = 0;
         bool dlssObserved = false;
-        // The game's program as last seen, saved on the entry when the session ends (see GameEntry.LastRunExePath).
-        string? seenExe = null;
+        // The programs followed, in order. The last is the game's, saved on the entry when the session ends (see GameEntry.LastRunExePath).
+        var followed = new List<string>();
 
         // Registered up front (not on the Running flip) so a TrayTrigger exit during Steam's
         // own startup still runs the post-exit script on shutdown.
@@ -200,8 +200,8 @@ public partial class ProcessLauncherService
 
             if (!isRunning)
             {
-                RememberSteamExe(game, seenExe);
-                if (session.Process == null && game.DlssSettings.Count > 0)
+                RememberSteamExe(game, followed.LastOrDefault());
+                if (!dlssObserved && game.DlssSettings.Count > 0)
                     LoggingService.Info("Dlss", $"'{game.Name}': its process was never found under the Steam install folder, so what DLSS it loaded could not be read.");
                 LoggingService.Verbose("Launcher", $"Steam reports '{game.Name}' session ended.");
                 FinishSession(session, gameRan: true, "Steam reports the game closed");
@@ -235,10 +235,17 @@ public partial class ProcessLauncherService
                 if (installDir != null)
                 {
                     var proc = ProcessPathResolver.FindBestProcessUnderDirectory(ProcessPathResolver.NormalizeDirectory(installDir));
-                    if (proc != null)
+                    string? path = proc != null ? ProcessPathResolver.GetProcessPath(proc.Id) : null;
+                    if (proc != null && IsReopenedLauncher(followed, path))
+                    {
+                        // Left alone: it isn't the game, and the game may still come back.
+                        LoggingService.Verbose("Launcher", $"'{game.Name}': its launcher has opened again (PID {proc.Id}); not taken for the game.");
+                        proc.Dispose();
+                    }
+                    else if (proc != null)
                     {
                         session.Process = proc;
-                        seenExe = ProcessPathResolver.GetProcessPath(proc.Id) ?? seenExe;
+                        if (path != null) followed.Add(path);
                         LoggingService.Verbose("Launcher", $"Found Steam game process for '{game.Name}' (PID {proc.Id}).");
                         if (!session.WithoutChanges)
                         {
@@ -260,6 +267,16 @@ public partial class ProcessLauncherService
         });
         session.CancelTracking = () => poller?.Stop();
     }
+
+    /// <summary>
+    /// Whether <paramref name="path"/> is a program this session already followed and left for another one: a launcher
+    /// that started the game and opened again when the game closed. The program followed last is not, so a game that
+    /// restarts itself is followed again.
+    /// </summary>
+    internal static bool IsReopenedLauncher(IReadOnlyList<string> followed, string? path) =>
+        path != null && followed.Count > 0
+        && !string.Equals(followed[^1], path, StringComparison.OrdinalIgnoreCase)
+        && followed.Contains(path, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Saves the program seen in a Steam session on the entry, for the next launch's GPU preference,

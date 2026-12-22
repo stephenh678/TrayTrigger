@@ -144,6 +144,17 @@ public class GameSettingsCopyTests
     }
 
     [Fact]
+    public void Candidates_LeaveOutHiddenGames_UnlessThisOneIsHidden()
+    {
+        var target = new GameEntry { Name = "Forza Horizon 5" };
+        var hidden = SetUp("Forza Horizon 4");
+        hidden.IsHidden = true;
+        Assert.Empty(GameSettingsCopy.Candidates(target, [hidden], DateTime.UtcNow));
+        target.IsHidden = true;
+        Assert.Single(GameSettingsCopy.Candidates(target, [hidden], DateTime.UtcNow));
+    }
+
+    [Fact]
     public void Names_AMonitorOrDeviceThatIsntConnected_IsSaidSo_AndTheBoxStillOpens()
     {
         var names = CopyNames.From([new MonitorInfo(@"\\.\DISPLAY2", "MON-LG", "LG ULTRAGEAR", false, default)], [new AudioDevice("HEADSET", "Arctis 7")], []);
@@ -555,5 +566,44 @@ public class GameSettingsCopyTests
         // Off, as a new game has it: nothing to put back.
         steam.CloseLauncherOnExit = false;
         Assert.Empty(GameSettingsCopy.ResetLines(steam, PerformanceProfileMode.Optimized, CopyNames.Plain));
+    }
+
+    /// <summary>Several games: a line says how many it changes and names those it can't fit, and only the ones it fits get it.</summary>
+    [Fact]
+    public void Many_EachGameGetsOnlyWhatFitsIt_AndTheLineNamesTheRest()
+    {
+        var from = WithDlss(new GameEntry { Name = "Doom", IsSteamGame = true, SteamAppId = "379720", CloseLauncherOnExit = true, Hdr = HdrMode.On });
+        var steam = new GameEntry { Name = "Hades", IsSteamGame = true, SteamAppId = "1145360" };
+        var local = new GameEntry { Name = "Celeste", ExecutablePath = @"C:\Games\Celeste.exe", Hdr = HdrMode.On };
+        DlssHere Dlss(GameEntry g) => g == steam ? DlssHere.Yes : DlssHere.No;
+
+        var lines = GameSettingsCopy.LinesForMany(from, [steam, local], CopyNames.Plain, Dlss);
+        Assert.Equal("changes 1 of 2 games; Celeste has no DLSS", lines.Single(l => l.Item == CopyItem.Dlss).Reach);
+        Assert.Equal("changes 1 of 2 games; Celeste doesn't start through a launcher", lines.Single(l => l.Item == CopyItem.CloseLauncher).Reach);
+        Assert.Equal("changes 1 of 2 games", lines.Single(l => l.Item == CopyItem.Hdr).Reach);
+        Assert.True(lines.Single(l => l.Item == CopyItem.Sound).Same);
+        Assert.False(GameSettingsCopy.LinesForMany(from, [steam, local], CopyNames.Plain, _ => DlssHere.Checking).Single(l => l.Item == CopyItem.Dlss).CanCopy);
+
+        // Celeste has all it can take already, so it isn't changed, or put back by Undo.
+        var done = GameSettingsCopy.CopyToMany(from, [from, steam, local], [CopyItem.Dlss, CopyItem.CloseLauncher, CopyItem.Hdr], CopyNames.Plain, Dlss);
+        Assert.Same(steam, Assert.Single(done).Target);
+        Assert.NotNull(done[0].DlssBefore);
+        Assert.True(steam.CloseLauncherOnExit);
+        Assert.False(local.CloseLauncherOnExit);
+        GameSettingsCopy.UndoMany(done);
+        Assert.False(steam.CloseLauncherOnExit);
+    }
+
+    [Fact]
+    public void Many_ASelectedGameCanBeTheOneCopiedFrom_AndOneAskedForByNameIsPicked()
+    {
+        var a = SetUp("Alpha");
+        var b = new GameEntry { Name = "Bravo" };
+        var c = new GameEntry { Name = "Charlie", Hdr = HdrMode.On };
+        Assert.Equal([a, c], CopySettingsViewModel.ForMany([a, b], [a, b, c], CopyNames.Plain, DateTime.UtcNow).Games.Select(g => g.Game));
+
+        c.IsHidden = true;
+        var box = new CopySettingsViewModel(b, [a, b, c], CopyNames.Plain, DateTime.UtcNow, open: c.Id);
+        Assert.Same(c, box.Selected?.Game);
     }
 }

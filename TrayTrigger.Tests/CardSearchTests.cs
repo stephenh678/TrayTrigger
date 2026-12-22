@@ -53,6 +53,22 @@ public class CardSearchTests
         Assert.Equal(["windows", "game", "mode"], CardSearch.SplitTerms("windows game mode"));
     }
 
+    /// <summary>Punctuation and run-together words are read as in every search box, and marked as the page writes them.</summary>
+    [Theory]
+    [InlineData("Enable Auto HDR while playing", "autohdr", "Auto HDR")]
+    [InlineData("Enable Auto HDR while playing", "auto-hdr", "Auto HDR")]
+    [InlineData("V-Cache cores", "vcache", "V-Cache")]
+    [InlineData("Do Not Disturb While Playing", "do-not-disturb", "Do Not Disturb")]
+    [InlineData("HDR for games", "hdr's", "hdr")]
+    [InlineData("Turn it on. Line two", "online", null)]
+    [InlineData("the mod list", "them", null)]
+    [InlineData("a TV set", "tvs", null)]
+    public void Words_AreReadWithoutTheirPunctuation(string text, string typed, string? found)
+    {
+        Assert.Equal(found != null, CardSearch.Matches(text, [typed]));
+        if (found != null) Assert.Equal(found, CardSearch.AsFound(text, typed), ignoreCase: true);
+    }
+
     [Fact]
     public void CollectText_ReadsLabelsAndTooltips_NotWhatWasTyped()
     {

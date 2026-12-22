@@ -53,14 +53,14 @@ Used for any game linked to a Steam App ID. Steam is the richer source: it alone
 RAWG (rawg.io) is a community games database that covers titles Steam doesn't list: Game Pass exclusives, Epic exclusives, Battle.net games such as Hearthstone and StarCraft II, Roblox, Fortnite, console ports and many indies. When enabled, it supplies developer, publisher, release date, synopsis, genres, play modes, Metacritic, an ESRB rating, RAWG's own community rating, and a link to the game's rawg.io page: "Data from RAWG" under the text, and Open the RAWG Page in the details window's ... menu.
 
 - Paste a free API key into the RAWG box in Settings > Library & Art, or in the Welcome when TrayTrigger first opens. Pasting it switches "Use RAWG for non-Steam game info" on. See SteamGridDB and RAWG keys.
-- Until RAWG is enabled, the details window has no source switch and every game shows Steam.
+- Until RAWG is enabled, the menu says RAWG needs a key, and every game shows Steam.
 
 ## The Steam | RAWG switch
 
-With RAWG enabled, a Steam | RAWG switch sits above the "About the Game" section of the details window.
+With RAWG enabled, the menu beside **About the Game** (it shows the source in use, Steam or RAWG) switches between the two.
 
 - Games with no Steam App ID open on RAWG automatically. Games with one open on Steam.
-- Click either side to switch. The choice is remembered for that game and used the next time you open its details.
+- Pick the other one in the menu to switch. The choice is remembered for that game and used the next time you open its details.
 - The text fields, play-mode chips and score badges follow the selected source, and so do the store links: Steam Store Page and Open the Steam Store Page while Steam is selected, Open the RAWG Page (the game's rawg.io page) while RAWG is selected. Steam-only sections (review summary, PC requirements, news) hide while RAWG is selected.
 - Cover art and sorting never change with the switch.
 

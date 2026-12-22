@@ -243,7 +243,6 @@ public partial class LibraryViewModel
         }
     }
 
-    /// <summary>Renames a collection on every game in it; returns what is wrong, or null when it was renamed.</summary>
     /// <summary>What's wrong with renaming <paramref name="oldName"/> to <paramref name="newName"/>, or null when it can be:
     /// Rename Collection shows it under the box before anything changes.</summary>
     public string? RenameCollectionProblem(string oldName, string newName)
@@ -265,6 +264,7 @@ public partial class LibraryViewModel
         return newName.Length == 0 || newName.Length > MaxCollectionNameLength ? ValidateNewCollectionName(newName) : null;
     }
 
+    /// <summary>Renames a collection on every game in it; returns what is wrong, or null when it was renamed.</summary>
     public string? RenameCollection(string oldName, string newName)
     {
         newName = newName?.Trim() ?? string.Empty;

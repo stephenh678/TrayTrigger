@@ -84,12 +84,12 @@ public class GameCardViewModel : ViewModelBase
         Action<GameCardViewModel>? onLaunchWithoutChanges = null,
         Action<GameCardViewModel>? onCreateShortcut = null,
         Action<GameCardViewModel>? onChangeCollections = null,
-        Action<GameCardViewModel>? onCopySettings = null,
+        Action<GameCardViewModel, string?>? onCopySettings = null,
         Action<GameCardViewModel>? onResetSettings = null)
     {
         ResetSettingsCommand = new RelayCommand(() => onResetSettings?.Invoke(this), () => onResetSettings != null);
         ChangeCollectionsCommand = new RelayCommand(() => onChangeCollections?.Invoke(this), () => onChangeCollections != null);
-        CopySettingsCommand = new RelayCommand(() => onCopySettings?.Invoke(this), () => onCopySettings != null);
+        CopySettingsCommand = new RelayCommand(from => onCopySettings?.Invoke(this, from as string), _ => onCopySettings != null);
         CreateShortcutCommand = new RelayCommand(() => onCreateShortcut?.Invoke(this), () => onCreateShortcut != null);
         LaunchWithoutChangesCommand = new RelayCommand(() => onLaunchWithoutChanges?.Invoke(this), () => onLaunchWithoutChanges != null);
         PutBackSettingsCommand = new RelayCommand(() => onRestoreSettings?.Invoke(this), () => onRestoreSettings != null);
@@ -506,7 +506,8 @@ public class GameCardViewModel : ViewModelBase
     /// <summary>The card menu's "Collections...": which collections this game is in.</summary>
     public ICommand ChangeCollectionsCommand { get; }
 
-    /// <summary>Copy Settings From...: another game's launch, performance, display, sound and script settings onto this one.</summary>
+    /// <summary>Copy Settings From...: another game's launch, performance, display, sound and script settings onto this one.
+    /// The parameter, when there is one, is the id of the game the box opens on (Smart Search's "copy settings from ...").</summary>
     public ICommand CopySettingsCommand { get; }
 
     /// <summary>Reset to Defaults...: asks first, then puts the game's settings back to how a new game starts, with Undo.</summary>
@@ -590,6 +591,24 @@ public class GameCardViewModel : ViewModelBase
         }
     }
     private bool _isDlssOverrideBusy;
+
+    /// <summary>What the last switch of the override came to, in the status bar's words: read once <see cref="DlssOverrideSettled"/> is done.</summary>
+    internal string DlssOverrideResult { get; set; } = string.Empty;
+
+    /// <summary>Finishes, with <see cref="DlssOverrideResult"/>, when the switch being made is done; null when none is.</summary>
+    internal System.Threading.Tasks.Task<string>? DlssOverrideSettled()
+    {
+        if (!IsDlssOverrideBusy) return null;
+        var settled = new System.Threading.Tasks.TaskCompletionSource<string>();
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(IsDlssOverrideBusy) || IsDlssOverrideBusy) return;
+            PropertyChanged -= Changed;
+            settled.TrySetResult(DlssOverrideResult);
+        }
+        PropertyChanged += Changed;
+        return settled.Task;
+    }
 
     /// <summary>Re-reads the check mark after the driver write, and each time the menu opens.</summary>
     public void NotifyDlssOverrideChanged() => OnPropertyChanged(nameof(DlssOverrideOn));

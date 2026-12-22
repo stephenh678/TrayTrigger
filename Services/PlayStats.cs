@@ -56,9 +56,9 @@ public sealed class PlayStatsResult
     /// <summary>The name of every game played in the period, by id, including one whose time there rounds to nothing (left out of <see cref="Games"/>).</summary>
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
     public IReadOnlyList<PlayStatsBucket> Buckets { get; init; } = [];
-    /// <summary>The bar with the most time, or null when nothing was played.</summary>
     /// <summary>"You play most on Fridays and Saturdays, usually in the evening (6 pm to midnight).", or empty (see <see cref="PlayStats.WhenYouPlay"/>).</summary>
     public string WhenYouPlay { get; init; } = string.Empty;
+    /// <summary>The bar with the most time, or null when nothing was played.</summary>
     public PlayStatsBucket? Busiest => Buckets.Where(b => b.TotalMinutes > 0).OrderByDescending(b => b.TotalMinutes).FirstOrDefault();
 }
 
@@ -382,6 +382,27 @@ public static class PlayStats
             if (share > 0) yield return (day, minutes * share);
         }
     }
+
+    /// <summary>
+    /// The minutes of a session that fall in a stretch of time, by the share of it that ran there, as <see cref="Spread"/>
+    /// shares them between days: Smart Search's "this week" and "last night" add up as the page does.
+    /// </summary>
+    internal static double MinutesIn(PlaySession s, DateTime startLocal, DateTime endLocal)
+    {
+        var from = s.StartUtc.ToLocalTime();
+        var to = s.EndUtc.ToLocalTime();
+        if (s.Minutes <= 0) return 0;
+        double span = (to - from).TotalMinutes;
+        if (span <= 0) return from >= startLocal && from < endLocal ? s.Minutes : 0;
+        var a = from > startLocal ? from : startLocal;
+        var b = to < endLocal ? to : endLocal;
+        return b > a ? s.Minutes * (b - a).TotalMinutes / span : 0;
+    }
+
+    /// <summary>The minutes played on each day, a session past midnight shared between its days; only days with play.</summary>
+    internal static Dictionary<DateTime, double> MinutesByDay(IEnumerable<PlaySession> sessions) =>
+        sessions.SelectMany(s => Spread(s.StartUtc.ToLocalTime(), s.EndUtc.ToLocalTime(), s.Minutes))
+            .GroupBy(d => d.Day).ToDictionary(g => g.Key, g => g.Sum(d => d.Minutes));
 
     /// <summary>"38h 24m", "45m", "0m".</summary>
     public static string FormatDuration(long minutes) =>

@@ -332,16 +332,9 @@ public static partial class ProcessPathResolver
     {
         foreach (var candidate in FindProcessesUnderDirectory(normalizedDir))
         {
-            try
-            {
-                var proc = Process.GetProcessById(candidate.Pid);
-                if (!proc.HasExited) return proc;
-                proc.Dispose();
-            }
-            catch
-            {
-                // Exited in the meantime; try the next one.
-            }
+            // One running as administrator, or guarded by an anti-cheat, counts as running. One that exited in the
+            // meantime is passed over.
+            if (ProcessLauncherService.OpenIfRunning(candidate.Pid) is { } proc) return proc;
         }
         return null;
     }

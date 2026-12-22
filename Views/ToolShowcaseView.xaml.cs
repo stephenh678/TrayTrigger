@@ -118,7 +118,8 @@ public partial class ToolShowcaseView : UserControl
             || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift))
         {
             e.Handled = true;
-            if (tile.DataContext is ToolShowcaseTile { Card: var tool }) OpenMenu(tool, tile, atPointer: false);
+            if (tile.DataContext is not ToolShowcaseTile { Card: var tool }) return;
+            if (SelectionMenu?.Invoke(tool, tile, false) != true) OpenMenu(tool, tile, atPointer: false);
             return;
         }
         // Enter (A) opens Edit Tool, Ctrl+Enter (X) launches: a game's Enter and Ctrl+Enter.
@@ -164,16 +165,24 @@ public partial class ToolShowcaseView : UserControl
     /// <summary>
     /// A click on a tile picks that tool; a click on the one already picked, or a double-click, opens Edit Tool, as a
     /// game's opens Game Details. The second click of a double-click lands beside the panel, which leaves it open.
+    /// Ctrl and Shift+click select, on the Tools page (<see cref="SelectClick"/>).
     /// </summary>
     private void OnStripMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (ViewModel is not { } vm || TileOf(e.OriginalSource as DependencyObject) is not { DataContext: ToolShowcaseTile picked } tile) return;
         e.Handled = true;
+        if (SelectClick?.Invoke(picked.Card, Keyboard.Modifiers) == true) return;
         bool wasCurrent = ReferenceEquals(vm.CurrentTile, picked);
         tile.Focus();
         vm.Current = picked.Card;
         if (wasCurrent || e.ClickCount >= 2) OpenDetails();
     }
+
+    /// <summary>Set by the Tools page: a click on a tool with the keys held; true when it selected, so it picks nothing. None on Fullscreen mode's Apps tab.</summary>
+    internal Func<ToolCardViewModel, ModifierKeys, bool>? SelectClick { get; set; }
+
+    /// <summary>Set by the Tools page: a right-click (true: at the pointer) or the menu key on a tool; true when the selection's menu opened, for a tool in it.</summary>
+    internal Func<ToolCardViewModel, FrameworkElement, bool, bool>? SelectionMenu { get; set; }
 
     private void OpenDetails()
     {
@@ -185,6 +194,7 @@ public partial class ToolShowcaseView : UserControl
     {
         if (ViewModel is not { } vm || TileOf(e.OriginalSource as DependencyObject) is not { DataContext: ToolShowcaseTile picked } tile) return;
         e.Handled = true;
+        if (SelectionMenu?.Invoke(picked.Card, tile, true) == true) return;
         tile.Focus();
         vm.Current = picked.Card;
         OpenMenu(picked.Card, tile, atPointer: true);

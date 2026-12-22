@@ -131,6 +131,8 @@ internal sealed class AskReply
     public AskButton? EnterInstead { get; set; }
     /// <summary>This reply reports something just done (a game started, a check run) with nothing to undo: still no Enter action.</summary>
     public bool JustDid { get; set; }
+    /// <summary>What was asked for didn't happen, and the reply says so: the steps after it in a chain don't run.</summary>
+    public bool Failed { get; set; }
     /// <summary>The "Also:" line: other answers the words might have meant, or related ones, each saying what it is.</summary>
     public List<AskAlso> AlsoItems { get; } = [];
     /// <summary>A reply that comes later (an answer from NVIDIA's site): shown under this one when it arrives.</summary>
@@ -213,7 +215,7 @@ internal sealed class AskReply
     internal static AskReply Setting(string where, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Setting, where, title, tone);
     /// <summary>"Game · <paramref name="name"/>": an answer about the game itself; Enter opens its Game Details.</summary>
     internal static AskReply Game(string name, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Game, name, title, tone);
-    /// <summary>"Page · <paramref name="where"/>" (System › Stutter Check): a page or tool; Enter opens it.</summary>
+    /// <summary>"Page · <paramref name="where"/>" (System › PC Checks › Stutter Check): a page or tool; Enter opens it.</summary>
     internal static AskReply Page(string where, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Page, where, title, tone);
     /// <summary>Smart Search about itself: what it can do, which game you mean, a routine. No Enter action.</summary>
     internal static AskReply Smart(string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Smart, string.Empty, title, tone);
@@ -367,6 +369,8 @@ internal interface IAskHost
     AppSettings Settings { get; }
     IReadOnlyList<PlaySession> Sessions { get; }
     IReadOnlyList<ActivityEntry> Activity { get; }
+    /// <summary>What Activity &amp; History shows under NEEDS ATTENTION now.</summary>
+    IReadOnlyList<AttentionItem> Attention => [];
     PcSummary? Pc { get; }
     /// <summary>Help's sections, for answering a question in Help's own words.</summary>
     IReadOnlyList<AskHelpSection> Help { get; }
@@ -379,6 +383,9 @@ internal interface IAskHost
 
     /// <summary>The game's Steam store details TrayTrigger has cached, or null.</summary>
     SteamAppDetails? SteamDetails(AskGame game);
+    /// <summary>What RAWG lists for a game, as stored on this PC: read when it has no Steam listing. Null when none is stored.</summary>
+    RawgGameDetails? RawgDetails(AskGame game) =>
+        game.Entry.RawgId > 0 && RawgService.TryGetCached(game.Entry.RawgId, out var details) ? details : null;
 
     /// <summary>What Search everything finds for the text, as Find lines (games first, as today).</summary>
     IReadOnlyList<AskItem> Find(string text);

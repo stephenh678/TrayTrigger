@@ -37,7 +37,7 @@ public partial class LibraryViewModel
 
     public int SelectedCount => Games.Count(g => g.IsSelected);
     public bool HasSelection => SelectedCount > 0;
-    public string SelectionSummary => $"{SelectedCount} games selected";
+    public string SelectionSummary => $"{EnglishText.Count(SelectedCount, "game")} selected";
     /// <summary>Status-bar nudge while a multi-selection exists; empty otherwise.</summary>
     public string SelectionHint => SelectedCount > 1
         ? $"{SelectedCount} selected - right-click one for batch actions"
@@ -78,6 +78,10 @@ public partial class LibraryViewModel
     public ICommand BatchRefreshMetadataCommand => _cmdBatchRefreshMetadataCommand ??= new AsyncRelayCommand(BatchRefreshMetadataAsync);
     private ICommand? _cmdBatchRunAsAdminCommand;
     public ICommand BatchRunAsAdminCommand => _cmdBatchRunAsAdminCommand ??= new RelayCommand(BatchToggleRunAsAdmin);
+    private ICommand? _cmdBatchCopySettingsCommand;
+    public ICommand BatchCopySettingsCommand => _cmdBatchCopySettingsCommand ??= new RelayCommand(BatchCopySettings);
+    private ICommand? _cmdBatchResetSettingsCommand;
+    public ICommand BatchResetSettingsCommand => _cmdBatchResetSettingsCommand ??= new RelayCommand(BatchResetSettings);
     private ICommand? _cmdBatchCloseLauncherCommand;
     public ICommand BatchCloseLauncherCommand => _cmdBatchCloseLauncherCommand ??= new RelayCommand(BatchToggleCloseLauncher);
     private ICommand? _cmdBatchDlssOverrideCommand;
@@ -280,6 +284,23 @@ public partial class LibraryViewModel
         OpenGameDetails(card);
     }
 
+    /// <summary>
+    /// A Ctrl or Shift+click on the Showcase strip: selects as on a card in the other views. Shift+click with nothing
+    /// Ctrl+clicked before starts from the game the banner is for, the last one clicked there. False: a plain click.
+    /// </summary>
+    public bool SelectFromShowcase(GameCardViewModel card, ModifierKeys modifiers)
+    {
+        if (modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            _selectionAnchor ??= Showcase.Current;
+            OnCardRangeSelect(card);
+            return true;
+        }
+        if (!modifiers.HasFlag(ModifierKeys.Control)) return false;
+        OnCardToggleSelect(card);
+        return true;
+    }
+
     private void OnCardToggleSelect(GameCardViewModel card)
     {
         ToggleCardSelection(card);
@@ -322,6 +343,22 @@ public partial class LibraryViewModel
     {
         foreach (var card in VisibleCards) card.IsSelected = true;
         NotifySelectionChanged();
+    }
+
+    /// <summary>
+    /// A batch change can take games out of the view (unfavorited on the Favorites tab, a new profile under a profile
+    /// filter): they leave the selection too, so the next batch action, Remove above all, is only for games on screen.
+    /// </summary>
+    private void DropUnseenSelection()
+    {
+        bool any = false;
+        foreach (var card in Games)
+        {
+            if (!card.IsSelected || FilterGameItem(card)) continue;
+            card.IsSelected = false;
+            any = true;
+        }
+        if (any) NotifySelectionChanged();
     }
 
     public void ClearSelection()

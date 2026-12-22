@@ -227,7 +227,11 @@ public partial class LibraryViewModel : StatusPageViewModel
         FilteredGames.Filter = FilterGameItem;
         ApplySort();
         Showcase = new ShowcaseViewModel(this, game =>
-            HeroArtService.Shared.GetHeroPathAsync(game, game.SteamAppId, _getSteamGridDbApiKeyOrNull(), _settings.OnlineMatchConfidenceThreshold));
+            HeroArtService.Shared.GetHeroPathAsync(game, game.SteamAppId, _getSteamGridDbApiKeyOrNull(), _settings.OnlineMatchConfidenceThreshold)) { Playing = ClearSelection };
+        ((System.Collections.Specialized.INotifyCollectionChanged)FilteredGames).CollectionChanged += (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset) DropUnseenSelection();
+        };
         Games.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasAnyGames));
@@ -584,12 +588,13 @@ public partial class LibraryViewModel : StatusPageViewModel
             game,
             // The hover Play button sits in the middle of a card, so a Ctrl/Shift+click aimed at
             // the card can land on it: treat that as the selection gesture it was meant to be,
-            // never as a launch. While games are multi-selected the Play buttons are hidden (a
-            // single-game action makes no sense against a selection); this also catches the
-            // keyboard route (Ctrl+Enter). Tray and hotkey launches don't come through here.
+            // never as a launch. Ctrl+Enter is not that: it plays the game. While games are
+            // multi-selected the Play buttons are hidden (a single-game action makes no sense
+            // against a selection), and Ctrl+Enter does nothing. Tray and hotkey launches don't
+            // come through here.
             onLaunch: card =>
             {
-                var modifiers = Keyboard.Modifiers;
+                var modifiers = Keyboard.IsKeyDown(Key.Enter) ? ModifierKeys.None : Keyboard.Modifiers;
                 if (modifiers.HasFlag(ModifierKeys.Shift)) { OnCardRangeSelect(card); return; }
                 if (modifiers.HasFlag(ModifierKeys.Control)) { OnCardToggleSelect(card); return; }
                 if (!HasSelection) LaunchGame(card);
@@ -841,7 +846,8 @@ public partial class LibraryViewModel : StatusPageViewModel
                 () => _settings.EnableGameScripts,
                 () => _settings.ScriptDefaults is { Enabled: true, HasAny: true },
                 new CopySettingsHost(() => CreateCopySettings(card), (from, lines) => CopiedSettings(card, from, lines), UndoCopiedSettings,
-                    owner => ResetSettings(card, owner))),
+                    owner => ResetSettings(card, owner)),
+                problem => ShowProblem($"\"{card.Name}\": {problem}")),
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,

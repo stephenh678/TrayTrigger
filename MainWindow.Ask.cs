@@ -243,12 +243,18 @@ public partial class MainWindow
         try
         {
             string path = Path.Combine(_viewModel.StorageService.BaseDirectory, AskMissesFile);
-            File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm}\t{text.Replace('\t', ' ').Replace('\n', ' ')}{Environment.NewLine}");
+            string line = $"{DateTime.Now:yyyy-MM-dd HH:mm}\t{text.Replace('\t', ' ').Replace('\n', ' ')}";
+            string[] kept = File.Exists(path) ? File.ReadAllLines(path) : [];
+            if (kept.Length < AskMissesKept) File.AppendAllText(path, line + Environment.NewLine);
+            else File.WriteAllLines(path, kept.TakeLast(AskMissesKept - 1).Append(line));
         }
         catch (Exception ex) { LoggingService.Swallowed("Ask", ex, "keeping a wording Ask didn't understand"); }
     }
 
     internal const string AskMissesFile = "ask-not-understood.txt";
+
+    /// <summary>The newest wordings kept in <see cref="AskMissesFile"/>.</summary>
+    private const int AskMissesKept = 500;
 
     // ---- the models ----
 
@@ -486,6 +492,7 @@ public partial class MainWindow
         public AppSettings Settings => _vm.Settings;
         public IReadOnlyList<PlaySession> Sessions => PlaySessionLog.Current?.Sessions ?? [];
         public IReadOnlyList<ActivityEntry> Activity => ActivityService.Current?.Entries ?? [];
+        public IReadOnlyList<AttentionItem> Attention => ActivityService.Current?.States ?? [];
         public PcSummary? Pc => window._askPc;
         public IReadOnlyList<AskHelpSection> Help => AskHelp.Sections;
 

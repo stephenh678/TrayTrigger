@@ -93,22 +93,28 @@ public static class GamingProbes
     /// <summary>The last week of three errors in the System log: the display driver restarting, drive errors, and corrected PCI Express errors.</summary>
     public static IReadOnlyList<HardwareErrorState>? HardwareErrors() => Try<IReadOnlyList<HardwareErrorState>>("the System log", () =>
     {
-        const string query = "*[System[TimeCreated[timediff(@SystemTime) <= 604800000] and ("
-            + "(Provider[@Name='Display'] and EventID=4101) or "
-            + "(Provider[@Name='disk'] and (EventID=7 or EventID=153)) or "
-            + "(Provider[@Name='Microsoft-Windows-WHEA-Logger'] and EventID=17))]]";
+        // Each kind is read on its own, so a flood of one can't hide another.
+        (HardwareErrorKind Kind, string Query)[] kinds =
+        [
+            (HardwareErrorKind.GraphicsDriverReset, "Provider[@Name='Display'] and EventID=4101"),
+            (HardwareErrorKind.Disk, "Provider[@Name='disk'] and (EventID=7 or EventID=153)"),
+            (HardwareErrorKind.PciExpress, "Provider[@Name='Microsoft-Windows-WHEA-Logger'] and EventID=17"),
+        ];
         var found = new Dictionary<HardwareErrorKind, (int Count, DateTime Last)>();
         var diskErrors = new Dictionary<int, int>();
-        using var reader = new EventLogReader(new EventLogQuery("System", PathType.LogName, query) { ReverseDirection = true });
-        // Newest first, so the first of each kind is its last. A PC that logs more than this is well past the point.
-        for (int read = 0; read < 500 && reader.ReadEvent() is { } record; read++)
+        foreach (var (kind, which) in kinds)
         {
-            using (record)
+            string query = $"*[System[TimeCreated[timediff(@SystemTime) <= 604800000] and {which}]]";
+            using var reader = new EventLogReader(new EventLogQuery("System", PathType.LogName, query) { ReverseDirection = true });
+            // Newest first, so the first is the last logged. A PC that logs more than this is well past the point.
+            for (int read = 0; read < 500 && reader.ReadEvent() is { } record; read++)
             {
-                var kind = record.Id switch { 4101 => HardwareErrorKind.GraphicsDriverReset, 17 => HardwareErrorKind.PciExpress, _ => HardwareErrorKind.Disk };
-                found[kind] = found.TryGetValue(kind, out var so) ? (so.Count + 1, so.Last) : (1, record.TimeCreated ?? DateTime.Now);
-                if (kind == HardwareErrorKind.Disk && DiskNumberOf(record.Properties.FirstOrDefault()?.Value as string) is int number and >= 0)
-                    diskErrors[number] = diskErrors.GetValueOrDefault(number) + 1;
+                using (record)
+                {
+                    found[kind] = found.TryGetValue(kind, out var so) ? (so.Count + 1, so.Last) : (1, record.TimeCreated ?? DateTime.Now);
+                    if (kind == HardwareErrorKind.Disk && DiskNumberOf(record.Properties.FirstOrDefault()?.Value as string) is int number and >= 0)
+                        diskErrors[number] = diskErrors.GetValueOrDefault(number) + 1;
+                }
             }
         }
         var letters = diskErrors.Count > 0 ? DiskLetters() : [];
@@ -173,6 +179,7 @@ public static class GamingProbes
     });
 
     [System.Runtime.InteropServices.DllImport("tbs.dll")]
+    [System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
     private static extern uint Tbsi_GetDeviceInfo(uint size, byte[] info);
 
     /// <summary>True when Windows sees a TPM 2.0, false when it sees none or an older one; null when it can't tell. No admin needed.</summary>

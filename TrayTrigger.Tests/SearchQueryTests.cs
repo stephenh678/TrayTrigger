@@ -49,6 +49,20 @@ public class SearchQueryTests
         Assert.Contains("Ōkami HD", Find("i"));
     }
 
+    /// <summary>A run-together word is whole words of one field, never the end of one and the start of the next.</summary>
+    [Fact]
+    public void ARunTogetherWord_StartsAtAWord_AndStaysInOneField()
+    {
+        Assert.False(SearchQuery.Parse("tank").Matches("Control Resonant", [@"D:\Control Resonant\AnkerGames"]));
+        Assert.False(SearchQuery.Parse("tank").Matches("Control Resonant Anker", []));
+        Assert.False(SearchQuery.Parse("rpgs").Matches("Game", ["RPG", "Single-player"]));
+        Assert.False(SearchQuery.Parse("them").Matches("Game", ["put the mod in the folder"]));
+        // Still found: typed only so far in a name, three words, and whole words in another field.
+        Assert.True(SearchQuery.Parse("spiderm").Matches("Marvel's Spider-Man", []));
+        Assert.True(SearchQuery.Parse("reddeadredemption").Matches("Red Dead Redemption 2", []));
+        Assert.True(SearchQuery.Parse("singleplayer").Matches("Game", ["Single-player"]));
+    }
+
     [Fact]
     public void TheFilters_ReadTheSameWords()
     {

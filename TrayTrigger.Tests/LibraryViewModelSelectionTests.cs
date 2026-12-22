@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows.Input;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 using TrayTrigger.ViewModels;
@@ -295,4 +296,119 @@ public class LibraryViewModelSelectionTests : IDisposable
         Assert.Equal(2, library.SelectedCount);
         Assert.False(library.IsUndoToastVisible);
     });
+
+    /// <summary>Showcase's strip: Ctrl and Shift+click select and leave the banner's game; a plain click is left to pick a game.</summary>
+    [Fact]
+    public void Showcase_CtrlAndShiftClickSelect_AndTheBannerKeepsItsGame() => StaThread.Run(() =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo", "Charlie", "Delta");
+        library.Showcase.Current = Card(library, "Bravo");
+
+        Assert.False(library.SelectFromShowcase(Card(library, "Alpha"), ModifierKeys.None));
+        Assert.False(library.HasSelection);
+
+        // Nothing Ctrl+clicked yet: from the game the banner is for.
+        Assert.True(library.SelectFromShowcase(Card(library, "Delta"), ModifierKeys.Shift));
+        Assert.Equal(["Bravo", "Charlie", "Delta"], library.Games.Where(c => c.IsSelected).Select(c => c.Name));
+        Assert.True(library.SelectFromShowcase(Card(library, "Charlie"), ModifierKeys.Control));
+        Assert.Equal(["Bravo", "Delta"], library.Games.Where(c => c.IsSelected).Select(c => c.Name));
+        Assert.Equal("Bravo", library.Showcase.Current?.Name);
+        library.ClearSelection();
+        library.SelectFromShowcase(Card(library, "Alpha"), ModifierKeys.Control);
+        Assert.Equal("1 game selected", library.SelectionSummary);
+
+        // The banner's Play plays its game, dropping the selection a card wouldn't launch against.
+        library.Showcase.Playing!();
+        Assert.False(library.HasSelection);
+    });
+
+    [Fact]
+    public void BatchCopySettings_CopiesToTheRest_WithOneUndo() => StartupSmokeTests.WithAppResources(app =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo", "Charlie");
+        var (alpha, bravo, charlie) = (Card(library, "Alpha").Game, Card(library, "Bravo").Game, Card(library, "Charlie").Game);
+        alpha.PerformanceProfile = PerformanceProfileMode.Aggressive;
+        alpha.Hdr = HdrMode.On;
+        bravo.Hdr = HdrMode.Off;
+        library.SelectAllVisible();
+        var dialogs = new FakeDialogHost { CopySettingsAnswer = true, InCopySettings = box => box.Selected = box.Games.Single(g => g.Game == alpha) };
+        using var _ = DialogHost.Use(dialogs);
+
+        library.BatchCopySettingsCommand.Execute(null);
+
+        Assert.Equal("Copy Settings to 3 Games", dialogs.LastCopySettings!.Title);
+        Assert.All(new[] { alpha, bravo, charlie }, g => Assert.Equal((PerformanceProfileMode.Aggressive, HdrMode.On), (g.PerformanceProfile, g.Hdr)));
+        Assert.Equal("Copied settings from Alpha to 2 games", library.UndoToastMessage);
+        Assert.Equal(3, library.SelectedCount);
+
+        library.UndoRemoveCommand.Execute(null);
+        Assert.Equal((PerformanceProfileMode.Off, HdrMode.Off), (bravo.PerformanceProfile, bravo.Hdr));
+        Assert.Equal(PerformanceProfileMode.Off, charlie.PerformanceProfile);
+        Assert.Equal(PerformanceProfileMode.Aggressive, alpha.PerformanceProfile);
+    });
+
+    [Fact]
+    public void BatchResetSettings_AsksOnce_AndOneUndoPutsAllBack() => StartupSmokeTests.WithAppResources(app =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo", "Charlie");
+        var games = library.Games.Select(c => c.Game).ToList();
+        games[0].RunAsAdmin = true;
+        games[1].Hdr = HdrMode.On;
+        library.SelectAllVisible();
+        using var _ = DialogHost.Use(new FakeDialogHost());
+
+        library.BatchResetSettingsCommand.Execute(null);
+        Assert.False(games[0].RunAsAdmin);
+        Assert.NotEqual(HdrMode.On, games[1].Hdr);
+        Assert.StartsWith("Reset to defaults · ", library.UndoToastMessage);
+
+        library.UndoRemoveCommand.Execute(null);
+        Assert.True(games[0].RunAsAdmin);
+        Assert.Equal(HdrMode.On, games[1].Hdr);
+    });
+
+    /// <summary>A batch change that takes a game out of the view takes it out of the selection, so Remove is only for games on screen.</summary>
+    [Fact]
+    public void AGameABatchChangeFiltersOut_LeavesTheSelection() => StaThread.Run(() =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo", "Charlie");
+        Card(library, "Alpha").Game.IsFavorite = Card(library, "Bravo").Game.IsFavorite = true;
+        library.SelectCategoryTab(LibraryConstants.FavoritesCategory);
+        library.SelectAllVisible();
+        Assert.Equal(2, library.SelectedCount);
+
+        library.BatchFavoriteCommand.Execute(null);
+
+        Assert.Equal(0, library.SelectedCount);
+        Assert.False(library.HasSelection);
+    });
+
+    /// <summary>A batch that changed only one game is undone as it was recorded: one entry, not the game's own set.</summary>
+    [Fact]
+    public void BatchReset_OfOneChangedGame_IsUndoneAsABatch() => StartupSmokeTests.WithAppResources(app =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo");
+        Card(library, "Alpha").Game.PerformanceProfile = PerformanceProfileMode.Aggressive;
+        Card(library, "Bravo").Game.PerformanceProfile = new AppSettings().NewGameProfile;
+        library.SelectAllVisible();
+        using var _ = DialogHost.Use(new FakeDialogHost());
+        library.BatchResetSettingsCommand.Execute(null);
+
+        library.UndoRemoveCommand.Execute(null);
+
+        Assert.Equal(PerformanceProfileMode.Aggressive, Card(library, "Alpha").Game.PerformanceProfile);
+        Assert.Equal("The settings of 1 game are back as they were.", library.StatusMessage);
+    });
+
+    /// <summary>Reset Settings keeps what a start would otherwise act on again: one-time upgrades, prompts seen, and What's New.</summary>
+    [Fact]
+    public void ResetSettings_KeepsEveryOneTimeFlag()
+    {
+        var oneTime = typeof(AppSettings).GetProperties().Select(p => p.Name)
+            .Where(n => n.StartsWith("HasTurnedOn", StringComparison.Ordinal) || n.StartsWith("HasSeen", StringComparison.Ordinal)
+                || n.StartsWith("WhatsNew", StringComparison.Ordinal) || n.StartsWith("AutoBackupAttempt", StringComparison.Ordinal)
+                || n.EndsWith("PanelWidth", StringComparison.Ordinal)).ToList();
+        Assert.Contains("HasTurnedOnSmartSearchFor230", oneTime);
+        Assert.Subset(SettingsViewModel.KeptByReset, oneTime.ToHashSet());
+    }
 }

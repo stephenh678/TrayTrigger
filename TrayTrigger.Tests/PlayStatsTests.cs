@@ -382,6 +382,22 @@ public class PlayStatsTests : IDisposable
     }
 
     [Fact]
+    public void TheWindowsSearch_LeavesHiddenGamesOutOfPlayStatsToo()
+    {
+        var log = new PlaySessionLog(_dir);
+        var end = new DateTime(2026, 11, 30, 20, 0, 0, DateTimeKind.Utc);
+        log.Record("elden", "Elden Ring", end.AddMinutes(-60), end, 60);
+        log.Record("hades", "Hades", end.AddMinutes(-60), end, 60);
+        log.Record("gone", "Removed Game", end.AddMinutes(-60), end, 60);
+        GameCardViewModel Card(string id, string name, bool hidden) => new(
+            new GameEntry { Id = id, Name = name, IsHidden = hidden, CumulativePlaytimeMinutes = 60 }, _ => { }, _ => { }, _ => { }, deferHeavyInit: true);
+        var cards = new[] { Card("elden", "Elden Ring", false), Card("hades", "Hades", true) };
+        var vm = new PlayStatsViewModel(log, () => cards, _ => { }, () => end);
+
+        Assert.Equal(["elden", "gone"], vm.GamesWithPlay.Select(g => g.GameId).Order());
+    }
+
+    [Fact]
     public void TheLog_KeepsSessionsAcrossARestart()
     {
         var end = new DateTime(2026, 11, 30, 20, 0, 0, DateTimeKind.Utc);

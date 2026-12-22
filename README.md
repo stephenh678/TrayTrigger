@@ -73,7 +73,7 @@ Start with the one thing you change by hand before every session.
 | Play on an HDR or OLED display | Turns HDR on for the game that does it well and off for the one that doesn't. No more Win+Alt+B. [HDR per game](https://stephenh678.github.io/TrayTrigger/#performance) |
 | Sim race or fly | Starts SimHub, CrewChief or TrackIR with the game and closes them when you're done. [Companion apps](https://stephenh678.github.io/TrayTrigger/#sim-racing) |
 | Want a feature that isn't there | Runs your own PowerShell before and after any game, and says what it did. [Your scripts](https://stephenh678.github.io/TrayTrigger/#scripts) |
-| Chase stutter | Runs the usual checklist in one click, and shows every tweak's real state. [Stutter Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
+| Chase stutter | Runs the usual checklist in one click, checks that your PC is set up right for games, and shows every tweak's real state. [Stutter Check and Gaming Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
 | Play from the couch | Picks and starts games and apps with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. [Fullscreen mode](https://stephenh678.github.io/TrayTrigger/#couch) |
 
 ---
@@ -124,7 +124,7 @@ Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a
 
 ### Also in the box
 
-Search everything with Ctrl+K (or Smart Search, on by default, which also answers questions and changes settings in your own words, on your PC), a note and a journal on each game, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Search everything with Ctrl+K (or Smart Search, on by default, which also answers questions and changes settings in your own words, on your PC), a note and a journal on each game, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing (or one game's settings copied to many), an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 

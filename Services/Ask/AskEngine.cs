@@ -102,7 +102,11 @@ internal sealed class AskEngine
     /// Builds the commands again from what the host lists now: the settings a page shows once it is laid out,
     /// tools added, Tools switched on or off. Context, undo and learning are kept.
     /// </summary>
-    public void Reload() => _commands = (_given ?? AskCatalogue.All(_host, this)).ToList();
+    public void Reload()
+    {
+        _commands = (_given ?? AskCatalogue.All(_host, this)).ToList();
+        _commandWords = null;
+    }
 
     /// <summary>The matching model's nearest phrases, while it is loaded; null otherwise.</summary>
     public Func<string, IReadOnlyList<(string Phrase, double Similarity)>>? Nearest { get; set; }
@@ -408,11 +412,6 @@ internal sealed class AskEngine
     }
 
     /// <summary>
-    /// Finds the best name in the words no keyword took: each run of free words is tried whole, then its
-    /// shorter starts and ends. A tie keeps every tied name so the command can ask "Did you mean…?".
-    /// </summary>
-    /// <param name="typed">The words each folded word was typed as (<see cref="AskText.FoldWithSource"/>): names are matched on these.</param>
-    /// <summary>
     /// The words with any game named in full (two words or more) blanked, kept in place: "how long devil may cry 5" has
     /// no month in it, and "sun haven" no Sunday.
     /// </summary>
@@ -436,6 +435,11 @@ internal sealed class AskEngine
         return blanked ?? folded;
     }
 
+    /// <summary>
+    /// Finds the best name in the words no keyword took: each run of free words is tried whole, then its
+    /// shorter starts and ends. A tie keeps every tied name so the command can ask "Did you mean…?".
+    /// </summary>
+    /// <param name="typed">The words each folded word was typed as (<see cref="AskText.FoldWithSource"/>): names are matched on these.</param>
     private static void ReadName(List<string> folded, List<string> typed, bool[] used, bool partial, Dictionary<string, List<AskNameMatch>> cache,
         string kind, IEnumerable<AskNamed> items, Action<List<string>> found)
     {
@@ -478,19 +482,26 @@ internal sealed class AskEngine
     /// <summary>Words in many game and tool names that, without another word of the name, name none of them.</summary>
     private static readonly HashSet<string> NameFillers = new(StringComparer.Ordinal) { "game", "games", "launcher", "app", "apps", "client", "store" };
 
-    private static bool Hit(string[] words, string w, bool typing)
+    private bool Hit(string[] words, string w, bool typing)
     {
         foreach (string k in words)
         {
             if (k == w) return true;
-            // "on" and "off" are whole words, never the start of one ("off" is not "official" in "search official titles off").
-            if (typing && w.Length >= 2 && w is not "on" and not "off" && k.StartsWith(w, StringComparison.Ordinal)) return true;
+            // "on" and "off" are whole words, never the start of one ("off" is not "official" in "search official titles off"),
+            // and so is "game" ("close game" is not the start of "gamepad").
+            if (typing && w.Length >= 2 && w is not "on" and not "off" and not "game" && k.StartsWith(w, StringComparison.Ordinal)) return true;
             // A shortened word ("favor" for favorite), but not one word of a joined pair ("close" is not "closelauncher").
-            // A slip of one letter, but not in the first: "touch" is its own word, not "couch".
-            if (w.Length >= 5 && k.Length >= 5 && ((k.StartsWith(w, StringComparison.Ordinal) && w.Length * 5 >= k.Length * 3) || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1))) return true;
+            // A slip of one letter, but not in the first ("touch" is its own word, not "couch"), nor in a word another command
+            // has ("drives" is not a slip of "driver"), but for one more "s".
+            if (w.Length >= 5 && k.Length >= 5 && ((k.StartsWith(w, StringComparison.Ordinal) && w.Length * 5 >= k.Length * 3)
+                || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1 && (w == k + "s" || !CommandWords.Contains(w))))) return true;
         }
         return false;
     }
+
+    /// <summary>Every command's own words.</summary>
+    private HashSet<string> CommandWords => _commandWords ??= _commands.SelectMany(c => c.Words).ToHashSet(StringComparer.Ordinal);
+    private HashSet<string>? _commandWords;
 
     private static string? ValueOf(string[] values, string w, bool typing)
     {
@@ -626,30 +637,84 @@ internal sealed class AskEngine
         {
             var reply = AskReply.Smart("Done: " + title);
             var undos = new List<Action>();
-            foreach (var step in steps)
+            for (int i = 0; i < steps.Count; i++)
             {
-                AskReply r;
-                // A step that fails stops the rest; what was done before it keeps its Undo.
-                try { r = step.Run!(); }
-                catch (Exception ex)
+                if (Start(i) is not { } r) return Finish();
+                if (r.Then == null)
                 {
-                    LoggingService.Error("Ask", $"A step failed: {ex.Message}", ex);
-                    reply.Title = "Stopped at: " + step.Title;
-                    reply.TitleTone = AskTone.Warn;
-                    reply.Line("That step didn't work, so the rest didn't run. The log has the details.", AskTone.Warn);
-                    break;
+                    if (!Add(i, r)) return Finish();
+                    continue;
                 }
+                // A step that takes a while (a System tweak, the DLSS Override): the steps after it wait for it, in order.
+                int at = i;
+                var waiting = AskReply.Status("Working on: " + title);
+                waiting.Subject = r.Subject ?? steps[at].Subject;
+                waiting.Then = async () =>
+                {
+                    AskReply? next = r;
+                    for (int n = at; n < steps.Count; n++)
+                    {
+                        if (n > at) next = Start(n);
+                        if (next == null || !Add(n, await Settled(n, next))) break;
+                    }
+                    return Finish();
+                };
+                return waiting;
+            }
+            return Finish();
+
+            // A step that fails stops the rest; what was done before it keeps its Undo.
+            AskReply? Start(int i)
+            {
+                try { return steps[i].Run!(); }
+                catch (Exception ex) { Stopped(i, ex); return null; }
+            }
+
+            async System.Threading.Tasks.Task<AskReply?> Settled(int i, AskReply r)
+            {
+                try
+                {
+                    while (r.Then is { } then)
+                    {
+                        if (await then() is not { } later) break;
+                        r = later;
+                    }
+                    return r;
+                }
+                catch (Exception ex) { Stopped(i, ex); return null; }
+            }
+
+            void Stopped(int i, Exception? ex)
+            {
+                if (ex != null) LoggingService.Error("Ask", $"A step failed: {ex.Message}", ex);
+                reply.Title = "Stopped at: " + steps[i].Title;
+                reply.TitleTone = AskTone.Warn;
+                reply.Line(ex != null ? "That step didn't work, so the rest didn't run. The log has the details."
+                    : i < steps.Count - 1 ? "That step didn't work, so the rest didn't run." : "That step didn't work.", AskTone.Warn);
+            }
+
+            bool Add(int i, AskReply? r)
+            {
+                if (r == null) return false;
                 reply.Line(r.Title, r.TitleTone);
                 if (r.Undo != null) undos.Add(r.Undo);
                 reply.ClosePanel |= r.ClosePanel;
                 reply.Subject = r.Subject ?? reply.Subject;
+                if (!r.Failed) return true;
+                foreach (var line in r.Lines.Where(l => l.Tone == AskTone.Warn).ToList()) reply.Line(line.Text, line.Tone);
+                Stopped(i, null);
+                return false;
             }
-            if (undos.Count > 0)
+
+            AskReply Finish()
             {
-                reply.Undo = () => { for (int i = undos.Count - 1; i >= 0; i--) undos[i](); };
-                reply.UndoText = title;
+                if (undos.Count > 0)
+                {
+                    reply.Undo = () => { for (int i = undos.Count - 1; i >= 0; i--) undos[i](); };
+                    reply.UndoText = title;
+                }
+                return reply;
             }
-            return reply;
         }
         return new AskItem
         {

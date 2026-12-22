@@ -29,12 +29,13 @@ public partial class App
     {
         _skipSettingsSaveOnExit = true;
         static T Find<T>(Window w, Func<T, bool>? match = null) where T : DependencyObject =>
-            FindVisualChild<T>(w, match ?? (_ => true)) ?? throw new Exception($"No {typeof(T).Name} in {w.GetType().Name}");
+            // Only what is on screen: Game Details holds its other tabs' boxes too, hidden.
+            FindVisualChild<T>(w, v => (v is not UIElement { IsVisible: false }) && (match == null || match(v))) ?? throw new Exception($"No {typeof(T).Name} in {w.GetType().Name}");
         static Button ButtonNamed(Window w, string content) => Find<Button>(w, b => (b.Content as string)?.Replace("_", "") == content);
 
         GameEntry SampleGame() => new() { Name = "Key Test Game", Category = "Action" };
         var categories = new[] { "Action", "RPG" };
-        // Game Details on its Settings tab, as Edit opens it: the cases focus the name box, the category list and the hotkey box.
+        // Game Details on its Settings tab, as Edit opens it: the cases focus the name box, and the hotkey box in its Launch section.
         GameDetailsDialog NewGameEdit() => NewEditGameWindow(SampleGame());
         var tool = new ToolEntry { Name = "Key Test Tool", Category = "Mods", TargetPath = @"C:\Tools\missing.exe" };
         ThemeEditDialog NewThemeEdit() => new(new TrayTrigger.ViewModels.ThemeEditorViewModel(
@@ -48,16 +49,14 @@ public partial class App
             new("QuickInputDialog", "text box", "Esc", () => new QuickInputDialog("Rename", "Rename", "Name", "abc"), w => Find<TextBox>(w), new[] { Key.Escape }),
             new("QuickInputDialog", "text box", "Enter", () => new QuickInputDialog("Rename", "Rename", "Name", "abc"), w => Find<TextBox>(w), new[] { Key.Enter }),
             new("Game Details Settings, no changes", "text box", "Esc", NewGameEdit, w => Find<TextBox>(w), new[] { Key.Escape }),
-            new("Game Details Settings, no changes", "button", "Esc", NewGameEdit, w => ButtonNamed(w, "Cancel"), new[] { Key.Escape }),
+            new("Game Details Settings, no changes", "button", "Esc", NewGameEdit, w => Find<Button>(w, b => b.IsVisible && b.Focusable), new[] { Key.Escape }),
             new("Game Details Settings, name edited", "text box", "Esc, then Esc on the prompt", NewGameEdit, w => Find<TextBox>(w), new[] { Key.Escape },
                 w => Find<TextBox>(w).Text = "Edited name"),
             new("Game Details Settings, name edited", "text box", "Enter", NewGameEdit, w => Find<TextBox>(w), new[] { Key.Enter },
                 w => Find<TextBox>(w).Text = "Edited name"),
-            new("Game Details Settings, category drop-down open", "combo box", "Enter", NewGameEdit,
-                w => Find<ComboBox>(w, c => c.IsEditable), new[] { Key.Enter }, w => Find<ComboBox>(w, c => c.IsEditable).IsDropDownOpen = true),
-            new("Game Details Settings, hotkey recording", "hotkey box", "Esc", NewGameEdit,
+            new("Game Details Settings, hotkey recording", "hotkey box", "Esc", () => NewEditGameWindow(SampleGame(), GameEditSection.Launch),
                 w => Find<HotkeyRecorderBox>(w), new[] { Key.Escape }),
-            new("Game Details Settings, hotkey recording", "hotkey box", "Enter", NewGameEdit,
+            new("Game Details Settings, hotkey recording", "hotkey box", "Enter", () => NewEditGameWindow(SampleGame(), GameEditSection.Launch),
                 w => Find<HotkeyRecorderBox>(w), new[] { Key.Enter }),
             new("ToolEditDialog, no changes", "text box", "Esc", () => new ToolEditDialog(tool, categories, _iconExtractorService), w => Find<TextBox>(w), new[] { Key.Escape }),
             new("ToolEditDialog, name edited", "text box", "Esc, then Esc on the prompt", () => new ToolEditDialog(tool, categories, _iconExtractorService), w => Find<TextBox>(w), new[] { Key.Escape },
@@ -122,8 +121,19 @@ public partial class App
             if (step == 1)
             {
                 dialog.Activate();
-                c.Prepare?.Invoke(dialog);
-                var element = c.Focus(dialog);
+                IInputElement? element;
+                try
+                {
+                    c.Prepare?.Invoke(dialog);
+                    element = c.Focus(dialog);
+                }
+                catch (Exception ex)
+                {
+                    // Thrown out of the tick it would leave the dialog open with nobody to close it, and the run would never end.
+                    notes += $"ERROR: {ex.Message}. ";
+                    keyIndex = c.Send.Length;
+                    return;
+                }
                 if (element != null) Keyboard.Focus(element);
                 if (element is HotkeyRecorderBox && !((UIElement)element).IsKeyboardFocusWithin) notes += "(recorder did not take focus) ";
                 if (c.Prepare != null && element is ComboBox combo) combo.IsDropDownOpen = true;
@@ -153,6 +163,7 @@ public partial class App
                 // Game Details and Edit Tool ask before they close over open edits, and nobody is here to answer: throw them away first.
                 if (dialog is GameDetailsDialog details) details.EditViewModel?.CancelCommand.Execute(null);
                 else if (dialog is ToolEditDialog toolEdit) toolEdit.DiscardEdits();
+                else if (dialog is ThemeEditDialog themeEdit) themeEdit.DiscardEdits();
                 dialog.Close();
             }
         };

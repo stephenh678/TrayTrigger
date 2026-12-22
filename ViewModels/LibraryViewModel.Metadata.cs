@@ -403,12 +403,6 @@ public partial class LibraryViewModel
     }
 
     /// <summary>
-    /// RAWG enrichment for an entry with no Steam App ID: resolves (and remembers) the RAWG
-    /// match, and fills the category from RAWG's primary genre under the same
-    /// "auto-categorize" setting and Uncategorized-only rule as Steam. A no-op unless RAWG is
-    /// enabled with a key. Returns RAWG's canonical title for the poster search, or null.
-    /// </summary>
-    /// <summary>
     /// Settings' Refresh All Game Info, for one game: fresh Steam details (or RAWG's, for a game Steam doesn't list),
     /// the automatic category for a game still without one, and every store genre with that setting on. Its posters,
     /// banner and icon are never touched, and a category the player chose stays. True when the store answered.
@@ -467,6 +461,12 @@ public partial class LibraryViewModel
         LibraryConstants.SetCategories(entry, current.Concat(genresToAdd));
     }
 
+    /// <summary>
+    /// RAWG enrichment for an entry with no Steam App ID: resolves (and remembers) the RAWG
+    /// match, and fills the category from RAWG's primary genre under the same
+    /// "auto-categorize" setting and Uncategorized-only rule as Steam. A no-op unless RAWG is
+    /// enabled with a key. Returns RAWG's canonical title for the poster search, or null.
+    /// </summary>
     private async Task<string?> TryEnrichFromRawgAsync(GameEntry entry, bool forceRefresh = false)
     {
         string? key = _getRawgApiKeyOrNull();

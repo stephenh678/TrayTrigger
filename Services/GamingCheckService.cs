@@ -153,14 +153,14 @@ public static class GamingCheckService
             StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Display Settings", "ms-settings:display-advanced"));
     }
 
-    /// <summary>Under 10 % or 20 GB free on a drive that holds games or Windows: shader caches, the pagefile and patches all need room.</summary>
+    /// <summary>Little room (<see cref="DriveStorageInfo.IsNearlyFull"/>) on a drive that holds games or Windows: shader caches, the pagefile and patches all need room.</summary>
     private static void DriveSpace(GamingCheckInputs inputs, List<StutterCheckItem> items)
     {
         var drives = inputs.Hardware?.Drives.Where(d => d.TotalGigabytes > 0).ToList();
         if (drives == null || drives.Count == 0) return;
         var matters = drives.Where(d => d.GameCount > 0 || d.DriveLetter.Equals(inputs.WindowsDriveLetter, StringComparison.OrdinalIgnoreCase)).ToList();
         if (matters.Count == 0) return;
-        var full = matters.Where(IsNearlyFull).ToList();
+        var full = matters.Where(d => d.IsNearlyFull).ToList();
         if (full.Count == 0)
         {
             items.Add(new("drive_space", matters.Count == 1 ? $"{matters[0].DriveLetter} has room to spare" : "Every game and Windows drive has room to spare", "", StutterVerdict.Fine));
@@ -321,12 +321,12 @@ public static class GamingCheckService
         var drive = hardware.Drives.FirstOrDefault(d => d.DriveLetter.Equals(letter, StringComparison.OrdinalIgnoreCase));
         if (drive == null || drive.TotalGigabytes <= 0) return null;
         bool hdd = drive.MediaTypeDisplay == "HDD";
-        string kind = hdd ? "hard drive" : drive.MediaTypeDisplay == "SSD" ? "SSD" : "";
+        string kind = hdd ? "hard drive" : drive.MediaTypeDisplay;
         string facts = string.Join(" · ", new[] { drive.DriveLetter, kind, $"{SystemRequirements.FormatGb(drive.FreeGigabytes)} free" }.Where(p => p.Length > 0));
 
         var problems = new List<string>();
         if (hdd && !off.Contains("hdd_games")) problems.Add("Installed on a hard drive");
-        if (!off.Contains("drive_space") && IsNearlyFull(drive)) problems.Add($"{drive.DriveLetter} is nearly full");
+        if (!off.Contains("drive_space") && drive.IsNearlyFull) problems.Add($"{drive.DriveLetter} is nearly full");
         if (!off.Contains("drive_health") && inputs.DriveHealth?.FirstOrDefault(h => h.Letters.Contains(drive.DriveLetter, StringComparer.OrdinalIgnoreCase)) is { IsHealthy: false })
             problems.Add($"Windows says {drive.DriveLetter} may be failing");
         if (!off.Contains("hardware_errors") && inputs.HardwareErrors?.FirstOrDefault(e => e.Kind == HardwareErrorKind.Disk) is { } disk
@@ -334,9 +334,6 @@ public static class GamingCheckService
             problems.Add($"{drive.DriveLetter} logged {count} drive errors this week");
         return new GameDriveState(drive.DriveLetter, facts, problems);
     }
-
-    /// <summary>Under 20 GB or 10 % free: the drive-space check's rule.</summary>
-    internal static bool IsNearlyFull(DriveStorageInfo d) => d.FreeGigabytes < 20 || d.FreeGigabytes / d.TotalGigabytes < 0.10;
 
     /// <summary>The 13th and 14th-gen desktop chips Intel named: every i7 and i9 but the 35 W T ones, and the i5 K parts.</summary>
     private static readonly Regex UnstableIntel = new(@"\bi(?:[79]-1[34]\d{3}(?:KF|KS|K|F)?|5-1[34]600(?:KF|K))(?![A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

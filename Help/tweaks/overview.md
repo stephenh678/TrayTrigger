@@ -38,7 +38,7 @@ A tweak that changes a setting for the whole PC, rather than only for your Windo
 
 ## Why some tweaks name NVIDIA
 
-Most tweaks are Windows settings and work the same on any PC. A few change NVIDIA's driver settings, which NVIDIA's driver lets an app set for each game: NVIDIA: Prefer Maximum Performance, Resizable BAR, NVIDIA Shader Cache: Unlimited and DLSS Override. TrayTrigger doesn't change AMD or Intel graphics driver settings, so those few are NVIDIA only. For processors, the Checks tab looks at both makers: Stutter Check at AMD's V-Cache optimizer, and Gaming Check at Intel's Application Optimization (APO).
+Most tweaks are Windows settings and work the same on any PC. A few change NVIDIA's driver settings, which NVIDIA's driver lets an app set for each game: NVIDIA: Prefer Maximum Performance, Resizable BAR, NVIDIA Shader Cache: Unlimited and DLSS Override. TrayTrigger doesn't change AMD or Intel graphics driver settings, so those few are NVIDIA only. For processors, the PC Checks tab looks at both makers: Stutter Check at AMD's V-Cache optimizer, and Gaming Check at Intel's Application Optimization (APO).
 
 ## Permanent tweaks versus Performance Profiles
 
