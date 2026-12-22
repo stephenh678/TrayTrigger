@@ -413,8 +413,9 @@ edit the optimized profile
 [> open system › performance tweaks]
 show the windows tweaks
 
-[> open system › stutter check]
-stutter check page
+[> open system › pc checks]
+show the pc checks
+checks tab
 
 [> open activity & history › problems]
 show problems

@@ -687,13 +687,14 @@
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="Applies to game-supported DLSS features: Super Resolution, Ray Reconstruction, and Frame Generation." Margin="24,2,0,0"/>
 
                                 <!-- The one other thing the override writes: NVIDIA's recommended preset, or
-                                     nothing so the game picks its own. The same two names DLSS Swapper uses. -->
+                                     nothing so the game picks its own. The same two names DLSS Swapper uses.
+                                     Greyed out while the override is off, when nothing is written. -->
                                 <StackPanel Margin="24,10,0,0"
                                             Visibility="{Binding Dlss.CanEnable, Converter={StaticResource BoolToVis}}">
                                     <TextBlock Style="{StaticResource StrongText}" Text="Preset" Margin="0,0,0,4"/>
                                     <ComboBox AutomationProperties.Name="DLSS preset" ItemsSource="{Binding Dlss.PresetOptions}"
                                               SelectedValue="{Binding Dlss.SelectedPreset}" SelectedValuePath="Value" DisplayMemberPath="Label"
-                                              IsEnabled="{Binding Dlss.IsNotBusy}"
+                                              IsEnabled="{Binding Dlss.CanChoosePreset}"
                                               Style="{StaticResource ModernComboBox}" HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,4"/>
                                     <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Dlss.PresetHint}"/>
                                 </StackPanel>
@@ -702,7 +703,7 @@
                                      game has been played, which is the only time it can be known; left
                                      out for a game with no DLSS, where there is nothing to load. -->
                                 <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Dlss.LastRunLine}" Margin="24,8,0,0"
-                                           Visibility="{Binding Dlss.CanEnable, Converter={StaticResource BoolToVis}}"/>
+                                           Visibility="{Binding Dlss.ShowLastRun, Converter={StaticResource BoolToVis}}"/>
 
                                 <!-- Only when a change did not work. When it works, the switch says so. -->
                                 <views:NoteBar Kind="Warning" Text="{Binding Dlss.Status}" Margin="0,10,0,0"
@@ -848,6 +849,7 @@
                                     <CheckBox Content="Enable scripts (every game, at once)" IsChecked="{Binding ScriptsEnabled}" Margin="0,6,0,0"
                                               Style="{StaticResource ModernCheckBox}"
                                               AutomationProperties.Name="Enable scripts"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes." Margin="24,3,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -990,7 +992,7 @@
                                 <Run Text=" are turned off, so your own script can't run before this game starts or after it exits."/>
                                 <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="scripts/overview">Script guide &amp; examples</Hyperlink>
                             </TextBlock>
-                            <CheckBox Content="Enable scripts" IsChecked="{Binding ScriptsEnabled}" Margin="0,8,0,0"
+                            <CheckBox Content="Enable scripts (every game, at once)" IsChecked="{Binding ScriptsEnabled}" Margin="0,8,0,0"
                                       Style="{StaticResource ModernCheckBox}"
                                       AutomationProperties.Name="Enable scripts"/>
                             <TextBlock Style="{StaticResource HintText}" Text="The same switch as Settings › Launching: one setting for every game, and it takes effect at once, even if you cancel your changes." Margin="24,3,0,0"/>

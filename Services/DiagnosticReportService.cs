@@ -37,6 +37,7 @@ public static class DiagnosticReportService
         public IReadOnlyList<string>? AppliedTweaks { get; init; }
         /// <summary>The last Stutter Check's lines (System page); null when none has been run this session.</summary>
         public IReadOnlyList<string>? StutterCheck { get; init; }
+        public IReadOnlyList<string>? GamingCheck { get; init; }
         public string? TrayPromotionStatus { get; init; }
         public string DataDirectory { get; init; } = string.Empty;
         public string CacheDirectory { get; init; } = string.Empty;
@@ -289,10 +290,11 @@ public static class DiagnosticReportService
             sb.AppendLine($"- Applied system tweaks ({inputs.AppliedTweaks.Count}): {string.Join(", ", inputs.AppliedTweaks)}");
         }
 
-        if (inputs.StutterCheck is { Count: > 0 } stutter)
+        foreach (var check in new[] { inputs.StutterCheck, inputs.GamingCheck })
         {
-            sb.AppendLine($"- {stutter[0]}");
-            foreach (var line in stutter.Skip(1))
+            if (check is not { Count: > 0 }) continue;
+            sb.AppendLine($"- {check[0]}");
+            foreach (var line in check.Skip(1))
             {
                 sb.AppendLine($"  - {line}");
             }

@@ -15,13 +15,36 @@ internal static partial class AskCatalogue
     /// <param name="Also">Words this problem reads beyond those all problems read ("during fullscreen" for notifications).</param>
     private sealed record Problem(string Id, string[] Words, string Title, Func<AskParse, AskGame?, AskReply> Reply, string[]? Also = null);
 
+    /// <summary>How many of a check's findings an answer names before "and 2 more".</summary>
+    private const int FindingsShown = 3;
+
+    /// <summary>
+    /// The last run of a check, quoted in an answer: what it found that needs a look or TrayTrigger can fix, or that it
+    /// found nothing. False when it hasn't run, so the answer says what it would do instead.
+    /// </summary>
+    private static bool QuoteCheck(AskReply r, StutterCheckReport? report, DateTime now, string what, string? alsoFound, bool retitle = true)
+    {
+        if (report == null) return false;
+        var found = PcChecksState.Problems(report);
+        string when = report.RanAt.Date == now.Date ? $"today at {report.RanAt:t}" : $"on {report.RanAt:d}";
+        if (retitle)
+            r.Title = found.Count == 0 ? $"{report.Name} found nothing {what}" : $"{report.Name} found {EnglishText.Count(found.Count, "thing")} {what}";
+        else
+            r.Line(found.Count == 0 ? $"{report.Name} found nothing {what}." : $"{report.Name} found {EnglishText.Count(found.Count, "thing")} {what}:");
+        foreach (var item in found.Take(FindingsShown)) r.Line(item.Title, AskTone.Warn);
+        r.More(found.Count, FindingsShown);
+        if (alsoFound != null) r.Line(alsoFound);
+        r.Line($"Checked {when}.", AskTone.Muted);
+        return true;
+    }
+
     private static IEnumerable<AskCommand> Problems()
     {
         Problem[] problems =
         [
             new("stutter", ["stutter", "stutters", "smooth", "microstutter", "freezes", "hitch"], "stutters", (p, g) =>
             {
-                var r = AskReply.Page("System › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "tab.system.StutterCheck"));
+                var r = AskReply.Page("System › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "card.Stutter Check"));
                 if (g != null)
                 {
                     r.Fact("Profile", g.Entry.PerformanceProfile.ToString()).Fact("CPU cores", CoresLabel(g.Entry.CpuAffinity));
@@ -30,8 +53,9 @@ internal static partial class AskCatalogue
                 // A hitch the first time something loads is the shader cache's, which Stutter Check checks: say so.
                 if (p.Words.Any(w => w is "first" or "load" or "loads" or "loading"))
                     r.Line("A hitch the first time a level or effect loads is often the game compiling shaders. Stutter Check also checks that the shader caches are kept, so it happens only once.");
-                r.Line("It looks at this PC and points at what it finds.");
-                r.Button("Run Stutter Check", () => { p.Host.RunStutterCheck(); return AskReply.Status("Stutter Check is running").Also(x => x.ClosePanel = true); });
+                if (!QuoteCheck(r, p.Host.LastStutterCheck, p.Host.NowLocal, "that can cause stutter", GamingCheckService.FeelsLikeStutter(p.Host.LastGamingCheck?.Items ?? [])))
+                    r.Line("It looks at this PC and points at what it finds.");
+                r.Button(p.Host.LastStutterCheck != null ? "Run Again" : "Run Stutter Check", () => { p.Host.RunStutterCheck(); return AskReply.Status("Stutter Check is running").Also(x => x.ClosePanel = true); });
                 if (g != null) r.AlsoOffer(g.Name + "'s profile", "setting", () => { p.Host.EditGame(g, "Performance"); return null; });
                 HelpAt(r, p.Host, "tweaks/stutter_check");
                 return r;
@@ -112,7 +136,8 @@ internal static partial class AskCatalogue
                     : AskReply.Page("System › Performance Profiles", "A profile removes common slowdowns from Windows").Open(GoTo(p.Host, "tab.system.GameProfiles"));
                 if (g != null) r.Fact("Profile", g.Entry.PerformanceProfile.ToString()).Fact("CPU cores", CoresLabel(g.Entry.CpuAffinity));
                 r.Line("So do the System tweaks. How much they help depends on the game and the PC, so TrayTrigger makes no promise of frames.", AskTone.Muted);
-                r.Button("Run Stutter Check", () => { p.Host.RunStutterCheck(); return AskReply.Status("Stutter Check is running").Also(x => x.ClosePanel = true); });
+                QuoteCheck(r, p.Host.LastGamingCheck, p.Host.NowLocal, "to look at", null, retitle: false);
+                r.Button(p.Host.LastGamingCheck != null ? "Run Gaming Check Again" : "Run Gaming Check", () => { p.Host.RunGamingCheck(); return AskReply.Status("Gaming Check is running").Also(x => x.ClosePanel = true); });
                 HelpAt(r, p.Host, "profiles/overview");
                 return r;
             }),

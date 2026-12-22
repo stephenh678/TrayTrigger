@@ -163,6 +163,8 @@ public partial class LibraryViewModel : StatusPageViewModel
     public event Action<string>? RequestShowActivity;
     /// <summary>Game Details asked for Play Stats on this game (its id).</summary>
     public event Action<string>? RequestShowPlayStats;
+    /// <summary>Game Details' Open PC Checks: the System page's PC Checks tab.</summary>
+    public event Action? RequestShowPcChecks;
     /// <summary>Whether Play Stats has a page to show (a session recorded); without one, Game Details offers no way there.</summary>
     public Func<bool>? PlayStatsHasSessions { get; set; }
     public event Action<GameCardViewModel>? RequestQuickRename;
@@ -624,7 +626,9 @@ public partial class LibraryViewModel : StatusPageViewModel
             onToggleDlssOverride: card => ToggleDlssOverrideAsync(card).LogFailures("Library"),
             onLaunchWithoutChanges: card => { if (!HasSelection) LaunchGame(card, withoutChanges: true); },
             onCreateShortcut: CreateGameShortcut,
-            onChangeCollections: card => RequestCollections?.Invoke(new List<GameCardViewModel> { card })
+            onChangeCollections: card => RequestCollections?.Invoke(new List<GameCardViewModel> { card }),
+            onCopySettings: CopySettingsInto,
+            onResetSettings: ResetSettingsOf
         );
         // Sessions outlive library reloads (a rescan while a game is running), so a fresh card
         // must pick up the live state rather than wait for the next SessionStarted event.
@@ -812,6 +816,7 @@ public partial class LibraryViewModel : StatusPageViewModel
         bool requestedForceClose = false;
         bool requestedActivity = false;
         bool requestedPlayStats = false;
+        bool requestedPcChecks = false;
 
         var vm = new GameDetailsViewModel(
             card.Game,
@@ -834,11 +839,14 @@ public partial class LibraryViewModel : StatusPageViewModel
                 // Save has written onto the game: the page stays open, and the library and its card follow at once.
                 _ => GameEdited?.Invoke(card),
                 () => _settings.EnableGameScripts,
-                () => _settings.ScriptDefaults is { Enabled: true, HasAny: true }),
+                () => _settings.ScriptDefaults is { Enabled: true, HasAny: true },
+                new CopySettingsHost(() => CreateCopySettings(card), (from, lines) => CopiedSettings(card, from, lines), UndoCopiedSettings,
+                    owner => ResetSettings(card, owner))),
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,
-            openPlayStatsAction: PlayStatsHasSessions?.Invoke() == false ? null : () => requestedPlayStats = true);
+            openPlayStatsAction: PlayStatsHasSessions?.Invoke() == false ? null : () => requestedPlayStats = true,
+            openPcChecksAction: () => requestedPcChecks = true);
         if (startOnSettings) vm.ShowSettings(field: showField);
         else if (startTab is { } tab) vm.SelectedTab = tab;
 
@@ -881,6 +889,10 @@ public partial class LibraryViewModel : StatusPageViewModel
         else if (requestedPlayStats)
         {
             RequestShowPlayStats?.Invoke(card.Game.Id);
+        }
+        else if (requestedPcChecks)
+        {
+            RequestShowPcChecks?.Invoke();
         }
 
         card.RefreshProperties();

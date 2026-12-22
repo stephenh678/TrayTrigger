@@ -58,7 +58,7 @@ internal static class AskText
         ("mouse acceleration", "mouseacceleration"), ("enhance pointer precision", "mouseacceleration"), ("mouse accel", "mouseacceleration"),
         ("sticky keys", "stickykeys"), ("core isolation", "coreisolation"), ("memory integrity", "coreisolation"),
         ("shader cache", "shadercache"), ("timer resolution", "timerresolution"),
-        ("stutter check", "stuttercheck"), ("play stats", "playstats"), ("activity history", "activity"), ("activity & history", "activity"),
+        ("stutter check", "stuttercheck"), ("gaming check", "gamingcheck"), ("play stats", "playstats"), ("activity history", "activity"), ("activity & history", "activity"),
         // Clean has made "what's new" "what new" (a possessive is the word itself) by the time phrases are folded.
         ("launch through the steam client", "steamclient"), ("launch through steam client", "steamclient"), ("through the steam client", "steamclient"), ("through steam client", "steamclient"),
         ("scripts hidden", "scripts console"), ("steam client", "steamclient"), ("run scripts", "scripts"), ("run script", "scripts"), ("pre launch", "prelaunch"), ("post exit", "postexit"),

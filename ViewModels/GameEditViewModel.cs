@@ -115,10 +115,10 @@ public partial class GameEditViewModel : StatusPageViewModel
         _minConfidence = minConfidence;
         _profileTweaks = profileTweaks;
         IsNewGame = isNewGame;
-        // The records list is the game's own, mutated in place: a DLSS apply changes the driver
-        // immediately, so the record has to be saved immediately too. Deferring it to Save Changes
-        // would let Cancel strand an override TrayTrigger could no longer undo.
-        Dlss = new DlssCardViewModel(game.ExecutablePath, game.Name, game.DlssSettings, persistLibrary, game: game);
+        // The records list is the game's own, mutated in place. The switch waits for Save like every other setting;
+        // Save writes it to the driver, and the record is saved the moment the driver changes.
+        Dlss = new DlssCardViewModel(game.ExecutablePath, game.Name, game.DlssSettings, persistLibrary, game: game) { WaitsForSave = true };
+        Dlss.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DlssCardViewModel.PendingState)) OnPropertyChanged(nameof(HasUnsavedChanges)); };
         // The card starts on show; the editor opens on Identity, so it is hidden until the Performance tab is picked.
         Dlss.IsOnTab = IsPerformanceSection;
 
@@ -235,6 +235,7 @@ public partial class GameEditViewModel : StatusPageViewModel
         RunScriptsHidden, RunScriptsAsAdmin, ScriptArguments, SkipDefaultScripts,
         AbortLaunchOnScriptFailure, PreLaunchScriptTimeoutSeconds, CloseLauncherOnExit,
         CustomIconPath, CustomCoverPath, _fetchedCoverPath, _customHeroSource, _heroCustom, _posterCustom, _iconCustom,
+        Dlss.PendingState,
     });
 
     public string Name
@@ -642,8 +643,15 @@ public partial class GameEditViewModel : StatusPageViewModel
                 detail: $"It was linked to {platformBefore}; it no longer is, and launches the way a Local game does.");
         }
 
+        // Last: the driver write runs on after the editor closes, and Game Details waits for it to show the result.
+        DlssSave = Dlss.CommitAsync();
+        DlssSave.LogFailures("Dlss");
+
         RequestClose?.Invoke(true);
     }
+
+    /// <summary>The DLSS change Save sent to the driver, still running as the editor closes; completed when there was none.</summary>
+    public Task DlssSave { get; private set; } = Task.CompletedTask;
 
     private void Cancel()
     {

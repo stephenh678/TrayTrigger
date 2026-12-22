@@ -197,6 +197,25 @@ public static class StutterProbes
         }
     }
 
+    /// <summary>True when a wallpaper slideshow runs with "Automatically pick an accent color from my background" on, so
+    /// Windows recolors the taskbar and windows at every change; null when the settings can't be read.</summary>
+    public static bool? WallpaperSlideshowAutoAccent()
+    {
+        try
+        {
+            using var wallpapers = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers");
+            using var desktop = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
+            bool slideshow = wallpapers?.GetValue("BackgroundType") is int type && type == 2;
+            bool autoAccent = desktop?.GetValue("AutoColorization") switch { int n => n == 1, string s => s == "1", _ => false };
+            return slideshow && autoAccent;
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Verbose("StutterCheck", $"Could not read the wallpaper and accent color settings: {ex.Message}");
+            return null;
+        }
+    }
+
     /// <summary>
     /// How the paging file is configured: the PagingFiles setting under Session Manager's Memory
     /// Management key. Empty means none; "?:\pagefile.sys" or sizes of 0 0 mean Windows manages it;

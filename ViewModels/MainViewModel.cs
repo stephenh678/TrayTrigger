@@ -217,7 +217,11 @@ public partial class MainViewModel : ViewModelBase
             getPlatformGameCount: Library.CountPlatformGames,
             removePlatformGames: Library.RemovePlatformGames,
             // SystemVM is constructed a few lines below; the closure resolves it at call time.
-            onProfileTweaksReset: () => SystemVM?.RefreshProfileTweakToggles()
+            onProfileTweaksReset: () =>
+            {
+                SystemVM?.RefreshProfileTweakToggles();
+                SystemVM?.RefreshCheckCards();
+            }
         );
 
         // Backup & Restore: a backup is taken from disk, so the library is written first (tools are
@@ -331,6 +335,12 @@ public partial class MainViewModel : ViewModelBase
             PlayStatsVM.ShowGameAllTime(gameId);
         };
         Library.PlayStatsHasSessions = () => PlayStatsVM.HasRecordedSessions;
+        // Game Details' Open PC Checks: System's PC Checks tab, on Stutter Check.
+        Library.RequestShowPcChecks += () =>
+        {
+            CurrentSection = NavSection.System;
+            ShowSystemCardRequested?.Invoke("Stutter Check");
+        };
         // A snapshot taken on the UI thread; the per-drive count then runs off it.
         SystemVM.GetLibraryGames = () => Library.Games.Select(card => card.Game).ToList();
 
@@ -807,6 +817,7 @@ public partial class MainViewModel : ViewModelBase
             Sessions = sessions,
             AppliedTweaks = appliedTweaks,
             StutterCheck = SystemVM.StutterReportLines,
+            GamingCheck = SystemVM.GamingReportLines,
             TrayPromotionStatus = SettingsVM.TrayPromotionStatus,
             DataDirectory = _storageService.BaseDirectory,
             CacheDirectory = _storageService.LocalCacheDirectory,
@@ -912,6 +923,9 @@ public partial class MainViewModel : ViewModelBase
         get => Library.UndoToastMessage;
         set => Library.UndoToastMessage = value;
     }
+
+    /// <summary>The Undo toast's icon: a bin after a removal, copy after Copy Settings.</summary>
+    public string UndoToastGlyph => Library.UndoToastGlyph;
 
     public bool IsLaunchToastVisible
     {

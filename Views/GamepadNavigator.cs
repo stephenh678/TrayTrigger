@@ -283,7 +283,8 @@ public sealed class GamepadNavigator
         {
             null or LaunchPopupWindow => null,
             MainWindow => _main.CurrentSection == NavSection.Library ? active : null,
-            GameDetailsDialog or ModernDialog { Owner: GameDetailsDialog } => active,
+            // Copy Settings' box is Game Details' own too, wherever the page was opened from.
+            GameDetailsDialog or ModernDialog { Owner: GameDetailsDialog } or CopySettingsDialog { Owner: GameDetailsDialog } => active,
             // Opened from the Library (its windows are owned by the main window, so the page it is on decides).
             _ => _main.CurrentSection == NavSection.Library ? active : null,
         };

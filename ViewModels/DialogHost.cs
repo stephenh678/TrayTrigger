@@ -59,6 +59,9 @@ public interface IDialogHost
     FolderImportChoice? PickFolderGames(string folderPath, List<GameCandidate> candidates, Func<GameCandidate, bool> isAlreadyImported,
         bool isAlreadyScanLocation, Action<GameCandidate> onIgnoreCandidate, Window? owner = null);
 
+    /// <summary>Copy Settings: true when Copy was pressed; what to copy is the view model's <see cref="CopySettingsViewModel.Choice"/>.</summary>
+    bool PickSettingsToCopy(CopySettingsViewModel viewModel, Window? owner = null);
+
     /// <summary>Game Launchers Found: the launchers left on, or null when skipped.</summary>
     IReadOnlyList<DetectedLauncher>? PickLaunchers(List<DetectedLauncherOption> detected, Window? owner = null);
 

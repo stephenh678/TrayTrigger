@@ -277,7 +277,7 @@ public partial class SystemTweaksService
             ShortDescription = (KeepsCoreParking(CpuTopologyService.GetTopology().Layout)
                     ? "Keeps the CPU at full clock with PCIe/USB power saving off, all the time - not just during a game session. Can cut hitches, at the cost of more heat and power use. " + X3dCoreParkingNote
                     : "Keeps the CPU at full clock with core parking and PCIe/USB power saving off, all the time - not just during a game session. Can cut hitches, at the cost of more heat and power use.")
-                + (SystemInfoService.HasBattery() ? " Laptop detected: this applies on battery too and will cut battery life and raise temperatures." : ""),
+                + (SystemInfoService.IsLaptop() ? " Laptop detected: this applies on battery too and will cut battery life and raise temperatures." : ""),
             WhyItMatters = "The Windows 'Balanced' plan downclocks cores and parks idle ones during quiet moments, taking 5-15ms to ramp back up. This pins the CPU at 100% min/max state and disables PCIe/USB power-saving states so nothing stutters through a power-state transition. Running this 24/7 (rather than only during a game session via a Performance Profile) trades away idle power savings, heat, and laptop battery life for that headroom at all times, so it's off by default.",
             IsOptimal = ultimatePlanActive,
             StatusText = ultimatePlanActive ? "Optimal (Ultimate Plan - TrayTrigger Active)" : $"Standard ({GetActivePlanFriendlyName()})",

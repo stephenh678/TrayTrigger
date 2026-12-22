@@ -11,7 +11,7 @@
     Left out of the result, each for its reason:
     - Page tools, not things to search for: filter and search boxes, sort buttons and arrows, view buttons the view-mode
       settings cover, column sizing, Save, Cancel, Browse, "More ..." menus, tab buttons, Clear filters or selection.
-    - One game's or tool's settings and actions (Game Details, Edit Game, Edit Tool, the game and tool right-click menus):
+    - One game's or tool's settings and actions (Game Details, Edit Game, Copy Settings, Edit Tool, the game and tool right-click menus):
       they need its name ("admin witcher"), and AskGameSettingLandingTests checks where each lands.
     - One entry's actions (an Activity row, a collection's menu).
     - The steps inside a dialog that is itself found (Edit Theme, Check for Updates, Scan for Games, Add Game, the
@@ -36,7 +36,7 @@ $pageTools = '^(Filter |Search |Reverse the sort|Sort by |Previous |Next |More |
     'Clear Filters|Clear selection|Reset Column|Size (All )?Columns? to Fit|Full Screen|How |About (?!TrayTrigger))' +
     '|view$|^Show poster details on hover|^(Overview|Key Features|Feedback|All|Identity & Library|Display & Sound|Year|All Time|SteamDB|Open all news|Where this info comes from)$'
 $fullscreenPower = '^(Sleep|Restart|Shut Down\.*|Switch to Desktop Mode)$'
-$oneItem = '^(Game Details|GameDetailsDialog|GameEditPanel|LibraryView\.Menus|Edit Tool|ToolEditDialog|ToolsView \W|ActivityView \W ActivityRowContextMenu|SearchResultMenus)'
+$oneItem = '^(Game Details|GameDetailsDialog|CopySettingsDialog|GameEditPanel|LibraryView\.Menus|Edit Tool|ToolEditDialog|ToolsView \W|ActivityView \W ActivityRowContextMenu|SearchResultMenus)'
 $dialogSteps = '^(CropArtDialog|FolderBatchImportDialog|GameCandidatePickerDialog|GameMatchPickerDialog|LauncherDetectionDialog|QuickInputDialog|' +
     'ScriptTestResultDialog|UpdateDialog|WelcomeDialog|WhatsNewDialog|ModernDialog|CollectionsDialog|ThemeEditDialog|ColorPickerPanel|FilterFlyout|AskPanel|MainWindow)'
 # Found by other words or by the row they act on: System shows Display Settings and Get Driver only in some states, and

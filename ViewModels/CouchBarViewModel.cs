@@ -104,6 +104,7 @@ public sealed class CouchBarViewModel : ViewModelBase
                 _clockTimer?.Start();
             }
             else _clockTimer?.Stop();
+            OnPropertyChanged(nameof(ShowBattery));
             Refresh();
         }
     }
@@ -116,6 +117,31 @@ public sealed class CouchBarViewModel : ViewModelBase
     }
 
     internal static string Now() => DateTime.Now.ToString("t", CultureInfo.CurrentCulture);
+
+    private PadBattery? _battery;
+
+    /// <summary>The wireless controller's battery, beside the clock; null hides it (none connected, or wired).</summary>
+    public PadBattery? Battery
+    {
+        get => _battery;
+        set
+        {
+            if (!SetProperty(ref _battery, value)) return;
+            OnPropertyChanged(nameof(ShowBattery));
+            OnPropertyChanged(nameof(BatteryGlyph));
+            OnPropertyChanged(nameof(BatteryIsLow));
+            OnPropertyChanged(nameof(BatteryWords));
+            OnPropertyChanged(nameof(BatterySpoken));
+        }
+    }
+
+    /// <summary>In Fullscreen mode only, with a wireless controller connected.</summary>
+    public bool ShowBattery => _isActive && _battery != null;
+    public string BatteryGlyph => _battery?.Glyph ?? string.Empty;
+    public bool BatteryIsLow => _battery?.IsLow == true;
+    /// <summary>"Low" or "Empty" beside the bars while low, so it isn't told by colour alone; nothing otherwise.</summary>
+    public string BatteryWords => _battery is { IsLow: true } b ? b.Words : string.Empty;
+    public string BatterySpoken => _battery?.Spoken ?? string.Empty;
 
     public CouchInput Input => _input;
     public PadKind Kind => _kind;

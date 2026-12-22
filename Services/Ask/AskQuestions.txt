@@ -1067,7 +1067,11 @@ steam news for a game
 patch notes for a game
 game synopsis
 
-[library/game_info#pc-system-requirements]
+[library/game_info#your-pc]
+what does the pc issues pill mean
+why does my processor have a dash
+will my graphics card run this game
+is my cpu good enough for this game
 system requirements
 can my pc run this game
 minimum requirements
@@ -1822,6 +1826,42 @@ intel dynamic tuning driver
 [tweaks/stutter_apo#details]
 apo check says not needed
 
+[tweaks/gaming_check#what-it-does]
+gaming check
+what is the gaming check
+is my pc ready for gaming
+difference between stutter check and gaming check
+
+[tweaks/gaming_check#what-needs-a-look]
+windows shows less memory than installed
+hardware reserved memory
+controlled folder access blocking my game saves
+monitor plugged into the motherboard
+is my drive failing
+graphics driver keeps restarting
+intel 13th gen stability fix
+is my windows version still supported
+two antivirus programs at once
+
+[tweaks/gaming_check#what-traytrigger-can-fix]
+what can gaming check fix
+
+[tweaks/gaming_check#what-is-only-worth-knowing]
+do i have tpm 2.0
+secure boot off and anti-cheat
+is my graphics driver too old
+is 8 gb of video memory enough
+rgb software running while gaming
+
+[tweaks/gaming_check#turning-a-check-off]
+turn off a gaming check
+what does not checked mean
+stop checking something in gaming check
+
+[tweaks/gaming_check#details]
+when do the checks run
+where do hardware errors come from
+
 [tweaks/stutter_channels#why-it-matters]
 one stick of ram
 single channel memory
@@ -1844,7 +1884,13 @@ check my pc for stutter
 why is my game choppy
 
 [tweaks/stutter_check#what-it-checks]
+wallpaper slideshow causes stutter
+is hpet forced on my pc
 which apps and settings does the stutter check list
+
+[tweaks/stutter_check#turning-a-check-off]
+stop stutter check from looking at chrome
+ignore a stutter check result
 
 [tweaks/stutter_check#the-buttons]
 run the stutter check again
@@ -2685,3 +2731,7 @@ can't find a game in my library
 [> run stutter check]
 check my pc for stutter
 scan for stutter causes
+
+[> run gaming check]
+check my pc for gaming
+is my pc set up right for games

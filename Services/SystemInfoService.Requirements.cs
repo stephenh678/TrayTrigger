@@ -27,7 +27,22 @@ public partial class SystemInfoService
         {
             SoundDevice = AudioEndpointService.GetDefaultRenderName(),
             Drives = Safe(FixedDrives, []),
+            InternetConnected = Safe<bool?>(() => ((INetworkListManager)new NetworkListManager()).IsConnectedToInternet, null),
         }).ConfigureAwait(false);
+    }
+
+    // Windows' Network List Manager: the same "connected to the internet" answer the taskbar shows. Asks Windows only.
+    [ComImport, Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")]
+    private class NetworkListManager;
+
+    [ComImport, Guid("DCB00000-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    private interface INetworkListManager
+    {
+        void GetNetworks(int flags, out IntPtr networks);
+        void GetNetwork(Guid id, out IntPtr network);
+        void GetNetworkConnections(out IntPtr connections);
+        void GetNetworkConnection(Guid id, out IntPtr connection);
+        bool IsConnectedToInternet { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
     }
 
     private static PcSummary ReadHardware()
@@ -48,6 +63,7 @@ public partial class SystemInfoService
             WindowsMajor = int.TryParse(os.BuildNumber, out int build) && build > 0 ? (build >= 22000 ? 11 : 10) : 0,
             Cpu = cpu.ModelName == "Unknown CPU" ? "" : cpu.ModelName,
             CpuCores = cpu.PhysicalCores,
+            IsLaptop = SystemInfoService.IsLaptop(),
             InstalledRamGb = Safe(InstalledMemoryGb, 0),
             UsableRamGb = Safe(() => info.GetRamUsage().TotalGigabytes, 0),
             Gpu = card?.Name ?? registryName,
@@ -76,7 +92,7 @@ public partial class SystemInfoService
 
     /// <summary>The memory installed, from the modules themselves: 32 for 32 GB, where Windows reports 31.7 usable.
     /// 0 where the firmware doesn't say (some VMs).</summary>
-    private static double InstalledMemoryGb() =>
+    internal static double InstalledMemoryGb() =>
         GetPhysicallyInstalledSystemMemory(out ulong kb) && kb > 0 ? Math.Round(kb / (1024.0 * 1024.0), 1) : 0;
 
     /// <summary>Each fixed drive's letter and free space; a drive that can't be read is left out, not the whole list.</summary>

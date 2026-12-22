@@ -394,6 +394,10 @@ internal interface IAskHost
     void SaveGame(AskGame game);
     void SaveTool(AskTool tool);
     void RunStutterCheck();
+    void RunGamingCheck();
+    /// <summary>The last Stutter Check and Gaming Check as the PC Checks tab shows them, or null before they have run.</summary>
+    TrayTrigger.Services.StutterCheckReport? LastStutterCheck { get; }
+    TrayTrigger.Services.StutterCheckReport? LastGamingCheck { get; }
     void ShowLibraryFilter(string text);
     /// <summary>
     /// The Library showing just the games an answer listed: All Games (or <paramref name="tab"/>), All Collections, an empty

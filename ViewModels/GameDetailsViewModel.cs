@@ -655,8 +655,10 @@ public partial class GameDetailsViewModel : ViewModelBase
         ActivityService? activity = null,
         Action? openActivityAction = null,
         Action<GameEntry>? launchWithoutChangesAction = null,
-        Action? openPlayStatsAction = null)
+        Action? openPlayStatsAction = null,
+        Action? openPcChecksAction = null)
     {
+        _openPcChecksAction = openPcChecksAction;
         _openPlayStatsAction = openPlayStatsAction;
         _launchWithoutChangesAction = launchWithoutChangesAction;
         _activity = activity;

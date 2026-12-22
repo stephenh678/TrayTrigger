@@ -289,6 +289,28 @@
                                        </Button.ContextMenu>
                                    </Button>
                                </Border>
+                               <!-- The wireless controller's battery, beside the clock: amber with the word while low. Hidden with
+                                    none connected, or a wired one (an Xbox controller on its cable reports no level). -->
+                               <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center"
+                                           ToolTip="{Binding BatterySpoken, Source={x:Static vm:CouchBarViewModel.Instance}}"
+                                           AutomationProperties.Name="{Binding BatterySpoken, Source={x:Static vm:CouchBarViewModel.Instance}}"
+                                           Visibility="{Binding ShowBattery, Source={x:Static vm:CouchBarViewModel.Instance}, Converter={StaticResource BoolToVis}}">
+                                   <StackPanel.Style>
+                                       <Style TargetType="StackPanel">
+                                           <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                                           <Style.Triggers>
+                                               <DataTrigger Binding="{Binding BatteryIsLow, Source={x:Static vm:CouchBarViewModel.Instance}}" Value="True">
+                                                   <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushWarning}"/>
+                                               </DataTrigger>
+                                           </Style.Triggers>
+                                       </Style>
+                                   </StackPanel.Style>
+                                   <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}" VerticalAlignment="Center"/>
+                                   <TextBlock Text="{Binding BatteryGlyph, Source={x:Static vm:CouchBarViewModel.Instance}}" Margin="6,0,0,0"
+                                              FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}" VerticalAlignment="Center"/>
+                                   <TextBlock Text="{Binding BatteryWords, Source={x:Static vm:CouchBarViewModel.Instance}}" Margin="6,0,0,0"
+                                              FontSize="{DynamicResource FontSizeBody}" FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                               </StackPanel>
                                <TextBlock Margin="14,0,4,0" VerticalAlignment="Center"
                                           Text="{Binding Clock, Source={x:Static vm:CouchBarViewModel.Instance}}"
                                           FontSize="{DynamicResource FontSizeSubhead}" Foreground="{DynamicResource BrushTextPrimary}"
@@ -2208,7 +2230,7 @@
                                 pointer is over it or it has keyboard focus (OnUndoToastHoldChanged). -->
                            <views:FloatingSurface Style="{StaticResource FloatingToast}" Margin="0,8,0,0" MouseEnter="OnUndoToastHoldChanged" MouseLeave="OnUndoToastHoldChanged" IsKeyboardFocusWithinChanged="OnUndoToastFocusChanged" IsVisibleChanged="OnUndoToastFocusChanged" Visibility="{Binding IsUndoToastVisible, Converter={StaticResource BoolToVis}}">
                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                   <TextBlock Style="{StaticResource FloatingToastIcon}" Text="&#xE74D;"/>
+                                   <TextBlock Style="{StaticResource FloatingToastIcon}" Text="{Binding UndoToastGlyph}"/>
                                    <TextBlock Style="{StaticResource FloatingToastText}" Text="{Binding UndoToastMessage}"/>
                                    <Button Content="Undo" Command="{Binding UndoRemoveCommand}"
                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,10,0" VerticalAlignment="Center"/>

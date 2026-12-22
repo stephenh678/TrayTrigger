@@ -28,6 +28,7 @@ public partial class GameDetailsDialog : Window
         WindowThemeService.PrepareForFirstShow(this);
         WindowHelper.RemoveMinimizeAndMaximize(this);
         DataContext = viewModel;
+        viewModel.DialogOwner = this;
 
         viewModel.RequestClose += () =>
         {
@@ -51,6 +52,12 @@ public partial class GameDetailsDialog : Window
 
         // Play, Remove and Close Game ask before they close the page over edits; so does closing it.
         viewModel.ConfirmLeave = ConfirmLeave;
+        // Copy Settings asks the same question but leaves the page open, and starts the Settings tab again: from then
+        // on there are no edits, so a Don't Save given for the copy doesn't stand for new edits when the page closes.
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GameDetailsViewModel.EditViewModel) && _viewModel.EditViewModel == null) _discardConfirmed = false;
+        };
         Closing += (s, e) =>
         {
             // A note being typed is kept, as leaving its box keeps it: it never asks.
@@ -67,6 +74,12 @@ public partial class GameDetailsDialog : Window
             LoadDetailsInBackground();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
+        // A run finished, or a check was turned off, while the page is open: the Your PC card and the pill follow.
+        Action pcChecksChanged = () => Dispatcher.BeginInvoke(new Action(_viewModel.RefreshPcChecks));
+        PcChecksState.Changed += pcChecksChanged;
+        Closed += (s, e) => PcChecksState.Changed -= pcChecksChanged;
+        // The pill: the Your PC card on screen, outlined, as a link to a setting lands on it.
+        viewModel.YourPcCardRequested += () => FieldHighlight.Show(YourPcCard);
         // Fullscreen's hints follow the keyboard that is showing: one left open in a closed window would keep them on typing.
         Closed += (s, e) => NotesKeyboard.Close();
 
@@ -225,6 +238,13 @@ public partial class GameDetailsDialog : Window
     private void JournalUndo_HoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateJournalUndoHold();
 
     private void JournalUndo_FocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateJournalUndoHold();
+
+    private void CopyUndo_HoldChanged(object sender, System.Windows.Input.MouseEventArgs e) => UpdateCopyUndoHold();
+
+    private void CopyUndo_FocusChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateCopyUndoHold();
+
+    private void UpdateCopyUndoHold() =>
+        _viewModel.SetCopyUndoHeld(CopyUndoToast.IsVisible && (CopyUndoToast.IsMouseOver || CopyUndoToast.IsKeyboardFocusWithin));
 
     private void UpdateJournalUndoHold() =>
         _viewModel.SetJournalUndoHeld(JournalUndoToast.IsVisible && (JournalUndoToast.IsMouseOver || JournalUndoToast.IsKeyboardFocusWithin));

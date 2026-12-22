@@ -20,7 +20,7 @@ public enum SystemSubSection
     HardwareSpecs,
     PerformanceTweaks,
     GameProfiles,
-    StutterCheck
+    Checks
 }
 
 public class SystemTweakViewModel : ViewModelBase
@@ -454,8 +454,8 @@ public class SystemViewModel : StatusPageViewModel
                 OnPropertyChanged(nameof(IsSpecsTab));
                 OnPropertyChanged(nameof(IsTweaksTab));
                 OnPropertyChanged(nameof(IsGameProfilesTab));
-                OnPropertyChanged(nameof(IsStutterTab));
-                OnPropertyChanged(nameof(ShowStutterSection));
+                OnPropertyChanged(nameof(IsChecksTab));
+                OnPropertyChanged(nameof(ShowChecksSection));
                 OnPropertyChanged(nameof(ShowSpecsSection));
                 OnPropertyChanged(nameof(ShowTweaksSection));
                 OnPropertyChanged(nameof(ShowGameProfilesSection));
@@ -479,8 +479,8 @@ public class SystemViewModel : StatusPageViewModel
     public bool IsTweaksTab => CurrentSubSection == SystemSubSection.PerformanceTweaks;
     public bool IsGameProfilesTab => CurrentSubSection == SystemSubSection.GameProfiles;
 
-    public bool IsStutterTab => CurrentSubSection == SystemSubSection.StutterCheck;
-    public bool ShowStutterSection => CurrentSubSection == SystemSubSection.StutterCheck;
+    public bool IsChecksTab => CurrentSubSection == SystemSubSection.Checks;
+    public bool ShowChecksSection => CurrentSubSection == SystemSubSection.Checks;
 
     public bool ShowSpecsSection => CurrentSubSection == SystemSubSection.HardwareSpecs;
     public bool ShowTweaksSection => CurrentSubSection == SystemSubSection.PerformanceTweaks;
@@ -693,7 +693,7 @@ public class SystemViewModel : StatusPageViewModel
     /// <summary>
     /// After the tweak list is loaded or re-read: every group's lists, and the parts under each sub-heading. A list whose
     /// rows and order are the same as last time isn't raised: raising one makes the page build all its rows again, which
-    /// drops the row a search or a link has just outlined (a Stutter Check re-reading the tweaks as System first opens).
+    /// drops the row a search or a link has just outlined (the checks re-reading the tweaks as System first opens).
     /// </summary>
     private void RaiseTweakLists()
     {
@@ -806,20 +806,9 @@ public class SystemViewModel : StatusPageViewModel
     protected override void OnThemeChanged()
     {
         OnPropertyChanged(nameof(PresetRingColor));
-        OnPropertyChanged(nameof(StutterRingColor));
     }
 
-    /// <summary>The note under Stutter Check's results: what Fix it and Here's how do, said only when one of them is shown.</summary>
-    public string StutterFootnote => StutterFootnoteText(
-        _stutterReport?.Attention.Any(i => i.Action == StutterAction.ApplyTweak) == true,
-        _stutterReport?.Attention.Any(i => i.Action == StutterAction.HelpTopic) == true);
-
-    internal static string StutterFootnoteText(bool fixIt, bool hereHow) =>
-        (fixIt ? "Fix it applies a TrayTrigger tweak you can undo on the Performance Tweaks tab. " : "")
-        + (hereHow ? "Here's how opens the help page for that app. " : "")
-        + "Results are included in Copy Diagnostic Info.";
-
-    /// <summary>Both cards' rings follow one rule: green when nothing is left to do, amber when something is.</summary>
+    /// <summary>Every ring on the page follows one rule: green when nothing is left to do, amber when something is.</summary>
     public string PresetRingColor => RingColor(allGood: TotalTweakCount == 0 || OptimalTweakCount == TotalTweakCount);
     internal static string RingColor(bool allGood) => allGood ? AppPalette.Hex("BrushSuccessSolid") : AppPalette.Hex("BrushWarning");
     public string PresetScoreDisplay => PresetScoreText(OptimalTweakCount, TotalTweakCount);
@@ -1073,46 +1062,22 @@ public class SystemViewModel : StatusPageViewModel
     public ICommand SelectSpecsTabCommand { get; }
     public ICommand SelectTweaksTabCommand { get; }
     public ICommand SelectGameProfilesTabCommand { get; }
-    public ICommand SelectStutterTabCommand { get; }
+    public ICommand SelectChecksTabCommand { get; }
     public ICommand RefreshSpecsCommand { get; }
     public ICommand ApplyRecommendedPresetCommand { get; }
     public ICommand PutBackPresetCommand { get; }
 
-    // --- Stutter Check (Services/StutterCheckService) ---
-
-    private StutterCheckReport? _stutterReport;
-    private bool _isRunningStutterCheck;
-    private bool _stutterRanAtStartup;
+    // --- The PC Checks tab: Stutter Check and Gaming Check (Services/StutterCheckService, GamingCheckService) ---
 
     /// <summary>A result older than this is re-read when the System page opens.</summary>
     internal static readonly TimeSpan StutterCheckMaxAge = TimeSpan.FromMinutes(10);
 
-    public ObservableCollection<StutterCheckRowViewModel> StutterRows { get; } = new();
-    public bool HasStutterReport => _stutterReport != null;
-    public bool ShowStutterIntro => _stutterReport == null;
-    /// <summary>Before the first result: what's happening, or that nothing has run yet.</summary>
-    public string StutterIntroText => IsRunningStutterCheck
-        ? "Checking this PC"
-        : "Not checked yet";
-    public string StutterIntroSubline => IsRunningStutterCheck
-        ? "A second or two · nothing here changes by itself."
-        : "Run Stutter Check reads everything in a second or two and changes nothing by itself.";
-    public string StutterSummary => _stutterReport?.Summary ?? "";
-    public int StutterTotalCount => _stutterReport?.Items.Count ?? 0;
-    /// <summary>"12/13": checks that are fine over checks run, the way the preset ring reads applied over total.</summary>
-    public string StutterRingText => _stutterReport == null ? "" : $"{_stutterReport.FineCount}/{_stutterReport.Items.Count}";
-    public string StutterRingColor => RingColor(allGood: _stutterReport == null || _stutterReport.NeedsLookCount + _stutterReport.CanFixCount == 0);
-    public string StutterSubline => _stutterReport == null ? ""
-        : (_stutterRanAtStartup
-            ? $"Checked at startup, {_stutterReport.RanAt:t}"
-            : $"Checked {ActivityViewModel.FormatWhen(_stutterReport.RanAt.ToUniversalTime(), DateTime.Now)}")
-          + $" · {Math.Max(0.1, _stutterReport.Took.TotalSeconds):0.0} s · nothing here changes by itself.";
-    /// <summary>The checks that passed, in two columns under the rows that didn't; always shown.</summary>
-    public IReadOnlyList<string> StutterFineTitles => _stutterReport?.Fine.Select(i => i.Title).ToList() ?? [];
-    public bool HasStutterFine => (_stutterReport?.FineCount ?? 0) > 0;
-    public string StutterFineHeading => _stutterReport == null ? ""
-        : _stutterReport.FineCount == _stutterReport.Items.Count ? "Every check is fine"
-        : $"{_stutterReport.FineCount} of {_stutterReport.Items.Count} checks fine";
+    public CheckCardViewModel StutterCard { get; }
+    public CheckCardViewModel GamingCard { get; }
+
+    private bool _isRunningChecks;
+
+    public bool HasCheckResults => StutterCard.HasReport;
 
     /// <summary>
     /// Whether a run is due: never while a game is running (nothing interrupts a game), and
@@ -1122,39 +1087,36 @@ public class SystemViewModel : StatusPageViewModel
         !gameRunning && (lastRunUtc == null || nowUtc - lastRunUtc.Value >= maxAge);
 
     /// <summary>
-    /// Runs the check when it is due (see <see cref="ShouldRunStutterCheck"/>): a few seconds after
+    /// Runs both checks when they are due (see <see cref="ShouldRunStutterCheck"/>): a few seconds after
     /// startup, and when the System page opens on a stale result. <paramref name="atStartup"/> is
     /// what the subline says afterwards.
     /// </summary>
     public async Task RunStutterCheckIfDueAsync(bool gameRunning, bool atStartup = false)
     {
-        if (!ShouldRunStutterCheck(_stutterReport?.RanAt.ToUniversalTime(), DateTime.UtcNow, gameRunning, StutterCheckMaxAge)) return;
+        if (!ShouldRunStutterCheck(LastStutterRunUtc, DateTime.UtcNow, gameRunning, StutterCheckMaxAge)) return;
         await RunStutterCheckAsync();
-        _stutterRanAtStartup = atStartup && _stutterReport != null;
-        OnPropertyChanged(nameof(StutterSubline));
+        StutterCard.RanAtStartup = GamingCard.RanAtStartup = atStartup && HasCheckResults;
     }
-    public bool IsRunningStutterCheck
+
+    /// <summary>One run reads the PC for both cards, so they are never from different moments.</summary>
+    public bool IsRunningChecks
     {
-        get => _isRunningStutterCheck;
+        get => _isRunningChecks;
         private set
         {
-            if (SetProperty(ref _isRunningStutterCheck, value))
-            {
-                OnPropertyChanged(nameof(StutterRunButtonText));
-                OnPropertyChanged(nameof(StutterIntroText));
-                OnPropertyChanged(nameof(StutterIntroSubline));
-                CommandManager.InvalidateRequerySuggested();
-            }
+            if (!SetProperty(ref _isRunningChecks, value)) return;
+            StutterCard.IsRunning = GamingCard.IsRunning = value;
+            CommandManager.InvalidateRequerySuggested();
         }
     }
-    public string StutterRunButtonText => IsRunningStutterCheck ? "Checking..." : HasStutterReport ? "Run Again" : "Run Stutter Check";
+
     /// <summary>When the last check ran, for the "is it due" decision; null until one has.</summary>
-    public DateTime? LastStutterRunUtc => _stutterReport?.RanAt.ToUniversalTime();
+    public DateTime? LastStutterRunUtc => StutterCard.Report?.RanAt.ToUniversalTime();
     /// <summary>The last run's lines, for Copy Diagnostic Info; null until a check has been run.</summary>
-    public IReadOnlyList<string>? StutterReportLines => _stutterReport?.ToLines();
+    public IReadOnlyList<string>? StutterReportLines => StutterCard.Report?.ToLines();
+    public IReadOnlyList<string>? GamingReportLines => GamingCard.Report?.ToLines();
 
     public ICommand RunStutterCheckCommand { get; }
-    public ICommand CopyStutterResultsCommand { get; }
 
     /// <summary>
     /// Run Again, the heading's Refresh and the capture mode: re-reads every tweak and the probes
@@ -1163,22 +1125,25 @@ public class SystemViewModel : StatusPageViewModel
     /// </summary>
     public Task RunStutterCheckAsync() => RunStutterCheckAsync(afterAction: false);
 
+    /// <summary>What the last Gaming Check read, for a game's own drive on Game Details (PcChecksState).</summary>
+    private GamingCheckInputs? _lastGamingInputs;
+
     /// <summary>A re-check was asked for while a run was in flight; that run may have read the tweaks before the action.</summary>
     private bool _stutterRerunWanted;
 
     /// <summary>
     /// <paramref name="afterAction"/> is the re-check after Fix it, Apply Performance Preset or
     /// Put Back Preset: the action read the tweaks back itself and the status line says what it did
-    /// (the restore point's fate, for one), so neither is redone here.
+    /// (the restore point's fate, for one), so neither is redone here. A check turned back on is one too.
     /// </summary>
     private async Task RunStutterCheckAsync(bool afterAction)
     {
-        if (IsRunningStutterCheck)
+        if (IsRunningChecks)
         {
             if (afterAction) _stutterRerunWanted = true;
             return;
         }
-        IsRunningStutterCheck = true;
+        IsRunningChecks = true;
         var sw = Stopwatch.StartNew();
         try
         {
@@ -1197,66 +1162,26 @@ public class SystemViewModel : StatusPageViewModel
                 IsOptIn = t.IsOptIn, IsInformational = t.IsInformational, CanToggle = t.CanToggle,
             }).ToList();
             bool profilePowerPlan = _settings.OptimizedProfileTweaks.PowerPlanEnabled;
-            string windowsDrive = System.IO.Path.GetPathRoot(Environment.SystemDirectory)?.TrimEnd('\\') ?? "";
+            var off = new HashSet<string>(_settings.ChecksTurnedOff, StringComparer.Ordinal);
 
-            var inputs = await Task.Run(async () =>
-            {
-                // The indexer sample sleeps for most of a run; the other probes read meanwhile.
-                var search = Task.Run(() => StutterProbes.SearchIndexerBusy());
-                var overlays = StutterProbes.RunningOverlayApps();
-                var apps = StutterProbes.AppAccelerationStates();
-                var apo = StutterProbes.IntelApo(hardware.Cpu.ModelName);
-                var pagefile = StutterProbes.Pagefile();
-                var vcache = StutterProbes.VCacheOptimizer(CpuTopologyService.GetTopology().Layout);
-                var (indexerBusy, indexerCpu) = await search;
-                return new StutterCheckInputs
-                {
-                    Hardware = hardware,
-                    WindowsDriveLetter = windowsDrive,
-                    Tweaks = tweaks,
-                    ProfileSwitchesPowerPlan = profilePowerPlan,
-                    OverlayApps = overlays,
-                    Apps = apps,
-                    SearchIndexerBusy = indexerBusy,
-                    SearchIndexerCpuPercent = indexerCpu,
-                    IntelApo = apo,
-                    Pagefile = pagefile,
-                    VCacheOptimizer = vcache,
-                };
-            });
+            var (stutter, gaming) = await Task.Run(() => ReadChecksAsync(hardware, tweaks, profilePowerPlan, off));
 
-            _stutterReport = StutterCheckService.Run(inputs, DateTime.Now, sw.Elapsed);
-            _stutterRanAtStartup = false;
-            StutterRows.Clear();
-            foreach (var item in _stutterReport.Attention)
-                StutterRows.Add(new StutterCheckRowViewModel(item, OnStutterAction));
-            LoggingService.Info("StutterCheck", _stutterReport.Summary + " (" + string.Join("; ", _stutterReport.Attention.Select(i => i.Title)) + ")");
+            _lastGamingInputs = gaming;
+            StutterCard.Show(StutterCheckService.Run(stutter, DateTime.Now, sw.Elapsed));
+            GamingCard.Show(GamingCheckService.Run(gaming, DateTime.Now, sw.Elapsed));
+            foreach (var card in new[] { StutterCard, GamingCard })
+                LoggingService.Info("StutterCheck", $"{card.Name}: {card.Summary} ({string.Join("; ", card.Report!.Attention.Select(i => i.Title))})");
             // The card's ring already says the result; the status line only says when something needs saying.
             if (!afterAction) StatusMessage = "Ready";
         }
         catch (Exception ex)
         {
-            LoggingService.Error("StutterCheck", "Stutter Check failed", ex);
-            if (!afterAction) ShowProblem("Stutter Check couldn't finish. The log has the details.");
+            LoggingService.Error("StutterCheck", "The checks failed", ex);
+            if (!afterAction) ShowProblem("The checks couldn't finish. The log has the details.");
         }
         finally
         {
-            IsRunningStutterCheck = false;
-            OnPropertyChanged(nameof(HasStutterReport));
-            OnPropertyChanged(nameof(ShowStutterIntro));
-            OnPropertyChanged(nameof(StutterSummary));
-            OnPropertyChanged(nameof(StutterTotalCount));
-            OnPropertyChanged(nameof(StutterRingText));
-            OnPropertyChanged(nameof(StutterRingColor));
-            OnPropertyChanged(nameof(StutterSubline));
-            OnPropertyChanged(nameof(StutterFootnote));
-            OnPropertyChanged(nameof(StutterFineTitles));
-            OnPropertyChanged(nameof(HasStutterFine));
-            OnPropertyChanged(nameof(StutterFineHeading));
-            OnPropertyChanged(nameof(StutterRunButtonText));
-            OnPropertyChanged(nameof(StutterIntroText));
-            OnPropertyChanged(nameof(StutterIntroSubline));
-            OnPropertyChanged(nameof(SearchScope));
+            IsRunningChecks = false;
         }
         if (_stutterRerunWanted)
         {
@@ -1265,14 +1190,99 @@ public class SystemViewModel : StatusPageViewModel
         }
     }
 
-#if DEBUG
-    /// <summary>A capture's sample result in place of this PC's own. Its buttons do nothing.</summary>
-    internal void ShowStutterReportForCapture(StutterCheckReport report)
+    /// <summary>Reads what both checks need, off the UI thread. A check turned off isn't read for.</summary>
+    private static async Task<(StutterCheckInputs Stutter, GamingCheckInputs Gaming)> ReadChecksAsync(
+        SystemHardwareReport hardware, IReadOnlyList<SystemTweakItem> tweaks, bool profilePowerPlan, IReadOnlySet<string> off)
     {
-        _stutterReport = report;
-        StutterRows.Clear();
-        foreach (var item in report.Attention) StutterRows.Add(new StutterCheckRowViewModel(item, _ => { }));
-        OnPropertyChanged(string.Empty);
+        bool On(string id) => !off.Contains(id);
+        string windowsDrive = System.IO.Path.GetPathRoot(Environment.SystemDirectory)?.TrimEnd('\\') ?? "";
+
+        // The slow ones side by side: the indexer sample sleeps, and drives, antivirus and the log are Windows queries.
+        var search = On("search_indexer") ? Task.Run(() => StutterProbes.SearchIndexerBusy()) : Task.FromResult<(bool?, double)>((null, 0));
+        var health = On("drive_health") ? Task.Run(GamingProbes.DriveHealth) : Task.FromResult<IReadOnlyList<DriveHealthState>?>(null);
+        // Controlled folder access needs the list too: under another antivirus it isn't running.
+        var antivirus = On("antivirus") || On("folder_access") ? Task.Run(GamingProbes.ActiveAntivirus) : Task.FromResult<IReadOnlyList<string>?>(null);
+        var errors = On("hardware_errors") ? Task.Run(GamingProbes.HardwareErrors) : Task.FromResult<IReadOnlyList<HardwareErrorState>?>(null);
+
+        var windows = GamingProbes.Windows();
+        var running = On("background_apps") || On("sensor_tools") ? GamingProbes.RunningProcesses() : null;
+        bool nvidia = hardware.Gpus.Any(g => g.Vendor == GpuVendor.Nvidia);
+        var overlays = On("overlays") ? StutterProbes.RunningOverlayApps() : [];
+        var apps = On("app_accel") ? StutterProbes.AppAccelerationStates() : [];
+        var pagefile = On("pagefile") ? StutterProbes.Pagefile() : new PagefileState(PagefileKind.Unknown);
+        var vcache = On("vcache_optimizer") ? StutterProbes.VCacheOptimizer(CpuTopologyService.GetTopology().Layout) : VCacheOptimizerState.Unknown;
+        var gaming = new GamingCheckInputs
+        {
+            Hardware = hardware,
+            WindowsDriveLetter = windowsDrive,
+            Tweaks = tweaks,
+            TurnedOff = off,
+            Windows = windows,
+            IntelApo = On("intel_apo") ? StutterProbes.IntelApo(hardware.Cpu.ModelName) : IntelApoState.Unknown,
+            Power = SystemInfoService.ReadPowerSource(),
+            IsLaptop = SystemInfoService.IsLaptop(),
+            MicrocodeRevision = GamingProbes.MicrocodeRevision(),
+            SecureBootOn = GamingProbes.SecureBootOn(),
+            RestartWaiting = GamingProbes.RestartWaiting(),
+            Connection = On("connection") ? GamingProbes.Connection() : ConnectionKind.Unknown,
+            BiosDate = GamingProbes.BiosDate(),
+            BackgroundApps = GamingProbes.NamesOf(GamingProbes.BackgroundApps, running),
+            DocumentsInOneDrive = GamingProbes.DocumentsInOneDrive(),
+            GSyncOn = nvidia && On("gsync") ? GamingProbes.GSyncOn(new NvApiDrsBackend()) : null,
+            InstalledRamGb = On("reserved_memory") ? SystemInfoService.InstalledMemoryGb() : 0,
+            ControlledFolderAccessOn = On("folder_access") ? GamingProbes.ControlledFolderAccessOn() : null,
+            Tpm2Present = On("tpm") ? GamingProbes.Tpm2Present() : null,
+            DriveHealth = await health,
+            ActiveAntivirus = await antivirus,
+            HardwareErrors = await errors,
+        };
+        var (indexerBusy, indexerCpu) = await search;
+        var stutter = new StutterCheckInputs
+        {
+            Hardware = hardware,
+            Tweaks = tweaks,
+            TurnedOff = off,
+            Windows = windows,
+            ProfileSwitchesPowerPlan = profilePowerPlan,
+            OverlayApps = overlays,
+            Apps = apps,
+            SearchIndexerBusy = indexerBusy,
+            SearchIndexerCpuPercent = indexerCpu,
+            Pagefile = pagefile,
+            VCacheOptimizer = vcache,
+            SensorTools = GamingProbes.NamesOf(GamingProbes.SensorTools, running),
+            WallpaperSlideshowAutoAccent = On("wallpaper_accent") ? StutterProbes.WallpaperSlideshowAutoAccent() : null,
+            // x64 only: an ARM PC's own timer can tick at an HPET's rate.
+            TimerFrequency = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.X64 ? Stopwatch.Frequency : 0,
+        };
+        return (stutter, gaming);
+    }
+
+    private CheckCardViewModel CheckCard(string name, IReadOnlyList<CheckInfo> checks)
+    {
+        CheckCardViewModel? card = null;
+        return card = new CheckCardViewModel(name, checks, () => _settings.ChecksTurnedOff,
+            save: () => _storageService.SaveSettings(_settings),
+            runCommand: RunStutterCheckCommand,
+            runAgain: () => RunStutterCheckAsync(afterAction: true).LogFailures("StutterCheck"),
+            act: OnStutterAction,
+            copy: () => CopyCheckResults(card!),
+            changed: () =>
+            {
+                // Something Gaming Check found can feel like stutter: Stutter Check's footnote says so.
+                if (StutterCard != null) StutterCard.AlsoFound = GamingCheckService.FeelsLikeStutter(GamingCard?.Report?.Items ?? []);
+                OnPropertyChanged(nameof(SearchScope));
+                // Game Details' Your PC card and Smart Search read the results from here.
+                PcChecksState.Publish(StutterCard?.Report, GamingCard?.Report, _lastGamingInputs, _settings.ChecksTurnedOff);
+            });
+    }
+
+#if DEBUG
+    /// <summary>A capture's sample results in place of this PC's own.</summary>
+    internal void ShowCheckReportsForCapture(StutterCheckReport stutter, StutterCheckReport gaming)
+    {
+        StutterCard.Show(stutter);
+        GamingCard.Show(gaming);
     }
 #endif
 
@@ -1306,13 +1316,13 @@ public class SystemViewModel : StatusPageViewModel
         }
     }
 
-    private void CopyStutterResults()
+    private void CopyCheckResults(CheckCardViewModel card)
     {
-        if (_stutterReport == null) return;
+        if (card.Report == null) return;
         try
         {
-            System.Windows.Clipboard.SetText(_stutterReport.ToText());
-            StatusMessage = "Stutter Check results copied.";
+            System.Windows.Clipboard.SetText(card.Report.ToText());
+            StatusMessage = $"{card.Name} results copied.";
         }
         catch (Exception ex)
         {
@@ -1330,6 +1340,16 @@ public class SystemViewModel : StatusPageViewModel
     public ICommand OpenDxDiagCommand { get; }
     /// <summary>Windows Settings > Display > Advanced display, where a screen's refresh rate is chosen.</summary>
     public ICommand OpenAdvancedDisplaySettingsCommand { get; }
+
+    /// <summary>After Settings' Reset to Defaults, which turns every check back on: the ones the last run skipped are read
+    /// now, as turning one back on by its line does.</summary>
+    public void RefreshCheckCards()
+    {
+        StutterCard.Refresh();
+        GamingCard.Refresh();
+        if (StutterCard.LastRunSkippedACheckNowOn || GamingCard.LastRunSkippedACheckNowOn)
+            RunStutterCheckAsync(afterAction: true).LogFailures("StutterCheck");
+    }
 
     /// <summary>
     /// Refreshes every profile-tweak toggle from the live settings. The toggles read straight
@@ -1431,12 +1451,18 @@ public class SystemViewModel : StatusPageViewModel
         SelectSpecsTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.HardwareSpecs);
         SelectTweaksTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.PerformanceTweaks);
         SelectGameProfilesTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.GameProfiles);
-        SelectStutterTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.StutterCheck);
+        SelectChecksTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.Checks);
         RefreshSpecsCommand = new AsyncRelayCommand(LoadHardwareSpecsAsync, () => CanRefreshSpecs);
         ApplyRecommendedPresetCommand = new AsyncRelayCommand(ExecuteApplyPresetAsync, () => CanRunBulkAction);
         PutBackPresetCommand = new AsyncRelayCommand(ExecutePutBackPresetAsync, () => CanRunBulkAction);
-        RunStutterCheckCommand = new AsyncRelayCommand(RunStutterCheckAsync, () => !IsRunningStutterCheck && CanRunBulkAction);
-        CopyStutterResultsCommand = new RelayCommand(CopyStutterResults);
+        RunStutterCheckCommand = new AsyncRelayCommand(RunStutterCheckAsync, () => !IsRunningChecks && CanRunBulkAction);
+        StutterCard = CheckCard("Stutter Check", StutterCheckService.Checks);
+        GamingCard = CheckCard("Gaming Check", GamingCheckService.Checks);
+        // Game Details' Run PC Checks.
+        PcChecksState.RunRequested = () =>
+        {
+            if (RunStutterCheckCommand.CanExecute(null)) RunStutterCheckCommand.Execute(null);
+        };
 
         OpenTaskManagerCommand = new RelayCommand(() => SafeLaunchProcess("taskmgr.exe", "Task Manager"));
         OpenDeviceManagerCommand = new RelayCommand(() => SafeLaunchProcess("devmgmt.msc", "Device Manager"));
@@ -1716,7 +1742,7 @@ public class SystemViewModel : StatusPageViewModel
             IsApplyingTweaks = false;
         }
         PromptRestartForBulkAction(before);
-        if (HasStutterReport) await RunStutterCheckAsync(afterAction: true);
+        if (HasCheckResults) await RunStutterCheckAsync(afterAction: true);
     }
 
     private async Task ExecutePutBackPresetAsync()
@@ -1758,7 +1784,7 @@ public class SystemViewModel : StatusPageViewModel
             IsApplyingTweaks = false;
         }
         PromptRestartForBulkAction(before);
-        if (HasStutterReport) await RunStutterCheckAsync(afterAction: true);
+        if (HasCheckResults) await RunStutterCheckAsync(afterAction: true);
     }
 
     /// <summary>What happened to the restore point a preset or restore asked for.</summary>
@@ -1832,14 +1858,15 @@ public class SystemViewModel : StatusPageViewModel
     private static void SafeLaunchProcess(string target, string what) => ShellOpen.Open(target, "System", what);
 }
 
-/// <summary>One Stutter Check row that needs attention: what was found, its badge, and its one button.</summary>
+/// <summary>One Stutter Check or Gaming Check row that needs attention: what was found, its badge, its one button, and Don't Check.</summary>
 public sealed class StutterCheckRowViewModel : ViewModelBase
 {
-    public StutterCheckRowViewModel(StutterCheckItem item, Action<StutterCheckItem> act)
+    public StutterCheckRowViewModel(StutterCheckItem item, Action<StutterCheckItem> act, Action dontCheck)
     {
         ListenForThemeChanges();
         Item = item;
         ActionCommand = new RelayCommand(() => act(item));
+        DontCheckCommand = new RelayCommand(dontCheck);
     }
 
     public StutterCheckItem Item { get; }
@@ -1852,6 +1879,8 @@ public sealed class StutterCheckRowViewModel : ViewModelBase
     public bool IsPrimaryAction => HasAction && Item.Action == StutterAction.ApplyTweak;
     public bool IsSecondaryAction => HasAction && Item.Action != StutterAction.ApplyTweak;
     public ICommand ActionCommand { get; }
+    public ICommand DontCheckCommand { get; }
+    public string DontCheckName => $"Don't check: {Title}";
     /// <summary>Info rows are dimmed: worth knowing, nothing to do.</summary>
     public double RowOpacity => Item.Verdict == StutterVerdict.Info ? 0.65 : 1.0;
 

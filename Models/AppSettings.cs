@@ -134,6 +134,10 @@ public class AppSettings
     /// <summary>The Tools page's filter ticks, kept between runs as the library's are (<see cref="LibraryFilterKeys"/>).</summary>
     public List<string> ToolFilterKeys { get; set; } = new();
 
+    /// <summary>Copy Settings' "Show only what's different", as the box was last left: on, the lines that would change;
+    /// off, the other game's whole setup.</summary>
+    public bool CopySettingsShowOnlyDifferent { get; set; } = true;
+
     /// <summary>Filters saved by name on the Tools page.</summary>
     public List<SavedFilter> SavedToolFilters { get; set; } = new();
     public bool ShowRecentInTray { get; set; } = true;
@@ -377,6 +381,9 @@ public class AppSettings
     /// History and dropped from here. Describes the machine, like <see cref="TweakPriorState"/>.
     /// </summary>
     public List<string> TweaksAppliedByTrayTrigger { get; set; } = new();
+
+    /// <summary>The Stutter Check and Gaming Check checks turned off on the PC Checks tab, by check id. They don't run and aren't counted.</summary>
+    public List<string> ChecksTurnedOff { get; set; } = new();
 
     /// <summary>"Notify me when a scan adds games": a toast as well as the Activity &amp; History
     /// entry, the startup scan included. The only notification setting.</summary>

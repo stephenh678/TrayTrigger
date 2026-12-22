@@ -60,11 +60,20 @@ public class SystemRequirementsTests
     }
 
     [Fact]
-    public void Compare_ShowsThisPcsPart_AndNeverSaysItMeetsAnything()
+    public void Compare_ShowsThisPcsPart_TicksWhatItHas_AndDashesAGraphicsLineWithNoModel()
     {
         var rows = SystemRequirements.Compare(SystemRequirements.Parse(Minimum).Rows, BigPc, new("C:", false));
 
         Assert.All(rows, r => Assert.False(r.HasWarning));
+        Assert.Equal(RequirementMark.Fine, Row(rows, RequirementKind.Os).Mark);
+        Assert.Equal(RequirementMark.Fine, Row(rows, RequirementKind.Memory).Mark);
+        // An i9-12900K is tiers above an A10-7850K, a Pentium G3220 and a Ryzen 5 2400G.
+        Assert.Equal(RequirementMark.Fine, Row(rows, RequirementKind.Processor).Mark);
+        // "A dedicated card with 4 GB" names no model: the memory is fine, the card can't be judged.
+        Assert.Equal((RequirementMark.NotCompared, HardwareTiers.UnknownNote), (Row(rows, RequirementKind.Graphics).Mark, Row(rows, RequirementKind.Graphics).Note));
+        Assert.Equal(RequirementMark.Fine, Row(rows, RequirementKind.Sound).Mark);
+        // Installed, before PC Checks have run: where it is, and nothing judged.
+        Assert.Equal(RequirementMark.None, Row(rows, RequirementKind.Storage).Mark);
         Assert.Equal("Windows 11 Pro", Row(rows, RequirementKind.Os).Yours);
         Assert.Equal("Intel Core i9-12900K, 16 cores", Row(rows, RequirementKind.Processor).Yours);
         Assert.Equal("32 GB", Row(rows, RequirementKind.Memory).Yours);
@@ -205,4 +214,55 @@ public class SystemRequirementsTests
     [InlineData("Compatible", null)]
     public void RequiredDirectX_ReadsTheVersion(string value, int? expected) =>
         Assert.Equal(expected, SystemRequirements.RequiredDirectX(value));
+
+    [Fact]
+    public void Compare_MarksEveryShortfallAmber()
+    {
+        var rows = SystemRequirements.Compare(SystemRequirements.Parse(
+            "• OS: Windows 11\n• Processor: Intel Core i7-13700K\n• Memory: 16 GB RAM\n• Graphics: GTX 1060 6GB or RX 580 8GB\n• DirectX: Version 12\n• Storage: 90 GB available space").Rows,
+            SmallPc, new(null, NotInstalled: true));
+        Assert.All(rows.Where(r => r.Kind != RequirementKind.Processor), r => Assert.Equal(RequirementMark.Short, r.Mark));
+        Assert.Equal(RequirementMark.NotCompared, Row(rows, RequirementKind.Processor).Mark);
+        Assert.False(Row(rows, RequirementKind.Graphics).HasNote); // the shortfall says it all
+    }
+
+    [Fact]
+    public void Network_TicksWhenWindowsSaysTheInternetIsThere_WarnsWhenNot_AndSoundNeedsADevice()
+    {
+        var parsed = SystemRequirements.Parse("• Network: Broadband Internet connection\n• Sound Card: DirectX compatible").Rows;
+        var online = SystemRequirements.Compare(parsed, BigPc with { InternetConnected = true }, new("C:", false));
+        Assert.Equal(("Network", RequirementMark.Fine, "Connected to the internet"), (online[0].Label, online[0].Mark, online[0].Yours));
+        Assert.Equal(RequirementMark.Fine, online[1].Mark);
+        var offline = SystemRequirements.Compare(parsed, BigPc with { InternetConnected = false, SoundDevice = "" }, new("C:", false));
+        Assert.Equal((RequirementMark.Short, "Not connected to the internet"), (offline[0].Mark, offline[0].Warning));
+        Assert.Equal(RequirementMark.None, offline[1].Mark);
+        Assert.Equal(RequirementMark.None, SystemRequirements.Compare(parsed, BigPc, new("C:", false))[0].Mark); // unknown: no mark
+    }
+
+    [Theory]
+    [InlineData("Windows® 10 64 Bit (latest update)*")]
+    [InlineData("Windows(R) 10 / Windows(R) 11")]
+    [InlineData("Microsoft® Windows™ 10")]
+    public void Compare_TicksWindows_WithTheTrademarkSignsSteamKeeps(string os)
+    {
+        var rows = SystemRequirements.Compare(SystemRequirements.Parse($"• OS: {os}").Rows, BigPc, new("C:", false));
+        Assert.Equal(RequirementMark.Fine, rows[0].Mark);
+    }
+
+    [Fact]
+    public void Compare_LeavesARowUnmarked_WhereTheLineHasNoNumber()
+    {
+        var rows = SystemRequirements.Compare(SystemRequirements.Parse("• Memory: plenty\n• OS: a modern one\n• DirectX: yes").Rows, BigPc, new("C:", false));
+        Assert.All(rows, r => Assert.Equal(RequirementMark.None, r.Mark));
+    }
+
+    [Fact]
+    public void Storage_ForAnInstalledGame_IsTheDriveChecksOnItsDrive()
+    {
+        var parsed = SystemRequirements.Parse("• Storage: 90 GB available space").Rows;
+        var fine = SystemRequirements.Compare(parsed, BigPc, new("C:", false, new GameDriveState("C:", "C: · SSD · 480 GB free", [])));
+        Assert.Equal(("C: · SSD · 480 GB free", RequirementMark.Fine), (fine[0].Yours, fine[0].Mark));
+        var bad = SystemRequirements.Compare(parsed, BigPc, new("D:", false, new GameDriveState("D:", "D: · hard drive · 12 GB free", ["Installed on a hard drive", "D: is nearly full"])));
+        Assert.Equal((RequirementMark.Short, "Installed on a hard drive. D: is nearly full"), (bad[0].Mark, bad[0].Warning));
+    }
 }

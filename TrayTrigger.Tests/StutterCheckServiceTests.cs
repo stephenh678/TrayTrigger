@@ -26,16 +26,17 @@ public class StutterCheckServiceTests
         var report = StutterCheckService.Run(new StutterCheckInputs
         {
             Hardware = Healthy(),
-            Tweaks = [Tweak("hags", true), Tweak("game_dvr", true), Tweak("game_mode", true), Tweak("power_plan", true), Tweak("core_isolation", false)],
+            Tweaks = [Tweak("hags", true), Tweak("game_dvr", true), Tweak("game_mode", true), Tweak("power_plan", true)],
+            SensorTools = [],
+            Windows = new WindowsVersion(26200, 9711, "Professional", "25H2"),
             OverlayApps = ["Discord"],
             Apps = [new AppAccelerationState("Chrome", Installed: true, HardwareAccelerationOn: true, IsRunning: false, DedicatedGpuBytes: 0)],
             SearchIndexerBusy = false,
-            IntelApo = IntelApoState.NotNeeded,
         });
 
-        Assert.Equal(14, report.Items.Count);
+        Assert.Equal(11, report.Items.Count);
         Assert.All(report.Items, i => Assert.Equal(StutterVerdict.Fine, i.Verdict));
-        Assert.Equal("14 checks: all fine", report.Summary);
+        Assert.Equal("11 checks: all fine", report.Summary);
         Assert.Empty(report.Attention);
     }
 
@@ -43,11 +44,12 @@ public class StutterCheckServiceTests
     public void TheMockedUpPc_GetsTheMockedUpVerdicts()
     {
         var hw = Healthy();
-        hw.Displays[0].RefreshRateHz = 60;
+        hw.Ram.SpeedMhz = 4800;
+        hw.Gpus[0].VramGigabytes = 12;
         var report = StutterCheckService.Run(new StutterCheckInputs
         {
             Hardware = hw,
-            Tweaks = [Tweak("hags", false), Tweak("game_dvr", false), Tweak("game_mode", true), Tweak("power_plan", true), Tweak("core_isolation", true)],
+            Tweaks = [Tweak("hags", false), Tweak("game_dvr", false), Tweak("game_mode", true), Tweak("power_plan", false)],
             OverlayApps = ["Discord", "NVIDIA App overlay", "RivaTuner (RTSS)"],
             Apps =
             [
@@ -56,10 +58,9 @@ public class StutterCheckServiceTests
                 new AppAccelerationState("Edge", Installed: false, HardwareAccelerationOn: false, IsRunning: false, DedicatedGpuBytes: 0),
             ],
             SearchIndexerBusy = false,
-            IntelApo = IntelApoState.NotNeeded,
         });
 
-        Assert.Equal("14 checks: 3 need a look, 2 TrayTrigger can fix, 1 to know about, 8 fine", report.Summary);
+        Assert.Equal("9 checks: 3 need a look, 2 TrayTrigger can fix, 1 to know about, 3 fine", report.Summary);
 
         var attention = report.Attention;
         Assert.Equal(new[] { StutterVerdict.NeedsLook, StutterVerdict.NeedsLook, StutterVerdict.NeedsLook, StutterVerdict.CanFix, StutterVerdict.CanFix, StutterVerdict.Info },
@@ -74,16 +75,11 @@ public class StutterCheckServiceTests
         Assert.Equal("Chrome and Discord use GPU hardware acceleration", accel.Title);
         Assert.Contains("1.1 GB", accel.Detail);
 
-        var refresh = attention.Single(i => i.Id == "refresh_rate");
-        Assert.Equal("AW3425DW is running at 60 Hz, offers 240 Hz", refresh.Title);
-        Assert.Equal("ms-settings:display-advanced", refresh.ActionArg);
-
         var hags = attention.Single(i => i.Id == "hags");
         Assert.Equal(StutterAction.ApplyTweak, hags.Action);
         Assert.Equal("Fix it", hags.ActionLabel);
         Assert.Equal("hags", hags.ActionArg);
 
-        Assert.Equal("windowsdefender://coreisolation", attention.Single(i => i.Id == "core_isolation").ActionArg);
     }
 
     [Fact]
@@ -94,7 +90,6 @@ public class StutterCheckServiceTests
             Hardware = new SystemHardwareReport(), // no displays, no RAM speed, no GPUs, drives not counted
             Tweaks = [Tweak("hags", false, available: false)],
             SearchIndexerBusy = null,
-            IntelApo = IntelApoState.Unknown,
         });
 
         // Only overlays and app acceleration can always be judged.
@@ -283,21 +278,54 @@ public class StutterCheckServiceTests
                 new DriveStorageInfo { DriveLetter = "E:", TotalGigabytes = 500, FreeGigabytes = 5, GameCount = 0 },     // nearly full but holds nothing that matters
             }
         };
-        var row = StutterCheckService.Run(new StutterCheckInputs { Hardware = hw, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space");
+        var row = GamingCheckService.Run(new GamingCheckInputs { Hardware = hw, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space");
         Assert.Equal(StutterVerdict.NeedsLook, row.Verdict);
         Assert.Equal("C: is nearly full: 60 GB of 1000 GB free", row.Title);
         Assert.StartsWith("That's the Windows drive.", row.Detail);
         Assert.Equal("ms-settings:storagesense", row.ActionArg);
 
         hw.Drives[0].FreeGigabytes = 300;
-        Assert.Equal(StutterVerdict.Fine, StutterCheckService.Run(new StutterCheckInputs { Hardware = hw, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space").Verdict);
+        Assert.Equal(StutterVerdict.Fine, GamingCheckService.Run(new GamingCheckInputs { Hardware = hw, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space").Verdict);
 
         // A small drive: 20 GB is the floor even when that is more than 10 %.
         var small = new SystemHardwareReport { Drives = { new DriveStorageInfo { DriveLetter = "C:", TotalGigabytes = 120, FreeGigabytes = 15 } } };
-        Assert.Equal(StutterVerdict.NeedsLook, StutterCheckService.Run(new StutterCheckInputs { Hardware = small, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space").Verdict);
+        Assert.Equal(StutterVerdict.NeedsLook, GamingCheckService.Run(new GamingCheckInputs { Hardware = small, WindowsDriveLetter = "C:" }).Items.Single(i => i.Id == "drive_space").Verdict);
 
         // No sizes read: left out.
-        Assert.DoesNotContain(StutterCheckService.Run(new StutterCheckInputs { Hardware = new SystemHardwareReport { Drives = { new DriveStorageInfo { DriveLetter = "C:" } } }, WindowsDriveLetter = "C:" }).Items, i => i.Id == "drive_space");
+        Assert.DoesNotContain(GamingCheckService.Run(new GamingCheckInputs { Hardware = new SystemHardwareReport { Drives = { new DriveStorageInfo { DriveLetter = "C:" } } }, WindowsDriveLetter = "C:" }).Items, i => i.Id == "drive_space");
+    }
+
+    [Theory]
+    [InlineData(26200, 9710, "610.10", "Windows is missing a fix for stutter")]
+    [InlineData(26200, 9711, "581.80", "The NVIDIA driver is missing a fix for slow games")]
+    [InlineData(26100, 7000, "581.80", "Windows is missing a fix for stutter")]
+    [InlineData(26300, 9711, "581.94", null)]
+    [InlineData(26200, 9711, "Unknown", null)]
+    public void KnownFixes_NameTheOneThatIsMissing(int build, int revision, string driver, string? title)
+    {
+        var hw = Healthy();
+        hw.Gpus[0].DriverVersion = driver;
+        var item = StutterCheckService.Run(new StutterCheckInputs { Hardware = hw, Windows = new WindowsVersion(build, revision, "Core", "") }).Items.Single(i => i.Id == "known_fixes");
+        Assert.Equal(title == null ? StutterVerdict.Fine : StutterVerdict.NeedsLook, item.Verdict);
+        if (title != null) Assert.Equal(title, item.Title);
+        if (build == 26100) Assert.Contains("581.94", item.Detail); // both missing: both named
+    }
+
+    [Theory]
+    [InlineData(19045, 9999)] // Windows 10 never had either
+    [InlineData(26200, 0)]    // the update revision couldn't be read
+    public void KnownFixes_AreLeftOut_WhereTheyDontApply(int build, int revision) =>
+        Assert.DoesNotContain(StutterCheckService.Run(new StutterCheckInputs { Windows = new WindowsVersion(build, revision, "Core", "") }).Items, i => i.Id == "known_fixes");
+
+    [Fact]
+    public void SensorTools_AreWorthKnowing_OnNvidiaOnly()
+    {
+        var item = StutterCheckService.Run(new StutterCheckInputs { Hardware = Healthy(), SensorTools = ["MSI Afterburner"] }).Items.Single(i => i.Id == "sensor_tools");
+        Assert.Equal(StutterVerdict.Info, item.Verdict);
+        Assert.Equal("MSI Afterburner is reading the graphics card's sensors", item.Title);
+        var amd = Healthy();
+        amd.Gpus[0].Vendor = GpuVendor.Amd;
+        Assert.DoesNotContain(StutterCheckService.Run(new StutterCheckInputs { Hardware = amd, SensorTools = ["MSI Afterburner"] }).Items, i => i.Id == "sensor_tools");
     }
 
     [Fact]
@@ -317,10 +345,10 @@ public class StutterCheckServiceTests
     }
 
     [Fact]
-    public void SearchIndexer_BusyNeedsALook_IdleIsFine()
+    public void SearchIndexer_BusyIsWorthKnowing_IdleIsFine()
     {
         var busy = StutterCheckService.Run(new StutterCheckInputs { SearchIndexerBusy = true, SearchIndexerCpuPercent = 12.4 }).Items.Single(i => i.Id == "search_indexer");
-        Assert.Equal(StutterVerdict.NeedsLook, busy.Verdict);
+        Assert.Equal(StutterVerdict.Info, busy.Verdict);
         Assert.Equal("Windows Search is indexing right now (12 % CPU)", busy.Title);
         Assert.Equal(StutterVerdict.Fine, StutterCheckService.Run(new StutterCheckInputs { SearchIndexerBusy = false }).Items.Single(i => i.Id == "search_indexer").Verdict);
     }
@@ -356,18 +384,17 @@ public class StutterCheckServiceTests
     public void EveryHelpPageARowOpens_Exists()
     {
         // Every row with a Here's how button at once: two overlays, a browser holding memory, XMP
-        // off, the indexer busy, and a CPU without Intel APO.
+        // off, and the indexer busy.
         var report = StutterCheckService.Run(new StutterCheckInputs
         {
             Hardware = new SystemHardwareReport { Ram = new RamHardwareInfo { SpeedMhz = 4800, RatedSpeedMhz = 6000 } },
             OverlayApps = ["Discord", "Medal"],
             Apps = [new AppAccelerationState("Chrome", Installed: true, HardwareAccelerationOn: true, IsRunning: true, DedicatedGpuBytes: 0)],
             SearchIndexerBusy = true,
-            IntelApo = IntelApoState.Missing,
         });
 
         var topics = report.Items.Where(i => i.Action == StutterAction.HelpTopic).Select(i => i.ActionArg).ToList();
-        Assert.Equal(5, topics.Count);
+        Assert.Equal(4, topics.Count);
         Assert.All(topics, t => Assert.True(HelpContentService.HasTopic(t), $"Help/{t}.md is missing"));
         Assert.True(HelpContentService.HasTopic(StutterCheckService.HelpTopic));
     }
@@ -388,4 +415,38 @@ public class StutterCheckServiceTests
         Assert.Equal("[FINE] No overlay apps running", lines[2]);
         Assert.Contains("TrayTrigger ", report.ToText());
     }
+
+    [Theory]
+    [InlineData(8, StutterVerdict.NeedsLook)]
+    [InlineData(12, StutterVerdict.NeedsLook)]
+    [InlineData(16, StutterVerdict.Info)]
+    [InlineData(24, StutterVerdict.Info)]
+    public void BrowserAcceleration_NeedsALookOnSmallerCards_IsOnlyWorthKnowingFrom16GB(double vram, StutterVerdict expected)
+    {
+        var hw = new SystemHardwareReport();
+        hw.Gpus.Add(new GpuHardwareInfo { ModelName = "Card", IsDedicated = true, VramGigabytes = vram });
+        var report = StutterCheckService.Run(new StutterCheckInputs
+        {
+            Hardware = hw,
+            Apps = [new AppAccelerationState("Chrome", true, true, IsRunning: true, DedicatedGpuBytes: 500L << 20)],
+        });
+        Assert.Equal(expected, report.Items.Single(i => i.Id == "app_accel").Verdict);
+    }
+
+    [Fact]
+    public void WallpaperSlideshowWithAutoAccent_NeedsALook_AndOpensColors()
+    {
+        var on = StutterCheckService.Run(new StutterCheckInputs { WallpaperSlideshowAutoAccent = true }).Items.Single(i => i.Id == "wallpaper_accent");
+        Assert.Equal((StutterVerdict.NeedsLook, StutterAction.OpenSetting, "ms-settings:colors"), (on.Verdict, on.Action, on.ActionArg));
+        Assert.Equal(StutterVerdict.Fine, StutterCheckService.Run(new StutterCheckInputs { WallpaperSlideshowAutoAccent = false }).Items.Single(i => i.Id == "wallpaper_accent").Verdict);
+        Assert.DoesNotContain(StutterCheckService.Run(new StutterCheckInputs()).Items, i => i.Id == "wallpaper_accent");
+    }
+
+    [Theory]
+    [InlineData(14_318_180L, StutterVerdict.NeedsLook)]
+    [InlineData(24_000_000L, StutterVerdict.NeedsLook)] // Intel's HPET, clocked from the chipset's 24 MHz crystal
+    [InlineData(10_000_000L, StutterVerdict.Fine)]
+    [InlineData(3_579_545L, StutterVerdict.Fine)]
+    public void ForcedHpet_IsReadFromTheTimerFrequency(long frequency, StutterVerdict expected) =>
+        Assert.Equal(expected, StutterCheckService.Run(new StutterCheckInputs { TimerFrequency = frequency }).Items.Single(i => i.Id == "forced_hpet").Verdict);
 }

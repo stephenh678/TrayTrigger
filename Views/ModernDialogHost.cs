@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Linq;
 using System.Windows;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
@@ -77,6 +78,11 @@ public sealed class ModernDialogHost : IDialogHost
         var dialog = Owned(new FolderBatchImportDialog(folderPath, candidates, isAlreadyImported, isAlreadyScanLocation, onIgnoreCandidate), owner);
         return dialog.ShowDialog() == true ? new FolderImportChoice(dialog.SelectedGames, dialog.RememberAsScanLocation) : null;
     }
+
+    /// <summary>Over the window it was asked from (Game Details, or the Library) when no owner is given.</summary>
+    public bool PickSettingsToCopy(CopySettingsViewModel viewModel, Window? owner = null) =>
+        Owned(new CopySettingsDialog(viewModel), owner ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? WindowHelper.ActiveOwner())
+            .ShowDialog() == true;
 
     public IReadOnlyList<DetectedLauncher>? PickLaunchers(List<DetectedLauncherOption> detected, Window? owner = null)
     {

@@ -2658,26 +2658,37 @@ public partial class App
                 return;
             }
 
-            // --screenshot-stutter <out.png>: the Stutter Check tab after a Stutter Check has run
-            // on this PC, with the list of fine checks open, so the card is captured with real rows.
+            // --screenshot-stutter <out.png>: the PC Checks tab after Stutter Check and Gaming Check have run
+            // on this PC, so the cards are captured with real rows. --screenshot-stutter-off turns the first
+            // row and three fine checks off first, on screen only: nothing is saved.
             if ((e.Args[i].Equals("--screenshot-stutter", StringComparison.OrdinalIgnoreCase) ||
+                 e.Args[i].Equals("--screenshot-stutter-off", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-stutter", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
                 _skipSettingsSaveOnExit = true;
                 _mainViewModel.CurrentSection = NavSection.System;
-                _mainViewModel.SystemVM.CurrentSubSection = SystemSubSection.StutterCheck;
+                _mainViewModel.SystemVM.CurrentSubSection = SystemSubSection.Checks;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
                 // Selecting the System section starts the run itself when one is due, and then this
                 // call is a no-op that completes at once: wait for the result, not for the task.
                 var systemVm = _mainViewModel.SystemVM;
                 _ = systemVm.RunStutterCheckAsync();
-                PumpDispatcher(TimeSpan.FromSeconds(30), () => systemVm.HasStutterReport && !systemVm.IsRunningStutterCheck);
+                PumpDispatcher(TimeSpan.FromSeconds(30), () => systemVm.HasCheckResults && !systemVm.IsRunningChecks);
+                var off = _mainViewModel.Settings.ChecksTurnedOff;
+                var before = off.ToList();
+                if (e.Args[i].EndsWith("-off", StringComparison.OrdinalIgnoreCase))
+                {
+                    off.AddRange(systemVm.StutterCard.Rows.Take(1).Select(r => r.Item.Id).Append("game_mode").Concat(["drive_health", "gsync"]));
+                    systemVm.RefreshCheckCards();
+                }
                 _mainWindow.UpdateLayout();
                 PumpDispatcher(TimeSpan.FromMilliseconds(400));
-                CaptureVisual(_mainWindow, 960, 1000, targetPng);
+                CaptureVisual(_mainWindow, 960, 1500, targetPng);
+                off.Clear();
+                off.AddRange(before);
                 ExitApplication();
                 return;
             }
@@ -4515,6 +4526,21 @@ public partial class App
                     vm.SelectedTab = GameDetailsTab.Notes;
                     if (notesArg.Equals("notes-edit", StringComparison.OrdinalIgnoreCase)) vm.StartEditingNotes();
                 }
+                // "--screenshot-details <out.png> yourpc | yourpc-fine | yourpc-notrun": the pill pressed, the Your PC card outlined,
+                // after sample PC Checks found two things, nothing, or before they ran.
+                if (e.Args.FirstOrDefault(a => a.StartsWith("yourpc", StringComparison.OrdinalIgnoreCase)) is { } yourPcArg)
+                {
+                    var at = DateTime.Today.AddHours(13).AddMinutes(19);
+                    var issues = !yourPcArg.Equals("yourpc-fine", StringComparison.OrdinalIgnoreCase);
+                    if (!yourPcArg.Equals("yourpc-notrun", StringComparison.OrdinalIgnoreCase))
+                        PcChecksState.Publish(
+                            new StutterCheckReport([new StutterCheckItem("a", "Game Mode is on", "", StutterVerdict.Fine),
+                                .. issues ? new[] { new StutterCheckItem("b", "Chrome is using hardware acceleration", "", StutterVerdict.NeedsLook) } : []], at, TimeSpan.FromSeconds(2), "Stutter Check"),
+                            new StutterCheckReport([new StutterCheckItem("c", "Graphics driver is recent", "", StutterVerdict.Fine),
+                                .. issues ? new[] { new StutterCheckItem("d", "Monitor runs below its fastest rate", "", StutterVerdict.CanFix) } : []], at, TimeSpan.FromSeconds(3), "Gaming Check"),
+                            null, []);
+                    dlg.ContentRendered += (_, _) => vm.ShowYourPcCardCommand.Execute(null);
+                }
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.
                 if (e.Args.Any(a => a.Equals("scroll", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -4820,6 +4846,38 @@ public partial class App
                 testWin.Content = container;
 
                 CaptureVisual(testWin, 420, 640, targetPng);
+                ExitApplication();
+                return;
+            }
+
+            // Copy Settings' box with sample games: a similar name picked, one played recently, one other.
+            if (e.Args[i].Equals("--screenshot-copy-settings", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                string targetPng = e.Args[i + 1];
+                // "all" after the path: the box with Show only what's different unticked.
+                bool all = i + 2 < e.Args.Length && e.Args[i + 2].Equals("all", StringComparison.OrdinalIgnoreCase);
+                GameEntry Sample(string name, Action<GameEntry> set)
+                {
+                    var g = new GameEntry { Name = name, SteamAppId = "1", IsSteamGame = true };
+                    set(g);
+                    return g;
+                }
+                var target = new GameEntry { Name = "Forza Horizon 5", SteamAppId = "1", IsSteamGame = true, PerformanceProfile = PerformanceProfileMode.Aggressive, AudioOutputDeviceId = "TV" };
+                var games = new List<GameEntry>
+                {
+                    target,
+                    Sample("Forza Horizon 4", g =>
+                    {
+                        g.PerformanceProfile = PerformanceProfileMode.Aggressive; g.CpuAffinity = CpuAffinityMode.PerformanceCoresOnly;
+                        g.Hdr = HdrMode.On; g.AutoHdr = HdrMode.Off; g.DisplayWidth = 2560; g.DisplayHeight = 1440; g.DisplayRefreshHz = 144;
+                        g.DimOtherScreens = true; g.KeepMouseOnGameScreen = true; g.RunAsAdmin = true; g.CloseLauncherOnExit = true;
+                        g.PreLaunchScriptPath = @"C:\Scripts\racing-wheel.ps1"; g.LastPlayed = DateTime.Now.AddDays(-3);
+                    }),
+                    Sample("Cyberpunk 2077", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.Hdr = HdrMode.On; g.LastPlayed = DateTime.Now.AddDays(-1); }),
+                    Sample("Alan Wake 2", g => { g.PerformanceProfile = PerformanceProfileMode.Optimized; g.RunAsAdmin = true; }),
+                };
+                var box = new CopySettingsDialog(new CopySettingsViewModel(target, games, CopyNames.FromThisPc(), DateTime.UtcNow, showOnlyDifferent: !all));
+                CaptureVisual(box, 800, 580, targetPng);
                 ExitApplication();
                 return;
             }

@@ -18,6 +18,7 @@ public sealed class ControllerCardViewModel : ViewModelBase
     private readonly PlayStationReader _playStation = new();
     private DispatcherTimer? _timer;
     private PadKind? _connected;
+    private PadBattery? _battery;
     private bool _looked;
 
     private ControllerCardViewModel() { }
@@ -44,18 +45,34 @@ public sealed class ControllerCardViewModel : ViewModelBase
     private void Look()
     {
         PadKind? found = null;
+        PadBattery? battery = null;
         try
         {
-            if (_xbox.Read() != null) found = PadKind.Xbox;
+            if (_xbox.Read() != null)
+            {
+                found = PadKind.Xbox;
+                battery = _xbox.ReadBattery();
+            }
             else
             {
                 _playStation.Read();
-                if (_playStation.IsConnected) found = PadKind.PlayStation;
+                if (_playStation.IsConnected)
+                {
+                    found = PadKind.PlayStation;
+                    battery = _playStation.Battery;
+                }
             }
         }
         catch (Exception ex)
         {
             LoggingService.Swallowed("Controller", ex, "looking for a controller for Settings");
+        }
+        if (battery != _battery)
+        {
+            _battery = battery;
+            OnPropertyChanged(nameof(HasBattery));
+            OnPropertyChanged(nameof(BatteryText));
+            OnPropertyChanged(nameof(BatteryIsLow));
         }
         if (_looked && found == _connected) return;
         _looked = true;
@@ -68,6 +85,19 @@ public sealed class ControllerCardViewModel : ViewModelBase
     }
 
     public bool IsConnected => _connected != null;
+
+    /// <summary>A wireless controller's battery is known: a wired Xbox controller, or a handheld's controls, has none.</summary>
+    public bool HasBattery => _battery != null;
+    public bool BatteryIsLow => _battery?.IsLow == true;
+
+    /// <summary>"Battery: Medium", "Battery: Full, charging", or "Battery: Low. Charge it soon." (in amber).</summary>
+    public string BatteryText => _battery switch
+    {
+        null => string.Empty,
+        { IsLow: true } b => $"Battery: {b.Words}. Charge it soon.",
+        { Charging: true } b => $"Battery: {b.Words}, charging",
+        { } b => $"Battery: {b.Words}",
+    };
     public bool IsPlayStation => _connected == PadKind.PlayStation;
 
     public string StatusTitle => _connected switch

@@ -16,6 +16,9 @@ public sealed record PcSummary
     /// <summary>10 or 11 (from the build number), 0 when unknown.</summary>
     public int WindowsMajor { get; init; }
     public string Cpu { get; init; } = "";
+    /// <summary>True on a PC with a battery: its processor and graphics card aren't compared with a game's (laptop parts
+    /// run well below the desktop parts of the same name).</summary>
+    public bool IsLaptop { get; init; }
     public int CpuCores { get; init; }
     /// <summary>The memory installed (32 for 32 GB), not what Windows reports as usable (31.7).</summary>
     public double InstalledRamGb { get; init; }
@@ -31,6 +34,8 @@ public sealed record PcSummary
     public string DirectXLabel { get; init; } = "";
     /// <summary>The default playback device's name, "Speakers (Realtek USB Audio)".</summary>
     public string SoundDevice { get; init; } = "";
+    /// <summary>Whether Windows says this PC is on the internet (what the taskbar's network icon shows); null when unknown.</summary>
+    public bool? InternetConnected { get; init; }
     /// <summary>Each fixed drive's letter ("D:") and free space.</summary>
     public IReadOnlyList<(string Letter, double FreeGb)> Drives { get; init; } = [];
 }

@@ -2,7 +2,7 @@
 
 ## Why it matters
 
-A browser or Discord with hardware acceleration on renders through the GPU, and keeps video memory for its tabs and video while it's open. On a card with 8 or 12 GB that is often the difference between a game's textures fitting in memory and not, and when they don't fit the game stutters as it swaps them. Stutter Check shows how much they hold right now.
+A browser or Discord with hardware acceleration on renders through the GPU, and keeps video memory for its tabs and video while it's open. On a card with 8 or 12 GB that is often the difference between a game's textures fitting in memory and not, and when they don't fit the game stutters as it swaps them. Stutter Check shows how much they hold right now. On a card with 16 GB or more it marks this as only worth knowing: there is usually room for both.
 
 ## Two ways to fix it
 

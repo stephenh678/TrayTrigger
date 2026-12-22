@@ -75,6 +75,7 @@ public partial class SystemInfoService
                 RefreshRateHz = (int)current.dmDisplayFrequency,
                 MaxRefreshRateHz = MaxRefreshAt(sourceName.viewGdiDeviceName, current.dmPelsWidth, current.dmPelsHeight),
                 IsPrimary = isPrimary,
+                AdapterLuid = ((long)target.adapterHighPart << 32) | target.adapterLowPart,
                 HdrSupported = color.Supported,
                 HdrEnabled = color.Supported && color.Enabled
             });

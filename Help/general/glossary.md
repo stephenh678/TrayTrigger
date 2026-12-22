@@ -12,7 +12,7 @@ Frame time is how long one frame takes to draw, in milliseconds: 60 FPS is about
 
 ## Stutter
 
-Stutter is a hitch: the picture pauses for a moment and jumps on, from a frame that took much longer than the ones around it. Low FPS is the game being slow all the time; stutter is it being slow now and then. Stutter Check looks for common causes.
+Stutter is a hitch: the picture pauses for a moment and jumps on, from a frame that took much longer than the ones around it. Low FPS is the game being slow all the time; stutter is it being slow now and then. Stutter Check, on the System page, looks for common causes.
 
 ## Refresh rate (Hz)
 
