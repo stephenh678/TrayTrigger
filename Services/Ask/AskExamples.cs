@@ -23,7 +23,7 @@ internal static class AskExamples
         r.Line("Press one to try it, or type your own.", AskTone.Muted);
         foreach (var (area, lines) in Areas)
             r.List(area, lines, fill: true);
-        r.Line("It shows what it will do before it does it, asks before changing a game or Windows, and undo reverses what it did.", AskTone.Muted);
+        r.Line("Each line says what Enter will do. A setting changes at once, with its switch or other choices there to set it back; closing or removing a game asks first.", AskTone.Muted);
         return r;
     }
 }

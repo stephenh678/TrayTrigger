@@ -65,7 +65,7 @@ internal static class AskText
         ("what new", "whatsnew"), ("whats new", "whatsnew"), ("what is new", "whatsnew"), ("release notes", "whatsnew"), ("patch notes", "whatsnew"),
         ("last night", "lastnight"), ("this week", "thisweek"), ("last week", "lastweek"), ("this month", "thismonth"), ("last month", "lastmonth"),
         ("this year", "thisyear"), ("last year", "lastyear"), ("all time", "alltime"), ("ever", "alltime"),
-        ("how long", "howlong"), ("how many", "howmany"), ("how much", "howmuch"),
+        ("how long", "howlong"), ("how many", "howmany"), ("what game should i play", "play something"), ("what should i play", "play something"), ("copy settings", "copysettings"), ("dark mode", "theme"), ("light mode", "theme"), ("what games do i have", "howmany game"), ("what games do i own", "howmany game"), ("how much", "howmuch"),
         ("most played", "mostplayed"), ("last played", "lastplayed"),
         ("back to normal", "backtonormal"), ("cpu cores", "cores"), ("cpu core", "cores"),
         ("v cache", "vcache"), ("3d v cache", "vcache"),

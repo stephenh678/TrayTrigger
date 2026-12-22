@@ -42,13 +42,14 @@ public class TraySearchTests
         Assert.True(TraySearch.HasEveryWord("  ", "anything"));
     }
 
-    /// <summary>The three filters use the one reading of words (SearchQuery), not a phrase search of their own.</summary>
+    /// <summary>Every filter box uses the one reading of words (SearchQuery), not a phrase search of their own.</summary>
     [Fact]
     public void Filters_UseTheOneMatch()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        foreach (string file in new[] { "ViewModels/LibraryViewModel.Categories.cs", "Services/ToolCatalog.cs", "ViewModels/ActivityViewModel.cs" })
+        foreach (string file in new[] { "ViewModels/LibraryViewModel.Categories.cs", "Services/ToolCatalog.cs", "ViewModels/ActivityViewModel.cs",
+            "ViewModels/CopySettingsViewModel.cs", "ViewModels/ScanForGamesViewModel.cs", "ViewModels/FolderBatchImportViewModel.cs", "ViewModels/FilterFlyoutViewModel.cs" })
         {
             string code = File.ReadAllText(Path.Combine(dir!.FullName, file));
             Assert.True(code.Contains("TraySearch.HasEveryWord(") || code.Contains("SearchQuery.Parse(") || code.Contains("_searchQuery.Matches("), file);

@@ -223,13 +223,44 @@ public static class CardSearch
             && !term.Equals("news", StringComparison.OrdinalIgnoreCase) ? term[..^1] : term;
 
     /// <summary>A typed word as this text has it: itself, else its singular ("logs" is "log" in "Reading the log").</summary>
-    internal static string AsFound(string text, string term) =>
-        !text.Contains(term, StringComparison.OrdinalIgnoreCase) && Singular(term) is { } one && one.Length < term.Length
-            && text.Contains(one, StringComparison.OrdinalIgnoreCase) ? one : term;
+    /// Punctuation and spaces between words don't matter, as in every search box: "autohdr" and "auto-hdr" are "Auto HDR".
+    internal static string AsFound(string text, string term) => Find(text, term) ?? term;
 
-    internal static bool Matches(string text, IReadOnlyCollection<string> terms) =>
-        terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || (Singular(term) is { } one && one.Length < term.Length && text.Contains(one, StringComparison.OrdinalIgnoreCase)));
+    internal static bool Matches(string text, IReadOnlyCollection<string> terms) => terms.All(term => Find(text, term) != null);
+
+    /// <summary>The words of the text that a typed word is, as the text writes them; null when it isn't there.</summary>
+    private static string? Find(string text, string term)
+    {
+        if (text.Contains(term, StringComparison.OrdinalIgnoreCase)) return term;
+        if (Singular(term) is { } one && one.Length < term.Length && text.Contains(one, StringComparison.OrdinalIgnoreCase)) return one;
+        string typed = Services.Ask.AskText.Clean(term);
+        if (typed.Length == 0) return null;
+        // Only its own punctuation or accents were in the way ("hdr's").
+        if (!typed.Equals(term, StringComparison.OrdinalIgnoreCase) && text.Contains(typed, StringComparison.OrdinalIgnoreCase)) return typed;
+        return RunTogether(text, typed.Replace(" ", string.Empty).Replace("'", string.Empty));
+    }
+
+    /// <summary>
+    /// Whole words in a row, one character apart, that spell what was typed run together: "vcache" is "V-Cache". Four letters
+    /// or more, so a short word isn't made of any two; never across the end of a sentence.
+    /// </summary>
+    private static string? RunTogether(string text, string typed)
+    {
+        if (typed.Length < 4) return null;
+        for (int start = 0; start < text.Length; start++)
+        {
+            if (!char.IsLetterOrDigit(text[start]) || (start > 0 && char.IsLetterOrDigit(text[start - 1]))) continue;
+            int at = start, matched = 0;
+            while (at < text.Length && matched < typed.Length)
+            {
+                if (char.ToLowerInvariant(text[at]) == typed[matched]) { at++; matched++; }
+                else if (matched > 0 && !char.IsLetterOrDigit(text[at]) && char.IsLetterOrDigit(text[at - 1])) at++;
+                else break;
+            }
+            if (matched == typed.Length && (at == text.Length || !char.IsLetterOrDigit(text[at]))) return text[start..at];
+        }
+        return null;
+    }
 
     /// <summary>
     /// Exposed for tests: everything a person can read in an element, as the search reads it: TextBlock text, string content and headers (check

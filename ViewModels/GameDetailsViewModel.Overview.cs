@@ -263,8 +263,9 @@ public partial class GameDetailsViewModel
         if (log == null) return null;
 
         var row = log.Entries
-            .Where(e => string.Equals(e.Subject, Game.Name, StringComparison.OrdinalIgnoreCase)
-                && e.Text.StartsWith("Played ", StringComparison.Ordinal))
+            // By the game itself, so one renamed since keeps its last session; by name for a row from before rows were keyed.
+            .Where(e => e.GroupKey == $"played|{Game.Id}" || (string.Equals(e.Subject, Game.Name, StringComparison.OrdinalIgnoreCase)
+                && e.Text.StartsWith("Played ", StringComparison.Ordinal) && !e.GroupKey.StartsWith("played|", StringComparison.Ordinal)))
             .OrderByDescending(e => e.TimeUtc)
             .FirstOrDefault();
         if (row == null) return null;

@@ -175,8 +175,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
         ShowGame(gameId);
     }
 
-    /// <summary>Every game Play Stats has a time for (playtime in the library, or a session recorded), for the window's search.
-    /// Worked out when asked, so it is right before the page has been opened.</summary>
+    /// <summary>Every game Play Stats has a time for (playtime in the library, or a session recorded), for the window's search,
+    /// which leaves hidden games out of every group. Worked out when asked, so it is right before the page has been opened.</summary>
     public IReadOnlyList<(string GameId, string Name)> GamesWithPlay
     {
         get
@@ -191,6 +191,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
                 if (card.Game.CumulativePlaytimeMinutes > 0) games.TryAdd(card.Game.Id, card.Game.Name);
             foreach (var session in _log.Sessions)
                 games.TryAdd(session.GameId, names.GetValueOrDefault(session.GameId) ?? session.GameName);
+            foreach (var card in cards)
+                if (card.Game.IsHidden) games.Remove(card.Game.Id);
             return games.Select(kv => (kv.Key, kv.Value)).ToList();
         }
     }

@@ -16,7 +16,7 @@ On the left are the other games in your library that have something to bring to 
 - **Played recently**: games played in the last 60 days, latest first.
 - **Other games**, by name.
 
-Each shows a short line of how it is set up. Type in the box above the list to narrow it; the game you picked stays picked, with what you unticked, while it still matches. A game with nothing set, or set up the same way as this one, is left out.
+Each shows a short line of how it is set up. Type in the box above the list to narrow it; the game you picked stays picked, with what you unticked, while it still matches. A game with nothing set, or set up the same way as this one, is left out, and so are hidden games, unless this game is hidden too.
 
 On the right is what copying the picked game would change, under the Settings tab's own headings, all ticked to start with. Each line says the value it copies and what it replaces, such as "Main display, as Windows has it (now: LG TV)". Untick anything you don't want, or press **Untick All** beside a heading. The count beside Copy says how many settings will be copied.
 

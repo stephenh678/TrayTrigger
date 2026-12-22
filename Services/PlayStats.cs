@@ -383,6 +383,27 @@ public static class PlayStats
         }
     }
 
+    /// <summary>
+    /// The minutes of a session that fall in a stretch of time, by the share of it that ran there, as <see cref="Spread"/>
+    /// shares them between days: Smart Search's "this week" and "last night" add up as the page does.
+    /// </summary>
+    internal static double MinutesIn(PlaySession s, DateTime startLocal, DateTime endLocal)
+    {
+        var from = s.StartUtc.ToLocalTime();
+        var to = s.EndUtc.ToLocalTime();
+        if (s.Minutes <= 0) return 0;
+        double span = (to - from).TotalMinutes;
+        if (span <= 0) return from >= startLocal && from < endLocal ? s.Minutes : 0;
+        var a = from > startLocal ? from : startLocal;
+        var b = to < endLocal ? to : endLocal;
+        return b > a ? s.Minutes * (b - a).TotalMinutes / span : 0;
+    }
+
+    /// <summary>The minutes played on each day, a session past midnight shared between its days; only days with play.</summary>
+    internal static Dictionary<DateTime, double> MinutesByDay(IEnumerable<PlaySession> sessions) =>
+        sessions.SelectMany(s => Spread(s.StartUtc.ToLocalTime(), s.EndUtc.ToLocalTime(), s.Minutes))
+            .GroupBy(d => d.Day).ToDictionary(g => g.Key, g => g.Sum(d => d.Minutes));
+
     /// <summary>"38h 24m", "45m", "0m".</summary>
     public static string FormatDuration(long minutes) =>
         minutes >= 60 ? $"{minutes / 60}h {minutes % 60:00}m" : $"{minutes}m";

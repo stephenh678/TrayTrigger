@@ -144,6 +144,17 @@ public class GameSettingsCopyTests
     }
 
     [Fact]
+    public void Candidates_LeaveOutHiddenGames_UnlessThisOneIsHidden()
+    {
+        var target = new GameEntry { Name = "Forza Horizon 5" };
+        var hidden = SetUp("Forza Horizon 4");
+        hidden.IsHidden = true;
+        Assert.Empty(GameSettingsCopy.Candidates(target, [hidden], DateTime.UtcNow));
+        target.IsHidden = true;
+        Assert.Single(GameSettingsCopy.Candidates(target, [hidden], DateTime.UtcNow));
+    }
+
+    [Fact]
     public void Names_AMonitorOrDeviceThatIsntConnected_IsSaidSo_AndTheBoxStillOpens()
     {
         var names = CopyNames.From([new MonitorInfo(@"\\.\DISPLAY2", "MON-LG", "LG ULTRAGEAR", false, default)], [new AudioDevice("HEADSET", "Arctis 7")], []);

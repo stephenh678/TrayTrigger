@@ -212,21 +212,30 @@ internal sealed class AskModelHook : IDisposable
 
     private static readonly string[] PlayStyle = ["player", "co-op", "pvp", "split", "shared", "mmo"];
 
-    /// <summary>A game as the model reads it: its name, genres, play modes and Steam's short description.</summary>
+    /// <summary>A game as the model reads it: its name, genres, play modes and description, Steam's or, with no Steam listing, RAWG's.</summary>
     internal static string GameText(IAskHost host, AskGame game)
     {
         var details = host.SteamDetails(game);
+        var rawg = details == null ? host.RawgDetails(game) : null;
         var parts = new List<string> { game.Name };
-        if (!string.IsNullOrWhiteSpace(details?.Developers)) parts.Add("By " + details!.Developers.Trim());
-        var genres = (details?.Genres ?? []).Concat(LibraryConstants.CategoriesOf(game.Entry)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        string developers = AskCatalogue.DevelopersOf(host, game).Trim();
+        if (developers.Length > 0) parts.Add("By " + developers);
+        var genres = AskCatalogue.GenresOf(host, game).Concat(LibraryConstants.CategoriesOf(game.Entry)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (genres.Count > 0) parts.Add(string.Join(", ", genres));
         // How it's played, not the store's features (achievements, cloud saves, controller support, HDR).
-        var modes = (details?.PlayModes ?? []).Where(m => PlayStyle.Any(w => m.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+        var modes = (details?.PlayModes ?? rawg?.PlayModes ?? []).Where(m => PlayStyle.Any(w => m.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         if (modes.Count > 0) parts.Add(string.Join(", ", modes));
         // Steam's player tags, as players describe games ("Relaxing", "Souls-like", "Cozy"): the ten most used not already said.
         var tags = (details?.Tags ?? []).Where(t => !genres.Contains(t, StringComparer.OrdinalIgnoreCase)).Take(10).ToList();
         if (tags.Count > 0) parts.Add(string.Join(", ", tags));
         if (!string.IsNullOrWhiteSpace(details?.ShortDescription)) parts.Add(details!.ShortDescription.Trim());
+        // RAWG's text is the whole synopsis: its start, about as long as Steam's short description.
+        else if (!string.IsNullOrWhiteSpace(rawg?.Description))
+        {
+            string text = rawg!.Description.Trim();
+            int end = text.Length <= 300 ? text.Length : text.LastIndexOf(' ', 300);
+            parts.Add(text[..(end > 0 ? end : 300)]);
+        }
         return string.Join(". ", parts);
     }
 

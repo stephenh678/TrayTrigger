@@ -374,7 +374,6 @@ internal static class AskHelp
         return w;
     }
 
-    /// <summary>Help's **bold** and `code` marks taken out: Ask shows the words.</summary>
     /// <summary>
     /// The section as Help shows it, for Show more: its paragraphs, bullets and notes in order (code left out), bold and
     /// code marks taken off. The section's own text when its topic can't be read again.
@@ -426,6 +425,7 @@ internal static class AskHelp
         return start > 0 || quote.EndsWith("...", StringComparison.Ordinal) || WordCount(quote) < WordCount(Plain(section.Text).Replace('\n', ' '));
     }
 
+    /// <summary>Help's **bold** and `code` marks taken out: Ask shows the words.</summary>
     internal static string Plain(string text) => text.Replace("**", string.Empty).Replace("`", string.Empty).Trim();
 
     /// <summary>

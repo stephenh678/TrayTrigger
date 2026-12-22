@@ -90,10 +90,21 @@ internal static class AskDates
                     used.Add(NumberAt(words, i + 1) != null ? i + 1 : i - 1);
                     var day = new DateTime(year, month, d);
                     if (day > today) { year--; day = new DateTime(year, month, Math.Min(d, DateTime.DaysInMonth(year, month))); }
-                    return (new AskPeriod(day, day.AddDays(1), day.ToString("MMM d", CultureInfo.CurrentCulture)), used);
+                    return Since(day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", CultureInfo.CurrentCulture)) is { } sinceDay ? (sinceDay with { StartLocal = day }, used)
+                        : (new AskPeriod(day, day.AddDays(1), day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", CultureInfo.CurrentCulture)), used);
                 }
                 var start = new DateTime(year, month, 1);
-                return (new AskPeriod(start, start.AddMonths(1), start.ToString("MMMM yyyy", CultureInfo.CurrentCulture)), used);
+                return Since(start.ToString("MMMM yyyy", CultureInfo.CurrentCulture)) is { } sinceMonth ? (sinceMonth with { StartLocal = start }, used)
+                    : (new AskPeriod(start, start.AddMonths(1), start.ToString("MMMM yyyy", CultureInfo.CurrentCulture)), used);
+
+                // "on dec 9": the word before belongs to the date; "since november" is from then to now.
+                AskPeriod? Since(string label)
+                {
+                    int before = used.Min() - 1;
+                    if (before < 0 || words[before] is not ("on" or "since")) return null;
+                    used.Add(before);
+                    return words[before] == "since" ? new AskPeriod(today, nowLocal, "since " + label) : null;
+                }
             }
         }
         return null;

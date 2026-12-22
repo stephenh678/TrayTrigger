@@ -418,7 +418,7 @@ internal static partial class AskCatalogue
     {
         var pool = p.Host.Games.Where(g => !g.Entry.IsHidden && g.IsInstalled).ToList();
         string filter = string.Join(' ', p.Leftover.Where(w => w is not "play" and not "game" and not "random"));
-        // "play something co-op": what Steam lists the game as supporting, for the games it has details for.
+        // "play something co-op": what the game's store listing says it supports, for the games with one.
         if (filter is "coop" or "multiplayer" or "controller")
         {
             string fact = filter;
@@ -577,6 +577,11 @@ internal static partial class AskCatalogue
             bool named = GamesOf(p).Count > 0;
             var games = named ? GamesOf(p) : p.Context.Running is { } r ? [r] : [];
             if (p.Leftover.Count > 0 && !named) return [];
+            // "close game", "put back now" with nothing running: said, rather than a line that only shares a word. By the whole
+            // word, not "for" on the way to "forza".
+            if (games.Count == 0 && p.Words.Any(words.Contains) && !p.Host.Games.Any(g => g.IsRunning)
+                && (p.Words.Contains("game") || id is "game.forceclose" or "game.suspend" || id == "game.putback" && p.Words.Contains("now")))
+                return [Answer("now.running", "No game is running", "Now", () => AskReply.Smart("No game is running"), "what's running", null, GlyphPlay)];
             // "close" or "exit" on its own most likely means the panel: closing the running game it wasn't named for asks first.
             bool ask = confirm || (id == "game.close" && !named);
             return games.Where(g => g.IsRunning).Select(g =>

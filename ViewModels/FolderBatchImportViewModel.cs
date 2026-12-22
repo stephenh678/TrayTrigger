@@ -235,8 +235,7 @@ public class FolderBatchImportViewModel : ViewModelBase
         if (obj is not BatchGameItemViewModel item) return false;
         if (string.IsNullOrWhiteSpace(FilterText)) return true;
 
-        return item.Name.Contains(FilterText, StringComparison.OrdinalIgnoreCase) ||
-               item.DisplayPath.Contains(FilterText, StringComparison.OrdinalIgnoreCase);
+        return TraySearch.HasEveryWord(FilterText, item.Name, item.DisplayPath);
     }
 
     private void SelectAll()

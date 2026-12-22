@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows.Input;
 using TrayTrigger.Models;
+using TrayTrigger.Services;
 using TrayTrigger.Services.Ask;
 
 namespace TrayTrigger.Tests;
@@ -25,6 +26,8 @@ internal sealed class FakeAskHost : IAskHost
     public AppSettings Settings { get; } = new();
     public IReadOnlyList<PlaySession> Sessions => SessionList;
     public IReadOnlyList<ActivityEntry> Activity => ActivityList;
+    public List<AttentionItem> AttentionList { get; } = [];
+    public IReadOnlyList<AttentionItem> Attention => AttentionList;
     public AskDriver? Driver { get; set; }
     public IReadOnlyList<AskHelpSection> Help { get; set; } = AskHelp.Sections;
     public System.Threading.Tasks.Task LoadDriverAsync() => System.Threading.Tasks.Task.CompletedTask;
@@ -51,9 +54,11 @@ internal sealed class FakeAskHost : IAskHost
             Id = "Settings|Appearance|Text size", Label = "Text size", Card = "Appearance", Kind = AskControlKind.Choice, Options = ["100%", "115%", "130%"],
             Current = () => size, Choose = v => size = v,
         });
+        AddSwitch("Library View", "Playtime");
+        ControlList.Add(new AskControl { Id = "Settings|Diagnostic Logging|Copy Diagnostic Info", Label = "Copy Diagnostic Info", Card = "Diagnostic Logging", Kind = AskControlKind.Action, Invoke = () => Done.Add("copied") });
         ToolList.Add(new AskTool { Named = new AskNamed("amazon", "Amazon Games"), Entry = new ToolEntry { Id = "amazon", Name = "Amazon Games", TargetPath = @"C:\Amazon\Amazon Games.exe" } });
         ToolList.Add(new AskTool { Named = new AskNamed("discord", "Discord"), Entry = new ToolEntry { Id = "discord", Name = "Discord", TargetPath = @"C:\Discord\Discord.exe" } });
-        AddSwitch("Controller", "Use a game controller");
+        AddSwitch("Controller", "Use a game controller in the Library");
         AddSwitch("Diagnostic Logging", "Verbose logging", ["debug logging"]);
         AddSwitch("Updates", "Get pre-release (beta) updates");
         AddSwitch("Window & Tray Icon", "Start with Windows");
@@ -88,6 +93,9 @@ internal sealed class FakeAskHost : IAskHost
         PlaceList.Add(new AskPlace("mode.desktop", "Desktop mode", "desktop", "Mode", () => Done.Add("go desktop")));
         PlaceList.Add(new AskPlace("card.NVIDIA DLSS", "NVIDIA DLSS", "dlss nvidia", "Settings › Launching", () => Done.Add("go dlss")));
         PlaceList.Add(new AskPlace("help.profiles/hdr", "HDR per game", "hdr", "Help", () => Done.Add("help hdr"), IsHelp: true));
+        PlaceList.Add(new AskPlace("help.library/notes", "Notes on a game", "library", "Help", () => Done.Add("help notes"), IsHelp: true));
+        foreach (string card in new[] { "Graphics", "Processor", "Memory", "Drives" })
+            PlaceList.Add(new AskPlace("card." + card, card, string.Empty, "System › Hardware Specs", () => Done.Add("go " + card)));
     }
 
     private readonly string? _runningId;
@@ -395,7 +403,7 @@ public class AskEngineTests
     [InlineData("cores vcache rdr2", "game.cores|rdr2|vcache")]
     [InlineData("favorite hades 2", "game.favorite|hades|True")]
     [InlineData("hide cyberpunk", "game.hide|cp|True")]
-    [InlineData("controller on", "control|Settings|Controller|Use a game controller|True")]
+    [InlineData("controller on", "control|Settings|Controller|Use a game controller in the Library|True")]
     [InlineData("enable debug logging", "control|Settings|Diagnostic Logging|Verbose logging|True")]
     [InlineData("turn on betas", "control|Settings|Updates|Get pre-release (beta) updates|True")]
     [InlineData("mouse acceleration off", "control|System|Input|Disable Mouse Acceleration (Enhanced Pointer Precision)|True")]
@@ -515,10 +523,6 @@ public class AskEngineTests
     }
 
     /// <summary>
-    /// Help in the chat first, everywhere (docs/search-standard.md, rule 10): a problem's advice offers Show more, never the
-    /// Help window straight away; only the one helper builds Show more's Read in Help, and only it and a Help answer open Help.
-    /// </summary>
-    /// <summary>
     /// Every problem's reply offers the Help that covers it, as Show more, or on its "Also:" line when the row is full
     /// (docs/search-standard.md, rule 13).
     /// </summary>
@@ -591,6 +595,10 @@ public class AskEngineTests
                     Assert.True(line.Contains("name", StringComparison.Ordinal), $"{Path.GetFileName(file)}: {line.Trim()}");
     }
 
+    /// <summary>
+    /// Help in the chat first, everywhere (docs/search-standard.md, rule 10): a problem's advice offers Show more, never the
+    /// Help window straight away; only the one helper builds Show more's Read in Help, and only it and a Help answer open Help.
+    /// </summary>
     [Fact]
     public void HelpLinks_AreShowMoreFirst_Everywhere()
     {
@@ -688,13 +696,13 @@ public class AskEngineTests
     {
         var (engine, host) = New();
         var reply = Top(engine, "controller on ").Run!();
-        Assert.True(host.Switches["Use a game controller"]);
+        Assert.True(host.Switches["Use a game controller in the Library"]);
         Assert.Null(reply.Undo);
         var back = reply.Switch!.Flip(false)!;
-        Assert.False(host.Switches["Use a game controller"]);
+        Assert.False(host.Switches["Use a game controller in the Library"]);
         Assert.EndsWith("is now off", back.Title);
         // Changed on its page later: the card left in the thread reads it again and says so, as the page would.
-        host.Switches["Use a game controller"] = true;
+        host.Switches["Use a game controller in the Library"] = true;
         Assert.True(back.Switch!.Read!());
         Assert.EndsWith("is on", back.Switch.Heading!(true));
     }
@@ -833,7 +841,7 @@ public class AskEngineTests
         var top = Top(engine, "controller on and debug on");
         Assert.StartsWith("chain|", top.Key);
         top.Run!();
-        Assert.True(host.Switches["Use a game controller"]);
+        Assert.True(host.Switches["Use a game controller in the Library"]);
         Assert.True(host.Switches["Verbose logging"]);
     }
 
@@ -857,6 +865,28 @@ public class AskEngineTests
         var reply = AskPreview.For(host, g);
         Assert.NotNull(reply.Timeline);
         Assert.Contains(reply.Timeline!, r => r.What == "HDR" && r.During == "On" && r.After == "As before");
+    }
+
+    [Fact]
+    public void Preview_ShowsTheDefaultScripts_AndNvidiaStepsOnlyWithItsDriver()
+    {
+        var (_, host) = New();
+        var g = host.Game("rdr2");
+        g.Entry.PerformanceProfile = PerformanceProfileMode.Aggressive;
+        host.Settings.EnableGameScripts = true;
+        host.Settings.ScriptDefaults = new ScriptDefaults { Enabled = true, PreLaunchScriptPath = @"C:\Scripts\before.ps1", PostExitScriptPath = @"C:\Scripts\after.ps1" };
+
+        var with = AskPreview.For(host, g, nvidia: true).Timeline!;
+        Assert.Contains(with, r => r.What == "Script before launch" && r.During == "before.ps1");
+        Assert.Contains(with, r => r.What == "Script after exit" && r.After == "after.ps1");
+        Assert.Contains(with, r => r.What == "NVIDIA power");
+        // As Activity & History names the plan; and only the game's program is excluded, not its folder.
+        Assert.Contains(with, r => r.What == "Power plan" && r.During == "Ultimate Performance");
+        Assert.DoesNotContain(with, r => r.What.Contains("folder", StringComparison.Ordinal));
+        Assert.DoesNotContain(AskPreview.For(host, g, nvidia: false).Timeline!, r => r.What.Contains("NVIDIA", StringComparison.Ordinal));
+
+        g.Entry.SkipDefaultScripts = true;
+        Assert.DoesNotContain(AskPreview.For(host, g).Timeline!, r => r.What.StartsWith("Script", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -990,9 +1020,9 @@ public class AskEngineTests
         Assert.Equal(AskTier.Confirm, guess.Tier);
         Assert.Contains("suggested by the matching model", guess.Detail, StringComparison.OrdinalIgnoreCase);
         guess.Preview!();
-        Assert.False(host.Switches.GetValueOrDefault("Use a game controller"));
+        Assert.False(host.Switches.GetValueOrDefault("Use a game controller in the Library"));
         guess.Run!();
-        Assert.True(host.Switches["Use a game controller"]);
+        Assert.True(host.Switches["Use a game controller in the Library"]);
     }
 
     [Theory]
@@ -1055,6 +1085,46 @@ public class AskEngineTests
     public void Alternatives_ReadAsNames(string title, string shown) => Assert.Equal(shown, TrayTrigger.Views.AskPanel.ShortTitle(title));
 
     /// <summary>Enter in an empty box, or "yes", takes a reply's Enter action: it only opens a place, never a change, so a double Enter changes nothing.</summary>
+    [Theory]
+    [InlineData("controller battery", false)]
+    [InlineData("controller games", true)]
+    [InlineData("something with controller support", true)]
+    public void Controller_IsAGamesFeature_OnlyWhenGamesAreMeant(string typed, bool filter) =>
+        Assert.Equal(filter, AskCatalogue.LibraryFilters(new FakeAskHost(), typed).Any(f => f.FilterKeys?.Contains("feature:controller") == true));
+
+    [Theory]
+    [InlineData("for")]
+    [InlineData("res")]
+    public void AWordStillBeingTyped_DoesNotSayNoGameIsRunning(string typed) =>
+        Assert.NotEqual("now.running", New().Engine.Ask(typed, includeFind: false).FirstOrDefault(i => i.Score >= AskEngine.Confident)?.Key);
+
+    [Fact]
+    public void BackToNormal_SaysWhatActivityShows()
+    {
+        var (engine, host) = New();
+        string Title() => Top(engine, "is my pc back to normal ").Run!().Title;
+        DateTime Utc(int daysAgo) => host.NowLocal.AddDays(-daysAgo).ToUniversalTime();
+
+        // Reported by an earlier run, then put back: settled, though that older entry was never marked.
+        host.ActivityList.Add(new ActivityEntry { Id = "a", Level = ActivityLevel.Critical, GroupKey = "profile.unrestored", Text = "Couldn't put back the power plan", TimeUtc = Utc(3) });
+        Assert.StartsWith("No, something", Title());
+        host.ActivityList.Add(new ActivityEntry { Id = "b", Level = ActivityLevel.Critical, GroupKey = "profile.unrestored", Text = "The power plan is still changed", TimeUtc = Utc(2), FixedUtc = Utc(1) });
+        Assert.StartsWith("Yes", Title());
+
+        // Still waiting on the Activity page, reported longer ago than a week.
+        host.AttentionList.Add(new AttentionItem("profile.unrestored", "The power plan wasn't put back", "", "Put Back", null, IsCritical: true));
+        Assert.StartsWith("No, something", Title());
+    }
+
+    [Fact]
+    public void AnActivityRow_FromMoreThanAWeekAgo_HasItsDate()
+    {
+        var now = new DateTime(2026, 12, 13, 21, 0, 0);
+        ActivityEntry At(DateTime local) => new() { TimeUtc = local.ToUniversalTime() };
+        Assert.Contains(new DateTime(2026, 11, 24).ToString("MMM d"), AskCatalogue.RowTime(At(new DateTime(2026, 11, 24, 20, 15, 0)), now));
+        Assert.DoesNotContain(new DateTime(2026, 12, 8).ToString("MMM d"), AskCatalogue.RowTime(At(new DateTime(2026, 12, 8, 20, 15, 0)), now));
+    }
+
     [Fact]
     public void EnterActions_AreNeverChanges()
     {

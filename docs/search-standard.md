@@ -30,6 +30,7 @@ reply rules" (2026-12-15).
 - **Every word a page shows is searched**, a description built of runs (a tweak's, ending in Learn more) included,
   Learn more itself left out. A plural typed finds the word as written ("logs" finds Diagnostic Logging and Reading
   the log), marked and landed on as found; the words as typed still rank first (`CardSearch.Matches`, `AsFound`).
+  Punctuation and spaces between words don't matter there either ("autohdr", "auto-hdr", "vcache").
   *(test: `CardSearchTests`)*
 - **Everything a page offers is found:** Smart Search reads every page of cards (Settings, System, About) for its
   switches, choices and buttons, and the page bars with something to do or set (Library's Add Game, Tools' Add Tool and

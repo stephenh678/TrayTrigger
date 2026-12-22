@@ -1023,11 +1023,11 @@ public partial class AskPanel : UserControl
     private CheckBox SettingSwitch(AskSwitch flip, bool keepOpen, Border card)
     {
         var toggle = new CheckBox { IsChecked = flip.On, Tag = flip.On ? "On" : "Off", VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, 2, 0, 0) };
-        // To the state it was clicked to: what the card showed, read again on opening, turned the other way.
         toggle.SetResourceReference(FrameworkElement.StyleProperty, "ToggleSwitch");
         toggle.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "KeyboardFocusRing");
         AutomationProperties.SetName(toggle, flip.Name);
         bool done = false;
+        // To the state it was clicked to: what the card showed, read again on opening, turned the other way.
         void Flip()
         {
             if (done) return;

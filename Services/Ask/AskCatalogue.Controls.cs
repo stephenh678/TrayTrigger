@@ -337,6 +337,8 @@ internal static partial class AskCatalogue
                     if (p.Leftover.Count > p.Hits) return [];
                     // Help topics only come forward when help was asked for, or the words are all the topic's.
                     if (place.IsHelp && !p.Words.Contains("help") && !p.Words.Contains("explain") && !p.Words.Contains("works") && p.Score < 0.9) return [];
+                    // A page by its very name comes before a setting that means the same ("play stats" and the Playtime column).
+                    if (place.Id.StartsWith("page.", StringComparison.Ordinal) && AskText.Clean(p.Text) == AskText.Clean(place.Title)) p.Score = 1.03;
                     return [new AskItem
                     {
                         Key = "place|" + place.Id, Title = place.IsHelp ? "Help: " + place.Title : place.Title, Detail = place.Detail,
@@ -403,7 +405,7 @@ internal static partial class AskCatalogue
             {
                 if (!p.Words.Contains("couch") && !p.Words.Contains("sofa")) return [];
                 var full = p.Host.Places.FirstOrDefault(x => x.Id == "mode.fullscreen");
-                var pad = p.Host.Controls.FirstOrDefault(x => x.Id.EndsWith("|Use a game controller", StringComparison.Ordinal));
+                var pad = p.Host.Controls.FirstOrDefault(x => x.Kind == AskControlKind.Toggle && x.Label.StartsWith("Use a game controller", StringComparison.OrdinalIgnoreCase));
                 if (full == null) return [];
                 return [Do("routine.couch", "Couch time: Fullscreen mode, with the controller on", "Routine", () =>
                 {

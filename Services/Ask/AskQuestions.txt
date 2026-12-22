@@ -716,6 +716,8 @@ use a controller in traytrigger
 does it work with a ps5 controller
 xbox controller in the library
 controller buttons in traytrigger
+controller battery
+is my controller battery low
 
 [general/overview#fullscreen-mode]
 controller friendly launcher for my tv

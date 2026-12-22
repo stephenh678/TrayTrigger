@@ -76,7 +76,7 @@ public partial class App
         var manifest = result.Manifest;
         int games = _mainViewModel?.Games.Count ?? manifest?.Games ?? 0;
         int tools = _mainViewModel?.Tools.ToolsSnapshot.Count ?? manifest?.Tools ?? 0;
-        string made = manifest == null ? "" : $" made {manifest.CreatedUtc.ToLocalTime():MMM d, yyyy h:mm tt}{(string.IsNullOrWhiteSpace(manifest.MachineName) ? "" : $" on {manifest.MachineName}")}";
+        string made = manifest == null ? "" : $" made {manifest.CreatedUtc.ToLocalTime():MMM d, yyyy} {manifest.CreatedUtc.ToLocalTime():t}{(string.IsNullOrWhiteSpace(manifest.MachineName) ? "" : $" on {manifest.MachineName}")}";
 
         var detail = new StringBuilder();
         if (result.Paths is { } paths)

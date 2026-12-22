@@ -59,4 +59,4 @@ Library opens the window on the library, Fullscreen Mode opens it in Fullscreen 
 
 ## What never shows
 
-Hidden games are left out of every part of the tray menu - Now Playing, Recent, Favorites, and the main list - the same as the library grid. Unhide a game (from its right-click menu, or Edit Game) to bring it back everywhere, tray included.
+Hidden games are left out of the tray menu - Recent, Favorites, the main list and its search box - the same as the library grid. The one exception is Now Playing: a hidden game shows there while it runs, so you can still suspend or close it. Unhide a game (from its right-click menu, or Edit Game) to bring it back everywhere, tray included.

@@ -69,7 +69,7 @@ internal static partial class AskCatalogue
                 {
                     var failed = p.Host.Activity.Where(e => e.GroupKey == LaunchProblems.FailedGroupKey(g.Named.Id) || e.GroupKey == LaunchProblems.UnseenGroupKey(g.Named.Id))
                         .OrderByDescending(e => e.TimeUtc).FirstOrDefault();
-                    if (failed != null) r.Line($"{Ago(failed.TimeUtc.ToLocalTime(), p.Host.NowLocal)}: {failed.Text}. {failed.Detail}", AskTone.Warn);
+                    if (failed != null) r.Line($"{Cap(Ago(failed.TimeUtc.ToLocalTime(), p.Host.NowLocal))}: {failed.Text}. {failed.Detail}", AskTone.Warn);
                     else r.Line("No failed launch is recorded for it.", AskTone.Muted);
                     if (!string.IsNullOrEmpty(g.Entry.DetectedAntiCheat)) r.Line($"It uses {g.Entry.DetectedAntiCheat}, which can block changes to its process. Play Without Changes shows whether TrayTrigger is involved.");
                     else r.Line("Play Without Changes starts it with none of TrayTrigger's settings, to see whether they are involved.");
@@ -118,8 +118,8 @@ internal static partial class AskCatalogue
             new("normal", ["slow", "sluggish", "still", "stuck"], "is still in game mode", (p, g) => NormalReply(p)),
             new("launcher", ["launcher", "popup", "pops", "window", "steam", "client"], "a launcher gets in the way", (p, g) =>
             {
-                var r = AskReply.Setting("Settings › Launching Games", "Turn on “Keep launchers minimized”").Open(GoTo(p.Host, "card.Launching Games"));
-                r.Line("It keeps store windows down while games start. A game's “Close the launcher after” closes it when the game exits.");
+                var r = AskReply.Setting("Settings › Launching Games", "Turn on “Keep game launchers minimized when launching a game”").Open(GoTo(p.Host, "card.Launching Games"));
+                r.Line("It keeps store windows down while games start. A game's “Close the launcher after this game exits” closes it then.");
                 OfferSetting(r, p.Host, "Keep game launchers minimized", "library/launch", "Keeping the launcher minimized");
                 return r;
             }),
@@ -160,14 +160,14 @@ internal static partial class AskCatalogue
             }, ["popups", "pop", "up", "popping", "during", "while", "fullscreenmode", "borderless", "gaming", "playing", "kill", "close", "interrupt", "interrupts", "show", "appear", "keep", "windows", "in"]),
             new("controller", ["controller", "gamepad"], "my controller doesn't work in TrayTrigger", (p, g) =>
             {
-                var r = AskReply.Setting("Settings › Controller", "Turn on “Use a game controller”").Open(GoTo(p.Host, "card.Controller"));
+                var r = AskReply.Setting("Settings › Controller", "Turn on “Use a game controller in the Library”").Open(GoTo(p.Host, "card.Controller"));
                 r.Line("It lets a controller move around TrayTrigger. In games, Steam Input and the game decide.");
                 OfferSetting(r, p.Host, "Use a game controller", "general/overview", "Using a game controller");
                 return r;
             }),
             new("missing", ["missing", "wheredid", "find", "disappeared", "gone", "showing", "detecting", "detected"], "where did my game go", (p, g) =>
             {
-                int hidden = p.Host.Games.Count(x => x.Entry.IsHidden), notInstalled = p.Host.Games.Count(x => !x.IsInstalled);
+                int hidden = p.Host.Games.Count(x => x.Entry.IsHidden), notInstalled = p.Host.Games.Count(x => !x.IsInstalled && !x.Entry.IsHidden);
                 var r = AskReply.FromRecords("Library", "A game can be hidden, not installed, or not found yet").Open(GoTo(p.Host, "page.Library"));
                 r.Line($"{EnglishText.Count(hidden, "hidden game")} · {EnglishText.Count(notInstalled, "game")} not installed.");
                 r.Line("A game installed somewhere new is found by Scan for Games; a folder on the ignore list is skipped.", AskTone.Muted);

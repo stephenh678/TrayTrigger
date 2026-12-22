@@ -289,6 +289,8 @@ limit fps below my refresh rate
 
 [> windows high-performance gpu preference on]
 always use my graphics card for games
+my laptop game runs on the intel graphics
+my game uses the integrated graphics
 
 [> nvidia: prefer maximum performance on]
 max gpu power while gaming

@@ -324,12 +324,12 @@ public static class GameSettingsCopy
     /// The games to copy from, likely ones first: those whose name starts with the same word as this one's (Forza
     /// Horizon 4 for Forza Horizon 5), then those played in the last 60 days (latest first), then the rest by name.
     /// Only games with something set that this one doesn't have (one set up the same way has nothing to copy), and
-    /// never the game itself.
+    /// never the game itself. A hidden game is left out, as from every list but the Hidden tab, unless this one is hidden too.
     /// </summary>
     public static IReadOnlyList<(GameEntry Game, Group Group)> Candidates(GameEntry target, IEnumerable<GameEntry> games, DateTime utcNow)
     {
         string first = FirstWord(target.Name);
-        var list = games.Where(g => g.Id != target.Id && HasSettings(g) && HasSomethingFor(g, target))
+        var list = games.Where(g => g.Id != target.Id && (!g.IsHidden || target.IsHidden) && HasSettings(g) && HasSomethingFor(g, target))
             .Select(g => (Game: g, Group: first.Length > 0 && FirstWord(g.Name) == first ? Group.SimilarName
                 : g.LastPlayed is { } played && utcNow - played.ToUniversalTime() <= TimeSpan.FromDays(60) ? Group.PlayedRecently : Group.Other))
             .ToList();

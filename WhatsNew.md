@@ -45,7 +45,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.0.0
 
-- **Play from the couch with a controller** - Pick and play games with an Xbox or PlayStation controller, wired or Bluetooth, or a handheld's own controls: the D-pad moves, A opens a game, X plays it, and LB and RB switch categories. Turn it on in Settings > Library & Art.
+- **Play from the couch with a controller** - Pick and play games with an Xbox or PlayStation controller, wired or Bluetooth, or a handheld's own controls: the D-pad moves, A opens a game, X plays it, and LB and RB switch categories. Turn it on in Settings > Controls.
 - **Full-screen Library** - Your games as big posters for a TV or a handheld, with Game Details as a card on top. Press F11, choose it from the tray menu or press View on the controller, and TrayTrigger comes back full screen when your game exits.
 - **Amazon Games and itch.io** - Scan for Games now finds games from both apps, with their own badges, categories and filters, alongside the other eight stores.
 - **A redesigned System & Performance page** - One tab at a time, a Hardware Specs tab with live readings in tiles across the top, and a single on/off switch on every tweak that shows whether it's on.
@@ -66,8 +66,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 - **Collections** - Group games your own way (Co-op, Kids) from a game's right-click menu > Change > Collections. A row of collections below the category tabs narrows the Library to one.
 - **Tools for a collection** - Edit Tool can start or close a tool only for the games in a collection, such as Discord with your multiplayer games.
-- **Show category tabs** - Settings > Library can hide the category row if you have a lot of categories.
-- **Launch your last game (Ctrl+Alt+L)** - One shortcut plays the game you played most recently, or brings it forward if it's already running. Change it in Settings > General.
+- **Show category tabs** - Settings > Launchers can hide the category row if you have a lot of categories.
+- **Launch your last game (Ctrl+Alt+L)** - One shortcut plays the game you played most recently, or brings it forward if it's already running. Change it in Settings > Controls.
 - **Game updates don't confuse it** - If a launcher updates a game as it starts, TrayTrigger now waits for the game itself instead of treating the update as the game and ending early.
 - **Play from a shortcut or button** - Right-click a game and choose Create Shortcut, or run `TrayTrigger.exe --play "Game"` from a Stream Deck, Task Scheduler or a streaming host. The game starts through TrayTrigger with its profile.
 - **Play Without Changes** - Start a game once with none of TrayTrigger's settings, to see whether a problem is TrayTrigger's. It's in the game's right-click menu, or Shift+click the game in the tray menu.
@@ -103,8 +103,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 1.7.0
 
 - **A new theming engine** - You asked for more control over how TrayTrigger looks, so themes are now far more than a color swap. A theme sets the shape and roundness of tags, buttons, cards and posters, and its own text size and font, on top of its colors. Edit theme has a Corners card, a live preview that slides out beside it and Randomize for a new starting point, and Import theme... adds a theme file made elsewhere. The new Abyssal theme shows what's possible.
-- **Text size and font** - Make all of TrayTrigger's text larger or smaller and pick any font you have installed, in Settings > Appearance. A theme can have its own too.
-- **Restore Settings Now** - Done tweaking mid-game? Right-click a running game, in the library or the tray, and put Windows back as it was while the game keeps running.
+- **Text size and font** - Make all of TrayTrigger's text larger or smaller and pick any font you have installed, in Settings > General > Appearance. A theme can have its own too.
+- **Restore Settings Now** (now called Put Back Settings Now) - Done tweaking mid-game? Right-click a running game, in the library or the tray, and put Windows back as it was while the game keeps running.
 - **Auto HDR per game** - Turn Auto HDR on or off for a single game in Edit Game, or opt in through the Optimized profile.
 - **Smarter Stutter Check** - It now spots a missing or tiny paging file, and a stopped AMD V-Cache optimizer on the 7900X3D, 7950X3D and 9950X3D.
 - **And more** - An anti-cheat tag in Game Details, a message and a `crash.log` if TrayTrigger can't start, dialogs that remember their size, and no more dropdowns changing as you scroll past them.

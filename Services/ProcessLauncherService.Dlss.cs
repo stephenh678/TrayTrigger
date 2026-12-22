@@ -13,6 +13,26 @@ namespace TrayTrigger.Services;
 /// <summary>Watching a game for the DLSS settings the player chose, and applying them again if the game rewrites them.</summary>
 public partial class ProcessLauncherService
 {
+    /// <summary>
+    /// Records what DLSS actually loaded, while the game is running - the only time it can be
+    /// known. Costs nothing for a game TrayTrigger has never applied to, which is almost all of them.
+    ///
+    /// <para><b>Polled, not sampled once.</b> A game loads its DLSS runtime when it first builds
+    /// the renderer, which can be a minute or more after the process starts - at a launcher, a
+    /// shader compile, a main menu. Looking once at process start would almost always see nothing
+    /// and record "unable to verify" for a game that was about to work perfectly. It stops at the
+    /// first runtime seen, when the process exits, or after three ticks.</para>
+    ///
+    /// <para><b>Three ticks, and no more.</b> Enumerating another process's modules is what a
+    /// cheat does when it goes looking for a game's memory layout. It is a documented API and
+    /// anti-cheat refuses it cleanly rather than punishing it, but the window is still time spent
+    /// reading a live game, so it is as short as it can be while covering the usual case. A game
+    /// that has not built its renderer within 90 seconds records nothing, which costs a missing
+    /// line on the card and no more.</para>
+    ///
+    /// <para>Failure is normal: anti-cheat titles refuse module enumeration, and then too there is
+    /// simply nothing to record.</para>
+    /// </summary>
     private void StartDlssObservation(ActiveGameSession session, Process process)
     {
         var game = session.Game;

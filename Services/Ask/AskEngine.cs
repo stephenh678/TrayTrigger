@@ -102,7 +102,11 @@ internal sealed class AskEngine
     /// Builds the commands again from what the host lists now: the settings a page shows once it is laid out,
     /// tools added, Tools switched on or off. Context, undo and learning are kept.
     /// </summary>
-    public void Reload() => _commands = (_given ?? AskCatalogue.All(_host, this)).ToList();
+    public void Reload()
+    {
+        _commands = (_given ?? AskCatalogue.All(_host, this)).ToList();
+        _commandWords = null;
+    }
 
     /// <summary>The matching model's nearest phrases, while it is loaded; null otherwise.</summary>
     public Func<string, IReadOnlyList<(string Phrase, double Similarity)>>? Nearest { get; set; }
@@ -478,19 +482,26 @@ internal sealed class AskEngine
     /// <summary>Words in many game and tool names that, without another word of the name, name none of them.</summary>
     private static readonly HashSet<string> NameFillers = new(StringComparer.Ordinal) { "game", "games", "launcher", "app", "apps", "client", "store" };
 
-    private static bool Hit(string[] words, string w, bool typing)
+    private bool Hit(string[] words, string w, bool typing)
     {
         foreach (string k in words)
         {
             if (k == w) return true;
-            // "on" and "off" are whole words, never the start of one ("off" is not "official" in "search official titles off").
-            if (typing && w.Length >= 2 && w is not "on" and not "off" && k.StartsWith(w, StringComparison.Ordinal)) return true;
+            // "on" and "off" are whole words, never the start of one ("off" is not "official" in "search official titles off"),
+            // and so is "game" ("close game" is not the start of "gamepad").
+            if (typing && w.Length >= 2 && w is not "on" and not "off" and not "game" && k.StartsWith(w, StringComparison.Ordinal)) return true;
             // A shortened word ("favor" for favorite), but not one word of a joined pair ("close" is not "closelauncher").
-            // A slip of one letter, but not in the first: "touch" is its own word, not "couch".
-            if (w.Length >= 5 && k.Length >= 5 && ((k.StartsWith(w, StringComparison.Ordinal) && w.Length * 5 >= k.Length * 3) || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1))) return true;
+            // A slip of one letter, but not in the first ("touch" is its own word, not "couch"), nor in a word another command
+            // has ("drives" is not a slip of "driver"), but for one more "s".
+            if (w.Length >= 5 && k.Length >= 5 && ((k.StartsWith(w, StringComparison.Ordinal) && w.Length * 5 >= k.Length * 3)
+                || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1 && (w == k + "s" || !CommandWords.Contains(w))))) return true;
         }
         return false;
     }
+
+    /// <summary>Every command's own words.</summary>
+    private HashSet<string> CommandWords => _commandWords ??= _commands.SelectMany(c => c.Words).ToHashSet(StringComparer.Ordinal);
+    private HashSet<string>? _commandWords;
 
     private static string? ValueOf(string[] values, string w, bool typing)
     {

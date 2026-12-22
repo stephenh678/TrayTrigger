@@ -27,7 +27,7 @@ public partial class LibraryViewModel
     }
 
     /// <summary>
-    /// The box for a game, offering every other game in the library with something set. Whether this game uses DLSS is
+    /// The box for a game, offering the other games in the library with something set. Whether this game uses DLSS is
     /// found in its folder as the box opens. It opens showing only what would change, or as it was last left.
     /// </summary>
     public CopySettingsViewModel CreateCopySettings(GameCardViewModel card) =>
@@ -81,7 +81,7 @@ public partial class LibraryViewModel
 
     /// <summary>
     /// Reset to Defaults, from the right-click menu: asks first, naming what would change, then resets, saved, with Undo on
-    /// the toast. A game already set up as a new game starts is said so, with nothing to confirm.
+    /// the toast.
     /// </summary>
     public void ResetSettingsOf(GameCardViewModel card)
     {

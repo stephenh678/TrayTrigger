@@ -159,7 +159,7 @@ The magnifier at the bottom of the left bar, above Activity, or **Ctrl+K** from 
 
 Settings, System and About have no search box of their own: Search (the magnifier, Ctrl+K, or Ctrl+F on those pages) finds every card on every tab of all three, even tabs you haven't opened yet. Choosing one switches to its tab, scrolls to the card (or to the row inside it, such as one tweak among several) and outlines it, with the words you typed marked in yellow. Esc clears the marked words.
 
-- Every word you type must appear in the card (its title, description, option names, a setting's own name or tooltip, or the rows of a list in it, such as each tweak and its description) or in the tab's name. A plural finds the word as it is written: "logs" finds "log". Whatever you have typed into a box, such as an API key, is never searched.
+- Every word you type must appear in the card (its title, description, option names, a setting's own name or tooltip, or the rows of a list in it, such as each tweak and its description) or in the tab's name. A plural finds the word as it is written: "logs" finds "log", and hyphens and spaces between words don't matter: **autohdr** and **auto-hdr** find Auto HDR. Whatever you have typed into a box, such as an API key, is never searched.
 - A setting your PC can't use (an NVIDIA option without an NVIDIA card, the monitor options with one monitor) is not listed.
 - Leaving the page by the sidebar puts it back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity clear their filter box the same way (the category tab, sort and view you chose stay). Play Stats keeps the range you chose (Week, Month, Year, All Time) and opens on the current one.
 

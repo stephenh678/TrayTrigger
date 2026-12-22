@@ -492,6 +492,7 @@ public partial class MainWindow
         public AppSettings Settings => _vm.Settings;
         public IReadOnlyList<PlaySession> Sessions => PlaySessionLog.Current?.Sessions ?? [];
         public IReadOnlyList<ActivityEntry> Activity => ActivityService.Current?.Entries ?? [];
+        public IReadOnlyList<AttentionItem> Attention => ActivityService.Current?.States ?? [];
         public PcSummary? Pc => window._askPc;
         public IReadOnlyList<AskHelpSection> Help => AskHelp.Sections;
 

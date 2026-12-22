@@ -356,9 +356,9 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
     /// <summary>Hides the options the find box's words leave out; called again when the options are rebuilt.</summary>
     protected void ApplyFind()
     {
-        string[] words = _findText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        // Read as every search box reads words: accents, punctuation and roman numerals don't matter.
         foreach (var option in AllOptions)
-            option.MatchesFind = words.All(w => option.Label.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+            option.MatchesFind = Services.TraySearch.HasEveryWord(_findText, option.Label);
         foreach (var group in Groups) group.NotifyVisibilityChanged();
         OnPropertyChanged(nameof(FindsNothing));
     }

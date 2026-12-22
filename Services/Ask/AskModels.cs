@@ -367,6 +367,8 @@ internal interface IAskHost
     AppSettings Settings { get; }
     IReadOnlyList<PlaySession> Sessions { get; }
     IReadOnlyList<ActivityEntry> Activity { get; }
+    /// <summary>What Activity &amp; History shows under NEEDS ATTENTION now.</summary>
+    IReadOnlyList<AttentionItem> Attention => [];
     PcSummary? Pc { get; }
     /// <summary>Help's sections, for answering a question in Help's own words.</summary>
     IReadOnlyList<AskHelpSection> Help { get; }

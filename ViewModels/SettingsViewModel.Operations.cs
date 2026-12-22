@@ -397,7 +397,7 @@ public partial class SettingsViewModel
 
         string from = string.IsNullOrWhiteSpace(manifest.MachineName) ? "" : $" on {manifest.MachineName}";
         bool confirmed = DialogHost.Current.Confirm(owner, "Restore from Backup",
-            $"Replace your library, settings, tools and scripts with the backup made {manifest.CreatedUtc.ToLocalTime():MMM d, yyyy h:mm tt}{from}?",
+            $"Replace your library, settings, tools and scripts with the backup made {manifest.CreatedUtc.ToLocalTime():MMM d, yyyy} {manifest.CreatedUtc.ToLocalTime():t}{from}?",
             $"It holds {EnglishText.Count(manifest.Games, "game")}, {EnglishText.Count(manifest.Tools, "tool")}, {EnglishText.Count(manifest.Scripts, "script")} and {EnglishText.Count(manifest.ArtFiles, "artwork file")}, from TrayTrigger {manifest.AppVersion}"
                 + (manifest.HasActivity ? ", and its Activity & History, which replaces yours. " : ". ")
                 + $"What you have now is backed up first, to the Backups folder in {_storageService.BaseDirectory}, so you can go back. "

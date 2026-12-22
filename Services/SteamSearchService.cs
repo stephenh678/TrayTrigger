@@ -517,9 +517,6 @@ public partial class SteamSearchService
     }
 
     /// <summary>
-    /// Computes Levenshtein distance between two strings.
-    /// </summary>
-    /// <summary>
     /// Below this many alphanumeric characters a title is treated as an identifier rather than
     /// something to match fuzzily: one edit is the whole meaning of "P3R" or "F1 22".
     /// </summary>
@@ -562,6 +559,9 @@ public partial class SteamSearchService
         return !qNums.IsSubsetOf(cNums) && !cNums.IsSubsetOf(qNums);
     }
 
+    /// <summary>
+    /// Computes Levenshtein distance between two strings.
+    /// </summary>
     public static int LevenshteinDistance(string s, string t)
     {
         if (string.IsNullOrEmpty(s)) return t?.Length ?? 0;

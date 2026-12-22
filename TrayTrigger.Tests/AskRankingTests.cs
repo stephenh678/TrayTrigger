@@ -16,7 +16,7 @@ public class AskRankingTests(ITestOutputHelper output)
 
     private const string HagsKey = "control|System|GPU|Hardware-Accelerated GPU Scheduling (HAGS)";
     private const string GameModeKey = "control|Settings|Game Mode|Windows Game Mode";
-    private const string ControllerKey = "control|Settings|Controller|Use a game controller";
+    private const string ControllerKey = "control|Settings|Controller|Use a game controller in the Library";
     private const string DebugKey = "control|Settings|Diagnostic Logging|Verbose logging";
     private const string BetasKey = "control|Settings|Updates|Get pre-release (beta) updates";
     private const string StartKey = "control|Settings|Window & Tray Icon|Start with Windows";
@@ -87,6 +87,27 @@ public class AskRankingTests(ITestOutputHelper output)
         new("question", "games with anti-cheat", "facts.list|anticheat"),
         new("question", "my gpu", "hardware|gpu"),
         new("question", "what's my gpu", "hardware|gpu"),
+        new("question", "my cpu", "hardware|cpu"),
+        new("question", "how much memory", "hardware|memory"),
+        new("question", "how much memory do i have", "hardware|memory"),
+        new("question", "my drives", "hardware|drives"),
+        new("question", "how much drive space do i have", "hardware|drive"),
+        new("help", "copy settings", "helpanswer|library/copy_settings*"),
+        new("help", "how do i copy settings from another game", "helpanswer|library/copy_settings*"),
+        new("help", "what is vram", "helpanswer|general/glossary#gpu-and-vram"),
+        new("help", "what is directx", "helpanswer|general/glossary#directx*"),
+        new("question", "my favorites", "games.none|*", "games.meeting|*"),
+        new("question", "what games do i have", "library.count"),
+        new("command", "what game should i play", "game.random*"),
+        new("question", "what games can i play with a controller", "games.none|*", "games.meeting|*"),
+        new("question", "how much storage do i have", "hardware|storage"),
+        new("command", "close game", "now.running"),
+        new("command", "force close", "now.running"),
+        new("name", "dark mode", "control|Settings|Appearance|Theme?"),
+        new("command", "put back now", "now.running"),
+        new("question", "is my driver up to date", "driver"),
+        new("question", "are my drivers up to date", "driver"),
+        new("question", "which games have notes", "games.none|with notes"),
         new("question", "is my pc back to normal", "activity.normal"),
         new("question", "what changed last night", "activity.change||last night"),
         new("question", "what changed this week", "activity.change||this week"),
