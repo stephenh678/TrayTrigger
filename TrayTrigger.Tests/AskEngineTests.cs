@@ -1092,6 +1092,37 @@ public class AskEngineTests
     public void Controller_IsAGamesFeature_OnlyWhenGamesAreMeant(string typed, bool filter) =>
         Assert.Equal(filter, AskCatalogue.LibraryFilters(new FakeAskHost(), typed).Any(f => f.FilterKeys?.Contains("feature:controller") == true));
 
+    /// <summary>A button is pressed by Enter only when what it acts on is typed too, not its verb alone. Labels as the app has them.</summary>
+    [Theory]
+    [InlineData("Copy Diagnostic Info", "copy", false)]
+    [InlineData("Copy Diagnostic Info", "copy my page", false)]
+    [InlineData("Copy Diagnostic Info", "copy diag", true)]
+    [InlineData("Copy Diagnostic Info", "copy diagnostic info", true)]
+    [InlineData("Copy Diagnostic Info", "diagnostic info", true)]
+    [InlineData("Report a problem", "report", false)]
+    [InlineData("Report a problem", "report a problem", true)]
+    [InlineData("Report a problem", "report a bug", true)]
+    [InlineData("Check for Updates", "check", false)]
+    [InlineData("Check for Updates", "check for updates", true)]
+    [InlineData("Check for Updates", "check updates", true)]
+    [InlineData("Star TrayTrigger on GitHub", "star", false)]
+    [InlineData("Star TrayTrigger on GitHub", "star on github", true)]
+    [InlineData("Open Scripts Folder", "scripts folder", true)]
+    [InlineData("Scan for Games", "scan", true)]
+    [InlineData("Task Manager", "task manager", true)]
+    [InlineData("Task Manager", "task", true)]
+    [InlineData("Startup Apps", "startup apps", true)]
+    public void Enter_PressesAButton_OnlyWhenItIsNamed(string label, string typed, bool runs)
+    {
+        var host = new FakeAskHost();
+        host.ControlList.RemoveAll(c => c.Kind == AskControlKind.Action);
+        host.ControlList.Add(new AskControl { Id = "About|Card|" + label, Label = label, Card = "Card", Page = "About", Kind = AskControlKind.Action, Invoke = () => host.Done.Add("pressed") });
+        var item = new AskEngine(host).Ask(typed, includeFind: false).FirstOrDefault(i => i.Key == "control|About|Card|" + label);
+        if (runs) Assert.True(item is { Tier: AskTier.Do }, $"{typed}: {item}");
+        else Assert.True(item is null or { Tier: AskTier.Confirm, Group: "Did you mean" }, $"{typed}: {item}");
+        Assert.Empty(host.Done);
+    }
+
     [Theory]
     [InlineData("for")]
     [InlineData("res")]

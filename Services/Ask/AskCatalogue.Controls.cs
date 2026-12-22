@@ -50,6 +50,12 @@ internal static partial class AskCatalogue
         "on", "search", "check", "update", "refresh", "apply", "delete", "remove", "clear", "erase", "reset", "create",
     };
 
+    /// <summary>What buttons' labels start with to say what they do, as folded: alone, not enough to press one.</summary>
+    private static readonly HashSet<string> ButtonVerbs = new(DoingWords, StringComparer.Ordinal)
+    {
+        "copy", "report", "save", "get", "star", "run", "open", "scan", "edit", "import", "ask", "suggest",
+    };
+
     /// <summary>What the control's label is called without its "Disable" ("Mouse Acceleration (Enhanced Pointer Precision)").</summary>
     internal static string Subject(AskControl c)
     {
@@ -308,6 +314,18 @@ internal static partial class AskCatalogue
                 {
                     c.Invoke();
                     return AskReply.Setting(where, $"Done: {c.Label}").Open(Show).Also(r => r.JustDid = true);
+                }
+                // Only what it does was typed, not what it does it to ("copy settings" for Copy Diagnostic Info, "report" for Report
+                // a problem): offered under "Did you mean", never pressed by Enter. A label that says no more than common words
+                // ("Scan for Games") is named by its verb alone.
+                var labelWords = KeyWords(c.Label);
+                string does = labelWords.FirstOrDefault() ?? string.Empty;
+                bool verbOnly = ButtonVerbs.Contains(does) && p.Hits == 1 && p.Words.Any(w => w.Length >= 2 && does.StartsWith(w, StringComparison.Ordinal))
+                    && labelWords.Skip(1).Any(w => !GenericWords.Contains(w));
+                if (verbOnly)
+                {
+                    yield return Do(key, c.Label, where, Apply, c.Label, null, GlyphSettings).Guessed(from: "only what it does was typed");
+                    break;
                 }
                 yield return c.Tier == AskTier.Confirm
                     ? Confirm(key, c.Label, "Confirm", () => AskReply.Setting(where, c.Label + "?").Also(r => { if (c.Note.Length > 0) r.Line(c.Note); r.ConfirmLabel = c.Label; }), Apply, c.Label, null, GlyphSettings)

@@ -33,6 +33,8 @@ Every Help section, command, setting and page also comes with questions people a
 
 When two games fit equally well, Smart Search never guesses: it lists both under **Did you mean**, and starting one asks for your yes first. Two tools that fit a name are listed the same way.
 
+A button is only pressed by **Enter** when you say what it acts on as well as what it does: **copy diagnostic info** runs, while **copy** on its own lists **Copy Diagnostic Info** under **Did you mean** and asks first.
+
 A question is never taken as a change. **is hags on**, **is rdr2 a favorite?**, **should I turn on game mode** and anything ending in a question mark say how it is now, with the change as a button if you want it. Politeness is fine either way: **can you turn hags off** and **turn on game mode please** are the commands they sound like, and **tell me if hags is on** is the question. **don't start with windows** and **stop using the controller** mean off.
 
 When two lines fit about equally well, the order is fixed rather than chance: after a question, an answer comes before opening a page, and both come before a change; then a setting or command before a problem, before Help; then the one you pick more. A problem comes before Help even when it is only offered under **Did you mean**, so words that describe something going wrong, like **clicking play and nothing happens**, get what TrayTrigger can check first. Asking what something is (what, how, why) puts Help's answer before a setting or page that fits as well. When several Help topics fit equally, such as DLSS Override and DLSS Overlays for **what is DLSS**, each gets its own line, the one that talks about it most first.

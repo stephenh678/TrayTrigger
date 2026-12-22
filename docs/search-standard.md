@@ -54,6 +54,9 @@ reply rules" (2026-12-15).
   (pokemon, baldurs, spiderman, dark souls 3; a run-together word starts where a word does and stays in one field), one word can be a name's initials (rdr2, gta) as Smart Search reads
   them, and a word of five letters or more one typo off counts only when nothing matches as typed.
   *(test: `TraySearchTests`, `GlobalSearchTests`, `SearchQueryTests`)*
+- **Enter presses a button only when it is named** (agreed 2026-12-22): its verb alone ("copy", "report") offers it under
+  Did you mean; with what it acts on ("copy diagnostic info") it runs. A label of only common words after the verb
+  ("Scan for Games") is named by the verb. *(test: `AskEngineTests.Enter_PressesAButton_OnlyWhenItIsNamed`)*
 - **A typo is fixed before both searches the same way** (agreed 2026-12-19, `AskSpelling`, through
   `MainWindow.SpellSearch`): toward TrayTrigger's own words only (games, tools, settings, pages, Help, Smart Search's
   words), never a dictionary. A known word, a word that starts a known one (still being typed), a word of three letters or
