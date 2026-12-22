@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -80,11 +80,13 @@ internal sealed class SearchQuery
     public bool Matches(string? name, IEnumerable<string?> fields, bool typos = false)
     {
         if (IsEmpty) return true;
-        string text = Words(string.Join(' ', fields.Prepend(name).Where(f => !string.IsNullOrEmpty(f))));
+        // Each field read by itself, the name first, so a word is never made of the end of one and the start of the next.
+        string nameText = Words(name);
+        var others = fields.Select(Words).Where(f => f.Length > 0).ToList();
+        string text = string.Join(' ', others.Prepend(nameText).Where(f => f.Length > 0));
         if (text.Length == 0) return false;
         string[] words = text.Split(' ');
         string arabic = string.Join(' ', words.Select(AskText.RomanToArabic));
-        string squashed = text.Replace(" ", string.Empty);
         bool all = true;
         for (int i = 0; i < _terms.Length && all; i++)
         {
@@ -92,12 +94,38 @@ internal sealed class SearchQuery
             all = text.Contains(t, StringComparison.Ordinal)
                 || arabic.Contains(_arabic[i], StringComparison.Ordinal)
                 // "spiderman" is Spider-Man; only a longer word, so two letters don't match across every gap.
-                || (t.Length >= 4 && squashed.Contains(t, StringComparison.Ordinal))
+                || (t.Length >= 4 && (JoinsWords(nameText, t, partial: true) || others.Any(f => JoinsWords(f, t, partial: false))))
                 || (typos && t.Length >= 5 && words.Any(w => w.Length >= 5 && (AskText.Distance(t, w, 1) <= 1
                     || (w.Length > t.Length && AskText.Distance(t, w[..t.Length], 1) <= 1))));
         }
         if (all) return true;
         return _terms.Length == 1 && name != null && IsInitials(_terms[0], name);
+    }
+
+    /// <summary>
+    /// The word typed is words in a row run together, from the start of one ("spiderman", "darksouls"): never the end of a
+    /// word and the start of the next ("tank" in "resonant ankle"). <paramref name="partial"/>: the last may be typed only so
+    /// far ("spiderm"), for a name; in other text, a note above all, that would find "them" in "the mod".
+    /// </summary>
+    private static bool JoinsWords(string text, string typed, bool partial)
+    {
+        string[] words = text.Split(' ');
+        for (int first = 0; first < words.Length; first++)
+        {
+            int at = 0;
+            for (int i = first; i < words.Length; i++)
+            {
+                var rest = typed.AsSpan(at);
+                if (!rest.StartsWith(words[i], StringComparison.Ordinal))
+                {
+                    if (partial && i > first && words[i].AsSpan().StartsWith(rest, StringComparison.Ordinal)) return true;
+                    break;
+                }
+                at += words[i].Length;
+                if (at == typed.Length) return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>The name's first word starts with the first word typed: the best match, listed first.</summary>

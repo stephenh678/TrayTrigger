@@ -56,9 +56,9 @@ public sealed class PlayStatsResult
     /// <summary>The name of every game played in the period, by id, including one whose time there rounds to nothing (left out of <see cref="Games"/>).</summary>
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
     public IReadOnlyList<PlayStatsBucket> Buckets { get; init; } = [];
-    /// <summary>The bar with the most time, or null when nothing was played.</summary>
     /// <summary>"You play most on Fridays and Saturdays, usually in the evening (6 pm to midnight).", or empty (see <see cref="PlayStats.WhenYouPlay"/>).</summary>
     public string WhenYouPlay { get; init; } = string.Empty;
+    /// <summary>The bar with the most time, or null when nothing was played.</summary>
     public PlayStatsBucket? Busiest => Buckets.Where(b => b.TotalMinutes > 0).OrderByDescending(b => b.TotalMinutes).FirstOrDefault();
 }
 

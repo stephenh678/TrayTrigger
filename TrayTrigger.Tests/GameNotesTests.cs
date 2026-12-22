@@ -213,6 +213,23 @@ public class GameNotesTests : IDisposable
         Assert.Contains("Reshade", hit.Detail);
     }
 
+    /// <summary>Notes are read as every search box reads words, and the grey line shows the words found.</summary>
+    [Theory]
+    [InlineData("pokemon", "Pokémon")]
+    [InlineData("cafe", "café")]
+    [InlineData("dont sell", "don't sell")]
+    [InlineData("spiderman", "Spider-Man")]
+    [InlineData("chapter 3", "chapter III")]
+    [InlineData("pokemon mods", "Pokémon")]
+    public void NotesSearch_IgnoresAccentsPunctuationAndNumerals(string typed, string shown)
+    {
+        string filler = string.Join(' ', Enumerable.Repeat("filler", 30));
+        string text = $"{filler} Pokémon café mod, don't sell the Spider-Man suit, reached chapter III {filler}";
+        var group = Assert.Single(GlobalSearch.Find(typed, [], [], null, null, null, null, notes: [new NoteItem("Doom", "Note", text, "doom")]));
+        Assert.Contains(shown, Assert.Single(group.Hits).Detail);
+        Assert.Empty(GlobalSearch.Find("zelda", [], [], null, null, null, null, notes: [new NoteItem("Doom", "Note", text, "doom")]));
+    }
+
     [Fact]
     public void ALongNote_ShowsTheWordsAroundTheMatch()
     {

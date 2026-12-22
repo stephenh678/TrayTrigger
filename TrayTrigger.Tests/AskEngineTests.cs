@@ -125,6 +125,9 @@ internal sealed class FakeAskHost : IAskHost
     public AskGame Game(string id) => GameList.First(g => g.Named.Id == id);
 
     public SteamAppDetails? SteamDetails(AskGame game) => Details.GetValueOrDefault(game.Named.Id);
+    /// <summary>What RAWG lists for a game, by its id; none unless a test sets it.</summary>
+    public Dictionary<string, RawgGameDetails> Rawg { get; } = new();
+    public RawgGameDetails? RawgDetails(AskGame game) => Rawg.GetValueOrDefault(game.Named.Id);
     /// <summary>What the window's search finds for the words; none unless a test sets it.</summary>
     public Func<string, IReadOnlyList<AskItem>> FindLines { get; set; } = _ => [];
     public IReadOnlyList<AskItem> Find(string text) => FindLines(text);

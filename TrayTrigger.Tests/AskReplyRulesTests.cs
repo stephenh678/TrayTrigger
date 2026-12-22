@@ -86,6 +86,35 @@ public class AskReplyRulesTests
         Assert.Contains(host.Done, d => d.StartsWith("details:", StringComparison.Ordinal));
     }
 
+    /// <summary>A hidden game stays out of the biggest games, as it does out of every other list, and out of their total.</summary>
+    [Fact]
+    public void BiggestGames_LeaveOutHiddenOnes()
+    {
+        var host = new FakeAskHost();
+        host.Game("w3").Entry.InstallSizeBytes = 100L << 30;
+        host.Game("w3").Entry.IsHidden = true;
+        host.Game("doom").Entry.InstallSizeBytes = 50L << 30;
+        var reply = new AskEngine(host).Ask("biggest games ", includeFind: false).First(i => i.Key == "library.size").Run!()!;
+        Assert.StartsWith(host.Game("doom").Name, reply.Title);
+        Assert.Single(reply.Lines, l => l.Row != null);
+        Assert.Contains(reply.Lines, l => l.Text.StartsWith("50 GB in all", StringComparison.Ordinal));
+    }
+
+    /// <summary>A game only RAWG lists is answered from RAWG, so "games with co-op" and "does it support co-op" agree.</summary>
+    [Theory]
+    [InlineData("does cyberpunk 2077 support coop", "Yes: RAWG lists co-op for Cyberpunk 2077")]
+    [InlineData("does cyberpunk 2077 support achievements", "RAWG doesn't list achievements for Cyberpunk 2077")]
+    [InlineData("who made cyberpunk 2077", "Cyberpunk 2077 is by CD Projekt Red")]
+    [InlineData("does ori and the blind forest support coop", "Ori and the Blind Forest: not known (no store listing)")]
+    public void FactsOfAGameNotOnSteam_ComeFromRawg(string typed, string title)
+    {
+        var host = new FakeAskHost();
+        host.Rawg["cp"] = new Models.RawgGameDetails { Developer = "CD Projekt Red", PlayModes = ["Co-op"] };
+        var item = new AskEngine(host).Ask(typed + " ", includeFind: false).First(i => i.Key.StartsWith("facts|", StringComparison.Ordinal));
+        Assert.Equal(title, item.Title);
+        Assert.Contains(item.Run!()!.Lines, l => l.Text.Contains("RAWG", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// A list whose every condition is a Library filter opens the Library showing the same games, with just those ticks;
     /// any other keeps a plain Open Library (docs/search-standard.md, rule 14).

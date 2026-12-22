@@ -379,6 +379,9 @@ internal interface IAskHost
 
     /// <summary>The game's Steam store details TrayTrigger has cached, or null.</summary>
     SteamAppDetails? SteamDetails(AskGame game);
+    /// <summary>What RAWG lists for a game, as stored on this PC: read when it has no Steam listing. Null when none is stored.</summary>
+    RawgGameDetails? RawgDetails(AskGame game) =>
+        game.Entry.RawgId > 0 && RawgService.TryGetCached(game.Entry.RawgId, out var details) ? details : null;
 
     /// <summary>What Search everything finds for the text, as Find lines (games first, as today).</summary>
     IReadOnlyList<AskItem> Find(string text);

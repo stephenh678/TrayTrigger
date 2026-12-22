@@ -50,7 +50,7 @@ reply rules" (2026-12-15).
   starting with the first word first, then a name with every word, then the rest (`TraySearch.Match`, used by Search
   everything, Smart Search's list and the tray menu's search). Words are read the same in every box, the Library, Tools
   and Activity filters included (`SearchQuery`): case, accents, punctuation and roman numerals don't matter
-  (pokemon, baldurs, spiderman, dark souls 3), one word can be a name's initials (rdr2, gta) as Smart Search reads
+  (pokemon, baldurs, spiderman, dark souls 3; a run-together word starts where a word does and stays in one field), one word can be a name's initials (rdr2, gta) as Smart Search reads
   them, and a word of five letters or more one typo off counts only when nothing matches as typed.
   *(test: `TraySearchTests`, `GlobalSearchTests`, `SearchQueryTests`)*
 - **A typo is fixed before both searches the same way** (agreed 2026-12-19, `AskSpelling`, through
@@ -64,7 +64,8 @@ reply rules" (2026-12-15).
   its journal entries holds every word, once, by the game's name, with where and the words around them in the grey line
   (`Note: “…”`, `Journal, Dec 15: “…”`; `GlobalSearch.NoteSnippet`, `MainWindow.NoteItems`; the ## and - marks left out);
   choosing it opens Game Details on Notes, and it is kept in Recent as its game. The Library's filter box reads notes too,
-  and notes' words count as known to the typo fix. *(test: `GameNotesTests`)*
+  and notes' words count as known to the typo fix. Words are read as in every box (accents, punctuation, numerals), and a
+  plural finds its singular. *(test: `GameNotesTests`)*
 - **One search for Settings, System and About:** those pages have no search box of their own; Search everything and
   Smart Search find their cards, and Ctrl+F there opens the search. Only Library, Tools and Activity have a box, a
   filter, which keeps what has every word somewhere in it, as every search matches (`TraySearch.HasEveryWord`).

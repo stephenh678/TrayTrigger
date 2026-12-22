@@ -201,7 +201,7 @@
 
                     <TextBlock Style="{StaticResource PageTitle}" Text="System &amp; Performance" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, always-on performance tweaks, and per-game performance profiles."/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Hardware specs, PC checks, always-on performance tweaks, and per-game performance profiles."/>
             </StackPanel>
         </DockPanel>
 

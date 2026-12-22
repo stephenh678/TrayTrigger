@@ -114,12 +114,12 @@ internal static partial class AskCatalogue
                     return ForEachGame(p, g => Answer($"library.size|{g.Named.Id}", g.Entry.InstallSizeBytes is long b ? $"{g.Name} takes {Size(b)}" : $"{g.Name}'s size isn't counted yet", "Library",
                         () => AskReply.Game(g.Name, g.Entry.InstallSizeBytes is long b2 ? $"{g.Name} takes {Size(b2)} on disk" : $"{g.Name}'s size isn't counted yet").Line(Folder(g.Entry), AskTone.Muted).Open(() => p.Host.OpenDetails(g)), $"size of {g.Name}", g));
                 if (p.Leftover.Count > 0) return [];
-                var top = p.Host.Games.Where(g => g.Entry.InstallSizeBytes > 0).OrderByDescending(g => g.Entry.InstallSizeBytes).Take(8).ToList();
+                var top = p.Host.Games.Where(g => !g.Entry.IsHidden && g.Entry.InstallSizeBytes > 0).OrderByDescending(g => g.Entry.InstallSizeBytes).Take(8).ToList();
                 return [Answer("library.size", "Your biggest games", "Library", () =>
                 {
                     var r = AskReply.FromRecords("Library", top.Count > 0 ? $"{top[0].Name} is your biggest game" : "No game's size is counted yet").Open(GoTo(p.Host, "page.Library"));
                     foreach (var g in top) r.GameRow(g, () => p.Host.OpenDetails(g), Size(g.Entry.InstallSizeBytes!.Value));
-                    long all = p.Host.Games.Sum(g => g.Entry.InstallSizeBytes ?? 0);
+                    long all = p.Host.Games.Where(g => !g.Entry.IsHidden).Sum(g => g.Entry.InstallSizeBytes ?? 0);
                     if (all > 0) r.Line($"{Size(all)} in all for the games counted.", AskTone.Muted);
                     return r;
                 }, "biggest games", null, GlyphGame)];
@@ -635,7 +635,7 @@ internal static partial class AskCatalogue
         {
             var r = AskReply.FromRecords("Library", title).Open(GoTo(host, "page.Library"));
             if (filters.Any(f => f.Said == "rated E or E10+"))
-                r.Line("The ESRB rating comes from Steam, so a game Steam hasn't rated, or one from another store, isn't counted.", AskTone.Muted);
+                r.Line("The ESRB rating comes from Steam, or from RAWG for a game with no Steam listing, so a game without one there isn't counted.", AskTone.Muted);
             return r;
         }, string.Empty, null, GlyphGame);
         item.Score = 0.75;
@@ -855,35 +855,42 @@ internal static partial class AskCatalogue
     /// Filters read them (StoreFacts), so a list here and the Library it opens hold the same games.
     /// </summary>
     private static IReadOnlyList<string> PlayModesOf(IAskHost host, AskGame g) =>
-        host.SteamDetails(g) is { } d ? d.PlayModes : Rawg(g)?.PlayModes ?? [];
+        host.SteamDetails(g) is { } d ? d.PlayModes : host.RawgDetails(g)?.PlayModes ?? [];
 
     private static AgeRating? RatingOf(IAskHost host, AskGame g) =>
-        host.SteamDetails(g) is { } d ? d.Rating : AgeRating.FromName(Rawg(g)?.EsrbRating);
+        host.SteamDetails(g) is { } d ? d.Rating : AgeRating.FromName(host.RawgDetails(g)?.EsrbRating);
 
-    private static RawgGameDetails? Rawg(AskGame g) =>
-        g.Entry.RawgId > 0 && RawgService.TryGetCached(g.Entry.RawgId, out var r) ? r : null;
+    /// <summary>Whose listing a game's facts are read from: Steam's, else RAWG's, or null when neither is stored.</summary>
+    private static string? ListedBy(IAskHost host, AskGame g) => host.SteamDetails(g) != null ? "Steam" : host.RawgDetails(g) != null ? "RAWG" : null;
+
+    /// <summary>RAWG's date ("2017-07-25") as a person writes it; as it is when it isn't one.</summary>
+    private static string RawgDate(string date) =>
+        DateTime.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.ToString("MMM d, yyyy", CultureInfo.CurrentCulture) : date;
 
     private static string FactTitle(IAskHost host, AskGame g, string fact)
     {
         var d = host.SteamDetails(g);
+        var rawg = d == null ? host.RawgDetails(g) : null;
+        string developer = d?.Developers ?? rawg?.Developer ?? string.Empty, publisher = d?.Publishers ?? rawg?.Publisher ?? string.Empty;
+        string released = d?.ReleaseDate ?? RawgDate(rawg?.ReleaseDate ?? string.Empty);
+        IReadOnlyList<string> genres = d?.Genres ?? rawg?.Genres ?? [];
         return fact switch
         {
             "anticheat" or "cheat" => string.IsNullOrEmpty(g.Entry.DetectedAntiCheat) ? $"No anti-cheat found in {g.Name}'s folder" : $"{g.Name} uses {g.Entry.DetectedAntiCheat}",
-            "metacritic" or "score" or "rating" or "reviews" => d?.MetacriticScore is int m ? $"{g.Name}: Metacritic {m}" + (d.ReviewSummary is { Length: > 0 } rs ? $", {rs} on Steam" : string.Empty)
+            "metacritic" or "score" or "rating" or "reviews" => (d?.MetacriticScore ?? rawg?.Metacritic) is int m ? $"{g.Name}: Metacritic {m}" + (d?.ReviewSummary is { Length: > 0 } rs ? $", {rs} on Steam" : string.Empty)
                 : d?.ReviewSummary is { Length: > 0 } s ? $"{g.Name}: {s} on Steam" : $"No score known for {g.Name}",
-            "developer" or "developed" => d != null && d.Developers.Length > 0 ? $"{g.Name} is by {d.Developers}" : $"{g.Name}'s developer isn't known",
-            "publisher" => d != null && d.Publishers.Length > 0 ? $"{g.Name} is published by {d.Publishers}" : $"{g.Name}'s publisher isn't known",
-            "released" or "release" => d != null && d.ReleaseDate.Length > 0 ? $"{g.Name} came out {d.ReleaseDate}" : $"{g.Name}'s release date isn't known",
-            "genre" => d != null && d.Genres.Count > 0 ? $"{g.Name}: {string.Join(", ", d.Genres)}" : $"{g.Name}: {g.Entry.Category}",
+            "developer" or "developed" => developer.Length > 0 ? $"{g.Name} is by {developer}" : $"{g.Name}'s developer isn't known",
+            "publisher" => publisher.Length > 0 ? $"{g.Name} is published by {publisher}" : $"{g.Name}'s publisher isn't known",
+            "released" or "release" => released.Length > 0 ? $"{g.Name} came out {released}" : $"{g.Name}'s release date isn't known",
+            "genre" => genres.Count > 0 ? $"{g.Name}: {string.Join(", ", genres)}" : $"{g.Name}: {g.Entry.Category}",
             "dlss" => g.Entry.DlssLastRun != null ? $"{g.Name} uses DLSS" : $"No DLSS seen for {g.Name} yet",
             "requirements" or "run" => $"{g.Name}'s requirements beside your PC",
-            _ => d == null ? $"{g.Name}: not known (no Steam listing)" : Has(host, g, fact) ? $"Yes: Steam lists {FactName(fact)} for {g.Name}" : $"Steam doesn't list {FactName(fact)} for {g.Name}",
+            _ => ListedBy(host, g) is not { } store ? $"{g.Name}: not known (no store listing)" : Has(host, g, fact) ? $"Yes: {store} lists {FactName(fact)} for {g.Name}" : $"{store} doesn't list {FactName(fact)} for {g.Name}",
         };
     }
 
     private static AskReply FactReply(IAskHost host, AskGame g, string fact)
     {
-        var d = host.SteamDetails(g);
         var r = AskReply.Game(g.Name, FactTitle(host, g, fact), FactTitle(host, g, fact).StartsWith("Yes", StringComparison.Ordinal) ? AskTone.Good : AskTone.Normal)
             .Open(() => host.OpenDetails(g, null));
         r.Subject = g;
@@ -905,7 +912,14 @@ internal static partial class AskCatalogue
                 r.Line("Game Details shows each requirement beside your PC's.", AskTone.Muted);
                 return r;
         }
-        r.Line(d == null ? "Facts come from Steam's store listing; this game has none." : "From Steam's store listing.", AskTone.Muted);
+        // Anti-cheat and DLSS are what TrayTrigger saw in the game itself, not what a store says.
+        if (fact is "anticheat" or "cheat" or "dlss") return r;
+        r.Line(ListedBy(host, g) switch
+        {
+            "Steam" => "From Steam's store listing.",
+            "RAWG" => "From RAWG's listing: this game has none from Steam.",
+            _ => "Facts come from Steam's store listing, or RAWG's; this game has neither.",
+        }, AskTone.Muted);
         return r;
     }
 
