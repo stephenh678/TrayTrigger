@@ -63,7 +63,7 @@ public partial class SystemInfoService
             WindowsMajor = int.TryParse(os.BuildNumber, out int build) && build > 0 ? (build >= 22000 ? 11 : 10) : 0,
             Cpu = cpu.ModelName == "Unknown CPU" ? "" : cpu.ModelName,
             CpuCores = cpu.PhysicalCores,
-            IsLaptop = HasBattery(),
+            IsLaptop = SystemInfoService.IsLaptop(),
             InstalledRamGb = Safe(InstalledMemoryGb, 0),
             UsableRamGb = Safe(() => info.GetRamUsage().TotalGigabytes, 0),
             Gpu = card?.Name ?? registryName,
@@ -92,7 +92,7 @@ public partial class SystemInfoService
 
     /// <summary>The memory installed, from the modules themselves: 32 for 32 GB, where Windows reports 31.7 usable.
     /// 0 where the firmware doesn't say (some VMs).</summary>
-    private static double InstalledMemoryGb() =>
+    internal static double InstalledMemoryGb() =>
         GetPhysicallyInstalledSystemMemory(out ulong kb) && kb > 0 ? Math.Round(kb / (1024.0 * 1024.0), 1) : 0;
 
     /// <summary>Each fixed drive's letter and free space; a drive that can't be read is left out, not the whole list.</summary>

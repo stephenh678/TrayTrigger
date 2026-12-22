@@ -14,11 +14,13 @@ It only reports. Nothing changes until you press a button, and it needs no admin
 - **PCIe lanes** - a graphics card on fewer lanes than it supports.
 - **Resizable BAR** - off on a card that can use it.
 - **Battery and Energy Saver** - the PC running on battery, or Windows' Energy Saver on. Both hold games back.
+- **Memory Windows can use** - several GB of the memory installed held back as hardware reserved, which usually means a stick isn't seated right or the BIOS isn't mapping all of it. What built-in graphics keeps for itself doesn't count.
 - **Drive health** - a drive that Windows says may be failing. USB drives aren't checked.
 - **Hardware errors** - errors Windows logged again and again in the last week: the graphics driver restarting, a drive not answering, or a PCI Express card resending data. One on its own is ignored.
 - **Intel stability fix** - on the 13th and 14th-gen desktop chips Intel named, whether the BIOS has the fix for the voltage fault that wears them out.
 - **Windows still supported** - a Windows version Microsoft no longer updates.
 - **Antivirus programs** - two or more switched on at once.
+- **Controlled folder access** - Windows Security's ransomware protection on. It blocks apps it doesn't trust from writing to Documents, where many games save, so a game can fail to save or crash. Not checked while another antivirus is in charge.
 - **Intel Application Optimization** - on a Core Ultra or 14th-gen K CPU, whether Intel's APO is installed.
 
 ## What TrayTrigger can fix
@@ -31,6 +33,7 @@ These are marked INFO and never turn the ring amber, because for many people the
 
 - **Core Isolation** - reported, never changed: it is a security boundary.
 - **Secure Boot** - off. Some games with anti-cheat, such as Battlefield 6, won't start without it.
+- **TPM 2.0** - none turned on. Anti-cheat in some games, such as Valorant and Call of Duty, needs it. It's a BIOS setting (fTPM on AMD, PTT on Intel).
 - **Windows waiting to restart** - an update needs a restart to finish.
 - **Wi-Fi and VPN** - the internet goes through one of them. It matters for online games only.
 - **Graphics driver age** - a driver more than six months old.

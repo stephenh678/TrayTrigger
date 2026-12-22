@@ -132,6 +132,15 @@ public class HardwareTiersTests
         Assert.Equal(HardwareTiers.YourGpuUnknownNote, Judge("gpu", "GTX 970", pc with { Gpu = "Some Future Card 9000" }).Note);
     }
 
+    [Theory]
+    [InlineData("Intel E6750 Core 2 Duo 2.66 GHz", null)] // a model number running into "Core"
+    [InlineData("Intel i5 Core 3.0 GHz", null)]
+    [InlineData("Intel Core i3-6100, 8 cores", 8)]
+    [InlineData("AMD Ryzen 5 3600 6-Core Processor", 6)]
+    [InlineData("Quad Core CPU", 4)]
+    public void CoresAsked_IsACount_NotAModelNumber(string line, int? expected) =>
+        Assert.Equal(expected, HardwareTiers.CoresAsked(line));
+
     [Fact]
     public void EveryGraphicsAndProcessorPartIsReachableByItsOwnName()
     {

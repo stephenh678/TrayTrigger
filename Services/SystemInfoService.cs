@@ -785,6 +785,23 @@ public partial class SystemInfoService
         catch { /* no answer means no battery */ return false; }
     }
 
+    [LibraryImport("powrprof.dll")]
+    private static partial int PowerDeterminePlatformRoleEx(uint version);
+
+    /// <summary>
+    /// A laptop, tablet or handheld, by the platform role its firmware reports. A battery alone doesn't say it: Windows
+    /// reports a UPS on USB as one. Only when the firmware doesn't say does a battery decide.
+    /// </summary>
+    public static bool IsLaptop()
+    {
+        try
+        {
+            // POWER_PLATFORM_ROLE_V2: 2 is mobile, 8 is slate, 0 is unspecified.
+            return PowerDeterminePlatformRoleEx(2) switch { 2 or 8 => true, 0 => HasBattery(), _ => false };
+        }
+        catch { /* no answer: the battery decides, as before */ return HasBattery(); }
+    }
+
     /// <summary>True on a machine with a battery that is running from it. A desktop, or no answer, is false.</summary>
     public static bool IsOnBattery()
     {

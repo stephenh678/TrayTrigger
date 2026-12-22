@@ -197,7 +197,7 @@ public static partial class HardwareTiers
         if (IntelLine().Match(name) is { Success: true } i)
         {
             string num = i.Groups[2].Value, suf = i.Groups[3].Value;
-            if (num.Length == 4 && num[1] is '8' or '9') return null;                    // HEDT: slower in games than the mainstream K
+            if (num.Length == 4 && num[0] != '9' && num[1] is '8' or '9') return null;   // HEDT (i7-5820K, i7-6900K): slower in games than the mainstream K; the i9-9900s are mainstream
             double? rank = suf switch { "" or "F" => 1, "K" or "KF" => 2, "KS" => 3, _ => null };
             int gen = num.Length == 5 ? int.Parse(num[..2], CultureInfo.InvariantCulture) : num[0] - '0';
             return rank is double r ? ($"intel-{i.Groups[1].Value}", gen, r) : null;
@@ -277,6 +277,7 @@ public static partial class HardwareTiers
     [GeneratedRegex(@"\d+(?:st|nd|rd|th) gen|\bgen(?:eration)?\b")] private static partial Regex Generation();
     [GeneratedRegex(@"\bi[3579] ?-? ?\d?x{2,3}\b")] private static partial Regex GenerationPattern();
     [GeneratedRegex(@"(\d+(?:\.\d+)?) ?ghz")] private static partial Regex Ghz();
-    [GeneratedRegex(@"(\d{1,2})\s*\+?\s*-?\s*cores?\b")] private static partial Regex CoresNumber();
+    // Not a model number running into "Core": "E6750 Core 2 Duo", "i5 Core".
+    [GeneratedRegex(@"(?<![a-z0-9.])(\d{1,2})\s*\+?\s*-?\s*cores?\b")] private static partial Regex CoresNumber();
     [GeneratedRegex(@"\b(dual|quad|hexa|six|octa|eight)[\s-]?cores?\b")] private static partial Regex CoresWord();
 }

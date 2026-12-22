@@ -151,6 +151,9 @@ public sealed class CheckCardViewModel : ViewModelBase
         _changed();
     }
 
+    /// <summary>The last run skipped a check, as it was off then, that is on now (Settings' Reset to Defaults): only a run can show it.</summary>
+    internal bool LastRunSkippedACheckNowOn => _lastRun?.TurnedOff.Any(c => !TurnedOff.Contains(c.Id)) == true;
+
     private void Toggle(string id)
     {
         if (TurnedOff.Contains(id)) TurnOn(id);

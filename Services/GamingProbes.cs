@@ -162,6 +162,29 @@ public static class GamingProbes
         return key?.GetValue("UEFISecureBootEnabled") is int on ? on == 1 : null;
     });
 
+    /// <summary>Windows Security's controlled folder access in block mode (1), from its setting or a policy; null when unreadable.</summary>
+    public static bool? ControlledFolderAccessOn() => Try<bool?>("controlled folder access", () =>
+    {
+        const string path = @"SOFTWARE\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access";
+        using var policy = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access");
+        using var key = Registry.LocalMachine.OpenSubKey(path);
+        object? value = policy?.GetValue("EnableControlledFolderAccess") ?? key?.GetValue("EnableControlledFolderAccess");
+        return value is int mode ? mode == 1 : key != null ? false : null;
+    });
+
+    [System.Runtime.InteropServices.DllImport("tbs.dll")]
+    private static extern uint Tbsi_GetDeviceInfo(uint size, byte[] info);
+
+    /// <summary>True when Windows sees a TPM 2.0, false when it sees none or an older one; null when it can't tell. No admin needed.</summary>
+    public static bool? Tpm2Present() => Try<bool?>("the TPM", () =>
+    {
+        var info = new byte[16]; // TPM_DEVICE_INFO: structVersion, tpmVersion, interface type, revision
+        uint result = Tbsi_GetDeviceInfo((uint)info.Length, info);
+        const uint TpmNotFound = 0x8028400F;
+        if (result == TpmNotFound) return false;
+        return result == 0 ? BitConverter.ToUInt32(info, 4) == 2 : null;
+    });
+
     public static bool? RestartWaiting() => Try<bool?>("whether a restart is waiting", () =>
     {
         using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");

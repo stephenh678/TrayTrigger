@@ -9,7 +9,7 @@ It is the first card on the System page's **PC Checks** tab, and Game Details' *
 ## What it checks
 
 - **Overlay apps running** - Discord, the NVIDIA App overlay, RivaTuner (RTSS), Medal, Overwolf and the Xbox Game Bar. One is normal; two or more at once is the most common cause of stutter in the fix threads.
-- **Browser and chat apps holding video memory** - Chrome, Edge, Brave and Discord with hardware acceleration on, and how much GPU memory they hold right now.
+- **Browser and chat apps holding video memory** - Chrome, Edge, Brave and Discord with hardware acceleration on, and how much GPU memory they hold right now. On a card with 16 GB or more it is only worth knowing (INFO), since there is room to spare.
 - **Memory speed** - RAM running below its rated speed, which means XMP or EXPO is off in the BIOS.
 - **Memory sticks** - a single stick in a board with room for more, which runs on one memory channel. Memory soldered to the board, and boards with one slot, are left out.
 - **Games on a hard drive** - library games installed on an HDD rather than an SSD.
@@ -21,6 +21,8 @@ It is the first card on the System page's **PC Checks** tab, and Game Details' *
 - **Paging file** - Windows with no paging file, or a custom one under 4 GB. Without one Windows can't use memory beyond your RAM, and some games hitch or crash when they run out. The default, Windows-managed setting is reported as fine.
 - **Graphics card sensor tools** - MSI Afterburner or HWiNFO running on a PC with an NVIDIA card. On some cards, reading the power sensors causes a small hitch each time.
 - **Known Windows and NVIDIA fixes** - whether this PC has two fixes already released: Windows' October 2026 update (KB5127648) for stutter while the mouse moves, and NVIDIA driver 581.94 for games slowed by a Windows update in October 2025.
+- **Wallpaper slideshow accent color** - a wallpaper slideshow with "Automatically pick an accent color from my background" on. Windows recolors the taskbar and every window at each change, and a game running then hitches. Open Color Settings goes straight to the switch.
+- **Forced HPET timer** - Windows made to count time with the HPET by an old tweak (bcdedit useplatformclock), which shows up as uneven frame times. The row gives the command that undoes it.
 
 A check that can't be made on this PC - no dedicated GPU, HAGS not supported, the indexer not running - is left out rather than shown as a problem, so the count is what was actually checked.
 

@@ -74,6 +74,20 @@ public class CheckCardTests
     }
 
     [Fact]
+    public void ChecksTurnedBackOnBySettingsReset_AskForARun()
+    {
+        _off.Add("secure_boot");
+        var card = Card();
+        card.Show(Run());
+        Assert.False(card.LastRunSkippedACheckNowOn);
+        _off.Clear(); // Settings' Reset to Defaults
+        card.Refresh();
+        Assert.True(card.LastRunSkippedACheckNowOn);
+        card.Show(Run());
+        Assert.False(card.LastRunSkippedACheckNowOn);
+    }
+
+    [Fact]
     public void ACheckTurnedOffWhileARunWasGoing_IsLeftOutOfIt()
     {
         var card = Card();

@@ -419,6 +419,21 @@
       "required": "Quad Core CPU",
       "expected": "dash",
       "note": "Yours is tier 0 and has fewer cores than asked"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i9-10900K",
+      "required": "i9-9900K",
+      "expected": "pass",
+      "note": "A newer i9 with the same suffix: the 9900K is mainstream, not HEDT"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 3600",
+      "yoursCores": 6,
+      "required": "Intel E6750 Core 2 Duo 2.66 GHz",
+      "expected": "pass",
+      "note": "6750 running into Core is a model number, not 50 cores"
     }
   ]
 }

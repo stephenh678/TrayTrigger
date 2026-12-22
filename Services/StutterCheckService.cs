@@ -65,6 +65,10 @@ public sealed class StutterCheckInputs
     /// <summary>MSI Afterburner and HWiNFO, when running: they read the card's sensors while a game plays.</summary>
     public IReadOnlyList<string>? SensorTools { get; init; }
     public WindowsVersion? Windows { get; init; }
+    /// <summary>A wallpaper slideshow with the accent color picked from it; null when unknown.</summary>
+    public bool? WallpaperSlideshowAutoAccent { get; init; }
+    /// <summary>Windows' performance-counter frequency (Stopwatch.Frequency): 14,318,180 Hz means the HPET timer is forced.</summary>
+    public long TimerFrequency { get; init; }
     /// <summary>The ids of the checks the user turned off.</summary>
     public IReadOnlySet<string> TurnedOff { get; init; } = new HashSet<string>();
 }
@@ -186,7 +190,14 @@ public static class StutterCheckService
         (new("vcache_optimizer", "AMD V-Cache optimizer"), VCacheOptimizer),
         (new("sensor_tools", "Graphics card sensor tools"), SensorTools),
         (new("known_fixes", "Known Windows and NVIDIA fixes"), KnownFixes),
+        (new("wallpaper_accent", "Wallpaper slideshow accent color"), WallpaperAccent),
+        (new("forced_hpet", "Forced HPET timer"), ForcedHpet),
     ];
+
+    /// <summary>The HPET's frequency: Windows counts time with it only when an old tweak forces it (bcdedit useplatformclock).</summary>
+    /// <summary>The HPET's counter rates: 14.318 MHz, and 24 MHz on Intel chipsets that clock it from their crystal. Windows'
+    /// own timer reads 10 MHz.</summary>
+    internal static readonly long[] HpetFrequencies = [14_318_180, 24_000_000];
 
     public static IReadOnlyList<CheckInfo> Checks { get; } = AllChecks.Select(c => c.Info).ToList();
 
@@ -225,7 +236,18 @@ public static class StutterCheckService
         }
         long bytes = holding.Sum(a => a.DedicatedGpuBytes);
         string memory = bytes >= 64L * 1024 * 1024 ? $" They hold {bytes / (1024.0 * 1024 * 1024):0.0} GB of video memory right now." : "";
-        items.Add(new("app_accel", $"{EnglishText.JoinList(holding.Select(a => a.Name).ToList())} {(holding.Count == 1 ? "uses" : "use")} GPU hardware acceleration",
+        string title = $"{EnglishText.JoinList(holding.Select(a => a.Name).ToList())} {(holding.Count == 1 ? "uses" : "use")} GPU hardware acceleration";
+        double vram = inputs.Hardware?.Gpus.Where(g => g.IsDedicated).Select(g => g.VramGigabytes).DefaultIfEmpty(0).Max() ?? 0;
+        // On a 16 GB card a browser's share rarely decides whether textures fit, and turning acceleration off moves video
+        // on a second screen onto the CPU: worth knowing, not worth a look.
+        if (vram >= 15.5)
+        {
+            items.Add(new("app_accel", title,
+                $"A browser or Discord with hardware acceleration on keeps some video memory while a game runs. With {Math.Round(vram)} GB on your card that rarely matters.{memory} If a game ever runs short, turn it off in each app's settings; video playing on a second screen then uses the CPU instead.",
+                StutterVerdict.Info, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
+            return;
+        }
+        items.Add(new("app_accel", title,
             $"A browser or Discord with hardware acceleration on keeps video memory while a game runs, which on an 8 or 12 GB card is the difference between textures fitting and not.{memory} Turn it off in each app's settings, or run them on the built-in GPU.",
             StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
     }
@@ -300,6 +322,26 @@ public static class StutterCheckService
             items.Add(new("power_plan", "The power plan is left as Windows has it",
                 "Neither the always-on tweak nor the Optimized profile changes the power plan, so the CPU can drop its clocks between busy moments and hitch when the action picks up. Turn Power Plan on under Performance Profiles for games only, or apply the always-on tweak.",
                 StutterVerdict.Info));
+    }
+
+    private static void WallpaperAccent(StutterCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.WallpaperSlideshowAutoAccent is not { } on) return;
+        items.Add(on
+            ? new("wallpaper_accent", "Windows picks its accent color from a wallpaper slideshow",
+                "Each time the slideshow changes the picture, Windows recolors the taskbar and every window, and a game running at that moment hitches. Turn off \"Automatically pick an accent color from my background\" in Colors, or use a single picture.",
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Color Settings", "ms-settings:colors")
+            : new("wallpaper_accent", "No wallpaper slideshow changing the accent color", "", StutterVerdict.Fine));
+    }
+
+    private static void ForcedHpet(StutterCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.TimerFrequency <= 0) return;
+        items.Add(HpetFrequencies.Contains(inputs.TimerFrequency)
+            ? new("forced_hpet", "Windows is forced onto the HPET timer",
+                "An old tweak (bcdedit /set useplatformclock true) makes Windows count time with the slower HPET, and on today's PCs that shows up as uneven frame times. To undo it, run bcdedit /deletevalue useplatformclock in a Command Prompt opened as administrator, then restart.",
+                StutterVerdict.NeedsLook)
+            : new("forced_hpet", "Windows uses its default timer", "", StutterVerdict.Fine));
     }
 
     private static void SearchIndexer(StutterCheckInputs inputs, List<StutterCheckItem> items)

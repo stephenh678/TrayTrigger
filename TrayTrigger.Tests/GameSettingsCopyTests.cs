@@ -552,5 +552,8 @@ public class GameSettingsCopyTests
         Assert.Empty(GameSettingsCopy.ResetLines(local, PerformanceProfileMode.Optimized, CopyNames.Plain));
         var steam = new GameEntry { Name = "Steam", SteamAppId = "1", IsSteamGame = true, PerformanceProfile = PerformanceProfileMode.Optimized, CloseLauncherOnExit = true };
         Assert.Equal([CopyItem.CloseLauncher], GameSettingsCopy.ResetLines(steam, PerformanceProfileMode.Optimized, CopyNames.Plain).Select(l => l.Item));
+        // Off, as a new game has it: nothing to put back.
+        steam.CloseLauncherOnExit = false;
+        Assert.Empty(GameSettingsCopy.ResetLines(steam, PerformanceProfileMode.Optimized, CopyNames.Plain));
     }
 }

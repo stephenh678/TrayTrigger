@@ -122,10 +122,15 @@ public partial class GameDetailsViewModel
 
     public void UndoCopySettings()
     {
-        _copyUndoTimer.Stop();
-        IsCopyUndoVisible = false;
-        if (_editHost?.CopySettings is not { } host || _copyDone is not { } done) return;
-        _copyDone = null;
+        if (_editHost?.CopySettings is not { } host || _copyDone is not { } done)
+        {
+            EndCopyUndo();
+            return;
+        }
+        // Edits made on the Settings tab since the copy: the usual Save / Don't Save / Cancel first, as the copy itself asked.
+        // Cancel keeps the edits and the toast.
+        if (!CanLeave()) return;
+        EndCopyUndo();
         host.Undo(done);
         AfterSettingsChanged();
     }

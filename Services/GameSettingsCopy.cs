@@ -248,11 +248,11 @@ public static class GameSettingsCopy
     /// <summary>
     /// What Reset to Defaults would change on <paramref name="game"/>, in the Settings tab's order: every setting Copy Settings
     /// covers that isn't as a new game has it. Unlike a copy, it takes a DLSS Override off. Close the launcher counts only for
-    /// a game a launcher starts, as the Settings tab shows it only there.
+    /// a game a launcher starts, as the Settings tab shows it only there, and only when it is on.
     /// </summary>
     public static IReadOnlyList<CopyLine> ResetLines(GameEntry game, PerformanceProfileMode newGameProfile, CopyNames names) =>
         Lines(Defaults(newGameProfile), game, names, DlssHere.Yes)
-            .Where(l => !l.Same && (l.NotHere == null || l.Item == CopyItem.Dlss || (l.Item == CopyItem.CloseLauncher && ClosesALauncher(game))))
+            .Where(l => !l.Same && (l.NotHere == null || l.Item == CopyItem.Dlss || (l.Item == CopyItem.CloseLauncher && ClosesALauncher(game) && l.Value != l.Was)))
             .Select(l => l with { NotHere = null })
             .ToList();
 

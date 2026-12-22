@@ -35,7 +35,7 @@ public class GamingCheckServiceTests
         Tweaks = [Tweak("vrr_global", true), Tweak("windowed_opts", true), Tweak("core_isolation", false)],
         IntelApo = IntelApoState.NotNeeded, DriveHealth = [new("SSD", true)], HardwareErrors = [], ActiveAntivirus = ["Windows Defender"],
         SecureBootOn = true, RestartWaiting = false, Connection = ConnectionKind.Wired, BiosDate = new DateTime(2026, 3, 1), BackgroundApps = [], GSyncOn = true,
-        MicrocodeRevision = 0x1,
+        MicrocodeRevision = 0x1, InstalledRamGb = 32, ControlledFolderAccessOn = false, Tpm2Present = true,
     };
 
     private static StutterCheckItem? Item(GamingCheckInputs inputs, string id) => GamingCheckService.Run(inputs).Items.SingleOrDefault(i => i.Id == id);
@@ -45,9 +45,9 @@ public class GamingCheckServiceTests
     {
         var report = GamingCheckService.Run(HealthyInputs());
         Assert.Empty(report.Attention);
-        // All 23 but Intel's stability fix, which an AMD PC has no use for.
+        // All 26 but Intel's stability fix, which an AMD PC has no use for.
         Assert.Equal(GamingCheckService.Checks.Count - 1, report.Items.Count);
-        Assert.Equal("22 checks: all fine", report.Summary);
+        Assert.Equal("25 checks: all fine", report.Summary);
         Assert.StartsWith("Gaming Check, ", report.ToLines()[0]);
     }
 
@@ -60,10 +60,10 @@ public class GamingCheckServiceTests
     {
         var stutter = StutterCheckService.Checks.Select(c => c.Id).ToList();
         var gaming = GamingCheckService.Checks.Select(c => c.Id).ToList();
-        Assert.Equal(16, stutter.Count);
-        Assert.Equal(23, gaming.Count);
+        Assert.Equal(18, stutter.Count);
+        Assert.Equal(26, gaming.Count);
         Assert.Empty(stutter.Intersect(gaming));
-        Assert.Equal(39, stutter.Concat(gaming).Distinct().Count());
+        Assert.Equal(44, stutter.Concat(gaming).Distinct().Count());
         Assert.All(GamingCheckService.Run(HealthyInputs()).Items, i => Assert.Contains(i.Id, gaming));
     }
 
@@ -98,6 +98,16 @@ public class GamingCheckServiceTests
         var hw = Healthy();
         hw.Displays[0].AdapterLuid = luid;
         Assert.Equal(expected, Item(new GamingCheckInputs { Hardware = hw, Power = (laptop, false, false) }, "main_monitor")?.Verdict);
+    }
+
+    [Fact]
+    public void MainMonitor_GoesByThePlatformRole_NotABattery()
+    {
+        var hw = Healthy();
+        hw.Displays[0].AdapterLuid = 9;
+        // A desktop with a UPS on USB: Windows reports a battery, the firmware says desktop.
+        Assert.Equal(StutterVerdict.NeedsLook, Item(new GamingCheckInputs { Hardware = hw, Power = (true, false, false), IsLaptop = false }, "main_monitor")?.Verdict);
+        Assert.Null(Item(new GamingCheckInputs { Hardware = hw, Power = (false, false, false), IsLaptop = true }, "main_monitor"));
     }
 
     [Fact]
@@ -183,10 +193,13 @@ public class GamingCheckServiceTests
     [InlineData(26300, "Core", StutterVerdict.Fine)] // newer than the list
     [InlineData(26100, "Professional", StutterVerdict.NeedsLook)]
     [InlineData(26100, "Enterprise", StutterVerdict.Fine)]
+    [InlineData(26100, "Education", StutterVerdict.Fine)]
+    [InlineData(26100, "ProfessionalEducation", StutterVerdict.NeedsLook)] // Pro Education keeps Home and Pro's dates
     [InlineData(22631, "Core", StutterVerdict.NeedsLook)]
     [InlineData(19045, "Core", StutterVerdict.NeedsLook)]
     [InlineData(19044, "Professional", StutterVerdict.NeedsLook)]
     [InlineData(19044, "EnterpriseS", null)]
+    [InlineData(19044, "EnterpriseSN", null)] // LTSC N
     [InlineData(20348, "ServerStandard", null)]
     public void WindowsSupport(int build, string edition, StutterVerdict? expected) =>
         Assert.Equal(expected, Item(new GamingCheckInputs { Windows = new WindowsVersion(build, 1, edition, "X"), Now = Now }, "windows_support")?.Verdict);
@@ -286,5 +299,48 @@ public class GamingCheckServiceTests
         Assert.True(HelpContentService.HasTopic(GamingCheckService.HelpTopic));
         var item = Item(new GamingCheckInputs { IntelApo = IntelApoState.Missing }, "intel_apo")!;
         Assert.True(HelpContentService.HasTopic(item.ActionArg));
+    }
+
+    [Theory]
+    [InlineData(32, 31.8, StutterVerdict.Fine)]      // the usual rounding
+    [InlineData(32, 29.9, StutterVerdict.Fine)]      // built-in graphics' share
+    [InlineData(16, 13.9, StutterVerdict.Fine)]      // 2 GB to an APU's graphics is under 3 GB
+    [InlineData(32, 23.9, StutterVerdict.NeedsLook)] // a stick not seen
+    [InlineData(64, 47.8, StutterVerdict.NeedsLook)]
+    public void ReservedMemory_FlagsSeveralGbHeldBack_NotBuiltInGraphicsShare(double installed, double usable, StutterVerdict expected)
+    {
+        var inputs = HealthyInputs();
+        inputs.Hardware!.Ram.TotalGigabytes = usable;
+        Assert.Equal(expected, Item(new GamingCheckInputs { Hardware = inputs.Hardware, InstalledRamGb = installed }, "reserved_memory")!.Verdict);
+    }
+
+    [Fact]
+    public void ReservedMemory_LeavesOutWhatBuiltInGraphicsKeeps()
+    {
+        // A handheld with 16 GB, 8 GB of it set aside for its graphics.
+        var hw = HealthyInputs().Hardware!;
+        hw.Ram.TotalGigabytes = 7.4;
+        var graphics = hw.Gpus.Single(g => !g.IsDedicated);
+        graphics.VramGigabytes = 8;
+        Assert.Equal(StutterVerdict.Fine, Item(new GamingCheckInputs { Hardware = hw, InstalledRamGb = 16 }, "reserved_memory")!.Verdict);
+        graphics.VramGigabytes = 0;
+        Assert.Equal(StutterVerdict.NeedsLook, Item(new GamingCheckInputs { Hardware = hw, InstalledRamGb = 16 }, "reserved_memory")!.Verdict);
+    }
+
+    [Fact]
+    public void ControlledFolderAccess_NeedsALookWhenOn_AndIsSkippedUnderAnotherAntivirus()
+    {
+        var on = Item(new GamingCheckInputs { ControlledFolderAccessOn = true, ActiveAntivirus = ["Windows Defender"] }, "folder_access")!;
+        Assert.Equal((StutterVerdict.NeedsLook, "windowsdefender://ransomwareprotection"), (on.Verdict, on.ActionArg));
+        Assert.Equal(StutterVerdict.Fine, Item(new GamingCheckInputs { ControlledFolderAccessOn = false }, "folder_access")!.Verdict);
+        Assert.Null(Item(new GamingCheckInputs { ControlledFolderAccessOn = true, ActiveAntivirus = ["Norton 360"] }, "folder_access"));
+    }
+
+    [Fact]
+    public void Tpm_IsOnlyWorthKnowingWhenMissing()
+    {
+        Assert.Equal(StutterVerdict.Info, Item(new GamingCheckInputs { Tpm2Present = false }, "tpm")!.Verdict);
+        Assert.Equal(StutterVerdict.Fine, Item(new GamingCheckInputs { Tpm2Present = true }, "tpm")!.Verdict);
+        Assert.Null(Item(new GamingCheckInputs(), "tpm"));
     }
 }

@@ -40,6 +40,9 @@ public sealed class GamingCheckInputs
     public IntelApoState IntelApo { get; init; } = IntelApoState.Unknown;
     public WindowsVersion? Windows { get; init; }
     public (bool HasBattery, bool OnBattery, bool EnergySaverOn)? Power { get; init; }
+    /// <summary>A laptop, tablet or handheld by the platform role its firmware reports (SystemInfoService.IsLaptop); null
+    /// leaves it to whether <see cref="Power"/> has a battery, which a UPS on USB also gives a desktop.</summary>
+    public bool? IsLaptop { get; init; }
     public IReadOnlyList<DriveHealthState>? DriveHealth { get; init; }
     public IReadOnlyList<HardwareErrorState>? HardwareErrors { get; init; }
     /// <summary>The CPU's microcode revision as Windows loaded it; 0 when unknown.</summary>
@@ -56,6 +59,11 @@ public sealed class GamingCheckInputs
     public bool DocumentsInOneDrive { get; init; }
     /// <summary>The NVIDIA driver's global G-Sync switch; null when nothing is set or there is no NVIDIA driver.</summary>
     public bool? GSyncOn { get; init; }
+    /// <summary>The memory installed, from the modules (32 for 32 GB); 0 when unknown. Hardware.Ram is what Windows can use.</summary>
+    public double InstalledRamGb { get; init; }
+    public bool? ControlledFolderAccessOn { get; init; }
+    /// <summary>True with a TPM 2.0, false with none or an older one.</summary>
+    public bool? Tpm2Present { get; init; }
     public DateTime Now { get; init; } = DateTime.Now;
     /// <summary>The ids of the checks the user turned off.</summary>
     public IReadOnlySet<string> TurnedOff { get; init; } = new HashSet<string>();
@@ -79,11 +87,13 @@ public static class GamingCheckService
         (new("pcie_lanes", "PCIe lanes"), Pcie),
         (new("rebar", "Resizable BAR"), ResizableBar),
         (new("power_source", "Battery and Energy Saver"), PowerSource),
+        (new("reserved_memory", "Memory Windows can use"), ReservedMemory),
         (new("drive_health", "Drive health"), DriveHealth),
         (new("hardware_errors", "Hardware errors"), HardwareErrors),
         (new("intel_stability", "Intel stability fix"), IntelStability),
         (new("windows_support", "Windows still supported"), WindowsSupport),
         (new("antivirus", "Antivirus programs"), Antivirus),
+        (new("folder_access", "Controlled folder access"), FolderAccess),
         (new("vrr_global", "Variable refresh rate"), (inputs, items) => StutterCheckService.Tweak(inputs.Tweaks, items, "vrr_global",
             "Windows' variable refresh rate is on", "Windows' variable refresh rate is off",
             "It lets your monitor match its refresh to the game's frame rate in games that don't do it themselves. Fix it applies the Variable Refresh Rate tweak.")),
@@ -93,6 +103,7 @@ public static class GamingCheckService
         (new("intel_apo", "Intel Application Optimization"), IntelApo),
         (new("core_isolation", "Core Isolation"), CoreIsolation),
         (new("secure_boot", "Secure Boot"), SecureBoot),
+        (new("tpm", "TPM 2.0"), Tpm),
         (new("restart_waiting", "Windows waiting to restart"), RestartWaiting),
         (new("connection", "Wi-Fi and VPN"), Connection),
         (new("driver_age", "Graphics driver age"), DriverAge),
@@ -223,7 +234,7 @@ public static class GamingCheckService
     /// </summary>
     private static void MainMonitor(GamingCheckInputs inputs, List<StutterCheckItem> items)
     {
-        if (inputs.Hardware is not { } hw || inputs.Power is not { HasBattery: false }) return;
+        if (inputs.Hardware is not { } hw || (inputs.IsLaptop ?? inputs.Power?.HasBattery) is not false) return;
         var card = hw.Gpus.FirstOrDefault(g => g.IsDedicated);
         var main = hw.Displays.FirstOrDefault(d => d.IsPrimary);
         if (card == null || main == null || main.AdapterLuid == 0) return;
@@ -357,14 +368,16 @@ public static class GamingCheckService
     private static void WindowsSupport(GamingCheckInputs inputs, List<StutterCheckItem> items)
     {
         if (inputs.Windows is not { Build: > 0 } windows) return;
-        // LTSC editions (EnterpriseS, IoTEnterpriseS) and servers have dates of their own.
-        if (windows.Edition.EndsWith('S') || windows.Edition.Contains("Server", StringComparison.OrdinalIgnoreCase)) return;
+        // LTSC editions (EnterpriseS, EnterpriseSN, IoTEnterpriseS) and servers have dates of their own.
+        if (windows.Edition.Contains("EnterpriseS", StringComparison.Ordinal) || windows.Edition.Contains("Server", StringComparison.OrdinalIgnoreCase)) return;
         // Every Windows 10 before 22H2 ended before it did. A build newer than the list is supported.
         (DateTime Home, DateTime Enterprise) ends =
             windows.Build < 19045 ? (new(2024, 6, 11), new(2024, 6, 11))
             : SupportEnds.TryGetValue(windows.Build, out var known) ? known
             : (DateTime.MaxValue, DateTime.MaxValue);
-        bool enterprise = windows.Edition.Contains("Enterprise", StringComparison.OrdinalIgnoreCase) || windows.Edition.Contains("Education", StringComparison.OrdinalIgnoreCase);
+        // Pro Education and Pro for Workstations keep Home and Pro's dates.
+        bool enterprise = !windows.Edition.StartsWith("Professional", StringComparison.OrdinalIgnoreCase)
+            && (windows.Edition.Contains("Enterprise", StringComparison.OrdinalIgnoreCase) || windows.Edition.Contains("Education", StringComparison.OrdinalIgnoreCase));
         string name = $"Windows {(windows.Build >= 22000 ? "11" : "10")} {windows.DisplayVersion}".TrimEnd();
         items.Add(inputs.Now.Date <= (enterprise ? ends.Enterprise : ends.Home)
             ? new("windows_support", $"{name} still gets updates", "", StutterVerdict.Fine)
@@ -439,6 +452,45 @@ public static class GamingCheckService
             ? new("ryzen_bios", "The BIOS is newer than AMD's 2022 fix", "", StutterVerdict.Fine)
             : new("ryzen_bios", $"The BIOS is from {MonthText(date)}",
                 "In 2022 AMD fixed a Ryzen fault that froze the PC for a second or two now and then. If you've felt that, look for a BIOS update from the motherboard's maker.",
+                StutterVerdict.Info));
+    }
+
+    /// <summary>Several GB of the memory installed held back from Windows: a stick seated badly, or the BIOS not mapping it.
+    /// Built-in graphics takes a little, so only more than 3 GB and a tenth of the total counts.</summary>
+    private static void ReservedMemory(GamingCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.Hardware is not { } hw) return;
+        double usable = hw.Ram.TotalGigabytes, installed = inputs.InstalledRamGb;
+        if (usable <= 0 || installed <= 0) return;
+        // What built-in graphics keeps for itself (several GB on an APU or a handheld) is held back by design: it doesn't count.
+        double missing = installed - usable - hw.Gpus.Where(g => !g.IsDedicated).Sum(g => g.VramGigabytes);
+        string fits = $"{usable.ToString("0.#", CultureInfo.CurrentCulture)} GB of the {Math.Round(installed)} GB installed";
+        items.Add(missing > 3 && missing > installed * 0.10
+            ? new("reserved_memory", $"Windows can use only {fits}",
+                "The rest is held back as hardware reserved, beyond what built-in graphics keeps for itself. Several GB usually means a memory stick isn't seated right or the BIOS isn't mapping all of it. Reseat the memory, and check the BIOS shows the full amount.",
+                StutterVerdict.NeedsLook)
+            : new("reserved_memory", $"Windows can use {fits}", "", StutterVerdict.Fine));
+    }
+
+    private static void FolderAccess(GamingCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.ControlledFolderAccessOn is not { } on) return;
+        // With another antivirus switched on, Windows Security's protection (and this setting with it) isn't running.
+        if (inputs.ActiveAntivirus is { Count: > 0 } active && !active.Any(a => a.Contains("Defender", StringComparison.OrdinalIgnoreCase))) return;
+        items.Add(on
+            ? new("folder_access", "Windows Security's controlled folder access is on",
+                "It stops apps it doesn't trust from writing to Documents, where many games keep their saves and settings, so a game can fail to save or crash. Allow each game through it, or turn it off, under Ransomware protection.",
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Ransomware Protection", "windowsdefender://ransomwareprotection")
+            : new("folder_access", "Controlled folder access is off", "", StutterVerdict.Fine));
+    }
+
+    private static void Tpm(GamingCheckInputs inputs, List<StutterCheckItem> items)
+    {
+        if (inputs.Tpm2Present is not { } present) return;
+        items.Add(present
+            ? new("tpm", "TPM 2.0 is on", "", StutterVerdict.Fine)
+            : new("tpm", "No TPM 2.0 is turned on",
+                "Anti-cheat in some games, Valorant and Call of Duty among them, won't start without it. It's a BIOS setting (fTPM on AMD, PTT on Intel); if your games run, there's nothing to do.",
                 StutterVerdict.Info));
     }
 

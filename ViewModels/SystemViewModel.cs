@@ -1200,7 +1200,8 @@ public class SystemViewModel : StatusPageViewModel
         // The slow ones side by side: the indexer sample sleeps, and drives, antivirus and the log are Windows queries.
         var search = On("search_indexer") ? Task.Run(() => StutterProbes.SearchIndexerBusy()) : Task.FromResult<(bool?, double)>((null, 0));
         var health = On("drive_health") ? Task.Run(GamingProbes.DriveHealth) : Task.FromResult<IReadOnlyList<DriveHealthState>?>(null);
-        var antivirus = On("antivirus") ? Task.Run(GamingProbes.ActiveAntivirus) : Task.FromResult<IReadOnlyList<string>?>(null);
+        // Controlled folder access needs the list too: under another antivirus it isn't running.
+        var antivirus = On("antivirus") || On("folder_access") ? Task.Run(GamingProbes.ActiveAntivirus) : Task.FromResult<IReadOnlyList<string>?>(null);
         var errors = On("hardware_errors") ? Task.Run(GamingProbes.HardwareErrors) : Task.FromResult<IReadOnlyList<HardwareErrorState>?>(null);
 
         var windows = GamingProbes.Windows();
@@ -1219,6 +1220,7 @@ public class SystemViewModel : StatusPageViewModel
             Windows = windows,
             IntelApo = On("intel_apo") ? StutterProbes.IntelApo(hardware.Cpu.ModelName) : IntelApoState.Unknown,
             Power = SystemInfoService.ReadPowerSource(),
+            IsLaptop = SystemInfoService.IsLaptop(),
             MicrocodeRevision = GamingProbes.MicrocodeRevision(),
             SecureBootOn = GamingProbes.SecureBootOn(),
             RestartWaiting = GamingProbes.RestartWaiting(),
@@ -1227,6 +1229,9 @@ public class SystemViewModel : StatusPageViewModel
             BackgroundApps = GamingProbes.NamesOf(GamingProbes.BackgroundApps, running),
             DocumentsInOneDrive = GamingProbes.DocumentsInOneDrive(),
             GSyncOn = nvidia && On("gsync") ? GamingProbes.GSyncOn(new NvApiDrsBackend()) : null,
+            InstalledRamGb = On("reserved_memory") ? SystemInfoService.InstalledMemoryGb() : 0,
+            ControlledFolderAccessOn = On("folder_access") ? GamingProbes.ControlledFolderAccessOn() : null,
+            Tpm2Present = On("tpm") ? GamingProbes.Tpm2Present() : null,
             DriveHealth = await health,
             ActiveAntivirus = await antivirus,
             HardwareErrors = await errors,
@@ -1246,6 +1251,9 @@ public class SystemViewModel : StatusPageViewModel
             Pagefile = pagefile,
             VCacheOptimizer = vcache,
             SensorTools = GamingProbes.NamesOf(GamingProbes.SensorTools, running),
+            WallpaperSlideshowAutoAccent = On("wallpaper_accent") ? StutterProbes.WallpaperSlideshowAutoAccent() : null,
+            // x64 only: an ARM PC's own timer can tick at an HPET's rate.
+            TimerFrequency = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.X64 ? Stopwatch.Frequency : 0,
         };
         return (stutter, gaming);
     }
@@ -1333,11 +1341,14 @@ public class SystemViewModel : StatusPageViewModel
     /// <summary>Windows Settings > Display > Advanced display, where a screen's refresh rate is chosen.</summary>
     public ICommand OpenAdvancedDisplaySettingsCommand { get; }
 
-    /// <summary>After Settings' Reset to Defaults, which turns every check back on.</summary>
+    /// <summary>After Settings' Reset to Defaults, which turns every check back on: the ones the last run skipped are read
+    /// now, as turning one back on by its line does.</summary>
     public void RefreshCheckCards()
     {
         StutterCard.Refresh();
         GamingCard.Refresh();
+        if (StutterCard.LastRunSkippedACheckNowOn || GamingCard.LastRunSkippedACheckNowOn)
+            RunStutterCheckAsync(afterAction: true).LogFailures("StutterCheck");
     }
 
     /// <summary>

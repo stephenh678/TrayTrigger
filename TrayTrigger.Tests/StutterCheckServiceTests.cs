@@ -45,6 +45,7 @@ public class StutterCheckServiceTests
     {
         var hw = Healthy();
         hw.Ram.SpeedMhz = 4800;
+        hw.Gpus[0].VramGigabytes = 12;
         var report = StutterCheckService.Run(new StutterCheckInputs
         {
             Hardware = hw,
@@ -414,4 +415,38 @@ public class StutterCheckServiceTests
         Assert.Equal("[FINE] No overlay apps running", lines[2]);
         Assert.Contains("TrayTrigger ", report.ToText());
     }
+
+    [Theory]
+    [InlineData(8, StutterVerdict.NeedsLook)]
+    [InlineData(12, StutterVerdict.NeedsLook)]
+    [InlineData(16, StutterVerdict.Info)]
+    [InlineData(24, StutterVerdict.Info)]
+    public void BrowserAcceleration_NeedsALookOnSmallerCards_IsOnlyWorthKnowingFrom16GB(double vram, StutterVerdict expected)
+    {
+        var hw = new SystemHardwareReport();
+        hw.Gpus.Add(new GpuHardwareInfo { ModelName = "Card", IsDedicated = true, VramGigabytes = vram });
+        var report = StutterCheckService.Run(new StutterCheckInputs
+        {
+            Hardware = hw,
+            Apps = [new AppAccelerationState("Chrome", true, true, IsRunning: true, DedicatedGpuBytes: 500L << 20)],
+        });
+        Assert.Equal(expected, report.Items.Single(i => i.Id == "app_accel").Verdict);
+    }
+
+    [Fact]
+    public void WallpaperSlideshowWithAutoAccent_NeedsALook_AndOpensColors()
+    {
+        var on = StutterCheckService.Run(new StutterCheckInputs { WallpaperSlideshowAutoAccent = true }).Items.Single(i => i.Id == "wallpaper_accent");
+        Assert.Equal((StutterVerdict.NeedsLook, StutterAction.OpenSetting, "ms-settings:colors"), (on.Verdict, on.Action, on.ActionArg));
+        Assert.Equal(StutterVerdict.Fine, StutterCheckService.Run(new StutterCheckInputs { WallpaperSlideshowAutoAccent = false }).Items.Single(i => i.Id == "wallpaper_accent").Verdict);
+        Assert.DoesNotContain(StutterCheckService.Run(new StutterCheckInputs()).Items, i => i.Id == "wallpaper_accent");
+    }
+
+    [Theory]
+    [InlineData(14_318_180L, StutterVerdict.NeedsLook)]
+    [InlineData(24_000_000L, StutterVerdict.NeedsLook)] // Intel's HPET, clocked from the chipset's 24 MHz crystal
+    [InlineData(10_000_000L, StutterVerdict.Fine)]
+    [InlineData(3_579_545L, StutterVerdict.Fine)]
+    public void ForcedHpet_IsReadFromTheTimerFrequency(long frequency, StutterVerdict expected) =>
+        Assert.Equal(expected, StutterCheckService.Run(new StutterCheckInputs { TimerFrequency = frequency }).Items.Single(i => i.Id == "forced_hpet").Verdict);
 }

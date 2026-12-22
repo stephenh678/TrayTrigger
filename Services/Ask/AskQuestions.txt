@@ -1833,6 +1833,9 @@ is my pc ready for gaming
 difference between stutter check and gaming check
 
 [tweaks/gaming_check#what-needs-a-look]
+windows shows less memory than installed
+hardware reserved memory
+controlled folder access blocking my game saves
 monitor plugged into the motherboard
 is my drive failing
 graphics driver keeps restarting
@@ -1844,6 +1847,7 @@ two antivirus programs at once
 what can gaming check fix
 
 [tweaks/gaming_check#what-is-only-worth-knowing]
+do i have tpm 2.0
 secure boot off and anti-cheat
 is my graphics driver too old
 is 8 gb of video memory enough
@@ -1880,6 +1884,8 @@ check my pc for stutter
 why is my game choppy
 
 [tweaks/stutter_check#what-it-checks]
+wallpaper slideshow causes stutter
+is hpet forced on my pc
 which apps and settings does the stutter check list
 
 [tweaks/stutter_check#turning-a-check-off]
