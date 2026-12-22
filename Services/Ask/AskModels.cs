@@ -213,7 +213,7 @@ internal sealed class AskReply
     internal static AskReply Setting(string where, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Setting, where, title, tone);
     /// <summary>"Game · <paramref name="name"/>": an answer about the game itself; Enter opens its Game Details.</summary>
     internal static AskReply Game(string name, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Game, name, title, tone);
-    /// <summary>"Page · <paramref name="where"/>" (System › Stutter Check): a page or tool; Enter opens it.</summary>
+    /// <summary>"Page · <paramref name="where"/>" (System › PC Checks › Stutter Check): a page or tool; Enter opens it.</summary>
     internal static AskReply Page(string where, string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Page, where, title, tone);
     /// <summary>Smart Search about itself: what it can do, which game you mean, a routine. No Enter action.</summary>
     internal static AskReply Smart(string title, AskTone tone = AskTone.Normal) => Make(AskSourceKind.Smart, string.Empty, title, tone);

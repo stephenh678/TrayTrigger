@@ -44,7 +44,7 @@ internal static partial class AskCatalogue
         [
             new("stutter", ["stutter", "stutters", "smooth", "microstutter", "freezes", "hitch"], "stutters", (p, g) =>
             {
-                var r = AskReply.Page("System › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "card.Stutter Check"));
+                var r = AskReply.Page("System › PC Checks › Stutter Check", "Stutter Check can find what commonly causes stutter").Open(GoTo(p.Host, "card.Stutter Check"));
                 if (g != null)
                 {
                     r.Fact("Profile", g.Entry.PerformanceProfile.ToString()).Fact("CPU cores", CoresLabel(g.Entry.CpuAffinity));

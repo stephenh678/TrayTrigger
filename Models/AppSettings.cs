@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using TrayTrigger.Services;
 
 namespace TrayTrigger.Models;
@@ -405,9 +405,8 @@ public class AppSettings
 
 
     /// <summary>
-    /// "Learn and suggest": a line picked for wording Ask didn't know is remembered for next time, one quiet note on the
-    /// Search button after a game or when a problem is recorded, and a list of what Ask didn't understand (on this PC only,
-    /// for feedback if you choose).
+    /// "Learn and suggest": a line picked for wording Ask didn't know is remembered for next time, and a list of
+    /// what Ask didn't understand (on this PC only, for feedback if you choose).
     /// </summary>
     public bool AskLearning { get; set; } = true;
 

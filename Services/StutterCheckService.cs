@@ -194,9 +194,8 @@ public static class StutterCheckService
         (new("forced_hpet", "Forced HPET timer"), ForcedHpet),
     ];
 
-    /// <summary>The HPET's frequency: Windows counts time with it only when an old tweak forces it (bcdedit useplatformclock).</summary>
     /// <summary>The HPET's counter rates: 14.318 MHz, and 24 MHz on Intel chipsets that clock it from their crystal. Windows'
-    /// own timer reads 10 MHz.</summary>
+    /// own timer reads 10 MHz, and counts with the HPET only when an old tweak forces it (bcdedit useplatformclock).</summary>
     internal static readonly long[] HpetFrequencies = [14_318_180, 24_000_000];
 
     public static IReadOnlyList<CheckInfo> Checks { get; } = AllChecks.Select(c => c.Info).ToList();

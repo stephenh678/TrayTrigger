@@ -408,11 +408,6 @@ internal sealed class AskEngine
     }
 
     /// <summary>
-    /// Finds the best name in the words no keyword took: each run of free words is tried whole, then its
-    /// shorter starts and ends. A tie keeps every tied name so the command can ask "Did you mean…?".
-    /// </summary>
-    /// <param name="typed">The words each folded word was typed as (<see cref="AskText.FoldWithSource"/>): names are matched on these.</param>
-    /// <summary>
     /// The words with any game named in full (two words or more) blanked, kept in place: "how long devil may cry 5" has
     /// no month in it, and "sun haven" no Sunday.
     /// </summary>
@@ -436,6 +431,11 @@ internal sealed class AskEngine
         return blanked ?? folded;
     }
 
+    /// <summary>
+    /// Finds the best name in the words no keyword took: each run of free words is tried whole, then its
+    /// shorter starts and ends. A tie keeps every tied name so the command can ask "Did you mean…?".
+    /// </summary>
+    /// <param name="typed">The words each folded word was typed as (<see cref="AskText.FoldWithSource"/>): names are matched on these.</param>
     private static void ReadName(List<string> folded, List<string> typed, bool[] used, bool partial, Dictionary<string, List<AskNameMatch>> cache,
         string kind, IEnumerable<AskNamed> items, Action<List<string>> found)
     {

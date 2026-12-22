@@ -73,7 +73,7 @@ Start with the one thing you change by hand before every session.
 | Play on an HDR or OLED display | Turns HDR on for the game that does it well and off for the one that doesn't. No more Win+Alt+B. [HDR per game](https://stephenh678.github.io/TrayTrigger/#performance) |
 | Sim race or fly | Starts SimHub, CrewChief or TrackIR with the game and closes them when you're done. [Companion apps](https://stephenh678.github.io/TrayTrigger/#sim-racing) |
 | Want a feature that isn't there | Runs your own PowerShell before and after any game, and says what it did. [Your scripts](https://stephenh678.github.io/TrayTrigger/#scripts) |
-| Chase stutter | Runs the usual checklist in one click, and shows every tweak's real state. [Stutter Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
+| Chase stutter | Runs the usual checklist in one click, checks that your PC is set up right for games, and shows every tweak's real state. [Stutter Check and Gaming Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
 | Play from the couch | Picks and starts games and apps with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. [Fullscreen mode](https://stephenh678.github.io/TrayTrigger/#couch) |
 
 ---

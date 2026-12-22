@@ -91,7 +91,7 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    - `From your records · page` (Play Stats, Activity & History, Library)
    - `Setting · Page › Card`, or for a game's setting `Setting · GameName › Display`
    - `Game · name`
-   - `Page · Page › tool` (System › Stutter Check)
+   - `Page · Page › tool` (System › PC Checks › Stutter Check)
    - `Smart Search` for its own replies (welcome, What can I ask, Which game do you mean, routines, Do you mean)
    - Short news (`AskReply.Status`) has no source: see rule 11.
 3. **The title is the answer in words** ("HDR is on"). A question only on a card that asks before acting (a confirm

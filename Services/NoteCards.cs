@@ -52,13 +52,13 @@ public static class NoteCards
         return cards;
     }
 
-    /// <summary>"## Saves" → "Saves"; any number of #, then a space. Null for anything else.</summary>
+    /// <summary>"## Saves" → "Saves"; two or more #, then a space. Null for anything else: "# of players: 4" is words.</summary>
     public static string? HeadingOf(string line)
     {
         string t = line.TrimStart();
         int hashes = 0;
         while (hashes < t.Length && t[hashes] == '#') hashes++;
-        if (hashes == 0 || hashes >= t.Length || t[hashes] != ' ') return null;
+        if (hashes < 2 || hashes >= t.Length || t[hashes] != ' ') return null;
         string heading = t[(hashes + 1)..].Trim();
         return heading.Length == 0 ? null : heading;
     }

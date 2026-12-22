@@ -346,7 +346,7 @@
       <a class="card" href="#hdr"><svg aria-hidden="true"><use href="#i-hdr"/></svg><h3>HDR &amp; OLED</h3><p>HDR on for the game that does it well, off for the one that doesn't. No more Win+Alt+B.</p><span class="more">HDR per game →</span></a>
       <a class="card" href="#sim-racing"><svg aria-hidden="true"><use href="#i-wheel"/></svg><h3>Sim racing &amp; flight</h3><p>SimHub, CrewChief or TrackIR start with the game and close when you're done.</p><span class="more">Companion apps →</span></a>
       <a class="card" href="#scripts"><svg aria-hidden="true"><use href="#i-code"/></svg><h3>Missing a feature?</h3><p>Write it. Your own PowerShell runs before and after any game, and says what it did.</p><span class="more">Your scripts →</span></a>
-      <a class="card" href="#stutter"><svg aria-hidden="true"><use href="#i-sliders"/></svg><h3>Chasing stutter</h3><p>Stutter Check runs the usual checklist in one click, and every tweak shows its real state.</p><span class="more">Stutter Check →</span></a>
+      <a class="card" href="#stutter"><svg aria-hidden="true"><use href="#i-sliders"/></svg><h3>Chasing stutter</h3><p>Stutter Check runs the usual checklist in one click, Gaming Check looks at the rest of your PC, and every tweak shows its real state.</p><span class="more">Stutter Check →</span></a>
       <a class="card" href="#couch"><svg aria-hidden="true"><use href="#i-pad"/></svg><h3>Playing from the couch</h3><p>Fullscreen mode for the TV or a handheld, with an Xbox or PlayStation controller for nearly everything.</p><span class="more">Fullscreen mode →</span></a>
       <a class="card" href="#play-stats"><svg aria-hidden="true"><use href="#i-chart"/></svg><h3>Where did the week go?</h3><p>Play Stats shows how much you played, when, and which games. It stays on your PC.</p><span class="more">Play Stats →</span></a>
       <a class="card" href="#light"><svg aria-hidden="true"><use href="#i-leaf"/></svg><h3>A launcher that gets out of the way</h3><p>While a game runs, TrayTrigger frees the memory its pictures use and runs in Windows' efficiency mode.</p><span class="more">While you play →</span></a>
@@ -458,7 +458,7 @@
     <div class="section-head"><div class="kicker">Your library, your way</div><h2>Organize it, find it, start it</h2><p>However you like to reach a game: a group you made, a search, a hotkey, or a button on a Stream Deck.</p></div>
     <div class="grid grid-3">
       <div class="card"><h3>Collections</h3><p>Group games your own way: Co-op, Kids, Play with Discord. A game can be in as many as you like, and in more than one category, and a strip beside the category tabs narrows the library to one. A tool such as Discord can start or close only for the games in a collection.</p></div>
-      <div class="card"><h3>Search everything</h3><p><strong>Ctrl+K</strong> searches your games, tools and settings from any page. Pick a result and TrayTrigger takes you there, or right-click it to play, edit or favorite it. Before you type, it lists the last five things you opened.</p></div>
+      <div class="card"><h3>Search everything, or just ask</h3><p><strong>Ctrl+K</strong> searches your games, tools and settings from any page. Pick a result and TrayTrigger takes you there, or right-click it to play, edit or favorite it. <strong>Smart Search</strong> in the same box also answers and changes things in your own words: "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC and answers only from Help and your own records.</p></div>
       <div class="card"><h3>Play your last game</h3><p><strong>Ctrl+Alt+L</strong> plays the game you played most recently, with its profile, tools and scripts, or brings it forward if it is already running.</p></div>
       <div class="card"><h3>From a shortcut or Stream Deck</h3><p>Right-click a game and choose <strong>Create Shortcut</strong>, or run <code>TrayTrigger.exe --play "Game"</code> from Task Scheduler or a streaming host. The game starts through TrayTrigger, with its profile and the put-back after.</p></div>
       <div class="card"><h3>Play Without Changes</h3><p>Start a game once with none of TrayTrigger's settings, to find out whether a problem is TrayTrigger's. It is in the game's right-click menu, or hold Shift and click the game in the tray menu.</p></div>
@@ -567,17 +567,18 @@
 <section id="stutter">
   <div class="wrap pillar wide" id="tweaks">
     <div>
-      <div class="kicker">Stutter Check &amp; Performance Tweaks</div>
+      <div class="kicker">PC Checks &amp; Performance Tweaks</div>
       <h2>Find the stutter before you blame the game</h2>
       <p class="muted">Separate from per-game setup: these are system-wide, and stay until you undo them.</p>
       <ul>
-        <li><strong>Stutter Check.</strong> The checks every "my game stutters" thread asks for, in one click: overlays, a browser holding video memory, a monitor below its fastest refresh rate, memory below its rated speed, games on a hard drive, and more. It reports; it changes nothing by itself.</li>
+        <li><strong>Stutter Check.</strong> The checks every "my game stutters" thread asks for, in one click: overlays, a browser holding video memory, memory below its rated speed, games on a hard drive, missing Windows and NVIDIA stutter fixes, and more. It reports; it changes nothing by itself.</li>
+        <li><strong>Gaming Check.</strong> Whether the PC is set up right for games: a monitor below its fastest refresh rate or plugged into the motherboard, a nearly full or failing drive, repeated hardware errors, Secure Boot and TPM for anti-cheat, and more. Click a check to turn it off.</li>
         <li><strong>Tweaks you can see and undo.</strong> Each row shows its real Windows state and what the setting does. Undo one, or use Put Back Preset; bulk changes can create a System Restore point first.</li>
         <li><strong>Hardware Specs.</strong> Live CPU, RAM and GPU load, VRAM, displays and drives, with warnings like a GPU running on fewer PCIe lanes than it supports.</li>
       </ul>
       <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Stutter-Check">Stutter Check →</a><a href="https://github.com/stephenh678/TrayTrigger/wiki/How-Performance-Tweaks-work">The tweaks and their trade-offs →</a></div>
     </div>
-    <figure class="closeup"><img loading="lazy" src="assets/closeup-stutter.png" width="831" height="602" alt="Stutter Check on a sample PC: 15 checks, 2 need a look, 2 TrayTrigger can fix, 11 fine. Three overlay apps running and a display at 60 Hz that offers 165 Hz need a look; a capped NVIDIA shader cache and Game Bar recording have a Fix it button; the 11 fine checks are listed below"></figure>
+    <figure class="closeup"><img loading="lazy" src="assets/closeup-stutter.png" width="825" height="533" alt="Stutter Check on a sample PC: 12 checks, 1 needs a look, 2 TrayTrigger can fix, 9 fine. Three overlay apps running need a look; a capped NVIDIA shader cache and Game Bar recording have a Fix it button; each has a Don't Check button; the 9 fine checks are listed below, with a note that Gaming Check found a display below its fastest rate"></figure>
   </div>
 </section>
 

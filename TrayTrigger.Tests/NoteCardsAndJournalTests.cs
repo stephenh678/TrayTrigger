@@ -97,6 +97,7 @@ public class NoteCardsAndJournalTests
     {
         Assert.Null(NoteCards.HeadingOf("#hashtag"));
         Assert.Null(NoteCards.HeadingOf("## "));
+        Assert.Null(NoteCards.HeadingOf("# of players: 4"));
         Assert.Equal("Saves", NoteCards.HeadingOf("### Saves "));
     }
 

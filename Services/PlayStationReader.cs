@@ -180,6 +180,10 @@ public sealed class PlayStationReader
         }
     }
 
+    /// <summary>The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.</summary>
+    internal static bool IsAdapterWithoutController(ReadOnlySpan<byte> report, ushort productId) =>
+        productId == DualShock4Adapter && report.Length > 31 && report[0] == 0x01 && (report[31] & 0x04) != 0;
+
     /// <summary>
     /// One input report as a <see cref="PadState"/>, or null for a report that carries no buttons. Internal for the
     /// tests. Layouts, by report ID (byte 0): DualShock 4 0x01 (USB, or Bluetooth before a program switches it to
@@ -187,10 +191,6 @@ public sealed class PlayStationReader
     /// DualSense 0x01 over USB has the buttons from byte 8; DualSense 0x31 and DualShock 4 0x11 are the full
     /// Bluetooth reports, one and two bytes further on.
     /// </summary>
-    /// <summary>The wireless adapter sets bit 2 of byte 31 while no controller is connected to it: nothing to read.</summary>
-    internal static bool IsAdapterWithoutController(ReadOnlySpan<byte> report, ushort productId) =>
-        productId == DualShock4Adapter && report.Length > 31 && report[0] == 0x01 && (report[31] & 0x04) != 0;
-
     internal static PadState? Parse(ReadOnlySpan<byte> report, ushort productId, bool bluetooth)
     {
         if (report.Length < 1) return null;

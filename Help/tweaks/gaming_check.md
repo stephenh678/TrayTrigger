@@ -2,13 +2,13 @@
 
 ## What it does
 
-Checks whether this PC is set up right for games: the display, the graphics card, the drives, Windows and its updates, and anything else that could stop a game or slow it down. It works exactly like Stutter Check, which sits above it on the System page's **Checks** tab, and the two never repeat each other: a check whose main effect is hitching is in Stutter Check, and any other is here.
+Checks whether this PC is set up right for games: the display, the graphics card, the drives, Windows and its updates, and anything else that could stop a game or slow it down. It works exactly like Stutter Check, which sits above it on the System page's **PC Checks** tab, and the two never repeat each other: a check whose main effect is hitching is in Stutter Check, and any other is here.
 
 It only reports. Nothing changes until you press a button, and it needs no administrator rights.
 
 ## What needs a look
 
-- **Drive space** - a drive that holds games or Windows with under 10 % (or 20 GB) free. Shader caches, the paging file and patches all need room.
+- **Drive space** - a drive that holds games or Windows with little room left: under 20 GB free, or under 10 % with less than 100 GB free. Shader caches, the paging file and patches all need room.
 - **Monitor refresh rate** - a monitor running below the fastest rate it offers at its resolution.
 - **Main monitor's connection** - on a desktop PC, the main monitor plugged into the motherboard instead of the graphics card. Second monitors are left alone, and laptops aren't checked.
 - **PCIe lanes** - a graphics card on fewer lanes than it supports.

@@ -20,14 +20,17 @@ public class ClockSpeedDisplayTests
     }
 }
 
-/// <summary>UX-14d: a drive over 90% full is flagged for the warning colour.</summary>
+/// <summary>UX-14d: a drive with little room is flagged for the warning colour.</summary>
 public class DriveNearlyFullTests
 {
     [Theory]
     [InlineData(1000, 900, false)]
     [InlineData(1000, 901, true)]
     [InlineData(0, 0, false)]
-    public void NearlyFull_IsOverNinetyPercent(double total, double used, bool expected)
+    [InlineData(2000, 1810, false)] // 9.5 %, but 190 GB
+    [InlineData(2000, 1901, true)]
+    [InlineData(120, 101, true)]    // 16 %, but 19 GB
+    public void NearlyFull_IsUnderTenPercentAndAHundredGigabytes_OrUnderTwenty(double total, double used, bool expected)
     {
         var drive = new DriveStorageInfo { TotalGigabytes = total, FreeGigabytes = total - used };
         Assert.Equal(expected, drive.IsNearlyFull);
