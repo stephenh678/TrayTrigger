@@ -50,7 +50,12 @@ public class StartupSmokeTests
         var app = LoadAppResources();
         Application.Current.Resources.MergedDictionaries.Add(app);
         try { body(app); }
-        finally { Application.Current.Resources.MergedDictionaries.Remove(app); }
+        finally
+        {
+            // A window left open would be laid out later without these resources, and its missing fonts end the whole test run.
+            foreach (var window in Application.Current.Windows.OfType<Window>().ToList()) window.Close();
+            Application.Current.Resources.MergedDictionaries.Remove(app);
+        }
     });
 
     private static void Build(List<string> failures, string name, Func<Window?> make)
