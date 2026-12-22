@@ -1067,7 +1067,7 @@ public class SystemViewModel : StatusPageViewModel
     public ICommand ApplyRecommendedPresetCommand { get; }
     public ICommand PutBackPresetCommand { get; }
 
-    // --- The Checks tab: Stutter Check and Gaming Check (Services/StutterCheckService, GamingCheckService) ---
+    // --- The PC Checks tab: Stutter Check and Gaming Check (Services/StutterCheckService, GamingCheckService) ---
 
     /// <summary>A result older than this is re-read when the System page opens.</summary>
     internal static readonly TimeSpan StutterCheckMaxAge = TimeSpan.FromMinutes(10);
@@ -1125,6 +1125,9 @@ public class SystemViewModel : StatusPageViewModel
     /// </summary>
     public Task RunStutterCheckAsync() => RunStutterCheckAsync(afterAction: false);
 
+    /// <summary>What the last Gaming Check read, for a game's own drive on Game Details (PcChecksState).</summary>
+    private GamingCheckInputs? _lastGamingInputs;
+
     /// <summary>A re-check was asked for while a run was in flight; that run may have read the tweaks before the action.</summary>
     private bool _stutterRerunWanted;
 
@@ -1163,6 +1166,7 @@ public class SystemViewModel : StatusPageViewModel
 
             var (stutter, gaming) = await Task.Run(() => ReadChecksAsync(hardware, tweaks, profilePowerPlan, off));
 
+            _lastGamingInputs = gaming;
             StutterCard.Show(StutterCheckService.Run(stutter, DateTime.Now, sw.Elapsed));
             GamingCard.Show(GamingCheckService.Run(gaming, DateTime.Now, sw.Elapsed));
             foreach (var card in new[] { StutterCard, GamingCard })
@@ -1260,6 +1264,8 @@ public class SystemViewModel : StatusPageViewModel
                 // Something Gaming Check found can feel like stutter: Stutter Check's footnote says so.
                 if (StutterCard != null) StutterCard.AlsoFound = GamingCheckService.FeelsLikeStutter(GamingCard?.Report?.Items ?? []);
                 OnPropertyChanged(nameof(SearchScope));
+                // Game Details' Your PC card and Smart Search read the results from here.
+                PcChecksState.Publish(StutterCard?.Report, GamingCard?.Report, _lastGamingInputs, _settings.ChecksTurnedOff);
             });
     }
 
@@ -1441,6 +1447,11 @@ public class SystemViewModel : StatusPageViewModel
         RunStutterCheckCommand = new AsyncRelayCommand(RunStutterCheckAsync, () => !IsRunningChecks && CanRunBulkAction);
         StutterCard = CheckCard("Stutter Check", StutterCheckService.Checks);
         GamingCard = CheckCard("Gaming Check", GamingCheckService.Checks);
+        // Game Details' Run PC Checks.
+        PcChecksState.RunRequested = () =>
+        {
+            if (RunStutterCheckCommand.CanExecute(null)) RunStutterCheckCommand.Execute(null);
+        };
 
         OpenTaskManagerCommand = new RelayCommand(() => SafeLaunchProcess("taskmgr.exe", "Task Manager"));
         OpenDeviceManagerCommand = new RelayCommand(() => SafeLaunchProcess("devmgmt.msc", "Device Manager"));

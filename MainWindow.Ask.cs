@@ -616,6 +616,8 @@ public partial class MainWindow
 
         public void RunStutterCheck() => RunCheck("Stutter Check");
         public void RunGamingCheck() => RunCheck("Gaming Check");
+        public StutterCheckReport? LastStutterCheck => PcChecksState.Stutter;
+        public StutterCheckReport? LastGamingCheck => PcChecksState.Gaming;
 
         /// <summary>One run fills both cards; the one asked for is shown.</summary>
         private void RunCheck(string card)
@@ -1132,7 +1134,7 @@ internal static class AskPageReader
             places.Add(new AskPlace("tab.settings." + tab, "Settings › " + name, name.ToLowerInvariant(), "Settings tab",
                 () => { vm.CurrentSection = NavSection.Settings; vm.SettingsVM.SelectedTab = tab; }, Glyphs.Setting));
         }
-        foreach (var (sub, name) in new[] { (SystemSubSection.HardwareSpecs, "Hardware Specs"), (SystemSubSection.PerformanceTweaks, "Performance Tweaks"), (SystemSubSection.GameProfiles, "Performance Profiles"), (SystemSubSection.Checks, "Checks") })
+        foreach (var (sub, name) in new[] { (SystemSubSection.HardwareSpecs, "Hardware Specs"), (SystemSubSection.PerformanceTweaks, "Performance Tweaks"), (SystemSubSection.GameProfiles, "Performance Profiles"), (SystemSubSection.Checks, "PC Checks") })
             places.Add(new AskPlace("tab.system." + sub, "System › " + name, name.ToLowerInvariant(), "System tab",
                 () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = sub; }, Glyphs.DeviceLaptopNoPic));
         // The Activity tab is the whole log ("full activity log"), not only the page.

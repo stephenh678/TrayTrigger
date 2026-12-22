@@ -8,9 +8,8 @@ using TrayTrigger.Services;
 namespace TrayTrigger.ViewModels;
 
 /// <summary>
-/// The Overview's PC system requirements card: Steam's Minimum or Recommended list as labelled rows, this
-/// PC's part under each, and a warning only where the PC is sure to fall short (SystemRequirements). A list
-/// with no labels the card knows shows Steam's text as it is.
+/// The Your PC card's requirements: Steam's Minimum or Recommended list as labelled rows, this PC's part under
+/// each, and its mark (SystemRequirements). A list with no labels the card knows shows Steam's text as it is.
 /// </summary>
 public partial class GameDetailsViewModel
 {
@@ -56,6 +55,7 @@ public partial class GameDetailsViewModel
                      nameof(HasRequirementNotes), nameof(ShowRequirementsText),
                  })
             OnPropertyChanged(name);
+        NotifyYourPcChanged();
     }
 
     /// <summary>Reads this PC's parts (the hardware once per run, free space and sound each time) and the game's install, off the UI thread.</summary>
@@ -69,6 +69,7 @@ public partial class GameDetailsViewModel
             _installState = await Task.Run(() => new SystemRequirements.InstallState(
                 SystemInfoService.GameDriveLetter(game),
                 NotInstalled: InstalledGameIndex.Current.AvailabilityOf(game) == GameAvailability.NotInstalled));
+            _installState = _installState with { Drive = GamingCheckService.GameDrive(_installState.InstalledOn, PcChecksState.GamingInputs, PcChecksState.TurnedOff) };
             _pcSummary = await SystemInfoService.GetPcSummaryAsync();
             NotifyRequirementsChanged();
         }

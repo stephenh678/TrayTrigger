@@ -5,7 +5,7 @@ using static TrayTrigger.Tests.SourceTree;
 
 namespace TrayTrigger.Tests;
 
-/// <summary>Turning checks off on the Checks tab: in place, remembered, not counted, and back at once.</summary>
+/// <summary>Turning checks off on the PC Checks tab: in place, remembered, not counted, and back at once.</summary>
 public class CheckCardTests
 {
     private readonly List<string> _off = [];

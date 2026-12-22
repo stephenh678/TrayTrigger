@@ -335,6 +335,12 @@ public partial class MainViewModel : ViewModelBase
             PlayStatsVM.ShowGameAllTime(gameId);
         };
         Library.PlayStatsHasSessions = () => PlayStatsVM.HasRecordedSessions;
+        // Game Details' Open PC Checks: System's PC Checks tab, on Stutter Check.
+        Library.RequestShowPcChecks += () =>
+        {
+            CurrentSection = NavSection.System;
+            ShowSystemCardRequested?.Invoke("Stutter Check");
+        };
         // A snapshot taken on the UI thread; the per-drive count then runs off it.
         SystemVM.GetLibraryGames = () => Library.Games.Select(card => card.Game).ToList();
 

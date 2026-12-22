@@ -7,13 +7,26 @@ using TrayTrigger.Models;
 
 namespace TrayTrigger.Services;
 
-/// <summary>What Windows says about one drive's health (its own reading of the drive's self-check).</summary>
-public sealed record DriveHealthState(string Name, bool IsHealthy);
+/// <summary>What Windows says about one drive's health (its own reading of the drive's self-check), and the letters on it ("C:", "D:").</summary>
+public sealed record DriveHealthState(string Name, bool IsHealthy)
+{
+    public IReadOnlyList<string> Letters { get; init; } = [];
+}
 
 public enum HardwareErrorKind { GraphicsDriverReset, Disk, PciExpress }
 
-/// <summary>One kind of hardware error in Windows' System log over the last week: how many, and when the last one was.</summary>
-public sealed record HardwareErrorState(HardwareErrorKind Kind, int Count, DateTime LastAt);
+/// <summary>One kind of hardware error in Windows' System log over the last week: how many, and when the last one was.
+/// Drive errors also say how many were on each drive letter, where Windows named the disk.</summary>
+public sealed record HardwareErrorState(HardwareErrorKind Kind, int Count, DateTime LastAt)
+{
+    public IReadOnlyDictionary<string, int> ByLetter { get; init; } = new Dictionary<string, int>();
+}
+
+/// <summary>The drive a game is installed on, for Game Details: what it is ("D: · HDD · 12 GB free") and what the drive checks found wrong with it.</summary>
+public sealed record GameDriveState(string Letter, string Facts, IReadOnlyList<string> Problems)
+{
+    public bool HasProblem => Problems.Count > 0;
+}
 
 public enum ConnectionKind { Unknown, Wired, WiFi, Vpn }
 
@@ -136,7 +149,7 @@ public static class GamingCheckService
         if (drives == null || drives.Count == 0) return;
         var matters = drives.Where(d => d.GameCount > 0 || d.DriveLetter.Equals(inputs.WindowsDriveLetter, StringComparison.OrdinalIgnoreCase)).ToList();
         if (matters.Count == 0) return;
-        var full = matters.Where(d => d.FreeGigabytes < 20 || d.FreeGigabytes / d.TotalGigabytes < 0.10).ToList();
+        var full = matters.Where(IsNearlyFull).ToList();
         if (full.Count == 0)
         {
             items.Add(new("drive_space", matters.Count == 1 ? $"{matters[0].DriveLetter} has room to spare" : "Every game and Windows drive has room to spare", "", StutterVerdict.Fine));
@@ -286,6 +299,33 @@ public static class GamingCheckService
         at.Date == now.Date ? $"today at {at:t}"
         : at.Date == now.Date.AddDays(-1) ? $"yesterday at {at:t}"
         : $"on {at.ToString("dddd", CultureInfo.InvariantCulture)} at {at:t}";
+
+    /// <summary>
+    /// The drive checks for one game's drive: on a hard drive (Stutter Check's), nearly full, failing, and repeated
+    /// drive errors (Gaming Check's), each only while its check is on. Null when the drive isn't in the last run.
+    /// </summary>
+    public static GameDriveState? GameDrive(string? letter, GamingCheckInputs? inputs, IReadOnlySet<string> off)
+    {
+        if (string.IsNullOrEmpty(letter) || inputs?.Hardware is not { } hardware) return null;
+        var drive = hardware.Drives.FirstOrDefault(d => d.DriveLetter.Equals(letter, StringComparison.OrdinalIgnoreCase));
+        if (drive == null || drive.TotalGigabytes <= 0) return null;
+        bool hdd = drive.MediaTypeDisplay == "HDD";
+        string kind = hdd ? "hard drive" : drive.MediaTypeDisplay == "SSD" ? "SSD" : "";
+        string facts = string.Join(" · ", new[] { drive.DriveLetter, kind, $"{SystemRequirements.FormatGb(drive.FreeGigabytes)} free" }.Where(p => p.Length > 0));
+
+        var problems = new List<string>();
+        if (hdd && !off.Contains("hdd_games")) problems.Add("Installed on a hard drive");
+        if (!off.Contains("drive_space") && IsNearlyFull(drive)) problems.Add($"{drive.DriveLetter} is nearly full");
+        if (!off.Contains("drive_health") && inputs.DriveHealth?.FirstOrDefault(h => h.Letters.Contains(drive.DriveLetter, StringComparer.OrdinalIgnoreCase)) is { IsHealthy: false })
+            problems.Add($"Windows says {drive.DriveLetter} may be failing");
+        if (!off.Contains("hardware_errors") && inputs.HardwareErrors?.FirstOrDefault(e => e.Kind == HardwareErrorKind.Disk) is { } disk
+            && disk.ByLetter.TryGetValue(drive.DriveLetter.ToUpperInvariant(), out int count) && count >= ErrorsThatMatter(HardwareErrorKind.Disk))
+            problems.Add($"{drive.DriveLetter} logged {count} drive errors this week");
+        return new GameDriveState(drive.DriveLetter, facts, problems);
+    }
+
+    /// <summary>Under 20 GB or 10 % free: the drive-space check's rule.</summary>
+    internal static bool IsNearlyFull(DriveStorageInfo d) => d.FreeGigabytes < 20 || d.FreeGigabytes / d.TotalGigabytes < 0.10;
 
     /// <summary>The 13th and 14th-gen desktop chips Intel named: every i7 and i9 but the 35 W T ones, and the i5 K parts.</summary>
     private static readonly Regex UnstableIntel = new(@"\bi(?:[79]-1[34]\d{3}(?:KF|KS|K|F)?|5-1[34]600(?:KF|K))(?![A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

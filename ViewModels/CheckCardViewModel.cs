@@ -9,7 +9,7 @@ using TrayTrigger.Services;
 namespace TrayTrigger.ViewModels;
 
 /// <summary>
-/// One card on System's Checks tab, Stutter Check or Gaming Check: the ring and summary, the rows that need attention, and the
+/// One card on System's PC Checks tab, Stutter Check or Gaming Check: the ring and summary, the rows that need attention, and the
 /// list under them where a click stops or restarts a check. Both cards are this one class, so they always work the same.
 /// </summary>
 public sealed class CheckCardViewModel : ViewModelBase

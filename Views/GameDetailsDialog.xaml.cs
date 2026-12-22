@@ -74,6 +74,12 @@ public partial class GameDetailsDialog : Window
             LoadDetailsInBackground();
         };
         Closed += (s, e) => _viewModel.StopBackgroundWork();
+        // A run finished, or a check was turned off, while the page is open: the Your PC card and the pill follow.
+        Action pcChecksChanged = () => Dispatcher.BeginInvoke(new Action(_viewModel.RefreshPcChecks));
+        PcChecksState.Changed += pcChecksChanged;
+        Closed += (s, e) => PcChecksState.Changed -= pcChecksChanged;
+        // The pill: the Your PC card on screen, outlined, as a link to a setting lands on it.
+        viewModel.YourPcCardRequested += () => FieldHighlight.Show(YourPcCard);
         // Fullscreen's hints follow the keyboard that is showing: one left open in a closed window would keep them on typing.
         Closed += (s, e) => NotesKeyboard.Close();
 

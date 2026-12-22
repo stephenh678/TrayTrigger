@@ -292,6 +292,43 @@
                                 <TextBlock Text="{Binding HeroAgeChip}" Style="{StaticResource BadgeText}"
                                            Foreground="{DynamicResource BrushTextSecondary}"/>
                             </Border>
+                            <!-- The Your PC pill, on every game: quiet with a green tick when nothing is amber in the Your PC card, amber with
+                                 the count when something is, grey before PC Checks have run. A click brings the card on screen. -->
+                            <Button Command="{Binding ShowYourPcCardCommand}" Style="{StaticResource ModernGhostButton}" Padding="0" Margin="8,0,0,0"
+                                    VerticalAlignment="Center" ToolTip="{Binding PcPillToolTip}" AutomationProperties.Name="{Binding PcPillText}">
+                                <Border CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPcPillIssues}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource BrushWarningWash}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BrushWarningBorder}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#x2713;" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushSuccessText}" Margin="0,0,4,0"
+                                                   Visibility="{Binding IsPcPillFine, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="&#x26A0;" Style="{StaticResource BadgeText}" Foreground="{DynamicResource BrushWarning}" Margin="0,0,4,0"
+                                                   Visibility="{Binding IsPcPillIssues, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding PcPillText}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource BadgeText}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPcPillIssues}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </Button>
                             <Border Background="{DynamicResource BrushSuccessWash}" BorderBrush="{DynamicResource BrushSuccessSolid}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusSmall}" Padding="{StaticResource TagPadding}" Margin="8,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding HasHeroStateChip, Converter={StaticResource BoolToVis}}">
@@ -494,7 +531,7 @@
                         <!-- The words below come from Steam, or from RAWG when a key is set: where they came from, how fresh they are and how to
                              change that are said here, in the card they are about, and not in a row of their own. -->
                         <!-- The title, then when it was updated and where from beside it; in a narrow card (the side panel) they go
-                             under the title rather than squeezing it, as the PC System Requirements card does. -->
+                             under the title rather than squeezing it, as the Your PC card's requirements heading does. -->
                         <WrapPanel Margin="0,0,0,6">
                             <TextBlock Text="About the Game" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,4"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
@@ -543,6 +580,168 @@
                             <!-- Focusable only while shown: a link in a collapsed TextBlock still took a Tab press, with nothing on screen. -->
                             <Hyperlink Command="{Binding OpenRawgPageCommand}" Foreground="{DynamicResource BrushTextSecondary}" Focusable="{Binding ShowRawgAttribution}">Data from RAWG</Hyperlink>
                         </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- B. Your PC: the last PC Checks on top (the same for every game), then Steam's requirements against this PC, with this
+                     game's drive in the Storage row. Every line takes the PC Checks marks: a green tick when fine, the amber alert when not,
+                     a grey dash where TrayTrigger doesn't judge (a processor or graphics card). The pill under the game's name counts the
+                     amber ones and brings this card on screen. -->
+                <Border x:Name="YourPcCard" Style="{StaticResource DialogCard}">
+                    <StackPanel>
+                        <TextBlock Text="Your PC" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+
+                        <!-- PC Checks: one line per check, what it found under it, and the button to the System page. -->
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="PC Checks" Style="{StaticResource CardSubLabel}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding PcChecksWhen}" Style="{StaticResource DescriptionText}" VerticalAlignment="Center"
+                                       Visibility="{Binding HasPcCheckResults, Converter={StaticResource BoolToVis}}"/>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding PcCheckLines}" Focusable="False"
+                                      Visibility="{Binding HasPcCheckResults, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PcCheckLine}">
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource DetailLabel}" VerticalAlignment="Top"/>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Mark}" Width="18" FontSize="{DynamicResource FontSizeBody}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFine}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource BrushSuccessText}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Verdict}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsFine}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Found}" Focusable="False" Margin="18,0,0,0"
+                                                          Visibility="{Binding HasFound, Converter={StaticResource BoolToVis}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" Style="{StaticResource DescriptionText}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Stutter Check and Gaming Check haven't run since TrayTrigger started." Style="{StaticResource DescriptionText}" Margin="0,0,0,6"
+                                   Visibility="{Binding ShowPcChecksNotRun, Converter={StaticResource BoolToVis}}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <Button Content="Open PC Checks" Command="{Binding OpenPcChecksCommand}" Style="{StaticResource ModernOutlineButton}"
+                                    FontSize="{DynamicResource FontSizeBody}" ToolTip="Close this page and open System's PC Checks tab"
+                                    Visibility="{Binding HasPcCheckResults, Converter={StaticResource BoolToVis}}"/>
+                            <Button Content="{Binding RunPcChecksLabel}" Command="{Binding RunPcChecksCommand}" Style="{StaticResource ModernOutlineButton}"
+                                    FontSize="{DynamicResource FontSizeBody}" ToolTip="Run Stutter Check and Gaming Check now" AutomationProperties.Name="Run PC Checks"
+                                    Visibility="{Binding ShowPcChecksNotRun, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+
+                        <Border BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" Margin="0,12,0,10"/>
+
+                        <!-- This game's requirements: Minimum or Recommended, and the rows with their marks. -->
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Text="This game's requirements" Style="{StaticResource CardSubLabel}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                            <Border Margin="0,0,0,4" VerticalAlignment="Center"
+                                    Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource RadiusControl}" Padding="2"
+                                    Visibility="{Binding HasRequirements, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+                                    <Button Content="Minimum" Command="{Binding ShowMinReqsCommand}" Padding="10,3"
+                                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingMinimumReqs}"/>
+                                    <Button Content="Recommended" Command="{Binding ShowRecReqsCommand}" Padding="10,3" Margin="2,0,0,0"
+                                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingRecommendedReqs}"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+
+                        <ItemsControl ItemsSource="{Binding RequirementRows}" Focusable="False"
+                                      Visibility="{Binding HasRequirementRows, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type services:RequirementRow}">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource DetailLabel}" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding MarkGlyph}" Width="18" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Top">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFine}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushSuccessText}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsShort}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Value}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
+                                                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap"/>
+                                            <TextBlock Style="{StaticResource DescriptionText}" FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0" Visibility="{Binding HasYours, Converter={StaticResource BoolToVis}}">
+                                                <Run Text="Yours:"/> <Run Text="{Binding Yours, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <!-- A shortfall in the warning colour, under the line it belongs to; plain text, not a NoteBar. -->
+                                            <TextBlock Text="{Binding Warning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
+                                                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                       Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Text="{Binding Note}" Style="{StaticResource DescriptionText}" FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"
+                                                       Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding RequirementNotes}"
+                                   FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"
+                                   Visibility="{Binding HasRequirementNotes, Converter={StaticResource BoolToVis}}"/>
+
+                        <!-- A list the card can't split into rows: Steam's text as it is. -->
+                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding CurrentRequirementsText}"
+                                   FontFamily="{DynamicResource AppFont}" LineHeight="19"
+                                   Visibility="{Binding ShowRequirementsText, Converter={StaticResource BoolToVis}}"/>
+
+                        <!-- No rows to show the drive in: a row of its own. -->
+                        <DockPanel Margin="0,0,0,8" Visibility="{Binding ShowGameDriveRow, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Installed on" Style="{StaticResource DetailLabel}" VerticalAlignment="Top"/>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding GameDriveMark}" Width="18" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Top">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsGameDriveFine}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource BrushSuccessText}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel>
+                                <TextBlock Text="{Binding GameDriveText}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding GameDriveWarning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Visibility="{Binding HasGameDriveWarning, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding NoRequirementsText}" Style="{StaticResource DescriptionText}"
+                                   Visibility="{Binding HasNoRequirementsText, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                 </Border>
 
@@ -622,69 +821,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- B. PC System Requirements Card: always shown, in the app's own font like the rest of the page. -->
-                <Border Margin="0">
-                    <Border.Style>
-                        <Style TargetType="Border" BasedOn="{StaticResource DialogCard}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasRequirements}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <StackPanel>
-                        <!-- The title, then the switch beside it; in a narrow card (the side panel) the switch goes under the
-                             title rather than squeezing it. The same segmented switch as the System and About pages, so the list
-                             showing is the lit one. -->
-                        <WrapPanel Margin="0,0,0,6">
-                            <TextBlock Text="PC System Requirements" Style="{StaticResource CardTitle}" VerticalAlignment="Center" Margin="0,0,14,4"/>
-                            <Border Margin="0,0,0,4" VerticalAlignment="Center"
-                                    Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource RadiusControl}" Padding="2">
-                                <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
-                                    <Button Content="Minimum" Command="{Binding ShowMinReqsCommand}" Padding="10,3"
-                                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingMinimumReqs}"/>
-                                    <Button Content="Recommended" Command="{Binding ShowRecReqsCommand}" Padding="10,3" Margin="2,0,0,0"
-                                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsShowingRecommendedReqs}"/>
-                                </StackPanel>
-                            </Border>
-                        </WrapPanel>
-
-                        <!-- Steam's lines as rows, like the Details card: the label, the text, then this PC's part and,
-                             only where the PC is sure to fall short, a warning. Never a "meets it": see SystemRequirements. -->
-                        <ItemsControl ItemsSource="{Binding RequirementRows}" Focusable="False"
-                                      Visibility="{Binding HasRequirementRows, Converter={StaticResource BoolToVis}}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type services:RequirementRow}">
-                                    <DockPanel Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource DetailLabel}" VerticalAlignment="Top" TextWrapping="Wrap"/>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Value}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextPrimary}"
-                                                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap"/>
-                                            <TextBlock Style="{StaticResource DescriptionText}" FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0" Visibility="{Binding HasYours, Converter={StaticResource BoolToVis}}">
-                                                <Run Text="Yours:"/> <Run Text="{Binding Yours, Mode=OneWay}"/>
-                                            </TextBlock>
-                                            <!-- A shortfall in the warning colour, under the line it belongs to; plain text, not a NoteBar. -->
-                                            <TextBlock Text="{Binding Warning}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushWarning}"
-                                                       FontFamily="{DynamicResource AppFont}" TextWrapping="Wrap" Margin="0,2,0,0"
-                                                       Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding RequirementNotes}"
-                                   FontFamily="{DynamicResource AppFont}" Margin="0,2,0,0"
-                                   Visibility="{Binding HasRequirementNotes, Converter={StaticResource BoolToVis}}"/>
-
-                        <!-- A list the card can't split into rows: Steam's text as it is. -->
-                        <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding CurrentRequirementsText}"
-                                   FontFamily="{DynamicResource AppFont}" LineHeight="19"
-                                   Visibility="{Binding ShowRequirementsText, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-                </Border>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1">

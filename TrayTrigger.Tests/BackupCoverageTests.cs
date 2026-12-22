@@ -24,6 +24,7 @@ public class BackupCoverageTests
         ["suspended-games.json"] = "games frozen on this PC right now",
         ["steam-cache.json"] = "Steam details; fetched again",
         ["steam-tags.json"] = "Steam's tag names; fetched again",
+        ["HardwareTiers.json"] = "the processor and graphics tier table, built into TrayTrigger; not a file it keeps",
         ["rawg-cache.json"] = "RAWG details; fetched again",
         ["poster-sources.json"] = "where each cached poster came from; a poster without a record is looked at once more",
         ["nvidia-products.xml"] = "NVIDIA's own product list, downloaded for this PC's driver",

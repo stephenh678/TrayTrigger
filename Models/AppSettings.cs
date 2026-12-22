@@ -382,7 +382,7 @@ public class AppSettings
     /// </summary>
     public List<string> TweaksAppliedByTrayTrigger { get; set; } = new();
 
-    /// <summary>The Stutter Check and Gaming Check checks turned off on the Checks tab, by check id. They don't run and aren't counted.</summary>
+    /// <summary>The Stutter Check and Gaming Check checks turned off on the PC Checks tab, by check id. They don't run and aren't counted.</summary>
     public List<string> ChecksTurnedOff { get; set; } = new();
 
     /// <summary>"Notify me when a scan adds games": a toast as well as the Activity &amp; History

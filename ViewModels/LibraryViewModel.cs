@@ -163,6 +163,8 @@ public partial class LibraryViewModel : StatusPageViewModel
     public event Action<string>? RequestShowActivity;
     /// <summary>Game Details asked for Play Stats on this game (its id).</summary>
     public event Action<string>? RequestShowPlayStats;
+    /// <summary>Game Details' Open PC Checks: the System page's PC Checks tab.</summary>
+    public event Action? RequestShowPcChecks;
     /// <summary>Whether Play Stats has a page to show (a session recorded); without one, Game Details offers no way there.</summary>
     public Func<bool>? PlayStatsHasSessions { get; set; }
     public event Action<GameCardViewModel>? RequestQuickRename;
@@ -814,6 +816,7 @@ public partial class LibraryViewModel : StatusPageViewModel
         bool requestedForceClose = false;
         bool requestedActivity = false;
         bool requestedPlayStats = false;
+        bool requestedPcChecks = false;
 
         var vm = new GameDetailsViewModel(
             card.Game,
@@ -842,7 +845,8 @@ public partial class LibraryViewModel : StatusPageViewModel
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,
-            openPlayStatsAction: PlayStatsHasSessions?.Invoke() == false ? null : () => requestedPlayStats = true);
+            openPlayStatsAction: PlayStatsHasSessions?.Invoke() == false ? null : () => requestedPlayStats = true,
+            openPcChecksAction: () => requestedPcChecks = true);
         if (startOnSettings) vm.ShowSettings(field: showField);
         else if (startTab is { } tab) vm.SelectedTab = tab;
 
@@ -885,6 +889,10 @@ public partial class LibraryViewModel : StatusPageViewModel
         else if (requestedPlayStats)
         {
             RequestShowPlayStats?.Invoke(card.Game.Id);
+        }
+        else if (requestedPcChecks)
+        {
+            RequestShowPcChecks?.Invoke();
         }
 
         card.RefreshProperties();

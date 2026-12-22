@@ -1,0 +1,424 @@
+{
+  "description": "Unit test cases for Services/Data/HardwareTiers.json",
+  "rules": {
+    "gpu": "pass if yours is named in the requirement, or userMinTier >= reqMaxTier + 1, AND (reqVramGb == null || userVramGb >= reqVramGb); warn if reqVramGb != null && userVramGb < reqVramGb; otherwise dash",
+    "cpu": "pass if yours is named in the requirement, or userMinTier >= reqMaxTier + 1; dash if the line states more cores than yours has; never warn; otherwise dash",
+    "multiOption": "when requirement lists alternatives separated by '/', compare against the HIGHEST tier among recognized alternatives (conservative: prevents false ticks)",
+    "tierRange": "a part with tierRange [low, high] is judged at high as a requirement and at low as yours; without one, both are its tier",
+    "sameLine": "also pass when yours is a newer generation of the same line and class with at least the same suffix (i5-7600K over i5-6600K, RTX 4060 over RTX 3060, Ryzen 5 3600 over Ryzen 5 2600), and the table doesn't put yours in a lower tier. Lines: Intel Core i3/i5/i7/i9 (not HEDT or T), Ryzen 3/5/7/9 (not 4000, 8000, G or X3D), GeForce GTX/RTX by class, Radeon RX by class. Suffix order: none/F < K/KF < KS; none < X/XT; none < Ti or SUPER < Ti SUPER; none < GRE < XT < XTX. A part's notFasterThan list overrides it",
+    "noModel": "a processor line naming no model is judged as a floor: a family alone (i5, Ryzen 5, Core 2 Duo) is its familyFloors tier; otherwise a line asking 2 or 4 cores, or only a clock up to 3.5 GHz, is tier 0. Yours ticks at one tier above, with at least the cores asked. A generation in the line ('8th gen', 'i5-6xxx') or more than 4 cores asked gives a dash"
+  },
+  "cases": [
+    {
+      "kind": "gpu",
+      "yours": "RTX 4060",
+      "yoursVramGb": 8,
+      "required": "GTX 1070",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Tier 5 vs Tier 3, VRAM 8 >= 8"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 4060",
+      "yoursVramGb": 8,
+      "required": "RTX 3060",
+      "requiredVramGb": 12,
+      "expected": "warn_vram",
+      "note": "Higher tier (5 vs 4), but 8 GB < 12 GB required VRAM"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 4060",
+      "yoursVramGb": 8,
+      "required": "RTX 3060 Ti",
+      "requiredVramGb": 8,
+      "expected": "dash",
+      "note": "Same tier (5 vs 5) - too close to call"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 3060 Ti",
+      "yoursVramGb": 8,
+      "required": "GTX 1080 Ti",
+      "requiredVramGb": 8,
+      "expected": "dash",
+      "note": "Same tier (5 vs 5) - 1080 Ti belongs with 2080/3060 Ti"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RX 7800 XT",
+      "yoursVramGb": 16,
+      "required": "GTX 1070",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Cross-maker pass: Tier 7 vs Tier 3"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 4060 Laptop GPU",
+      "yoursVramGb": 8,
+      "required": "GTX 1060",
+      "requiredVramGb": 6,
+      "expected": "dash",
+      "note": "Laptop GPU omitted on purpose"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GT 1030",
+      "yoursVramGb": 2,
+      "required": "GTX 750 Ti",
+      "requiredVramGb": 2,
+      "expected": "dash",
+      "note": "Same tier (1 vs 1)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 5080",
+      "yoursVramGb": 16,
+      "required": "RTX 3080",
+      "requiredVramGb": 10,
+      "expected": "pass",
+      "note": "Tier 8 vs Tier 7, VRAM 16 >= 10"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RX 9070 XT",
+      "yoursVramGb": 16,
+      "required": "RTX 4070",
+      "requiredVramGb": 12,
+      "expected": "pass",
+      "note": "RDNA 4 naming + cross-maker pass: Tier 8 vs Tier 7"
+    },
+    {
+      "kind": "gpu",
+      "yours": "Arc B580",
+      "yoursVramGb": 12,
+      "required": "GTX 1070",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Intel Battlemage cross-maker pass: Tier 5 vs Tier 3"
+    },
+    {
+      "kind": "gpu",
+      "yours": "Arc A770",
+      "yoursVramGb": 16,
+      "required": "RX 580",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Intel Alchemist vs AMD Polaris cross-maker pass: Tier 4 vs Tier 2"
+    },
+    {
+      "kind": "gpu",
+      "yours": "UHD Graphics 630",
+      "yoursVramGb": 0,
+      "required": "GTX 750 Ti",
+      "requiredVramGb": 2,
+      "expected": "warn_vram",
+      "note": "Intel integrated graphics fails VRAM check against discrete 2 GB requirement"
+    },
+    {
+      "kind": "gpu",
+      "yours": "Radeon 780M",
+      "yoursVramGb": 0,
+      "required": "UHD Graphics 630",
+      "requiredVramGb": 0,
+      "expected": "pass",
+      "note": "780M is tier 1, UHD 630 tier 0: a clear step faster"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 3060",
+      "yoursVramGb": 8,
+      "required": "GTX 1070",
+      "requiredVramGb": 8,
+      "expected": "dash",
+      "note": "Windows reports plain 'RTX 3060'; 8 GB measured VRAM selects RTX 3060 8GB (Tier 3) -> dash against GTX 1070 (Tier 3)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 3060",
+      "yoursVramGb": 12,
+      "required": "GTX 1070",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Windows reports plain 'RTX 3060'; 12 GB measured VRAM selects RTX 3060 12GB (Tier 4) -> pass against GTX 1070 (Tier 3)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 1650",
+      "yoursVramGb": 4,
+      "required": "GTX 780",
+      "requiredVramGb": 3,
+      "expected": "dash",
+      "note": "GTX 780 moved to Tier 2 [1,2] so GTX 1650 (Tier 2) does not falsely tick over it"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 3060 12GB",
+      "yoursVramGb": 12,
+      "required": "GTX 1060 6GB / GTX 1080",
+      "requiredVramGb": 6,
+      "expected": "dash",
+      "note": "multiOption uses HIGHEST tier: max(Tier 2, Tier 4) = Tier 4 -> RTX 3060 12GB (Tier 4) dashes instead of falsely passing"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RX 6700 XT",
+      "yoursVramGb": 12,
+      "required": "Arc A380",
+      "requiredVramGb": 6,
+      "expected": "pass",
+      "note": "AMD RDNA 2 vs Intel Alchemist cross-maker pass: Tier 5 vs Tier 1"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 7 9800X3D",
+      "required": "Core i5-8400 / Ryzen 5 2600",
+      "expected": "pass",
+      "note": "Tier 6 vs max(Tier 2, Tier 2) -> delta +4 (>= 2)"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 7 7700",
+      "required": "Ryzen 7 5800X3D",
+      "expected": "dash",
+      "note": "Tier 4 vs Tier 5 -> X3D guard prevents false tick"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core Ultra 7 265K",
+      "required": "Core i7-8700",
+      "expected": "pass",
+      "note": "Core Ultra 200S numbering: Tier 5 vs Tier 2 -> delta +3 (>= 2)"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 5600X",
+      "required": "Core i5-8400",
+      "expected": "pass",
+      "note": "Tier 3 against tier 2: one tier is enough for processors"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 7600",
+      "required": "Core i5-8400",
+      "expected": "pass",
+      "note": "Tier 4 vs Tier 2 -> delta +2 (>= 2)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 1650",
+      "yoursVramGb": 4,
+      "required": "GTX 650",
+      "requiredVramGb": 1,
+      "expected": "pass",
+      "note": "1650 (range 1-2) is a tier above the GTX 650 (tier 0)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 1060 6GB",
+      "yoursVramGb": 6,
+      "required": "HD 7750",
+      "requiredVramGb": 1,
+      "expected": "pass",
+      "note": "Tier 2 against tier 0"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 750 Ti",
+      "yoursVramGb": 2,
+      "required": "GTX 650 Ti",
+      "requiredVramGb": 1,
+      "expected": "pass",
+      "note": "650 Ti spans tiers 0-1, but the 750 Ti is a newer generation of the same line (about half as fast again)"
+    },
+    {
+      "kind": "gpu",
+      "yours": "Iris Xe Graphics",
+      "yoursVramGb": 0,
+      "required": "GTX 650",
+      "requiredVramGb": null,
+      "expected": "dash",
+      "note": "Built-in graphics spans tiers 0-1"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 3600",
+      "required": "Core i5-2500K",
+      "expected": "pass",
+      "note": "Tier 2 against tier 0"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 3600",
+      "required": "Core i7-3770",
+      "expected": "pass",
+      "note": "Tier 2 against the i7-3770 at its upper tier 1"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i5-12400",
+      "required": "Core i7-3770 / FX-8350",
+      "expected": "pass",
+      "note": "Tier 3 against the faster option's tier 1"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i7-8700",
+      "required": "Core i5-2400 / FX-6300",
+      "expected": "pass",
+      "note": "Tier 2 against tier 0"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i3-10100",
+      "required": "Core i7-6700K",
+      "expected": "dash",
+      "note": "Both sit between tiers 1 and 2: too close"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i5-13600K",
+      "required": "Core i9-12900K",
+      "expected": "dash",
+      "note": "12900K spans 4-5: too close to the 13600K"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i3-12100F",
+      "yoursCores": 4,
+      "required": "Intel Core i5-4430 or AMD Ryzen 5 2600 Six-Core",
+      "expected": "dash",
+      "note": "The line asks for six cores; yours has four"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Core i5-12400F",
+      "yoursCores": 6,
+      "required": "Intel Core i7-8700 (3.7 GHz 6 Core)",
+      "expected": "pass",
+      "note": "Tier 3 against tier 2, and six cores as asked"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 7 7800X3D",
+      "required": "Ryzen 9 7950X3D",
+      "expected": "dash",
+      "note": "7950X3D spans 5-6: too close"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-7600K",
+      "required": "i5-6600K",
+      "expected": "pass",
+      "note": "Same tier, but a newer generation of the same line and suffix"
+    },
+    {
+      "kind": "cpu",
+      "yours": "Ryzen 5 4500",
+      "required": "Ryzen 5 3600",
+      "expected": "dash",
+      "note": "Ryzen 4000 desktop chips are APU-derived and slower; not covered by the same-line rule"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-7600",
+      "required": "i5-6600K",
+      "expected": "dash",
+      "note": "Newer, but a K requirement needs a K chip under the same-line rule"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 1050",
+      "yoursVramGb": 2,
+      "required": "GTX 950",
+      "requiredVramGb": 2,
+      "expected": "dash",
+      "note": "notFasterThan: the GTX 1050 is no faster than the GTX 950"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RX 6500 XT",
+      "yoursVramGb": 4,
+      "required": "RX 5500 XT",
+      "requiredVramGb": 4,
+      "expected": "dash",
+      "note": "Newer but slower: the table puts it lower, and the same-line rule never goes against the table"
+    },
+    {
+      "kind": "gpu",
+      "yours": "RTX 4060",
+      "yoursVramGb": 8,
+      "required": "RTX 3060",
+      "requiredVramGb": 8,
+      "expected": "pass",
+      "note": "Tier 5 over 4 already; same line agrees"
+    },
+    {
+      "kind": "gpu",
+      "yours": "GTX 1650",
+      "yoursVramGb": 4,
+      "required": "GTX 1050",
+      "requiredVramGb": 2,
+      "expected": "pass",
+      "note": "Same tier at its low end, but a newer generation of the same class"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-9400F",
+      "yoursCores": 6,
+      "required": "Quad-core 3.0 GHz",
+      "expected": "pass",
+      "note": "No model: 4 cores asked is a tier-0 floor"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i3-12100F",
+      "yoursCores": 4,
+      "required": "Intel or AMD 4.5Ghz+ with 8+ cores",
+      "expected": "dash",
+      "note": "No model and more than 4 cores asked: no floor to judge by"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-6600K",
+      "yoursCores": 4,
+      "required": "Intel Core i7 or AMD Ryzen 5",
+      "expected": "dash",
+      "note": "Family floors: Ryzen 5 is tier 1, the same as yours"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-8400",
+      "yoursCores": 6,
+      "required": "Intel Core i7 or AMD Ryzen 5",
+      "expected": "pass",
+      "note": "Family floors: tier 2 over Ryzen 5's tier 1"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-9400F",
+      "yoursCores": 6,
+      "required": "Core i5-6xxx Quad Core or better",
+      "expected": "dash",
+      "note": "A generation is named, so the i5 family floor doesn't apply"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i5-6600K",
+      "yoursCores": 4,
+      "required": "2.8 GHz or faster",
+      "expected": "pass",
+      "note": "Clock only, up to 3.5 GHz: a tier-0 floor"
+    },
+    {
+      "kind": "cpu",
+      "yours": "i3-4130",
+      "yoursCores": 2,
+      "required": "Quad Core CPU",
+      "expected": "dash",
+      "note": "Yours is tier 0 and has fewer cores than asked"
+    }
+  ]
+}

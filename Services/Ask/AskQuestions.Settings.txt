@@ -413,7 +413,7 @@ edit the optimized profile
 [> open system › performance tweaks]
 show the windows tweaks
 
-[> open system › checks]
+[> open system › pc checks]
 show the pc checks
 checks tab
 

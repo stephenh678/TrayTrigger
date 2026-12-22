@@ -78,6 +78,7 @@
           Link="Models\ask-mt\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- The "What's new" popup shows the running version's section of this file. -->
     <EmbeddedResource Include="WhatsNew.md" LogicalName="WhatsNew.md" />
+    <EmbeddedResource Include="Services\Data\HardwareTiers.json" LogicalName="HardwareTiers.json" />
     <EmbeddedResource Include="Services\Ask\AskQuestions.txt" LogicalName="AskQuestions.txt" />
     <!-- Help's passages and the phrasings, read ahead of time by the larger model the matching model is aligned to
          (the Debug build's screenshot-ask-vectors mode). Without it the matching model reads them itself. -->

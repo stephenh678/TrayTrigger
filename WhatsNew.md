@@ -16,7 +16,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Copy settings from another game** - Set a game up like another one in one go, DLSS Override included: Copy Settings From... on the game's menu lists what would change (or the other game's whole setup), you untick what you don't want, and Undo puts it back.
 - **Reset a game to defaults** - Reset to Defaults... on the game's menu puts its settings back to how a new game starts, after asking, with Undo.
 - **DLSS waits for Save** - The DLSS switch in Game Details' Settings tab now waits for Save like every other setting there.
-- **Gaming Check** - System's new Checks tab looks at whether your PC is set up right for games, beside Stutter Check: your display, drives, drivers and Windows. Click any check to stop checking it.
+- **Gaming Check** - System's new PC Checks tab looks at whether your PC is set up right for games, beside Stutter Check: your display, drives, drivers and Windows. Click any check to stop checking it.
+- **Your PC on Game Details** - One card says whether your PC suits the game: the PC Checks and the game's requirements, with ticks and alerts, and a pill under the game's name sums it up.
 - **Controller battery** - Fullscreen mode shows your wireless controller's battery beside the time, and a notification tells you when it runs low, never during a game.
 - **The tray menu fits your screen** - it grows with your games up to the screen's height, and Exit TrayTrigger stays at the bottom.
 - **Fixes** - A game run as administrator or with anti-cheat keeps its profile until it closes, Steam games on a sleeping drive no longer show as uninstalled, and a restored backup shows its theme and text size at once.

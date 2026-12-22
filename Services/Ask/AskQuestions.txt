@@ -1067,7 +1067,11 @@ steam news for a game
 patch notes for a game
 game synopsis
 
-[library/game_info#pc-system-requirements]
+[library/game_info#your-pc]
+what does the pc issues pill mean
+why does my processor have a dash
+will my graphics card run this game
+is my cpu good enough for this game
 system requirements
 can my pc run this game
 minimum requirements

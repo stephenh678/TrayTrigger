@@ -42,7 +42,7 @@ public class NoteBarTests
         // failures). Badges keep the color, and so do two short lines that sit beside what they're about: a hotkey that couldn't be
         // registered, in Settings > Controls' hotkey list, and a requirement this PC falls short of, in Game Details.
         var warningLine = new Regex(@"<TextBlock\b(?=[^>]*Foreground=""\{DynamicResource BrushWarning\}"")(?=[^>]*\bText=""([^""]*)"")[^>]*>", RegexOptions.Singleline);
-        var besideWhatItsAbout = new[] { ("Views/SettingsView.xaml", "{Binding Note}"), ("Views/GameDetailsDialog.xaml", "{Binding Warning}") };
+        var besideWhatItsAbout = new[] { ("Views/SettingsView.xaml", "{Binding Note}"), ("Views/GameDetailsDialog.xaml", "{Binding Warning}"), ("Views/GameDetailsDialog.xaml", "{Binding GameDriveWarning}") };
         foreach (string file in Sources("*.xaml"))
             foreach (Match m in warningLine.Matches(Read(file)))
                 if (!m.Value.Contains("BadgeText") && !m.Value.Contains("IconFont") && !besideWhatItsAbout.Contains((file, m.Groups[1].Value)))

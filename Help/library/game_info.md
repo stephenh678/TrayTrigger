@@ -18,15 +18,23 @@ The Media tab shows the trailers and screenshots on the game's Steam store page.
 
 ## The Overview
 
-On the left: the synopsis, the three newest Steam news posts (with a PATCH tag on patch notes and a link to the rest), and last the PC system requirements, with a switch for the minimum and the recommended.
+On the left: the synopsis, the **Your PC** card, and the three newest Steam news posts (with a PATCH tag on patch notes and a link to the rest).
 
-### PC system requirements
+### Your PC
 
-The requirements card shows Steam's list one line per part: OS, Processor, Memory, Graphics, DirectX, Storage and Sound card, with any notes underneath. Minimum or Recommended at the top picks the list; the one showing is highlighted. Under each line, "Yours" shows this PC's part: your Windows, processor and core count, the memory installed, the graphics card games use and its memory (built-in graphics, which borrows the PC's memory, shows no figure), the newest DirectX that card runs, where the game is installed (or, for a game its launcher says isn't installed, the free space on your roomiest drive), and your default playback device.
+One card for whether this PC suits the game. Every line takes the same marks: a green tick when it's fine, the amber alert when it isn't, and a grey dash where TrayTrigger doesn't judge.
 
-TrayTrigger never says your PC meets a requirement. It only warns, in the warning colour, where it is sure your PC falls short: less memory or graphics memory than the line states, a graphics card without the DirectX version the line asks for (a card that runs DirectX 12 at all counts as DirectX 12), too little free space on every drive for a game its launcher says isn't installed, or Windows 10 where the line asks for Windows 11 only. The processor and graphics card are never judged, only shown beside the game's: telling whether one chip is fast enough for another needs a benchmark list that is often wrong, so that comparison is yours to make. Many games also run fine below their minimum.
+- **PC Checks** - a line each for Stutter Check and Gaming Check, from their last run on the System page's PC Checks tab. A check that found something names up to three of its findings. **Open PC Checks** closes Game Details and opens that tab. Before the checks have run, **Run PC Checks** runs them. These lines are the same on every game.
+- **This game's requirements** - Steam's list one line per part: OS, Processor, Memory, Graphics, DirectX, Network, Storage and Sound card, with any notes underneath. **Minimum** or **Recommended** picks the list. Under each line, "Yours" shows this PC's part: your Windows, processor and core count, the memory installed, the graphics card games use and its memory, the newest DirectX that card runs, whether you're on the internet, and your default playback device.
+- **A tick** means your PC has at least what the line asks for: memory, video memory, DirectX and Windows, and a processor or graphics card clearly ahead of the ones the game names. **Network** gets a tick when Windows says this PC is on the internet (the same answer as the taskbar's network icon; TrayTrigger sends nothing to check), and the amber alert when it isn't. **Sound card** gets a tick when Windows has a playback device. **The amber alert** means it is sure to fall short: less memory or video memory, a graphics card without the DirectX version asked for (a card that runs DirectX 12 at all counts as DirectX 12), or Windows 10 where the line asks for Windows 11 only.
+- **The processor and graphics card** are compared by broad performance tiers kept inside TrayTrigger (nothing is looked up online). Yours gets a tick when it is a clear step ahead of the strongest part the line names, when the game names yours, or when it is a newer generation of the same line (an i5-7600K where the game asks for an i5-6600K). A line naming no model, like "Quad-core 3.0 GHz" or "Intel Core i5", counts as a floor your processor beats when it is from about 2015 or later. Anything closer gets a **grey dash** with the reason under it: "Too close to call", a model TrayTrigger doesn't know, or a laptop, whose chips run well below the desktop ones of the same name. It never gives the amber alert for a processor or card, only for video memory that is short. Many games also run fine below their minimum.
+- **Storage** shows the drive the game is installed on, for example "D: · hard drive · 12 GB free", with the amber alert when it's on a hard drive, nearly full, failing or logging drive errors, the same drive checks as PC Checks. A game its launcher says isn't installed shows the free space on your roomiest drive instead. A game with no requirements from Steam shows its drive on a line of its own.
 
-Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space and playback device each time you open Game Details. A game whose Steam text has no lines the card recognises shows that text as it is.
+A check you turned off on the PC Checks tab doesn't count here either.
+
+**The pill** under the game's name sums up the card: "No PC issues found" with a green tick, "2 PC issues" in amber, or "PC checks not run". It counts the amber lines, with the requirements always counted from the minimum list. Click it to bring the card on screen.
+
+Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space, internet connection and playback device each time you open Game Details. A game whose Steam text has no lines the card recognises shows that text as it is.
 
 On the right, in this order:
 

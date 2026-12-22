@@ -2658,7 +2658,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-stutter <out.png>: the Checks tab after Stutter Check and Gaming Check have run
+            // --screenshot-stutter <out.png>: the PC Checks tab after Stutter Check and Gaming Check have run
             // on this PC, so the cards are captured with real rows. --screenshot-stutter-off turns the first
             // row and three fine checks off first, on screen only: nothing is saved.
             if ((e.Args[i].Equals("--screenshot-stutter", StringComparison.OrdinalIgnoreCase) ||
@@ -4525,6 +4525,21 @@ public partial class App
                     }
                     vm.SelectedTab = GameDetailsTab.Notes;
                     if (notesArg.Equals("notes-edit", StringComparison.OrdinalIgnoreCase)) vm.StartEditingNotes();
+                }
+                // "--screenshot-details <out.png> yourpc | yourpc-fine | yourpc-notrun": the pill pressed, the Your PC card outlined,
+                // after sample PC Checks found two things, nothing, or before they ran.
+                if (e.Args.FirstOrDefault(a => a.StartsWith("yourpc", StringComparison.OrdinalIgnoreCase)) is { } yourPcArg)
+                {
+                    var at = DateTime.Today.AddHours(13).AddMinutes(19);
+                    var issues = !yourPcArg.Equals("yourpc-fine", StringComparison.OrdinalIgnoreCase);
+                    if (!yourPcArg.Equals("yourpc-notrun", StringComparison.OrdinalIgnoreCase))
+                        PcChecksState.Publish(
+                            new StutterCheckReport([new StutterCheckItem("a", "Game Mode is on", "", StutterVerdict.Fine),
+                                .. issues ? new[] { new StutterCheckItem("b", "Chrome is using hardware acceleration", "", StutterVerdict.NeedsLook) } : []], at, TimeSpan.FromSeconds(2), "Stutter Check"),
+                            new StutterCheckReport([new StutterCheckItem("c", "Graphics driver is recent", "", StutterVerdict.Fine),
+                                .. issues ? new[] { new StutterCheckItem("d", "Monitor runs below its fastest rate", "", StutterVerdict.CanFix) } : []], at, TimeSpan.FromSeconds(3), "Gaming Check"),
+                            null, []);
+                    dlg.ContentRendered += (_, _) => vm.ShowYourPcCardCommand.Execute(null);
                 }
                 // "--screenshot-details <out.png> scroll": scrolled to the end of the details, to see the cards below the fold.
                 if (e.Args.Any(a => a.Equals("scroll", StringComparison.OrdinalIgnoreCase)))

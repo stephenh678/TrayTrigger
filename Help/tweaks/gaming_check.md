@@ -52,5 +52,6 @@ A check that is off isn't run and isn't counted. TrayTrigger remembers it, and R
 - Both checks run together: a few seconds after TrayTrigger starts, when you open the System page with a result more than ten minutes old, and when you press Run Again on either card. They never run by themselves while a game is running.
 - Drive health is Windows' own reading of each drive's self-check, and the errors come from Windows' System log.
 - The Wi-Fi and VPN check asks Windows which connection it would use. Nothing is sent.
+- Game Details' **Your PC** card sums up the last run for every game, and checks the game's own drive.
 - **Copy Results** puts the list on the clipboard, and the same lines are in Copy Diagnostic Info.
 - When Gaming Check finds something that can also feel like stutter, such as a slow refresh rate or a nearly full drive, Stutter Check says so under its results.

@@ -39,7 +39,8 @@ public static class GamingProbes
     public static IReadOnlyList<DriveHealthState>? DriveHealth() => Try<IReadOnlyList<DriveHealthState>>("the drives' health", () =>
     {
         var drives = new List<DriveHealthState>();
-        using var searcher = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT FriendlyName, HealthStatus, BusType FROM MSFT_PhysicalDisk");
+        var letters = DiskLetters();
+        using var searcher = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT DeviceId, FriendlyName, HealthStatus, BusType FROM MSFT_PhysicalDisk");
         using var found = searcher.Get();
         foreach (ManagementBaseObject disk in found)
         {
@@ -49,11 +50,45 @@ public static class GamingProbes
                 if (disk["BusType"] is ushort bus && bus == 7) continue;
                 if (disk["HealthStatus"] is not ushort health || health > 2) continue;
                 string name = (disk["FriendlyName"] as string)?.Trim() ?? "";
-                drives.Add(new DriveHealthState(name.Length > 0 ? name : "a drive", health == 0));
+                int number = int.TryParse(disk["DeviceId"] as string, out int n) ? n : -1;
+                drives.Add(new DriveHealthState(name.Length > 0 ? name : "a drive", health == 0)
+                {
+                    Letters = letters.TryGetValue(number, out var on) ? on : [],
+                });
             }
         }
         return drives;
     });
+
+    /// <summary>Each disk number's drive letters, from its partitions ("C:", "D:"). Empty when Windows won't say.</summary>
+    internal static Dictionary<int, List<string>> DiskLetters()
+    {
+        var letters = new Dictionary<int, List<string>>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT DiskNumber, DriveLetter FROM MSFT_Partition");
+            using var found = searcher.Get();
+            foreach (ManagementBaseObject part in found)
+            {
+                using (part)
+                {
+                    if (part["DriveLetter"] is not char letter || letter == '\0' || part["DiskNumber"] is not uint disk) continue;
+                    if (!letters.TryGetValue((int)disk, out var list)) letters[(int)disk] = list = [];
+                    list.Add($"{char.ToUpperInvariant(letter)}:");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Verbose("GamingCheck", $"Couldn't read which drive letters are on which disk: {ex.Message}");
+        }
+        return letters;
+    }
+
+    /// <summary>The disk number in a drive error's device name ("\Device\Harddisk1\DR1" is 1), or -1.</summary>
+    internal static int DiskNumberOf(string? device) =>
+        device != null && System.Text.RegularExpressions.Regex.Match(device, @"Harddisk(\d+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) is { Success: true } m
+            ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : -1;
 
     /// <summary>The last week of three errors in the System log: the display driver restarting, drive errors, and corrected PCI Express errors.</summary>
     public static IReadOnlyList<HardwareErrorState>? HardwareErrors() => Try<IReadOnlyList<HardwareErrorState>>("the System log", () =>
@@ -63,6 +98,7 @@ public static class GamingProbes
             + "(Provider[@Name='disk'] and (EventID=7 or EventID=153)) or "
             + "(Provider[@Name='Microsoft-Windows-WHEA-Logger'] and EventID=17))]]";
         var found = new Dictionary<HardwareErrorKind, (int Count, DateTime Last)>();
+        var diskErrors = new Dictionary<int, int>();
         using var reader = new EventLogReader(new EventLogQuery("System", PathType.LogName, query) { ReverseDirection = true });
         // Newest first, so the first of each kind is its last. A PC that logs more than this is well past the point.
         for (int read = 0; read < 500 && reader.ReadEvent() is { } record; read++)
@@ -71,9 +107,19 @@ public static class GamingProbes
             {
                 var kind = record.Id switch { 4101 => HardwareErrorKind.GraphicsDriverReset, 17 => HardwareErrorKind.PciExpress, _ => HardwareErrorKind.Disk };
                 found[kind] = found.TryGetValue(kind, out var so) ? (so.Count + 1, so.Last) : (1, record.TimeCreated ?? DateTime.Now);
+                if (kind == HardwareErrorKind.Disk && DiskNumberOf(record.Properties.FirstOrDefault()?.Value as string) is int number and >= 0)
+                    diskErrors[number] = diskErrors.GetValueOrDefault(number) + 1;
             }
         }
-        return found.Select(f => new HardwareErrorState(f.Key, f.Value.Count, f.Value.Last)).ToList();
+        var letters = diskErrors.Count > 0 ? DiskLetters() : [];
+        var byLetter = new Dictionary<string, int>();
+        foreach (var (number, count) in diskErrors)
+            foreach (string letter in letters.GetValueOrDefault(number) ?? [])
+                byLetter[letter] = byLetter.GetValueOrDefault(letter) + count;
+        return found.Select(f => new HardwareErrorState(f.Key, f.Value.Count, f.Value.Last)
+        {
+            ByLetter = f.Key == HardwareErrorKind.Disk ? byLetter : new Dictionary<string, int>(),
+        }).ToList();
     });
 
     public static uint MicrocodeRevision() => Try("the CPU's microcode", () =>

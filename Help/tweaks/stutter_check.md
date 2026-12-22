@@ -4,7 +4,7 @@
 
 Runs the checks every "my game stutters" thread tells you to go through, in one click, and sorts the results into what needs a look, what TrayTrigger can fix, and what's fine. It only reports: nothing changes until you press a button, and nothing it finds in another app is ever edited or closed.
 
-It is the first card on the System page's **Checks** tab. **Gaming Check**, under it, looks at the rest of the PC: the display, the graphics card, Windows and its updates.
+It is the first card on the System page's **PC Checks** tab, and Game Details' **Your PC** card sums up its last run for every game. **Gaming Check**, under it, looks at the rest of the PC: the display, the graphics card, Windows and its updates.
 
 ## What it checks
 
