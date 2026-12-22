@@ -637,30 +637,84 @@ internal sealed class AskEngine
         {
             var reply = AskReply.Smart("Done: " + title);
             var undos = new List<Action>();
-            foreach (var step in steps)
+            for (int i = 0; i < steps.Count; i++)
             {
-                AskReply r;
-                // A step that fails stops the rest; what was done before it keeps its Undo.
-                try { r = step.Run!(); }
-                catch (Exception ex)
+                if (Start(i) is not { } r) return Finish();
+                if (r.Then == null)
                 {
-                    LoggingService.Error("Ask", $"A step failed: {ex.Message}", ex);
-                    reply.Title = "Stopped at: " + step.Title;
-                    reply.TitleTone = AskTone.Warn;
-                    reply.Line("That step didn't work, so the rest didn't run. The log has the details.", AskTone.Warn);
-                    break;
+                    if (!Add(i, r)) return Finish();
+                    continue;
                 }
+                // A step that takes a while (a System tweak, the DLSS Override): the steps after it wait for it, in order.
+                int at = i;
+                var waiting = AskReply.Status("Working on: " + title);
+                waiting.Subject = r.Subject ?? steps[at].Subject;
+                waiting.Then = async () =>
+                {
+                    AskReply? next = r;
+                    for (int n = at; n < steps.Count; n++)
+                    {
+                        if (n > at) next = Start(n);
+                        if (next == null || !Add(n, await Settled(n, next))) break;
+                    }
+                    return Finish();
+                };
+                return waiting;
+            }
+            return Finish();
+
+            // A step that fails stops the rest; what was done before it keeps its Undo.
+            AskReply? Start(int i)
+            {
+                try { return steps[i].Run!(); }
+                catch (Exception ex) { Stopped(i, ex); return null; }
+            }
+
+            async System.Threading.Tasks.Task<AskReply?> Settled(int i, AskReply r)
+            {
+                try
+                {
+                    while (r.Then is { } then)
+                    {
+                        if (await then() is not { } later) break;
+                        r = later;
+                    }
+                    return r;
+                }
+                catch (Exception ex) { Stopped(i, ex); return null; }
+            }
+
+            void Stopped(int i, Exception? ex)
+            {
+                if (ex != null) LoggingService.Error("Ask", $"A step failed: {ex.Message}", ex);
+                reply.Title = "Stopped at: " + steps[i].Title;
+                reply.TitleTone = AskTone.Warn;
+                reply.Line(ex != null ? "That step didn't work, so the rest didn't run. The log has the details."
+                    : i < steps.Count - 1 ? "That step didn't work, so the rest didn't run." : "That step didn't work.", AskTone.Warn);
+            }
+
+            bool Add(int i, AskReply? r)
+            {
+                if (r == null) return false;
                 reply.Line(r.Title, r.TitleTone);
                 if (r.Undo != null) undos.Add(r.Undo);
                 reply.ClosePanel |= r.ClosePanel;
                 reply.Subject = r.Subject ?? reply.Subject;
+                if (!r.Failed) return true;
+                foreach (var line in r.Lines.Where(l => l.Tone == AskTone.Warn).ToList()) reply.Line(line.Text, line.Tone);
+                Stopped(i, null);
+                return false;
             }
-            if (undos.Count > 0)
+
+            AskReply Finish()
             {
-                reply.Undo = () => { for (int i = undos.Count - 1; i >= 0; i--) undos[i](); };
-                reply.UndoText = title;
+                if (undos.Count > 0)
+                {
+                    reply.Undo = () => { for (int i = undos.Count - 1; i >= 0; i--) undos[i](); };
+                    reply.UndoText = title;
+                }
+                return reply;
             }
-            return reply;
         }
         return new AskItem
         {

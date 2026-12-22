@@ -228,6 +228,10 @@ public partial class LibraryViewModel : StatusPageViewModel
         ApplySort();
         Showcase = new ShowcaseViewModel(this, game =>
             HeroArtService.Shared.GetHeroPathAsync(game, game.SteamAppId, _getSteamGridDbApiKeyOrNull(), _settings.OnlineMatchConfidenceThreshold)) { Playing = ClearSelection };
+        ((System.Collections.Specialized.INotifyCollectionChanged)FilteredGames).CollectionChanged += (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset) DropUnseenSelection();
+        };
         Games.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasAnyGames));
@@ -842,7 +846,8 @@ public partial class LibraryViewModel : StatusPageViewModel
                 () => _settings.EnableGameScripts,
                 () => _settings.ScriptDefaults is { Enabled: true, HasAny: true },
                 new CopySettingsHost(() => CreateCopySettings(card), (from, lines) => CopiedSettings(card, from, lines), UndoCopiedSettings,
-                    owner => ResetSettings(card, owner))),
+                    owner => ResetSettings(card, owner)),
+                problem => ShowProblem($"\"{card.Name}\": {problem}")),
             heroArt: HeroArtService.Shared,
             openActivityAction: () => requestedActivity = true,
             launchWithoutChangesAction: _ => requestedLaunchWithoutChanges = true,

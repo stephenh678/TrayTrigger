@@ -845,6 +845,90 @@ public class AskEngineTests
         Assert.True(host.Switches["Verbose logging"]);
     }
 
+    /// <summary>A question says how a thing is: a value named in it ("abyssal", "aggressive") is not a change to make.</summary>
+    [Theory]
+    [InlineData("is the theme abyssal?")]
+    [InlineData("is the theme abyssal")]
+    [InlineData("theme abyssal?")]
+    [InlineData("is red dead profile aggressive?")]
+    [InlineData("is red dead on cores auto?")]
+    [InlineData("is discord a favorite?")]
+    [InlineData("is discord closed for games?")]
+    public void AQuestionNamingAValue_ChangesNothing(string typed)
+    {
+        var (engine, host) = New();
+        var lines = engine.Ask(typed, includeFind: false);
+        Assert.Equal(AskTier.Answer, lines[0].Tier);
+        lines[0].Run!();
+        Assert.DoesNotContain(host.Done, d => d.StartsWith("theme=", StringComparison.Ordinal) || d.StartsWith("Set", StringComparison.Ordinal)
+            || d.StartsWith("save", StringComparison.Ordinal) || d.StartsWith("Toggle", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, l => l.Tier == AskTier.Do && (l.Key.Contains("Theme") || l.Key.StartsWith("game.") || l.Key.StartsWith("tool.")));
+    }
+
+    /// <summary>A "Disable ..." switch by its own name, then a state: the switch gets that state, not its subject.</summary>
+    [Theory]
+    [InlineData("disable mouse acceleration on", false, true)]
+    [InlineData("turn on disable mouse acceleration", false, true)]
+    [InlineData("disable mouse acceleration off", true, false)]
+    [InlineData("disable mouse acceleration", false, true)]
+    [InlineData("enable mouse acceleration", true, false)]
+    [InlineData("mouse acceleration off", false, true)]
+    [InlineData("mouse acceleration on", true, false)]
+    public void ADisableSwitch_GetsTheStateSaid(string typed, bool was, bool then)
+    {
+        var (engine, host) = New();
+        host.Switches["mouse"] = was;
+        Top(engine, typed + " ").Run!();
+        Assert.Equal(then, host.Switches["mouse"]);
+    }
+
+    /// <summary>A step that applies later is waited for: the next one starts after it, and "Done" is said at the end.</summary>
+    [Fact]
+    public async Task AChain_WaitsForAStepThatAppliesLater()
+    {
+        var host = new FakeAskHost();
+        var applying = new TaskCompletionSource();
+        AddLater(host, () => applying.Task, works: true);
+        var engine = new AskEngine(host);
+        var first = Top(engine, "sleepy tweak on and debug on").Run!();
+        Assert.Equal(AskSourceKind.Status, first.Kind);
+        Assert.False(host.Switches.GetValueOrDefault("Verbose logging"));
+        var end = first.Then!();
+        Assert.False(end.IsCompleted);
+        applying.SetResult();
+        var done = (await end)!;
+        Assert.StartsWith("Done: ", done.Title);
+        Assert.True(host.Switches["Verbose logging"]);
+    }
+
+    [Fact]
+    public async Task AChain_StopsAtAStepThatDidntChange()
+    {
+        var host = new FakeAskHost();
+        AddLater(host, () => Task.CompletedTask, works: false);
+        var engine = new AskEngine(host);
+        var done = (await Top(engine, "sleepy tweak on and debug on").Run!().Then!())!;
+        Assert.StartsWith("Stopped at: ", done.Title);
+        Assert.False(host.Switches.GetValueOrDefault("Verbose logging"));
+    }
+
+    private static void AddLater(FakeAskHost host, Func<Task> apply, bool works) => host.ControlList.Add(new AskControl
+    {
+        Id = "System|Later|Sleepy tweak", Label = "Sleepy tweak", Card = "Later", Page = "System", Kind = AskControlKind.Toggle,
+        IsOn = () => host.Switches.GetValueOrDefault("sleepy"), SetOn = _ => { },
+        SetOnAsync = async v => { await apply(); if (works) host.Switches["sleepy"] = v; },
+    });
+
+    /// <summary>December 15, 2026 is a Tuesday: "last tuesday" said then is the 8th, and "on tuesday" is today.</summary>
+    [Fact]
+    public void LastWeekday_SaidOnThatDay_IsAWeekAgo()
+    {
+        var tuesday = new DateTime(2026, 12, 15, 21, 0, 0);
+        Assert.Equal(new DateTime(2026, 12, 8), AskDates.Find(["last", "tuesday"], tuesday)!.Value.Period.StartLocal);
+        Assert.Equal(new DateTime(2026, 12, 15), AskDates.Find(["on", "tuesday"], tuesday)!.Value.Period.StartLocal);
+        Assert.Equal(new DateTime(2026, 12, 14), AskDates.Find(["last", "monday"], tuesday)!.Value.Period.StartLocal);
+    }
+
     [Fact]
     public void Stats_AddUpSessionsInThePeriod()
     {

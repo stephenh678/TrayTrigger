@@ -832,8 +832,11 @@ public partial class PerformanceProfileService
         if (aggressive && settings.AggressiveProfileTweaks.DefenderExclusionEnabled && resolvedExePath != null)
         {
             perGame ??= new PerGameProfileSnapshot { GameId = game.Id };
+            var leftover = _leftoverSnapshot;
             _leftoverSnapshot = null;
             ApplyDefenderExclusion(perGame, resolvedExePath);
+            // Refused, or excluded already: this game's end has nothing to ask for, so what was left stays the user's to put back.
+            if (!perGame.DefenderExclusionCaptured || perGame.DefenderExclusionWasPreExisting) _leftoverSnapshot = leftover;
             applied = true;
         }
 

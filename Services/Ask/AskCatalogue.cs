@@ -250,7 +250,8 @@ internal static partial class AskCatalogue
             Id = "game.profile", Words = ["profile", "optimized", "aggressive"], Values = ProfileValues, Game = AskNeed.Required, Also = ["tier", "mode"],
             Build = p => ForEachGame(p, g =>
             {
-                string? v = p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
+                // Asked ("is hades on aggressive?"): how it is, nothing changed.
+                string? v = p.Asking ? null : p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
                 AskItem SetTo(string value)
                 {
                     var to = ProfileOf(value);
@@ -273,7 +274,7 @@ internal static partial class AskCatalogue
             Id = "game.cores", Words = ["cores", "affinity", "vcache", "pcores", "ccd"], Values = CoreValues, Game = AskNeed.Required,
             Build = p => ForEachGame(p, g =>
             {
-                string? v = p.Value ?? (p.Words.Contains("vcache") ? "vcache" : p.Words.Contains("pcores") ? "pcores" : p.Words.Contains("ccd") ? "ccd" : null);
+                string? v = p.Asking ? null : p.Value ?? (p.Words.Contains("vcache") ? "vcache" : p.Words.Contains("pcores") ? "pcores" : p.Words.Contains("ccd") ? "ccd" : null);
                 // Which cores there are to choose depends on the processor, so they are chosen on the page; Help says which.
                 void Others(AskReply r) => HelpAt(r, p.Host, "profiles/cpu_affinity");
                 if (v == null) return Answer($"game.cores?|{g.Named.Id}", $"{g.Name}'s CPU cores: {CoresLabel(g.Entry.CpuAffinity)}", "Answer",
@@ -290,7 +291,8 @@ internal static partial class AskCatalogue
         yield return HdrCommand("game.autohdr", "autohdr", "Auto HDR", g => g.Entry.AutoHdr, (g, m) => g.Entry.AutoHdr = m, auto: true);
 
         yield return GameSwitch("game.dlss", ["dlss"], "DLSS Override", g => g.Card is ViewModels.GameCardViewModel c && c.DlssOverrideOn, "ToggleDlssOverrideCommand", "Performance", "dlss",
-            "Uses the newest DLSS files for this game through the NVIDIA driver. Turning it on searches the game's folder first.", "dlss/override");
+            "Uses the newest DLSS files for this game through the NVIDIA driver. Turning it on searches the game's folder first.", "dlss/override",
+            settled: g => (g.Card as ViewModels.GameCardViewModel)?.DlssOverrideSettled());
         yield return GameSwitch("game.admin", ["admin", "elevated"], "Run as administrator", g => g.Entry.RunAsAdmin, "ToggleRunAsAdminCommand", "Launch", "admin",
             "Windows asks for permission each time the game starts.", "library/launch", "Run as Administrator");
         yield return GameSwitch("game.closelauncher", ["closelauncher"], "Close the launcher after the game", g => g.Entry.CloseLauncherOnExit, "ToggleCloseLauncherCommand", "Launch", "closelauncher",
@@ -579,7 +581,8 @@ internal static partial class AskCatalogue
     /// Game's tab it is on; <paramref name="land"/>: the setting Show setting lands on there (LandingFor), when not the tab's first card.
     /// </summary>
     private static AskItem SetGameValue(AskParse p, AskGame g, string id, string value, string what, string? section, string from, string to,
-        Func<bool> already, Func<Action> apply, string note, string phrase, Action<AskReply>? others = null, string? land = null)
+        Func<bool> already, Func<Action> apply, string note, string phrase, Action<AskReply>? others = null, string? land = null,
+        Func<System.Threading.Tasks.Task<string>?>? settled = null)
     {
         string where = g.Name + " › " + (section ?? "Edit Game");
         // Already as asked: the same answer as asking how it is, with the same buttons (its other choices).
@@ -591,8 +594,29 @@ internal static partial class AskCatalogue
         return Do($"{id}|{g.Named.Id}|{value}", title, "Do", () =>
             {
                 apply();
-                return AskReply.Setting(where, $"{what} is now {to} for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section))
-                    .Line(note).Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
+                // A change that takes a while (the DLSS Override searches the game's folder): said once it is done, with why if it isn't.
+                if (settled?.Invoke() is { } later)
+                {
+                    var waiting = AskReply.Status($"Turning {what} {to} for {g.Name}...");
+                    waiting.Replaces = true;
+                    waiting.Subject = g;
+                    waiting.Then = async () => Result(await later);
+                    return waiting;
+                }
+                return Result();
+
+                AskReply Result(string problem = "")
+                {
+                    bool done = settled == null || already();
+                    var reply = AskReply.Setting(where, done ? $"{what} is now {to} for {g.Name}" : $"{what} didn't change for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section));
+                    if (done) reply.Line(note);
+                    else
+                    {
+                        reply.Failed = true;
+                        if (problem.Length > 0) reply.Line(problem, AskTone.Warn);
+                    }
+                    return reply.Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
+                }
             }, phrase, g, GlyphSettings, repeat: new AskRepeat(id, value, null));
     }
 
@@ -605,7 +629,7 @@ internal static partial class AskCatalogue
         Build = p => ForEachGame(p, g =>
         {
             if (!auto && p.Words.Contains("autohdr")) return null;
-            HdrMode? to = p.On is bool on ? (on ? HdrMode.On : HdrMode.Off) : p.Value != null ? HdrMode.ProfileDefault : null;
+            HdrMode? to = p.On is bool on ? (on ? HdrMode.On : HdrMode.Off) : p.Value != null && !p.Asking ? HdrMode.ProfileDefault : null;
             if (to is not HdrMode asked)
                 return Answer($"{id}?|{g.Named.Id}", $"{g.Name}'s {what}: {HdrLabel(get(g))}", "Answer",
                     () => AskReply.Setting(g.Name + " › Performance", $"{what} {HdrState(get(g))} for {g.Name}").Line("TrayTrigger switches it while the game runs and puts it back after.")
@@ -638,13 +662,15 @@ internal static partial class AskCatalogue
         }),
     };
 
-    private static AskCommand GameSwitch(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string tab, string land, string note, string help, string heading = "") => new()
+    private static AskCommand GameSwitch(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string tab, string land, string note, string help, string heading = "",
+        Func<AskGame, System.Threading.Tasks.Task<string>?>? settled = null) => new()
     {
         Id = id, Words = words, OnOff = true, Game = AskNeed.Required,
         Build = p => ForEachGame(p, g =>
         {
             AskItem SetTo(bool target) => SetGameValue(p, g, id, OnOff(target), what, tab, OnOff(isOn(g)), OnOff(target), () => isOn(g) == target,
-                () => { Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land);
+                () => { Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land,
+                settled == null ? null : () => settled(g));
             void Others(AskReply r)
             {
                 ChoiceButtons(r, [("Turn " + OnOff(!isOn(g)), SetTo(!isOn(g)))]);
@@ -768,6 +794,12 @@ internal static partial class AskCatalogue
             Id = "tool.favorite", Words = ["favorite", "unfavorite"], OnOff = true, Tool = AskNeed.Required,
             Build = p => p.Tools.Select(t =>
             {
+                // Asked ("is discord a favorite?"): how it is, nothing changed.
+                if (p.Asking)
+                {
+                    string how = $"{t.Name} is {(t.Entry.IsFavorite ? "a favorite" : "not a favorite")}";
+                    return Answer($"tool.favorite?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
+                }
                 bool target = p.On ?? !p.Words.Contains("unfavorite");
                 if (t.Entry.IsFavorite == target) return Answer($"tool.favorite?|{t.Named.Id}", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}").Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
                 string title = (target ? "Favorite " : "Unfavorite ") + t.Name;
@@ -785,6 +817,11 @@ internal static partial class AskCatalogue
             Id = "tool.close4games", Words = ["close"], Also = ["games", "game", "while", "playing", "when"], Tool = AskNeed.Required, OnOff = true, MinHits = 1,
             Build = p => !p.Words.Any(w => w is "games" or "game" or "playing" or "while") ? [] : p.Tools.Where(t => ToolCatalog.CanStartWithGames(t.Entry)).Select(t =>
             {
+                if (p.Asking)
+                {
+                    string how = t.Entry.CloseForGames ? $"{t.Name} closes while a game runs" : $"{t.Name} stays open while a game runs";
+                    return Answer($"tool.close4games?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"close {t.Name} for games", t);
+                }
                 bool target = p.On ?? true;
                 string title = target ? $"Close {t.Name} while a game runs" : $"Leave {t.Name} open while a game runs";
                 if (t.Entry.CloseForGames == target) return Answer($"tool.close4games?|{t.Named.Id}", $"{t.Name}: already {(target ? "closed" : "left open")} for games", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "closed" : "left open")} while a game runs").Open(GoTo(p.Host, "page.Tools")), title, t);

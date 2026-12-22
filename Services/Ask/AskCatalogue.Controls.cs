@@ -153,10 +153,22 @@ internal static partial class AskCatalogue
         reply.Replaces = true;
         if (!done)
         {
+            reply.Failed = true;
             reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
             c.Show?.Invoke();
         }
         return reply;
+    }
+
+    /// <summary>
+    /// The state said for a switch by its own "Disable ..." name, when the words have both the "disable" and an on or off
+    /// ("disable mouse acceleration off", "turn on disable mouse acceleration"); null when they don't.
+    /// </summary>
+    internal static bool? LabelStateSaid(string typed)
+    {
+        var words = AskText.Clean(typed).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool on = words.Contains("on"), off = words.Contains("off");
+        return words.Contains("disable") && on != off ? on : null;
     }
 
     private static IEnumerable<AskItem> BuildControl(AskParse p, AskControl c, IAskHost host)
@@ -205,7 +217,8 @@ internal static partial class AskCatalogue
             case AskControlKind.Toggle when c.IsOn != null && c.SetOn != null:
             {
                 bool now = c.IsOn();
-                bool target = p.On is bool on ? (c.Inverted ? !on : on) : !now;
+                // "disable mouse acceleration off": the switch's own name, then the state it is to have, not its subject turned round.
+                bool target = p.On is bool on ? (!c.Inverted ? on : LabelStateSaid(p.Text) ?? !on) : !now;
                 // Already as asked ("enable hdr" while it is on): the same card as asking how it is.
                 bool already = p.On != null && target == now;
                 string phrase = $"{Spoken(c, host)} {State(already ? now : target)}";
@@ -254,6 +267,8 @@ internal static partial class AskCatalogue
                     picks = best.Where(f => f.Extra == fewest).Select(f => f.Option).Take(4).ToList();
                 }
                 else picks = [];
+                // Asked ("is the theme abyssal?"): how it is, nothing changed. Its other choices are on the card.
+                if (p.Asking) picks = [];
                 if (picks.Count == 0)
                 {
                     yield return Answer(key + "?", $"{c.Label}: {current ?? "not set"}", where,
@@ -290,6 +305,7 @@ internal static partial class AskCatalogue
                         reply.Replaces = true;
                         if (!done)
                         {
+                            reply.Failed = true;
                             reply.Line("Its page may need something first; it's open there now.", AskTone.Warn);
                             Show();
                         }

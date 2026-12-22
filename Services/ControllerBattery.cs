@@ -87,13 +87,15 @@ public sealed class ControllerBatteryWatch
 {
     private static readonly TimeSpan OnScreen = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan InBackground = TimeSpan.FromMinutes(1);
+    /// <summary>Long enough for a controller just opened to have reported, and under the second it is held open for.</summary>
+    private static readonly TimeSpan AfterOpening = TimeSpan.FromMilliseconds(800);
 
     private readonly XInputReader _xbox = new();
     private readonly PlayStationReader _playStation = new();
     private readonly LowBatteryAlert _alert = new();
     private readonly Func<bool> _gameRunning;
     private readonly Action<PadBattery> _tellLow;
-    private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _timer, _soon;
     private bool _watching, _fullScreen;
 
     /// <summary>The battery last read, or null with no wireless controller connected.</summary>
@@ -107,6 +109,8 @@ public sealed class ControllerBatteryWatch
         _tellLow = tellLow;
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = InBackground };
         _timer.Tick += (_, _) => Look();
+        _soon = new DispatcherTimer(DispatcherPriority.Background) { Interval = AfterOpening };
+        _soon.Tick += (_, _) => { _soon.Stop(); if (_watching) Look(); };
     }
 
     /// <summary>Whether to look at all (the controller in use), and how often (Fullscreen mode shows the level).</summary>
@@ -118,6 +122,7 @@ public sealed class ControllerBatteryWatch
         if (!watching)
         {
             _timer.Stop();
+            _soon.Stop();
             Publish(null);
             return;
         }
@@ -129,10 +134,18 @@ public sealed class ControllerBatteryWatch
         }
     }
 
-    /// <summary>Looks again now: after a game closes, so a battery that ran low during it is told about straight away.</summary>
+    /// <summary>
+    /// Looks again: after a game closes, so a battery that ran low during it is told about straight away. A PlayStation
+    /// controller's level is the one it had before the game until it has been read again, so it is opened now and looked at
+    /// a moment later.
+    /// </summary>
     public void LookNow()
     {
-        if (_watching) Look();
+        if (!_watching || _gameRunning()) return;
+        try { _playStation.Read(); }
+        catch (Exception ex) { LoggingService.Swallowed("Controller", ex, "opening the controller to read its battery"); }
+        _soon.Stop();
+        _soon.Start();
     }
 
     private void Look()

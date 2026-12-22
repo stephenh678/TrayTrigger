@@ -118,7 +118,8 @@ public partial class ToolShowcaseView : UserControl
             || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift))
         {
             e.Handled = true;
-            if (tile.DataContext is ToolShowcaseTile { Card: var tool }) OpenMenu(tool, tile, atPointer: false);
+            if (tile.DataContext is not ToolShowcaseTile { Card: var tool }) return;
+            if (SelectionMenu?.Invoke(tool, tile, false) != true) OpenMenu(tool, tile, atPointer: false);
             return;
         }
         // Enter (A) opens Edit Tool, Ctrl+Enter (X) launches: a game's Enter and Ctrl+Enter.
@@ -180,8 +181,8 @@ public partial class ToolShowcaseView : UserControl
     /// <summary>Set by the Tools page: a click on a tool with the keys held; true when it selected, so it picks nothing. None on Fullscreen mode's Apps tab.</summary>
     internal Func<ToolCardViewModel, ModifierKeys, bool>? SelectClick { get; set; }
 
-    /// <summary>Set by the Tools page: a right-click on a tool; true when the selection's menu opened, for a tool in it.</summary>
-    internal Func<ToolCardViewModel, FrameworkElement, bool>? SelectionMenu { get; set; }
+    /// <summary>Set by the Tools page: a right-click (true: at the pointer) or the menu key on a tool; true when the selection's menu opened, for a tool in it.</summary>
+    internal Func<ToolCardViewModel, FrameworkElement, bool, bool>? SelectionMenu { get; set; }
 
     private void OpenDetails()
     {
@@ -193,7 +194,7 @@ public partial class ToolShowcaseView : UserControl
     {
         if (ViewModel is not { } vm || TileOf(e.OriginalSource as DependencyObject) is not { DataContext: ToolShowcaseTile picked } tile) return;
         e.Handled = true;
-        if (SelectionMenu?.Invoke(picked.Card, tile) == true) return;
+        if (SelectionMenu?.Invoke(picked.Card, tile, true) == true) return;
         tile.Focus();
         vm.Current = picked.Card;
         OpenMenu(picked.Card, tile, atPointer: true);

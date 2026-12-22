@@ -345,6 +345,22 @@ public partial class LibraryViewModel
         NotifySelectionChanged();
     }
 
+    /// <summary>
+    /// A batch change can take games out of the view (unfavorited on the Favorites tab, a new profile under a profile
+    /// filter): they leave the selection too, so the next batch action, Remove above all, is only for games on screen.
+    /// </summary>
+    private void DropUnseenSelection()
+    {
+        bool any = false;
+        foreach (var card in Games)
+        {
+            if (!card.IsSelected || FilterGameItem(card)) continue;
+            card.IsSelected = false;
+            any = true;
+        }
+        if (any) NotifySelectionChanged();
+    }
+
     public void ClearSelection()
     {
         bool any = false;

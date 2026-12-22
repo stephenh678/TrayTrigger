@@ -592,6 +592,24 @@ public class GameCardViewModel : ViewModelBase
     }
     private bool _isDlssOverrideBusy;
 
+    /// <summary>What the last switch of the override came to, in the status bar's words: read once <see cref="DlssOverrideSettled"/> is done.</summary>
+    internal string DlssOverrideResult { get; set; } = string.Empty;
+
+    /// <summary>Finishes, with <see cref="DlssOverrideResult"/>, when the switch being made is done; null when none is.</summary>
+    internal System.Threading.Tasks.Task<string>? DlssOverrideSettled()
+    {
+        if (!IsDlssOverrideBusy) return null;
+        var settled = new System.Threading.Tasks.TaskCompletionSource<string>();
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(IsDlssOverrideBusy) || IsDlssOverrideBusy) return;
+            PropertyChanged -= Changed;
+            settled.TrySetResult(DlssOverrideResult);
+        }
+        PropertyChanged += Changed;
+        return settled.Task;
+    }
+
     /// <summary>Re-reads the check mark after the driver write, and each time the menu opens.</summary>
     public void NotifyDlssOverrideChanged() => OnPropertyChanged(nameof(DlssOverrideOn));
 

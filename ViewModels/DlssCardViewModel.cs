@@ -178,6 +178,20 @@ public sealed class DlssCardViewModel : ViewModelBase
         }
     }
 
+    /// <summary><see cref="SetOverrideAsync"/> from a game's menu: kept per game like a Save, so Game Details' card opened meanwhile waits for it.</summary>
+    public Task SwitchAsync(bool on)
+    {
+        var work = Core();
+        Track(work);
+        return work;
+
+        async Task<string?> Core()
+        {
+            await SetOverrideAsync(on).ConfigureAwait(true);
+            return Status;
+        }
+    }
+
     private void Track(Task<string?> work)
     {
         if (_game == null || work.IsCompleted) return;

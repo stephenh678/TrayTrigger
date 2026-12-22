@@ -37,6 +37,8 @@ public partial class GlobalSearchOverlay : UserControl
     internal Func<string, string?>? Spell { get; set; }
     /// <summary>Words searched as typed after "Search for …": not fixed again until they change.</summary>
     private string? _asTyped;
+    /// <summary>The words the rows on screen were found with: the typo fixed, when it was.</summary>
+    private string _searched = string.Empty;
     internal Action<GlobalHit, string>? Chosen { get; set; }
     /// <summary>What the empty box lists: the results chosen last, in a group of their own.</summary>
     internal Func<IReadOnlyList<GlobalGroup>>? Recent { get; set; }
@@ -149,6 +151,7 @@ public partial class GlobalSearchOverlay : UserControl
         var groups = recent ? Recent?.Invoke() ?? [] : Search?.Invoke(spelled ?? query) ?? [];
         // The fixed words find nothing: the words as typed, as before.
         if (spelled != null && groups.Count == 0) { spelled = null; groups = Search?.Invoke(query) ?? []; }
+        _searched = spelled ?? query;
         // The chips: All, then each section heading, with how many; a chosen one lists only the rows under it.
         List<string> chips = recent ? [] : groups.SelectMany(g => g.Hits.Select(_ => g.Name)).ToList();
         _group = SearchDrawer.FillChips(FilterChips, chips, _group, picked =>
@@ -322,7 +325,8 @@ public partial class GlobalSearchOverlay : UserControl
 
     private void Choose(GlobalHit hit)
     {
-        string query = Box.Text.Trim();
+        // Read first, as closing empties the box. The page marks, or filters by, the words that found the row, not the typo.
+        string query = _searched;
         // Closed before the move, so the page that opens gets the keyboard, not this box.
         Close(restoreFocus: false);
         Chosen?.Invoke(hit, query);

@@ -30,4 +30,5 @@ You can act on several games in one step: add or remove favorites, hide or unhid
 ## Clearing
 
 - Click anywhere that is not a card (empty library space, the toolbar, the sidebar), press Escape, or plain-click a card (which also opens its details as usual, or picks the game in Showcase).
-- Changing the search text or the category tab clears the selection as well, so a game you can no longer see is never changed by mistake. Clicking into the search box on its own keeps the selection, the same as File Explorer.
+- Changing the search text or the category tab clears the selection as well, so a game you can no longer see is never changed by mistake. Clicking into the search box on its own, or scrolling with the scrollbar, keeps the selection, the same as File Explorer.
+- A game that leaves the list because of what you just did to the selection (removed from Favorites on the Favorites tab, or given a profile the filter doesn't show) leaves the selection too.

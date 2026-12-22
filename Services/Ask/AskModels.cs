@@ -131,6 +131,8 @@ internal sealed class AskReply
     public AskButton? EnterInstead { get; set; }
     /// <summary>This reply reports something just done (a game started, a check run) with nothing to undo: still no Enter action.</summary>
     public bool JustDid { get; set; }
+    /// <summary>What was asked for didn't happen, and the reply says so: the steps after it in a chain don't run.</summary>
+    public bool Failed { get; set; }
     /// <summary>The "Also:" line: other answers the words might have meant, or related ones, each saying what it is.</summary>
     public List<AskAlso> AlsoItems { get; } = [];
     /// <summary>A reply that comes later (an answer from NVIDIA's site): shown under this one when it arrives.</summary>

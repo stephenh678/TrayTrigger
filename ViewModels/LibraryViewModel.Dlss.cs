@@ -63,6 +63,7 @@ public partial class LibraryViewModel
     private async Task<(DlssChange Outcome, string Line)> SetDlssOverrideAsync(GameCardViewModel card, bool turnOn, bool recordActivity = true)
     {
         var game = card.Game;
+        card.DlssOverrideResult = string.Empty;
         card.IsDlssOverrideBusy = true;
         try
         {
@@ -81,9 +82,10 @@ public partial class LibraryViewModel
             // Most games ship no DLSS. Say so rather than leaving a tick that quietly refuses:
             // the same sentence the card in Edit Game shows, so the two never disagree.
             if (turnOn && !dlss.CanEnable)
-                return (DlssChange.NotAvailable, $"{card.Name}: {DlssCardViewModel.NotAvailableLine}");
+                return Came(DlssChange.NotAvailable, $"{card.Name}: {DlssCardViewModel.NotAvailableLine}");
 
-            await dlss.SetOverrideAsync(turnOn).ConfigureAwait(true);
+            // Kept per game, so Game Details opened meanwhile waits for it.
+            await dlss.SwitchAsync(turnOn).ConfigureAwait(true);
 
             card.NotifyDlssOverrideChanged();
             var outcome = card.DlssOverrideOn == turnOn ? DlssChange.Done : DlssChange.Failed;
@@ -92,17 +94,23 @@ public partial class LibraryViewModel
                 : card.DlssOverrideOn
                     ? $"DLSS Override is on for \"{card.Name}\"."
                     : $"DLSS Override is off for \"{card.Name}\"; NVIDIA's settings are back as they were.";
-            return (outcome, line);
+            return Came(outcome, line);
         }
         catch (Exception ex)
         {
             LoggingService.Error("Dlss", $"Switching the DLSS Override for '{game.Name}' from the card menu failed: {ex.Message}", ex);
-            return (DlssChange.Failed, $"Couldn't change the DLSS Override for \"{card.Name}\". The log has the details.");
+            return Came(DlssChange.Failed, $"Couldn't change the DLSS Override for \"{card.Name}\". The log has the details.");
         }
         finally
         {
             card.IsDlssOverrideBusy = false;
             card.NotifyDlssOverrideChanged();
+        }
+
+        (DlssChange, string) Came(DlssChange outcome, string line)
+        {
+            card.DlssOverrideResult = line;
+            return (outcome, line);
         }
     }
 

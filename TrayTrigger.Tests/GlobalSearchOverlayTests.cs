@@ -69,6 +69,22 @@ public class GlobalSearchOverlayTests
         });
     }
 
+    /// <summary>A result found with the typo fixed goes on with the fixed words: the page marks them, and Show all games filters by them.</summary>
+    [Fact]
+    public void AResultFoundWithATypoFixed_IsChosenWithTheFixedWords()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var chosen = new List<(GlobalHit Hit, string Query)>();
+            var overlay = NewOverlay(chosen);
+            overlay.Spell = typed => typed == "wicther" ? "witcher" : null;
+            overlay.Open();
+            FindAll<TextBox>(overlay).First().Text = "wicther";
+            Press(overlay, Key.Enter);
+            Assert.Equal("witcher", Assert.Single(chosen).Query);
+        });
+    }
+
     /// <summary>Delete in the empty box takes off the recent pick chosen on screen, never a row of the search the box just held.</summary>
     [Fact]
     public void Delete_TakesOffOnlyARecentPickOnScreen()

@@ -1183,6 +1183,8 @@ public partial class AskPanel : UserControl
         bool newest = ReferenceEquals(Thread.Children[^1], waiting);
         var (offer, offerCard) = (_offer, _offerCard);
         AddReply(next, replacing: waiting);
+        // The last step of a chain opened a page or started a game: the panel goes, as it does when nothing was waited for.
+        if (open && newest && next.ClosePanel) Close(restoreFocus: next.RestoreFocus);
         if (!open) _offer = null;
         else if (!newest) (_offer, _offerCard) = (offer, offerCard);
     }

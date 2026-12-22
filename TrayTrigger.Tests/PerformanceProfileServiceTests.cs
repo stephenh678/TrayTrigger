@@ -122,11 +122,14 @@ public class PerformanceProfileServiceTests : IDisposable
         // route through one code path.
         public bool AddDefenderExclusion(string exePath)
         {
+            if (RefuseDefenderAdd) throw new InvalidOperationException("The administrator prompt was declined.");
             if (!Defender.Add(exePath)) return false;
             ElevatedBatches++;
             Log.Add("defender:+" + Path.GetFileName(exePath));
             return true;
         }
+        /// <summary>The administrator prompt for adding an exclusion is declined.</summary>
+        public bool RefuseDefenderAdd;
         /// <summary>The administrator prompt for removing an exclusion is declined (or the elevated step fails).</summary>
         public bool RefuseDefenderRemoval;
         public bool RemoveDefenderExclusion(string exePath)
@@ -1741,6 +1744,32 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.Equal(prompts + 1, _backend.AdminSteps.Count);
         Assert.Equal(20, _backend.ReadHklmDword(PerformanceProfileService.SystemResponsivenessPath, "SystemResponsiveness"));
         Assert.Null(_store.OnDisk);
+    }
+
+    /// <summary>A Defender exclusion declined at launch leaves the game nothing to ask for at its end, so what an earlier game left isn't asked for then either.</summary>
+    [Fact]
+    public void LeftoverFromADeclinedPutBack_IsNotAskedFor_WhenTheDefenderPromptWasDeclined()
+    {
+        var driver = new FakeDrsBackend();
+        var service = WithDriver(driver);
+        Assert.True(service.BeginGameSession(Game("g", _exeA, PerformanceProfileMode.Aggressive)));
+        _backend.DeclineAdmin = true;
+        Assert.True(service.EndGameSession("g"));
+        var next = WithDriver(driver);
+        next.RecoverFromCrashIfNeeded();
+
+        // Only the Defender exclusion of Aggressive's ADMIN tweaks is on, and its prompt is declined.
+        _settings.AggressiveProfileTweaks.SystemResponsivenessEnabled = false;
+        _settings.AggressiveProfileTweaks.MmcssGamesPriorityEnabled = false;
+        _settings.AggressiveProfileTweaks.DefenderExclusionEnabled = true;
+        _backend.RefuseDefenderAdd = true;
+        Assert.True(next.BeginGameSession(Game("a", _exeA, PerformanceProfileMode.Aggressive)));
+        _backend.DeclineAdmin = false;
+        int prompts = _backend.AdminSteps.Count;
+        Assert.True(next.EndGameSession("a"));
+
+        Assert.Equal(prompts, _backend.AdminSteps.Count);
+        Assert.Contains("Windows' multimedia scheduler settings", next.UnrestoredItems);
     }
 
     /// <summary>

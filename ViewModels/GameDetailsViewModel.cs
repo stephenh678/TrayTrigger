@@ -1083,6 +1083,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         {
             OnPropertyChanged(name);
         }
+        NotifyRequirementsChanged();
         NotifyRatingAndTags();
     }
 

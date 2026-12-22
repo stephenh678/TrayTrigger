@@ -177,7 +177,7 @@ public partial class LibraryViewModel
         ChangeDlssAsync(dlss).LogFailures("CopySettings");
         AfterBatchCopy(done);
         StatusMessage = GameSettingsCopy.ToastText(done) + ".";
-        ShowCopyUndo(done);
+        ShowCopyUndo(done, batch: true);
     }
 
     private void AfterBatchCopy(IReadOnlyList<GameSettingsCopy.Done> done)
@@ -244,8 +244,12 @@ public partial class LibraryViewModel
         RefreshAfterQuickSetting();
     }
 
-    private void ShowCopyUndo(IReadOnlyList<GameSettingsCopy.Done> done)
+    /// <summary>The copy on offer was made on a selection: undone and recorded as one, even when it changed only one game.</summary>
+    private bool _copyWasBatch;
+
+    private void ShowCopyUndo(IReadOnlyList<GameSettingsCopy.Done> done, bool batch = false)
     {
+        _copyWasBatch = batch;
         // A removal still inside its window is final from here, as a second removal makes the first.
         FinalizePendingRemoval();
         _copyDone = done;
@@ -265,7 +269,7 @@ public partial class LibraryViewModel
         IsUndoToastVisible = false;
         if (_copyDone is not { } done) return;
         _copyDone = null;
-        if (done.Count == 1)
+        if (!_copyWasBatch)
         {
             UndoCopiedSettings(done[0]);
             return;
@@ -274,6 +278,6 @@ public partial class LibraryViewModel
         SaveGamesOnly();
         ChangeDlssAsync(done.Where(d => d.DlssBefore != null).Select(d => (d.Target, d.DlssBefore!.Value.On, d.DlssBefore.Value.Preset)).ToList()).LogFailures("CopySettings");
         AfterBatchCopy(done);
-        StatusMessage = $"The settings of {done.Count} games are back as they were.";
+        StatusMessage = $"The settings of {EnglishText.Count(done.Count, "game")} are back as they were.";
     }
 }

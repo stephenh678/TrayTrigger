@@ -68,6 +68,8 @@ internal static class AskDates
             if (dow >= 0)
             {
                 int back = ((int)today.DayOfWeek - dow + 7) % 7;
+                // "last tuesday", said on a Tuesday, is a week ago, not today.
+                if (back == 0 && i > 0 && words[i - 1] == "last") back = 7;
                 var day = today.AddDays(-back);
                 bool since = i > 0 && words[i - 1] == "since";
                 var used = new HashSet<int> { i };

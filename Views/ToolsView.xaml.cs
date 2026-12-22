@@ -80,8 +80,8 @@ public partial class ToolsView : UserControl
         return true;
     }
 
-    /// <summary>A right-click on the strip: the selection's menu for a tool in it, else the selection goes and the tool's own opens.</summary>
-    private bool OpenSelectionMenuFromShowcase(ToolCardViewModel tool, FrameworkElement tile)
+    /// <summary>A right-click or the menu key on the strip: the selection's menu for a tool in it, else the selection goes and the tool's own opens.</summary>
+    private bool OpenSelectionMenuFromShowcase(ToolCardViewModel tool, FrameworkElement tile, bool atPointer)
     {
         if (ViewModel is not { } viewModel) return false;
         if (!viewModel.HasMultipleSelection || !viewModel.SelectedTools.Contains(tool))
@@ -91,6 +91,16 @@ public partial class ToolsView : UserControl
         }
         var menu = (ContextMenu)FindResource("ToolBatchContextMenu");
         menu.DataContext = viewModel;
+        if (!atPointer)
+        {
+            ButtonMenu.Open(menu, tile);
+            // Its first item focused, as the tool's own menu is for the keyboard and the controller.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+            {
+                if (menu.IsOpen && menu.Items.OfType<MenuItem>().FirstOrDefault() is { } first) first.Focus();
+            });
+            return true;
+        }
         menu.PlacementTarget = tile;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen = true;

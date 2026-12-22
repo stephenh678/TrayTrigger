@@ -366,4 +366,49 @@ public class LibraryViewModelSelectionTests : IDisposable
         Assert.True(games[0].RunAsAdmin);
         Assert.Equal(HdrMode.On, games[1].Hdr);
     });
+
+    /// <summary>A batch change that takes a game out of the view takes it out of the selection, so Remove is only for games on screen.</summary>
+    [Fact]
+    public void AGameABatchChangeFiltersOut_LeavesTheSelection() => StaThread.Run(() =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo", "Charlie");
+        Card(library, "Alpha").Game.IsFavorite = Card(library, "Bravo").Game.IsFavorite = true;
+        library.SelectCategoryTab(LibraryConstants.FavoritesCategory);
+        library.SelectAllVisible();
+        Assert.Equal(2, library.SelectedCount);
+
+        library.BatchFavoriteCommand.Execute(null);
+
+        Assert.Equal(0, library.SelectedCount);
+        Assert.False(library.HasSelection);
+    });
+
+    /// <summary>A batch that changed only one game is undone as it was recorded: one entry, not the game's own set.</summary>
+    [Fact]
+    public void BatchReset_OfOneChangedGame_IsUndoneAsABatch() => StartupSmokeTests.WithAppResources(app =>
+    {
+        var library = CreateLibrary("Alpha", "Bravo");
+        Card(library, "Alpha").Game.PerformanceProfile = PerformanceProfileMode.Aggressive;
+        Card(library, "Bravo").Game.PerformanceProfile = new AppSettings().NewGameProfile;
+        library.SelectAllVisible();
+        using var _ = DialogHost.Use(new FakeDialogHost());
+        library.BatchResetSettingsCommand.Execute(null);
+
+        library.UndoRemoveCommand.Execute(null);
+
+        Assert.Equal(PerformanceProfileMode.Aggressive, Card(library, "Alpha").Game.PerformanceProfile);
+        Assert.Equal("The settings of 1 game are back as they were.", library.StatusMessage);
+    });
+
+    /// <summary>Reset Settings keeps what a start would otherwise act on again: one-time upgrades, prompts seen, and What's New.</summary>
+    [Fact]
+    public void ResetSettings_KeepsEveryOneTimeFlag()
+    {
+        var oneTime = typeof(AppSettings).GetProperties().Select(p => p.Name)
+            .Where(n => n.StartsWith("HasTurnedOn", StringComparison.Ordinal) || n.StartsWith("HasSeen", StringComparison.Ordinal)
+                || n.StartsWith("WhatsNew", StringComparison.Ordinal) || n.StartsWith("AutoBackupAttempt", StringComparison.Ordinal)
+                || n.EndsWith("PanelWidth", StringComparison.Ordinal)).ToList();
+        Assert.Contains("HasTurnedOnSmartSearchFor230", oneTime);
+        Assert.Subset(SettingsViewModel.KeptByReset, oneTime.ToHashSet());
+    }
 }

@@ -45,17 +45,21 @@ Also new:
 Fixed:
 
 - **Profiles stay on while the game runs** - a game run as administrator or guarded by anti-cheat, which won't say whether it is still running, is now watched until it ends, instead of being taken for closed and its Performance Profile put back mid-game.
+- **Steam games with anti-cheat** - a Steam game that runs as administrator or is guarded by anti-cheat is now found while it runs, so its window comes forward and it is followed like any other.
+- **Selecting several games** - scrolling with the scrollbar keeps the selection, and a game that leaves the list after a change (unfavorited on the Favorites tab, for example) leaves the selection too, so Remove is only ever for games you can see.
+- **DLSS Override** - when NVIDIA's driver refuses a change you saved while closing Game Details, the status bar says so.
+- **Hardware Specs** - one drive that can't be read no longer hides the others.
 - **Ctrl+Enter** - it plays the game you are on in the Library, as Help says, instead of selecting it.
 - **Steam libraries on another drive** - a library on an unplugged or sleeping drive no longer marks its games as uninstalled.
 - **Restoring a backup** - the restored theme, font and text size show at once, and this PC's NVIDIA driver notice is kept.
 - **Banners** - SteamGridDB being busy for a moment no longer leaves a game without its banner for a week.
 - **Start with Windows** - moving the portable copy keeps a startup you disabled in Task Manager disabled.
 - **PS4 wireless adapter** - a button held when the controller drops off is let go.
-- **The tray** - Now Playing's time is current each time the menu opens, and Force Close on a hidden game asks first.
+- **The tray** - Now Playing's time is current each time the menu opens, it is there for a hidden game even when every game is hidden, and Force Close on a hidden game asks first.
 - **Administrator prompt** - declining it when a game starts no longer asks again when the game ends.
 - **Putting back tweaks** - putting back Game DVR no longer turns on "Record what happened" background recording, and cancelling the administrator prompt while putting back the DLSS indicator or Priority Separation keeps what to put back for the next try.
 - **Accessibility shortcuts** - the tweak takes effect at once, as it says, instead of after you sign out.
-- **Reset Settings to Defaults** - Smart Search's switches, the tray search and the backup's Activity option show their reset values at once, and what Smart Search learned is kept.
+- **Reset Settings to Defaults** - Smart Search's switches, the tray search and the backup's Activity option show their reset values at once, and what Smart Search learned and the panels' widths are kept.
 - **Updates** - closing the update window just as the download finishes no longer starts the installer.
 - **Smaller fixes** - a renamed game keeps its Last Session; backup times follow Windows' 12 or 24-hour clock; trailers play in Game Details again after WebView2 failed to start once; the Steam side says why it is empty after switching from RAWG; Use Automatic removes a Steam game's custom icon; the theme editor shows the picture a new theme takes from Dark or Light; and Hardware Specs shows video memory of 2 GB and more when the driver only gives the older value.
 

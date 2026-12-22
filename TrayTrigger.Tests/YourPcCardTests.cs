@@ -26,8 +26,8 @@ public class YourPcCardTests : IDisposable
     [Fact]
     public void AHealthySsd_HasNoProblem()
     {
-        var drive = GamingCheckService.GameDrive("C:", Drives(new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "SSD", TotalGigabytes = 1000, FreeGigabytes = 480 }), NoneOff)!;
-        Assert.Equal("C: · SSD · 480 GB free", drive.Facts);
+        var drive = GamingCheckService.GameDrive("C:", Drives(new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", TotalGigabytes = 1000, FreeGigabytes = 480 }), NoneOff)!;
+        Assert.Equal("C: · NVMe SSD · 480 GB free", drive.Facts);
         Assert.False(drive.HasProblem);
     }
 
@@ -35,7 +35,7 @@ public class YourPcCardTests : IDisposable
     public void EveryDriveCheck_FindsItsProblem_OnTheGamesDriveOnly()
     {
         var inputs = Drives(
-            new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "SSD", TotalGigabytes = 1000, FreeGigabytes = 480 },
+            new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "SATA SSD", TotalGigabytes = 1000, FreeGigabytes = 480 },
             new DriveStorageInfo { DriveLetter = "D:", MediaTypeDisplay = "HDD", TotalGigabytes = 1000, FreeGigabytes = 12 });
         inputs = new GamingCheckInputs
         {
@@ -107,6 +107,29 @@ public class YourPcCardTests : IDisposable
         vm.RefreshPcChecks();
         Assert.Equal((PcPillState.Issues, "3 PC issues"), (vm.PcPill, vm.PcPillText));
         Assert.Equal(["Stutter Check", "Gaming Check"], vm.PcCheckLines.Select(l => l.Name));
+    }
+
+    /// <summary>With RAWG as the source the card shows no Steam list, only where it is; a drive problem counts once whichever list shows.</summary>
+    [Fact]
+    public void WithRawgSelected_SteamsRequirementsArentShown()
+    {
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var vm = new GameDetailsViewModel(new GameEntry { Name = "Test Game", SteamAppId = "570" }, new SteamMetadataService(), new CatalogueSteamSearchService());
+        void Set(string field, object value) => typeof(GameDetailsViewModel).GetField(field, Private)!.SetValue(vm, value);
+        Set("_details", new SteamAppDetails { Name = "Test Game", PcRequirementsMin = "Memory: 8 GB RAM\nStorage: 50 GB available space" });
+        Set("_installState", new SystemRequirements.InstallState("D:", false, new GameDriveState("D:", "D: · hard drive", ["Installed on a hard drive"])));
+        Assert.True(vm.HasRequirementRows);
+        int counted = vm.PcIssueCount;
+        vm.ShowRecReqsCommand.Execute(null);
+        Assert.False(vm.HasRequirementRows);
+        Assert.Equal(counted, vm.PcIssueCount);
+
+        Set("_activeSource", MetadataSource.Rawg);
+        Assert.False(vm.HasRequirementRows);
+        Assert.False(vm.ShowRequirementsText);
+        Assert.Empty(vm.RequirementRows);
+        Assert.StartsWith("Steam's requirements show while Steam is selected", vm.NoRequirementsText);
+        Assert.True(vm.ShowGameDriveRow);
     }
 
     [Fact]

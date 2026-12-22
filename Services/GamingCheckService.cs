@@ -321,7 +321,7 @@ public static class GamingCheckService
         var drive = hardware.Drives.FirstOrDefault(d => d.DriveLetter.Equals(letter, StringComparison.OrdinalIgnoreCase));
         if (drive == null || drive.TotalGigabytes <= 0) return null;
         bool hdd = drive.MediaTypeDisplay == "HDD";
-        string kind = hdd ? "hard drive" : drive.MediaTypeDisplay == "SSD" ? "SSD" : "";
+        string kind = hdd ? "hard drive" : drive.MediaTypeDisplay;
         string facts = string.Join(" · ", new[] { drive.DriveLetter, kind, $"{SystemRequirements.FormatGb(drive.FreeGigabytes)} free" }.Where(p => p.Length > 0));
 
         var problems = new List<string>();
