@@ -1611,6 +1611,23 @@
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         </Style>
 
+        <!-- While the tray menu is filtered it keeps its size (App.TraySearch): the empty room under the matches, and the
+             text of a match, cut with "…" when it is wider than the menu. -->
+        <Style x:Key="TrayFilterRoomStyle" TargetType="Separator">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="TrayFilteredRowText">
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+        </DataTemplate>
+
         <!-- A Segoe glyph in a MenuItem.Icon slot: 20 px wide so it lines up with a 20 px game icon
              in the same column. Shared by the tray menu (built in code) and the in-app menus. -->
         <Style x:Key="MenuGlyphIcon" TargetType="TextBlock">

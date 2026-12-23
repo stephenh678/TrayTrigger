@@ -22,7 +22,7 @@ namespace TrayTrigger;
 /// tray menu's rows, laid out as --screenshot-tray-menu does, with &lt;query&gt; typed into the box
 /// ("-" for an empty box). Nothing is saved.
 ///
-/// --test-tray-search &lt;out.txt&gt;: opens the real tray ContextMenu on screen (not from the tray
+/// --test-tray-search &lt;out.txt&gt; [grouped] [compact] [short] (short: a screen the menu has to scroll on): opens the real tray ContextMenu on screen (not from the tray
 /// icon, which a test cannot click), types into the box through WPF's text input, and checks
 /// what the roadmap's spike asks - opened through the open-tray-menu hotkey's handler: the box holds focus, letters reach it rather than the menu,
 /// Space is typed rather than activating a row, the menu stays open, Enter picks the first match
@@ -76,6 +76,8 @@ public partial class App
 
         if (e.Args[i].Equals("--test-tray-search", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
         {
+            _mainViewModel.Settings.GroupTrayMenuByCategory = e.Args.Contains("grouped");
+            _mainViewModel.Settings.CompactTrayMenu = e.Args.Contains("compact");
             RunTraySearchTest(e.Args[i + 1]);
             return true;
         }
@@ -256,6 +258,50 @@ public partial class App
             else Check("the tray icon's position is known", false);
             Check("box has keyboard focus when the menu opens", box.IsKeyboardFocused,
                 $"focused: {Keyboard.FocusedElement?.GetType().Name}");
+        });
+        // Filtering moves nothing: the menu, the box and the rows at the bottom stay where they opened.
+        string Places()
+        {
+            string At(FrameworkElement e) => $"{e.PointToScreen(new Point(0, 0)):0},{e.ActualWidth:0}x{e.ActualHeight:0}";
+            return $"menu {At(menu)}; box {box.PointToScreen(new Point(0, 0)):0}; exit {At((FrameworkElement)((Views.TrayContextMenu)menu).Footer!)}";
+        }
+        string LibraryRow() => menu.Items.OfType<MenuItem>().First(m => m.Header as string == "Library") is var row ? $"{row.PointToScreen(new Point(0, 0)).Y:0}" : "";
+        string opened = "", libraryAt = "";
+        if (Environment.GetCommandLineArgs().Contains("short")) steps.Enqueue(() => menu.Resources["MenuMaxHeight"] = 420.0);
+        steps.Enqueue(() =>
+        {
+            opened = Places();
+            // Where Library is with the rows scrolled to their end, which is where it is when they all fit.
+            var rows = FirstScrollViewer(menu)!;
+            rows.ScrollToEnd();
+            menu.UpdateLayout();
+            libraryAt = LibraryRow();
+            rows.ScrollToHome();
+            menu.UpdateLayout();
+        });
+        foreach (string typed in new[] { query[..1], query, "zzqq", "a", new string('w', 60), "" })
+        {
+            steps.Enqueue(() => box.Text = typed);
+            if (typed.Length is 3 or 60) steps.Enqueue(() =>
+            {
+                var dpi = VisualTreeHelper.GetDpi(menu);
+                var picture = new RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(menu.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+                picture.Render(menu);
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(picture));
+                using var file = File.Create($"{outPath}-{typed.Length}.png");
+                encoder.Save(file);
+            });
+            steps.Enqueue(() =>
+            {
+                Check($"nothing moves with \"{typed}\" in the box", Places() == opened, Places() == opened ? opened : $"opened {opened}; now {Places()}");
+                double scrolls = FirstScrollViewer(menu)!.ScrollableHeight;
+                // More matches than the menu has room for scroll, and take Library with them.
+                Check("  Library stays where it was", LibraryRow() == libraryAt || scrolls > 0, $"{libraryAt} -> {LibraryRow()}; rows scroll: {scrolls:0}");
+            });
+        }
+        steps.Enqueue(() =>
+        {
             menu.Placement = PlacementMode.AbsolutePoint;
             menu.HorizontalOffset = 200;
             menu.VerticalOffset = 200;

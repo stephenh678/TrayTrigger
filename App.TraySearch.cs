@@ -18,7 +18,8 @@ namespace TrayTrigger;
 /// The optional filter row at the top of the tray menu (Settings › Tray Menu › "Show a
 /// filter box at the top of the tray menu"). It is one more row of the existing menu, not a window:
 /// typing filters in place by hiding the menu's own rows and inserting result rows built exactly
-/// like the menu's game rows, so icons, compact layout and launching are unchanged. Clearing the box
+/// like the menu's game rows, so icons, compact layout and launching are unchanged. The menu keeps the
+/// size it opened with while a query is showing, so nothing moves under the typing. Clearing the box
 /// (or closing the menu) puts the menu back as it was.
 /// </summary>
 public partial class App
@@ -86,6 +87,32 @@ public partial class App
         menu.Items.Insert(0, row);
         menu.Items.Insert(1, new Separator());
         var results = new List<UIElement>();
+        // The room under a short list of matches, so the rows from Library down stay at the bottom where they were.
+        var room = new Separator { Style = (Style)FindResource("TrayFilterRoomStyle"), Visibility = Visibility.Collapsed };
+        menu.Items.Insert(menu.Items.IndexOf(ownRows.Count > 0 ? ownRows[^1].Element : menu.Items[1]) + 1, room);
+        var below = (UIElement)menu.Items[menu.Items.IndexOf(room) + 1]!;
+        double belowTop = 0;
+        double TopOfBelow() => below.TranslatePoint(new Point(0, 0), row).Y;
+
+        // The menu is held at the size it has now, before the first letter changes its rows, until it closes.
+        void HoldSize()
+        {
+            if (!menu.IsOpen || !double.IsNaN(menu.Height)) return;
+            // In a menu too tall for the screen, the rows below go to its bottom edge, where they end once scrolled to.
+            belowTop = TopOfBelow() - (FirstScrollViewer(menu)?.ScrollableHeight ?? 0);
+            (menu.Width, menu.Height) = (menu.ActualWidth, menu.ActualHeight);
+        }
+
+        // Fills what the matches leave. More matches than the menu has room for scroll.
+        void FillRoom()
+        {
+            if (!menu.IsOpen) return;
+            menu.UpdateLayout();
+            double spare = belowTop - TopOfBelow();
+            if (spare <= 0) return;
+            room.Height = spare;
+            room.Visibility = Visibility.Visible;
+        }
 
         void ShowQuery(string query)
         {
@@ -93,6 +120,8 @@ public partial class App
             results.Clear();
 
             bool searching = query.Trim().Length > 0;
+            if (searching) HoldSize();
+            room.Visibility = Visibility.Collapsed;
             foreach (var (element, visibility) in ownRows)
             {
                 element.Visibility = searching ? Visibility.Collapsed : visibility;
@@ -124,7 +153,13 @@ public partial class App
             });
 
             int at = 2; // after the search row and its separator
-            foreach (var r in results) menu.Items.Insert(at++, r);
+            foreach (var r in results)
+            {
+                // A name wider than the held menu ends in "…".
+                if (r is MenuItem { Header: string } item) item.HeaderTemplate = (DataTemplate)FindResource("TrayFilteredRowText");
+                menu.Items.Insert(at++, r);
+            }
+            FillRoom();
         }
 
         MenuItem? FirstResult() => results.OfType<MenuItem>().FirstOrDefault(m => m.IsEnabled);
@@ -180,7 +215,23 @@ public partial class App
         }, DispatcherPriority.Input);
 
         // Closing always clears the query, so the next open starts from the normal menu.
-        menu.Closed += (_, _) => box.Clear();
+        menu.Closed += (_, _) =>
+        {
+            box.Clear();
+            menu.ClearValue(FrameworkElement.WidthProperty);
+            menu.ClearValue(FrameworkElement.HeightProperty);
+        };
+    }
+
+    /// <summary>The scroller holding the menu's rows.</summary>
+    private static ScrollViewer? FirstScrollViewer(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if ((child as ScrollViewer ?? FirstScrollViewer(child)) is { } found) return found;
+        }
+        return null;
     }
 
     /// <summary>After the tray menu closes: the rebuild it deferred, if any.</summary>

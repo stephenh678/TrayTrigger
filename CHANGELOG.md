@@ -33,7 +33,7 @@ Also new:
 - **Ctrl+Tab and Ctrl+F on every page** - Ctrl+Tab goes along the tabs of every page, and Ctrl+F on Play Stats opens its filter.
 - **Key Features on About** - what TrayTrigger can do, and how each feature stands on your PC.
 - **Plainer words** - System's tweaks and the Performance Profile options say what you'd notice, and say so when it's usually nothing.
-- **The tray menu fits your screen** - it grows with your games up to the height of your screen, and Exit TrayTrigger always stays in view.
+- **The tray menu fits your screen** - it grows with your games up to the height of your screen, and Exit TrayTrigger always stays in view. It also keeps its size while you filter it.
 
 Fixed:
 
