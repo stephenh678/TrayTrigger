@@ -1917,10 +1917,12 @@ how does traytrigger see browser acceleration
 too many overlays
 discord and nvidia overlay together stutter
 should i only use one overlay
+do nvidia game filters lower fps
 
 [tweaks/stutter_overlays#where-each-switch-is]
 turn off the discord overlay
 turn off the nvidia overlay
+turn off nvidia game filters
 turn off rivatuner
 
 [tweaks/stutter_overlays#details]

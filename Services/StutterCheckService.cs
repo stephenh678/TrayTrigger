@@ -215,13 +215,13 @@ public static class StutterCheckService
         if (apps.Count >= 2)
         {
             items.Add(new("overlays", $"{EnglishText.Count(apps.Count, "overlay app")} running: {EnglishText.JoinList(apps)}",
-                "Each one hooks into the game to draw over it, and two or more at once is the most common cause of stutter in the fix threads. Keep the one you use and turn the rest off in their own settings.",
+                "Each one draws over the game, and running several at once is one of the first things stutter threads say to rule out. Keep the one you use and turn the rest off in their own settings.",
                 StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_overlays"));
         }
         else
         {
             items.Add(new("overlays", apps.Count == 1 ? $"One overlay app running: {apps[0]}" : "No overlay apps running",
-                apps.Count == 1 ? "One overlay is normal; it's stacking them that hurts." : "", StutterVerdict.Fine));
+                apps.Count == 1 ? "One overlay is normal; several at once can cause stutter." : "", StutterVerdict.Fine));
         }
     }
 
