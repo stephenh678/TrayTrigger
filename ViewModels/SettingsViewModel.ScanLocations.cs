@@ -157,7 +157,7 @@ public partial class SettingsViewModel
         });
     }
 
-    // --- Undo for Settings removals (UX-11) ---
+    // --- Undo for Settings removals ---
     // Removing a scan location, an ignored game or an ignored folder is saved at once, as before,
     // and the same kind of toast as the Library's offers to put it back for 10 seconds (paused
     // while hovered or focused). There is nothing to finalize: the removal is already on disk,

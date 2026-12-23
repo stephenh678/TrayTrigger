@@ -100,7 +100,7 @@ public partial class App
 
                 ActiveGameSession? Session() => _launcherService.GetActiveSessions().FirstOrDefault(x => x.GameId == game.Id);
 
-                // --- CPU Cores, at once
+                // --- CPU Cores, at once ---
                 var process = StartAndWait(out string d1);
                 Check("the test game starts and shows a window", process != null, d1);
                 if (process == null) throw new Exception("nothing to test");
@@ -110,7 +110,7 @@ public partial class App
                 Check(expected.Length == 0 ? "Auto leaves a CPU with nothing to choose alone" : $"Auto keeps the game on {expected.Length} CPU Sets",
                     cpuSetsOk, $"has {string.Join(",", CpuSetsOf(process))}");
 
-                // --- Suspend
+                // --- Suspend ---
                 process.Refresh();
                 IntPtr gameWindow = process.MainWindowHandle;
                 var suspend = _launcherService.SuspendGame(game.Id);
@@ -129,7 +129,7 @@ public partial class App
                 Check("a second Suspend says it already is",
                     _launcherService.SuspendGame(game.Id).Result == ProcessLauncherService.SuspendResult.AlreadySuspended);
 
-                // --- the hotkey resumes the suspended game
+                // --- the hotkey resumes the suspended game ---
                 var toggle = _launcherService.ToggleSuspendFromHotkey();
                 Check("the hotkey resumes it", toggle.Result == ProcessLauncherService.SuspendResult.Resumed, toggle.Message);
                 Check("its threads run again", !IsFrozen(process));
@@ -139,18 +139,18 @@ public partial class App
                 Thread.Sleep(1000);
                 Check("the playtime clock runs again", (Session()!.PlayedTime(DateTime.UtcNow) - playedResumed).TotalMilliseconds > 800);
 
-                // --- the hotkey suspends the only game running
+                // --- the hotkey suspends the only game running ---
                 toggle = _launcherService.ToggleSuspendFromHotkey();
                 Check("the hotkey suspends the only game running", toggle.Result == ProcessLauncherService.SuspendResult.Suspended, toggle.Message);
 
-                // --- Close Game on a suspended game resumes it, then closes it
+                // --- Close Game on a suspended game resumes it, then closes it ---
                 int pid = process.Id;
                 var closed = _launcherService.CloseGameNow(game.Id);
                 Check("Close Game closes a suspended game", closed == ProcessLauncherService.CloseGameResult.Closed, closed.ToString());
                 Check("the game's process has exited", WaitFor(() => process.HasExited, 3000), $"PID {pid}");
                 Check("the session has ended", !_launcherService.IsSessionActive(game.Id));
 
-                // --- anti-cheat is refused
+                // --- anti-cheat is refused ---
                 Directory.CreateDirectory(Path.Combine(folder, "EasyAntiCheat"));
                 process = StartAndWait(out string d2);
                 Check("the test game starts again", process != null, d2);
@@ -159,7 +159,7 @@ public partial class App
                 Check("and isn't frozen", process != null && !IsFrozen(process));
                 Directory.Delete(Path.Combine(folder, "EasyAntiCheat"));
 
-                // --- Force Close on a suspended game
+                // --- Force Close on a suspended game ---
                 Check("Suspend works once the anti-cheat is gone", _launcherService.SuspendGame(game.Id).Succeeded);
                 pid = process?.Id ?? -1;
                 bool ended = _launcherService.EndSessionNow(game.Id, forceCloseGame: true);
@@ -167,7 +167,7 @@ public partial class App
                     ended && WaitFor(() => process!.HasExited, 5000) && !_launcherService.IsSessionActive(game.Id), $"PID {pid}");
                 Check("nothing is left in suspended-games.json", !File.Exists(suspendedFile));
 
-                // --- CPU Cores after a delay
+                // --- CPU Cores after a delay ---
                 if (topology.HasOptions)
                 {
                     game.CpuAffinity = topology.Recommended;

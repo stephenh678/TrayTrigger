@@ -11,7 +11,7 @@ Turns off two desktop effects the Desktop Window Manager pays for on every frame
 
 ## Trade-offs
 
-- On a modern GPU the difference in a game is marginal. This is a visual-polish-for-a-small-gain trade, so it is opt-in.
+- On a modern GPU the difference in a game is marginal. You give up some polish for a very small gain, so it is opt-in.
 - Everything else in Performance Options (font smoothing, taskbar animations, transparency) is left alone.
 - No restart and no administrator rights needed.
 

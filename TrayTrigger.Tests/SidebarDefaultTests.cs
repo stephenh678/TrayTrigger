@@ -3,7 +3,7 @@ using TrayTrigger.Models;
 
 namespace TrayTrigger.Tests;
 
-/// <summary>UX-14i: a new install starts with the sidebar expanded; a saved choice is kept.</summary>
+/// <summary>A new install starts with the sidebar expanded; a saved choice is kept.</summary>
 public class SidebarDefaultTests
 {
     [Fact]

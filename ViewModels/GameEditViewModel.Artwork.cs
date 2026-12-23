@@ -347,8 +347,6 @@ public partial class GameEditViewModel
         }
     }
 
-    public void RefreshPoster() => RefreshPosterAsync().LogFailures("GameEdit");
-
     internal void ApplyFetchedCover(string? coverPath)
     {
         if (string.IsNullOrWhiteSpace(coverPath) || !File.Exists(coverPath)) return;

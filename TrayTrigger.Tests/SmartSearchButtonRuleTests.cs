@@ -12,13 +12,6 @@ namespace TrayTrigger.Tests;
 /// </summary>
 public class SmartSearchButtonRuleTests
 {
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
-    }
-
     [Theory]
     [InlineData("OpenTaskManagerCommand", "Task Manager", true)]
     [InlineData("OpenSteamGridDbSiteCommand", "Get Free Key", true)]
@@ -40,7 +33,7 @@ public class SmartSearchButtonRuleTests
     public void ACommandThatOpensSomething_IsNamedOpen()
     {
         var opens = new Regex(@"\b([A-Z]\w*Command) = new (?:Async)?RelayCommand(?:<[^>]*>)?\([^;]*?(?:SafeLaunchProcess|ShellOpen\.Open|OpenUrl|Process\.Start)");
-        var misnamed = Directory.GetFiles(Path.Combine(RepoRoot(), "ViewModels"), "*.cs", SearchOption.AllDirectories)
+        var misnamed = Directory.GetFiles(Path.Combine(SourceTree.Root, "ViewModels"), "*.cs", SearchOption.AllDirectories)
             .SelectMany(file => opens.Matches(File.ReadAllText(file)).Select(m => $"{Path.GetFileName(file)}: {m.Groups[1].Value}"))
             .Where(name => !AskPageReader.SafeVerbs.Any(v => name.Split(": ")[1].StartsWith(v, StringComparison.Ordinal)))
             .ToList();
@@ -50,7 +43,7 @@ public class SmartSearchButtonRuleTests
     [Fact]
     public void SmartSearch_PressesAButton_ByTheRule()
     {
-        string ask = File.ReadAllText(Path.Combine(RepoRoot(), "MainWindow.Ask.cs"));
+        string ask = File.ReadAllText(Path.Combine(SourceTree.Root, "MainWindow.Ask.cs"));
         Assert.Contains("bool safe = OnlyOpens(BindingOperations.GetBinding(button, ButtonBase.CommandProperty)", ask);
     }
 }

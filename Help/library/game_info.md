@@ -34,7 +34,7 @@ A check you turned off on the PC Checks tab doesn't count here either.
 
 **The pill** under the game's name sums up the card: "No PC issues found" with a green tick, "2 PC issues" in amber, or "PC checks not run". It counts the amber lines, with the requirements always counted from the minimum list. Click it to bring the card on screen.
 
-Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space, internet connection and playback device each time you open Game Details. A game whose Steam text has no lines the card recognises shows that text as it is.
+Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space, internet connection and playback device each time you open Game Details. A game whose Steam text has no lines the card recognizes shows that text as it is.
 
 On the right, in this order:
 
@@ -96,7 +96,7 @@ Both sources are searched by the game's name, and the result whose title is clos
 
 Both sources are saved to disk beside the poster cache, so Game Details opens instantly and works offline. The line above "About the Game" shows when the copy on screen was last fetched, with a Refresh link that fetches it again right away.
 
-- Settings > Library & Art > "Refresh game info" sets how old a saved copy may get before the window quietly fetches a new one in the background. The default is every 3 days. "Every time details open" is the old behaviour; "Never" leaves it to you.
+- Settings > Library & Art > "Refresh game info" sets how old a saved copy may get before the window quietly fetches a new one in the background. The default is every 3 days. "Never" leaves it to you.
 - Steam news, review counts and RAWG ratings change over time, so a longer interval means fewer requests and slightly older numbers. Text, genres and art rarely change.
 - If a background refresh fails (offline, quota, bad key) the saved copy stays on screen.
 - Right-click > Refresh Poster & Game Info and Change Match always fetch fresh info.

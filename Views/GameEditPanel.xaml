@@ -492,7 +492,7 @@
                             <TextBlock Style="{StaticResource CardTitle}" Text="Run Options" Margin="0,0,0,10"/>
 
                             <!-- Working folder and arguments are rarely needed, so they sit in an expander
-                                 that starts open whenever either one has a value (UX-14g). -->
+                                 that starts open whenever either one has a value. -->
                             <StackPanel Margin="0,0,0,10">
                                     <!-- Working Directory -->
                                     <TextBlock Text="Working Directory" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
@@ -559,7 +559,7 @@
                                       SelectedItem="{Binding PerformanceProfile}"
                                       Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
                             <TextBlock Style="{StaticResource DescriptionText}" Text="Applied when this game launches and put back when it exits." Margin="0,0,0,4"/>
-                            <!-- What the chosen tier does for this game (UX-07), from the System page's
+                            <!-- What the chosen tier does for this game, from the System page's
                                  Performance Profiles toggles: enabled tweaks only, one per line. -->
                             <ItemsControl ItemsSource="{Binding VisibleProfileSummaryLines}" Margin="0,0,0,2"
                                           AutomationProperties.Name="What this profile changes"

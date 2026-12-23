@@ -9,7 +9,7 @@ namespace TrayTrigger.Services;
 /// Every change to what TrayTrigger changes for performance is recorded in Activity &amp; History
 /// as a Change, even though the user made it: a game's Performance Profile, CPU Cores and DLSS
 /// Override, a tier's tweaks, the profile new games get. They decide what TrayTrigger does to the
-/// PC, so their history is the record of what it was told to do. The owner's rule, 2026-10-04.
+/// PC, so their history is the record of what it was told to do.
 /// System tweaks are recorded by <c>SystemViewModel</c>.
 /// </summary>
 public static class PerformanceActivity

@@ -8,7 +8,7 @@ namespace TrayTrigger.Services.Ask;
 
 internal static partial class AskCatalogue
 {
-    // ---- settings and System controls, read from their pages -------------------------------------
+    // --- settings and System controls, read from their pages ---
 
     private static IEnumerable<AskCommand> Controls(IAskHost host)
     {
@@ -351,7 +351,7 @@ internal static partial class AskCatalogue
         }
     }
 
-    // ---- pages, tabs and Help -------------------------------------------------------------------
+    // --- pages, tabs and Help ---
 
     private static IEnumerable<AskCommand> Places(IAskHost host)
     {
@@ -386,7 +386,7 @@ internal static partial class AskCatalogue
         }
     }
 
-    // ---- undo, "and …", what can I ask, routines ------------------------------------------------
+    // --- undo, "and …", what can I ask, routines ---
 
     private static IEnumerable<AskCommand> Conversation(AskEngine engine)
     {

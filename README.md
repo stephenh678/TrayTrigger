@@ -165,7 +165,7 @@ Every release ships a `SHA256SUMS.txt`. The in-app updater verifies the installe
 
 Releases are **not code-signed**, so Windows SmartScreen may warn the first time you run the installer (**More info** > **Run anyway**). To check a download, compare its hash with the matching line in the release's `SHA256SUMS.txt`:
 ```powershell
-Get-FileHash .\TrayTrigger-v1.7.0-Setup.exe -Algorithm SHA256
+Get-FileHash .\TrayTrigger-v*-Setup.exe -Algorithm SHA256
 ```
 Releases are built by the public [GitHub Actions workflow](.github/workflows/release.yml), and the checksum file is itself signed. To verify that signature, see [SECURITY.md](SECURITY.md#verifying-a-release).
 
@@ -207,7 +207,7 @@ Every tweak, profile option, script feature, and library setting has a page at t
 - **Tray Icon**: `H.NotifyIcon.Wpf`
 - **WMI & Hardware**: `System.Management`
 - **Serialization**: `System.Text.Json` Source Generation (`AppJsonContext`)
-- **Native Interop**: Modern `[LibraryImport]` P/Invoke (User32, DwmApi)
+- **Native Interop**: `[LibraryImport]` P/Invoke (User32, DwmApi)
 
 ## Building From Source
 

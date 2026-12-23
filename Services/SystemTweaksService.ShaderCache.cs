@@ -29,9 +29,7 @@ public partial class SystemTweaksService
             Name = "NVIDIA Shader Cache: Unlimited",
             Category = TweakCategory.InputAndDisplay,
             ShortDescription = "Lets the NVIDIA driver keep every game's compiled shaders, instead of deleting the oldest when the cache reaches its size limit.",
-            WhyItMatters = "The driver keeps the shaders a game compiles on disk, so the next session doesn't compile them again. When the cache is full it deletes the oldest, and a game you come back to compiles them again mid-play - the hitches and frame-time spikes of a first run, back again. A large library fills the default limit quickly. Unlimited is the Control Panel's own choice, set on the Global profile every game inherits; a game's own profile can still say otherwise. Trade-off: the cache folder (%LOCALAPPDATA%\\NVIDIA\\DXCache) keeps growing, which with a big library can reach tens of GB. A driver update clears it either way.",
             IsOptimal = state.IsUnlimited,
-            StatusText = !state.IsAvailable ? "No NVIDIA driver" : state.IsUnlimited ? "Optimal (Unlimited)" : "Standard (Size Limited)",
             RequiresAdmin = false,
             RequiresReboot = false,
             IsAvailable = state.IsAvailable,
@@ -51,9 +49,7 @@ public partial class SystemTweaksService
             Name = "Keep the DirectX Shader Cache",
             Category = TweakCategory.InputAndDisplay,
             ShortDescription = "Stops Windows' automatic cleanups, such as Storage Sense, from deleting the DirectX shader cache.",
-            WhyItMatters = "Windows keeps the shaders DirectX games compile in a cache (D3DSCache) so they aren't compiled again. Its automatic cleanups - Storage Sense, and the scheduled Disk Cleanup when a drive runs low - count that cache as junk and delete it, after which every game rebuilds its shaders with the stutter of a first run. This takes the cache out of the automatic runs only: Disk Cleanup still lists it when you run it yourself, so you can clear it if a game's cache ever goes bad.",
             IsOptimal = kept,
-            StatusText = !present ? "Cleanup handler not found" : kept ? "Optimal (Cache Kept)" : "Standard (Auto-Cleanup Deletes It)",
             RequiresAdmin = true,
             RequiresReboot = false,
             IsAvailable = present,
@@ -61,7 +57,7 @@ public partial class SystemTweaksService
         };
     }
 
-    // ---- NVIDIA --------------------------------------------------------------------------------
+    // --- NVIDIA ---
 
     private bool CheckNvShaderCacheUnlimited() => NvShaderCache.Read().IsUnlimited;
 
@@ -87,7 +83,7 @@ public partial class SystemTweaksService
         return true;
     }
 
-    // ---- DirectX -------------------------------------------------------------------------------
+    // --- DirectX ---
 
     private static bool DxShaderCacheHandlerPresent()
     {

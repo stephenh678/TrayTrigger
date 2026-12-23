@@ -89,7 +89,7 @@ public partial class ColorPickerPanel : UserControl
     /// <summary>Puts the keyboard on the square, so the arrow keys work as soon as the picker opens.</summary>
     public void FocusSquare() => Square.Focus();
 
-    // ---- The color changed from outside -----------------------------------------------------------------------
+    // --- The color changed from outside ---
 
     private void OnColorSet(Color color)
     {
@@ -102,7 +102,7 @@ public partial class ColorPickerPanel : UserControl
         Show();
     }
 
-    // ---- The person moves something -----------------------------------------------------------------------------
+    // --- The person moves something ---
 
     private void Apply()
     {
@@ -178,7 +178,7 @@ public partial class ColorPickerPanel : UserControl
         if (((FrameworkElement)sender).Tag is ColorSuggestion suggestion) Color = suggestion.Color;
     }
 
-    // ---- What is on screen --------------------------------------------------------------------------------------
+    // --- What is on screen ---
 
     private void Show()
     {

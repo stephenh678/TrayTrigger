@@ -2,7 +2,7 @@ using TrayTrigger.Converters;
 
 namespace TrayTrigger.Tests;
 
-/// <summary>UX-14f: the tab strip's chevrons show only on a side that has more tabs past it.</summary>
+/// <summary>The tab strip's chevrons show only on a side that has more tabs past it.</summary>
 public class ScrollEdgeConverterTests
 {
     [Theory]

@@ -44,7 +44,7 @@ public class ThemePictureTests : IDisposable
         return path;
     }
 
-    // ---- The starter file ---------------------------------------------------------------------------------
+    // --- The starter file ---
 
     [Fact]
     public void TheStarterFile_HasALineAndAComment_ForEveryColorTheAppHas()
@@ -71,7 +71,7 @@ public class ThemePictureTests : IDisposable
         foreach (var (name, color) in palette) Assert.Equal(color, ThemeCatalog.Resolve(theme)[name]);
     }
 
-    // ---- What a picture has to be ----------------------------------------------------------------------------
+    // --- What a picture has to be ---
 
     [Fact]
     public void APictureOfAGoodSize_IsAccepted()
@@ -146,7 +146,7 @@ public class ThemePictureTests : IDisposable
         Assert.False(ThemePictureCheck.Inspect(Path.Combine(_folder, "x.bmp")).Ok);
     }
 
-    // ---- Changing the image line as text -------------------------------------------------------------------------
+    // --- Changing the image line as text ---
 
     [Fact]
     public void SettingTheImage_ChangesOnlyThatValue_AndKeepsTheComments()
@@ -234,7 +234,7 @@ public class ThemePictureTests : IDisposable
         Assert.Contains(choices, c => c.Id == "user:Forest" && c.DisplayName == "Forest (yours)");
     });
 
-    // ---- Deleting a theme ----------------------------------------------------------------------------------------
+    // --- Deleting a theme ---
 
     private void MakeThemeFiles(params string[] names)
     {

@@ -113,7 +113,7 @@ public sealed class GpuCardViewModel : ViewModelBase
         return rows;
     }
 
-    // ---- Live ---------------------------------------------------------------------------------
+    // --- Live ---
 
     private int? _loadPercent;
     private double? _vramUsedGigabytes;
@@ -136,7 +136,7 @@ public sealed class GpuCardViewModel : ViewModelBase
         _vramRow?.Value = VramUsageDisplay;
     }
 
-    // ---- Driver -------------------------------------------------------------------------------
+    // --- Driver ---
 
     /// <summary>"617.14, Sep 17, 2026 (2 weeks ago)"; AMD's says Adrenalin when that's the version shown.</summary>
     public string DriverLine

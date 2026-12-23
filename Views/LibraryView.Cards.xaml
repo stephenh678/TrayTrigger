@@ -11,22 +11,20 @@
     <!-- POSTER CARD HOVER ZOOM: PosterCardZoomIn / PosterCardZoomOut are in App.xaml, shared with Compact Icons
          and the Tools page's Large and Small Icons cards. -->
 
-    <!-- ==================================================================== -->
-    <!-- "SHOW DETAILS ON HOVER" (Settings: PosterDetailsOnHover)             -->
-    <!-- The card stays where it is and the art pushes in behind its rounded  -->
-    <!-- clip, while the badges, title and playtime fade in over it. The card -->
-    <!-- lift above is off in this mode: a frame that grows and art that      -->
-    <!-- zooms inside it at once is two motions where one reads better.      -->
-    <!--                                                                       -->
-    <!-- Everything that fades binds its Opacity to the card template's       -->
-    <!-- "DetailsOpacity" element, so one value drives them all and the       -->
-    <!-- PLAYING tag and the not-installed dimming, which stay put, are       -->
-    <!-- simply the elements that don't bind to it. These two storyboards    -->
-    <!-- animate "DetailsFade" towards where PosterDetailsTarget says the     -->
-    <!-- details should be; DetailsOpacity reads that animated value, or the  -->
-    <!-- target itself while Windows' Animation effects are off               -->
-    <!-- (Views/Motion.cs), so the details then appear with no fade.          -->
-    <!-- ==================================================================== -->
+    <!-- "SHOW DETAILS ON HOVER" (Settings: PosterDetailsOnHover)
+         The card stays where it is and the art pushes in behind its rounded
+         clip, while the badges, title and playtime fade in over it. The card
+         lift above is off in this mode: a frame that grows and art that
+         zooms inside it at once is two motions where one reads better.
+
+         Everything that fades binds its Opacity to the card template's
+         "DetailsOpacity" element, so one value drives them all and the
+         PLAYING tag and the not-installed dimming, which stay put, are
+         simply the elements that don't bind to it. These two storyboards
+         animate "DetailsFade" towards where PosterDetailsTarget says the
+         details should be; DetailsOpacity reads that animated value, or the
+         target itself while Windows' Animation effects are off
+         (Views/Motion.cs), so the details then appear with no fade. -->
     <Storyboard x:Key="PosterDetailsFadeIn">
         <DoubleAnimation Storyboard.TargetName="DetailsFade" Storyboard.TargetProperty="Opacity"
                          To="1" Duration="0:0:0.16">
@@ -113,12 +111,10 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-    <!-- ==================================================================== -->
-    <!-- POSTER CARD SIZES                                                    -->
-    <!-- The Poster Grid and Extra Large views share one card template; these -->
-    <!-- are the only things that differ between them. The clip geometries    -->
-    <!-- are the card minus its 1px border, for the poster's rounded corners. -->
-    <!-- ==================================================================== -->
+    <!-- POSTER CARD SIZES
+         The Poster Grid and Extra Large views share one card template; these
+         are the only things that differ between them. The clip geometries
+         are the card minus its 1px border, for the poster's rounded corners. -->
     <sys:Double x:Key="PosterCardWidth">184</sys:Double>
     <sys:Double x:Key="PosterCardHeight">276</sys:Double>
     <sys:Double x:Key="PosterCardWidthExtraLarge">240</sys:Double>
@@ -134,15 +130,13 @@
         </Setter>
     </Style>
 
-    <!-- ==================================================================== -->
-    <!-- "THIS GAME ISN'T THERE" BADGE                                        -->
-    <!-- One badge, two readings: orange MISSING for a local exe that is not  -->
-    <!-- on disk (which may only have moved - hence "Locate Executable..."),  -->
-    <!-- and a quieter blue-grey NOT INSTALLED for a launcher game its own    -->
-    <!-- launcher no longer has. Uninstalling a game is an ordinary thing to  -->
-    <!-- do, so it does not get an error colour. Every card layout uses these -->
-    <!-- and sets only its own size, padding and margin locally.              -->
-    <!-- ==================================================================== -->
+    <!-- "THIS GAME ISN'T THERE" BADGE
+         One badge, two readings: orange MISSING for a local exe that is not
+         on disk (which may only have moved - hence "Locate Executable..."),
+         and a quieter blue-grey NOT INSTALLED for a launcher game its own
+         launcher no longer has. Uninstalling a game is an ordinary thing to
+         do, so it does not get an error colour. Every card layout uses these
+         and sets only its own size, padding and margin locally. -->
     <Style x:Key="UnavailableBadgeBorder" TargetType="Border">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -189,13 +183,11 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ==================================================================== -->
-    <!-- LAUNCHER BADGE PILL (Tiles and Details List)                         -->
-    <!-- One pill per card from GameCardViewModel.LauncherBadge: the logo, the -->
-    <!-- short name and the launcher's colours. A new launcher needs a        -->
-    <!-- LauncherBadge value, its logo and label in LauncherLogos, and a      -->
-    <!-- trigger here only if it has its own colours.                         -->
-    <!-- ==================================================================== -->
+    <!-- LAUNCHER BADGE PILL (Tiles and Details List)
+         One pill per card from GameCardViewModel.LauncherBadge: the logo, the
+         short name and the launcher's colours. A new launcher needs a
+         LauncherBadge value, its logo and label in LauncherLogos, and a
+         trigger here only if it has its own colours. -->
     <Style x:Key="LauncherBadgePill" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
@@ -251,21 +243,17 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
-    <!-- ==================================================================== -->
-    <!-- PERFORMANCE PROFILE (Details List's Profile column)                  -->
-    <!-- Optimized and Aggressive are pills; Off is plain muted text, so the  -->
-    <!-- tuned games stand out down the column.                               -->
-    <!-- ==================================================================== -->
+    <!-- PERFORMANCE PROFILE (Details List's Profile column)
+         Optimized and Aggressive are pills; Off is plain muted text, so the
+         tuned games stand out down the column. -->
     <!-- The column's cell, in the header and in every row: its width (DetailsListColumns), and gone while the Library is
          narrower than 1100, so a half-screen window keeps room for the game titles (the column
          is Auto, so it closes up with its cells). -->
-    <!-- ==================================================================== -->
-    <!-- DETAILS LIST COLUMN HANDLES                                          -->
-    <!-- On the right edge of a resizable column's header: a clear line that  -->
-    <!-- brightens under the mouse and turns accent while dragging, like the  -->
-    <!-- divider between categories and collections. The drag is in          -->
-    <!-- LibraryView.Columns.cs.                                              -->
-    <!-- ==================================================================== -->
+    <!-- DETAILS LIST COLUMN HANDLES
+         On the right edge of a resizable column's header: a clear line that
+         brightens under the mouse and turns accent while dragging, like the
+         divider between categories and collections. The drag is in
+         LibraryView.Columns.cs. -->
     <!-- ColumnResizeGrip is in App.xaml: the Tools page's List view uses it too. -->
 
     <!-- The Launcher column's cell, header and rows: like Profile's, gone while the Library is narrower than 1100, so a

@@ -212,7 +212,7 @@ public class ElevatedHelperTests
         finally { try { File.Delete(big); } catch { } }
     }
 
-    // ---- What an elevated run's end means ------------------------------------------------------
+    // --- What an elevated run's end means ---
 
     [Fact]
     public void ADeclinedPrompt_ChangedNothing_AndSaysSo()

@@ -112,7 +112,7 @@ public static class DlssProbeService
     /// The folder of the game <paramref name="executablePath"/> belongs to - where its DLSS DLLs
     /// are searched for - or null when the path has no folder.
     ///
-    /// <para><b>Not the executable's own folder.</b> That was the first version, and it said "No
+    /// <para><b>Not the executable's own folder.</b> Looking only there says "No
     /// DLSS files found" for any game that keeps its DLSS somewhere the executable is not: every
     /// Unreal game (the DLLs belong to a plugin under <c>Engine\Plugins</c>, the executable is in
     /// <c>&lt;Project&gt;\Binaries\Win64</c>), and any other engine with a <c>bin</c> folder

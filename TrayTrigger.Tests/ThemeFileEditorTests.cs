@@ -9,7 +9,7 @@ public class ThemeFileEditorTests
 {
     private static ThemeDefinition Read(string text) => ThemeFileReader.Parse(text, "t", ThemeOrigin.User).Theme!;
 
-    // ---- Colors ----------------------------------------------------------------------------------------------
+    // --- Colors ---
 
     [Fact]
     public void ALineThatSetsAColor_HasItsValueChanged_AndNothingElse()
@@ -87,7 +87,7 @@ public class ThemeFileEditorTests
         Assert.Equal(Color.FromRgb(0xAA, 0xAA, 0xAA), Read(result).Colors["Accent"]);
     }
 
-    // ---- Name, base, strength -----------------------------------------------------------------------------------
+    // --- Name, base, strength ---
 
     [Fact]
     public void TheNameAndBase_AreChangedInPlace_OrAddedWhenMissing()
@@ -136,7 +136,7 @@ public class ThemeFileEditorTests
     public void ATextWithNoBrace_CannotBeEdited() =>
         Assert.Null(ThemeFileEditor.SetString("not json", "name", "x"));
 
-    // ---- Color helpers --------------------------------------------------------------------------------------------
+    // --- Color helpers ---
 
     [Theory]
     [InlineData("#238636", 0x23, 0x86, 0x36)]

@@ -90,7 +90,7 @@ Probing techniques that worked:
   `.product.db`) to find IDs and paths before deciding whether to parse them properly.
 - The client's log folder, searched for the ID and words like `launch`.
 - A throwaway harness outside the repo that references `TrayTrigger.csproj`, to replay real data
-  through the real code (see the Dylan replay, 2026-09-12). Build it to a short path, and run it
+  through the real code. Build it to a short path, and run it
   with `dotnet <dll>` - the app project is self-contained.
 
 ## 3. Platform reference
@@ -353,7 +353,7 @@ Each of these happened for real.
 - **Trusted names get overwritten** by folder or exe guesses - pass `knownName`, and keep
   `GuardAgainstKnownName` in the loop ("Fortnite" once became "Content Warning").
 - **Folder-named platforms** need `preferExe: false`, or the exe stem wins ("R6 Extraction Plus").
-- **Client installs look like games** to a folder scan - Dylan's `C:\Games\Steam` became "Steam
+- **Client installs look like games** to a folder scan - `C:\Games\Steam` became "Steam
   Deck".
 - **Unreal project folders** (`G1R`, `P3R`) aren't titles; the install folder above is.
 - **Easy-to-miss wiring** (the ⚠ rows above) has shipped broken before: GOG's ignored-games label

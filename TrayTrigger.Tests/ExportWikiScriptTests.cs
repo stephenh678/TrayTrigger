@@ -12,21 +12,10 @@ namespace TrayTrigger.Tests;
 /// </summary>
 public class ExportWikiScriptTests
 {
-    private static string RepoRoot
-    {
-        get
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj")))
-                dir = dir.Parent;
-            return dir?.FullName ?? throw new InvalidOperationException("TrayTrigger.csproj not found above " + AppContext.BaseDirectory);
-        }
-    }
-
     [Fact]
     public void SectionTable_MatchesTheAppsIndexOrderAndLabels()
     {
-        string script = File.ReadAllText(Path.Combine(RepoRoot, "tools", "Export-Wiki.ps1"));
+        string script = File.ReadAllText(Path.Combine(SourceTree.Root, "tools", "Export-Wiki.ps1"));
         var rows = Regex.Matches(script, @"@\{\s*Key\s*=\s*'([^']+)';\s*Label\s*=\s*'([^']+)'\s*\}")
             .Select(m => (Key: m.Groups[1].Value, Label: m.Groups[2].Value))
             .ToList();
@@ -38,7 +27,7 @@ public class ExportWikiScriptTests
     [Fact]
     public void WikiWorkflow_TriggersOnEveryInputTheScriptReads()
     {
-        string workflow = File.ReadAllText(Path.Combine(RepoRoot, ".github", "workflows", "wiki.yml"));
+        string workflow = File.ReadAllText(Path.Combine(SourceTree.Root, ".github", "workflows", "wiki.yml"));
         Assert.Contains("'Help/**'", workflow);
         Assert.Contains("'tools/Export-Wiki.ps1'", workflow);
         Assert.Contains("'Scripts/Library/Example-*.ps1'", workflow);

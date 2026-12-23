@@ -7,7 +7,7 @@ Thanks for your interest in contributing. TrayTrigger is a solo-maintained proje
 ### Prerequisites
 - Windows 10 (1809+) or Windows 11
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
-- Visual Studio 2022 (17.12+), VS Code, or JetBrains Rider — any editor with .NET 10 / C# 13 support works
+- Visual Studio 2026, VS Code, JetBrains Rider or any other editor that supports .NET 10
 
 ### Build & Run
 ```bash
@@ -25,11 +25,11 @@ dotnet test
 
 ## Reporting Bugs
 
-Please use the [Bug Report](https://github.com/stephenh678/TrayTrigger/issues/new?template=bug_report.yml) issue template. Include your TrayTrigger version, Windows version, and — if the bug involves a specific game — whether it's a Steam or non-Steam entry. Logs (Settings → Troubleshooting) are extremely helpful for anything related to game detection, scanning, or tweak application.
+Please use the [Bug Report](https://github.com/stephenh678/TrayTrigger/issues/new?template=bug_report.yml) issue template. Include your TrayTrigger version, Windows version, and, if the bug involves a specific game, whether it's a Steam or non-Steam entry. The log (Settings > Diagnostics & Storage) helps with anything related to game detection, scanning, or tweak application.
 
 ## Requesting Features
 
-Open a [Feature Request](https://github.com/stephenh678/TrayTrigger/issues/new?template=feature_request.yml). Describe the problem you're trying to solve, not just the solution — it makes it easier to evaluate alternatives that might already be closer to shipping.
+Open a [Feature Request](https://github.com/stephenh678/TrayTrigger/issues/new?template=feature_request.yml). Describe the problem you're trying to solve, not just the solution: it makes it easier to evaluate alternatives that might already be closer to shipping.
 
 ## Submitting a Pull Request
 
@@ -37,21 +37,21 @@ Open a [Feature Request](https://github.com/stephenh678/TrayTrigger/issues/new?t
 - Match the existing code style in the file you're editing.
 - Add or update tests in `TrayTrigger.Tests` for behavior changes, not just new features.
 - Describe *why* the change is needed in the PR description, not just what changed.
-- If your PR touches a system tweak (`Services/SystemTweaksService.cs`) or a performance profile (`Services/PerformanceProfileService.cs`), explain what you verified the tweak actually does and, if possible, cite the Microsoft documentation you based it on — these are the parts of the app users are trusting the most.
+- If your PR touches a system tweak (`Services/SystemTweaksService.cs`) or a performance profile (`Services/PerformanceProfileService.cs`), explain what you verified the tweak actually does and, if possible, cite the Microsoft documentation you based it on.
 
 ## Project Structure (quick orientation)
 
-- `Models/` — data models and settings
-- `Services/` — core app logic (game scanning, Steam/SteamGridDB integration, tweaks, performance profiles, updates)
-- `ViewModels/` / `Views/` — WPF UI. Each page is its own `UserControl` in `Views/`
+- `Models/` - data models and settings
+- `Services/` - core app logic (game scanning, Steam/SteamGridDB integration, tweaks, performance profiles, updates)
+- `ViewModels/` / `Views/` - WPF UI. Each page is its own `UserControl` in `Views/`
   (`LibraryView`, `SettingsView`, `SystemView`, `ToolsView`, `AboutView`); `MainWindow.xaml` holds
   the sidebar, shows one page at a time and owns what spans them (drag-and-drop, global keys, the
   launch toast)
-- `Help/` — in-app "Learn more" content, embedded as resources
-- `TrayTrigger.Tests/` — unit tests. App code that only tests call says so at the start of its summary:
+- `Help/` - in-app "Learn more" content, embedded as resources
+- `TrayTrigger.Tests/` - unit tests. App code that only tests call says so at the start of its summary:
   **"Exposed for tests:"** for a method or factory nothing in the app calls, **"Test seam:"** for a settable
   hook a test replaces (such as `TrailerPage.OpenPage`)
-- `docs/` — developer-facing playbooks not tied to any single file (e.g. [adding a new game-platform integration](docs/adding-a-platform-integration.md))
+- `docs/` - developer-facing playbooks not tied to any single file (e.g. [adding a new game-platform integration](docs/adding-a-platform-integration.md))
 
 ## Logging
 
@@ -59,10 +59,10 @@ A tester's `debug.log` is usually the only evidence there is: the bug is on some
 
 Everything goes through `LoggingService`. The levels:
 
-- **`Info`** — something the user did, or that changed their data, once per action: a launch, an import, a removal, a tweak applied, an override written. Written whether or not verbose logging is on, so keep it to one line per action.
-- **`Warn` / `Error`** — something failed that the user would notice or that loses something. Say what was being attempted and on what, not only the exception message. **`Error`** when what the user asked for didn't happen (a launch, opening a folder, a save, a restore); **`Warn`** when a step TrayTrigger took on its own failed and it carried on (a background lookup, closing a tool after a game, reading a cache).
+- **`Info`** - something the user did, or that changed their data, once per action: a launch, an import, a removal, a tweak applied, an override written. Written whether or not verbose logging is on, so keep it to one line per action.
+- **`Warn` / `Error`** - something failed that the user would notice or that loses something. Say what was being attempted and on what, not only the exception message. **`Error`** when what the user asked for didn't happen (a launch, opening a folder, a save, a restore); **`Warn`** when a step TrayTrigger took on its own failed and it carried on (a background lookup, closing a tool after a game, reading a cache).
 - **Work started and not awaited** logs its own failure: `LoadDetailsAsync().LogFailures("GameDetails")`, never `_ = LoadDetailsAsync()`. A discarded task's exception is otherwise lost (`DiscardedTaskGuardTests`).
-- **`Verbose`** — every decision the app makes on its own, and why. Only written when the user turns verbose logging on (Settings → Troubleshooting), so it can be generous.
+- **`Verbose`** - every decision the app makes on its own, and why. Only written when the user turns verbose logging on (Settings > Diagnostics & Storage), so it can be generous.
 
 What must be logged at `Verbose`:
 

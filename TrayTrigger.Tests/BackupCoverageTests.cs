@@ -39,17 +39,6 @@ public class BackupCoverageTests
         ["preferences.json"] = "the itch app's own settings, read for its install locations; not TrayTrigger's",
     };
 
-    private static string RepoRoot
-    {
-        get
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj")))
-                dir = dir.Parent;
-            return dir?.FullName ?? throw new InvalidOperationException("TrayTrigger.csproj not found above " + AppContext.BaseDirectory);
-        }
-    }
-
     [Fact]
     public void EveryDataFileInTheCode_IsInTheBackupOrSaysWhyNot()
     {
@@ -57,7 +46,7 @@ public class BackupCoverageTests
         var literal = new Regex("\"([A-Za-z0-9][A-Za-z0-9._-]*\\.(?:json|xml))\"");
         foreach (var folder in new[] { "Services", "ViewModels", "Models" })
         {
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot, folder), "*.cs", SearchOption.AllDirectories))
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(SourceTree.Root, folder), "*.cs", SearchOption.AllDirectories))
             {
                 foreach (Match m in literal.Matches(File.ReadAllText(file)))
                 {

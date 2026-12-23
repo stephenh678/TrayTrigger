@@ -424,7 +424,6 @@ public partial class MainViewModel : ViewModelBase
         ExitApplicationCommand = new RelayCommand(PromptExitApplication);
         ShowWhatsNewCommand = new RelayCommand(() => DialogHost.Current.ShowWhatsNew(null, afterUpdate: false));
 
-        OpenSettingsCommand = new RelayCommand(OpenSettings);
         OpenTaskbarSettingsCommand = new RelayCommand(TrayPromotionService.OpenWindowsTaskbarSettings);
 
         _launcherService.GameUpdated += Library.OnGameUpdatedFromLauncher;
@@ -685,7 +684,6 @@ public partial class MainViewModel : ViewModelBase
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(SidebarWidth));
                 OnPropertyChanged(nameof(SidebarToggleName));
-                OnPropertyChanged(nameof(SidebarToggleChevron));
                 SettingsVM.AutoSaveSettings();
             }
         }
@@ -693,7 +691,6 @@ public partial class MainViewModel : ViewModelBase
 
     public double SidebarWidth => IsSidebarExpanded ? 190 : 60;
     public string SidebarToggleName => IsSidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar";
-    public string SidebarToggleChevron => IsSidebarExpanded ? Glyphs.ChevronLeft : Glyphs.ChevronRight;
 
     public ICommand ToggleSidebarCommand { get; }
     public ICommand SelectLibraryCommand { get; }
@@ -959,7 +956,6 @@ public partial class MainViewModel : ViewModelBase
     public ICommand AddFolderCommand => Import.AddFolderCommand;
     public ICommand OpenScanForGamesCommand => Import.OpenScanForGamesCommand;
     public ICommand RefreshAllPostersCommand => Import.RefreshAllPostersCommand;
-    public ICommand OpenSettingsCommand { get; }
     public ICommand OpenTaskbarSettingsCommand { get; }
     public ICommand RefreshCategoriesCommand => Library.RefreshCategoriesCommand;
     public ICommand UndoRemoveCommand => Library.UndoRemoveCommand;
@@ -1184,11 +1180,6 @@ public partial class MainViewModel : ViewModelBase
         {
             RequestMinimizeToTray?.Invoke();
         }
-    }
-
-    private void OpenSettings()
-    {
-        CurrentSection = NavSection.Settings;
     }
 
     /// <summary>

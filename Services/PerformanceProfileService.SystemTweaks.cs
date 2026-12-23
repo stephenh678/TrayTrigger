@@ -407,7 +407,7 @@ public partial class PerformanceProfileService
         }
     }
 
-    // ---- NVIDIA, on the driver's Global profile --------------------------------------------
+    // --- NVIDIA, on the driver's Global profile ---
     // Global rather than the game's own profile: it covers every launch path, a Steam game's
     // included, without TrayTrigger having to know which executable renders, and it leaves the
     // per-game profiles to DLSS Override. A game whose own profile sets the value keeps its own.

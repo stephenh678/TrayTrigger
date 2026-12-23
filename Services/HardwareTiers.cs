@@ -70,7 +70,7 @@ public static partial class HardwareTiers
         return new Table(Read("gpu"), Read("cpu"), byName, families);
     }
 
-    // ---- Reading the names (docs/hardware-tiers-spec.md "Reading the names") ----
+    // --- Reading the names (docs/hardware-tiers-spec.md "Reading the names") ---
 
     /// <summary>A line or part name in one form: lower case, symbols gone, prefixes spaced, shorthand expanded.
     /// Padded with a space each side so whole-word matching needs no special case at the ends.</summary>
@@ -144,7 +144,7 @@ public static partial class HardwareTiers
     /// <summary>True for built-in graphics the table knows (Intel UHD, Radeon Vega): no video memory of its own.</summary>
     public static bool IsBuiltIn(string gpu) => Yours("gpu", gpu) is { } part && part.VramGb.Count > 0 && part.VramGb.All(v => v == 0);
 
-    // ---- The rules ----
+    // --- The rules ---
 
     /// <summary>A processor line against this PC's processor.</summary>
     public static TierVerdict JudgeCpu(string line, string yourCpu, int yourCores, bool laptop)

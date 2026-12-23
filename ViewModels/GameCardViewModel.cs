@@ -633,10 +633,6 @@ public class GameCardViewModel : ViewModelBase
 
     public string? SteamAppId => Game.SteamAppId;
     public bool HasSteamAppId => !string.IsNullOrWhiteSpace(Game.SteamAppId);
-    public string SteamAppIdDisplay => HasSteamAppId ? $"ID: {SteamAppId}" : string.Empty;
-    public string SteamAppIdTooltip => HasSteamAppId 
-        ? $"Steam App ID: {SteamAppId}\nClick to change the Steam App ID or the match" 
-        : "Click to link a Steam App ID for artwork and info";
 
     /// <summary>File.Exists + GetLastWriteTimeUtc, thread-safe, never throws.</summary>
     private static DateTime? SafeGetLastWriteTimeUtc(string? path)
@@ -779,8 +775,6 @@ public class GameCardViewModel : ViewModelBase
         OnPropertyChanged(nameof(HideMenuLabel));
         OnPropertyChanged(nameof(SteamAppId));
         OnPropertyChanged(nameof(HasSteamAppId));
-        OnPropertyChanged(nameof(SteamAppIdDisplay));
-        OnPropertyChanged(nameof(SteamAppIdTooltip));
         OnPropertyChanged(nameof(PlaytimeDisplay));
         OnPropertyChanged(nameof(ListPlaytimeDisplay));
         OnPropertyChanged(nameof(LastPlayedDisplay));

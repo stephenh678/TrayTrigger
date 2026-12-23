@@ -256,7 +256,7 @@ public partial class MainWindow
     /// <summary>The newest wordings kept in <see cref="AskMissesFile"/>.</summary>
     private const int AskMissesKept = 500;
 
-    // ---- the models ----
+    // --- the models ---
 
     private AskModelHook? _askModel;
 

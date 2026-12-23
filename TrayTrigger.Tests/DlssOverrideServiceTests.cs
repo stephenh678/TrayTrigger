@@ -21,7 +21,7 @@ public class DlssOverrideServiceTests
         return (new DlssOverrideService(driver), driver);
     }
 
-    // --- The two sequences a single flag breaks -------------------------------------------
+    // --- The two sequences a single flag breaks ---
 
     [Fact]
     public void UndoRestoresAPresetTheUserChose_RatherThanDeletingIt()
@@ -61,7 +61,7 @@ public class DlssOverrideServiceTests
         Assert.Contains(undone.Details, d => d.SettingId == SrPreset && d.Outcome == DlssSettingOutcome.SkippedForeignChange);
     }
 
-    // --- Capture ---------------------------------------------------------------------------
+    // --- Capture ---
 
     [Fact]
     public void AnAbsentSetting_IsCapturedAsAbsent_AndUndoDeletesIt()
@@ -123,7 +123,7 @@ public class DlssOverrideServiceTests
         Assert.DoesNotContain(undone.Records, r => r.SettingId == SrPreset);
     }
 
-    // --- Putting it back exactly ------------------------------------------------------------
+    // --- Putting it back exactly ---
 
     [Fact]
     public void AProfileTrayTriggerCreated_IsRemovedAgainOnUndo()
@@ -315,7 +315,7 @@ public class DlssOverrideServiceTests
         Assert.Equal(1u, driver.GlobalProfile[SrEnable]);
     }
 
-    // --- Writing ---------------------------------------------------------------------------
+    // --- Writing ---
 
     [Fact]
     public void AGameNvidiaDoesNotKnow_GetsAProfileCreatedForIt()
@@ -379,7 +379,7 @@ public class DlssOverrideServiceTests
     }
 
 
-    // --- Undo bookkeeping ------------------------------------------------------------------
+    // --- Undo bookkeeping ---
 
     [Fact]
     public void UndoWithNothingRecorded_SucceedsWithoutTouchingTheDriver()
@@ -438,10 +438,10 @@ public class DlssOverrideServiceTests
         Assert.Equal(1u, second.Records.First(r => r.SettingId == SrEnable).PreviousValue);
     }
 
-    // --- Naming -----------------------------------------------------------------------------
+    // --- Naming ---
 
 
-    // --- The write-back check ---------------------------------------------------------------
+    // --- The write-back check ---
 
     [Fact]
     public void ApplyVerifiesAgainstAFreshSession_AndReportsWhenAValueDidNotLand()
@@ -503,7 +503,7 @@ public class DlssOverrideServiceTests
         Assert.Contains(applied.Details, d => d.SettingId == SrEnable && d.Outcome == DlssSettingOutcome.WriteBackFailed);
     }
 
-    // --- Setting ids this driver does not have ---------------------------------------------
+    // --- Setting ids this driver does not have ---
 
     [Fact]
     public void AnIdTheDriverDoesNotHave_IsSteppedOver_NotFailed()
@@ -525,7 +525,7 @@ public class DlssOverrideServiceTests
 
 
 
-    // --- Step 5: the pre-launch re-apply and its three-way rule -----------------------------
+    // --- Step 5: the pre-launch re-apply and its three-way rule ---
 
     [Fact]
     public void Reapply_WhenNothingChanged_WritesNothing()
@@ -689,7 +689,7 @@ public class DlssOverrideServiceTests
         Assert.Equal(expected, DlssOverrideService.LooksLikeWhatWeCaptured(current, record));
     }
 
-    // --- Restore All ------------------------------------------------------------------------
+    // --- Restore All ---
 
     [Fact]
     public void RestoreAll_PutsEveryGameBack_AndLeavesNothingHeld()

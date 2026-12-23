@@ -116,7 +116,7 @@ public partial class App
             Size();
             PumpDispatcher(TimeSpan.FromMilliseconds(800));
 
-            // ---- Desktop mode: the Library ----
+            // --- Desktop mode: the Library ---
             main.CurrentSection = NavSection.Library;
             main.SettingsVM.LibraryViewMode = "Showcase";
             PumpDispatcher(TimeSpan.FromMilliseconds(1500));
@@ -127,7 +127,7 @@ public partial class App
             PumpDispatcher(TimeSpan.FromMilliseconds(800));
             WithOpen<GameDetailsDialog>(() => main.OpenGameDetails(game), "03-desktop-game-details-dialog.png", DetailsReady);
 
-            // ---- Desktop mode: Tools ----
+            // --- Desktop mode: Tools ---
             main.CurrentSection = NavSection.Tools;
             main.Tools.ViewMode = ToolCatalog.ViewShowcase;
             PumpDispatcher(TimeSpan.FromMilliseconds(1200));
@@ -141,7 +141,7 @@ public partial class App
                 WithOpen<ToolEditDialog>(() => main.Tools.Edit(toolCard), "07-desktop-tool-edit-dialog.png");
             }
 
-            // ---- Fullscreen mode ----
+            // --- Fullscreen mode ---
             main.CurrentSection = NavSection.Library;
             main.IsFullScreenLibrary = true;
             PumpDispatcher(TimeSpan.FromMilliseconds(800));

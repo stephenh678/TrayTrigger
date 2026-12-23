@@ -577,13 +577,6 @@ public class PlayStatsTests : IDisposable
         Assert.Equal(r.TotalMinutes, (long)Math.Round(r.QuarterMinutes.Sum()));
     }
 
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
-    }
-
     private PlayStatsViewModel Page(DateTime now, params (string Id, DateTime Start, int Minutes)[] sessions)
     {
         var log = new PlaySessionLog(_dir);
@@ -719,7 +712,7 @@ public class PlayStatsTests : IDisposable
     [Fact]
     public void TheChartsBars_ShareACellWithTheAxis()
     {
-        string xaml = File.ReadAllText(Path.Combine(RepoRoot(), "Views", "PlayStatsView.xaml"));
+        string xaml = File.ReadAllText(Path.Combine(SourceTree.Root, "Views", "PlayStatsView.xaml"));
         string chart = xaml[xaml.IndexOf("{Binding GridLines}", StringComparison.Ordinal)..xaml.IndexOf("{Binding YearCells}", StringComparison.Ordinal)];
         Assert.DoesNotContain("Grid.RowSpan", chart);
         Assert.Contains("VerticalAlignment=\"Top\" ItemsSource=\"{Binding Bars}\"", chart);

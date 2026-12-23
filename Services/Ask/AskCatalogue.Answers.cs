@@ -17,7 +17,7 @@ internal static partial class AskCatalogue
 {
     private static IEnumerable<AskCommand> Answers()
     {
-        // ---- Play Stats ----
+        // --- Play Stats ---
         yield return new AskCommand
         {
             Id = "stats", Words = ["playstats", "played", "howlong", "howmuch", "time"], Also = ["play", "game", "spent", "total", "overall", "altogether", "lifetime", "hours", "howmany"], Period = true, Game = AskNeed.Optional,
@@ -59,7 +59,7 @@ internal static partial class AskCatalogue
             Build = p => [Answer("stats.streak", "Your longest run of days with play", "Play Stats", () => StreakReply(p.Host), "longest streak", null, GlyphStats)],
         };
 
-        // ---- Library ----
+        // --- Library ---
         yield return new AskCommand
         {
             Id = "library.count", Words = ["howmany", "count", "number"], Also = ["game", "tool", "installed", "hide", "library", "have"],
@@ -175,7 +175,7 @@ internal static partial class AskCatalogue
             },
         };
 
-        // ---- Activity & History ----
+        // --- Activity & History ---
         yield return new AskCommand
         {
             Id = "activity.changed", Words = ["change", "changed", "happened", "history", "did", "activity"], Also = ["what", "pc", "windows", "trayt"], Period = true, Game = AskNeed.Optional,
@@ -214,7 +214,7 @@ internal static partial class AskCatalogue
             },
         };
 
-        // ---- Hardware, TrayTrigger ----
+        // --- Hardware, TrayTrigger ---
         yield return new AskCommand
         {
             Id = "hardware", Words = ["gpu", "cpu", "memory", "hardware", "specs", "spec", "drives", "drive", "storage", "vram", "directx", "windows", "motherboard", "bios"], Also = ["my", "what", "which", "pc", "how", "much", "howmuch", "is", "have", "version", "space"],
@@ -285,7 +285,7 @@ internal static partial class AskCatalogue
             }, "version", null, GlyphHelp)],
         };
 
-        // ---- Facts about games ----
+        // --- Facts about games ---
         yield return new AskCommand
         {
             Id = "facts", Words = ["support", "supports", "supported", "anticheat", "cheat", "achievements", "cloud", "coop", "multiplayer", "metacritic", "score", "rating", "reviews",
@@ -296,7 +296,7 @@ internal static partial class AskCatalogue
         };
     }
 
-    // ---- answer builders ------------------------------------------------------------------------
+    // --- answer builders ---
 
     /// <summary>
     /// The driver in a sentence or two, and what can be done next: ask NVIDIA (the one vendor that can be asked), get

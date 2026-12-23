@@ -16,7 +16,7 @@ using System.Windows.Threading;
 namespace TrayTrigger;
 
 /// <summary>
-/// Capture and test modes for the tray menu's search row (UX-16).
+/// Capture and test modes for the tray menu's search row.
 ///
 /// --screenshot-tray-search &lt;query&gt; &lt;out.png&gt; [grouped] [compact] [noicons] [nosearch]: the
 /// tray menu's rows, laid out as --screenshot-tray-menu does, with &lt;query&gt; typed into the box

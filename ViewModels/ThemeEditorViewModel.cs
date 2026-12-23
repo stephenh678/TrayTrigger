@@ -257,7 +257,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     /// <summary>A preview picture is decoded at about this many pixels: the thumbnail is small.</summary>
     private const long ThumbnailPixels = 320 * 180;
 
-    // ---- What the window shows -------------------------------------------------------------------------------
+    // --- What the window shows ---
 
     public ThemeColorRow Background { get; }
     public ThemeColorRow Surface { get; }
@@ -288,7 +288,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     /// <summary>Raised after a corner changed, for the preview to repaint.</summary>
     internal event EventHandler? ShapeChanged;
 
-    // ---- Randomize -------------------------------------------------------------------------------------------------
+    // --- Randomize ---
 
     /// <summary>What the colors, corners, text size, font and picture strength were before the last Randomize, for Undo; null before the first.</summary>
     private RandomizeUndo? _undo;
@@ -500,7 +500,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
         set => IsDark = !value;
     }
 
-    // ---- The picture ----------------------------------------------------------------------------------------------
+    // --- The picture ---
 
     public bool HasPicture => _picture switch
     {
@@ -551,7 +551,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     public System.Windows.HorizontalAlignment ThumbnailHorizontal => BackgroundPosition.Horizontal(_position);
     public System.Windows.VerticalAlignment ThumbnailVertical => BackgroundPosition.Vertical(_position);
 
-    // ---- Text size --------------------------------------------------------------------------------------------------
+    // --- Text size ---
 
     private int _textSize = 100;
     private bool _useSettingsTextSize = true;
@@ -614,7 +614,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
     public string TextSizeFollowNote => $"Follows the size in Settings, {AppTypography.SystemPercent}%.";
 
 
-    // ---- Font -------------------------------------------------------------------------------------------------------
+    // --- Font ---
 
     private string _font = AppFonts.DefaultName;
     private bool _useSettingsFont = true;
@@ -739,7 +739,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
         CommandManager.InvalidateRequerySuggested();
     }
 
-    // ---- Colors -----------------------------------------------------------------------------------------------------
+    // --- Colors ---
 
     private static ThemeColorRow Row(ThemePalette palette, string key, string label, string description) => new(key, label, description, palette[key]);
 
@@ -822,7 +822,7 @@ public sealed class ThemeEditorViewModel : ViewModelBase
 
     public bool HasHandSetNote => HandSetNote.Length > 0;
 
-    // ---- Save and cancel -----------------------------------------------------------------------------------------------
+    // --- Save and cancel ---
 
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }

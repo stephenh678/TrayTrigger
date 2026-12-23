@@ -210,14 +210,10 @@ public class HelpContentServiceTests
     [Fact]
     public void EveryTopicLinkedFromAView_Exists()
     {
-        string? root = AppContext.BaseDirectory;
-        while (root != null && !File.Exists(Path.Combine(root, "TrayTrigger.csproj"))) root = Path.GetDirectoryName(root);
-        Assert.True(root != null, "The repository root (TrayTrigger.csproj) was not found above the test output folder.");
-
         // A help link's parameter is the only CommandParameter shaped "section/name" in lower case.
         var parameter = new System.Text.RegularExpressions.Regex("CommandParameter=\"(?<id>[a-z_]+/[a-z_-]+)(?:#(?<section>[a-z0-9-]+))?\"");
         int links = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root!, "Views"), "*.xaml"))
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(SourceTree.Root, "Views"), "*.xaml"))
         {
             string xaml = File.ReadAllText(file);
             if (!xaml.Contains("HelpCommands.ShowTopic", StringComparison.Ordinal)) continue;
@@ -244,17 +240,13 @@ public class HelpContentServiceTests
     [Fact]
     public void EveryGameMenuItem_IsNamedInHelp()
     {
-        string? root = AppContext.BaseDirectory;
-        while (root != null && !File.Exists(Path.Combine(root, "TrayTrigger.csproj"))) root = Path.GetDirectoryName(root);
-        Assert.True(root != null, "The repository root (TrayTrigger.csproj) was not found above the test output folder.");
-
-        string xaml = File.ReadAllText(Path.Combine(root!, "Views", "LibraryView.Menus.xaml"));
+        string xaml = File.ReadAllText(Path.Combine(SourceTree.Root, "Views", "LibraryView.Menus.xaml"));
         int start = xaml.IndexOf("<ContextMenu x:Key=\"GameItemContextMenu\"", StringComparison.Ordinal);
         int end = xaml.IndexOf("</ContextMenu>", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && end > start, "The game right-click menu was not found in LibraryView.Menus.xaml.");
         string menu = xaml[start..end];
 
-        string help = string.Join(Environment.NewLine, Directory.EnumerateFiles(Path.Combine(root!, "Help"), "*.md", SearchOption.AllDirectories).Select(File.ReadAllText));
+        string help = string.Join(Environment.NewLine, Directory.EnumerateFiles(Path.Combine(SourceTree.Root, "Help"), "*.md", SearchOption.AllDirectories).Select(File.ReadAllText));
         var header = new System.Text.RegularExpressions.Regex("<MenuItem Header=\"(?<h>[^\"{]+)\"");
         var headers = header.Matches(menu).Select(m => System.Net.WebUtility.HtmlDecode(m.Groups["h"].Value).Split(" (")[0].TrimEnd('.')).Distinct().ToList();
         Assert.True(headers.Count >= 10, $"Only {headers.Count} menu items were found; the search is probably broken.");

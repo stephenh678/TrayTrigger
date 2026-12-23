@@ -14,19 +14,8 @@ public class TabStopGuardTests
 {
     private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
-    private static string RepoRoot
-    {
-        get
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj")))
-                dir = dir.Parent;
-            return dir?.FullName ?? throw new InvalidOperationException("TrayTrigger.csproj not found above " + AppContext.BaseDirectory);
-        }
-    }
-
     private static IEnumerable<string> XamlFiles() =>
-        Directory.EnumerateFiles(Path.Combine(RepoRoot, "Views"), "*.xaml").Append(Path.Combine(RepoRoot, "MainWindow.xaml"));
+        Directory.EnumerateFiles(Path.Combine(SourceTree.Root, "Views"), "*.xaml").Append(Path.Combine(SourceTree.Root, "MainWindow.xaml"));
 
     // A tab you can move to: a preview drawn with tab buttons that take no focus (Focusable="False") is not one.
     private static bool IsTabButton(XElement e) =>
@@ -47,7 +36,7 @@ public class TabStopGuardTests
         // a hotkey box would take the controller's moves as the keys to record.
         var opensPicker = new Regex(@"\{Binding (\w+\.)?(Browse\w*|Choose\w*|New\w*Script)Command\}");
         var missing = ControllerWindows
-            .Select(name => Path.Combine(RepoRoot, "Views", name))
+            .Select(name => Path.Combine(SourceTree.Root, "Views", name))
             .SelectMany(file => XDocument.Load(file).Descendants()
                 .Where(e => (string?)e.Attribute("Command") is { } command && opensPicker.IsMatch(command)
                             || e.Name.LocalName == "HotkeyRecorderBox") // it would record the controller's moves as the hotkey
@@ -94,7 +83,7 @@ public class TabStopGuardTests
             }
         }
         Assert.True(stops.Count == 0, "Favorite hearts that can take focus (the game's menu has Favorite):\n" + string.Join("\n", stops));
-        string app = File.ReadAllText(Path.Combine(RepoRoot, "App.xaml"));
+        string app = File.ReadAllText(Path.Combine(SourceTree.Root, "App.xaml"));
         // Within the style itself: the match may not run past its </Style> onto another style's setter.
         Assert.Matches(new Regex("x:Key=\"FavoriteToggleButton\"(?:(?!</Style>).)*?<Setter Property=\"Focusable\" Value=\"False\"/>", RegexOptions.Singleline), app);
     }

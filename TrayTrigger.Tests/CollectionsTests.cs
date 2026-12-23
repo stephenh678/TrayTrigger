@@ -69,7 +69,7 @@ public class CollectionsTests : IDisposable
     private static List<string> Shown(LibraryViewModel library) =>
         library.FilteredGames.Cast<GameCardViewModel>().Select(c => c.Name).OrderBy(n => n).ToList();
 
-    // ------------------------------------------------------------------ the library
+    // --- the library ---
 
     /// <summary>A controller's LT and RT, and Ctrl+Page Up and Down.</summary>
     [Fact]
@@ -300,7 +300,7 @@ public class CollectionsTests : IDisposable
         Assert.Equal(["Alpha", "Beta"], Shown(library));
     });
 
-    // ------------------------------------------------------------------ show category tabs
+    // --- show category tabs ---
 
     [Fact]
     public void CategoryTabsOff_KeepsAllFavoritesAndHidden_AndDropsTheRealCategories() => StaThread.Run(() =>
@@ -339,7 +339,7 @@ public class CollectionsTests : IDisposable
         Assert.Contains(library.CategoryTabs, t => t.Name == "Action");
     });
 
-    // ------------------------------------------------------------------ the stored form
+    // --- the stored form ---
 
     // Through StorageService, so through the source-generated AppJsonContext the app really uses.
     [Fact]
@@ -400,7 +400,7 @@ public class CollectionsTests : IDisposable
         Assert.Equal(["Family", "Kids"], Card(library, "Alpha").Game.Collections);
     });
 
-    // ------------------------------------------------------------------ tools limited to a collection
+    // --- tools limited to a collection ---
 
     private static GameEntry GameIn(params string[] collections) => new() { Id = Guid.NewGuid().ToString("N"), Name = "G", Collections = collections.ToList() };
 

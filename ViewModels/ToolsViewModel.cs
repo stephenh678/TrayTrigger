@@ -85,10 +85,9 @@ public sealed class ToolsViewModel : StatusPageViewModel
         SetViewModeCommand = new RelayCommand(mode => ViewMode = mode?.ToString() ?? ToolCatalog.ViewLargeIcons);
         AddToolCommand = new RelayCommand(AddToolFromPicker);
         OpenAppsFolderCommand = new RelayCommand(OpenAppsFolder);
-        ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
     }
 
-    // ------------------------------------------------------------------ collections & state
+    // --- collections & state ---
 
     public ObservableCollection<ToolCardViewModel> Tools { get; } = new();
 
@@ -132,7 +131,6 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public ICommand SetViewModeCommand { get; }
     public ICommand AddToolCommand { get; }
     public ICommand OpenAppsFolderCommand { get; }
-    public ICommand ClearSearchCommand { get; }
 
     /// <summary>Set by App: the same launch popup games use.</summary>
     public ILaunchPopup? LaunchPopup { get; set; }
@@ -381,7 +379,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     private void TakeSnapshot() => _snapshot = Tools.Select(c => c.Tool).ToList();
 
-    // ------------------------------------------------------------------ load & save
+    // --- load & save ---
 
     public void Load()
     {
@@ -633,7 +631,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(ToolCountDisplay));
     }
 
-    // ------------------------------------------------------------------ adding
+    // --- adding ---
 
     private void AddToolFromPicker()
     {
@@ -842,7 +840,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         };
     }
 
-    // ------------------------------------------------------------------ launching
+    // --- launching ---
 
     public void Launch(ToolCardViewModel card) => Launch(card, fromOutside: false);
 
@@ -1046,7 +1044,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         });
     }
 
-    // ------------------------------------------------------------------ editing
+    // --- editing ---
 
     public void ToggleFavorite(ToolCardViewModel card)
     {
@@ -1407,7 +1405,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         RecordEdit(card, before);
     }
 
-    // ------------------------------------------------------------------ selection & batch editing
+    // --- selection & batch editing ---
 
     private List<ToolCardViewModel> _selectedTools = new();
     private ICommand? _batchFavoriteCommand;

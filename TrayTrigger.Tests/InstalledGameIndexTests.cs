@@ -38,7 +38,7 @@ public class InstalledGameIndexTests : IDisposable
         throw new InvalidOperationException("Every candidate drive letter exists on this PC.");
     }
 
-    // ------------------------------------------------------------------ launchers that own the answer
+    // --- launchers that own the answer ---
 
     [Fact]
     public void SteamGame_TheIndexDoesNotList_IsNotInstalled()
@@ -95,7 +95,7 @@ public class InstalledGameIndexTests : IDisposable
         Assert.Equal(GameAvailability.Available, index.AvailabilityOf(game));
     }
 
-    // ------------------------------------------------------------------ a launcher that could not be read
+    // --- a launcher that could not be read ---
 
     [Fact]
     public void SteamGame_WhenSteamWasNotRead_IsLeftAlone()
@@ -129,7 +129,7 @@ public class InstalledGameIndexTests : IDisposable
         Assert.Equal(GameAvailability.Available, index.AvailabilityOf(game));
     }
 
-    // ------------------------------------------------------------------ the exe-backed launchers
+    // --- the exe-backed launchers ---
 
     [Fact]
     public void GogGame_WhoseExeIsGoneFromAnAttachedDrive_IsNotInstalled()
@@ -194,7 +194,7 @@ public class InstalledGameIndexTests : IDisposable
         Assert.Equal(GameAvailability.Available, index.AvailabilityOf(game));
     }
 
-    // ------------------------------------------------------------------ local games keep the old marker
+    // --- local games keep the old marker ---
 
     [Fact]
     public void LocalGame_WhoseExeIsGone_IsExecutableMissingNotUninstalled()
@@ -239,7 +239,7 @@ public class InstalledGameIndexTests : IDisposable
         Assert.Equal(GameAvailability.ExecutableMissing, index.AvailabilityOf(game));
     }
 
-    // ------------------------------------------------------------------ the default index
+    // --- the default index ---
 
     /// <summary>
     /// Before the first pass has run, every card asks this one. It has read nothing, so the only

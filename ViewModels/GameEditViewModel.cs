@@ -181,12 +181,9 @@ public partial class GameEditViewModel : StatusPageViewModel
         EditPostExitScriptCommand = new RelayCommand(() => ScriptLibraryService.OpenInEditor(PostExitScriptPath), () => HasPostExitScript);
         OpenScriptsFolderCommand = new RelayCommand(() => _scriptLibrary?.OpenFolder(), () => _scriptLibrary != null);
         BrowseIconCommand = new RelayCommand(BrowseIcon);
-        ResetIconCommand = new RelayCommand(ResetIcon);
         BrowseCoverCommand = new RelayCommand(BrowseCover);
-        ResetCoverCommand = new RelayCommand(ResetCover);
         UndoLookUpCommand = new RelayCommand(UndoLookUp, () => CanUndoLookUp && !IsRefreshingMetadata);
         FetchBySteamIdCommand = new RelayCommand(FetchBySteamId, () => !IsRefreshingMetadata);
-        RefreshPosterCommand = new RelayCommand(RefreshPoster, () => !IsRefreshingMetadata);
         // Run by the Save in Game Details' leave prompt (and by tests); only meaningful while there is something to save.
         SaveCommand = new RelayCommand(Save, () => HasUnsavedChanges);
         CancelCommand = new RelayCommand(Cancel, () => HasUnsavedChanges);

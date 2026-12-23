@@ -35,7 +35,6 @@ public class SystemTweakViewModel : ViewModelBase
     public string Name => Model.Name;
     public TweakCategory Category => Model.Category;
     public string ShortDescription => Model.ShortDescription;
-    public string WhyItMatters => Model.WhyItMatters;
     public bool RequiresAdmin => Model.RequiresAdmin;
     public bool RequiresReboot => Model.RequiresReboot;
     public bool CanToggle => Model.CanToggle;
@@ -59,7 +58,6 @@ public class SystemTweakViewModel : ViewModelBase
             {
                 _isBusy = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(ActionButtonText));
                 OnPropertyChanged(nameof(SwitchText));
             }
         }
@@ -76,7 +74,7 @@ public class SystemTweakViewModel : ViewModelBase
     /// requery, which is what made the next click on it do nothing.
     ///
     /// Re-entry is still blocked - <see cref="ExecuteToggleAsync"/> returns immediately while busy
-    /// - and "Working..." in <see cref="ActionButtonText"/> is what tells the user it is running.
+    /// - and "Working..." in <see cref="SwitchText"/> is what tells the user it is running.
     /// </summary>
     public bool CanExecuteToggle => CanToggle && IsAvailable;
 
@@ -97,7 +95,6 @@ public class SystemTweakViewModel : ViewModelBase
                 OnPropertyChanged(nameof(StatusBadgeColor));
                 OnPropertyChanged(nameof(StatusBadgeForeground));
                 OnPropertyChanged(nameof(IsNotApplied));
-                OnPropertyChanged(nameof(ActionButtonText));
                 OnPropertyChanged(nameof(AccessibleStatus));
                 OnPropertyChanged(nameof(SwitchOn));
                 OnPropertyChanged(nameof(SwitchText));
@@ -154,13 +151,6 @@ public class SystemTweakViewModel : ViewModelBase
     /// </summary>
     public bool ShowStatusBadge => IsInformational || !IsAvailable || IsNotApplied;
 
-    private string _statusText = "";
-    public string StatusText
-    {
-        get => _statusText;
-        set => SetProperty(ref _statusText, value);
-    }
-
     protected override void OnThemeChanged()
     {
         OnPropertyChanged(nameof(StatusBadgeColor));
@@ -182,9 +172,6 @@ public class SystemTweakViewModel : ViewModelBase
         : AppPalette.Hex("BrushTextPrimary");
     /// <summary>Part of the preset and currently off: what Apply Performance Preset would change.</summary>
     public bool IsNotApplied => IsRecommended && !IsOptimal;
-    // "Put Back", not "Revert to Default": it puts back the value TrayTrigger found before
-    // it changed it, which is not always the Windows default (Help/tweaks/overview.md).
-    public string ActionButtonText => IsBusy ? "Working..." : IsOptimal ? "Put Back" : "Optimize";
 
     /// <summary>
     /// The row as a screen reader should hear it: "Windows Game Mode, optimal, needs a restart".
@@ -228,7 +215,6 @@ public class SystemTweakViewModel : ViewModelBase
         _notifyParent = notifyParent;
         _onToggled = onToggled;
         _isOptimal = model.IsOptimal;
-        _statusText = model.StatusText;
 
         ToggleCommand = new AsyncRelayCommand(ExecuteToggleAsync, () => CanExecuteToggle);
         CustomActionCommand = new RelayCommand(ExecuteCustomAction);
@@ -262,7 +248,6 @@ public class SystemTweakViewModel : ViewModelBase
 
         bool changed = actualState != IsOptimal;
         IsOptimal = actualState;
-        StatusText = actualState ? "Optimal configuration applied" : "Put back to the value from before";
 
         if (actualState == targetState)
         {
@@ -318,7 +303,6 @@ public class SystemTweakViewModel : ViewModelBase
     public void RefreshState(SystemTweakItem updated)
     {
         IsOptimal = updated.IsOptimal;
-        StatusText = updated.StatusText;
     }
 }
 
@@ -335,7 +319,6 @@ public class ProfileTweakToggleViewModel : ViewModelBase
 
     public string Name { get; }
     public string ShortDescription { get; }
-    public string WhyItMatters { get; }
     public bool IsOptIn { get; }
 
     /// <summary>"Optimized" or "Aggressive", for its line in Activity &amp; History.</summary>
@@ -356,17 +339,9 @@ public class ProfileTweakToggleViewModel : ViewModelBase
     /// <summary>"Learn more" target, e.g. "profiles/power_plan" -> Help/profiles/power_plan.md.</summary>
     public string HelpTopicId { get; }
 
-    protected override void OnThemeChanged()
-    {
-        OnPropertyChanged(nameof(StatusBadgeColor));
-        OnPropertyChanged(nameof(StatusBadgeForeground));
-    }
-
     // The same switch as a Performance Tweaks row. Here it edits the profile; nothing changes on the PC until a
-    // game on this profile starts. StatusBadgeText is no longer drawn; it names the state for a screen reader.
+    // game on this profile starts. StatusBadgeText names the state for a screen reader.
     public string StatusBadgeText => IsEnabled ? "ON" : "OFF";
-    public string StatusBadgeColor => IsEnabled ? AppPalette.Hex("BrushSuccessSolid") : AppPalette.Hex("BrushTextDisabled");
-    public string StatusBadgeForeground => IsEnabled ? AppPalette.Hex("BrushTextOnSolid") : AppPalette.Hex("BrushTextPrimary");
     /// <summary>The word beside the switch.</summary>
     public string SwitchText => IsEnabled ? "On" : "Off";
 
@@ -379,12 +354,11 @@ public class ProfileTweakToggleViewModel : ViewModelBase
 
     public ICommand ToggleCommand { get; }
 
-    public ProfileTweakToggleViewModel(string name, string shortDescription, string whyItMatters, string helpTopicId, Func<bool> getter, Action<bool> setter, bool isOptIn = false, bool requiresAdmin = false, string note = "")
+    public ProfileTweakToggleViewModel(string name, string shortDescription, string helpTopicId, Func<bool> getter, Action<bool> setter, bool isOptIn = false, bool requiresAdmin = false, string note = "")
     {
         ListenForThemeChanges();
         Name = name;
         ShortDescription = shortDescription;
-        WhyItMatters = whyItMatters;
         HelpTopicId = helpTopicId;
         _getter = getter;
         _setter = setter;
@@ -426,8 +400,6 @@ public class ProfileTweakToggleViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsEnabled));
         OnPropertyChanged(nameof(StatusBadgeText));
-        OnPropertyChanged(nameof(StatusBadgeColor));
-        OnPropertyChanged(nameof(StatusBadgeForeground));
         OnPropertyChanged(nameof(SwitchText));
         OnPropertyChanged(nameof(AccessibleStatus));
     }
@@ -486,7 +458,6 @@ public class SystemViewModel : StatusPageViewModel
     public bool ShowTweaksSection => CurrentSubSection == SystemSubSection.PerformanceTweaks;
     public bool ShowGameProfilesSection => CurrentSubSection == SystemSubSection.GameProfiles;
 
-    // Hardware Report
     private SystemHardwareReport _report = new();
     public SystemHardwareReport Report
     {
@@ -505,18 +476,13 @@ public class SystemViewModel : StatusPageViewModel
             NetworkRows = HardwareSpecRows.Network(value.Network);
             OnPropertyChanged();
             OnPropertyChanged(nameof(Cpu));
-            OnPropertyChanged(nameof(PrimaryGpu));
             OnPropertyChanged(nameof(PrimaryGpuCard));
             OnPropertyChanged(nameof(Ram));
-            OnPropertyChanged(nameof(PrimaryDisplay));
             OnPropertyChanged(nameof(Displays));
-            OnPropertyChanged(nameof(SecondaryDisplays));
-            OnPropertyChanged(nameof(HasMultipleDisplays));
             OnPropertyChanged(nameof(Drives));
             OnPropertyChanged(nameof(Os));
             OnPropertyChanged(nameof(Power));
             OnPropertyChanged(nameof(Network));
-            OnPropertyChanged(nameof(GpuList));
             OnPropertyChanged(nameof(ProcessorRows));
             OnPropertyChanged(nameof(MotherboardRows));
             OnPropertyChanged(nameof(ShowMotherboard));
@@ -574,8 +540,6 @@ public class SystemViewModel : StatusPageViewModel
         }
     }
     public bool HasCpuCoreLayout => CpuCoreLayoutDisplay.Length > 0;
-    public GpuHardwareInfo PrimaryGpu => Report.Gpus.FirstOrDefault() ?? new GpuHardwareInfo();
-    public List<GpuHardwareInfo> GpuList => Report.Gpus;
 
     /// <summary>Every GPU, dedicated first: a laptop's or a desktop with the CPU's own graphics
     /// turned on has two, and which one a game lands on matters.</summary>
@@ -669,16 +633,12 @@ public class SystemViewModel : StatusPageViewModel
         }
     }
     public RamHardwareInfo Ram => Report.Ram;
-    public DisplayHardwareInfo PrimaryDisplay => Report.Displays.FirstOrDefault() ?? new DisplayHardwareInfo();
     public List<DisplayHardwareInfo> Displays => Report.Displays;
-    public IEnumerable<DisplayHardwareInfo> SecondaryDisplays => Report.Displays.Skip(1);
-    public bool HasMultipleDisplays => Report.Displays.Count > 1;
     public List<DriveStorageInfo> Drives => Report.Drives;
     public OsEnvironmentInfo Os => Report.Os;
     public PowerBatteryInfo Power => Report.Power;
     public NetworkTelemetryInfo Network => Report.Network;
 
-    // Tweaks
     public ObservableCollection<SystemTweakViewModel> Tweaks { get; } = new();
     // Recommended rows first, opt-in rows after, so each card reads in the order the
     // "N / M Recommended" score counts them. OrderBy is stable: definition order is kept
@@ -928,60 +888,51 @@ public class SystemViewModel : StatusPageViewModel
                 SystemTweaksService.KeepsCoreParking(CpuTopologyService.GetTopology().Layout)
                     ? "Switches to a full-clock power plan (no PCIe/USB power saving) while the game runs, then switches back. Can cut hitches when the action picks up. " + SystemTweaksService.X3dCoreParkingNote
                     : "Switches to a full-clock power plan (no core parking, no PCIe/USB power saving) while the game runs, then switches back. Can cut hitches when the action picks up.",
-                "The Windows 'Balanced' plan downclocks cores and parks idle ones during quiet moments, taking 5–15ms to ramp back up and inducing 1% low frame drops when action begins. \"Ultimate Plan - TrayTrigger\" pins the CPU at 100% min/max state with aggressive boost and active cooling, and disables PCIe Link State Power Management and USB selective suspend so the GPU and input devices never stutter through a power-state transition mid-match.",
                 "profiles/power_plan",
                 () => config.PowerPlanEnabled,
                 v => { config.PowerPlanEnabled = v; Save(); }),
             new("Windows High-Performance GPU Preference",
                 "Tells Windows to run this game's exe on the high-performance GPU instead of an integrated one.",
-                "On laptops with both an integrated and discrete GPU, Windows or the driver sometimes defaults an unrecognized game to the integrated GPU. This writes the same per-executable preference the Settings app itself uses, so the discrete GPU is used without you having to set it manually. No effect on single-GPU desktops. Only applies when TrayTrigger knows the game's real executable path - not available for Steam-launched games, which report a steam:// launch URL rather than a file path.",
                 "profiles/gpu_preference",
                 () => config.GpuPreferenceEnabled,
                 v => { config.GpuPreferenceEnabled = v; Save(); }),
             new("NVIDIA: Prefer Maximum Performance",
                 "Sets NVIDIA's power management mode to \"Prefer maximum performance\" while the game runs, then puts back what you had. Fewer frame dips in lighter games.",
-                "By default the driver lowers the GPU's clocks whenever a scene asks less of it, and raising them again takes a moment - long enough to show up as an uneven frame time when the action picks up again, most often in lighter or CPU-bound games. Prefer maximum performance keeps the clocks up, which steadies the 1% lows; the average frame rate barely moves. It's the Control Panel's own setting, written to the Global profile for the length of the session, so it covers Steam games too, and the GPU idles normally again once you stop playing. A game whose own NVIDIA profile sets a power mode keeps it. If the setting is changed elsewhere during the session, TrayTrigger leaves that change alone at the end.",
                 "profiles/nvidia_max_performance",
                 () => config.NvidiaMaxPerformanceEnabled,
                 v => { config.NvidiaMaxPerformanceEnabled = v; Save(); },
                 note: "NVIDIA GPUs only. Does nothing on AMD or Intel graphics."),
             new("Exempt the Game From Power Throttling",
                 "Stops Windows from throttling the game's process when it decides the game is in the background.",
-                "Windows' power throttling (EcoQoS) lowers a background process's clock speed and, on an Intel hybrid CPU, moves it onto the efficiency cores. Windows can decide a game is in the background while you're still watching it - on a second monitor while you type in Discord, or alt-tabbed for a moment - and the frame rate drops until you click back. Windows 11 also ignores the timer requests of a window it can't see, which upsets frame pacing in some engines. This opts the game's process out of both, with the documented SetProcessInformation call. Nothing to undo: it ends with the game. A game running as administrator can refuse it; TrayTrigger logs that and carries on.",
                 "profiles/power_throttling",
                 () => config.PowerThrottlingExemptEnabled,
                 v => { config.PowerThrottlingExemptEnabled = v; Save(); }),
             new("Enable HDR",
                 "Switches your display into HDR mode while the game runs, for games that support HDR. Goes back to normal when the game exits.",
-                "Uses the same Connecting and Configuring Displays (CCD) API behind Settings > System > Display > HDR - not a registry hack, since HDR is a live per-display color pipeline negotiated with the monitor over EDID rather than a static value. Only touches displays Windows already reports as HDR-capable; a display already in HDR is left alone (and left in HDR on exit) rather than being forced off. A game that doesn't render HDR content well can look washed out or over-bright with this on, so it's your call. Risk: a display currently in Windows' Auto Color Management \"WCG\" mode is also forced to full HDR, but Windows' HDR API can only turn a display fully off on restore, not back to WCG specifically - that display may render in plain SDR after the game closes until Windows re-negotiates WCG on its own (e.g. switching to another app).",
                 "profiles/hdr",
                 () => config.HdrEnabled,
                 v => { config.HdrEnabled = v; Save(); },
                 isOptIn: true),
             new("Enable Auto HDR",
                 "For games that don't support HDR: Windows 11 adds HDR-style brightness and color to them while they run, then returns to normal on exit. Needs HDR on, so turn on Enable HDR too, or leave Windows HDR on.",
-                "Auto HDR shows an SDR DirectX 11 or 12 game in HDR. This writes Auto HDR on in the game's own entry under Settings > System > Display > Graphics, the same per-game setting Windows keeps, and puts it back when the game exits. It only shows anything while Windows' HDR is on and the global Auto HDR switch is on (Settings > System > Display > HDR). Some games look worse with it: a HUD that blows out, whites that clip. That is why it is opt-in, and why each game can turn it on or off for itself in Edit Game.",
                 "profiles/auto_hdr",
                 () => config.AutoHdrEnabled,
                 v => { config.AutoHdrEnabled = v; Save(); },
                 isOptIn: true),
             new("Do Not Disturb While Playing",
                 "Silences Windows toast notifications for the length of the session, then puts the switch back the way it was.",
-                "Windows 11 only auto-enables Do Not Disturb for games it detects as fullscreen; a borderless title still gets Teams/Discord/Update toasts popping over it. This flips the notification centre's global toast switch (the same value its own Do Not Disturb toggle writes) when the game starts and restores your prior setting on exit - a user who already had notifications off stays off. Opt-in because some people are waiting on a message mid-game.",
                 "profiles/do_not_disturb",
                 () => config.DoNotDisturbEnabled,
                 v => { config.DoNotDisturbEnabled = v; Save(); },
                 isOptIn: true),
             new("Unmute Speakers While Playing",
                 "Unmutes your current playback device when the game starts, and puts the mute back the way it was on exit.",
-                "Starting a game into silence because the speakers were muted from earlier is a two-minute detour through the volume flyout - and on a machine that boots muted, every time. This clears the mute flag on whichever playback device Windows currently treats as the default, using the same Core Audio call the volume flyout's own speaker button makes, so it follows a switch to a headset without any per-device setup. Volume level is left exactly where you had it: this only lifts the mute, so a device sitting at 5% still plays at 5%. If the device was not muted at the start of the session, nothing is recorded and nothing is restored. If it was, the mute goes back on when the game exits - TrayTrigger puts what it changes back. Opt-in because sound off is often deliberate.",
                 "profiles/unmute_audio",
                 () => config.UnmuteAudioEnabled,
                 v => { config.UnmuteAudioEnabled = v; Save(); },
                 isOptIn: true),
             new("Frame Cap Just Under Your Refresh Rate",
                 "Caps the frame rate a little under the primary display's refresh rate while the game runs - 138 fps at 144 Hz, 224 at 240 Hz - for a G-SYNC or FreeSync monitor.",
-                "Variable refresh only works while the frame rate stays under the refresh rate. A game that runs past it falls back to V-Sync, with its added input lag, or to tearing. A cap just underneath keeps every frame inside the variable refresh range, and frame times come out more even as well; testing by Blur Busters and NVIDIA found this the lowest-latency way to run G-SYNC. The cap is NVIDIA's own formula, the one Reflex uses: refresh rate minus refresh rate squared over 3600. It's set with the Control Panel's Max Frame Rate on the Global profile, for the length of the session. A Max Frame Rate you set yourself is left alone, and a game with its own cap can still set a lower one. Opt-in because on a screen without variable refresh a cap below the refresh rate judders, and because some competitive players would rather have every frame.",
                 "profiles/frame_cap",
                 () => config.FrameCapEnabled,
                 v => { config.FrameCapEnabled = v; Save(); },
@@ -997,28 +948,24 @@ public class SystemViewModel : StatusPageViewModel
         return new ObservableCollection<ProfileTweakToggleViewModel>
         {
             new("System Responsiveness",
-                "Reduces the CPU reserve for lower-priority MMCSS tasks to the supported minimum, leaving a little more CPU time for the game.",
-                "Windows reserves 20% of CPU resources for low-priority background tasks by default. Microsoft's MMCSS documentation clamps any value below 10 back up to 20, so 10 is the lowest reserve Windows actually honors - it leaves more scheduling headroom for latency-sensitive foreground workloads like games.",
+                "Lowers the share of CPU time Windows keeps back for background work from 20% to 10%, the least it allows, leaving a little more for the game.",
                 "profiles/system_responsiveness",
                 () => config.SystemResponsivenessEnabled,
                 v => { config.SystemResponsivenessEnabled = v; Save(); },
                 requiresAdmin: true),
             new("MMCSS \"Games\" Task Priority",
-                "Raises the Multimedia Class Scheduler's built-in \"Games\" task from its Medium default to High. Scheduling tuning, not an FPS boost.",
-                "Officially documented by Microsoft, MMCSS grants time-sensitive threads registered under the \"Games\" task category prioritized CPU access - the same mechanism game engines request via AvSetMmThreadCharacteristics. Windows ships this task at Scheduling Category=Medium by default; raising it to High uses the same sanctioned mechanism with more headroom. This is scheduling tuning, not a guaranteed FPS boost - the effect depends on what else is contending for the CPU. (Other fields some optimizer tools also touch here, like SFIO Priority, are documented by Microsoft as not used, so this tweak leaves them alone.)",
+                "Raises the priority Windows gives to threads a game registers as \"Games\" work, from Medium to High. It helps when other programs want the CPU; it isn't a frame rate boost.",
                 "profiles/mmcss_games_priority",
                 () => config.MmcssGamesPriorityEnabled,
                 v => { config.MmcssGamesPriorityEnabled = v; Save(); },
                 requiresAdmin: true),
             new("Above Normal Process Priority",
                 "Raises the game's own process to Above Normal CPU scheduling priority for the duration of the session. Can reduce the worst stutters caused by background programs.",
-                "A real Windows scheduling class (SetPriorityClass), not a registry trick. Community benchmarking consistently finds Above Normal reduces worst-case frame-time stutters with low risk, while pushing further to High priority shows only marginal extra gain and a real risk of starving audio/input threads. Effect varies by game and is not guaranteed. Applied as soon as TrayTrigger finds the game's process - for Steam games too, once Steam reports the game running and its process is found under the install folder.",
                 "profiles/above_normal_priority",
                 () => config.AboveNormalPriorityEnabled,
                 v => { config.AboveNormalPriorityEnabled = v; Save(); }),
             new("Windows Defender Exclusion for Game Files",
                 "Excludes the game's executable from Microsoft Defender real-time scanning while it's running.",
-                "Real, Microsoft-supported mechanism (Add-MpPreference), not a workaround - and it measurably reduces CPU/I-O hitches during shader compilation and asset streaming on some games. This is a genuine security tradeoff, not just a performance one: it narrows antivirus coverage for that specific file while the profile is active. Defaults off even under Aggressive for that reason - only enable it if you understand and accept the tradeoff. Only applies when TrayTrigger knows the game's real executable path (not Steam launches). If the path was already excluded before this ran, that exclusion is left alone on restore.",
                 "profiles/defender_exclusion",
                 () => config.DefenderExclusionEnabled,
                 v => { config.DefenderExclusionEnabled = v; Save(); },
@@ -1027,14 +974,12 @@ public class SystemViewModel : StatusPageViewModel
                 note: "Expect a User Account Control prompt when the game starts and again when it exits."),
             new("0.5 ms Timer Resolution Request",
                 "Holds a high-resolution system timer request (NtSetTimerResolution, 0.5 ms) while the game runs, released when the last session ends. Can smooth frame pacing in some games.",
-                "What TimerTool and ISLC do: a finer scheduler tick means Sleep()/timer waits inside the game and its driver stack wake on time instead of up to 15.6 ms late, which shows up as smoother frame pacing in engines that don't request a fine timer themselves. On Windows 10 2004+ and Windows 11 timer resolution is per-process, so this request only reaches the game when the permanent \"System Timer Resolution\" tweak (GlobalTimerResolutionRequests) is on - turn that on under Performance Tweaks first. Costs a little idle power only while a game is running.",
                 "profiles/timer_resolution",
                 () => config.TimerResolutionEnabled,
                 v => { config.TimerResolutionEnabled = v; Save(); },
                 note: "Only reaches the game while the permanent \"System Timer Resolution\" tweak (Performance Tweaks tab) is on - turn that on first, then restart once."),
             new("Resizable BAR for Games NVIDIA Hasn't Decided On",
                 "Turns on NVIDIA's Resizable BAR for the games NVIDIA hasn't tested, while the game runs, which can raise frame rates a few percent. Games NVIDIA approved or rejected keep NVIDIA's choice.",
-                "Resizable BAR lets the CPU reach all of the graphics card's memory at once instead of through a 256 MB window. NVIDIA only switches it on for the games it has tested and approved, about 60 of them, and switches it off for the ones it rejected, such as Final Fantasy XVI, Delta Force and Hogwarts Legacy. Every other game gets nothing, though many of them gain: tested gains run from nothing to around 20% (Gears 5) and 46% (Dead Space), averaging a few percent. This sets it on the Global profile for the length of the session. A game's own NVIDIA profile outranks the Global one, so the approved games stay on and the rejected ones stay off; only the undecided games are affected. Some of those may run worse - lower 1% lows or stutter, more often in older games - which is why it's in Aggressive: if a game runs worse, move it to Optimized in Edit Game. Skipped when Resizable BAR is off in the BIOS (Hardware Specs says), and when you've set it on the Global profile yourself.",
                 "profiles/resizable_bar",
                 () => config.ResizableBarEnabled,
                 v => { config.ResizableBarEnabled = v; Save(); },
@@ -1660,7 +1605,7 @@ public class SystemViewModel : StatusPageViewModel
         ReportTweaksResetSinceApplied();
     }
 
-    // ---- What TrayTrigger applied, for Activity & History ------------------------------------------
+    // --- What TrayTrigger applied, for Activity & History ---
 
     /// <summary>One tweak switched from its row: remembered, and recorded as a change.</summary>
     private void OnTweakToggled(SystemTweakViewModel tweak, bool nowOptimal)

@@ -212,7 +212,7 @@ public class GameEditSectionsTests : IDisposable
     public void ALongProfileSummary_ShowsItsFirstLines_ThenAll() => StaThread.Run(() =>
     {
         IReadOnlyList<ProfileTweakToggleViewModel> tweaks = Enumerable.Range(1, 9)
-            .Select(n => { bool on = true; return new ProfileTweakToggleViewModel($"Tweak {n}", "d", "w", "profiles/x", () => on, v => on = v); })
+            .Select(n => { bool on = true; return new ProfileTweakToggleViewModel($"Tweak {n}", "d", "profiles/x", () => on, v => on = v); })
             .ToList();
         var vm = new GameEditViewModel(new GameEntry { Name = "Hades" }, new[] { "Action" },
             new IconExtractorService(new StorageService(Path.Combine(_root, "roaming"), Path.Combine(_root, "local"))),

@@ -88,7 +88,7 @@ public class RawgService
     /// lower confidence threshold set later still gets to ask again.</summary>
     private static readonly Dictionary<string, double> NoMatchCache = new(StringComparer.OrdinalIgnoreCase);
 
-    // ------------------------------------------------------------------ lookups
+    // --- lookups ---
 
     /// <summary>
     /// Asks RAWG whether <paramref name="apiKey"/> works with a one-result game list. RAWG answers
@@ -253,7 +253,7 @@ public class RawgService
         }
     }
 
-    // ------------------------------------------------------------------ disk cache
+    // --- disk cache ---
 
     /// <summary>Cached details for a RAWG id, from memory or the on-disk cache.</summary>
     public static bool TryGetCached(int rawgId, out RawgGameDetails details)
@@ -363,7 +363,7 @@ public class RawgService
         }
     }
 
-    // ------------------------------------------------------------------ parsing
+    // --- parsing ---
 
     /// <summary>
     /// The search result whose title is most similar to <paramref name="query"/>. RAWG orders

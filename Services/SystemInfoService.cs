@@ -13,9 +13,7 @@ namespace TrayTrigger.Services;
 
 public partial class SystemInfoService
 {
-    // =========================================================================
-    // Win32 Native Structs & Imports
-    // =========================================================================
+    // --- Win32 Native Structs & Imports ---
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MEMORYSTATUSEX
@@ -128,9 +126,7 @@ public partial class SystemInfoService
         }
     }
 
-    // =========================================================================
-    // Public API
-    // =========================================================================
+    // --- Public API ---
 
     /// <summary>
     /// Gathers all system hardware metrics asynchronously on a background worker.
@@ -170,9 +166,7 @@ public partial class SystemInfoService
         return (cpuUsage, ram);
     }
 
-    // =========================================================================
-    // CPU Detection
-    // =========================================================================
+    // --- CPU Detection ---
 
     private CpuHardwareInfo GetCpuInfo()
     {
@@ -280,9 +274,7 @@ public partial class SystemInfoService
         }
     }
 
-    // =========================================================================
-    // GPU Detection
-    // =========================================================================
+    // --- GPU Detection ---
 
     /// <summary>
     /// GPU model, driver version and VRAM straight from the display-class registry keys - no WMI,
@@ -374,9 +366,7 @@ public partial class SystemInfoService
         return list.OrderByDescending(g => g.IsDedicated).ThenByDescending(g => g.VramGigabytes).ToList();
     }
 
-    // =========================================================================
-    // RAM Detection
-    // =========================================================================
+    // --- RAM Detection ---
 
     private RamHardwareInfo GetRamInfo()
     {
@@ -456,9 +446,7 @@ public partial class SystemInfoService
         }
     }
 
-    // =========================================================================
-    // Display & Refresh Rate Detection
-    // =========================================================================
+    // --- Display & Refresh Rate Detection ---
 
     private List<DisplayHardwareInfo> GetDisplays()
     {
@@ -530,9 +518,7 @@ public partial class SystemInfoService
         return list;
     }
 
-    // =========================================================================
-    // Drive & Storage Detection
-    // =========================================================================
+    // --- Drive & Storage Detection ---
 
     private List<DriveStorageInfo> GetDrives()
     {
@@ -666,9 +652,7 @@ public partial class SystemInfoService
         return result;
     }
 
-    // =========================================================================
-    // Operating System Info
-    // =========================================================================
+    // --- Operating System Info ---
 
     private OsEnvironmentInfo GetOsInfo()
     {
@@ -690,7 +674,6 @@ public partial class SystemInfoService
                 }
             }
 
-            // Power plan
             info.ActivePowerPlan = GetActivePowerPlanName();
 
             // System uptime - no WMI needed, TickCount64 is milliseconds since boot.
@@ -791,9 +774,7 @@ public partial class SystemInfoService
         return "Balanced";
     }
 
-    // =========================================================================
-    // Battery / Power State
-    // =========================================================================
+    // --- Battery / Power State ---
 
     /// <summary>Cheap "is this a laptop" check for copy that should warn about battery/thermal cost.</summary>
     public static bool HasBattery()
@@ -850,9 +831,7 @@ public partial class SystemInfoService
         return info;
     }
 
-    // =========================================================================
-    // Network Telemetry
-    // =========================================================================
+    // --- Network Telemetry ---
 
     private NetworkTelemetryInfo GetNetworkInfo()
     {

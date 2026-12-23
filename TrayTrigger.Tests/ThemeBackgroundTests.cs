@@ -43,7 +43,7 @@ public class ThemeBackgroundTests : IDisposable
         return dir;
     }
 
-    // ---- Reading a background block ------------------------------------------------------------------
+    // --- Reading a background block ---
 
     [Fact]
     public void ABackgroundBlock_IsRead_AndStrengthIsKeptBetweenZeroAndOne()
@@ -159,7 +159,7 @@ public class ThemeBackgroundTests : IDisposable
     public void ATheme_WithNoBackgroundBlock_SaysNothing() =>
         Assert.Null(ThemeFileReader.Parse("{}", "t", ThemeOrigin.User).Theme!.Background);
 
-    // ---- Which picture a theme shows -------------------------------------------------------------------
+    // --- Which picture a theme shows ---
 
     [Theory]
     [InlineData("Dark", "dark.jpg")]
@@ -201,7 +201,7 @@ public class ThemeBackgroundTests : IDisposable
         Assert.Equal(0.6, resolved.Strength);
     }
 
-    // ---- Loading a picture --------------------------------------------------------------------------------
+    // --- Loading a picture ---
 
     [Fact]
     public void EveryBuiltInThemesPicture_IsInTheApp_AndDecodesToAFrozenImageWithinTheBudget()
@@ -325,7 +325,7 @@ public class ThemeBackgroundTests : IDisposable
         Assert.Contains("megapixels", problem);
     }
 
-    // ---- Names, typos and exports -------------------------------------------------------------------------
+    // --- Names, typos and exports ---
 
     [Fact]
     public void AUserTheme_IsKnownByItsFileName_NotByTheNameInsideIt()
@@ -373,7 +373,7 @@ public class ThemeBackgroundTests : IDisposable
         Assert.Equal(2, theme.Warnings!.Count);
     }
 
-    // ---- On screen and in a file ------------------------------------------------------------------------------
+    // --- On screen and in a file ---
 
     [Fact]
     public void ThePictureOnScreen_IsHeldForTheWindow_AndTintIsWhatIsLeftOfStrength()

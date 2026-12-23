@@ -4,7 +4,7 @@ Windows keeps time with a system timer that ticks, by default, every 15.6 millis
 
 ## What it changes
 
-Restores the older behaviour where any process asking for a high-resolution system timer raises it for the whole system, instead of only for itself.
+Restores the older behavior where any process asking for a high-resolution system timer raises it for the whole system, instead of only for itself.
 
 ## Why it helps
 

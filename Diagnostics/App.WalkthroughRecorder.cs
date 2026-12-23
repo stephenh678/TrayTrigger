@@ -113,7 +113,7 @@ public partial class App
             }
         }
 
-        // ---- The scenes ----
+        // --- The scenes ---
 
         /// <summary>Fullscreen mode: along the strip and on to the Apps tab; then Game Details sliding in and its Media tab.</summary>
         private async Task Couch()
@@ -488,7 +488,7 @@ public partial class App
             await Hold(1.6);
         }
 
-        // ---- The page's pictures ----
+        // --- The page's pictures ---
 
         /// <summary>The Stutter Check card with a sample result. On its own as "checks": it needs no library.</summary>
         private async Task CheckStill()
@@ -691,7 +691,7 @@ public partial class App
             return false;
         }
 
-        // ---- Driving the app ----
+        // --- Driving the app ---
 
         private async Task Page(NavSection page, double zoom)
         {
@@ -784,7 +784,7 @@ public partial class App
             over.Top = _window.Top + (_window.ActualHeight - over.ActualHeight) / 2;
         }
 
-        // ---- Filming ----
+        // --- Filming ---
 
         private void StartClip(string name)
         {

@@ -193,7 +193,7 @@ public sealed class PlayStatsViewModel : ViewModelBase
         Refresh();
     }
 
-    // ---- Games: the filter at the top right, a poster or a legend name. Kept across ranges and periods ("Elden Ring in
+    // --- Games: the filter at the top right, a poster or a legend name. Kept across ranges and periods ("Elden Ring in ---
     // October" is a few clicks); leaving the page goes back to all games.
 
     /// <summary>The filter flyout's games; ticking some narrows the page to them.</summary>
@@ -259,7 +259,7 @@ public sealed class PlayStatsViewModel : ViewModelBase
         });
     }
 
-    // ---- What the page shows
+    // --- What the page shows ---
 
     public bool HasAnySessions { get; private set; }
     /// <summary>Whether a session is recorded, read now rather than at the last <see cref="Refresh"/>.</summary>

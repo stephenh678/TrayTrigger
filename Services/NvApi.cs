@@ -147,7 +147,7 @@ public static unsafe partial class NvApi
         return $"NVAPI status {status}";
     }
 
-    // ---- DRS structures -------------------------------------------------------------------
+    // --- DRS structures ---
     // Layout must match nvapi.h exactly. Rather than hard-coding NVIDIA's version constants, each
     // is computed the way the MAKE_NVAPI_VERSION macro does - sizeof(struct) | (ver << 16) - so a
     // layout mistake here cannot silently hand the driver a plausible-looking version number.
@@ -385,7 +385,7 @@ public static unsafe partial class NvApi
             (SettingOrigin)Math.Min(s->SettingLocation, 3u),
             s->IsCurrentPredefined != 0);
 
-        // ---- Writes ------------------------------------------------------------------------
+        // --- Writes ---
         // Nothing below reaches disk until Save(). Callers must have captured the previous value
         // and origin first; this type enforces nothing about that, DlssOverrideService does.
 

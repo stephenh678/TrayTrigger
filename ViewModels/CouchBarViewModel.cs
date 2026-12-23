@@ -227,7 +227,7 @@ public sealed class CouchBarViewModel : ViewModelBase
     internal static CouchHintItem ToItem(CouchHint hint) =>
         new(hint.Glyphs, hint.Label, hint.Shape == CouchGlyphShape.Round, BrushOf(hint.Fill), BrushOf(hint.Ink));
 
-    // ------------------------------------------------------------------ Power
+    // --- Power ---
 
     public ICommand SleepCommand { get; }
     public ICommand RestartCommand { get; }

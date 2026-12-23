@@ -10,12 +10,12 @@ Raises the Multimedia Class Scheduler's built-in "Games" task from its default M
 
 - **What you'd notice:** usually little. Games that register with Windows' multimedia scheduler get their important threads run sooner when other programs want the CPU; it isn't a frame rate boost.
 - Game engines can register their time-critical threads with MMCSS under the Games category. Windows then gives those threads priority CPU access.
-- Raising the category from Medium to High is the same sanctioned mechanism with more headroom. It is scheduling tuning, not a frame-rate boost, and the effect depends on what else is contending for the CPU.
+- Raising the category from Medium to High is the same sanctioned mechanism with more headroom. The effect depends on what else is contending for the CPU.
 
 ## Trade-offs
 
 - Only engines that use the MMCSS Games task benefit. Many do, but not all.
-- Other values under the same key, such as SFIO Priority, are documented by Microsoft as unused. TrayTrigger leaves them alone even though many optimiser tools change them.
+- Other values under the same key, such as SFIO Priority, are documented by Microsoft as unused. TrayTrigger leaves them alone even though many optimizer tools change them.
 
 > Requires administrator rights the first time it is applied. Aggressive tier only.
 

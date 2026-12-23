@@ -41,7 +41,7 @@ public partial class SteamSearchService
         "soundtrack", "ost", "demo", "teaser", "prologue", "artbook",
         "trailer", "dlc", "expansion", "skin pack", "dedicated server", "server",
         // A VR edition is a separate product, not a way of spelling the flat one: matching
-        // 'Steam Deck' to 'Steam Deck VR' is how Dylan's library ended up pointing at RAWG's
+        // 'Steam Deck' to 'Steam Deck VR' pointed a game at RAWG's
         // 'Steam Deck VR'. Only ever counts against a candidate the query did not ask for, so a
         // user whose own folder says VR is unaffected.
         "vr"
@@ -350,7 +350,7 @@ public partial class SteamSearchService
     }
 
     /// <summary>
-    /// Calculates robust similarity between a query/local name and candidate title (0.0 to 1.0).
+    /// How alike a query or local name and a candidate title are, from 0.0 to 1.0.
     /// Combines word-token overlap with normalized edit distance.
     /// </summary>
     public static double CalculateSimilarity(string query, string candidateTitle)
@@ -380,7 +380,7 @@ public partial class SteamSearchService
         }
 
         // Same letters, different spacing: a folder called 'BALLxPIT' is 'BALL x PIT', but as
-        // one token against three it scored 0.28 - so Dylan's library took the exe-stem guess
+        // one token against three it scored 0.28 - so the exe-stem guess was taken
         // 'Balls' -> 'Tiny Balls' (0.73) instead.
         if (compactQuery.Equals(compactCand, StringComparison.OrdinalIgnoreCase))
             return 1.0;
@@ -506,7 +506,7 @@ public partial class SteamSearchService
         s = Regex.Replace(s, @"\bii\b", "2");
         s = Regex.Replace(s, @"\bix\b", "9");
         // Single "i" and "x" are ambiguous (word "I", franchise letter "X") and are
-        // deliberately left unconverted; see M-19.
+        // deliberately left unconverted.
 
         // Remove punctuation
         s = s.Replace(':', ' ').Replace('-', ' ').Replace('_', ' ')

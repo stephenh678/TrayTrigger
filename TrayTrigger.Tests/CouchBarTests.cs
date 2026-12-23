@@ -12,7 +12,7 @@ public class CouchBarTests
 {
     private static string[] Labels(IEnumerable<CouchHint> hints) => hints.Select(h => h.Label).ToArray();
 
-    // ---- The hints ----------------------------------------------------------------------------------
+    // --- The hints ---
 
     [Fact]
     public void AController_OnTheGames_ShowsTabsSearchPlayDetailsTheGameMenu_AndHowToLeave() =>
@@ -140,14 +140,14 @@ public class CouchBarTests
     [Fact]
     public void EveryBrushAHintNames_IsInTheColorsFile()
     {
-        var colors = File.ReadAllText(Path.Combine(RepoRoot(), "Resources", "Colors.xaml"));
+        var colors = File.ReadAllText(Path.Combine(SourceTree.Root, "Resources", "Colors.xaml"));
         var keys = new[] { PadKind.Xbox, PadKind.PlayStation }
             .SelectMany(k => CouchHints.Legend(k).Concat(CouchHints.For(CouchInput.Controller, k, CouchContext.Games)))
             .SelectMany(h => new[] { h.Fill, h.Ink }).OfType<string>().Distinct();
         Assert.All(keys, k => Assert.Contains($"x:Key=\"{k}\"", colors));
     }
 
-    // ---- What was used last -------------------------------------------------------------------------
+    // --- What was used last ---
 
     [Theory]
     [InlineData(System.Windows.Input.Key.A, true)]
@@ -204,7 +204,7 @@ public class CouchBarTests
         Assert.False(bar.ShowShoulders);
     }
 
-    // ---- Power ---------------------------------------------------------------------------------------
+    // --- Power ---
 
     [Theory]
     [InlineData(false)]
@@ -244,7 +244,7 @@ public class CouchBarTests
         finally { PowerActions.Run = before; }
     }
 
-    // ---- Which controller -----------------------------------------------------------------------------
+    // --- Which controller ---
 
     [Fact]
     public void APress_SaysWhichControllerItCameFrom()
@@ -264,14 +264,7 @@ public class CouchBarTests
         Assert.Equal([PadKind.PlayStation, PadKind.Xbox], used);
     }
 
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
-    }
-
-    // ---- The hover look under a resting pointer -------------------------------------------------------
+    // --- The hover look under a resting pointer ---
 
     [Fact]
     public void AfterAControllerPressOrAKey_ACardUnderThePointer_DoesNotLookPointedAt()

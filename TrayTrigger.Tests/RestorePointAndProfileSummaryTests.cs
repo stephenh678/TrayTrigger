@@ -6,7 +6,7 @@ using TrayTrigger.ViewModels;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// UX-07: the status line after Apply Performance Preset / Put Back Preset says what
+/// The status line after Apply Performance Preset / Put Back Preset says what
 /// happened to the restore point, the per-row button says Put Back, and Edit Game lists
 /// what the chosen profile tier will change for the game.
 /// </summary>
@@ -33,7 +33,7 @@ public class RestorePointAndProfileSummaryTests : IDisposable
     private static ProfileTweakToggleViewModel Toggle(string name, bool enabled, bool admin = false, bool optIn = false)
     {
         bool value = enabled;
-        return new ProfileTweakToggleViewModel(name, "d", "w", "profiles/x", () => value, v => value = v, isOptIn: optIn, requiresAdmin: admin);
+        return new ProfileTweakToggleViewModel(name, "d", "profiles/x", () => value, v => value = v, isOptIn: optIn, requiresAdmin: admin);
     }
 
     [Fact]

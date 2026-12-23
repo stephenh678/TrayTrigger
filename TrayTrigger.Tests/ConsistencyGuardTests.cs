@@ -61,7 +61,7 @@ public class ConsistencyGuardTests
 
     /// <summary>
     /// A Help link names what it opens ("How Tools work", "About HDR", "Getting the free keys"), never a bare "Learn more".
-    /// The owner's exception: each tweak and profile row's own "Learn more" on System, at the end of the row's description.
+    /// The one exception: each tweak and profile row's own "Learn more" on System, at the end of the row's description.
     /// </summary>
     [Fact]
     public void HelpLinks_NameTheirTopic()

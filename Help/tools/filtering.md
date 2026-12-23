@@ -12,7 +12,7 @@ The filter button sits beside the sort box on the Tools page, under the same fil
 
 The flyout is in groups, each under a small blue heading.
 
-**Kind** - Program, Script, Store app. Only the kinds you actually have are listed, and the group is left out while every tool is the same kind.
+**Kind** - Program, Script, Store app. Only the kinds you have are listed, and the group is left out while every tool is the same kind.
 
 **TrayTrigger settings** - what TrayTrigger has been told to do for a tool.
 - Favorite - the same set as the Favorites tab, here so you can combine it with the others.

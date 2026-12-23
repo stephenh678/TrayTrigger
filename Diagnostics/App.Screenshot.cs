@@ -67,7 +67,7 @@ public partial class App
         return false;
     }
 
-    // ------------------------------------------------------------------ capture
+    // --- capture ---
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);

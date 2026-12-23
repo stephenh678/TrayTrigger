@@ -44,7 +44,7 @@ public class TrayPromotionService
                     // A different TrayTrigger install (e.g. portable copy vs. installed copy) is
                     // still live if its executable still exists on disk; only remove entries whose
                     // target is actually gone, so live installs don't repeatedly delete each other's
-                    // "always show" promotion. See M-21.
+                    // "always show" promotion.
                     bool targetStillExists = !string.IsNullOrEmpty(storedPath) && File.Exists(storedPath);
 
                     if (!isCurrent && !targetStillExists)
@@ -168,7 +168,7 @@ public class TrayPromotionService
                 {
                     statusMessage = enable
                         ? "Windows already keeps the icon on the taskbar. If it's still in the overflow, drag it onto the taskbar once."
-                        : "Windows already leaves the icon to its default overflow behaviour.";
+                        : "Windows already leaves the icon to its default overflow behavior.";
                     return Outcome.Unchanged;
                 }
 
@@ -177,7 +177,7 @@ public class TrayPromotionService
 
             statusMessage = enable
                 ? "Applied. The icon was re-added so Windows picks the change up; if it's still in the overflow, drag it onto the taskbar once."
-                : "Applied. The icon follows Windows' default overflow behaviour again.";
+                : "Applied. The icon follows Windows' default overflow behavior again.";
             try { PromotionApplied?.Invoke(); }
             catch (Exception ex) { LoggingService.Verbose("TrayPromotion", $"PromotionApplied handler failed: {ex.Message}"); }
             return Outcome.Applied;

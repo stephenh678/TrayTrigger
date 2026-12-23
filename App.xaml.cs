@@ -696,7 +696,7 @@ public partial class App : Application
 
         // Initialize ViewModel & MainWindow
         Log("Initializing ViewModel...");
-        // Counts real sessions only, for the status bar's hotkey hint (UX-14e); saved with the
+        // Counts real sessions only, for the status bar's hotkey hint; saved with the
         // rest of the settings on exit.
         if (!isScreenshot) startupSettings.SessionsStarted++;
         // One-time changes this release makes to an existing settings file. Not for a capture run,
@@ -955,7 +955,7 @@ public partial class App : Application
         ShowMainWindow();
         LoggingService.Info("App", "Game ended: the full-screen Library is brought to the front");
         // Putting the game's settings back closes its launcher and tools over the next few seconds, and the launch
-        // notice shows and closes; each window that closes hands the front to another one (a console, Claude, Explorer),
+        // notice shows and closes; each window that closes hands the front to another one (a console, Explorer),
         // with the taskbar over the Library. So for 15 seconds, whenever the Library itself isn't in front, it is brought
         // back, past Windows' focus lock. Not over Game Details or a prompt of TrayTrigger's own; the launch notice,
         // though one of its windows, doesn't count (it was taken as "TrayTrigger is in front" and the Library lost out).

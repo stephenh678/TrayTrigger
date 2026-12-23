@@ -1176,7 +1176,7 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.Equal(1, _store.Deletes);
     }
 
-    // ---- Optimized: NVIDIA settings on the Global profile, and power throttling ----------------
+    // --- Optimized: NVIDIA settings on the Global profile, and power throttling ---
 
     private const uint PowerMode = PerformanceProfileService.NvPowerModeSettingId;
     private const uint FrameCap = PerformanceProfileService.NvFrameCapSettingId;
@@ -1397,7 +1397,7 @@ public class PerformanceProfileServiceTests : IDisposable
         Assert.Equal(PowerMode, Assert.Single(snapshot.NvidiaSettings).SettingId);
     }
 
-    // ---- Aggressive: Resizable BAR for the games NVIDIA hasn't decided on -------------------------
+    // --- Aggressive: Resizable BAR for the games NVIDIA hasn't decided on ---
 
     private const uint Rebar = PerformanceProfileService.NvResizableBarSettingId;
 

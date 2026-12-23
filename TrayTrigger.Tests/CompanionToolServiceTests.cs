@@ -248,7 +248,7 @@ public class CompanionToolServiceTests : IDisposable
         Assert.Equal(["MSI Afterburner", "SimHub", null], _announced);
     }
 
-    // ------------------------------------------------------------------ waiting before the game
+    // --- waiting before the game ---
 
     private ToolEntry AddWaiting(string name, int seconds)
     {
@@ -375,7 +375,7 @@ public class CompanionToolServiceTests : IDisposable
     public void ArgumentsOf_IsWhatFollowsTheProgram(string commandLine, string expected) =>
         Assert.Equal(expected, ProcessPathResolver.ArgumentsOf(commandLine));
 
-    // ------------------------------------------------------------------ closing after the last game
+    // --- closing after the last game ---
 
     [Fact]
     public void AfterTheLastGame_EndsTheCopyItStarted()

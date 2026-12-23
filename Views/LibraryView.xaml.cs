@@ -455,7 +455,7 @@ public partial class LibraryView : UserControl
         else FullScreenSearchButton.Focus();
     }
 
-    // ---- The Showcase view ----
+    // --- The Showcase view ---
 
     /// <summary>A tile of the Showcase strip (a game, or Fullscreen mode's "Show as grid"), scrolled to and made first when it is off screen.</summary>
     private Border? ShowcaseTileAt(int index)

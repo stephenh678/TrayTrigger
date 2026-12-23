@@ -8,7 +8,7 @@ namespace TrayTrigger.Converters;
 /// <summary>
 /// Whether a horizontally scrolling strip has more to show past one edge: values[0] is the
 /// ScrollViewer's HorizontalOffset, values[1] its ScrollableWidth, and the parameter "Left" or
-/// "Right" picks the edge. Drives the chevrons of the EdgeChevronScrollViewer style (UX-14f).
+/// "Right" picks the edge. Drives the chevrons of the EdgeChevronScrollViewer style.
 /// </summary>
 public sealed class ScrollEdgeConverter : IMultiValueConverter
 {

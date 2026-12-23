@@ -131,9 +131,7 @@
                         views:CardSearch.GoTo="{Binding GoToAboutTabCommand}"
                         views:CardSearch.Scope="{Binding CurrentAboutSection}">
 
-                <!-- ============================================== -->
-                <!-- CATEGORY 1: APPLICATION OVERVIEW               -->
-                <!-- ============================================== -->
+                <!-- CATEGORY 1: APPLICATION OVERVIEW -->
                 <!-- Who TrayTrigger is, then this install. The key features have their own tab below. -->
                 <views:SpecGridPanel Visibility="{Binding ShowAboutOverviewSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                                      views:CardSearch.Tab="{x:Static vm:AboutSubSection.Overview}" views:CardSearch.TabLabel="Overview">
@@ -293,9 +291,7 @@
 
                 </views:SpecGridPanel>
 
-                <!-- ============================================== -->
-                <!-- CATEGORY 2: KEY FEATURES                       -->
-                <!-- ============================================== -->
+                <!-- CATEGORY 2: KEY FEATURES -->
                 <!-- What is new in this version, then every feature in three groups of six (even, so none ends with a hole).
                      Each group is a card (the first child) with its tiles on it (FeatureGroupPanel); the tiles are the section's own
                      children, so the search finds each by name. The New in group is left out of the search: its features have
@@ -494,9 +490,7 @@
                                        More="Library, settings, tools, scripts, themes and artwork in one .zip, for a new PC or to undo a mistake."/>
                 </views:FeatureGroupPanel>
 
-                <!-- ============================================== -->
-                <!-- CATEGORY 3: HELP & FEEDBACK                   -->
-                <!-- ============================================== -->
+                <!-- CATEGORY 3: HELP & FEEDBACK -->
                 <!-- Each card opens with its heading band; its buttons sit on a row below, not in the band. -->
                 <StackPanel Visibility="{Binding ShowAboutFeedbackSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:AboutSubSection.Feedback}" views:CardSearch.TabLabel="Feedback">
@@ -574,9 +568,7 @@
                     </Border>
                 </StackPanel>
 
-                <!-- ============================================== -->
-                <!-- CATEGORY 4: HELP TOPICS                        -->
-                <!-- ============================================== -->
+                <!-- CATEGORY 4: HELP TOPICS -->
                 <StackPanel Visibility="{Binding ShowAboutHelpTopicsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:AboutSubSection.HelpTopics}" views:CardSearch.TabLabel="Help Topics">
 

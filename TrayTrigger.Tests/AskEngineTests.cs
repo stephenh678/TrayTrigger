@@ -593,9 +593,7 @@ public class AskEngineTests
     [Fact]
     public void NoReply_AsksYouToTypeWhatAButtonDoes()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Services", "Ask"), "*.cs"))
+        foreach (string file in Directory.GetFiles(Path.Combine(SourceTree.Root, "Services", "Ask"), "*.cs"))
             foreach (string line in File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)))
                 if (System.Text.RegularExpressions.Regex.IsMatch(line, "[Ss]ay “|[Tt]o change it"))
                     Assert.True(line.Contains("name", StringComparison.Ordinal), $"{Path.GetFileName(file)}: {line.Trim()}");
@@ -619,9 +617,7 @@ public class AskEngineTests
         }
         Assert.DoesNotContain(host.Done, d => d.StartsWith("help:", StringComparison.Ordinal));
 
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Services", "Ask"), "AskCatalogue*.cs"))
+        foreach (string file in Directory.GetFiles(Path.Combine(SourceTree.Root, "Services", "Ask"), "AskCatalogue*.cs"))
         {
             string code = string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
             int reads = System.Text.RegularExpressions.Regex.Matches(code, "\"Read in Help\"").Count;
@@ -1317,7 +1313,7 @@ public class AskEngineTests
         Assert.Equal("Hades II is published by Example Publishing", top.Title);
     }
 
-    // ---- what is said, not commanded, never changes anything on Enter ----
+    // --- what is said, not commanded, never changes anything on Enter ---
 
     [Theory]
     [InlineData("no controller ")]

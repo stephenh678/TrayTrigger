@@ -15,17 +15,6 @@ namespace TrayTrigger.Tests;
 /// </summary>
 public class LoggingConventionTests
 {
-    private static string RepoRoot
-    {
-        get
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj")))
-                dir = dir.Parent;
-            return dir?.FullName ?? throw new InvalidOperationException("TrayTrigger.csproj not found above " + AppContext.BaseDirectory);
-        }
-    }
-
     /// <summary>
     /// The two helpers the rules lean on write what they claim to, and only with verbose logging
     /// on. Reads the shared test log rather than redirecting it: other tests are writing to it at
@@ -67,7 +56,7 @@ public class LoggingConventionTests
 
     private static IEnumerable<string> SourceFiles()
     {
-        string root = RepoRoot;
+        string root = SourceTree.Root;
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !Path.GetRelativePath(root, f).Split(Path.DirectorySeparatorChar).Any(part => SkippedFolders.Contains(part)));
     }
@@ -87,7 +76,7 @@ public class LoggingConventionTests
     public void EveryCatchBlock_LogsRethrowsUsesTheExceptionOrExplainsItself()
     {
         var offenders = new List<string>();
-        string root = RepoRoot;
+        string root = SourceTree.Root;
 
         foreach (string file in SourceFiles())
         {

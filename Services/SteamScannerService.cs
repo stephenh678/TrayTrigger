@@ -429,7 +429,7 @@ public partial class SteamScannerService
                         {
                             // Only accept files that look like an icon/logo asset; do not fall back
                             // to "any file in this folder", which can pick a multi-megabyte hero
-                            // image (e.g. library_hero.jpg) as the tray icon. See M-23.
+                            // image (e.g. library_hero.jpg) as the tray icon.
                             var subIcons = Directory.GetFiles(appSubdir, "*icon*.*")
                                 .Concat(Directory.GetFiles(appSubdir, "*logo*.*"))
                                 .Concat(Directory.GetFiles(appSubdir, "*.ico"))

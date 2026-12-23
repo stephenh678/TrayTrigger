@@ -116,14 +116,12 @@ public partial class SystemInfoService
         return drives;
     }
 
-    // ---------------------------------------------------------------------------------------------
     // The graphics card games use, and the newest DirectX it runs. DXGI lists the cards (the same
     // interfaces as MatchDxgiAdapters); the one with the most memory of its own is the one games use.
     // Every Windows 10 and 11 PC has DirectX 12 itself; what a game's "DirectX: Version 12" line needs
     // is a card DirectX 12 accepts, at any feature level: a GTX 650 Ti runs DirectX 12 at feature level
     // 11_0. D3D12CreateDevice and D3D11CreateDevice with no device to return only answer whether a card
     // is accepted, so nothing is created.
-    // ---------------------------------------------------------------------------------------------
 
     private sealed record GraphicsCard(string Name, double MemoryGb, int? DirectXMajor, string DirectXLabel);
 

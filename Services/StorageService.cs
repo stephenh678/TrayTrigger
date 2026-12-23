@@ -400,7 +400,7 @@ public class StorageService : IProfileSnapshotStore
         }
     }
 
-    // ------------------------------------------------------------------ tools.json
+    // --- tools.json ---
     // Same durability as games.json: write to .tmp, keep a rolling .bak, fall back to the .bak and
     // keep a copy of an unreadable primary. A separate file, so the game library never holds tools.
 
@@ -635,7 +635,7 @@ public class StorageService : IProfileSnapshotStore
         }
     }
 
-    // --- Pending removal ---------------------------------------------------------------------
+    // --- Pending removal ---
     // Games taken out of the library but still inside their undo window. games.json no longer
     // lists them, and they carry things only they can clean up - cached artwork, and the DLSS
     // ownership records that are the sole means of undoing a driver override. Kept on disk so a
@@ -697,7 +697,7 @@ public class StorageService : IProfileSnapshotStore
         }
     }
 
-    // --- Suspended games -----------------------------------------------------------------------
+    // --- Suspended games ---
     // Every process Suspend has frozen and not yet resumed. Kept on disk so a TrayTrigger that stops
     // while a game is suspended can resume it on its next start - nothing else would.
 
@@ -839,7 +839,6 @@ public class StorageService : IProfileSnapshotStore
         Rawg,
     }
 
-    // ---------------------------------------------------------------------------------
     // Undecryptable keys are preserved, not discarded.
     //
     // DecryptApiKey used to return string.Empty when ProtectedData.Unprotect threw. That empty
@@ -856,7 +855,6 @@ public class StorageService : IProfileSnapshotStore
     //
     // NoteApiKeyEdited clears the slot, so a key the user actually retypes or deliberately
     // clears is never resurrected by this.
-    // ---------------------------------------------------------------------------------
     private readonly Dictionary<ApiKeyField, string> _undecryptableKeys = new();
 
     /// <summary>

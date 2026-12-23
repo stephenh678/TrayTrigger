@@ -218,7 +218,7 @@ public class DriveStorageInfo
     public double UsedGigabytes => Math.Max(0, TotalGigabytes - FreeGigabytes);
     public int UsagePercent => TotalGigabytes > 0 ? (int)Math.Round((UsedGigabytes / TotalGigabytes) * 100) : 0;
     /// <summary>
-    /// Under 20 GB free, or under 10 % free with less than 100 GB: the drive's bar turns the warning colour (UX-14d), and
+    /// Under 20 GB free, or under 10 % free with less than 100 GB: the drive's bar turns the warning colour, and
     /// Gaming Check and Game Details say so. 190 GB free on a 2 TB drive is room enough.
     /// </summary>
     public bool IsNearlyFull => TotalGigabytes > 0

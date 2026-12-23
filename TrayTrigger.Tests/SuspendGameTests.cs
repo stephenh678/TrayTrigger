@@ -70,7 +70,7 @@ public class SuspendGameTests : IDisposable
 
     private static ActiveGameSession Session(string name = "Elden Ring") => new(new GameEntry { Name = name }, LaunchRoute.DirectExe);
 
-    // ------------------------------------------------------------------ playtime and the tray
+    // --- playtime and the tray ---
 
     [Fact]
     public void PlayedTime_LeavesSuspendedTimeOut_TheCurrentSuspensionIncluded()
@@ -122,7 +122,7 @@ public class SuspendGameTests : IDisposable
         Assert.Equal("Suspended: Elden Ring · 1h 15m", App.BuildTrayToolTipText([session], now));
     }
 
-    // ------------------------------------------------------------------ anti-cheat
+    // --- anti-cheat ---
 
     [Theory]
     [InlineData("EasyAntiCheat", null, "Easy Anti-Cheat")]
@@ -178,7 +178,7 @@ public class SuspendGameTests : IDisposable
         Assert.Null(AntiCheatDetector.Find(game, Path.Combine(game, "game.exe"), DateTime.UtcNow, () => []));
     }
 
-    // ------------------------------------------------------------------ the real thing
+    // --- the real thing ---
 
     [Fact]
     public void AProcess_IsFrozen_ThenThawed()

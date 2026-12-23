@@ -49,12 +49,10 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
-        <!-- ============================================================== -->
-        <!-- THE MEDIA TAB'S TILES                                          -->
-        <!-- A trailer's still or a screenshot you can press: no chrome of  -->
-        <!-- its own, the app's focus ring, and the lift the Library's      -->
-        <!-- cards have (each tile names its card "CardBorder").            -->
-        <!-- ============================================================== -->
+        <!-- THE MEDIA TAB'S TILES
+             A trailer's still or a screenshot you can press: no chrome of
+             its own, the app's focus ring, and the lift the Library's
+             cards have (each tile names its card "CardBorder"). -->
         <Style x:Key="MediaTileButton" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -181,12 +179,10 @@
             <RowDefinition Height="Auto"/> <!-- Bottom bar -->
         </Grid.RowDefinitions>
 
-        <!-- ============================================================== -->
-        <!-- 1. HERO: THE GAME'S ART AS THE TOP OF THE PAGE                 -->
+        <!-- 1. HERO: THE GAME'S ART AS THE TOP OF THE PAGE -->
         <!-- The art runs edge to edge behind the name, the figures and the tabs, and fades into the window's own
              background, so it reads as the page's backdrop rather than a box on it. The same on both tabs, so the top
              of the page never moves when you switch. -->
-        <!-- ============================================================== -->
         <!-- The backdrop: rows 0 and 1 (the hero and the tabs), out to the window's edges past the page's margin. -->
         <Grid Grid.Row="0" Grid.RowSpan="2" Margin="-20,-16,-20,0" IsHitTestVisible="False">
             <!-- Until the game's banner is found (or when there is none): its atmosphere, the blurred poster
@@ -383,7 +379,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                 </Button>
-                                <!-- While the game is playing: the card menu's two session actions (UX-14h). -->
+                                <!-- While the game is playing: the card menu's two session actions. -->
                                 <Button AutomationProperties.Name="Close Game" Command="{Binding CloseGameCommand}"
                                         Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVis}}"
                                         Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingHero}" Margin="0,0,10,6" FontSize="{DynamicResource FontSizeBody}"
@@ -448,9 +444,7 @@
             </Grid>
         </Border>
 
-        <!-- ============================================================== -->
-        <!-- 2. TABS                                                        -->
-        <!-- ============================================================== -->
+        <!-- 2. TABS -->
         <!-- The tabs on the left, and on the right the figures TrayTrigger records for the game, their values on the tabs' line. -->
         <Border Grid.Row="1" Margin="0,0,0,14" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1">
             <DockPanel>
@@ -484,9 +478,7 @@
             </DockPanel>
         </Border>
 
-        <!-- ============================================================== -->
-        <!-- 3. THE TAB ON SHOW                                             -->
-        <!-- ============================================================== -->
+        <!-- 3. THE TAB ON SHOW -->
         <Grid Grid.Row="2" Margin="0,0,0,12">
             <!-- OVERVIEW: what is known about the game, and what TrayTrigger does for it -->
             <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
@@ -1260,16 +1252,14 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- SETTINGS: the same cards Edit Properties used to open in a window of its own -->
+            <!-- SETTINGS: the game's editor -->
             <ContentControl Content="{Binding EditViewModel}" IsTabStop="False"
                             Visibility="{Binding IsSettingsTab, Converter={StaticResource BoolToVis}}"/>
         </Grid>
 
-        <!-- ============================================================== -->
         <!-- 4. BOTTOM BAR                                                  -->
         <!-- On Settings the editor's status. Close alone, on every tab: edits in
              Settings are saved when you leave, by the Save / Don't Save / Cancel prompt (GameDetailsDialog.ConfirmLeave). -->
-        <!-- ============================================================== -->
         <DockPanel Grid.Row="3">
             <Button Content="_Close" Click="CloseButton_Click" IsCancel="True" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0"/>
             <Grid>
@@ -1331,14 +1321,12 @@
             </StackPanel>
         </views:FloatingSurface>
 
-        <!-- ============================================================== -->
-        <!-- 5. THE SCREENSHOT VIEWER                                       -->
-        <!-- Over the whole page, edge to edge. The arrows (and the D-pad,   -->
-        <!-- GamepadNavigator.TakesArrows) step through; Esc, B, Close or a  -->
-        <!-- click outside the picture shuts it. Tab stays inside it. Full   -->
-        <!-- Screen, F, View or a double-click fill the screen with it       -->
-        <!-- (GameDetailsDialog.MediaFullScreen.cs), the arrows still step.  -->
-        <!-- ============================================================== -->
+        <!-- 5. THE SCREENSHOT VIEWER
+             Over the whole page, edge to edge. The arrows (and the D-pad,
+             GamepadNavigator.TakesArrows) step through; Esc, B, Close or a
+             click outside the picture shuts it. Tab stays inside it. Full
+             Screen, F, View or a double-click fill the screen with it
+             (GameDetailsDialog.MediaFullScreen.cs), the arrows still step. -->
         <Grid x:Name="ScreenshotViewer" Grid.RowSpan="4" Margin="-20,-16" Background="{DynamicResource BrushScrim}"
               Visibility="{Binding IsViewerOpen, Converter={StaticResource BoolToVis}}"
               KeyboardNavigation.TabNavigation="Cycle" views:GamepadNavigator.TakesArrows="True"
@@ -1384,15 +1372,13 @@
             </StackPanel>
         </Grid>
 
-        <!-- ============================================================== -->
-        <!-- 6. THE TRAILER VIEWER                                          -->
-        <!-- The screenshot viewer's twin: the trailer's own page          -->
-        <!-- (TrailerPage) in WebView2 where the picture would be. WebView2 -->
-        <!-- draws over anything WPF puts on it, so, as in the screenshot   -->
-        <!-- viewer, Close, the arrows and the caption sit around it, never -->
-        <!-- on it. The window makes and disposes the WebView2 itself, so   -->
-        <!-- nothing of it runs unless a trailer is open.                   -->
-        <!-- ============================================================== -->
+        <!-- 6. THE TRAILER VIEWER
+             The screenshot viewer's twin: the trailer's own page
+             (TrailerPage) in WebView2 where the picture would be. WebView2
+             draws over anything WPF puts on it, so, as in the screenshot
+             viewer, Close, the arrows and the caption sit around it, never
+             on it. The window makes and disposes the WebView2 itself, so
+             nothing of it runs unless a trailer is open. -->
         <Grid x:Name="TrailerViewer" Grid.RowSpan="4" Margin="-20,-16" Background="{DynamicResource BrushScrim}"
               Visibility="{Binding IsTrailerViewerOpen, Converter={StaticResource BoolToVis}}"
               KeyboardNavigation.TabNavigation="Cycle" views:GamepadNavigator.TakesArrows="True" views:GamepadNavigator.AcceptPauses="True"

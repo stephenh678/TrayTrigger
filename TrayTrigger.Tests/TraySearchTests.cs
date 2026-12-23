@@ -5,7 +5,7 @@ using TrayTrigger.Services;
 
 namespace TrayTrigger.Tests;
 
-/// <summary>UX-16: which games and tools the tray menu's search box lists, and in what order.</summary>
+/// <summary>Which games and tools the tray menu's search box lists, and in what order.</summary>
 public class TraySearchTests
 {
     private sealed record Item(string Name, string Category);
@@ -46,12 +46,10 @@ public class TraySearchTests
     [Fact]
     public void Filters_UseTheOneMatch()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
         foreach (string file in new[] { "ViewModels/LibraryViewModel.Categories.cs", "Services/ToolCatalog.cs", "ViewModels/ActivityViewModel.cs",
             "ViewModels/CopySettingsViewModel.cs", "ViewModels/ScanForGamesViewModel.cs", "ViewModels/FolderBatchImportViewModel.cs", "ViewModels/FilterFlyoutViewModel.cs" })
         {
-            string code = File.ReadAllText(Path.Combine(dir!.FullName, file));
+            string code = File.ReadAllText(Path.Combine(SourceTree.Root, file));
             Assert.True(code.Contains("TraySearch.HasEveryWord(") || code.Contains("SearchQuery.Parse(") || code.Contains("_searchQuery.Matches("), file);
         }
     }

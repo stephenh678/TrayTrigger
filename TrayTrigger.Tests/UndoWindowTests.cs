@@ -6,7 +6,7 @@ using TrayTrigger.ViewModels;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// UX-11: the undo window is 10 seconds and pauses while the toast is held, and removing a scan
+/// The undo window is 10 seconds and pauses while the toast is held, and removing a scan
 /// location or an ignored game / folder in Settings, or a tool, can be undone the same way.
 /// </summary>
 public class UndoWindowTests : IDisposable

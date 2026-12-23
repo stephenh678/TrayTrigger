@@ -288,9 +288,7 @@ public class AskReplyRulesTests
     [Fact]
     public void ThePanel_DrawsALink_OnlyForHelpOrAWebPage()
     {
-        var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        string code = System.IO.File.ReadAllText(System.IO.Path.Combine(dir!.FullName, "Views", "AskPanel.xaml.cs"));
+        string code = System.IO.File.ReadAllText(System.IO.Path.Combine(SourceTree.Root, "Views", "AskPanel.xaml.cs"));
         // Link( is declared and called once, by LinkBlock; LinkBlock by Pill and for an action whose Link is set.
         Assert.Equal(2, Regex.Matches(code, @"(?<![A-Za-z.])Link\(").Count);
         var blocks = Regex.Matches(code, @"LinkBlock\((?!string)[^\n]*").Select(m => m.Value).ToList();

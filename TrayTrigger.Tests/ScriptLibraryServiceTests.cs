@@ -57,7 +57,7 @@ public class ScriptLibraryServiceTests : IDisposable
         try { Directory.Delete(_base, recursive: true); } catch { }
     }
 
-    // ------------------------------------------------------------------ the bundle
+    // --- the bundle ---
 
     /// <summary>The folder gets the examples and the README; the blank templates stay embedded,
     /// for "New script..." only.</summary>
@@ -194,7 +194,7 @@ public class ScriptLibraryServiceTests : IDisposable
         Assert.Equal("# mine", File.ReadAllText(kept));
     }
 
-    // ------------------------------------------------------------------ examples no longer shipped
+    // --- examples no longer shipped ---
 
     private const string Retired = "Example-SaveBackup.ps1";
 
@@ -408,7 +408,7 @@ public class ScriptLibraryServiceTests : IDisposable
         }
     }
 
-    // ------------------------------------------------------------------ every example
+    // --- every example ---
 
     [Theory]
     [MemberData(nameof(ExampleNames))]
@@ -446,7 +446,7 @@ public class ScriptLibraryServiceTests : IDisposable
          "Start-Process -FilePath $path -WorkingDirectory (Split-Path -Parent $path) -WindowStyle Hidden"),
     };
 
-    // ------------------------------------------------------------------ Quiet Mode
+    // --- Quiet Mode ---
 
     /// <summary>
     /// A program that ignores the request to close (ping has no window to ask) is left running
@@ -553,7 +553,7 @@ public class ScriptLibraryServiceTests : IDisposable
         Assert.DoesNotContain("wuauserv", text);
     }
 
-    // ------------------------------------------------------------------ Companion Apps
+    // --- Companion Apps ---
 
     [Fact]
     public void CompanionApps_LeavesAnAlreadyRunningProgram_OtherwiseStartsItAndClosesItAfter()
@@ -634,7 +634,7 @@ public class ScriptLibraryServiceTests : IDisposable
         }
     }
 
-    // ------------------------------------------------------------------ helpers
+    // --- helpers ---
 
     private GameEntry Game(string scriptArguments = "", string name = "Lib Test Game") => new()
     {

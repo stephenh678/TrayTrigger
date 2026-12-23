@@ -461,7 +461,6 @@ public partial class PerformanceProfileService
     /// <summary>"them" for several things, or one plural on its own ("settings", "notifications"); "it" otherwise.</summary>
     private static string ItOrThem(IReadOnlyList<string> items) => items.Count > 1 || items[0].EndsWith('s') ? "them" : "it";
 
-    // ------------------------------------------------------------------------------------------
     // SESSION LIFECYCLE - the launcher calls these in this exact order:
     //
     //   1. BeginGameSession(game)              PRE-LAUNCH. Runs before the game process exists.
@@ -480,7 +479,6 @@ public partial class PerformanceProfileService
     // ADDING A TWEAK: put it in ApplyPreLaunchTweaks unless it genuinely needs the Process object,
     // in which case it goes in ApplyProcessTweaks. Anything that must be undone needs a snapshot
     // field and a matching Restore* call - see RestoreGlobalTweaks / RestorePerGameTweaks.
-    // ------------------------------------------------------------------------------------------
 
     /// <summary>
     /// PRE-LAUNCH phase. Captures the snapshot and applies every tweak that doesn't need the game

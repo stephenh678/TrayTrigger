@@ -14,7 +14,7 @@ Turns off Windows "Enhance pointer precision", so the cursor moves the same dist
 
 ## Trade-offs
 
-- Some people prefer acceleration on the desktop for reaching across large or multiple monitors. Pick one and stick with it.
+- Some people prefer acceleration on the desktop for reaching across large or multiple monitors.
 - No restart and no administrator rights needed.
 
 ## Details

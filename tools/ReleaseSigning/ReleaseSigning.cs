@@ -42,10 +42,8 @@ static string? Option(string[] args, string name)
     return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
 }
 
-// ---------------------------------------------------------------------------------------------
 // new-keys: a CI key (private half straight into the GitHub Actions secret, through gh's stdin)
 // and a backup key (private half into a file the maintainer stores offline).
-// ---------------------------------------------------------------------------------------------
 static int NewKeys(string[] args)
 {
     string backupFile = Option(args, "--backup-file") ?? throw new ArgumentException("--backup-file <path> is required.");
@@ -83,7 +81,7 @@ static int NewKeys(string[] args)
     Console.WriteLine($"2. The backup private key is in: {backupFile}");
     Console.WriteLine("   Move it somewhere offline (password manager, USB stick). Never commit or upload it.");
     Console.WriteLine();
-    Console.WriteLine("Public keys - these are not secret. Paste everything between the lines back to Claude:");
+    Console.WriteLine("Public keys - these are not secret. They go in ReleaseManifestVerifier.TrustedPublicKeys:");
     Console.WriteLine("----------------------------------------------------------------");
     Console.WriteLine($"CI:     {Convert.ToBase64String(ciKey.ExportSubjectPublicKeyInfo())}");
     Console.WriteLine($"BACKUP: {Convert.ToBase64String(backupKey.ExportSubjectPublicKeyInfo())}");
@@ -91,10 +89,8 @@ static int NewKeys(string[] args)
     return 0;
 }
 
-// ---------------------------------------------------------------------------------------------
 // sign: writes <manifest>.sig. The key comes from the RELEASE_SIGNING_KEY environment variable
 // (the Actions secret), or from --key-file for a release signed by hand with the backup key.
-// ---------------------------------------------------------------------------------------------
 static int Sign(string[] args)
 {
     string manifest = args.ElementAtOrDefault(1) ?? throw new ArgumentException("sign <manifest> is required.");

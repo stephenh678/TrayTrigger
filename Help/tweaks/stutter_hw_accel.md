@@ -15,4 +15,4 @@ A browser or Discord with hardware acceleration on renders through the GPU, and 
 
 ## Details
 
-TrayTrigger reads each browser's Local State file and Discord's settings.json to see whether acceleration is on. It only reads them. Closing the app before you play works too, of course.
+TrayTrigger reads each browser's Local State file and Discord's settings.json to see whether acceleration is on. It only reads them. Closing the app before you play works too.

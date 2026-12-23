@@ -1330,7 +1330,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- The floating selection bar over the Library and Tools grids (UX-06), and its
+        <!-- The floating selection bar over the Library and Tools grids, and its
              compact buttons: icon plus label, ghost until hovered. -->
         <Style x:Key="SelectionBarStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
@@ -1370,7 +1370,7 @@
             <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushAccentText}"/>
         </Style>
 
-        <!-- A horizontal strip that scrolls without a scrollbar (UX-14f): the Library and Tools
+        <!-- A horizontal strip that scrolls without a scrollbar: the Library and Tools
              category tabs. When tabs run past an edge, that edge fades out and shows a chevron;
              pressing it (or holding it) scrolls that way. Keyboard users reach every tab with Tab,
              which scrolls it into view, so the chevrons are not tab stops. The fade matches the
@@ -1511,7 +1511,7 @@
             </Setter>
         </Style>
 
-        <!-- The tray menu's search box (UX-16): no chrome of its own, so the row looks like any
+        <!-- The tray menu's search box: no chrome of its own, so the row looks like any
              other tray row; the caret and the placeholder behind it say it takes typing. -->
         <Style x:Key="TraySearchBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
@@ -1705,7 +1705,7 @@
         </Style>
 
         <!-- A card on a page (Settings, System & Performance, About, Activity & History, Play Stats): one look, one gap
-             between cards. Each page used to keep its own copy of this, and Activity's had a wider gap. -->
+             between cards. -->
         <Style x:Key="PageCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
@@ -1715,7 +1715,7 @@
             <Setter Property="Margin" Value="{StaticResource CardGap}"/>
         </Style>
         <!-- A card inside a dialog (Game Details, Edit Game, Edit Tool, the theme editor): a shade lighter than the
-             dialog, closer together than page cards. Each of them used to write it out. -->
+             dialog, closer together than page cards. -->
         <Style x:Key="DialogCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>

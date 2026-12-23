@@ -54,7 +54,7 @@ public class AppSettings
     /// </summary>
     public bool KeepLaunchersMinimized { get; set; } = true;
     public bool VerboseLoggingEnabled { get; set; } = false;
-    /// <summary>Expanded on a new install, so the page names are visible from the start (UX-14i).
+    /// <summary>Expanded on a new install, so the page names are visible from the start.
     /// Every settings.json since 1.0.0 stores this value, so existing users keep theirs.</summary>
     public bool IsSidebarExpanded { get; set; } = true;
     /// <summary>
@@ -233,7 +233,7 @@ public class AppSettings
     public bool EnableTools { get; set; } = true;
     /// <summary>A "Tools" submenu in the tray menu, after the games. Off by default; only applies while <see cref="EnableTools"/> is on.</summary>
     public bool ShowToolsInTray { get; set; } = false;
-    /// <summary>A search box as the first row of the tray menu (UX-16): type to filter games (and
+    /// <summary>A search box as the first row of the tray menu: type to filter games (and
     /// tools, when they are in the menu) by name or category; Enter launches the first match. On by
     /// default for new installs and existing users alike: a settings.json from before 1.4.6 has no
     /// value for it, so it takes this initializer.</summary>

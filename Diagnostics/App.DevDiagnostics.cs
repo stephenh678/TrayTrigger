@@ -3087,7 +3087,7 @@ public partial class App
                 return;
             }
 
-            // --screenshot-settings-undo <out.png>: the Settings undo toast (UX-11) over the Library &
+            // --screenshot-settings-undo <out.png>: the Settings undo toast over the Library &
             // Art tab, as after removing a scan location. Nothing is removed: the toast is offered
             // with a no-op undo.
             if ((e.Args[i].Equals("--screenshot-settings-undo", StringComparison.OrdinalIgnoreCase) ||

@@ -28,7 +28,6 @@ public class SteamAppDetails
     public string? Website { get; set; }
 
     public int? MetacriticScore { get; set; }
-    public string? MetacriticUrl { get; set; }
     public string? ReviewSummary { get; set; }
 
     /// <summary>What a saved copy was fetched with. A copy older than <see cref="CurrentDataVersion"/> is missing something

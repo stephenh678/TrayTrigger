@@ -12,8 +12,7 @@ namespace TrayTrigger.Services;
 /// The user's scripts folder (%AppData%\TrayTrigger\Scripts): where "New script..." writes, where
 /// the Browse buttons open, and where the bundled examples and README are materialised from
 /// embedded resources. The blank templates "New script..." copies from are embedded too, but never
-/// written to the folder on their own: a template is only a starting point, and the README carries
-/// the reference notes it used to hold. Nothing here acts on its own - a script only runs once the
+/// written to the folder on their own: a template is only a starting point. Nothing here acts on its own - a script only runs once the
 /// user picks it for a game.
 ///
 /// <para>The bundled files are TrayTrigger's, not the user's, and are rewritten from the assembly
@@ -239,7 +238,7 @@ public class ScriptLibraryService
         catch (Exception ex) { LoggingService.Verbose("Scripts", $"Could not read {path} to compare it: {ex.Message}"); return null; }
     }
 
-    // ---- Keeping what the user changed ---------------------------------------------------------
+    // --- Keeping what the user changed ---
 
     /// <summary>Where the hash of each bundled file, as last written, is kept. Not a script, so it
     /// lives beside the folder rather than in it.</summary>

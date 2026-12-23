@@ -147,7 +147,6 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
             OnPropertyChanged(nameof(CurrentTile));
             OnPropertyChanged(nameof(MetaLine));
             OnPropertyChanged(nameof(FactsLine));
-            OnPropertyChanged(nameof(HasLargeIcon));
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -161,8 +160,6 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         get => _largeIcon;
         private set => SetProperty(ref _largeIcon, value);
     }
-
-    public bool HasLargeIcon => LargeIcon != null;
 
     /// <summary>What it is and its category, for the quiet chip above its name, as its Edit Tool says: "Program · Tools · Voice".</summary>
     public string MetaLine => Current is not { } tool ? string.Empty : MetaFor(tool);
@@ -258,6 +255,5 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         if (e.PropertyName is null or "" or nameof(ToolCardViewModel.IconImage)) LargeIcon = LargeIconFor(tool, reload: true);
         OnPropertyChanged(nameof(MetaLine));
         OnPropertyChanged(nameof(FactsLine));
-        OnPropertyChanged(nameof(HasLargeIcon));
     }
 }

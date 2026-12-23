@@ -200,7 +200,7 @@ public partial class AskPanel : UserControl
     /// <summary>For dev captures: runs what Enter would.</summary>
     internal void PressEnter() => Enter();
 
-    // ---- the lines offered for the words ----
+    // --- the lines offered for the words ---
 
     private void OnTextChanged(object sender, TextChangedEventArgs e)
     {
@@ -597,7 +597,7 @@ public partial class AskPanel : UserControl
         AddReply(reply);
     }
 
-    // ---- running a line ----
+    // --- running a line ---
 
     /// <param name="insteadOf">
     /// The words it was picked for, from a reply's "Also:" line: learned for it as picking a lower line
@@ -740,7 +740,7 @@ public partial class AskPanel : UserControl
         }
     }
 
-    // ---- the thread ----
+    // --- the thread ---
 
     private void AddWelcome()
     {

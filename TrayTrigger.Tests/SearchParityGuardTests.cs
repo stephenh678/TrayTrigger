@@ -33,14 +33,7 @@ public class SearchParityGuardTests
     /// <summary>Each key Search everything's box handles, and Smart Search's answer (it handles more: Tab, ↑ into replies).</summary>
     private static readonly HashSet<string> Keys = ["Down", "Up", "Enter", "Escape", "Delete"];
 
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
-    }
-
-    private static string Source(params string[] parts) => File.ReadAllText(Path.Combine([RepoRoot(), .. parts]));
+    private static string Source(params string[] parts) => File.ReadAllText(Path.Combine([SourceTree.Root, .. parts]));
 
     /// <summary>
     /// The tray menu's search ends with a line that searches everything for the words, with Smart Search while it is on,

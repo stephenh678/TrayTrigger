@@ -99,7 +99,7 @@ public partial class HotkeyRecorderBox : UserControl
 
     private void OnThemeChanged(object? sender, EventArgs e) => ShowStoredValue();
 
-    // ------------------------------------------------------------------ display
+    // --- display ---
 
     private void ShowStoredValue()
     {
@@ -136,7 +136,7 @@ public partial class HotkeyRecorderBox : UserControl
 
     private Brush Brush(string key) => (Brush)FindResource(key);
 
-    // ------------------------------------------------------------------ recording
+    // --- recording ---
 
     private void StartRecording()
     {

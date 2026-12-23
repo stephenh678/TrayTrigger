@@ -256,9 +256,7 @@
                         views:CardSearch.GoTo="{Binding GoToSystemTabCommand}"
                         views:CardSearch.Scope="{Binding SearchScope}">
 
-                <!-- ========================================================== -->
-                <!-- CATEGORY 1: HARDWARE SPECS                                 -->
-                <!-- ========================================================== -->
+                <!-- CATEGORY 1: HARDWARE SPECS -->
                 <!-- Hardware Specs: live readings in tiles across the top, then the spec cards two to a row (one to a row in a
                      narrow window), and the Windows tools across the whole width. SpecGridPanel lays it out; the
                      cards stay its direct children, so the card search still sees each one. -->
@@ -815,9 +813,7 @@
                     </Border>
                 </StackPanel>
 
-                <!-- ========================================================== -->
-                <!-- CATEGORY 2: PERFORMANCE TWEAKS                             -->
-                <!-- ========================================================== -->
+                <!-- CATEGORY 2: PERFORMANCE TWEAKS -->
                 <StackPanel Visibility="{Binding ShowTweaksSection, Converter={StaticResource BoolToVis}}"
                             views:CardSearch.Tab="{x:Static vm:SystemSubSection.PerformanceTweaks}" views:CardSearch.TabLabel="Performance Tweaks">
                     <!-- Section header, on every tab. Refresh here re-reads every tweak and re-runs the checks. -->
@@ -1020,9 +1016,7 @@
 
                 </StackPanel>
 
-                <!-- ========================================================== -->
-                <!-- CATEGORY 3: PERFORMANCE PROFILES                          -->
-                <!-- ========================================================== -->
+                <!-- CATEGORY 3: PERFORMANCE PROFILES -->
                 <StackPanel Visibility="{Binding ShowGameProfilesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SystemSubSection.GameProfiles}" views:CardSearch.TabLabel="Performance Profiles">
                     <!-- Section header, on every tab. -->

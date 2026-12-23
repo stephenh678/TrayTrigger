@@ -20,7 +20,7 @@ internal static partial class AskCatalogue
     internal static IEnumerable<AskCommand> All(IAskHost host, AskEngine engine) =>
         Games().Concat(Tools()).Concat(Controls(host)).Concat(Answers()).Concat(Problems()).Concat(Places(host)).Concat(Conversation(engine));
 
-    // ---- helpers --------------------------------------------------------------------------------
+    // --- helpers ---
 
     internal const string GlyphPlay = Glyphs.Play, GlyphGame = Glyphs.Game, GlyphSettings = Glyphs.Setting, GlyphAnswer = Glyphs.Unknown, GlyphProblem = Glyphs.Warning,
         GlyphPage = Glyphs.OpenInNewWindow, GlyphHelp = Glyphs.Help, GlyphUndo = Glyphs.Undo, GlyphTool = Glyphs.Repair, GlyphStats = Glyphs.AreaChart, GlyphHistory = Glyphs.History;
@@ -103,7 +103,7 @@ internal static partial class AskCatalogue
     internal static string[] KeyWords(string label) =>
         AskText.Fold(AskText.Clean(label)).Where(w => w.Length >= 2 && !AskText.IsStop(w) && w is not "on" and not "off").Distinct().ToArray();
 
-    // ---- games ----------------------------------------------------------------------------------
+    // --- games ---
 
     private static readonly string[] ProfileValues = ["off", "optimized", "aggressive", "none", "default", "normal"];
     private static readonly string[] CoreValues = ["auto", "default", "all", "pcores", "vcache", "frequency", "ccd", "profile", "efficient"];
@@ -764,7 +764,7 @@ internal static partial class AskCatalogue
             () => p.Host.EditGame(g, byWord?.FirstOrDefault(b => p.Words.Contains(b.Word)).Field ?? field ?? section), why, $"{words[0]} {g.Name}", g)),
     };
 
-    // ---- tools ----------------------------------------------------------------------------------
+    // --- tools ---
 
     private static IEnumerable<AskCommand> Tools()
     {

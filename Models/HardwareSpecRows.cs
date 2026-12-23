@@ -125,7 +125,7 @@ public static class HardwareSpecRows
 
     private static string EnglishCount(int count, string word) => count == 1 ? $"1 {word}" : $"{count} {word}s";
 
-    // ---- What firmware leaves in a name it never filled in ----------------------------------------
+    // --- What firmware leaves in a name it never filled in ---
 
     private static readonly string[] Placeholders =
     [

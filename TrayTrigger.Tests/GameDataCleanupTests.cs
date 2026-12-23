@@ -77,7 +77,7 @@ public class GameDataCleanupTests : IDisposable
         RawgService.UseCacheFileForTests(RawgService.CacheFilePath);
     }
 
-    // ------------------------------------------------------------------ removal
+    // --- removal ---
 
     [Fact]
     public void RemovedGame_DeletesIconCoversFallbackCopiesAndCachedDetails()
@@ -184,7 +184,7 @@ public class GameDataCleanupTests : IDisposable
     public void KeyOf_StripsExtensionAndLockedFileSuffix(string fileName, string expected) =>
         Assert.Equal(expected, GameDataCleanup.KeyOf(fileName));
 
-    // ------------------------------------------------------------------ LibraryViewModel
+    // --- LibraryViewModel ---
 
     /// <summary>Runs the body on an STA thread (the view model owns WPF collection views and the
     /// hotkey listener's window) and rethrows anything it throws.</summary>
@@ -280,7 +280,7 @@ public class GameDataCleanupTests : IDisposable
         Assert.Single(library.Games);
     });
 
-    // --- The DLSS override leaves with the game ---------------------------------------------
+    // --- The DLSS override leaves with the game ---
 
     private static void RemoveSelected(LibraryViewModel library, params GameCardViewModel[] cards)
     {
@@ -370,7 +370,7 @@ public class GameDataCleanupTests : IDisposable
         Assert.True(FilesGone(alpha));
     });
 
-    // --- A crash inside the undo window ------------------------------------------------------
+    // --- A crash inside the undo window ---
 
     [Fact]
     public void ACrashInsideTheUndoWindow_IsFinishedOnTheNextStart() => StaThread.Run(() =>

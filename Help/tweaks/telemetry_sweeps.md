@@ -13,7 +13,7 @@ Sets the Windows diagnostic data policy to its lowest level, which reduces how o
 
 ## Trade-offs
 
-- On Windows Home and Pro the lowest level Windows actually honours is "Required". Only Enterprise and Education editions can turn diagnostic data fully off. Treat this as a reduction, not an elimination.
+- On Windows Home and Pro the lowest level Windows actually honors is "Required". Only Enterprise and Education editions can turn diagnostic data fully off.
 - Some Windows features that depend on diagnostic data, such as the Insider Program, need a higher level.
 
 > Requires administrator rights. No restart needed.

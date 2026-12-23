@@ -29,7 +29,7 @@ The Performance Preset card counts only the preset's tweaks: available, toggleab
 
 - Apply Performance Preset turns on every recommended tweak that is not already on, in one pass, with at most one administrator prompt.
 - Put Back Preset reverts the preset's tweaks that are currently applied, putting each back to what TrayTrigger found before it changed it, again with at most one prompt. An opt-in tweak you switched on yourself is left as you set it; switch it off on its own row. That is not always the Windows default. Switching a single tweak off does the same for that one tweak. A power plan or visual-effects state you set yourself is never overwritten.
-- A restart is suggested only when a restart-required tweak actually changed in that pass.
+- A restart is suggested only when a restart-required tweak changed in that pass.
 - Both can create a System Restore point first, controlled by the box on the Performance Preset card. The confirmation before either says whether one will be made; the status line at the bottom says afterwards whether a restore point was actually created, skipped, or refused by Windows. Restore points are the safety net if something on your PC behaves differently afterward.
 
 ## Why some tweaks ask for administrator permission

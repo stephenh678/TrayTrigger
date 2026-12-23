@@ -108,9 +108,7 @@ public class AskMeaningTests
     [Fact]
     public void TheCommandModel_FilesMatchTheirPinnedChecksums()
     {
-        string dir = AppContext.BaseDirectory;
-        while (dir.Length > 3 && !File.Exists(Path.Combine(dir, "TrayTrigger.csproj"))) dir = Path.GetDirectoryName(dir)!;
-        string folder = Path.Combine(dir, ".ask-model", "mt");
+        string folder = Path.Combine(SourceTree.Root, ".ask-model", "mt");
         if (!File.Exists(Path.Combine(folder, AskModel.ModelFile))) return;
         foreach (var (file, sha, bytes) in AskModel.Commands.Files)
         {

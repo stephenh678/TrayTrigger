@@ -31,7 +31,7 @@ public class FolderScannerServiceTests : IDisposable
     /// UbisoftScannerService depends on this: Ubisoft publishes no display name, so the install
     /// folder is the only title there is, and the scanner asks for preferExe: false to get it.
     /// Taking the default instead returned the exe stem, which turned "Tom Clancy's Rainbow Six
-    /// Extraction" into "R 6 Extraction Plus" in Steph's 1.4.1-beta.1 log.
+    /// Extraction" into "R 6 Extraction Plus" in a real log.
     /// </summary>
     [Fact]
     public void ScanFolder_PreferExeFalse_NamesTheGameAfterTheFolder()
@@ -58,20 +58,20 @@ public class FolderScannerServiceTests : IDisposable
 
     /// <summary>
     /// A punctuation prefix pins a folder to the top of a sorted listing; it does not make it a
-    /// game. Steph's "C:\Games\^Downloads" was walked as one, scoring twenty-odd installer and
-    /// utility binaries and offering "Topaz Photo AI Pro 4.1.0 (x64)" for import.
+    /// game. A "C:\Games\^Downloads" was walked as one, scoring twenty-odd installer and
+    /// utility binaries and offering an ordinary program for import.
     /// </summary>
     [Fact]
     public void ScanFolderOrLibrary_SortPrefixedDownloadsFolder_IsNotScanned()
     {
         CreateGameFolder("Fatekeeper", "Fatekeeper.exe");
         CreateGameFolder("Ghostrunner", "Ghostrunner.exe");
-        CreateGameFolder("^Downloads", "Topaz Photo AI Pro 4.1.0 (x64).exe");
+        CreateGameFolder("^Downloads", "Photo Editor 4.1.0 (x64).exe");
 
         var result = new FolderScannerService().ScanFolderOrLibrary(_tempDir);
 
         Assert.True(result.IsMultiGameLibrary);
-        Assert.DoesNotContain(result.DiscoveredGames, g => g.Name.Contains("Topaz", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(result.DiscoveredGames, g => g.Name.Contains("Photo Editor", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(2, result.DiscoveredGames.Count);
     }
 
@@ -89,7 +89,7 @@ public class FolderScannerServiceTests : IDisposable
     }
 
     /// <summary>
-    /// Dylan's C:\Games\Steam is the Steam client, not a game: steam.exe was offered for import
+    /// C:\Games\Steam is the Steam client, not a game: steam.exe was offered for import
     /// and matched online as "Steam Deck".
     /// </summary>
     [Fact]

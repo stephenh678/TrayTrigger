@@ -219,7 +219,6 @@ public sealed class ActivityViewModel : ViewModelBase
 
     /// <summary>What lights the bell's dot.</summary>
     public bool HasAttention => _service.AttentionCount > 0;
-    public bool HasCriticalAttention => _service.States.Any(s => s.IsCritical);
     public int AttentionCount => _service.AttentionCount;
 
     /// <summary>The page header's status text, top right, as every page has.</summary>
@@ -268,7 +267,6 @@ public sealed class ActivityViewModel : ViewModelBase
         if (_isOnScreen() && _service.UnseenProblemCount > 0) _service.MarkViewed();
 
         OnPropertyChanged(nameof(HasAttention));
-        OnPropertyChanged(nameof(HasCriticalAttention));
         OnPropertyChanged(nameof(AttentionCount));
         OnPropertyChanged(nameof(AttentionCountLabel));
         OnPropertyChanged(nameof(HeaderStatus));
@@ -509,7 +507,7 @@ public sealed class ActivityGroupViewModel : ViewModelBase
     /// <summary>
     /// Every row's level badge, in the System page's badge style: CRITICAL solid red, as OPTIMAL is
     /// solid, so it stands out from the tinted rest - PROBLEM amber (RESTART's colours), CHANGE blue,
-    /// ACTIVITY grey (OPT-IN's). The owner's choice, option C of the 2026-10-04 mockups.
+    /// ACTIVITY grey (OPT-IN's).
     /// </summary>
     public string LevelTag => Group.Latest.Level switch
     {

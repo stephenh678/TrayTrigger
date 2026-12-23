@@ -70,7 +70,7 @@ public class HardwareSpecsDetailTests
         Assert.Equal(expected, GpuCardViewModel.Age(now.AddDays(-days), now));
     }
 
-    // ---- Live GPU counters -------------------------------------------------------------------
+    // --- Live GPU counters ---
 
     [Fact]
     public void CounterInstanceLuid_MatchesDxgisPacking()
@@ -106,7 +106,7 @@ public class HardwareSpecsDetailTests
         Assert.Equal(0, result[0xBBBB].DedicatedUsedGigabytes);
     }
 
-    // ---- Displays ----------------------------------------------------------------------------
+    // --- Displays ---
 
     [Theory]
     [InlineData(60, 144, true)]
@@ -137,7 +137,7 @@ public class HardwareSpecsDetailTests
         Assert.Null(Value(plain.Rows, "HDR"));
     }
 
-    // ---- NVIDIA's driver service -------------------------------------------------------------
+    // --- NVIDIA's driver service ---
 
     private const string ProductList = """
         <?xml version="1.0" encoding="UTF-8"?><LookupValueSearch><LookupValues>
@@ -200,7 +200,7 @@ public class HardwareSpecsDetailTests
     public void DriverVersions_CompareNumerically(string a, string b, int sign) =>
         Assert.Equal(sign, Math.Sign(NvidiaDriverService.CompareVersions(a, b)));
 
-    // ---- PCIe link -----------------------------------------------------------------------------
+    // --- PCIe link ---
 
     [Fact]
     public void FullLink_ReadsAsGenerationAndWidth_WithNoWarning()
@@ -240,7 +240,7 @@ public class HardwareSpecsDetailTests
         Assert.False(gpu.IsPcieNarrowed);
     }
 
-    // ---- Labelled rows -------------------------------------------------------------------------
+    // --- Labelled rows ---
 
     private static string? Value(IEnumerable<SpecRow> rows, string label) => rows.SingleOrDefault(r => r.Label == label)?.Value;
     private static string? Check(IEnumerable<SpecRow> rows, string label) => rows.SingleOrDefault(r => r.Label == label)?.Check;
@@ -346,7 +346,7 @@ public class HardwareSpecsDetailTests
             text.Split(Environment.NewLine));
     }
 
-    // ---- Games per drive ---------------------------------------------------------------------------
+    // --- Games per drive ---
 
     [Fact]
     public void Drive_CountsItsGames_AndAHardDriveSaysSo()

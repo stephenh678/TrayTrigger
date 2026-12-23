@@ -511,7 +511,7 @@ internal sealed class AskEngine
         return null;
     }
 
-    // ---- learning -------------------------------------------------------------------------------
+    // --- learning ---
 
     /// <summary>A phrase the user taught Ask (by picking a line for it), and the phrase it stands for.</summary>
     internal sealed record AskLearned(string Phrase, string Key, int Picks = 2);
@@ -609,7 +609,7 @@ internal sealed class AskEngine
         _host.Settings.AskLearnedPhrases.RemoveAll(l => l.Text == cleaned);
     }
 
-    // ---- chains, undo, follow-ups ------------------------------------------------------------------
+    // --- chains, undo, follow-ups ---
 
     /// <summary>"hdr on for doom and play it": the halves, each understood, as one line that runs both in order.</summary>
     private AskItem? ChainOf(string raw)

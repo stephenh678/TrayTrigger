@@ -7,7 +7,7 @@ using TrayTrigger.Services.Ask;
 namespace TrayTrigger.Services;
 
 /// <summary>
-/// How a game or tool is matched by name, the same in the tray menu's search box (UX-16) and in Search everything and
+/// How a game or tool is matched by name, the same in the tray menu's search box and in Search everything and
 /// Smart Search (docs/search-standard.md): every word typed must be in the name or the category, case-insensitively (the
 /// path isn't read: in a menu a path match would look like a wrong result). Best matches first: a name that starts with
 /// the first word, then a name with every word, then the rest, each by name. Enter takes the first row, so the order

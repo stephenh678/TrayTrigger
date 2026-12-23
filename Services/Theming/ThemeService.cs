@@ -132,7 +132,7 @@ public sealed partial class ThemeService
     /// <summary>Files in the Themes folder that could not be used, one line each.</summary>
     public IReadOnlyList<string> Problems { get; private set; } = Array.Empty<string>();
 
-    // ---- What there is to choose from ---------------------------------------------------------------
+    // --- What there is to choose from ---
 
     public IReadOnlyList<ThemeInfo> Available()
     {
@@ -149,7 +149,7 @@ public sealed partial class ThemeService
         return list;
     }
 
-    // ---- Applying a theme ------------------------------------------------------------------------------------
+    // --- Applying a theme ---
 
     /// <summary>
     /// Puts the theme with this id on screen and remembers the choice. An id that names nothing, or a file
@@ -318,7 +318,7 @@ public sealed partial class ThemeService
         merged.Add(shapes);
     }
 
-    // ---- Auto ----------------------------------------------------------------------------------------------------------------
+    // --- Auto ---
 
     /// <summary>What Auto picks now: High Contrast while Windows' contrast mode is on, else Light or Dark to match Windows.</summary>
     internal static string AutoThemeId() =>
@@ -352,7 +352,7 @@ public sealed partial class ThemeService
         });
     }
 
-    // ---- Files -------------------------------------------------------------------------------------------------------------------
+    // --- Files ---
 
     private static bool CopyPicture(ResolvedBackground picture, string target)
     {
@@ -415,7 +415,7 @@ public sealed partial class ThemeService
         return highest + 1;
     }
 
-    // ---- Deleting a theme ------------------------------------------------------------------------------------------
+    // --- Deleting a theme ---
 
     /// <summary>What <see cref="DeleteTheme"/> did: whether it worked, what to tell the user, and how many files went.</summary>
     internal sealed record DeleteOutcome(bool Ok, string Message, int Files);

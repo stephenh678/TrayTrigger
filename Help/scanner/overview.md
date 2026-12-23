@@ -39,7 +39,7 @@ Games installed from the Xbox app or PC Game Pass are found from Windows' Gaming
 - Click "Scan for Games" (on the Library page, in the menu beside Add Game; or in Settings > Launchers) for a single-click scan: it runs immediately, with no extra prompts.
 - If it finds one or more new games, the New Games Found picker opens so you can choose which to add - even a single result goes through that picker, since a scan can just as easily turn up several at once.
 - If nothing new turns up, or no integrations or scan locations are configured, you just get a status message - no dialog.
-- Turn on "Automatically scan on startup" to run this quietly every time TrayTrigger opens. It stays quiet unless it actually finds something new.
+- Turn on "Automatically scan on startup" to run this quietly every time TrayTrigger opens. It stays quiet unless it finds something new.
 
 ## Games that are no longer installed
 
@@ -56,7 +56,7 @@ A game is only tagged when its launcher was read in full and doesn't list it. If
 
 Put a game back - reinstall it, or plug the drive in again - and the tag clears on the next scan, or the next time TrayTrigger starts. TrayTrigger doesn't watch for drives being plugged in, so until one of those happens the card still looks tagged.
 
-You don't have to wait for either. Pressing Play on a tagged game asks its launcher (or looks for the file) once more before it refuses, so a game that is back simply starts, and the tag clears as it does.
+You don't have to wait for either. Pressing Play on a tagged game asks its launcher (or looks for the file) once more before it refuses, so a game that is back starts, and the tag clears as it does.
 
 ## Ignoring a false positive
 

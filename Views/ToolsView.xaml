@@ -725,7 +725,7 @@
                 <views:ToolShowcaseView x:Name="ToolsShowcase" DataContext="{Binding Showcase}"/>
             </Grid>
 
-            <!-- Selection bar (UX-06), as in the Library: floats over the bottom of the list, so the
+            <!-- Selection bar, as in the Library: floats over the bottom of the list, so the
                  list never moves, while two or more tools are selected (one is just a click). Tools
                  have no Hide. Named for MainWindow's click-away, which must not drop the selection. The
                  undo toast for removed tools sits under it, as the Library's does. -->

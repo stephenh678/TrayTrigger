@@ -23,14 +23,12 @@
             <RowDefinition Height="Auto"/> <!-- Footer -->
         </Grid.RowDefinitions>
 
-        <!-- ============================================================== -->
-        <!-- THE HEADER, LAID OUT AS GAME DETAILS' HERO                     -->
-        <!-- The tool's icon, large and clear on a soft wash of its colours -->
-        <!-- (as the Tools Showcase shows it), fading into the window       -->
-        <!-- as a game's banner does; the name, a quiet line, Launch, the   -->
-        <!-- heart and ...; then the tabs with the figures beside them. The -->
-        <!-- same in the dialog and the side panel.                         -->
-        <!-- ============================================================== -->
+        <!-- THE HEADER, LAID OUT AS GAME DETAILS' HERO
+             The tool's icon, large and clear on a soft wash of its colours
+             (as the Tools Showcase shows it), fading into the window
+             as a game's banner does; the name, a quiet line, Launch, the
+             heart and ...; then the tabs with the figures beside them. The
+             same in the dialog and the side panel. -->
         <Grid Grid.Row="0" Grid.RowSpan="2" Margin="-22,-18,-22,0" IsHitTestVisible="False" ClipToBounds="True">
             <Border Margin="-40">
                 <Border.Background>

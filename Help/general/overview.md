@@ -201,7 +201,7 @@ Click the box and press the keys. The combination is recorded from what you pres
 
 - Ctrl, Alt or Shift plus a key, or a function key on its own. Win+ anything is reserved by Windows.
 - A combination already in use, by a game, a tool, another TrayTrigger hotkey or another program, is refused with the reason.
-- Escape keeps the old value; Backspace, Delete or the x clears it. A cleared hotkey is simply off.
+- Escape keeps the old value; Backspace, Delete or the x clears it. A cleared hotkey is off.
 - If a game or tool already has the combination, it keeps it and the tray menu, suspend or launch last played hotkey gives way until you choose another.
 
 ## Where your data is kept

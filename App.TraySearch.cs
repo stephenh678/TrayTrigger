@@ -15,7 +15,7 @@ using TrayTrigger.Views;
 namespace TrayTrigger;
 
 /// <summary>
-/// The optional search row at the top of the tray menu (UX-16, Settings › Tray Menu › "Show a
+/// The optional search row at the top of the tray menu (Settings › Tray Menu › "Show a
 /// search box at the top of the tray menu"). It is one more row of the existing menu, not a window:
 /// typing filters in place by hiding the menu's own rows and inserting result rows built exactly
 /// like the menu's game rows, so icons, compact layout and launching are unchanged. Clearing the box

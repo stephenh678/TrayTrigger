@@ -141,7 +141,7 @@ public static class DiagnosticReportService
         if (lines.Count > 20) sb.AppendLine($"- ...and {lines.Count - 20} more.");
     }
 
-    // ------------------------------------------------------------------ sections
+    // --- sections ---
 
     private static void AppendApp(StringBuilder sb, Inputs inputs)
     {
@@ -332,7 +332,7 @@ public static class DiagnosticReportService
         sb.AppendLine("```");
     }
 
-    // ------------------------------------------------------------------ machine probe
+    // --- machine probe ---
 
     /// <summary>OS, CPU, memory, GPU, display and locale, each line independently guarded.</summary>
     public static string MachineSection()
@@ -458,7 +458,7 @@ public static class DiagnosticReportService
     private static string LocaleLine()
         => $"- Locale: {CultureInfo.CurrentCulture.Name} (UI {CultureInfo.CurrentUICulture.Name}), time zone {TimeZoneInfo.Local.Id}";
 
-    // ------------------------------------------------------------------ helpers
+    // --- helpers ---
 
     /// <summary>The last <paramref name="count"/> WARN/ERROR lines of the log, oldest first.</summary>
     public static List<string> RecentProblems(string logPath, int count)
