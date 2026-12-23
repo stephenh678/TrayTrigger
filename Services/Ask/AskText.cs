@@ -14,6 +14,12 @@ namespace TrayTrigger.Services.Ask;
 /// </summary>
 internal static class AskText
 {
+    /// <summary>Words that say something goes wrong or goes on by itself, unless a description opens the sentence ("a stuck in time story").</summary>
+    internal static readonly HashSet<string> TroubleWords = new(StringComparer.Ordinal)
+    {
+        "keeps", "stops", "stays", "won't", "wont", "can't", "cant", "cannot", "stuck", "missing", "wrong", "broken", "fails", "failed", "error",
+    };
+
     /// <summary>Words that carry no meaning for matching ("turn the hdr on for my game" reads as "on hdr game").</summary>
     internal static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
     {

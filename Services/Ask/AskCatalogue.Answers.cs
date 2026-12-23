@@ -507,17 +507,69 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// Words that describe a game ("a scary co-op game", "fantasy rpg with dragons", "show me something like doom"), not
-    /// a question or an instruction ("have discord launch with my co-op collection", "how do i add games").
+    /// a question or an instruction ("have discord launch with my co-op collection", "how do i add games"), and not something
+    /// happening on the PC ("steam not detecting my games", see <see cref="SaysWhatHappens"/>).
     /// </summary>
     internal static bool DescribesAGame(string raw)
     {
         var words = AskText.Clean(raw).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0) return false;
         string[] notADescription = ["how", "why", "can", "could", "does", "do", "is", "are", "was", "were", "have", "has", "please", "add", "make",
-            "set", "open", "enable", "disable", "turn", "when", "where", "who", "which", "will", "should", "remove", "delete", "close", "launch", "start", "run"];
+            "set", "open", "enable", "disable", "turn", "when", "where", "who", "which", "will", "should", "remove", "delete", "close", "launch", "start", "run",
+            "quit", "exit", "stop", "prevent", "block", "kill", "force", "hide", "move", "change", "switch", "keep", "fix", "save", "back", "update", "use"];
         // "which games have notes" asks for games, as "what games haven't i played" does; "which hdr setting" doesn't.
         if (words[0] == "which" && words.Length > 1 && words[1] is "games" or "game") return true;
-        return !notADescription.Contains(words[0]) && !(words[0] == "what" && words.Length > 1 && words[1] is "is" or "are" or "does" or "do");
+        return !notADescription.Contains(words[0]) && !(words[0] == "what" && words.Length > 1 && words[1] is "is" or "are" or "does" or "do")
+            && !SaysWhatHappens(words);
+    }
+
+    /// <summary>What a PC has and a game isn't: with one of these the words are about the PC, however they start.</summary>
+    private static readonly HashSet<string> PcWords = new(StringComparer.Ordinal)
+    {
+        "launcher", "launchers", "app", "apps", "driver", "drivers", "shader", "shaders",
+    };
+
+    /// <summary>What follows "game" or "games" when more of the description comes ("a game set in space", "games similar to doom"),
+    /// beside the filters' own words. Any other word there is what the game does: "games lag", "the game starts".</summary>
+    private static readonly HashSet<string> AfterGame = new(StringComparer.Ordinal)
+    {
+        "like", "similar", "about", "where", "who", "whose", "without", "set", "based", "inspired", "featuring", "involving", "starring",
+        "released", "rated", "under", "over", "at", "we", "played", "finished", "today", "this", "please", "but", "when", "while",
+        "recommendation", "recommendations", "suggestion", "suggestions", "ideas", "style",
+    };
+
+    /// <summary>Filter and filler words that after "games" are the sentence's verb: "online games have high ping".</summary>
+    private static readonly HashSet<string> VerbsAfterGame = new(StringComparer.Ordinal)
+    {
+        "have", "has", "had", "is", "are", "isn't", "isnt", "aren't", "arent", "do", "does", "don't", "dont", "doesn't", "doesnt", "can", "save", "saves", "play", "show",
+    };
+
+    /// <summary>What a game can be said not to be: "games not finished", where "games not detected" is a problem.</summary>
+    private static readonly HashSet<string> SaidOfAGame = new(StringComparer.Ordinal)
+    {
+        "played", "finished", "completed", "started", "tried", "opened", "launched", "rated", "supported", "installed",
+    };
+
+    /// <summary>
+    /// The words say what a game, a launcher or the PC does ("games recompile shaders", "epic launcher starts itself up",
+    /// "steam not detecting my games"), not what a game is like. A list of games is no answer to those.
+    /// </summary>
+    private static bool SaysWhatHappens(string[] words)
+    {
+        if (words.Any(PcWords.Contains)) return true;
+        bool opensADescription = words[0] is "a" or "an" or "something" or "anything";
+        if (!opensADescription && words.Any(AskText.TroubleWords.Contains)) return true;
+        // "what games are on steam", "what games do i have": the verb is the question's.
+        bool asks = words[0] == "what";
+        for (int i = 0; i + 1 < words.Length; i++)
+        {
+            string next = words[i + 1];
+            if (words[i] is "game" or "games" && !asks && !char.IsDigit(next[0])
+                && (VerbsAfterGame.Contains(next) || !(AfterGame.Contains(next) || FilterAndFillerWords.Contains(next)))) return true;
+            if (words[i] == "not" && !opensADescription && !SaidOfAGame.Contains(next)
+                && (next.EndsWith("ing", StringComparison.Ordinal) || next.EndsWith("ed", StringComparison.Ordinal))) return true;
+        }
+        return false;
     }
 
     /// <summary>
