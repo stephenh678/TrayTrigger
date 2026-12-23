@@ -8,6 +8,9 @@
 // ECDSA P-256 / SHA-256, DER signatures - what Services/ReleaseManifestVerifier.cs checks and what
 // "openssl dgst -sha256 -verify" understands. Private keys are never printed.
 
+// Run from source, never compiled ahead of time: without this, the build fetches the native compiler package.
+#:property PublishAot=false
+
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
