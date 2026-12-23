@@ -6,19 +6,15 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.3.0
 
-- **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC, and its answers come from Help and your own records, never made up. It is on by default, and Settings > General turns it off; a lightning bolt in the Search magnifier shows it is on.
-- **One look for search** - Search (Ctrl+K) now slides in from the right, finds every setting on Settings, System and About, and fixes a small typo for you (hgas finds HAGS).
-- **Notes on each game** - Game Details has a Notes tab: your note on the game in sections (saves, mods, settings that work), and a journal of what happened, dated with the hours played, with one entry pinned on top. Links and folders open with a click, and search finds both.
-- **Copy or reset a game's settings** - Copy Settings From... on a game's menu sets it up like another one: untick what you don't want. Reset to Defaults puts it back to how a new game starts. Both work on several selected games at once, and both have Undo.
-- **Gaming Check** - System's new PC Checks tab looks at whether your PC is set up right for games, beside Stutter Check: your display, drives, drivers and Windows. Click any check to stop checking it.
-- **More in Play Stats** - When You Play charts your weekdays, time of day and session lengths, and Year shows every day at a glance.
+- **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC and is on by default; Settings > General turns it off.
+- **Notes on each game** - Game Details has a Notes tab: a note for saves, mods and settings that work, and a journal dated with the hours you had played.
+- **Copy or reset a game's settings** - Copy Settings From... on a game's menu sets it up like another one, and Reset to Defaults puts it back to how a new game starts. Both have Undo.
+- **Gaming Check** - System's new PC Checks tab looks at whether your PC is set up right for games: your display, drives, drivers and Windows.
+- **Your PC on Game Details** - One card says whether your PC suits the game, with ticks and alerts beside its requirements.
+- **More in Play Stats** - See which days and what time you play, how long your sessions run, and your whole year at a glance.
 - **Clearer Hardware Specs** - Every fact has a label, the motherboard and BIOS have their own card, and Copy Specs copies it all for a support post.
-- **Your PC on Game Details** - One card says whether your PC suits the game: the PC Checks and the game's requirements, with ticks and alerts, and a pill under the game's name sums it up.
-- **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
-- **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.
-- **Controller battery** - Fullscreen mode shows your wireless controller's battery beside the time, and a notification tells you when it runs low, never during a game.
-- **Smaller things** - The DLSS switch in Game Details waits for Save, Play Stats says when you play most, tweaks say what you'd notice, the tray menu grows to fit your screen, and Showcase lets you select several games or tools.
-- **Fixes** - A game run as administrator or with anti-cheat keeps its profile until it closes, Steam games on a sleeping drive no longer show as uninstalled, and a restored backup shows its theme and text size at once.
+- **Tags and age ratings** - See each game's Steam tags and ESRB rating, and filter the Library by them: type "co-op horror".
+- **Controller battery** - Fullscreen mode shows your wireless controller's battery, and a notification tells you when it runs low, never during a game.
 
 ## 2.2.0
 

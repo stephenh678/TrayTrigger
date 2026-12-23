@@ -457,6 +457,17 @@ public partial class MainWindow : Window
             }
             return;
         }
+        // Smart Search covers the page as the search does, so the page's own keys wait: the box and the replies take theirs in
+        // AskPanel, and Escape from anywhere else in it (its Clear button, the dimmed page) closes it.
+        if (AskPanel.IsOpen)
+        {
+            if (e.Key == Key.Escape && !AskPanel.TakesEscape && !IsInMenuOrDropDown(Keyboard.FocusedElement as DependencyObject))
+            {
+                AskPanel.Close();
+                e.Handled = true;
+            }
+            return;
+        }
         if (e.Key == Key.Escape)
         {
             // With a drop-down open (Sort) it closes that and nothing else; this handler runs first and would spend it on the page.

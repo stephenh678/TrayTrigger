@@ -147,6 +147,9 @@ public partial class AskPanel : UserControl
         Closed?.Invoke();
     }
 
+    /// <summary>The cursor is in the box or on a reply's link or button, where Escape has its own steps before it closes the panel.</summary>
+    public bool TakesEscape => Box.IsKeyboardFocused || (Keyboard.FocusedElement is { } on && IsThreadStop(on));
+
     /// <summary>The box takes the cursor again (Ctrl+K while it is open).</summary>
     public void FocusBox()
     {

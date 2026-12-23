@@ -7,7 +7,7 @@ How much you played, on which days, and which games most. Open it from **Play St
 - Every game you launch from TrayTrigger (the Library, the tray menu, a hotkey, Fullscreen mode), from the moment the game is seen running until it exits. It's the same time that's added to the game's playtime on its card.
 - Time a game spends suspended isn't counted.
 - A game you start outside TrayTrigger, such as from Steam directly, isn't counted, because TrayTrigger doesn't see it start.
-- Play Stats begins counting on the day you install the version that added it, and fills in once the plays Activity & History still remembers from before then (as far back as its **Keep** setting, 90 days unless you changed it). The top of the filter button's list, at the top right of the page, says since when. Playtime from before that isn't split into days.
+- Play Stats begins counting on the day you install the version that added it, and fills in once the plays Activity & History still remembers from before then (as far back as its **Keep** setting, 90 days unless you changed it). The top of the filter button's list says since when. Playtime from before that isn't split into days.
 - A session that runs past midnight is shared between the two days by how long it ran on each.
 - Everything stays on this PC. Play Stats sends nothing anywhere.
 
@@ -20,7 +20,7 @@ How much you played, on which days, and which games most. Open it from **Play St
   - Tick several and the page adds up just those: the total, the chart (each game keeps its color), Top Games, and the most played of them on the right.
   - **Clear** goes back to all games, and so does leaving the page. Your picks stay as you change the span, so "Elden Ring in October" takes a few clicks.
   - A game's Game Details opens it here too: **See It in Play Stats** under its last session. So does Search everything (Ctrl+K): type the game's name. Both open on All Time, that game alone.
-- **Day by Day** (Week, Month) or **Month by Month** (All Time): a bar for each day or month, each game in its own color, the same color as its bar in Top Games. The five games you played most in that span get a color each; the rest are gray. Point at a bar, or tab to it, for that day's games and times. The tallest bar says it's the busiest, today's label is in the accent color, and days still to come are dimmed. The top of the card says how long you play on a day you play.
+- **Day by Day** (Week, Month) or **Month by Month** (All Time, by year once it passes two years): a bar for each day, month or year, each game in its own color, the same color as its bar in Top Games. The five games you played most in that span get a color each; the rest are gray. Point at a bar, or tab to it, for that day's games and times. The tallest bar says it's the busiest, today's label is in the accent color, and days still to come are dimmed. The top of the card says how long you play on a day you play.
 - **Your Year** (Year) has a square for each day instead, a column per week, brighter the longer you played, with each month's hours underneath. Point at a square for that day's games. An outlined square is a day before Play Stats began or one still to come, not a day you didn't play; the key under the squares says which.
 - **When You Play**: three charts of your habits in that span.
   - **Day of the Week**: your time on each weekday. The line on a bar is the span before, over the same days as the comparison at the top of the page. A weekday can come up once more in one month than in the other, so read it as a rough guide.

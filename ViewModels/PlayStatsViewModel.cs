@@ -193,7 +193,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
         Refresh();
     }
 
-    // --- Games: the filter at the top right, a poster or a legend name. Kept across ranges and periods ("Elden Ring in ---
+    // --- Games ---
+    // Picked in the filter or by a row of Top Games. Kept across ranges and periods ("Elden Ring in
     // October" is a few clicks); leaving the page goes back to all games.
 
     /// <summary>The filter flyout's games; ticking some narrows the page to them.</summary>

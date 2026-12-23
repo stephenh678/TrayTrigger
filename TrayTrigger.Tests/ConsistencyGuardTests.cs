@@ -492,6 +492,19 @@ public class ConsistencyGuardTests
         }
     }
 
+    /// <summary>Both searches cover the page, so with either open the window's handler stops before any of the page's own keys.</summary>
+    [Fact]
+    public void PageKeys_WaitWhileASearchIsOpen()
+    {
+        string window = Read("MainWindow.xaml.cs");
+        int page = window.IndexOf("if (StepsPageTabs(e)) return;", StringComparison.Ordinal);
+        foreach (string search in new[] { "if (SearchOverlay.IsOpen)\n", "if (AskPanel.IsOpen)\n" })
+        {
+            int at = window.Replace("\r\n", "\n").IndexOf(search, StringComparison.Ordinal);
+            Assert.True(at > 0 && at < page, $"{search.Trim()} must return before the page's keys are read.");
+        }
+    }
+
     /// <summary>
     /// A page's status line (Library, Tools, System, Settings) takes the StatusLine style, so they look alike and a
     /// failure (ShowProblem) shows in the problem colour on every page. Edit Game's footer has its own, which does the same.

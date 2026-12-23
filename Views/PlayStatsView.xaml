@@ -109,6 +109,18 @@
             </Border>
             <Border Style="{StaticResource HeroShadeLeft}"/>
             <Border Style="{StaticResource HeroShadeFoot}"/>
+            <!-- Once more behind the header, whose line of small text and its link run on past where the shade has thinned:
+                 in a light theme they were lost on a dark banner. -->
+            <Grid VerticalAlignment="Top" Height="130">
+                <Grid.OpacityMask>
+                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                        <GradientStop Color="{DynamicResource ColorMask}" Offset="0.6"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </LinearGradientBrush>
+                </Grid.OpacityMask>
+                <Border Style="{StaticResource HeroShadeLeft}"/>
+                <Border Style="{StaticResource HeroShadeLeft}"/>
+            </Grid>
         </Grid>
 
         <!-- 1. Header -->

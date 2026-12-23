@@ -143,6 +143,20 @@ public partial class App
         Settle(window);
         Chord(Key.F, ctrl);
         report.AppendLine($"Play Stats, Ctrl+F: filter open {window.PlayStatsPage.IsFilterFlyoutOpen}, focus {Keyboard.FocusedElement?.GetType().Name}");
+
+        // With Smart Search over the page, the page's keys wait and Escape closes the panel from any of its buttons.
+        main.CurrentSection = NavSection.Settings;
+        Settle(window);
+        window.AskPanel.Open();
+        Settle(window);
+        var settingsTabs = Descendants(window).OfType<StackPanel>().First(p => p.IsVisible && p.Name == "PageTabs").Children.OfType<Button>().ToList();
+        string before = settingsTabs.First(t => t.Tag is true).Content as string ?? "";
+        Chord(Key.Tab, ctrl);
+        Chord(Key.F, ctrl);
+        report.AppendLine($"Smart Search open, Ctrl+Tab and Ctrl+F: tab unchanged {settingsTabs.First(t => t.Tag is true).Content as string == before}, box has the cursor {window.AskPanel.TakesEscape}");
+        window.AskPanel.ClearButton.Focus();
+        Chord(Key.Escape);
+        report.AppendLine($"Escape on its Clear button (focusable {window.AskPanel.ClearButton.IsVisible}): panel open {window.AskPanel.IsOpen}");
     }
 }
 #endif
