@@ -115,12 +115,6 @@
         <DockPanel x:Name="PageHeader" Grid.Row="0" Margin="0,0,0,14">
             <StackPanel>
                 <DockPanel>
-                    <!-- The games to count: the Library's filter flyout (Views/FilterFlyout), with the games as its options. It draws its
-                         own container, so it reads on any banner. It is a tab strip's height, taller than the other pages' header buttons,
-                         so it hangs over the title line by a few pixels rather than push the subtitle down. -->
-                    <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,-5" Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
-                        <views:FilterFlyout x:Name="GameFilter" DataContext="{Binding Filter}" HelpTopic="general/play-stats" HelpLabel="How Play Stats works"/>
-                    </Border>
                     <TextBlock Style="{StaticResource PageTitle}" Text="Play Stats" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock Style="{StaticResource PageSubtitle}">
@@ -130,22 +124,29 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- 2. Range, and under it the period it shows with ‹ › to step through them -->
+        <!-- 2. Range with the filter beside it, and under them the period it shows with ‹ › to step through them -->
         <StackPanel x:Name="RangeBar" Grid.Row="1" Margin="0,0,0,16">
-            <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
-                    BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}"
-                    HorizontalAlignment="Left" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
-                    <Button Content="Week" Command="{Binding SelectRangeCommand}" CommandParameter="Week"
-                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsWeek}" Margin="0,0,2,0"/>
-                    <Button Content="Month" Command="{Binding SelectRangeCommand}" CommandParameter="Month"
-                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsMonth}" Margin="0,0,2,0"/>
-                    <Button Content="Year" Command="{Binding SelectRangeCommand}" CommandParameter="Year"
-                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsYear}" Margin="0,0,2,0"/>
-                    <Button Content="All Time" Command="{Binding SelectRangeCommand}" CommandParameter="AllTime"
-                            Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAllTime}"/>
-                </StackPanel>
-            </Border>
+            <StackPanel Orientation="Horizontal">
+                <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
+                        BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+                        <Button Content="Week" Command="{Binding SelectRangeCommand}" CommandParameter="Week"
+                                Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsWeek}" Margin="0,0,2,0"/>
+                        <Button Content="Month" Command="{Binding SelectRangeCommand}" CommandParameter="Month"
+                                Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsMonth}" Margin="0,0,2,0"/>
+                        <Button Content="Year" Command="{Binding SelectRangeCommand}" CommandParameter="Year"
+                                Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsYear}" Margin="0,0,2,0"/>
+                        <Button Content="All Time" Command="{Binding SelectRangeCommand}" CommandParameter="AllTime"
+                                Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAllTime}"/>
+                    </StackPanel>
+                </Border>
+                <!-- The games to count: the Library's filter flyout (Views/FilterFlyout), with the games as its options, beside the tabs
+                     as it is beside Sort there. It draws its own container, so it reads on any banner; as tall as the tabs. -->
+                <Border Height="{StaticResource TabStripHeight}" Margin="10,0,0,0" Visibility="{Binding ShowStats, Converter={StaticResource BoolToVis}}">
+                    <views:FilterFlyout x:Name="GameFilter" DataContext="{Binding Filter}" HelpTopic="general/play-stats" HelpLabel="How Play Stats works"/>
+                </Border>
+            </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="{Binding ShowStepper, Converter={StaticResource BoolToVis}}">
                 <Button Command="{Binding PreviousCommand}" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingCompact}"
                         AutomationProperties.Name="Previous period" ToolTip="Previous period">
