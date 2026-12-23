@@ -2074,7 +2074,7 @@ public partial class App
             // --test-global-search <out.txt> <query>: what the window's search lists for the query, and where
             // choosing the first result of each group goes (a game's details dialog is not opened here).
             // --test-search-coverage truth <out.tsv> | find <truth.tsv> <out.tsv> | land <truth.tsv> <out.tsv> <tabKey> <mechanism> <smart|everything>:
-            // every setting and card through every search from a fresh start (tools/Test-SearchCoverage.ps1 runs it).
+            // every setting and card through every search from a fresh start (tools/Test-SearchInventory.ps1 runs its inventory).
             if (e.Args[i].Equals("--test-search-coverage", StringComparison.OrdinalIgnoreCase) && i + 2 < e.Args.Length)
             {
                 _skipSettingsSaveOnExit = true;
@@ -2461,7 +2461,7 @@ public partial class App
                             report.AppendLine($"model load (reopen {again + 1}): {_mainWindow.AskModelLoadMs} ms");
                         }
                     }
-                    // "@Show more": press that button on the newest reply, then capture.
+                    // "@Show More": press that button on the newest reply, then capture.
                     if (texts[n].StartsWith('@'))
                     {
                         _mainWindow.AskPanel.PressReplyButton(texts[n][1..]);
@@ -2604,7 +2604,10 @@ public partial class App
                 _mainViewModel.CurrentAboutSection = AboutSubSection.KeyFeatures;
                 _mainWindow.Show();
                 _mainWindow.UpdateLayout();
-                CaptureVisual(_mainWindow, 960, 750, targetPng);
+                // [width] [height]: a tall one shows every group.
+                int width = i + 2 < e.Args.Length && int.TryParse(e.Args[i + 2], out int w) ? w : 960;
+                int height = i + 3 < e.Args.Length && int.TryParse(e.Args[i + 3], out int h) ? h : 750;
+                CaptureVisual(_mainWindow, width, height, targetPng);
                 ExitApplication();
                 return;
             }
@@ -2801,15 +2804,21 @@ public partial class App
                 return;
             }
 
-            // --screenshot-system-ready <out.png>: the System page (Hardware Specs) captured only once hardware
+            // --screenshot-system-ready <out.png> [bottom] [sample]: the System page (Hardware Specs) captured only once hardware
             // detection has finished (up to 15 s), so the README shot shows real specs rather than
-            // "Detecting hardware...".
+            // "Detecting hardware...". "bottom" scrolls to the end; "sample" shows a made-up laptop with every warning.
             if ((e.Args[i].Equals("--screenshot-system-ready", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-system-ready", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
             {
                 string targetPng = e.Args[i + 1];
-                CaptureSystemOnceSpecsLoad(targetPng);
+                bool bottom = e.Args.Contains("bottom"), sample = e.Args.Contains("sample");
+                CaptureSystemOnceSpecsLoad(targetPng, !bottom && !sample ? null : () =>
+                {
+                    if (sample) _mainViewModel.SystemVM.Report = SampleLaptop();
+                    _mainWindow.UpdateLayout();
+                    if (bottom) _mainWindow.SystemPage.ContentScroll.ScrollToEnd();
+                });
                 return;
             }
 
@@ -5603,6 +5612,23 @@ public partial class App
             _logger($"[CaptureScreen] Error: {ex}");
         }
     }
+
+    /// <summary>A made-up laptop with two graphics cards and every warning Hardware Specs has.</summary>
+    private static Models.SystemHardwareReport SampleLaptop() => new()
+    {
+        Cpu = new() { ModelName = "AMD Ryzen 7 7840HS", PhysicalCores = 8, LogicalProcessors = 16, BaseSpeedGhz = 3.8 },
+        Gpus =
+        [
+            new() { ModelName = "NVIDIA GeForce RTX 4060 Laptop GPU", Vendor = Models.GpuVendor.Nvidia, VramGigabytes = 8, DriverVersion = "610.10", PcieCurrentWidth = 4, PcieMaxWidth = 8, PcieCurrentGeneration = 4, PcieMaxGeneration = 4, LargestBarBytes = 256L << 20 },
+            new() { ModelName = "AMD Radeon 780M Graphics", Vendor = Models.GpuVendor.Amd, IsDedicated = false, VramGigabytes = 0.5, DriverVersion = "26.9.1" },
+        ],
+        Ram = new() { TotalGigabytes = 15.2, InstalledGigabytes = 16, UsagePercent = 71, UsedGigabytes = 10.8, MemoryType = "DDR5", SpeedMhz = 4800, RatedSpeedMhz = 5600, InstalledModules = 1, MemorySlots = 2, ModulesAreSocketed = true, ModuleGigabytes = [16], PartNumbers = ["Samsung M425R2GA3BB0-CWMOD"] },
+        Displays = [new() { DeviceName = "Primary display", Width = 1920, Height = 1080, RefreshRateHz = 60, MaxRefreshRateHz = 144 }, new() { DeviceName = "Display 2", MonitorName = "LG ULTRAGEAR", IsPrimary = false, Width = 2560, Height = 1440, RefreshRateHz = 144, MaxRefreshRateHz = 144, HdrSupported = true }],
+        Drives = [new() { DriveLetter = "C:", VolumeLabel = "Windows", MediaTypeDisplay = "NVMe SSD", ModelName = "SAMSUNG MZVL2512HCJQ-00BL2", TotalGigabytes = 476.9, FreeGigabytes = 11.2, GameCount = 9, IsFailing = true }],
+        Os = new() { WindowsEdition = "Windows 11 Home", DisplayVersion = "25H2", PcModel = "Lenovo Legion 5 15ARH05", MotherboardManufacturer = "LENOVO", MotherboardModel = "LNVNB161216", BiosVersion = "FSCN24WW", BiosDate = new DateTime(2024, 3, 4), SecureBootOn = false, Tpm2Present = true, DirectXLabel = "DirectX 12 Ultimate", LastBootTime = DateTime.Now.AddHours(-3) },
+        Power = new() { HasBattery = true, BatteryPercent = 82 },
+        Network = new() { AdapterName = "MediaTek Wi-Fi 6 MT7921", ConnectionType = "Wi-Fi", LinkBitsPerSecond = 866_000_000, PingMs = 24 },
+    };
 
     /// <summary>
     /// Shows System on <paramref name="tab"/>, waits for hardware detection (up to 15 s) and a settle

@@ -148,6 +148,7 @@ public partial class SystemInfoService
                 report.Displays = GetDisplays();
                 report.Drives = GetDrives();
                 report.Os = GetOsInfo();
+                report.Os.DirectXLabel = Safe(GamesCard, null)?.DirectXLabel ?? "";
                 report.Power = GetPowerInfo();
                 report.Network = GetNetworkInfo();
             }
@@ -196,7 +197,7 @@ public partial class SystemInfoService
                 var mhzVal = key.GetValue("~MHz");
                 if (mhzVal is int mhz)
                 {
-                    cpu.MaxClockSpeedGhz = Math.Round(mhz / 1000.0, 2);
+                    cpu.BaseSpeedGhz = Math.Round(mhz / 1000.0, 2);
                 }
             }
 
@@ -219,27 +220,6 @@ public partial class SystemInfoService
         catch (Exception ex)
         {
             LoggingService.Warn("SystemInfo", $"Could not read CPU registry: {ex.Message}");
-        }
-
-        try
-        {
-            using var searcher = new ManagementObjectSearcher("SELECT CurrentClockSpeed FROM Win32_Processor");
-            using var found = searcher.Get();
-            foreach (ManagementObject obj in found)
-            {
-                using (obj)
-                {
-                    if (obj["CurrentClockSpeed"] is uint currentMhz && currentMhz > 0)
-                    {
-                        cpu.CurrentClockSpeedGhz = Math.Round(currentMhz / 1000.0, 2);
-                        break;
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            LoggingService.Warn("SystemInfo", $"Could not read CPU current clock via WMI: {ex.Message}");
         }
 
         return cpu;
@@ -433,9 +413,9 @@ public partial class SystemInfoService
         try
         {
             // Speed = the module's rated/capable speed (e.g. 6000 for DDR5-6000); ConfiguredClockSpeed
-            // is what it's actually running at right now - lower than Speed means XMP/EXPO isn't active
+            // is what it's actually running at right now - lower than Speed usually means XMP/EXPO isn't active
             // and the module is running at its JEDEC default instead of its rated speed.
-            using var searcher = new ManagementObjectSearcher("SELECT Speed, ConfiguredClockSpeed, FormFactor FROM Win32_PhysicalMemory");
+            using var searcher = new ManagementObjectSearcher("SELECT Speed, ConfiguredClockSpeed, FormFactor, Capacity, SMBIOSMemoryType, Manufacturer, PartNumber FROM Win32_PhysicalMemory");
             int modules = 0, socketed = 0;
             using var found = searcher.Get();
             foreach (ManagementObject obj in found)
@@ -451,15 +431,20 @@ public partial class SystemInfoService
                     {
                         ram.SpeedMhz = (int)configured;
                         ram.RatedSpeedMhz = (int)rated;
-                        ram.IsXmpActive = rated > 0 && configured >= rated;
                     }
+                    if (obj["Capacity"] is ulong bytes && bytes > 0) ram.ModuleGigabytes.Add(Math.Round(bytes / (1024.0 * 1024.0 * 1024.0), 1));
+                    if (ram.MemoryType.Length == 0) ram.MemoryType = HardwareSpecRows.MemoryTypeOf((int)(obj["SMBIOSMemoryType"] as uint? ?? 0));
+                    string part = HardwareSpecRows.MemoryPartOf(obj["Manufacturer"] as string, obj["PartNumber"] as string);
+                    if (part.Length > 0 && !ram.PartNumbers.Contains(part)) ram.PartNumbers.Add(part);
                 }
             }
             ram.InstalledModules = modules;
+            ram.InstalledGigabytes = InstalledMemoryGb();
             ram.ModulesAreSocketed = modules > 0 && socketed == modules;
 
             using var array = new ManagementObjectSearcher("SELECT MemoryDevices FROM Win32_PhysicalMemoryArray");
-            foreach (ManagementObject obj in array.Get())
+            using var slots = array.Get();
+            foreach (ManagementObject obj in slots)
             {
                 using (obj)
                     ram.MemorySlots += (int)(obj["MemoryDevices"] as ushort? ?? 0);
@@ -555,6 +540,8 @@ public partial class SystemInfoService
         var mediaTypeByLetter = GetDriveLetterMediaTypes();
         if (mediaTypeByLetter.Count > 0)
             RememberDriveMediaTypes(mediaTypeByLetter);
+        // Its name and Windows' verdict on it, the same reading Gaming Check's Drive health uses.
+        var health = GamingProbes.DriveHealth() ?? [];
 
         try
         {
@@ -570,12 +557,15 @@ public partial class SystemInfoService
                     double totalGb = Math.Round(d.TotalSize / (1024.0 * 1024.0 * 1024.0), 1);
                     double freeGb = Math.Round(d.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0), 1);
                     string letter = d.Name.TrimEnd('\\');
+                    var disks = health.Where(h => h.Letters.Contains(letter, StringComparer.OrdinalIgnoreCase)).ToList();
 
                     list.Add(new DriveStorageInfo
                     {
                         DriveLetter = letter,
                         VolumeLabel = string.IsNullOrWhiteSpace(d.VolumeLabel) ? "" : d.VolumeLabel,
                         MediaTypeDisplay = mediaTypeByLetter.GetValueOrDefault(letter, ""),
+                        ModelName = disks.Count == 1 ? HardwareSpecRows.RealName(disks[0].Name) : "",
+                        IsFailing = disks.Any(h => !h.IsHealthy),
                         TotalGigabytes = totalGb,
                         FreeGigabytes = freeGb
                     });
@@ -741,6 +731,20 @@ public partial class SystemInfoService
             LoggingService.Warn("SystemInfo", $"Could not read motherboard/BIOS info via WMI: {ex.Message}");
         }
 
+        try
+        {
+            using var firmware = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
+            info.PcModel = HardwareSpecRows.PcModelOf(CleanBoardVendorName(firmware?.GetValue("SystemManufacturer") as string ?? ""),
+                firmware?.GetValue("SystemProductName") as string, firmware?.GetValue("SystemVersion") as string, info.MotherboardModel);
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Warn("SystemInfo", $"Could not read the PC's model: {ex.Message}");
+        }
+        info.BiosDate = GamingProbes.BiosDate();
+        info.SecureBootOn = GamingProbes.SecureBootOn();
+        info.Tpm2Present = GamingProbes.Tpm2Present();
+
         return info;
     }
 
@@ -865,7 +869,9 @@ public partial class SystemInfoService
             if (activeInterface != null)
             {
                 // The adapter's own name ("Intel(R) Ethernet Controller I225-V"); the connection's name is usually just "Ethernet".
-                info.AdapterName = string.IsNullOrWhiteSpace(activeInterface.Description) ? activeInterface.Name : activeInterface.Description;
+                info.AdapterName = (string.IsNullOrWhiteSpace(activeInterface.Description) ? activeInterface.Name : activeInterface.Description)
+                    .Replace("(R)", "").Replace("(TM)", "");
+                info.LinkBitsPerSecond = activeInterface.Speed;
                 info.ConnectionType = activeInterface.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? "Wi-Fi" : "Ethernet (LAN)";
             }
 

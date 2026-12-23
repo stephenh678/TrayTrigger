@@ -32,13 +32,13 @@ public partial class GameDetailsViewModel
     public bool HasPcCheckResults => PcChecksState.HasRun;
     public bool ShowPcChecksNotRun => !PcChecksState.HasRun;
 
-    /// <summary>When the checks last ran: "Today 1:19 PM".</summary>
+    /// <summary>When the checks last ran: "Today, 1:19 PM".</summary>
     public string PcChecksWhen
     {
         get
         {
             var at = (PcChecksState.Stutter ?? PcChecksState.Gaming)?.RanAt;
-            return at is not DateTime t ? "" : t.Date == DateTime.Today ? $"Today {t:t}" : t.Date == DateTime.Today.AddDays(-1) ? $"Yesterday {t:t}" : $"{t:d} {t:t}";
+            return at is not DateTime t ? "" : ActivityViewModel.FormatWhen(t.ToUniversalTime(), DateTime.Now);
         }
     }
 

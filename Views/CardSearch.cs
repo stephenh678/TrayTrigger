@@ -293,6 +293,13 @@ public static class CardSearch
         // where the page shows only a value or a logo.
         if (node is Control and not TextBox && System.Windows.Automation.AutomationProperties.GetName((Control)node) is { Length: > 0 } name) add(name);
 
+        // A feature tile's words are its own properties, drawn by its template (its name was read just above).
+        if (node is FeatureTile feature)
+        {
+            add(feature.Description);
+            if (feature.Pill.Length > 0) add(feature.Pill);
+        }
+
         // A tooltip is read after what its element shows, so a card's title and the line that matched are
         // visible text and never a tooltip that happens to sit on the first control.
         string? tip = (node as FrameworkElement)?.ToolTip as string;

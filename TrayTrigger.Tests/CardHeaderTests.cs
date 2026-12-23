@@ -13,7 +13,7 @@ public class CardHeaderTests
         // A title set by Text= is a card's header; the About page's own name (Runs, no Text=) is the page's banner, not a card.
         var title = new Regex(@"<TextBlock\b[^>]*Style=""\{StaticResource CardHeaderTitle\}""[^>]*\bText=""([^""]*)""[^>]*/>\s*(<TextBlock\b[^>]*Style=""\{StaticResource CardHeaderDescription\}"")?");
         // Hardware Specs' cards are the one exception: what's in them (a GPU's name, a drive's free space) says what they are.
-        var specCards = new[] { "Graphics", "Displays", "Processor", "Memory", "Storage", "Network", "Windows &amp; Power" };
+        var specCards = new[] { "Graphics", "Processor", "Motherboard", "Memory", "Displays", "Storage", "Network", "Windows &amp; Power" };
         var found = new List<string>();
         foreach (string file in Sources("*.xaml"))
             foreach (Match m in title.Matches(Read(file)))

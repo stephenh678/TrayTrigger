@@ -1484,7 +1484,7 @@
                                                                       Foreground="{DynamicResource BrushTextMuted}"
                                                                       FontFamily="{DynamicResource AppFont}"
                                                                       TextTrimming="CharacterEllipsis"/>
-                                                           <TextBlock Text=" &#x2022; HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                                                           <TextBlock Text=" · HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                                                       Foreground="{DynamicResource BrushTextSoft}" FontFamily="{DynamicResource AppFont}"
                                                                       Visibility="{Binding IsHidden, Converter={StaticResource BoolToVis}}"/>
                                                        </StackPanel>

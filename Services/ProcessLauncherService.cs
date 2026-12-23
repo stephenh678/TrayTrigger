@@ -1403,13 +1403,6 @@ public partial class ProcessLauncherService
         });
     }
 
-    /// <summary>
-    /// Gives a window foreground focus using the same AttachThreadInput technique tools like
-    /// AutoIt's WinActivate use. A plain SetForegroundWindow call is silently denied by Windows'
-    /// foreground-lock heuristic once meaningful time/input has passed since the calling process
-    /// itself had focus - exactly the situation here, since TrayTrigger hides itself and the real
-    /// game window can appear many seconds later.
-    /// </summary>
     /// <summary>The window in front, whichever program it belongs to.</summary>
     internal static IntPtr ForegroundWindow() => GetForegroundWindow();
 
@@ -1430,6 +1423,13 @@ public partial class ProcessLauncherService
         }
     }
 
+    /// <summary>
+    /// Gives a window foreground focus using the same AttachThreadInput technique tools like
+    /// AutoIt's WinActivate use. A plain SetForegroundWindow call is silently denied by Windows'
+    /// foreground-lock heuristic once meaningful time/input has passed since the calling process
+    /// itself had focus - exactly the situation here, since TrayTrigger hides itself and the real
+    /// game window can appear many seconds later.
+    /// </summary>
     internal static void ActivateWindow(IntPtr hWnd)
     {
         IntPtr foregroundWindow = GetForegroundWindow();

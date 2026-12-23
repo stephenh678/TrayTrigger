@@ -10,36 +10,10 @@
              d:DesignHeight="900" d:DesignWidth="1100">
 
     <UserControl.Resources>
-        <!-- A This Install figure that opens the setting it counts: a tile, the whole of it the button, a chevron on the right,
-             the app's hover (BrushSurfaceHover) and keyboard focus ring (KeyboardFocusRing). -->
-        <Style x:Key="InstallFigure" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRing}"/>
-            <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Tile" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusControl}"
-                                Padding="13,11">
-                            <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
-                                           Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                <ContentPresenter/>
-                            </DockPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource BrushSurfaceHover}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!-- A This Install figure with nothing to open (Windows, the data folder): the same tile, no chevron. -->
-        <Style x:Key="InstallFact" TargetType="Border">
+        <!-- The one tile on this page: This Install's figures and Key Features' features (KeyFeaturesTests holds both to it).
+             Something to read: no outline (that is how a button looks), no hand, no hover. Pointing at it says where the
+             thing is or is changed. An action in a tile is a button of its own (the data folder's Open). -->
+        <Style x:Key="AboutTile" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
             <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}"/>
             <Setter Property="Padding" Value="13,11"/>
@@ -49,28 +23,56 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Margin" Value="0,1,0,0"/>
         </Style>
-        <!-- A Key Features tile: a card, its gap below it (SpecGridPanel puts the gap between the two columns). -->
-        <Style x:Key="FeatureTile" TargetType="Border" BasedOn="{StaticResource PageCard}">
-            <Setter Property="Margin" Value="0,0,0,10"/>
-        </Style>
-        <!-- The square behind a feature tile's icon, in the tint of the card headings. -->
-        <Style x:Key="FeatureIconBox" TargetType="Border">
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}"/>
-            <Setter Property="Background" Value="{DynamicResource BrushHeaderWash}"/>
-            <Setter Property="Margin" Value="0,0,12,0"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-        </Style>
-        <Style x:Key="FeatureIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeSubhead}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="FeatureText" TargetType="TextBlock" BasedOn="{StaticResource DescriptionText}">
-            <Setter Property="Margin" Value="0,3,0,0"/>
+        <!-- A Key Features tile: the page's tile, with the feature's icon and a pill. Pointing at it says more, and
+             where the feature is. The pill's colour is what it says: accent is a key to press, green something to count on, grey a fact. -->
+        <Style TargetType="views:FeatureTile">
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="views:FeatureTile">
+                        <Border Style="{StaticResource AboutTile}">
+                            <DockPanel>
+                                <Border x:Name="IconBox" DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="{DynamicResource RadiusControl}"
+                                        Background="{DynamicResource BrushHeaderWash}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <Grid>
+                                        <TextBlock x:Name="Glyph" Text="{TemplateBinding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeSubhead}"
+                                                   Foreground="{DynamicResource BrushAccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Path Data="{TemplateBinding IconData}" Fill="{DynamicResource BrushAccentText}" Stretch="Uniform" Height="18"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <WrapPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{TemplateBinding Title}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Border x:Name="PillBox" Background="{DynamicResource BrushSurfaceHover}" CornerRadius="{DynamicResource RadiusSmall}"
+                                                Padding="{StaticResource TagPadding}" VerticalAlignment="Center">
+                                            <TextBlock x:Name="PillText" Style="{StaticResource BadgeText}" Text="{TemplateBinding Pill}" Foreground="{DynamicResource BrushTextMuted}"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource DescriptionText}" Text="{TemplateBinding Description}" Margin="0,3,0,0"/>
+                                    <TextBlock x:Name="StatusLine" Style="{StaticResource StrongText}" Text="{TemplateBinding Status}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="PillKind" Value="Shortcut">
+                                <Setter TargetName="PillBox" Property="Background" Value="{DynamicResource BrushAccentWash}"/>
+                                <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+                            </Trigger>
+                            <Trigger Property="PillKind" Value="Assurance">
+                                <Setter TargetName="PillBox" Property="Background" Value="{DynamicResource BrushSuccessWash}"/>
+                                <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource BrushSuccessText}"/>
+                            </Trigger>
+                            <Trigger Property="Pill" Value="">
+                                <Setter TargetName="PillBox" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="Status" Value="">
+                                <Setter TargetName="StatusLine" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
 
@@ -95,7 +97,7 @@
 
                     <TextBlock Style="{StaticResource PageTitle}" Text="About" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, keyboard shortcuts, feedback and help topics."/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Text="Application overview, key features, feedback and help topics."/>
             </StackPanel>
         </DockPanel>
 
@@ -158,7 +160,7 @@
                                         <TextBlock Text="{Binding AppVersionDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}" FontWeight="SemiBold"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Style="{StaticResource DescriptionText}" Text="Per-game Windows tuning and launch automation, from the tray. Per-game changes revert when the game exits." Margin="0,6,0,0"/>
+                                <TextBlock Style="{StaticResource DescriptionText}" Text="Per-game Windows tuning and launch automation, from the tray. Per-game changes are put back when the game exits." Margin="0,6,0,0"/>
                             </StackPanel>
 
                             <!-- GitHub lives under Feedback; one button here is enough. -->
@@ -171,8 +173,8 @@
                         </Grid>
                     </Border>
 
-                    <!-- This Install: what TrayTrigger is set to do on this PC, as counts of what is set. Each figure opens the
-                         setting that changes it. The diagnostic report for a bug report is on the Feedback tab. -->
+                    <!-- This Install: what TrayTrigger is set to do on this PC, as counts of what is set. Pointing at a figure says
+                         where to change it. The diagnostic report for a bug report is on the Feedback tab. -->
                     <Border Style="{StaticResource PageCard}" views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -184,7 +186,7 @@
                                     <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE770;"/>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Style="{StaticResource CardHeaderTitle}" Text="This Install"/>
-                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="What TrayTrigger is set to do on this PC. Each figure opens the setting that changes it."/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="What TrayTrigger is set to do on this PC. Point at a figure for where to change it."/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -211,16 +213,16 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource InstallFigure}" Margin="0,0,3,6"
-                                        Command="{Binding ShowUpdateSettingsCommand}" AutomationProperties.Name="Version, open Updates settings">
+                                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource AboutTile}" Margin="0,0,3,6"
+                                        ToolTip="Where to change it: Settings &gt; General">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="VERSION" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding AppVersionDisplay}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding InstallVersionDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource InstallFact}" Margin="3,0,0,6">
+                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource AboutTile}" Margin="3,0,0,6">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="WINDOWS" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding OsDisplay}" TextTrimming="CharacterEllipsis"/>
@@ -228,52 +230,52 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource InstallFigure}" Margin="0,0,3,6"
-                                        Command="{Binding ShowSystemTweaksCommand}" AutomationProperties.Name="System tweaks, open the Performance Preset">
+                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource AboutTile}" Margin="0,0,3,6"
+                                        ToolTip="Where to change it: System &gt; Performance Tweaks">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="SYSTEM TWEAKS" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding SystemTweaksValue}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding SystemTweaksDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource InstallFigure}" Margin="3,0,0,6"
-                                        Command="{Binding ShowGameProfilesCommand}" AutomationProperties.Name="Per-game profiles, open Profile for New Games">
+                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource AboutTile}" Margin="3,0,0,6"
+                                        ToolTip="Where to change it: System &gt; Performance Profiles for new games, and each game's Settings">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="PER-GAME PROFILES" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding ProfilesValue}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding ProfilesDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Button Grid.Row="2" Grid.Column="0" Style="{StaticResource InstallFigure}" Margin="0,0,3,6"
-                                        Command="{Binding ShowLauncherSettingsCommand}" AutomationProperties.Name="Library, open Launcher Integrations">
+                                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource AboutTile}" Margin="0,0,3,6"
+                                        ToolTip="Where to change it: Settings &gt; Launchers">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="LIBRARY" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding TotalGameCountDisplay}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding LibraryDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource InstallFigure}" Margin="3,0,0,6"
-                                        Command="{Binding ShowToolSettingsCommand}" AutomationProperties.Name="Tools, open Tools settings">
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource AboutTile}" Margin="3,0,0,6"
+                                        ToolTip="Where to change it: Settings &gt; General, and Tools in the sidebar">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="TOOLS" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding ToolsValue}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding ToolsDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Button Grid.Row="3" Grid.Column="0" Style="{StaticResource InstallFigure}" Margin="0,0,3,0"
-                                        Command="{Binding ShowScriptSettingsCommand}" AutomationProperties.Name="Scripts, open Game Launch Scripts">
+                                <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource AboutTile}" Margin="0,0,3,0"
+                                        ToolTip="Where to change it: Settings &gt; Launching, and each game's Settings">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="SCRIPTS" Margin="0,0,0,3"/>
                                         <TextBlock Style="{StaticResource StrongText}" Text="{Binding ScriptsValue}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Style="{StaticResource InstallDetail}" Text="{Binding ScriptsDetail}"/>
                                     </StackPanel>
-                                </Button>
+                                </Border>
 
-                                <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource InstallFact}" Margin="3,0,0,0">
+                                <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource AboutTile}" Margin="3,0,0,0">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Open" Command="{Binding SettingsVM.OpenStorageFolderCommand}"
                                                 Style="{StaticResource ModernOutlineButton}" Margin="8,0,0,0" VerticalAlignment="Center"
@@ -294,172 +296,203 @@
                 <!-- ============================================== -->
                 <!-- CATEGORY 2: KEY FEATURES                       -->
                 <!-- ============================================== -->
-                <!-- Sixteen tiles, two to a row (one in a narrow window), most useful first. SpecGridPanel lays them
-                     out, as on System > Hardware Specs; the tiles stay direct children of the section, so the card
-                     search finds each one by its name. -->
-                <views:SpecGridPanel Visibility="{Binding ShowAboutKeyFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
-                                     views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE753;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="One Library, Every Launcher"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Scans Steam, GOG, EA, Epic, Ubisoft Connect, Xbox / PC Game Pass, Battle.net, the Rockstar Games Launcher, Amazon Games and itch.io, plus any folder you drop on the window. Poster art, categories, filters and batch editing; uninstalled games stay, greyed out, with their playtime."/>
-                            </StackPanel>
-                        </DockPanel>
+                <!-- What is new in this version, then every feature in three groups of six (even, so none ends with a hole).
+                     Each group is a card (the first child) with its tiles on it (FeatureGroupPanel); the tiles are the section's own
+                     children, so the search finds each by name. The New in group is left out of the search: its features have
+                     tiles or Help pages that are found, and What's New is on the Overview tab. -->
+                <views:FeatureGroupPanel Visibility="{Binding ShowNewFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                                         views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
+                    <Border Style="{StaticResource PageCard}" Margin="0" views:CardSearch.IsHeader="True">
+                        <StackPanel VerticalAlignment="Top">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE735;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="{Binding NewFeaturesTitle}"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="The highlights of this version. Point at one for more, and where to find it."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
                     </Border>
+                    <views:FeatureTile Title="Smart Search" IconData="{x:Static views:SearchGlyph.Bolt}" Description="Ask, find and change things in your own words." views:CardSearch.IsHeader="True"
+                                       Where="Search in the sidebar, or Ctrl+K"
+                                       More="Type what you want: &quot;play rdr2&quot;, &quot;what did I play this week&quot;, &quot;my game stutters&quot;. It runs on your PC, and its answers come from Help and your own records."/>
+                    <views:FeatureTile Title="Notes &amp; Journal" Glyph="&#xE70B;" Description="Keep what works for each game." views:CardSearch.IsHeader="True"
+                                       Where="Game Details, on the Notes tab"
+                                       More="A note on each game for its saves, mods and the settings that work, and a dated journal of what happened, with the hours you had played."/>
+                    <views:FeatureTile Title="Gaming Check" Glyph="&#xE9D9;" Description="Is this PC set up right for games?" views:CardSearch.IsHeader="True"
+                                       Where="System &gt; PC Checks"
+                                       More="Looks at your display, drives, drivers and Windows, and says what is holding games back. It only reports; it never changes anything by itself."/>
+                    <views:FeatureTile Title="Copy Settings" Glyph="&#xE8C8;" Description="Set one game up like another." views:CardSearch.IsHeader="True"
+                                       Where="Copy Settings From... on a game's right-click menu"
+                                       More="Copies a game's launch, performance, display, sound and script settings to others, and you untick what you don't want. Reset to Defaults puts a game back to how a new one starts."/>
+                    <views:FeatureTile Title="More in Play Stats" Glyph="&#xE9D2;" Description="When you play, and a year at a glance." views:CardSearch.IsHeader="True"
+                                       Where="Play Stats in the sidebar"
+                                       More="Charts of your weekdays, the time of day you play and how long your sessions run, and a square for every day of the year."/>
+                    <views:FeatureTile Title="Clearer Hardware Specs" Glyph="&#xE977;" Description="Your motherboard and BIOS, easy to find." views:CardSearch.IsHeader="True"
+                                       Where="System &gt; Hardware Specs"
+                                       More="Every fact has a label, the motherboard and BIOS have their own card, and Copy Specs copies it all for a support post."/>
+                    <Button Content="See All Changes" Command="{Binding ShowWhatsNewCommand}" Style="{StaticResource ModernOutlineButton}"
+                            HorizontalAlignment="Left" Margin="0,4,0,0" views:SpecGridPanel.IsWide="True" views:CardSearch.IsHeader="True"/>
+                </views:FeatureGroupPanel>
 
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE7FC;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Performance Profiles"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Optimized or Aggressive per game: power plan, GPU, HDR, priority and CPU cores. Applied at launch, reverted exactly on exit, and restored after a crash. Play Without Changes starts a game once with none of them."/>
-                            </StackPanel>
-                        </DockPanel>
+                <views:FeatureGroupPanel Visibility="{Binding ShowAboutKeyFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                                         views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
+                    <Border Style="{StaticResource PageCard}" Margin="0" views:CardSearch.IsHeader="True">
+                        <StackPanel VerticalAlignment="Top">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Library &amp; Playing"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Find, organize and start every game, from your desk or the couch."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
                     </Border>
+                    <views:FeatureTile Title="One Library, Every Launcher" Glyph="&#xE753;" Pill="10 stores"
+                                       Description="Every store and any folder, in one place."
+                                       Status="{Binding LibraryStatus}"
+                                       Where="Library, and Settings &gt; Launchers"
+                                       More="Scans Steam, GOG, EA, Epic, Ubisoft Connect, Xbox / PC Game Pass, Battle.net, the Rockstar Games Launcher, Amazon Games and itch.io, plus any folder you drop on the window. Showcase, poster and list views, your own artwork cropped to fit, categories and filters. Copy one game&apos;s settings to others; uninstalled games stay, greyed out, with their playtime."/>
+                    <views:FeatureTile Title="Smart Search" IconData="{x:Static views:SearchGlyph.Bolt}" Pill="Ctrl+K" PillKind="Shortcut"
+                                       Description="Ask a question or change a setting in plain words."
+                                       Status="{Binding SmartSearchStatus}"
+                                       Where="Search in the sidebar, or Ctrl+K"
+                                       More="Ctrl+K finds games, tools and settings, answers questions and changes settings in your own words: &quot;play rdr2&quot;, &quot;what did I play this week&quot;, &quot;my game stutters&quot;. It runs on your PC, and its answers come from Help and your own records."/>
+                    <views:FeatureTile Title="Play from the Couch" Glyph="&#xE7F4;" Pill="F11" PillKind="Shortcut"
+                                       Description="Fullscreen mode for a TV and a controller."
+                                       Status="{Binding CouchStatus}"
+                                       Where="F11 in the Library, and Settings &gt; Controls"
+                                       More="Pick and play with an Xbox or PlayStation controller or a handheld's own controls, in a Fullscreen mode made for the TV. Game Details opens over it, and the Library comes back after each game."/>
+                    <views:FeatureTile Title="Tray Launcher &amp; Hotkeys" Glyph="&#xE765;" Pill="Per game"
+                                       Description="Your games from the tray, or one key press."
+                                       Status="{Binding HotkeysStatus}"
+                                       Where="the tray icon, and Settings &gt; Controls"
+                                       More="Now Playing, Recent, Favorites and every category from the tray, with a search box that launches the top match on Enter. Global hotkeys, and one per game if you like."/>
+                    <views:FeatureTile Title="Game Details" Glyph="&#xE946;" Pill="Steam and RAWG"
+                                       Description="Reviews, trailers, and whether your PC is up to it."
+                                       Status="{Binding GameDetailsStatus}"
+                                       Where="click a game in the Library"
+                                       More="Steam or RAWG info for each game: reviews, news, trailers and screenshots, player tags and age rating. Its PC requirements beside your own PC, with a warning where it falls short, and a PCGamingWiki link for PC fixes."/>
+                    <views:FeatureTile Title="Notes &amp; Journal" Glyph="&#xE70B;" Pill="Per game"
+                                       Description="What works for each game, and what happened."
+                                       Status="{Binding NotesStatus}"
+                                       Where="Game Details, on the Notes tab"
+                                       More="A note on each game for its saves, mods and the settings that work, and a dated journal of what happened, with the hours you had played."/>
+                </views:FeatureGroupPanel>
 
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE7F4;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Play from the Couch"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Pick and play with an Xbox or PlayStation controller or a handheld's own controls, in a Fullscreen mode made for the TV. Game Details opens over it, and the Library comes back after each game."/>
-                            </StackPanel>
-                        </DockPanel>
+                <views:FeatureGroupPanel Visibility="{Binding ShowAboutKeyFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                                         views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
+                    <Border Style="{StaticResource PageCard}" Margin="0" views:CardSearch.IsHeader="True">
+                        <StackPanel VerticalAlignment="Top">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE9D9;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Performance &amp; PC Health"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="Tuning that goes back when you exit, and checks for your PC."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
                     </Border>
+                    <views:FeatureTile Title="Performance Profiles" Glyph="&#xEC4A;" Pill="Put back on exit" PillKind="Assurance"
+                                       Description="Power, display and CPU settings for each game."
+                                       Status="{Binding ProfilesValue}"
+                                       Where="System &gt; Performance Profiles, and each game's Settings"
+                                       More="Optimized or Aggressive per game: power plan, GPU, HDR, display mode, frame cap, Do Not Disturb, priority and CPU cores. Applied at launch, put back exactly on exit, and restored after a crash. Play Without Changes starts a game once with none of them."/>
+                    <views:FeatureTile Title="Windows Tweaks" Glyph="&#xE713;" Pill="Reversible" PillKind="Assurance"
+                                       Description="Documented settings, shown as Windows has them."
+                                       Status="{Binding SystemTweaksValue}"
+                                       Where="System &gt; Performance Tweaks"
+                                       More="Documented gaming settings that show Windows&apos; real current state and put back exactly what they found. Trade-off-heavy ones stay off by default."/>
+                    <views:FeatureTile Title="NVIDIA DLSS Override" Glyph="&#xE950;" Pill="NVIDIA"
+                                       Description="Your driver&apos;s newer DLSS, no game files touched."
+                                       Status="{Binding DlssStatus}"
+                                       Where="Game Details, on a game's Settings tab"
+                                       More="Run a game on your GeForce driver&apos;s newer DLSS files, per game, with nothing in the game folder touched. Put back exactly as it was when you switch it off."/>
+                    <views:FeatureTile Title="PC Checks" Glyph="&#xE9D9;" Pill="Only reports" PillKind="Assurance"
+                                       Description="Finds stutter causes and setup problems."
+                                       Status="{Binding PcChecksStatus}"
+                                       Where="System &gt; PC Checks"
+                                       More="One click checks what commonly causes stutter, and whether this PC is set up right for games: display, drives, drivers and Windows. They only report; they never change anything by themselves."/>
+                    <views:FeatureTile Title="Hardware Specs" Glyph="&#xE977;" Pill="Live"
+                                       Description="What is in your PC, and how busy it is."
+                                       Status="{Binding HardwareStatus}"
+                                       Where="System &gt; Hardware Specs"
+                                       More="Live CPU, memory and GPU load, and what is in your PC: graphics card, motherboard and BIOS, memory, displays and drives, with a warning where something runs below its rating. Copy it all for a support post."/>
+                    <views:FeatureTile Title="Launch Scripts" Glyph="&#xE756;" Pill="PowerShell"
+                                       Description="Run before a game starts or after it ends."
+                                       Status="{Binding ScriptsValue}"
+                                       Where="Settings &gt; Launching, and each game's Settings"
+                                       More="PowerShell scripts that run before a game starts or after it exits, per game or for all: start from a template or the TrayTrigger-Scripts catalogue. Test Run, wait and cancel-on-failure, and a TT: line puts what the script did on the game's Played row."/>
+                </views:FeatureGroupPanel>
 
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE765;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Tray Launcher &amp; Hotkeys"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Now Playing, Recent, Favorites and every category from the tray, with a search box that launches the top match on Enter. Global hotkeys, and one per game if you like. Ctrl+K searches games, tools and settings at once, and the arrow keys move between games."/>
-                            </StackPanel>
-                        </DockPanel>
+                <views:FeatureGroupPanel Visibility="{Binding ShowAboutKeyFeaturesSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                                         views:CardSearch.Tab="{x:Static vm:AboutSubSection.KeyFeatures}" views:CardSearch.TabLabel="Key Features">
+                    <Border Style="{StaticResource PageCard}" Margin="0" views:CardSearch.IsHeader="True">
+                        <StackPanel VerticalAlignment="Top">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE90F;"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Tools, History &amp; Setup"/>
+                                        <TextBlock Style="{StaticResource CardHeaderDescription}" Text="The programs around your games, what happened, and your look."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
                     </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE946;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Game Details"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Steam or RAWG info, reviews and news for each game, its PC requirements with your PC beside them and a warning where it falls short, and a PCGamingWiki link for PC fixes."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE713;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Verified, Reversible Windows Tweaks"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Documented gaming settings that show Windows&apos; real current state and revert to exactly what they found. Trade-off-heavy ones stay off by default."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE950;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA DLSS Override"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Run a game on your GeForce driver&apos;s newer DLSS files, per game, with nothing in the game folder touched. Put back exactly as it was when you switch it off."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE9D9;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Stutter Check and Gaming Check"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="One click checks what commonly causes stutter, and whether this PC is set up right for games: display, drives, drivers and Windows. They only report; they never change anything by themselves."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE768;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Launcher Control"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Per-game launch arguments and Run as Administrator. Close a launcher when the game exits, or start it quietly. Suspend, Close Game and Force Close are one click away while it runs."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE756;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Pre-Launch &amp; Post-Exit Scripts"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="PowerShell scripts that run before a game starts or after it exits, per game or for all: start from a template or the TrayTrigger-Scripts catalogue. Test Run, wait and cancel-on-failure, and a TT: line puts what the script did on the game's Played row."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE90F;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Tools"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Programs you use alongside games, like MSI Afterburner: launch them from the tray, or start or close them with your games."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xEA8F;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Activity &amp; History"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="What TrayTrigger changed for your games and put back, anything that didn&apos;t go to plan, and a fix for a setting it couldn&apos;t restore."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE9D2;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Play Stats"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="How much you played in a week, month, year or all time: the total against the period before, days played and your streak, a day-by-day chart by game, and your top games. Filter to one game or several. Kept on your PC, in your backups."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE777;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Backup &amp; Restore"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Library, settings, tools, scripts, themes and artwork in one .zip, for a new PC or to undo a mistake."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE7F4;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Hardware Monitoring"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Live CPU, RAM and GPU load plus drives, displays, motherboard and BIOS on the System page."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource FeatureTile}">
-                        <DockPanel>
-                            <Border Style="{StaticResource FeatureIconBox}"><TextBlock Style="{StaticResource FeatureIcon}" Text="&#xE790;"/></Border>
-                            <StackPanel VerticalAlignment="Top">
-                                <TextBlock Style="{StaticResource CardTitle}" Text="Themes &amp; Backgrounds"/>
-                                <TextBlock Style="{StaticResource FeatureText}" Text="Dark, Light, Green, Amber, Purple, Abyssal, Auto, or your own theme with a background picture. Settings &gt; General &gt; Appearance."/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </views:SpecGridPanel>
+                    <views:FeatureTile Title="Tools" Glyph="&#xE90F;" Pill="Companion apps"
+                                       Description="Start or close programs with your games."
+                                       Status="{Binding ToolsValue}"
+                                       Where="Tools in the sidebar"
+                                       More="Programs you use alongside games, like MSI Afterburner: launch them from the tray, or start or close them with your games."/>
+                    <views:FeatureTile Title="Launcher Control" Glyph="&#xE768;" Pill="Per game"
+                                       Description="Keep launchers quiet, and close them after you play."
+                                       Status="{Binding LauncherControlStatus}"
+                                       Where="Settings &gt; Launching, and each game's Settings"
+                                       More="Per-game launch arguments and Run as Administrator. Close a launcher when the game exits, or start it quietly. Suspend, Close Game and Force Close are one click away while it runs."/>
+                    <views:FeatureTile Title="Play Stats" Glyph="&#xE9D2;" Pill="Stays on your PC" PillKind="Assurance"
+                                       Description="How much you play, when, and which games."
+                                       Status="{Binding PlayStatsStatus}"
+                                       Where="Play Stats in the sidebar"
+                                       More="How much you played in a week, month, year or all time: the total against the period before, days played and your streak, a day-by-day chart by game, a year at a glance, when you play and for how long, and your top games. Filter to one game or several. Kept on your PC, in your backups."/>
+                    <views:FeatureTile Title="Activity &amp; History" Glyph="&#xEA8F;" Pill="Every launch"
+                                       Description="What TrayTrigger changed and put back."
+                                       Status="{Binding ActivityStatus}"
+                                       Where="Activity in the sidebar"
+                                       More="What TrayTrigger changed for your games and put back, anything that didn&apos;t go to plan, and a fix for a setting it couldn&apos;t restore."/>
+                    <views:FeatureTile Title="Themes &amp; Backgrounds" Glyph="&#xE790;" Pill="Or your own"
+                                       Description="Seven built in, or your own colors and picture."
+                                       Status="{Binding ThemeStatus}"
+                                       Where="Settings &gt; General"
+                                       More="Dark, Light, Green, Amber, Purple, Abyssal, Auto, or your own theme with a background picture."/>
+                    <views:FeatureTile Title="Backup &amp; Restore" Glyph="&#xE777;" Pill="One .zip"
+                                       Description="For a new PC, or to undo a mistake."
+                                       Status="{Binding BackupStatus}"
+                                       Where="Settings &gt; Diagnostics &amp; Storage"
+                                       More="Library, settings, tools, scripts, themes and artwork in one .zip, for a new PC or to undo a mistake."/>
+                </views:FeatureGroupPanel>
 
                 <!-- ============================================== -->
                 <!-- CATEGORY 3: HELP & FEEDBACK                   -->
@@ -480,7 +513,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE716;"/>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Get in touch"/>
+                                        <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Get in Touch"/>
                                         <TextBlock Style="{StaticResource CardHeaderDescription}" Text="TrayTrigger is open source. Ask, report or suggest on GitHub."/>
                                     </StackPanel>
                                 </Grid>
@@ -506,7 +539,7 @@
                                                 ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue. API keys are never included."/>
                                         <Button Content="Save Report..." Command="{Binding SaveDiagnosticReportCommand}" MinWidth="150" Margin="0,6,0,0"
                                                 Style="{StaticResource ModernOutlineButton}"
-                                                ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
+                                                ToolTip="Saves the same report as a file, for attaching instead of pasting"/>
                                     </StackPanel>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource StrongText}" Text="Report a problem"/>

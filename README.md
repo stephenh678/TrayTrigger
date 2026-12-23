@@ -111,7 +111,7 @@ Each game's Played row in Activity & History lists what the profile changed, wha
 Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, your PC beside its requirements, its trailers and screenshots, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
 
 <p align="center">
-  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, the latest news, its PC requirements beside this PC, its details and Your Setup">
+  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with a tick beside each requirement this PC meets, the latest news, its details and Your Setup">
 </p>
 
 ### Play from the couch

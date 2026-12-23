@@ -556,7 +556,7 @@ public partial class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsPlayStatsView));
                 if (_currentSection == NavSection.Activity) ActivityVM.MarkViewed();
                 if (_currentSection == NavSection.PlayStats) PlayStatsVM.OnShown();
-                if (_currentSection == NavSection.About) RefreshThisInstall();
+                if (_currentSection == NavSection.About) { RefreshThisInstall(); RefreshKeyFeatures(); }
                 if (_currentSection == NavSection.Tools) Tools.RecheckMissingInBackground().LogFailures("Tools");
 
                 if (_currentSection == NavSection.System)
@@ -853,6 +853,8 @@ public partial class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsAboutHelpTopicsTab));
                 OnPropertyChanged(nameof(ShowAboutOverviewSection));
                 OnPropertyChanged(nameof(ShowAboutKeyFeaturesSection));
+                OnPropertyChanged(nameof(ShowNewFeaturesSection));
+                if (IsAboutKeyFeaturesTab) RefreshKeyFeatures();
                 OnPropertyChanged(nameof(ShowAboutFeedbackSection));
                 OnPropertyChanged(nameof(ShowAboutHelpTopicsSection));
             }

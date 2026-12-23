@@ -218,7 +218,7 @@ public partial class SettingsViewModel
     /// </summary>
     private void AddIgnoredFolder()
     {
-        var dialog = new OpenFolderDialog { Title = "Ignore a folder", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = "Ignore a Folder", Multiselect = false };
         if (FileDialogCloak.Show(dialog) != true || string.IsNullOrWhiteSpace(dialog.FolderName)) return;
 
         string path = dialog.FolderName.TrimEnd('\\', '/');

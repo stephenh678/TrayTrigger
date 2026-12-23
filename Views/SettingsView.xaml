@@ -370,7 +370,7 @@
                                 </Button>
                                 <Button Content="Import Theme..." Command="{Binding Appearance.ImportCommand}" Margin="0,0,8,4" VerticalAlignment="Center"
                                         Style="{StaticResource ModernOutlineButton}"
-                                        ToolTip="Add a theme made elsewhere: choose its .theme.json (or .json) and, if it has one, its picture."/>
+                                        ToolTip="Add a theme made elsewhere: choose its .theme.json (or .json) and, if it has one, its picture"/>
                                 <Button Content="Open Themes Folder" Command="{Binding Appearance.OpenFolderCommand}" Margin="0,0,0,4" VerticalAlignment="Center"
                                         Style="{StaticResource ModernOutlineButton}"/>
                             </WrapPanel>
@@ -793,7 +793,7 @@
 
                                     <ItemsControl ItemsSource="{Binding ScanLocations}" ItemTemplate="{StaticResource ScanLocationRowTemplate}" Margin="0,0,0,4"/>
 
-                                    <Button Content="+ Add a Scan Location" Command="{Binding AddScanLocationCommand}"
+                                    <Button Content="+ Add a Scan Location..." Command="{Binding AddScanLocationCommand}"
                                             Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -810,7 +810,7 @@
                                                Visibility="{Binding HasNoIgnoredGamePaths, Converter={StaticResource BoolToVis}}"/>
                                     <!-- Folders are the one ignore added by hand: a Utilities or Mods folder under a scan
                                          location is skipped whole, however its contents change. -->
-                                    <Button Content="+ Ignore a Folder" Command="{Binding AddIgnoredFolderCommand}"
+                                    <Button Content="+ Ignore a Folder..." Command="{Binding AddIgnoredFolderCommand}"
                                             Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                             ToolTip="Folder scans skip this folder and everything under it. Use it for a tools, mods or emulator folder inside a scan location."/>
                                 </StackPanel>
@@ -1820,7 +1820,7 @@
                                              Style="{StaticResource ModernTextBox}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock Style="{StaticResource HintText}" Text="{Binding DefaultPreLaunchTimeoutHint}" VerticalAlignment="Center"/>
                                 </DockPanel>
-                                <CheckBox Content="Cancel the launch if the default pre-launch script fails" ToolTip="Fails means a non-zero exit code, a timeout, or a script that won't start."
+                                <CheckBox Content="Cancel the launch if the default pre-launch script fails" ToolTip="Fails means a non-zero exit code, a timeout, or a script that won't start"
                                           IsChecked="{Binding DefaultAbortLaunchOnScriptFailure}" IsEnabled="{Binding HasDefaultPreLaunchScript}"
                                           Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
                                 <CheckBox Content="Run default scripts hidden (no console window)"
@@ -1957,11 +1957,11 @@
                                     <Button Content="Copy Diagnostic Info"
                                             Command="{Binding DataContext.CopySystemInfoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"
-                                            ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue."/>
+                                            ToolTip="Copies the full report as Markdown, ready to paste into a GitHub issue"/>
                                     <Button Content="Save Report..."
                                             Command="{Binding DataContext.SaveDiagnosticReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             Style="{StaticResource ModernOutlineButton}"
-                                            ToolTip="Saves the same report as a file, for attaching instead of pasting."/>
+                                            ToolTip="Saves the same report as a file, for attaching instead of pasting"/>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock Text="Diagnostic report" Foreground="{DynamicResource BrushTextPrimary}" FontSize="{DynamicResource FontSizeBody}"/>

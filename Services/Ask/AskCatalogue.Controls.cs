@@ -92,7 +92,7 @@ internal static partial class AskCatalogue
             ? [$"{c.Options[0]} to {c.Options[^1]}"]
             : c.Options.Take(12).Concat(c.Options.Count > 12 ? ["..."] : []);
 
-    /// <summary>A setting's card offers the Help it has, Show more here first: the section about it, else its topic.</summary>
+    /// <summary>A setting's card offers the Help it has, Show More here first: the section about it, else its topic.</summary>
     private static void HelpLink(AskReply r, IAskHost host, AskControl c)
     {
         if (c.HelpTopic.Length == 0) return;
@@ -103,7 +103,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A setting's card as its page shows it: its own name and how it is set ("Disable Mouse Acceleration ... is on", never
-    /// a "Disable" turned round), Show setting, the switch, and Help's page. However it was asked, the same card.
+    /// a "Disable" turned round), Show Setting, the switch, and Help's page. However it was asked, the same card.
     /// </summary>
     private static AskReply SettingCard(AskControl c, IAskHost host, string heading, bool justChanged = false)
     {

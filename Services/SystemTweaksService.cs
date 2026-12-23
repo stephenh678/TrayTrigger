@@ -200,8 +200,8 @@ public partial class SystemTweaksService
             Id = "auto_hdr",
             Name = "Auto HDR",
             Category = TweakCategory.InputAndDisplay,
-            ShortDescription = "Lets Windows 11 render DX11/DX12 SDR games in HDR on an HDR display. A visual upgrade only: brighter highlights and colour, no extra frames.",
-            WhyItMatters = "Microsoft's own Auto HDR feature: games that only render SDR get their highlights and colour range expanded to HDR at the compositor, the same tone-mapping Xbox uses. Purely a visual upgrade - it does not raise frame rates and can look wrong on a display with poor HDR, so it's opt-in. Only meaningful when the display has HDR turned on (see the HDR option under Performance Profiles).",
+            ShortDescription = "Lets Windows 11 render DX11/DX12 SDR games in HDR on an HDR display. A visual upgrade only: brighter highlights and color, no extra frames.",
+            WhyItMatters = "Microsoft's own Auto HDR feature: games that only render SDR get their highlights and color range expanded to HDR at the compositor, the same tone-mapping Xbox uses. Purely a visual upgrade - it does not raise frame rates and can look wrong on a display with poor HDR, so it's opt-in. Only meaningful when the display has HDR turned on (see the HDR option under Performance Profiles).",
             IsOptimal = autoHdrEnabled,
             StatusText = !IsWindows11 ? "Windows 11 only" : !hasHdrDisplay ? "No HDR-capable display detected" : autoHdrEnabled ? "Auto HDR On" : "Auto HDR Off",
             RequiresAdmin = false,
@@ -1016,7 +1016,8 @@ public partial class SystemTweaksService
         {
             using var searcher = new System.Management.ManagementObjectSearcher(
                 @"root\Microsoft\Windows\DeviceGuard", "SELECT SecurityServicesRunning FROM Win32_DeviceGuard");
-            foreach (System.Management.ManagementObject obj in searcher.Get())
+            using var found = searcher.Get();
+            foreach (System.Management.ManagementObject obj in found)
             {
                 using (obj)
                 {

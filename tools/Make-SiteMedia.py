@@ -122,7 +122,7 @@ def main(stills: Path):
     crop(stills / "tray.png", TRAY, "tray-menu.png")
     crop(stills / "details-overview.png", (14, 12, 1835, 2479), "game-details-overview.jpg")
     crop(stills / "details-media.png", (14, 12, 1835, 1681), "game-details-media.jpg")
-    crop(stills / "play-stats.png", (98, 0, 1920, 1004), "play-stats.jpg")
+    crop(stills / "play-stats.png", (98, 0, 1920, 1036), "play-stats.jpg")
     for name, dest in (("fullscreen-4", "fullscreen"), ("fullscreen-details", "fullscreen-details"), ("fullscreen-apps", "fullscreen-apps")):
         crop(stills / f"{name}.png", None, f"{dest}.jpg")
     crop(stills / "crop.png", None, "closeup-crop.png")

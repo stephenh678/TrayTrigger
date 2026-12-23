@@ -25,7 +25,7 @@ It only reports. Nothing changes until you press a button, and it needs no admin
 
 ## What TrayTrigger can fix
 
-- **Variable refresh rate** and **Windowed game optimizations** - two Windows settings for smoother games, on when they are supported. Fix it applies the tweak of the same name, which you can undo on the Performance Tweaks tab.
+- **Variable refresh rate** and **Windowed game optimizations** - two Windows settings for smoother games, on when they are supported. Fix It applies the tweak of the same name, which you can undo on the Performance Tweaks tab.
 
 ## What is only worth knowing
 

@@ -29,7 +29,7 @@ public sealed record RawgSearchHit(int Id, string Name, string Year, string Plat
 {
     public string Subtitle => string.IsNullOrEmpty(Year)
         ? Platforms
-        : string.IsNullOrEmpty(Platforms) ? Year : $"{Year}  •  {Platforms}";
+        : string.IsNullOrEmpty(Platforms) ? Year : $"{Year} · {Platforms}";
 }
 
 public sealed record RawgLookupResult(RawgLookupStatus Status, RawgGameDetails? Details)

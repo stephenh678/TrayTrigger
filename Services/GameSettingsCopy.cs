@@ -462,9 +462,9 @@ public static class GameSettingsCopy
 
     public static string GroupLabel(Group group) => group switch
     {
-        Group.SimilarName => "Similar names",
-        Group.PlayedRecently => "Played recently",
-        _ => "Other games",
+        Group.SimilarName => "Similar Names",
+        Group.PlayedRecently => "Played Recently",
+        _ => "Other Games",
     };
 
     private static readonly HashSet<string> Skipped = new(StringComparer.Ordinal) { "the", "a", "an" };

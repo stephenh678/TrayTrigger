@@ -109,13 +109,12 @@ public class ResizableBarTests
             IsDedicated = true, VramGigabytes = 16, LargestBarBytes = 16384 * Mb,
             PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 5, PcieMaxGeneration = 5
         }, new NvidiaDriverService());
-        Assert.Equal("16 GB VRAM · PCIe 5.0 x16", on.DetailLine);
-        Assert.Equal("Full PCIe link · Resizable BAR on", on.PassedChecks);
+        Assert.Equal(["Model: Unknown GPU", "VRAM: 16 GB", "Connection: PCIe 5.0 x16 (full link)", "Resizable BAR: On", "Driver: Unknown"], on.Rows.Select(r => r.ToString()));
         Assert.False(on.IsResizableBarOff);
 
         var off = new GpuCardViewModel(Dedicated(256 * Mb), new NvidiaDriverService());
-        Assert.Equal("16 GB VRAM", off.DetailLine);
-        Assert.False(off.HasPassedChecks);
+        Assert.Contains("Resizable BAR: Off", off.Rows.Select(r => r.ToString()));
+        Assert.DoesNotContain(off.Rows, r => r.HasCheck);
         Assert.True(off.IsResizableBarOff);
     }
 }

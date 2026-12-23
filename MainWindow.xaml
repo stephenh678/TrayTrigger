@@ -84,9 +84,11 @@
                             </Style>
                         </StackPanel.Style>
                         <!-- The wordmark, "Trigger" in the logo's blue, sized to fill the ~120 px beside the
-                             toggle in the 190 px expanded sidebar. Runs on one line, so no space creeps in. -->
-                        <TextBlock FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" FontFamily="{DynamicResource AppFont}"
+                             toggle in the 190 px expanded sidebar, and shrunk to it at a larger text size. Runs on one line, so no space creeps in. -->
+                        <Viewbox StretchDirection="DownOnly" MaxWidth="118" VerticalAlignment="Center">
+                            <TextBlock FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" FontFamily="{DynamicResource AppFont}"
                                    Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"><Run Text="Tray"/><Run Text="Trigger" Foreground="{DynamicResource BrushBrand}"/></TextBlock>
+                        </Viewbox>
                     </StackPanel>
                 </DockPanel>
 

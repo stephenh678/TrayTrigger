@@ -479,7 +479,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A setting's other choices as buttons (docs/search-standard.md), never words to type: the one other as its own button
-    /// (Turn on), two or more behind Change, which shows them in the reply's place so the row keeps to three actions. Each
+    /// (Turn On), two or more behind Change, which shows them in the reply's place so the row keeps to three actions. Each
     /// does what typing it does: a change to a game or Windows shows its card to confirm first.
     /// </summary>
     internal static void ChoiceButtons(AskReply r, IEnumerable<(string Label, AskItem Item)> choices)
@@ -502,7 +502,7 @@ internal static partial class AskCatalogue
 
     /// <summary>A game's HDR or Auto HDR choices other than the one it has, as its answer's buttons.</summary>
     private static IEnumerable<(string Label, HdrMode Mode)> OtherHdr(HdrMode now) =>
-        new[] { ("Turn on", HdrMode.On), ("Turn off", HdrMode.Off), ("Follow its profile", HdrMode.ProfileDefault) }.Where(x => x.Item2 != now);
+        new[] { ("Turn On", HdrMode.On), ("Turn Off", HdrMode.Off), ("Follow Its Profile", HdrMode.ProfileDefault) }.Where(x => x.Item2 != now);
 
     private static IEnumerable<AskItem> RandomGame(AskParse p)
     {
@@ -578,7 +578,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A per-game value set through its card, with the confirm card saying from what to what. <paramref name="section"/>: Edit
-    /// Game's tab it is on; <paramref name="land"/>: the setting Show setting lands on there (LandingFor), when not the tab's first card.
+    /// Game's tab it is on; <paramref name="land"/>: the setting Show Setting lands on there (LandingFor), when not the tab's first card.
     /// </summary>
     private static AskItem SetGameValue(AskParse p, AskGame g, string id, string value, string what, string? section, string from, string to,
         Func<bool> already, Func<Action> apply, string note, string phrase, Action<AskReply>? others = null, string? land = null,
@@ -673,7 +673,7 @@ internal static partial class AskCatalogue
                 settled == null ? null : () => settled(g));
             void Others(AskReply r)
             {
-                ChoiceButtons(r, [("Turn " + OnOff(!isOn(g)), SetTo(!isOn(g)))]);
+                ChoiceButtons(r, [(isOn(g) ? "Turn Off" : "Turn On", SetTo(!isOn(g)))]);
                 HelpAt(r, p.Host, help, heading);
             }
             if (p.On == null && (p.Asking || !p.Question))
@@ -707,7 +707,7 @@ internal static partial class AskCatalogue
                         () => AskReply.Game(g.Name, t + "?")
                             .Line(confirm ? "Unsaved progress in the game is lost. TrayTrigger then puts back its settings."
                                 : "It's the game that's running. Unsaved progress may be lost; TrayTrigger then puts back its settings.", AskTone.Warn)
-                            .Also(x => x.ConfirmLabel = confirm ? "Force close" : "Close it"),
+                            .Also(x => x.ConfirmLabel = confirm ? "Force Close" : "Close It"),
                         () => { Exec(g.Command(command)); return AskReply.Status(Done(id, g)); }, $"{words[0]} {g.Name}", g, Glyphs.Cancel);
                 return Do($"{id}|{g.Named.Id}", t, "Running", () =>
                 {

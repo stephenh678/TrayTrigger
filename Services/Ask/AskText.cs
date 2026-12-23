@@ -62,7 +62,7 @@ internal static class AskText
         // Clean has made "what's new" "what new" (a possessive is the word itself) by the time phrases are folded.
         ("launch through the steam client", "steamclient"), ("launch through steam client", "steamclient"), ("through the steam client", "steamclient"), ("through steam client", "steamclient"),
         ("scripts hidden", "scripts console"), ("steam client", "steamclient"), ("run scripts", "scripts"), ("run script", "scripts"), ("pre launch", "prelaunch"), ("post exit", "postexit"),
-        ("what new", "whatsnew"), ("whats new", "whatsnew"), ("what is new", "whatsnew"), ("release notes", "whatsnew"), ("patch notes", "whatsnew"),
+        ("what new", "whatsnew"), ("whats new", "whatsnew"), ("what is new", "whatsnew"), ("release notes", "whatsnew"), ("see all changes", "whatsnew"), ("patch notes", "whatsnew"),
         ("last night", "lastnight"), ("this week", "thisweek"), ("last week", "lastweek"), ("this month", "thismonth"), ("last month", "lastmonth"),
         ("this year", "thisyear"), ("last year", "lastyear"), ("all time", "alltime"), ("ever", "alltime"),
         ("how long", "howlong"), ("how many", "howmany"), ("what game should i play", "play something"), ("what should i play", "play something"), ("copy settings", "copysettings"), ("report a bug", "report problem"), ("report bug", "report problem"), ("dark mode", "theme"), ("light mode", "theme"), ("what games do i have", "howmany game"), ("what games do i own", "howmany game"), ("how much", "howmuch"),
@@ -130,6 +130,7 @@ internal static class AskText
         ["ccd"] = "ccd", ["pcores"] = "pcores", ["p-cores"] = "pcores",
         ["gpu"] = "gpu", ["graphics"] = "gpu", ["videocard"] = "gpu", ["card"] = "card",
         ["cpu"] = "cpu", ["processor"] = "cpu", ["ram"] = "memory", ["memory"] = "memory",
+        ["mainboard"] = "motherboard", ["mobo"] = "motherboard", ["uefi"] = "bios",
         ["driver"] = "driver", ["drivers"] = "driver",
         ["hags"] = "hags", ["mpo"] = "mpo", ["nagle"] = "nagle", ["telemetry"] = "telemetry",
         ["settings"] = "settings", ["setting"] = "settings", ["options"] = "settings", ["preferences"] = "settings",

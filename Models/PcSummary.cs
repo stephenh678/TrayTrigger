@@ -16,6 +16,9 @@ public sealed record PcSummary
     /// <summary>10 or 11 (from the build number), 0 when unknown.</summary>
     public int WindowsMajor { get; init; }
     public string Cpu { get; init; } = "";
+    /// <summary>"ASUS ROG STRIX Z690-F GAMING WIFI", and its BIOS as "4301 (Apr 29, 2025)".</summary>
+    public string Motherboard { get; init; } = "";
+    public string Bios { get; init; } = "";
     /// <summary>True on a PC with a battery: its processor and graphics card aren't compared with a game's (laptop parts
     /// run well below the desktop parts of the same name).</summary>
     public bool IsLaptop { get; init; }

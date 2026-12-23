@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:TrayTrigger.ViewModels"
              xmlns:services="clr-namespace:TrayTrigger.Services"
+             xmlns:models="clr-namespace:TrayTrigger.Models"
              xmlns:views="clr-namespace:TrayTrigger.Views"
              mc:Ignorable="d"
              d:DesignHeight="900" d:DesignWidth="1100"
@@ -66,6 +67,26 @@
                     </StackPanel>
                 </Grid>
             </Border>
+        </DataTemplate>
+
+        <!-- One labelled line of a Hardware Specs card (SpecRow): the label, the value, and a tick with what is right about it.
+             The labels of one card share a width (Grid.IsSharedSizeScope on the card). -->
+        <DataTemplate x:Key="SpecRowTemplate" DataType="{x:Type models:SpecRow}">
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SpecLabel"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource HintText}" Text="{Binding Label}" Margin="0,0,16,0"/>
+                <WrapPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Value}" TextWrapping="Wrap" Margin="0,0,8,0"
+                               Visibility="{Binding HasValue, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Style="{StaticResource DescriptionText}" Foreground="{DynamicResource BrushSuccessText}" TextWrapping="Wrap"
+                               Visibility="{Binding HasCheck, Converter={StaticResource BoolToVis}}">
+                        <Run Text="&#x2713;"/><Run Text="{Binding Check, Mode=OneWay, StringFormat=' {0}'}"/>
+                    </TextBlock>
+                </WrapPanel>
+            </Grid>
         </DataTemplate>
 
         <!-- One Stutter Check or Gaming Check row that needs attention: title, badge, what to do, its button and Don't Check. -->
@@ -167,7 +188,7 @@
                         <TextBlock Style="{StaticResource HintText}" Text="{Binding RequirementsText}"
                                    Margin="0,3,0,0"
                                    Visibility="{Binding HasRequirements, Converter={StaticResource BoolToVis}}"
-                                   ToolTip="It writes a machine-wide value, so Windows asks for administrator permission when the game starts and when it closes."/>
+                                   ToolTip="It writes a machine-wide value, so Windows asks for administrator permission when the game starts and when it closes"/>
                         <views:NoteBar Kind="Info" Text="{Binding Note}" Margin="0,6,0,0"
                                        Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
@@ -195,7 +216,7 @@
                                 Visibility="{Binding ShowSpecsSection, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                    Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <TextBlock Text="Live Hardware Telemetry" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                        <TextBlock Text="Live hardware telemetry" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                    FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
                     </StackPanel>
 
@@ -239,16 +260,20 @@
                 <!-- CATEGORY 1: HARDWARE SPECS                                 -->
                 <!-- ========================================================== -->
                 <!-- Hardware Specs: live readings in tiles across the top, then the spec cards two to a row (one to a row in a
-                     narrow window), Storage and the Windows tools across the whole width. SpecGridPanel lays it out; the
+                     narrow window), and the Windows tools across the whole width. SpecGridPanel lays it out; the
                      cards stay its direct children, so the card search still sees each one. -->
                 <views:SpecGridPanel Visibility="{Binding ShowSpecsSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
                             views:CardSearch.Tab="{x:Static vm:SystemSubSection.HardwareSpecs}" views:CardSearch.TabLabel="Hardware Specs">
                     <!-- Section header, on every tab: the section's own Refresh lives at its right end. -->
-                    <Border Margin="0,2,0,8" views:CardSearch.IsHeader="True" views:SpecGridPanel.IsWide="True">
+                    <Border x:Name="SpecsHeaderBar" Margin="0,2,0,8" views:CardSearch.IsHeader="True" views:SpecGridPanel.IsWide="True">
                         <DockPanel LastChildFill="True">
                             <Button DockPanel.Dock="Right" Style="{StaticResource ModernOutlineButton}" Content="Refresh"
                                     Command="{Binding RefreshSpecsCommand}" IsEnabled="{Binding CanRefreshSpecs}"
                                     AutomationProperties.Name="Refresh hardware specs" VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ModernOutlineButton}" Content="Copy Specs"
+                                    Command="{Binding CopySpecsCommand}" IsEnabled="{Binding HasSpecs}"
+                                    ToolTip="Copies these specs as text, to paste where someone asks for them. No serial numbers or PC name."
+                                    VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE770;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -326,12 +351,11 @@
                          panel, so the card search sees them as separate cards. -->
 
                     <!-- 1. Graphics: every GPU, dedicated first (GpuCardViewModel). A laptop, or a desktop
-                         with the processor's own graphics on, has two, and which a game lands on matters.
-                         The pill is the live load once the GPU counters have two readings, the VRAM size
-                         until then. NVIDIA's driver check asks NVIDIA's site only when clicked; AMD and
-                         Intel publish nothing to ask, so theirs opens their driver page. -->
+                         with the processor's own graphics on, has two, and which a game lands on matters;
+                         then each has its own Load row. NVIDIA's driver check asks NVIDIA's site only when
+                         clicked; AMD and Intel publish nothing to ask, so theirs opens their driver page. -->
                     <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
+                        <StackPanel Grid.IsSharedSizeScope="True">
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -346,32 +370,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,0,0,12">
-                                            <DockPanel LastChildFill="True" Margin="0,0,0,3">
-                                                <!-- Each GPU's own load, only with two or more: the tile at the top shows the first. -->
-                                                <Grid DockPanel.Dock="Right" VerticalAlignment="Center"
-                                                      Visibility="{Binding DataContext.HasSeveralGpus, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}">
-                                                    <Border Style="{StaticResource SpecLivePill}"
-                                                            Visibility="{Binding IsLive, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="{Binding PillText}"/>
-                                                    </Border>
-                                                    <Border Style="{StaticResource SpecStaticPill}"
-                                                            Visibility="{Binding IsNotLive, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="{Binding PillText}"/>
-                                                    </Border>
-                                                </Grid>
-                                                <TextBlock Style="{StaticResource CardLabel}" Text="{Binding Name}" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-                                                <Border Style="{StaticResource SpecStaticPill}" Padding="5,1" Margin="6,0,0,0"
-                                                        HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding KindLabel}" FontSize="{DynamicResource FontSizeBadge}"/>
-                                                </Border>
-                                            </DockPanel>
-                                            <TextBlock Style="{StaticResource HintText}" Text="{Binding DetailLine}" Margin="0,0,0,2"/>
-                                            <!-- The checks it passes, with a tick; a failed one is the amber line below instead. -->
-                                            <TextBlock Style="{StaticResource DescriptionText}" Margin="0,0,0,2"
-                                                       Visibility="{Binding HasPassedChecks, Converter={StaticResource BoolToVis}}">
-                                                <Run Text="&#x2713; " Foreground="{DynamicResource BrushSuccessText}"/><Run Text="{Binding PassedChecks, Mode=OneWay}"/>
-                                            </TextBlock>
+                                            <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
                                             <!-- Fewer PCIe lanes than the card supports: the wrong slot, or one sharing
                                                  its lanes with an M.2 drive. Width only - the speed drops at idle. -->
                                             <views:NoteBar Kind="Warning" Text="{Binding PcieWarning}" Margin="0,4,0,4"
@@ -379,19 +378,15 @@
                                             <!-- Resizable BAR off: a BIOS switch, worth a few percent in games that use it. -->
                                             <views:NoteBar Kind="Warning" Text="{Binding ResizableBarWarning}" Margin="0,4,0,4"
                                                            Visibility="{Binding IsResizableBarOff, Converter={StaticResource BoolToVis}}"/>
-                                            <DockPanel LastChildFill="True">
-                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                                                            Visibility="{Binding HasDriverCheck, Converter={StaticResource BoolToVis}}">
-                                                    <Button Content="Get Driver" Command="{Binding OpenDriverPageCommand}"
-                                                            Visibility="{Binding ShowGetDriver, Converter={StaticResource BoolToVis}}"
-                                                            Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
-                                                    <Button Content="{Binding CheckButtonText}" Command="{Binding CheckDriverCommand}"
-                                                            ToolTip="{Binding CheckButtonToolTip}"
-                                                            Style="{StaticResource ModernOutlineButton}"/>
-                                                </StackPanel>
-                                                <TextBlock Style="{StaticResource HintText}" Text="{Binding DriverLine}"
-                                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                            </DockPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                                        Visibility="{Binding HasDriverCheck, Converter={StaticResource BoolToVis}}">
+                                                <Button Content="Get Driver" Command="{Binding OpenDriverPageCommand}"
+                                                        Visibility="{Binding ShowGetDriver, Converter={StaticResource BoolToVis}}"
+                                                        Style="{StaticResource ModernAccentButton}" Margin="0,0,8,0"/>
+                                                <Button Content="{Binding CheckButtonText}" Command="{Binding CheckDriverCommand}"
+                                                        ToolTip="{Binding CheckButtonToolTip}"
+                                                        Style="{StaticResource ModernOutlineButton}"/>
+                                            </StackPanel>
                                             <TextBlock Text="{Binding CheckMessage}" FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap" Margin="0,5,0,0">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -418,11 +413,70 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 2. Displays: each screen by the monitor's own name, its mode, HDR, and a warning
+                    <!-- 2. Processor. Core types are what Edit Game's CPU Cores choice works from: P/E cores, or which CCD has the 3D V-Cache. -->
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE950;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Processor"/>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding ProcessorRows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
+                            <Button Style="{StaticResource HelpLinkButton}" Content="About CPU Cores" Margin="0,0,0,8" HorizontalAlignment="Left"
+                                    Visibility="{Binding HasCpuCoreLayout, Converter={StaticResource BoolToVis}}"
+                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/cpu_affinity"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. Motherboard: the PC's own model on a laptop or prebuilt, the board, its BIOS, and the two BIOS switches some
+                         anti-cheat asks for. Hidden when Windows gives none of it (some virtual machines). -->
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding ShowMotherboard, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE977;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Motherboard"/>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding MotherboardRows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 4. Memory. At its rated speed is not proof that XMP or EXPO is on, so the card never says so. -->
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE964;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Memory"/>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding MemoryRows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
+                            <views:NoteBar Kind="Warning" Text="This memory runs below its rated speed. Turning on XMP or EXPO in the BIOS usually fixes that; Stutter Check shows how." Margin="0,0,0,4"
+                                           Visibility="{Binding Ram.IsBelowRatedSpeed, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                            <views:NoteBar Kind="Warning" Text="One stick runs on a single memory channel. A second matching one gives games more bandwidth; Stutter Check says more." Margin="0,0,0,4"
+                                           Visibility="{Binding Ram.IsSingleChannel, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 5. Displays: each screen by the monitor's own name, its mode, HDR, and a warning
                          when it runs below the fastest refresh rate it offers at that resolution - the
                          display's counterpart of the XMP/EXPO note on the memory card. -->
                     <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
+                        <StackPanel Grid.IsSharedSizeScope="True">
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -437,20 +491,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,0,0,8">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Style="{StaticResource CardLabel}" Text="{Binding Title}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding ModeDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"
-                                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                <Border Style="{StaticResource SpecStaticPill}" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                        Visibility="{Binding HasHdr, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{Binding HdrDisplay}" FontSize="{DynamicResource FontSizeBadge}"/>
-                                                </Border>
-                                            </StackPanel>
-                                            <TextBlock Text="{Binding DeviceName}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}" Margin="0,1,0,0"/>
-                                            <TextBlock Style="{StaticResource DescriptionText}" Margin="0,2,0,0"
-                                                       Visibility="{Binding IsAtFastestRefresh, Converter={StaticResource BoolToVis}}">
-                                                <Run Text="&#x2713; " Foreground="{DynamicResource BrushSuccessText}"/><Run Text="{Binding FastestRefreshNote, Mode=OneWay}"/>
-                                            </TextBlock>
+                                            <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
                                             <!-- The warning, with the button that fixes it beside it. -->
                                             <DockPanel Margin="0,4,0,0" LastChildFill="True"
                                                        Visibility="{Binding IsBelowMaxRefresh, Converter={StaticResource BoolToVis}}">
@@ -466,64 +507,8 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 3. Processor (CPU) -->
+                    <!-- 6. Storage: each drive by letter, its own name under it, and how full it is. -->
                     <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE950;"/>
-                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Processor"/>
-                                </Grid>
-                            </Border>
-                            <TextBlock Text="{Binding Cpu.ModelName}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
-                            <DockPanel Margin="0,0,0,8">
-                                <TextBlock Style="{StaticResource HintText}">
-                                    <Run Text="{Binding Cpu.PhysicalCores, Mode=OneWay, StringFormat='{}{0} Cores,'}"/>
-                                    <Run Text="{Binding Cpu.LogicalProcessors, Mode=OneWay, StringFormat='{}{0} Threads,'}"/>
-                                    <Run Text="{Binding Cpu.ClockSpeedDisplay, Mode=OneWay}"/>
-                                </TextBlock>
-                            </DockPanel>
-                            <!-- What Edit Game's CPU Cores choice works from: P/E cores, or which CCD has the 3D V-Cache. -->
-                            <TextBlock Style="{StaticResource HintText}" Text="{Binding CpuCoreLayoutDisplay, Mode=OneWay}" Margin="0,-4,0,2"
-                                       Visibility="{Binding HasCpuCoreLayout, Converter={StaticResource BoolToVis}}"/>
-                            <Button Style="{StaticResource HelpLinkButton}" Content="About CPU Cores" Margin="0,0,0,8" HorizontalAlignment="Left"
-                                    Visibility="{Binding HasCpuCoreLayout, Converter={StaticResource BoolToVis}}"
-                                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/cpu_affinity"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 4. System Memory (RAM) -->
-                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE964;"/>
-                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Memory"/>
-                                </Grid>
-                            </Border>
-                            <DockPanel Margin="0,0,0,4">
-                                <TextBlock Style="{StaticResource DescriptionText}">
-                                    <Run Text="{Binding Ram.UsedGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB in use'}"/>
-                                    <Run Text="{Binding Ram.AvailableGigabytes, Mode=OneWay, StringFormat='({0:0.#} GB free of'}"/>
-                                    <Run Text="{Binding Ram.TotalGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB)'}"/>
-                                </TextBlock>
-                            </DockPanel>
-                            <TextBlock Text="{Binding Ram.SpeedDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                       Visibility="{Binding Ram.HasSpeedInfo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 5. Storage, across the whole width: its per-drive bars need the room. -->
-                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
-                            views:SpecGridPanel.IsWide="True">
                         <StackPanel>
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
@@ -539,11 +524,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,0,0,8">
-                                            <DockPanel LastChildFill="True" Margin="0,0,0,4">
-                                                <TextBlock HorizontalAlignment="Right" DockPanel.Dock="Right" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}">
-                                                    <Run Text="{Binding FreeGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB free'}"/>
-                                                    <Run Text="{Binding TotalGigabytes, Mode=OneWay, StringFormat=' of {0:0.#} GB'}"/>
-                                                </TextBlock>
+                                            <DockPanel LastChildFill="False" Margin="0,0,0,2">
                                                 <TextBlock Style="{StaticResource StrongText}" Text="{Binding DisplayName}" DockPanel.Dock="Left"/>
                                                 <Border Style="{StaticResource SpecStaticPill}" Padding="5,1" Margin="6,0,0,0"
                                                         HorizontalAlignment="Left" DockPanel.Dock="Left"
@@ -554,6 +535,14 @@
                                                 <TextBlock Text="{Binding GameCountDisplay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
                                                            Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Left"
                                                            Visibility="{Binding HasGameCount, Converter={StaticResource BoolToVis}}"/>
+                                            </DockPanel>
+                                            <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                                                <TextBlock HorizontalAlignment="Right" DockPanel.Dock="Right" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}">
+                                                    <Run Text="{Binding FreeGigabytes, Mode=OneWay, StringFormat='{}{0:0.#} GB free'}"/>
+                                                    <Run Text="{Binding TotalGigabytes, Mode=OneWay, StringFormat='of {0:0.#} GB'}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding ModelName}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
+                                                           TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
                                             </DockPanel>
                                             <ProgressBar Value="{Binding UsagePercent, Mode=OneWay}">
                                                 <ProgressBar.Style>
@@ -570,6 +559,9 @@
                                             </ProgressBar>
                                             <TextBlock Style="{StaticResource HintText}" Text="{Binding HddGamesNote}" Margin="0,4,0,0"
                                                        Visibility="{Binding HasGamesOnHdd, Converter={StaticResource BoolToVis}}"/>
+                                            <!-- Windows' own verdict on the drive, in Gaming Check's words; nothing is shown while it is healthy. -->
+                                            <views:NoteBar Kind="Warning" Text="Windows says this drive may be failing. Back up what matters on it, your saves first, and plan to replace it."
+                                                           Margin="0,6,0,0" Visibility="{Binding IsFailing, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -577,28 +569,9 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 6. Network & Latency -->
+                    <!-- 7. Windows & Power -->
                     <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <Border Style="{StaticResource CardHeaderBand}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE774;"/>
-                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Network"/>
-                                </Grid>
-                            </Border>
-                            <!-- The facts, like the other spec cards: the kind of connection, then the adapter's own name. -->
-                            <TextBlock Text="{Binding Network.ConnectionType, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,2"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Network.AdapterName, Mode=OneWay}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 7. Operating System & Power -->
-                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
+                        <StackPanel Grid.IsSharedSizeScope="True">
                             <Border Style="{StaticResource CardHeaderBand}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -609,20 +582,28 @@
                                     <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Windows &amp; Power"/>
                                 </Grid>
                             </Border>
-                            <TextBlock Style="{StaticResource DescriptionText}" Text="{Binding Os.FullOsTitle}" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding Os.MotherboardDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                       Visibility="{Binding Os.HasMotherboardInfo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
-                            <TextBlock Text="{Binding Os.UptimeDisplay, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                       Visibility="{Binding Os.HasUptimeInfo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="{Binding Os.ActivePowerPlan, Mode=OneWay, StringFormat='{}{0} power plan'}" Margin="0,0,0,2"/>
-                            <!-- Only a PC with a battery: on a desktop, "AC power" says nothing. -->
-                            <TextBlock Text="{Binding Power.StatusText, Mode=OneWay}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextMuted}"
-                                       Visibility="{Binding Power.HasBattery, Converter={StaticResource BoolToVis}}" Margin="0,0,0,2"/>
+                            <ItemsControl ItemsSource="{Binding WindowsRows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
                         </StackPanel>
                     </Border>
 
+                    <!-- 8. Network. The link speed is the adapter's connection, not the internet's. -->
+                    <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <Border Style="{StaticResource CardHeaderBand}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource CardHeaderIcon}" Text="&#xE774;"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CardHeaderTitle}" Text="Network"/>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding NetworkRows}" ItemTemplate="{StaticResource SpecRowTemplate}" IsTabStop="False" Margin="0,0,0,4"/>
+                        </StackPanel>
+                    </Border>
 
-                    <!-- 8. Windows tools, across the whole width. Hidden with the spec cards while they load: alone under
+                    <!-- 9. Windows tools, across the whole width. Hidden with the spec cards while they load: alone under
                          "Detecting hardware..." it read as one more spec. -->
                     <Border Style="{StaticResource PageCard}" Visibility="{Binding IsSpecsLoaded, Converter={StaticResource BoolToVis}}"
                             views:SpecGridPanel.IsWide="True">
@@ -645,7 +626,7 @@
                                         Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Startup Apps" Command="{Binding OpenStartupAppsCommand}"
                                         Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"
-                                        ToolTip="Opens Settings &gt; Apps &gt; Startup: what starts with Windows."/>
+                                        ToolTip="Opens Settings &gt; Apps &gt; Startup: what starts with Windows"/>
                                 <Button Content="Graphics Settings" Command="{Binding OpenGraphicsSettingsCommand}"
                                         Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,6"/>
                                 <Button Content="Device Manager" Command="{Binding OpenDeviceManagerCommand}"
@@ -671,7 +652,7 @@
                                        VerticalAlignment="Center" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <!-- Stutter Check: the verdict. It only reports; Fix it applies a tweak from the Performance Tweaks tab. -->
+                    <!-- Stutter Check: the verdict. It only reports; Fix It applies a tweak from the Performance Tweaks tab. -->
                     <Border Style="{StaticResource PageCard}">
                         <StackPanel DataContext="{Binding StutterCard}">
                             <Border Style="{StaticResource CardHeaderBand}">
@@ -1068,7 +1049,7 @@
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Style="{StaticResource CardHeaderTitle}" Text="Profile for New Games"/>
                                         <TextBlock Style="{StaticResource CardHeaderDescription}">
-                                            <Run Text="Assigned per game in Edit Game. Applied at launch, reverted at exit. Changing a tweak below affects every game on that profile."/>
+                                            <Run Text="Assigned per game in Edit Game. Applied at launch, put back at exit. Changing a tweak below affects every game on that profile."/>
                                             <Hyperlink Style="{StaticResource InlineHelpLink}" CommandParameter="profiles/overview">How profiles work</Hyperlink>
                                         </TextBlock>
                                     </StackPanel>

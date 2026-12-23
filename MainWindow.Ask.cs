@@ -695,11 +695,13 @@ internal static class AskPageReader
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         ReadPage(window.SettingsPage.CardsPanel, "Settings", () => vm.CurrentSection = NavSection.Settings, list, ids);
         ReadPage(window.SystemPage.CardsPanel, "System", () => vm.CurrentSection = NavSection.System, list, ids);
-        // About's cards too: What's New, Check for Updates, Feedback's buttons and This Install's links.
+        // About's cards too: What's New, Check for Updates and Feedback's buttons.
         ReadPage(window.AboutPage.CardsPanel, "About", () => vm.CurrentSection = NavSection.About, list, ids);
         // The page bars with something to do or set: Add Game, Add Tool, and Activity & History's history and bell.
         ReadBar(window.LibraryPage.AddGameBar, "Library", "Add Game", () => vm.CurrentSection = NavSection.Library, list, ids);
         ReadBar(window.LibraryPage.LibrarySortBar, "Library", "Sort", () => vm.CurrentSection = NavSection.Library, list, ids);
+        ReadBar(window.SystemPage.SpecsHeaderBar, "System", "Hardware Specs",
+            () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = SystemSubSection.HardwareSpecs; }, list, ids);
         ReadBar(window.SystemPage.TweaksHeaderBar, "System", "Performance Tweaks",
             () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = SystemSubSection.PerformanceTweaks; }, list, ids);
         ReadBar(window.ActivityPage.HistoryBar, "Activity & History", "History and the bell", () => vm.CurrentSection = NavSection.Activity, list, ids);

@@ -63,6 +63,8 @@ public partial class SystemInfoService
             WindowsMajor = int.TryParse(os.BuildNumber, out int build) && build > 0 ? (build >= 22000 ? 11 : 10) : 0,
             Cpu = cpu.ModelName == "Unknown CPU" ? "" : cpu.ModelName,
             CpuCores = cpu.PhysicalCores,
+            Motherboard = os.MotherboardName,
+            Bios = os.BiosDisplay,
             IsLaptop = SystemInfoService.IsLaptop(),
             InstalledRamGb = Safe(InstalledMemoryGb, 0),
             UsableRamGb = Safe(() => info.GetRamUsage().TotalGigabytes, 0),

@@ -20,6 +20,11 @@
          so this one value covers every size of circle. -->
     <CornerRadius x:Key="RadiusLarge">999</CornerRadius>
 
+    <!-- Charts (Play Stats): a day's square or a color's mark, too small for a theme's own corners to read as a square, and
+         the top of a bar. The same in every theme. -->
+    <CornerRadius x:Key="RadiusMark">2</CornerRadius>
+    <CornerRadius x:Key="RadiusBar">3,3,0,0</CornerRadius>
+
     <!-- The inner edge of a card with a 1 px border: the card's radius less the border, so the fill
          meets the outline exactly. Used where only the top or only the bottom of a card is filled. -->
     <CornerRadius x:Key="RadiusInnerTop">7,7,0,0</CornerRadius>

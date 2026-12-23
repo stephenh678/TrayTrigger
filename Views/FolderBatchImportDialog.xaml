@@ -39,7 +39,7 @@
 
             <TextBox AutomationProperties.Name="Filter results" Grid.Column="0" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" 
                      Style="{StaticResource ModernTextBox}" Margin="0,0,12,0"
-                     Tag="Search detected games..."/>
+                     Tag="Filter detected games..."/>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button Content="Select All" Command="{Binding SelectAllCommand}" 

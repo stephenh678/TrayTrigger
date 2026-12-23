@@ -414,10 +414,10 @@
                                             <MenuItem Header="{Binding OpenInLauncherLabel}" HeaderStringFormat="{}{0} (Verify, Repair, Uninstall)"
                                                       Command="{Binding OpenInLauncherCommand}"
                                                       Visibility="{Binding HasOpenInLauncher, Converter={StaticResource BoolToVis}}"
-                                                      ToolTip="Opens the launcher where it keeps its own Verify, Repair and Uninstall for this game."/>
+                                                      ToolTip="Opens the launcher where it keeps its own Verify, Repair and Uninstall for this game"/>
                                             <MenuItem Header="Verify Game Files" Command="{Binding VerifyFilesCommand}"
                                                       Visibility="{Binding CanVerifyFiles, Converter={StaticResource BoolToVis}}"
-                                                      ToolTip="Steam checks the game's files and downloads any that are missing or damaged."/>
+                                                      ToolTip="Steam checks the game's files and downloads any that are missing or damaged"/>
                                             <MenuItem Header="Open File Location" Command="{Binding OpenFileLocationCommand}"
                                                       Visibility="{Binding CanOpenFileLocation, Converter={StaticResource BoolToVis}}"/>
                                             <MenuItem Header="Open the Steam Store Page" Command="{Binding OpenStorePageCommand}"
@@ -658,7 +658,7 @@
 
                         <!-- This game's requirements: Minimum or Recommended, and the rows with their marks. -->
                         <WrapPanel Margin="0,0,0,8">
-                            <TextBlock Text="This game's requirements" Style="{StaticResource CardSubLabel}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                            <TextBlock Text="This Game's Requirements" Style="{StaticResource CardSubLabel}" VerticalAlignment="Center" Margin="0,0,12,4"/>
                             <Border Margin="0,0,0,4" VerticalAlignment="Center"
                                     Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
                                     CornerRadius="{DynamicResource RadiusControl}" Padding="2"

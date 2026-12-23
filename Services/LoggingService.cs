@@ -412,7 +412,7 @@ public static class LoggingService
         try
         {
             EnsureLogFileExists();
-            Process.Start(new ProcessStartInfo(LogFilePath) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(LogFilePath) { UseShellExecute = true })?.Dispose();
         }
         catch { /* the logger cannot log its own failure, and must never take the app down */ }
     }

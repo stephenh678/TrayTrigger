@@ -113,7 +113,7 @@ internal sealed class AskReply
     public string OpenLabel => Kind switch
     {
         AskSourceKind.Help => "Read in Help",
-        AskSourceKind.Setting => "Show setting",
+        AskSourceKind.Setting => "Show Setting",
         AskSourceKind.Game => "Open Game Details",
         _ when ShowsInLibrary => "Show in Library",
         AskSourceKind.Records or AskSourceKind.Page => "Open " + Where.Split(" › ")[^1].Split(" · ")[0],
@@ -125,7 +125,7 @@ internal sealed class AskReply
     public AskButton? EnterAction => Undo != null || JustDid ? null
         : EnterInstead ?? (OpenRun != null ? new AskButton(OpenLabel, OpenRun) : null);
     /// <summary>
-    /// What Enter takes in place of the open action: a Help answer's Show more, so Enter reads on here, in the chat, and
+    /// What Enter takes in place of the open action: a Help answer's Show More, so Enter reads on here, in the chat, and
     /// the open action (Read in Help) follows the buttons (docs/search-standard.md, rule 6).
     /// </summary>
     public AskButton? EnterInstead { get; set; }
@@ -148,9 +148,9 @@ internal sealed class AskReply
     public bool ClosePanel { get; set; }
     /// <summary>With <see cref="ClosePanel"/>: focus goes back where it was, as Esc does, since nothing was opened to take it.</summary>
     public bool RestoreFocus { get; set; }
-    /// <summary>Takes the place of the reply whose link gave it (Show more), instead of following it in the thread.</summary>
+    /// <summary>Takes the place of the reply whose link gave it (Show More), instead of following it in the thread.</summary>
     public bool Replaces { get; set; }
-    /// <summary>On a confirm card: the label of the button that goes ahead ("Turn on").</summary>
+    /// <summary>On a confirm card: the label of the button that goes ahead ("Turn On").</summary>
     public string ConfirmLabel { get; set; } = "Confirm";
     /// <summary>The subject this reply was about, carried for "it" and "and doom?".</summary>
     public object? Subject { get; set; }
@@ -192,7 +192,7 @@ internal sealed class AskReply
 
     private static AskReply Make(AskSourceKind kind, string where, string title, AskTone tone) => new() { Kind = kind, Where = where, Title = title, TitleTone = tone };
 
-    /// <summary>The same reply again, to open out in its place (Show more): its words, actions and subject, never its Undo.</summary>
+    /// <summary>The same reply again, to open out in its place (Show More): its words, actions and subject, never its Undo.</summary>
     internal AskReply OpenedOut()
     {
         var r = Make(Kind, Where, Title, TitleTone);

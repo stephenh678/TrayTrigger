@@ -71,7 +71,7 @@ public sealed class GamingCheckInputs
 
 /// <summary>
 /// Gaming Check: whether this PC is set up right for games. The other half of <see cref="StutterCheckService"/>, with the same
-/// rows, verdicts and rules: it only reports, Fix it applies one of the System page's own tweaks, and a check this PC gives
+/// rows, verdicts and rules: it only reports, Fix It applies one of the System page's own tweaks, and a check this PC gives
 /// nothing to judge by is left out, not failed. A check whose main effect is hitching belongs there; any other belongs here.
 /// </summary>
 public static class GamingCheckService
@@ -96,10 +96,10 @@ public static class GamingCheckService
         (new("folder_access", "Controlled folder access"), FolderAccess),
         (new("vrr_global", "Variable refresh rate"), (inputs, items) => StutterCheckService.Tweak(inputs.Tweaks, items, "vrr_global",
             "Windows' variable refresh rate is on", "Windows' variable refresh rate is off",
-            "It lets your monitor match its refresh to the game's frame rate in games that don't do it themselves. Fix it applies the Variable Refresh Rate tweak.")),
+            "It lets your monitor match its refresh to the game's frame rate in games that don't do it themselves. Fix It applies the Variable Refresh Rate tweak.")),
         (new("windowed_opts", "Windowed game optimizations"), (inputs, items) => StutterCheckService.Tweak(inputs.Tweaks, items, "windowed_opts",
             "Optimizations for windowed games are on", "Optimizations for windowed games are off",
-            "Older games in a window or borderless get lower latency, and variable refresh can work in them. Fix it applies the Optimizations for Windowed Games tweak.")),
+            "Older games in a window or borderless get lower latency, and variable refresh can work in them. Fix It applies the Optimizations for Windowed Games tweak.")),
         (new("intel_apo", "Intel Application Optimization"), IntelApo),
         (new("core_isolation", "Core Isolation"), CoreIsolation),
         (new("secure_boot", "Secure Boot"), SecureBoot),
@@ -223,7 +223,7 @@ public static class GamingCheckService
             case IntelApoState.Missing:
                 items.Add(new("intel_apo", "Intel Application Optimization isn't installed",
                     "This CPU supports Intel's APO, which steers a game's threads to the right cores and is worth double-digit gains in the games Intel has profiled. It's a free app from the Microsoft Store that needs the Intel Dynamic Tuning driver.",
-                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_apo"));
+                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_apo"));
                 break;
         }
     }

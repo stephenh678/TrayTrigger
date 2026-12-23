@@ -11,6 +11,8 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 - **Notes on each game** - Game Details has a Notes tab: your note on the game in sections (saves, mods, settings that work), and a journal of what happened, dated with the hours played, with one entry pinned on top. Links and folders open with a click, and search finds both.
 - **Copy or reset a game's settings** - Copy Settings From... on a game's menu sets it up like another one: untick what you don't want. Reset to Defaults... puts it back to how a new game starts. Both work on several selected games at once, and both have Undo.
 - **Gaming Check** - System's new PC Checks tab looks at whether your PC is set up right for games, beside Stutter Check: your display, drives, drivers and Windows. Click any check to stop checking it.
+- **More in Play Stats** - When You Play charts your weekdays, time of day and session lengths, and Year shows every day at a glance.
+- **Clearer Hardware Specs** - Every fact has a label, the motherboard and BIOS have their own card, and Copy Specs copies it all for a support post.
 - **Your PC on Game Details** - One card says whether your PC suits the game: the PC Checks and the game's requirements, with ticks and alerts, and a pill under the game's name sums it up.
 - **Tags and age ratings** - Game Details shows Steam's player tags and the ESRB age rating for each game, and the Library filters by them: type "co-op horror", or tick Age rating and Features in Filters.
 - **Steam games get the whole profile** - GPU preference, Auto HDR and the Defender exclusion now work for Steam games started from TrayTrigger, from their second launch.

@@ -125,8 +125,8 @@ public class AskHelpTests
         var reply = top.Run!();
         Assert.StartsWith("From Help · ", reply.Source);
         Assert.True((reply.Title + " " + (reply.Lines.FirstOrDefault()?.Text ?? "")).Split(' ').Length <= AskHelp.ExcerptWords + 2, reply.Title);
-        // Enter reads on here (Show more) when the quote leaves some out, else it reads it in Help.
-        Assert.Contains(reply.EnterAction!.Label, new[] { "Show more", "Read in Help" });
+        // Enter reads on here (Show More) when the quote leaves some out, else it reads it in Help.
+        Assert.Contains(reply.EnterAction!.Label, new[] { "Show More", "Read in Help" });
         Assert.Equal("Read in Help", reply.OpenLabel);
     }
 
@@ -147,10 +147,10 @@ public class AskHelpTests
         // A tweak's page: short enough to open out whole, each section under its heading.
         var section = AskHelp.Sections.First(s => s.TopicId == "tweaks/hags");
         var reply = AskCatalogue.HelpReply(host, section, []);
-        // Show more is Enter's action, not one of the buttons; Read in Help follows them.
+        // Show More is Enter's action, not one of the buttons; Read in Help follows them.
         var more = reply.EnterAction!;
-        Assert.Equal("Show more", more.Label);
-        Assert.DoesNotContain(reply.Buttons, b => b.Label == "Show more");
+        Assert.Equal("Show More", more.Label);
+        Assert.DoesNotContain(reply.Buttons, b => b.Label == "Show More");
         Assert.False(more.Link);
         Assert.DoesNotContain(reply.Lines, l => l.Text.Contains('['));
 
@@ -163,7 +163,7 @@ public class AskHelpTests
             foreach (var (_, text) in AskHelp.Blocks(part))
                 Assert.Contains(text, shown);
         }
-        Assert.DoesNotContain(whole.Buttons, b => b.Label == "Show more");
+        Assert.DoesNotContain(whole.Buttons, b => b.Label == "Show More");
         Assert.Equal("Read in Help", whole.EnterAction!.Label);
     }
 

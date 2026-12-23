@@ -16,11 +16,11 @@ public class AskReplyRulesTests
 {
     /// <summary>The action words a reply may use. A new one is a decision: add it to docs/search-standard.md too.</summary>
     private static readonly Regex Approved = new(
-        "^(Show setting|Show in Library|Read in Help|Show more|Open .+|Turn .+|Change|Switch to .+|Follow its profile|Run .+|Play|Play Without Changes|Play one at random|Undo|Cancel|"
-        + "Put back now|What it changed|Suspend|Resume|Check for a new driver|Check for Updates|Verify files|What can I ask)$");
+        "^(Show Setting|Show in Library|Read in Help|Show More|Open .+|Turn (On|Off)|Change|Switch to .+|Follow Its Profile|Run .+|Play|Play Without Changes|Play One at Random|Undo|Cancel|"
+        + "Put Back Now|What It Changed|Suspend|Resume|Check for a New Driver|Check for Updates|Verify Files|What Can I Ask)$");
 
     /// <summary>The actions drawn as links: they open Help or a web page.</summary>
-    private static readonly Regex OpensHelpOrWeb = new("^(Read in Help|Open driver page)$");
+    private static readonly Regex OpensHelpOrWeb = new("^(Read in Help|Open Driver Page)$");
 
     /// <summary>The examples, and other questions that reach each kind of reply.</summary>
     private static IEnumerable<string> Questions() =>
@@ -309,7 +309,7 @@ public class AskReplyRulesTests
         Assert.False(opened);
         Assert.Equal(AskSourceKind.Help, reply.Kind);
         // Enter reads on here first; the Help window is still one click away.
-        Assert.Equal("Show more", reply.EnterAction!.Label);
+        Assert.Equal("Show More", reply.EnterAction!.Label);
         Assert.Equal("Read in Help", reply.OpenLabel);
         Assert.NotNull(reply.OpenRun);
     }

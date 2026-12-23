@@ -13,8 +13,8 @@ It is the first card on the System page's **PC Checks** tab, and Game Details' *
 - **Memory speed** - RAM running below its rated speed, which means XMP or EXPO is off in the BIOS.
 - **Memory sticks** - a single stick in a board with room for more, which runs on one memory channel. Memory soldered to the board, and boards with one slot, are left out.
 - **Games on a hard drive** - library games installed on an HDD rather than an SSD.
-- **Shader cache** - the NVIDIA driver's cache capped, or Windows cleanups set to delete the DirectX shader cache. A game recompiling shaders as you play is the most-cited cause of stutter in the fix threads. Fix it applies the tweak.
-- **Hardware-Accelerated GPU Scheduling, Game Bar recording, Game Mode** - the System tweaks that matter for stutter. Fix it applies the tweak, which Put Back can undo. Game Mode is the contested one: Microsoft recommends it on, and some threads blame it for hitching in particular games, so try it the other way for a game that still stutters. On a dual-CCD Ryzen X3D, though, leaving it off can cost a game its place on the V-Cache cores.
+- **Shader cache** - the NVIDIA driver's cache capped, or Windows cleanups set to delete the DirectX shader cache. A game recompiling shaders as you play is the most-cited cause of stutter in the fix threads. Fix It applies the tweak.
+- **Hardware-Accelerated GPU Scheduling, Game Bar recording, Game Mode** - the System tweaks that matter for stutter. Fix It applies the tweak, which Put Back can undo. Game Mode is the contested one: Microsoft recommends it on, and some threads blame it for hitching in particular games, so try it the other way for a game that still stutters. On a dual-CCD Ryzen X3D, though, leaving it off can cost a game its place on the V-Cache cores.
 - **Power plan** - whether the Ultimate plan is on, or switched to while a game runs.
 - **Windows Search** - whether the indexer is busy right now. It is only worth knowing: it finishes by itself.
 - **AMD V-Cache optimizer** - on a dual-chiplet X3D CPU (7900X3D, 7950X3D, 9950X3D), whether AMD's V-Cache optimizer service is running. It keeps games on the cores with the extra cache. Single-chiplet X3D CPUs (5800X3D, 7800X3D, 9800X3D) don't need it and aren't checked.
@@ -32,11 +32,11 @@ Click any line in the list at the bottom of the card to stop checking it: the gr
 
 ## The buttons
 
-- **Stutter Check runs by itself** a few seconds after TrayTrigger starts, and again when you open the System page if the last result is more than ten minutes old, so the card always has a verdict. Gaming Check runs with it. It never runs while a game is running, and a Fix it or the preset re-runs it.
+- **Stutter Check runs by itself** a few seconds after TrayTrigger starts, and again when you open the System page if the last result is more than ten minutes old, so the card always has a verdict. Gaming Check runs with it. It never runs while a game is running, and a Fix It or the preset re-runs it.
 - **Run Again** (and the Refresh at the right of the Performance Tweaks heading) reads everything again. It takes a second or two and runs nothing with administrator rights.
 - **Copy Results** puts the whole list on the clipboard, ready for a forum post or a bug report. The same lines are in Copy Diagnostic Info.
-- **Fix it** applies one of the tweaks below, with its usual prompt if it needs one.
-- **Here's how** opens the page for that app or setting.
+- **Fix It** applies one of the tweaks below, with its usual prompt if it needs one.
+- **Here's How** opens the page for that app or setting.
 - **Don't Check** stops checking that one thing.
 - The buttons that start with **Open** open the Windows setting.
 

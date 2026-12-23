@@ -196,14 +196,57 @@ public class WordingGuardTests
     [Fact]
     public void CardTitles_AreTitleCase()
     {
-        var title = new Regex(@"<TextBlock\b[^>]*Style=""\{StaticResource CardTitle\}""[^>]*\bText=""([^""{]+)""", RegexOptions.Singleline);
+        // Dialog cards, page cards and the sub-headings in them; whichever order the attributes are in.
+        var block = new Regex(@"<TextBlock\b[^>]*Style=""\{StaticResource (?:CardTitle|CardHeaderTitle|CardSubLabel)\}""[^>]*>", RegexOptions.Singleline);
+        var text = new Regex(@"\bText=""([^""{]+)""");
         var offenders = Sources("*.xaml")
-            .SelectMany(f => { string t = Read(f); return title.Matches(t).Select(m => (f, t, m)); })
+            .SelectMany(f => { string t = Read(f); return block.Matches(t).Select(m => (f, t, m: text.Match(t, m.Index, m.Length))).Where(x => x.m.Success); })
             .Where(x => !IsTitleCase(x.m.Groups[1].Value))
             .Select(x => $"{x.f}:{LineOf(x.t, x.m.Index)}  {x.m.Groups[1].Value}")
             .ToList();
 
         Assert.True(offenders.Count == 0, "A card title is Title Case. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// What reaches the screen says "put back", never "revert"; parts of one line are separated by "·", with "•" only starting
+    /// a list's line; and spelling is American ("color"), except in the words Smart Search listens for.
+    /// </summary>
+    [Fact]
+    public void OnScreenText_KeepsToOneVocabulary()
+    {
+        var spoken = new[] { "Services/Ask/AskText.cs", "Services/Ask/AskHelp.cs" };
+        var files = Sources("*.xaml").Concat(Sources("*.cs").Where(f => !spoken.Contains(f.Replace('\\', '/')) && !f.Contains("Diagnostics")));
+        var retired = new Regex(@"""[^""]*(\b[Rr]evert(s|ed|ing)?\b|[Cc]olour)[^""]*""|""[^""]*(\S|\})\s+•\s+\S[^""]*""|""\s+(•|&#x2022;)\s+[^""]*""");
+        var offenders = Offenders(files, retired).Where(o => !LogLine.IsMatch(o)).ToList();
+        Assert.True(offenders.Count == 0, "Write put back, \"·\" between parts of a line, and color. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>A mouse-over of one sentence has no full stop; one of several has them all.</summary>
+    [Fact]
+    public void MouseOvers_EndOneWay()
+    {
+        var tip = new Regex(@"(?:\bToolTip=""|Property=""ToolTip"" Value="")([^""{][^""]*)""");
+        var offenders = Sources("*.xaml").SelectMany(f => tip.Matches(Read(f)).Select(m => (f, Text: m.Groups[1].Value)))
+            .Where(x => !x.Text.EndsWith("...", StringComparison.Ordinal) && x.Text.EndsWith('.') != x.Text.Contains(". ", StringComparison.Ordinal))
+            .Select(x => $"{x.f}  {x.Text}").ToList();
+        Assert.True(offenders.Count == 0, "Leave the full stop off a one-sentence mouse-over; end each sentence of a longer one. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>The PC Checks rows' buttons and Play Stats' small charts are named in code, where the page checks don't look.</summary>
+    [Fact]
+    public void LabelsWrittenInCode_AreTitleCase()
+    {
+        var label = new Regex(@"(?:StutterAction\.\w+,|new PlayStatsHabitChart\(|\.Button\(|new AskButton\(|ConfirmLabel = (?:\w+ \? ""[^""]+"" : )?|AskSourceKind\.Setting =>)\s*""([A-Z][^""]+)""|Group\.\w+ => ""([^""]+)""");
+        var found = Sources("*.cs").SelectMany(f => label.Matches(Read(f)).Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)).ToList();
+        Assert.Contains("Here's How", found);
+        Assert.Contains("Day of the Week", found);
+        Assert.Contains("Similar Names", found);
+        // Smart Search's buttons too (docs/search-standard.md, rule 7).
+        Assert.Contains("Show More", found);
+        Assert.Contains("Show Setting", found);
+        Assert.Contains("Close It", found);
+        Assert.DoesNotContain(found, l => !IsTitleCase(l));
     }
 
     [Theory]

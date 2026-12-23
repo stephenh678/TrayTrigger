@@ -158,7 +158,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A Help answer: its first sentence as the answer, the rest of the part that fits (from sentence <paramref name="start"/>)
-    /// under it, Show more on Enter for the whole section here (Read in Help on Enter when there is no more), the setting it
+    /// under it, Show More on Enter for the whole section here (Read in Help on Enter when there is no more), the setting it
     /// is about, and Read in Help for the Help window.
     /// </summary>
     internal static AskReply HelpReply(IAskHost host, AskHelpSection section, IReadOnlyList<AskHelpSection> also, int start = 0)
@@ -169,7 +169,7 @@ internal static partial class AskCatalogue
         ReadInHelp(r, host, section);
         if (SettingFor(host, section) is { } control) AddSetting(r, control);
         // Read on in the chat first (docs/search-standard.md, rule 10); the opened reply's Enter is Read in Help.
-        if (AskHelp.HasMore(section, start)) r.EnterInstead = new AskButton("Show more", () => WholeSection(host, section, also, r.Title), Stay: true);
+        if (AskHelp.HasMore(section, start)) r.EnterInstead = new AskButton("Show More", () => WholeSection(host, section, also, r.Title), Stay: true);
         OfferOthers(r, host, also);
         return r;
     }
@@ -201,7 +201,7 @@ internal static partial class AskCatalogue
     });
 
     /// <summary>
-    /// Show more: the whole topic, as Help shows it, the section that answered first and the rest after it under their
+    /// Show More: the whole topic, as Help shows it, the section that answered first and the rest after it under their
     /// headings, with the setting it is about and the way to the rest of Help.
     /// </summary>
     internal static AskReply WholeSection(IAskHost host, AskHelpSection section, IReadOnlyList<AskHelpSection> also, string? title = null)
@@ -248,18 +248,18 @@ internal static partial class AskCatalogue
     }
 
     /// <summary>
-    /// Every reply that leads to Help (docs/search-standard.md, rule 10): Show more opens Help's words out here, in the reply's
-    /// place, and the opened reply has Read in Help where Show more was, for the Help window. The chat first, the window after.
+    /// Every reply that leads to Help (docs/search-standard.md, rule 10): Show More opens Help's words out here, in the reply's
+    /// place, and the opened reply has Read in Help where Show More was, for the Help window. The chat first, the window after.
     /// Nothing when Help has no such page: a button that opens nothing isn't offered.
     /// </summary>
     internal static void ShowMore(AskReply r, IAskHost host, string topicId, AskHelpSection? section = null)
     {
         section ??= host.Help.FirstOrDefault(s => s.TopicId.Equals(topicId, StringComparison.OrdinalIgnoreCase));
         if (section == null) return;
-        r.Button("Show more", () =>
+        r.Button("Show More", () =>
         {
             var opened = r.OpenedOut();
-            int at = opened.Buttons.FindIndex(b => b.Label == "Show more");
+            int at = opened.Buttons.FindIndex(b => b.Label == "Show More");
             var read = new AskButton("Read in Help", () =>
             {
                 host.OpenHelp(section.Link);
@@ -304,7 +304,7 @@ internal static partial class AskCatalogue
         return fits.Count == 1 || (fits.Count > 1 && fits[0].Share > fits[1].Share) ? fits[0].Control : null;
     }
 
-    /// <summary>How the setting is now, said in the answer, and Show setting to go to it.</summary>
+    /// <summary>How the setting is now, said in the answer, and Show Setting to go to it.</summary>
     private static void AddSetting(AskReply r, AskControl c)
     {
         if (c.Kind == AskControlKind.Toggle && c.IsOn != null)
@@ -317,6 +317,6 @@ internal static partial class AskCatalogue
             r.Line($"On this PC, {c.Label} is set to {c.Current() ?? "nothing"}.");
         else
             r.Line($"It's in {c.Page} › {c.Card}.");
-        r.Button("Show setting", () => { c.Show?.Invoke(); return null; });
+        r.Button("Show Setting", () => { c.Show?.Invoke(); return null; });
     }
 }

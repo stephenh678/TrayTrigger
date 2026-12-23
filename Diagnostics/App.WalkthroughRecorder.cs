@@ -267,7 +267,7 @@ public partial class App
 
         private static SystemHardwareReport SampleHardware() => new()
         {
-            Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000, IsXmpActive = true },
+            Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000 },
             Displays = { new DisplayHardwareInfo { MonitorName = "Main display", RefreshRateHz = 60, MaxRefreshRateHz = 165, Width = 2560, Height = 1440 } },
             Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 14 } },
             Gpus = { new GpuHardwareInfo { ModelName = "GeForce RTX 4070", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, LargestBarBytes = 12L << 30, VramGigabytes = 12, Vendor = GpuVendor.Nvidia } },

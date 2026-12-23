@@ -16,6 +16,12 @@ public partial class PlayStatsView : UserControl
     /// <summary>A grid line's row: room for its label, with the line through the middle.</summary>
     public const double GridLineRowHeight = 24;
 
+    /// <summary>The grid lines' own height: the chart's, and half a row over it for the top line's label.</summary>
+    public const double GridLinesHeight = PlayStatsViewModel.ChartHeight + GridLineRowHeight / 2;
+
+    /// <summary>The When You Play charts' bars, from the view model as the chart above's are.</summary>
+    public static GridLength HabitRowHeight { get; } = new(PlayStatsViewModel.HabitChartHeight);
+
     /// <summary>A grid line's height above the chart's foot, as the bottom margin of a row centred on it.</summary>
     public static IValueConverter BottomMargin { get; } = new BottomMarginConverter();
 

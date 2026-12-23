@@ -345,13 +345,13 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     public ToolCardViewModel? FindCard(string id) => Tools.FirstOrDefault(c => c.Id == id);
 
+    /// <summary>A tool was just started: Fullscreen mode's Apps strip, most recently opened first, re-sorts.</summary>
+    public event Action? ToolUsed;
+
     /// <summary>
     /// The tool was just started - from its card, the tray or its hotkey, or with a game - so it is the most recently
     /// used. Saved at once, and the list re-sorted when it is in Recently Used order.
     /// </summary>
-    /// <summary>A tool was just started: Fullscreen mode's Apps strip, most recently opened first, re-sorts.</summary>
-    public event Action? ToolUsed;
-
     internal void RecordUsed(string toolId)
     {
         var card = FindCard(toolId);

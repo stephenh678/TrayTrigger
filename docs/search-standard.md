@@ -81,7 +81,7 @@ reply rules" (2026-12-15).
 - **Recent picks are one list:** the same five, the same x and Delete, Clear Recent, and Remember recent searches.
 - **A game or tool has the same right-click menu** in both. *(test: `SearchResultMenuTests`, `SearchParityGuardTests`)*
 - **Actions:** every action is a button. The one Enter takes is the filled one, marked ↵; the others are outlined, in
-  the order below. A link only opens Help or a web page (Read in Help, Open driver page), as everywhere in TrayTrigger.
+  the order below. A link only opens Help or a web page (Read in Help, Open Driver Page), as everywhere in TrayTrigger.
   A result row is a result, not an action. *(test: `AskReplyRulesTests`)*
 
 ## Smart Search's replies
@@ -106,18 +106,18 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    to Help or a web page (see Actions above). The one exception: a game's own note ("notes for witcher") is shown as the
    Notes tab shows it, with its pinned and newest journal entries, its web addresses and paths links (`AskReply.NoteLine`,
    `Views/NoteText.cs`).
-6. **Enter opens what the source line names:** Setting → Show setting, Records/Page → Open *page*, Game → Open Game
-   Details, Help → Read in Help (or Show more, rule 10); a list of your games the Library's filters can show → Show in Library (rule 14). Smart Search's own replies have no Enter action. Right after a change (an Undo, or
+6. **Enter opens what the source line names:** Setting → Show Setting, Records/Page → Open *page*, Game → Open Game
+   Details, Help → Read in Help (or Show More, rule 10); a list of your games the Library's filters can show → Show in Library (rule 14). Smart Search's own replies have no Enter action. Right after a change (an Undo, or
    `JustDid`) there is none, so a double Enter does nothing. On a confirm card Enter confirms.
-7. **Fixed words:** Show setting, Show in Library, Open *page*, Open Game Details, Read in Help, Show more, Turn on, Turn off,
+7. **Fixed words, in Title Case** as every button in TrayTrigger is: Show Setting, Show in Library, Open *page*, Open Game Details, Read in Help, Show More, Turn On, Turn Off,
    Change, Switch to *choice*, Run *tool*, Play, Undo, Cancel. A few more are allowed where nothing above says it (Play
-   Without Changes, Put back now, What it changed, Suspend, Resume, Check for a new driver, Check for Updates, Verify
-   files, Follow its profile); a new one is added to the test's list and here.
+   Without Changes, Put Back Now, What It Changed, Suspend, Resume, Check for a New Driver, Check for Updates, Verify
+   Files, Follow Its Profile); a new one is added to the test's list and here.
 8. **A setting acts in Smart Search as it does on its page** (agreed 2026-12-19): named and set as the page shows it
    ("Disable Mouse Acceleration ... is on", never a "Disable" turned round), changed at once with no confirm card and no
    Undo, as the page's switch or list does. **Its card is the same however it is asked** ("power throttling", "is it
-   on?", "enable it" while on, "power throttling off"): Show setting, the page's On/Off switch top right
-   (`AskReply.Switch`, the ToggleSwitch look), then Show more when Help has its page (rule 10). A click on the switch
+   on?", "enable it" while on, "power throttling off"): Show Setting, the page's On/Off switch top right
+   (`AskReply.Switch`, the ToggleSwitch look), then Show More when Help has its page (rule 10). A click on the switch
    changes it and draws the card again in its place ("... is now off"), the switch there to flip it back. A card left in the thread reads its setting again when the panel opens or takes focus (`AskSwitch.Read`), so it follows a change made on the page; a command
    with an on or off ("hags off") makes the change on Enter, its reply that same card. Only what isn't a setting and
    its page confirms (closing or removing a game, a button that adds or deletes) still asks first. A
@@ -131,18 +131,18 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
 9. **"Also:" items say their kind**, each a button, the kind muted after the name: "Glossary · Help", "Enable HDR ·
    setting". Never in brackets: a name can end in its own ("Enable Auto HDR (profile) · Help").
 10. **Help in the chat first, everywhere.** A reply that leads to Help (a setting's card, a problem's advice) offers
-    **Show more**, which opens Help's words out in the reply's place; the opened reply has **Read in Help** where Show
-    more was, for the Help window. A Help answer ("help hdr", "how does HAGS work") quotes Help: when the quote leaves some
-    out, its Enter is **Show more** (`AskReply.EnterInstead`) and Read in Help follows as a link; the opened reply's Enter
+    **Show More**, which opens Help's words out in the reply's place; the opened reply has **Read in Help** where Show
+    More was, for the Help window. A Help answer ("help hdr", "how does HAGS work") quotes Help: when the quote leaves some
+    out, its Enter is **Show More** (`AskReply.EnterInstead`) and Read in Help follows as a link; the opened reply's Enter
     is Read in Help. With nothing left out, Enter is Read in Help. The Help window opens only from Read in Help, and
-    every Show more is built by `AskCatalogue.ShowMore`. Guarded by `HelpLinks_AreShowMoreFirst_Everywhere`.
+    every Show More is built by `AskCatalogue.ShowMore`. Guarded by `HelpLinks_AreShowMoreFirst_Everywhere`.
 11. **Short news is one grey line** with no card parts and no actions (Undone, Opened, Already undone).
 12. **Never words to type for what a button can do.** "Say “check for updates”" is a Check for Updates button; "say
     “profile optimized”" is Change. Words to type are only for what only you can give, such as a game's name ("Which
     game do you mean?"). An empty answer says so once, in its title, with no "0 sessions" under it. Guarded by
     `NoReply_AsksYouToTypeWhatAButtonDoes`.
-13. **Every problem's reply offers the Help that covers it**, as Show more, besides its setting or check; when its row
-    already has three actions ("doom won't start": Play Without Changes, Verify files), on its "Also:" line as Help.
+13. **Every problem's reply offers the Help that covers it**, as Show More, besides its setting or check; when its row
+    already has three actions ("doom won't start": Play Without Changes, Verify Files), on its "Also:" line as Help.
     Guarded by `EveryProblem_OffersItsHelp`.
 
 14. **Your games in a list are rows.** A reply that lists your games (co-op, anti-cheat, biggest, not played, no

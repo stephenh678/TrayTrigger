@@ -4,10 +4,10 @@
 
 Edit Game has a **Display & Sound** tab for each game, holding the **Display**, **Screens** and **Sound** cards (Screens shows only with more than one monitor). The tab is always there. It holds everything about the screens and speakers a game runs on. A list with only one choice on your PC (one monitor, one sound output, one microphone) stays in place but greyed out, with a line saying what is connected and when it works; the options that need two monitors appear only with two:
 
-- **Resolution and refresh rate** for a monitor (greyed out only where Windows can't list the display's modes, such as a remote session).
+- **Resolution and Refresh Rate** for a monitor (greyed out only where Windows can't list the display's modes, such as a remote session).
 - **Monitor** and **Identify**; with more than one monitor also **Make this monitor the main display** and **Dim the other screens**.
 - **Keep the mouse on the game's screen** (with more than one monitor).
-- **Sound output** (works with more than one playback device).
+- **Sound Output** (works with more than one playback device).
 - **Microphone** (works with more than one recording device).
 
 Everything is off until you choose it, set just before the game starts, and put back when it ends.
@@ -58,7 +58,7 @@ It's for a game in a window or borderless full screen, where the mouse can slide
 While the game's window is in front, every other monitor is dimmed to about a quarter of its brightness, so a second screen doesn't compete with the game. It's a see-through black layer over those monitors that can't take the focus or the mouse, so clicks go through to what's under it.
 
 - Alt+Tab, the Windows key or anything else that takes the focus lifts it at once, and it is lifted when the game ends or TrayTrigger closes. Since the layer belongs to TrayTrigger, it goes if TrayTrigger stops.
-- On a monitor running HDR the dimming can look greyer than on a standard one, because the layer is drawn in standard colours.
+- On a monitor running HDR the dimming can look greyer than on a standard one, because the layer is drawn in standard colors.
 
 ## Sound output
 
@@ -74,7 +74,7 @@ The playback device the game's sound plays through while it runs, put back when 
 
 The recording device Windows uses while the game runs, put back when it ends, for a game whose voice chat or recording should use a different microphone from the one you normally have, such as a headset's.
 
-- It works exactly like Sound output: it moves the device used by default, not the one a program uses for calls. A program set to the Communications device, or one with its own microphone choice (the game's settings, Discord, OBS), keeps that choice.
+- It works exactly like Sound Output: it moves the device used by default, not the one a program uses for calls. A program set to the Communications device, or one with its own microphone choice (the game's settings, Discord, OBS), keeps that choice.
 - The list starts at **Default**, which leaves Windows' current microphone in use, and shows only with more than one recording device.
 - A microphone that isn't connected when the game starts is left alone, the game starts as usual, and Activity & History says so.
 - It is put back only while it still has the job TrayTrigger gave it, and also after a crash, at the next start.
@@ -82,7 +82,7 @@ The recording device Windows uses while the game runs, put back when it ends, fo
 
 ## What the settings do not do
 
-- The resolution and refresh rate set a mode, not HDR (see HDR), colour depth or scaling.
+- The resolution and refresh rate set a mode, not HDR (see HDR), color depth or scaling.
 - They never ask for a mode the monitor doesn't list. A mode Windows would refuse is skipped, the game starts as usual, and Activity & History says why.
 - One game at a time holds the display and the sound. If a second game with its own settings starts while the first is running, the second leaves them alone and the first puts them back.
 - A remote desktop session can't change the display, so the resolution, refresh rate and main display are left alone there.

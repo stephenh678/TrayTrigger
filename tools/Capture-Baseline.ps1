@@ -42,8 +42,8 @@ $Screens = @(
     @('settings'), @('settings-general'), @('settings-library'), @('settings-performance'), @('settings-tray'),
     @('settings-undo'), @('settings-diagnostics'), @('settings-top'),
     @('system-all'), @('system-profiles'), @('system-ready'), @('system-specs'), @('system-tweaks'), @('stutter'),
-    @('tools'), @('tool-edit'), @('theme-edit'), @('theme-edit', 'green'), @('theme-edit', 'picker'), @('activity'),
-    @('about'), @('about-overview'), @('about-features'), @('about-shortcuts'), @('about-support'), @('about-diagnostics'),
+    @('tools'), @('tool-edit'), @('theme-edit'), @('theme-edit', 'green'), @('theme-edit', 'picker'), @('activity'), @('play-stats'),
+    @('about'), @('about-overview'), @('about-features'), @('about-feedback'), @('about-diagnostics'),
     @('edit'), @('edit-bottom'), @('edit-poster'), @('details'), @('picker'),
     @('confirm'), @('exit-dialog'), @('launch-popup'), @('updater-dialog'), @('welcome'), @('steam'),
     @('tray-menu'), @('tray-menu-grouped'), @('tray-recent'), @('tray-flat')

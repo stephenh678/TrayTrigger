@@ -102,7 +102,7 @@ internal static partial class AskCatalogue
                     var r = AskReply.FromRecords("Library", title).Open(GoTo(p.Host, "page.Library"));
                     foreach (var g in list.Take(8)) r.GameRow(g, () => p.Host.OpenDetails(g), g.Entry.LastPlayed is DateTime d ? "last played " + d.ToLocalTime().ToString("MMM yyyy", CultureInfo.CurrentCulture) : "never played");
                     r.More(list.Count, 8);
-                    if (list.Count > 0) r.Button("Play one at random", () => { var pick = list[Random.Shared.Next(list.Count)]; return PlayItem(p.Host, pick, false).Run!(); });
+                    if (list.Count > 0) r.Button("Play One at Random", () => { var pick = list[Random.Shared.Next(list.Count)]; return PlayItem(p.Host, pick, false).Run!(); });
                     return r;
                 }, $"games not played in {months} months", null, GlyphGame)];
             },
@@ -206,7 +206,7 @@ internal static partial class AskCatalogue
                     foreach (var g in running.Take(1))
                     {
                         r.Button(g.IsSuspended ? "Resume" : "Suspend", () => { bool was = g.IsSuspended; Exec(g.Command("ToggleSuspendCommand")); return AskReply.Status(was ? $"{g.Name} is running again" : $"{g.Name} is suspended"); });
-                        r.Button("What it changed", () => AskPreview.For(p.Host, g));
+                        r.Button("What It Changed", () => AskPreview.For(p.Host, g));
                     }
                     foreach (var g in running.Skip(1)) r.AlsoOffer(g.Name, "game", () => AskPreview.For(p.Host, g));
                     return r;
@@ -217,12 +217,16 @@ internal static partial class AskCatalogue
         // ---- Hardware, TrayTrigger ----
         yield return new AskCommand
         {
-            Id = "hardware", Words = ["gpu", "cpu", "memory", "hardware", "specs", "spec", "drives", "drive", "storage", "vram", "directx", "windows"], Also = ["my", "what", "pc", "how", "much", "howmuch", "is", "have", "version", "space"],
+            Id = "hardware", Words = ["gpu", "cpu", "memory", "hardware", "specs", "spec", "drives", "drive", "storage", "vram", "directx", "windows", "motherboard", "bios"], Also = ["my", "what", "which", "pc", "how", "much", "howmuch", "is", "have", "version", "space"],
             Bias = -0.02,
             Build = p =>
             {
                 if (p.Leftover.Count > 0 || p.Host.Pc is not { } pc) return [];
-                string? want = p.Words.FirstOrDefault(w => w is "gpu" or "cpu" or "memory" or "vram" or "drives" or "drive" or "storage" or "directx" or "windows");
+                string? want = p.Words.FirstOrDefault(w => w is "gpu" or "cpu" or "memory" or "vram" or "drives" or "drive" or "storage" or "directx" or "windows" or "motherboard" or "bios");
+                // Not every PC says what its board is: then there is no answer to give, only the page.
+                if ((want == "motherboard" && pc.Motherboard.Length == 0) || (want == "bios" && pc.Bios.Length == 0)) return [];
+                // "motherboard bios" asks for the BIOS.
+                if (want == "motherboard" && p.Words.Contains("bios") && pc.Bios.Length > 0) want = "bios";
                 string title = want switch
                 {
                     "gpu" or "vram" => $"{pc.Gpu}" + (pc.GpuMemoryGb > 0 ? $", {pc.GpuMemoryGb:0.#} GB" : string.Empty),
@@ -231,11 +235,18 @@ internal static partial class AskCatalogue
                     "drives" or "drive" or "storage" => string.Join(" · ", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
                     "directx" => pc.DirectXLabel,
                     "windows" => pc.Os,
+                    "motherboard" => pc.Motherboard,
+                    "bios" => $"BIOS {pc.Bios}",
                     _ => "Your PC",
                 };
-                var item = Answer("hardware|" + want, title, "System › Hardware Specs", () => AskReply.Page("System › Hardware Specs", want == null ? "Your PC" : (want is "gpu" or "vram" ? "Your graphics card is " : want == "cpu" ? "Your processor is " : want == "windows" ? "You run " : string.Empty) + title).Open(GoTo(p.Host, "tab.system.HardwareSpecs"))
+                var item = Answer("hardware|" + want, title, "System › Hardware Specs", () => AskReply.Page("System › Hardware Specs", want == null ? "Your PC" : (want is "gpu" or "vram" ? "Your graphics card is " : want == "cpu" ? "Your processor is " : want == "windows" ? "You run " : want == "motherboard" ? "Your motherboard is " : want == "bios" ? "You have " : string.Empty) + title).Open(GoTo(p.Host, "tab.system.HardwareSpecs"))
                     .Fact("CPU", $"{pc.Cpu} ({EnglishText.Count(pc.CpuCores, "core")})").Fact("Graphics", pc.Gpu + (pc.GpuMemoryGb > 0 ? $" ({pc.GpuMemoryGb:0.#} GB)" : string.Empty))
-                    .Fact("Memory", $"{pc.InstalledRamGb:0.#} GB").Fact("Windows", pc.Os).Also(r => { if (pc.DirectXLabel.Length > 0) r.Fact("DirectX", pc.DirectXLabel); })
+                    .Fact("Memory", $"{pc.InstalledRamGb:0.#} GB").Fact("Windows", pc.Os).Also(r =>
+                    {
+                        if (pc.DirectXLabel.Length > 0) r.Fact("DirectX", pc.DirectXLabel);
+                        if (pc.Motherboard.Length > 0) r.Fact("Motherboard", pc.Motherboard);
+                        if (pc.Bios.Length > 0) r.Fact("BIOS", pc.Bios);
+                    })
                     .List("Drives", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
                     "my pc", null, Glyphs.TVMonitor);
                 // This PC's own ("my gpu", "how much memory"): the answer, ahead of the Hardware Specs card of that name and of Help.
@@ -315,7 +326,7 @@ internal static partial class AskCatalogue
         else if (d.Check is { } check)
         {
             r.Line("I can ask NVIDIA whether there's a newer Game Ready driver.");
-            r.Button("Check for a new driver", () =>
+            r.Button("Check for a New Driver", () =>
             {
                 var asking = AskReply.Status("Asking NVIDIA...");
                 asking.Then = async () =>
@@ -331,14 +342,14 @@ internal static partial class AskCatalogue
         else
         {
             r.Line($"{d.Vendor} doesn't offer a way for me to ask, but its driver page finds the right one for this PC.");
-            r.Button("Open driver page", () => { d.OpenDriverPage(); return AskReply.Status($"Opened {d.Vendor}'s driver page in your browser"); }, link: true);
+            r.Button("Open Driver Page", () => { d.OpenDriverPage(); return AskReply.Status($"Opened {d.Vendor}'s driver page in your browser"); }, link: true);
         }
         return r;
     }
 
     private static AskReply GetNewer(AskReply r, AskDriver d) =>
         r.Line("NVIDIA's driver page has it; the NVIDIA app can install it too.")
-         .Button("Open driver page", () => { d.OpenDriverPage(); return AskReply.Status("Opened NVIDIA's driver page in your browser"); }, link: true);
+         .Button("Open Driver Page", () => { d.OpenDriverPage(); return AskReply.Status("Opened NVIDIA's driver page in your browser"); }, link: true);
 
     /// <summary>"3 days old", "2 weeks old", "5 months old", "over a year old".</summary>
     private static string DriverAge(DateTime date, DateTime now)
@@ -854,8 +865,8 @@ internal static partial class AskCatalogue
             var r = (running.Count == 1 ? AskReply.Game(running[0].Name, titleNow, AskTone.Warn).Open(() => p.Host.OpenDetails(running[0])) : AskReply.Smart(titleNow, AskTone.Warn))
                 .Line("Its settings stay in place while it runs, and are put back when it exits.");
             var g = running[0];
-            r.Button("Put back now", () => { Exec(g.Command("PutBackSettingsCommand")); return AskReply.Status(g.Name + "'s settings are put back"); });
-            r.Button("What it changed", () => AskPreview.For(p.Host, g));
+            r.Button("Put Back Now", () => { Exec(g.Command("PutBackSettingsCommand")); return AskReply.Status(g.Name + "'s settings are put back"); });
+            r.Button("What It Changed", () => AskPreview.For(p.Host, g));
             return r;
         }
         // What Activity & History shows as still not put back, however long ago; else the last week's entries never marked

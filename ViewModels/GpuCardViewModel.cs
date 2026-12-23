@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using TrayTrigger.Models;
@@ -30,13 +31,14 @@ public sealed class GpuCardViewModel : ViewModelBase
     private readonly Action<SavedDriverFind?>? _saveFind;
 
     public GpuCardViewModel(GpuHardwareInfo info, NvidiaDriverService nvidia, Func<DateTime>? now = null,
-        Func<SavedDriverFind?>? loadFind = null, Action<SavedDriverFind?>? saveFind = null)
+        Func<SavedDriverFind?>? loadFind = null, Action<SavedDriverFind?>? saveFind = null, bool showLoad = false)
     {
         Info = info;
         _nvidia = nvidia;
         _now = now ?? (() => DateTime.Now);
         _loadFind = loadFind;
         _saveFind = saveFind;
+        Rows = BuildRows(showLoad);
         CheckDriverCommand = new AsyncRelayCommand(CheckDriverAsync, () => CheckState != DriverCheckState.Checking);
         OpenDriverPageCommand = new RelayCommand(() => HelpCommands.OpenUrl.Execute(_latestDriverUrl ?? NvidiaDriverService.DriversPageUrl));
         ShowSavedFind();
@@ -86,11 +88,6 @@ public sealed class GpuCardViewModel : ViewModelBase
 
     public string Name => Info.ModelName;
 
-    /// <summary>"Dedicated" or "Built-in": which one a game should be on matters on a laptop.</summary>
-    public string KindLabel => Info.IsDedicated ? "Dedicated" : "Built-in";
-
-    public string VramDisplay => Info.VramGigabytes > 0 ? $"{Info.VramGigabytes:0.#} GB VRAM" : "";
-
     /// <summary>"PCIe 5.0 x16"; empty for a built-in GPU, which has no link of its own.</summary>
     public string PcieDisplay => Info.PcieDisplay;
     public bool IsPcieNarrowed => Info.IsPcieNarrowed;
@@ -100,70 +97,58 @@ public sealed class GpuCardViewModel : ViewModelBase
     public bool IsResizableBarOff => Info.ResizableBarEnabled == false;
     public string ResizableBarWarning => Info.ResizableBarWarning;
 
-    /// <summary>"1.3 GB of 15.9 GB VRAM in use · PCIe 5.0 x16". Resizable BAR is in <see cref="PassedChecks"/>.</summary>
-    public string DetailLine => string.Join(" · ", new[]
+    /// <summary>What the Graphics card says about it. Its load and memory in use change while the page is open.</summary>
+    public IReadOnlyList<SpecRow> Rows { get; }
+    private SpecRow? _loadRow, _vramRow;
+
+    /// <param name="showLoad">With two GPUs or more, each says its own load: the tile at the top shows the first.</param>
+    private List<SpecRow> BuildRows(bool showLoad)
     {
-        VramUsageDisplay,
-        PcieDisplay,
-    }.Where(part => part.Length > 0));
+        var rows = new List<SpecRow> { new("Model", Info.IsDedicated ? Name : $"{Name} (built-in)") };
+        if (showLoad) rows.Add(_loadRow = new SpecRow("Load", LoadDisplay));
+        if (Info.VramGigabytes > 0) rows.Add(_vramRow = new SpecRow("VRAM", VramUsageDisplay));
+        if (PcieDisplay.Length > 0) rows.Add(new SpecRow("Connection", PcieDisplay, IsPcieNarrowed ? "" : "full link"));
+        if (Info.ResizableBarEnabled is bool bar) rows.Add(bar ? new SpecRow("Resizable BAR", "", "On") : new SpecRow("Resizable BAR", "Off"));
+        rows.Add(new SpecRow("Driver", DriverLine));
+        return rows;
+    }
 
     // ---- Live ---------------------------------------------------------------------------------
 
     private int? _loadPercent;
     private double? _vramUsedGigabytes;
 
-    /// <summary>The pill: GPU load once a reading is in, the video memory size until then.</summary>
-    public string PillText => _loadPercent is int load ? $"Load: {load}%" : VramDisplay;
-    public bool IsLive => _loadPercent.HasValue;
-    public bool IsNotLive => !IsLive;
     public int LoadPercent => _loadPercent ?? 0;
 
     /// <summary>The GPU tile at the top of Hardware Specs: "12%", or a dash until the first reading.</summary>
     public string LoadDisplay => _loadPercent is int load ? $"{load}%" : "\u2014";
 
-    /// <summary>
-    /// The checks this GPU passes, as one line under its details ("Full PCIe link · Resizable BAR on"), shown with a
-    /// tick. A failed check is its own warning line instead (PcieWarning, ResizableBarWarning). Empty when there is
-    /// nothing to report: a built-in GPU has no link of its own.
-    /// </summary>
-    public string PassedChecks => string.Join(" \u00b7 ", new[]
-    {
-        PcieDisplay.Length > 0 && !IsPcieNarrowed ? "Full PCIe link" : "",
-        Info.ResizableBarEnabled == true ? "Resizable BAR on" : "",
-    }.Where(part => part.Length > 0));
-    public bool HasPassedChecks => PassedChecks.Length > 0;
-
-    /// <summary>"5.2 GB of 16 GB VRAM in use", once a reading is in.</summary>
-    public string VramUsageDisplay => _vramUsedGigabytes is double used && Info.VramGigabytes > 0
-        ? $"{used:0.#} GB of {Info.VramGigabytes:0.#} GB VRAM in use"
-        : VramDisplay;
+    /// <summary>"15.9 GB, 1.5 GB in use", the use once a reading is in.</summary>
+    private string VramUsageDisplay => $"{Info.VramGigabytes:0.#} GB" + (_vramUsedGigabytes is double used ? $", {used:0.#} GB in use" : "");
 
     public void ApplySample(GpuLiveSample sample)
     {
         _loadPercent = sample.LoadPercent;
         _vramUsedGigabytes = sample.DedicatedUsedGigabytes;
-        OnPropertyChanged(nameof(PillText));
-        OnPropertyChanged(nameof(IsLive));
-        OnPropertyChanged(nameof(IsNotLive));
         OnPropertyChanged(nameof(LoadPercent));
         OnPropertyChanged(nameof(LoadDisplay));
-        OnPropertyChanged(nameof(VramUsageDisplay));
-        OnPropertyChanged(nameof(DetailLine));
+        _loadRow?.Value = LoadDisplay;
+        _vramRow?.Value = VramUsageDisplay;
     }
 
     // ---- Driver -------------------------------------------------------------------------------
 
-    /// <summary>"Driver 617.14 · Sep 17, 2026 (2 weeks ago)"; AMD's says Adrenalin when that's the version shown.</summary>
+    /// <summary>"617.14, Sep 17, 2026 (2 weeks ago)"; AMD's says Adrenalin when that's the version shown.</summary>
     public string DriverLine
     {
         get
         {
             string label = Info.Vendor == GpuVendor.Amd && Info.DriverVersion != Info.WindowsDriverVersion
-                ? "AMD Software: Adrenalin Edition"
-                : "Driver";
-            string line = $"{label} {Info.DriverVersion}";
+                ? "Adrenalin "
+                : "";
+            string line = label + Info.DriverVersion;
             if (Info.DriverDateValue is DateTime date)
-                line += $" · {date:MMM d, yyyy} ({Age(date, _now())})";
+                line += $", {date:MMM d, yyyy} ({Age(date, _now())})";
             return line;
         }
     }

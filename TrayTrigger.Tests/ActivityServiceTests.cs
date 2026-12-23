@@ -419,13 +419,14 @@ public class ActivityServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, "Today")]
-    [InlineData(1, "Yesterday")]
+    [InlineData(0, "Today, ")]
+    [InlineData(1, "Yesterday, ")]
     public void FormatWhen_SaysTodayAndYesterday(int daysAgo, string expectedStart)
     {
         var nowLocal = new DateTime(2026, 10, 4, 21, 0, 0, DateTimeKind.Local);
         var then = nowLocal.AddDays(-daysAgo).AddHours(-1).ToUniversalTime();
         Assert.StartsWith(expectedStart, ActivityViewModel.FormatWhen(then, nowLocal));
+        Assert.StartsWith(expectedStart.ToLowerInvariant(), ActivityViewModel.FormatWhenInSentence(then, nowLocal));
     }
 
     [Theory]
@@ -441,8 +442,8 @@ public class ActivityServiceTests : IDisposable
 
         if (timeOnly)
         {
-            Assert.StartsWith(row.Section + " ", row.When);
-            Assert.Equal(row.When[(row.Section.Length + 1)..], row.RowWhen);
+            Assert.StartsWith(row.Section + ", ", row.When);
+            Assert.Equal(row.When[(row.Section.Length + 2)..], row.RowWhen);
         }
         else
         {
@@ -799,7 +800,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Equal("Critical, new, fixed: Couldn't put back the power plan", row.AccessibleName);
         // Under the Today heading the row shows only the time; the heading already says the day.
         Assert.Equal("Today", row.Section);
-        Assert.Equal(row.When["Today ".Length..], row.RowWhen);
+        Assert.Equal(row.When["Today, ".Length..], row.RowWhen);
         Assert.Contains("Fixed ", row.DetailsText());
 
         _now = _now.AddMinutes(10);

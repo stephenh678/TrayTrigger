@@ -74,7 +74,7 @@ internal static partial class AskCatalogue
                     if (!string.IsNullOrEmpty(g.Entry.DetectedAntiCheat)) r.Line($"It uses {g.Entry.DetectedAntiCheat}, which can block changes to its process. Play Without Changes shows whether TrayTrigger is involved.");
                     else r.Line("Play Without Changes starts it with none of TrayTrigger's settings, to see whether they are involved.");
                     r.Button("Play Without Changes", () => PlayItem(p.Host, g, true).Run!());
-                    if (g.Entry.IsSteamGame) r.Button("Verify files", () => { Exec(g.Command("VerifyFilesCommand")); return AskReply.Status($"Verifying {g.Name}'s files in Steam"); });
+                    if (g.Entry.IsSteamGame) r.Button("Verify Files", () => { Exec(g.Command("VerifyFilesCommand")); return AskReply.Status($"Verifying {g.Name}'s files in Steam"); });
                     r.AlsoOffer("How it starts", "setting", () => { p.Host.EditGame(g, "Launch"); return null; });
                 }
                 else r.Line("Name the game (“doom won't start”) to see its last launch.");
@@ -92,9 +92,9 @@ internal static partial class AskCatalogue
             }),
             new("washed", ["washedout", "grey", "gray", "faded", "dull", "dark", "looks"], "looks washed out", (p, g) =>
             {
-                var r = g != null ? AskReply.Setting(g.Name + " › Performance", "Check HDR: grey colours often mean it's set wrong").Open(() => p.Host.EditGame(g, "HDR"))
-                    : AskReply.Smart("Check HDR: grey colours often mean it's set wrong");
-                r.Line("Colours look grey when HDR is on for a game that isn't HDR, or off for one that is.");
+                var r = g != null ? AskReply.Setting(g.Name + " › Performance", "Check HDR: grey colors often mean it's set wrong").Open(() => p.Host.EditGame(g, "HDR"))
+                    : AskReply.Smart("Check HDR: grey colors often mean it's set wrong");
+                r.Line("Colors look grey when HDR is on for a game that isn't HDR, or off for one that is.");
                 if (g != null) r.Fact("Its HDR", HdrLabel(g.Entry.Hdr)).Fact("Auto HDR", HdrLabel(g.Entry.AutoHdr));
                 ShowMore(r, p.Host, "profiles/hdr");
                 return r;
@@ -225,7 +225,7 @@ internal static partial class AskCatalogue
         }
     }
 
-    /// <summary>The Help that covers it, as Show more: the section under that heading, else the page's opening.</summary>
+    /// <summary>The Help that covers it, as Show More: the section under that heading, else the page's opening.</summary>
     /// A row already holding three actions has it on its "Also:" line instead, answered here as a Help answer is.
     private static void HelpAt(AskReply r, IAskHost host, string topicId, string heading = "")
     {
@@ -237,7 +237,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A problem a setting fixes answers as that setting's own card does, however it was asked (docs/search-standard.md):
-    /// Show setting on Enter, how it is now, its switch, and its Help as Show more.
+    /// Show Setting on Enter, how it is now, its switch, and its Help as Show More.
     /// </summary>
     private static void OfferSetting(AskReply r, IAskHost host, string label, string topicId, string heading = "")
     {

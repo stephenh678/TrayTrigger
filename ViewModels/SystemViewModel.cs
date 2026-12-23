@@ -491,16 +491,21 @@ public class SystemViewModel : StatusPageViewModel
     public SystemHardwareReport Report
     {
         get => _report;
-        private set
+        // Set from outside only by the Debug capture of a sample PC (--screenshot-system-ready ... sample).
+        internal set
         {
             _report = value;
             GpuCards.Clear();
             foreach (var gpu in value.Gpus)
-                GpuCards.Add(new GpuCardViewModel(gpu, _nvidiaDrivers, loadFind: LoadDriverFind, saveFind: SaveDriverFind));
+                GpuCards.Add(new GpuCardViewModel(gpu, _nvidiaDrivers, loadFind: LoadDriverFind, saveFind: SaveDriverFind, showLoad: value.Gpus.Count > 1));
+            ProcessorRows = HardwareSpecRows.Processor(value.Cpu, CpuCoreLayoutDisplay);
+            MotherboardRows = HardwareSpecRows.Motherboard(value.Os);
+            MemoryRows = HardwareSpecRows.Memory(value.Ram);
+            WindowsRows = HardwareSpecRows.WindowsAndPower(value.Os, value.Power);
+            NetworkRows = HardwareSpecRows.Network(value.Network);
             OnPropertyChanged();
             OnPropertyChanged(nameof(Cpu));
             OnPropertyChanged(nameof(PrimaryGpu));
-            OnPropertyChanged(nameof(HasSeveralGpus));
             OnPropertyChanged(nameof(PrimaryGpuCard));
             OnPropertyChanged(nameof(Ram));
             OnPropertyChanged(nameof(PrimaryDisplay));
@@ -512,6 +517,44 @@ public class SystemViewModel : StatusPageViewModel
             OnPropertyChanged(nameof(Power));
             OnPropertyChanged(nameof(Network));
             OnPropertyChanged(nameof(GpuList));
+            OnPropertyChanged(nameof(ProcessorRows));
+            OnPropertyChanged(nameof(MotherboardRows));
+            OnPropertyChanged(nameof(ShowMotherboard));
+            OnPropertyChanged(nameof(MemoryRows));
+            OnPropertyChanged(nameof(WindowsRows));
+            OnPropertyChanged(nameof(NetworkRows));
+        }
+    }
+
+    // The spec cards' labelled rows, made once per read. Graphics and Displays have theirs per card and screen.
+    public IReadOnlyList<SpecRow> ProcessorRows { get; private set; } = [];
+    public IReadOnlyList<SpecRow> MotherboardRows { get; private set; } = [];
+    /// <summary>The Motherboard card, hidden when Windows gives nothing for it (some virtual machines).</summary>
+    public bool ShowMotherboard => IsSpecsLoaded && MotherboardRows.Count > 0;
+    public IReadOnlyList<SpecRow> MemoryRows { get; private set; } = [];
+    public IReadOnlyList<SpecRow> WindowsRows { get; private set; } = [];
+    public IReadOnlyList<SpecRow> NetworkRows { get; private set; } = [];
+
+    /// <summary>The cards as text, in the page's order.</summary>
+    internal string SpecsText() => HardwareSpecRows.ToText(
+        [
+            .. GpuCards.Select(g => ("Graphics", g.Rows)),
+            ("Processor", ProcessorRows), ("Motherboard", MotherboardRows), ("Memory", MemoryRows),
+            .. Displays.Select(d => ("Display", d.Rows)),
+            ("Windows & Power", WindowsRows), ("Network", NetworkRows),
+        ], Drives);
+
+    private void CopySpecs()
+    {
+        try
+        {
+            System.Windows.Clipboard.SetText(SpecsText());
+            StatusMessage = "Hardware specs copied.";
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Error("System", "Could not copy the hardware specs", ex);
+            ShowProblem("Couldn't copy the hardware specs. Another app may be using the clipboard; try again.");
         }
     }
 
@@ -540,9 +583,6 @@ public class SystemViewModel : StatusPageViewModel
 
     /// <summary>The GPU the tile at the top reads: the first card, dedicated first. Null before detection.</summary>
     public GpuCardViewModel? PrimaryGpuCard => GpuCards.FirstOrDefault();
-
-    /// <summary>Two GPUs or more: each keeps its own load pill in the Graphics card, as the tile shows only the first.</summary>
-    public bool HasSeveralGpus => GpuCards.Count > 1;
 
     private readonly NvidiaDriverService _nvidiaDrivers = new();
 
@@ -919,7 +959,7 @@ public class SystemViewModel : StatusPageViewModel
                 v => { config.HdrEnabled = v; Save(); },
                 isOptIn: true),
             new("Enable Auto HDR",
-                "For games that don't support HDR: Windows 11 adds HDR-style brightness and colour to them while they run, then returns to normal on exit. Needs HDR on, so turn on Enable HDR too, or leave Windows HDR on.",
+                "For games that don't support HDR: Windows 11 adds HDR-style brightness and color to them while they run, then returns to normal on exit. Needs HDR on, so turn on Enable HDR too, or leave Windows HDR on.",
                 "Auto HDR shows an SDR DirectX 11 or 12 game in HDR. This writes Auto HDR on in the game's own entry under Settings > System > Display > Graphics, the same per-game setting Windows keeps, and puts it back when the game exits. It only shows anything while Windows' HDR is on and the global Auto HDR switch is on (Settings > System > Display > HDR). Some games look worse with it: a HUD that blows out, whites that clip. That is why it is opt-in, and why each game can turn it on or off for itself in Edit Game.",
                 "profiles/auto_hdr",
                 () => config.AutoHdrEnabled,
@@ -1043,6 +1083,7 @@ public class SystemViewModel : StatusPageViewModel
                 _isLoadingSpecs = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsSpecsLoaded));
+                OnPropertyChanged(nameof(ShowMotherboard));
                 OnPropertyChanged(nameof(SearchScope));
             }
         }
@@ -1064,6 +1105,7 @@ public class SystemViewModel : StatusPageViewModel
     public ICommand SelectGameProfilesTabCommand { get; }
     public ICommand SelectChecksTabCommand { get; }
     public ICommand RefreshSpecsCommand { get; }
+    public ICommand CopySpecsCommand { get; }
     public ICommand ApplyRecommendedPresetCommand { get; }
     public ICommand PutBackPresetCommand { get; }
 
@@ -1132,7 +1174,7 @@ public class SystemViewModel : StatusPageViewModel
     private bool _stutterRerunWanted;
 
     /// <summary>
-    /// <paramref name="afterAction"/> is the re-check after Fix it, Apply Performance Preset or
+    /// <paramref name="afterAction"/> is the re-check after Fix It, Apply Performance Preset or
     /// Put Back Preset: the action read the tweaks back itself and the status line says what it did
     /// (the restore point's fate, for one), so neither is redone here. A check turned back on is one too.
     /// </summary>
@@ -1286,7 +1328,7 @@ public class SystemViewModel : StatusPageViewModel
     }
 #endif
 
-    /// <summary>Fix it applies the named tweak the same way its own button does, prompt and all, then checks again.</summary>
+    /// <summary>Fix It applies the named tweak the same way its own button does, prompt and all, then checks again.</summary>
     private void OnStutterAction(StutterCheckItem item) => RunStutterActionAsync(item).LogFailures("StutterCheck");
 
     private async Task RunStutterActionAsync(StutterCheckItem item)
@@ -1453,6 +1495,7 @@ public class SystemViewModel : StatusPageViewModel
         SelectGameProfilesTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.GameProfiles);
         SelectChecksTabCommand = new RelayCommand(() => CurrentSubSection = SystemSubSection.Checks);
         RefreshSpecsCommand = new AsyncRelayCommand(LoadHardwareSpecsAsync, () => CanRefreshSpecs);
+        CopySpecsCommand = new RelayCommand(CopySpecs);
         ApplyRecommendedPresetCommand = new AsyncRelayCommand(ExecuteApplyPresetAsync, () => CanRunBulkAction);
         PutBackPresetCommand = new AsyncRelayCommand(ExecutePutBackPresetAsync, () => CanRunBulkAction);
         RunStutterCheckCommand = new AsyncRelayCommand(RunStutterCheckAsync, () => !IsRunningChecks && CanRunBulkAction);
@@ -1875,7 +1918,7 @@ public sealed class StutterCheckRowViewModel : ViewModelBase
     public bool HasDetail => Item.Detail.Length > 0;
     public bool HasAction => Item.Action != StutterAction.None && Item.ActionLabel.Length > 0;
     public string ActionLabel => Item.ActionLabel;
-    /// <summary>Fix it is the accent button; Here's how and the Open buttons are outline.</summary>
+    /// <summary>Fix It is the accent button; Here's How and the Open buttons are outline.</summary>
     public bool IsPrimaryAction => HasAction && Item.Action == StutterAction.ApplyTweak;
     public bool IsSecondaryAction => HasAction && Item.Action != StutterAction.ApplyTweak;
     public ICommand ActionCommand { get; }

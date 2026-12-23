@@ -41,6 +41,7 @@ public class SearchReachabilityGuardTests
     [InlineData("ActivityPage.HistoryBar", "Views/ActivityView.xaml", "HistoryBar")]
     [InlineData("LibraryPage.LibrarySortBar", "Views/LibraryView.xaml", "LibrarySortBar")]
     [InlineData("ToolsPage.ToolsSortBar", "Views/ToolsView.xaml", "ToolsSortBar")]
+    [InlineData("SystemPage.SpecsHeaderBar", "Views/SystemView.xaml", "SpecsHeaderBar")]
     [InlineData("SystemPage.TweaksHeaderBar", "Views/SystemView.xaml", "TweaksHeaderBar")]
     public void ThePageBars_AreReadBySmartSearch(string bar, string xaml, string name)
     {

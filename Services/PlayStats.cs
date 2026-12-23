@@ -56,6 +56,19 @@ public sealed class PlayStatsResult
     /// <summary>The name of every game played in the period, by id, including one whose time there rounds to nothing (left out of <see cref="Games"/>).</summary>
     public IReadOnlyDictionary<string, string> Names { get; init; } = new Dictionary<string, string>();
     public IReadOnlyList<PlayStatsBucket> Buckets { get; init; } = [];
+    /// <summary>Each day's minutes by game, only days with play.</summary>
+    public IReadOnlyDictionary<DateTime, Dictionary<string, double>> Days { get; init; } = new Dictionary<DateTime, Dictionary<string, double>>();
+    /// <summary>The recorded time per day played; not the library's older playtime in All time, which has no days.</summary>
+    public long AverageDayMinutes { get; init; }
+    /// <summary>The minutes on each weekday, by <see cref="DayOfWeek"/>.</summary>
+    public IReadOnlyList<double> WeekdayMinutes { get; init; } = new double[7];
+    /// <summary>The same for the days this period is compared with (<see cref="PreviousLabel"/>); all zero for All time.</summary>
+    public IReadOnlyList<double> PreviousWeekdayMinutes { get; init; } = new double[7];
+    /// <summary>The minutes in each quarter of the day: night (from midnight), morning, afternoon, evening.</summary>
+    public IReadOnlyList<double> QuarterMinutes { get; init; } = new double[4];
+    /// <summary>How many sessions ran each length: see <see cref="PlayStats.LengthOf"/>.</summary>
+    public IReadOnlyList<int> SessionLengths { get; init; } = new int[5];
+    public long LongestSessionMinutes { get; init; }
     /// <summary>"You play most on Fridays and Saturdays, usually in the evening (6 pm to midnight).", or empty (see <see cref="PlayStats.WhenYouPlay"/>).</summary>
     public string WhenYouPlay { get; init; } = string.Empty;
     /// <summary>The bar with the most time, or null when nothing was played.</summary>
@@ -166,7 +179,9 @@ public static class PlayStats
         var sessionsByGame = new Dictionary<string, int>(StringComparer.Ordinal);
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         int sessionCount = 0;
-        long sessionMinutes = 0;
+        long sessionMinutes = 0, longestSession = 0;
+        var lengths = new int[5];
+        var quarters = new double[4];
         foreach (var s in sessions)
         {
             var from = s.StartUtc.ToLocalTime();
@@ -177,6 +192,8 @@ public static class PlayStats
             {
                 sessionCount++;
                 sessionMinutes += s.Minutes;
+                longestSession = Math.Max(longestSession, s.Minutes);
+                lengths[LengthOf(s.Minutes)]++;
                 sessionsByGame[s.GameId] = sessionsByGame.GetValueOrDefault(s.GameId) + 1;
             }
             foreach (var (day, minutes) in Spread(from, to, s.Minutes))
@@ -185,6 +202,8 @@ public static class PlayStats
                 if (!perDay.TryGetValue(day, out var games)) perDay[day] = games = new(StringComparer.Ordinal);
                 games[s.GameId] = games.GetValueOrDefault(s.GameId) + minutes;
             }
+            foreach (var (at, minutes) in ByHour(s))
+                if (at >= start && at < end) quarters[at.Hour / 6] += minutes;
         }
 
         foreach (var (day, games) in perDay)
@@ -251,6 +270,10 @@ public static class PlayStats
         var lastCounted = nowLocal.Date < end ? nowLocal.Date.AddDays(1) : end;
         int daysSoFar = Math.Max(0, (int)(lastCounted - start).TotalDays);
 
+        var weekdays = new double[7];
+        foreach (var (day, games) in perDay) weekdays[(int)day.DayOfWeek] += games.Values.Sum();
+        var previousWeekdays = new double[7];
+
         long? previous = null;
         string previousLabel = string.Empty;
         if (range != PlayStatsRange.AllTime)
@@ -263,8 +286,9 @@ public static class PlayStats
                 var sameDays = prevStart.AddDays(daysSoFar);
                 if (sameDays < prevEnd) prevEnd = sameDays;
             }
-            previous = (long)Math.Round(sessions.SelectMany(s => Spread(s.StartUtc.ToLocalTime(), s.EndUtc.ToLocalTime(), s.Minutes))
-                .Where(d => d.Day >= prevStart && d.Day < prevEnd).Sum(d => d.Minutes));
+            foreach (var (day, minutes) in sessions.SelectMany(s => Spread(s.StartUtc.ToLocalTime(), s.EndUtc.ToLocalTime(), s.Minutes)))
+                if (day >= prevStart && day < prevEnd) previousWeekdays[(int)day.DayOfWeek] += minutes;
+            previous = (long)Math.Round(previousWeekdays.Sum());
             var prevLast = prevEnd.AddDays(-1);
             bool otherYear = prevStart.Year != nowLocal.Year;
             // By its days while this period is going, and for a week ("last week" would name the wrong one for any week
@@ -295,7 +319,14 @@ public static class PlayStats
             Games = top,
             Names = names,
             Buckets = buckets,
-            WhenYouPlay = sessionCount >= WhenYouPlayMinSessions ? WhenYouPlay(sessions, start, end) : string.Empty,
+            Days = perDay,
+            AverageDayMinutes = played.Count > 0 ? (long)Math.Round(weekdays.Sum() / played.Count) : 0,
+            WeekdayMinutes = weekdays,
+            PreviousWeekdayMinutes = previousWeekdays,
+            QuarterMinutes = quarters,
+            SessionLengths = lengths,
+            LongestSessionMinutes = longestSession,
+            WhenYouPlay = sessionCount >= WhenYouPlayMinSessions ? WhenYouPlay(weekdays, quarters) : string.Empty,
         };
     }
 
@@ -307,38 +338,11 @@ public static class PlayStats
         ["late at night (midnight to 6 am)", "in the morning (6 am to noon)", "in the afternoon (noon to 6 pm)", "in the evening (6 pm to midnight)"];
 
     /// <summary>
-    /// When the period's play happens, from the sessions that began in it: the one or two weekdays that
-    /// stand out (above 1.5 times an even share), and the quarter of the day that holds at least 40% of
-    /// the time. Each session's minutes are spread over the hours it ran. Empty when neither stands out.
+    /// When the period's play happens, in words: the one or two weekdays that stand out (above 1.5 times an even share), and
+    /// the quarter of the day that holds at least 40% of the time. Empty when neither stands out.
     /// </summary>
-    internal static string WhenYouPlay(IReadOnlyList<PlaySession> sessions, DateTime startLocal, DateTime endLocal)
+    private static string WhenYouPlay(double[] byDay, double[] byQuarter)
     {
-        var byDay = new double[7];
-        var byQuarter = new double[4];
-        foreach (var s in sessions)
-        {
-            var from = s.StartUtc.ToLocalTime();
-            var to = s.EndUtc.ToLocalTime();
-            if (from < startLocal || from >= endLocal || s.Minutes <= 0) continue;
-            double span = (to - from).TotalMinutes;
-            if (span <= 0)
-            {
-                byDay[(int)from.DayOfWeek] += s.Minutes;
-                byQuarter[from.Hour / 6] += s.Minutes;
-                continue;
-            }
-            // Hour by hour, each slice getting its share of the minutes played (a suspended stretch makes them fewer than the span).
-            for (var a = from; a < to;)
-            {
-                var hourEnd = new DateTime(a.Year, a.Month, a.Day, a.Hour, 0, 0, a.Kind).AddHours(1);
-                var b = hourEnd < to ? hourEnd : to;
-                double minutes = s.Minutes * (b - a).TotalMinutes / span;
-                byDay[(int)a.DayOfWeek] += minutes;
-                byQuarter[a.Hour / 6] += minutes;
-                a = b;
-            }
-        }
-
         double total = byDay.Sum();
         if (total <= 0) return string.Empty;
 
@@ -362,6 +366,30 @@ public static class PlayStats
             (not null, null) => $"You play most on {days}, at no particular time of day.",
             _ => $"You play most {time}, on no particular day.",
         };
+    }
+
+    /// <summary>Which of the five lengths a session is: under 15 minutes, under 30, under an hour, under two, or longer.</summary>
+    internal static int LengthOf(long minutes) => minutes < 15 ? 0 : minutes < 30 ? 1 : minutes < 60 ? 2 : minutes < 120 ? 3 : 4;
+
+    /// <summary>A session's minutes by the local hour, each getting its share (a suspended stretch makes them fewer than the span).</summary>
+    private static IEnumerable<(DateTime At, double Minutes)> ByHour(PlaySession s)
+    {
+        if (s.Minutes <= 0) yield break;
+        var from = s.StartUtc.ToLocalTime();
+        var to = s.EndUtc.ToLocalTime();
+        double span = (to - from).TotalMinutes;
+        if (span <= 0)
+        {
+            yield return (from, s.Minutes);
+            yield break;
+        }
+        for (var a = from; a < to;)
+        {
+            var hourEnd = new DateTime(a.Year, a.Month, a.Day, a.Hour, 0, 0, a.Kind).AddHours(1);
+            var b = hourEnd < to ? hourEnd : to;
+            yield return (a, s.Minutes * (b - a).TotalMinutes / span);
+            a = b;
+        }
     }
 
     /// <summary>A session's minutes by local day, in proportion to the part of it that fell on each.</summary>

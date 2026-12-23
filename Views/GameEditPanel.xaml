@@ -200,7 +200,7 @@
                                 <CheckBox Content="Title" IsChecked="{Binding UpdateTitleFromMatch}" Style="{StaticResource ModernCheckBox}" Margin="0,0,16,0"/>
                                 <CheckBox Content="Genre" IsChecked="{Binding UpdateGenreFromMatch}" Style="{StaticResource ModernCheckBox}" Margin="0,0,16,0"/>
                                 <CheckBox Content="Poster" IsChecked="{Binding UpdatePosterFromMatch}" Style="{StaticResource ModernCheckBox}"
-                                          ToolTip="The hero banner and the icon follow the match only while they are Automatic."/>
+                                          ToolTip="The hero banner and the icon follow the match only while they are Automatic"/>
                             </WrapPanel>
                             <WrapPanel>
                                 <Button Content="Change Match..." Command="{Binding ChangeMatchCommand}" Margin="0,0,8,4"
@@ -433,7 +433,7 @@
                                     <StackPanel x:Name="CloseLauncherRow" Visibility="{Binding CanOfferCloseLauncher, Converter={StaticResource BoolToVis}}">
                                         <CheckBox Content="Close the launcher after this game exits" IsChecked="{Binding CloseLauncherOnExit}"
                                                   Style="{StaticResource ModernCheckBox}" Margin="0,8,0,0"
-                                                  ToolTip="For Steam, this also starts the client minimized to the tray when TrayTrigger has to open it, so only the game appears."/>
+                                                  ToolTip="For Steam, this also starts the client minimized to the tray when TrayTrigger has to open it, so only the game appears"/>
                                         <TextBlock Style="{StaticResource HintText}" Text="Frees the memory a client keeps after you stop playing. Leave it off if you keep the client open for downloads or chat." Margin="24,3,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -748,7 +748,7 @@
                             </StackPanel>
 
                             <StackPanel>
-                                <TextBlock Text="Resolution and refresh rate" FontSize="{DynamicResource FontSizeBody}"
+                                <TextBlock Text="Resolution and Refresh Rate" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                                 <ComboBox AutomationProperties.Name="Resolution" ItemsSource="{Binding ResolutionOptions}"
                                           IsEnabled="{Binding ShowDisplay}"
@@ -799,9 +799,9 @@
                                     Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="profiles/display_mode"/>
 
                             <StackPanel x:Name="SoundOutputRow">
-                                <TextBlock Text="Sound output" FontSize="{DynamicResource FontSizeBody}"
+                                <TextBlock Text="Sound Output" FontSize="{DynamicResource FontSizeBody}"
                                            Foreground="{DynamicResource BrushTextSecondary}" Margin="0,8,0,4"/>
-                                <ComboBox AutomationProperties.Name="Sound output" ItemsSource="{Binding AudioOptions}"
+                                <ComboBox AutomationProperties.Name="Sound Output" ItemsSource="{Binding AudioOptions}"
                                           IsEnabled="{Binding ShowAudio}"
                                           SelectedItem="{Binding SelectedAudio}" DisplayMemberPath="Label"
                                           Style="{StaticResource ModernComboBox}" Margin="0,0,0,4"/>
@@ -953,7 +953,7 @@
                             </DockPanel>
                             <TextBlock Text="{Binding PreLaunchTimeoutError}" Style="{StaticResource FieldErrorText}" Margin="22,0,0,6"/>
                             <CheckBox Content="Cancel the launch if the pre-launch script fails"
-                                      ToolTip="Fails means a non-zero exit code, a timeout, or a script that won't start."
+                                      ToolTip="Fails means a non-zero exit code, a timeout, or a script that won't start"
                                       IsChecked="{Binding AbortLaunchOnScriptFailure}" IsEnabled="{Binding HasPreLaunchScript}"
                                       Style="{StaticResource ModernCheckBox}" Margin="0,0,0,6"/>
                             <CheckBox Content="Run scripts hidden (no console window)"

@@ -14,9 +14,9 @@
 
 On the left are the other games in your library that have something to bring to this one. Likely ones come first:
 
-- **Similar names**: games whose name starts with the same word (Forza Horizon 4 for Forza Horizon 5).
-- **Played recently**: games played in the last 60 days, latest first.
-- **Other games**, by name.
+- **Similar Names**: games whose name starts with the same word (Forza Horizon 4 for Forza Horizon 5).
+- **Played Recently**: games played in the last 60 days, latest first.
+- **Other Games**, by name.
 
 Each shows a short line of how it is set up. Type in the box above the list to narrow it; the game you picked stays picked, with what you unticked, while it still matches. A game with nothing set, or set up the same way as this one, is left out, and so are hidden games, unless this game is hidden too.
 

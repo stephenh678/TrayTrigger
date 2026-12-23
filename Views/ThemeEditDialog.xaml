@@ -28,11 +28,6 @@
         <Style x:Key="StateCaption" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
             <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
-        <Style x:Key="PreviewBadge" TargetType="Border">
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
-            <Setter Property="Padding" Value="{StaticResource TagPadding}"/>
-            <Setter Property="Margin" Value="8,0,0,0"/>
-        </Style>
         <!-- A small caption above a group in the preview. -->
         <Style x:Key="PreviewHeading" TargetType="TextBlock" BasedOn="{StaticResource CardSubLabel}">
             <Setter Property="Margin" Value="0,16,0,6"/>

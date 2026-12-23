@@ -88,6 +88,8 @@ public class AskRankingTests(ITestOutputHelper output)
         new("question", "my gpu", "hardware|gpu"),
         new("question", "what's my gpu", "hardware|gpu"),
         new("question", "my cpu", "hardware|cpu"),
+        new("question", "what motherboard do i have", "hardware|motherboard"),
+        new("question", "what's my bios version", "hardware|bios"),
         new("question", "how much memory", "hardware|memory"),
         new("question", "how much memory do i have", "hardware|memory"),
         new("question", "my drives", "hardware|drives"),

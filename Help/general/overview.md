@@ -164,9 +164,13 @@ Settings, System and About have no search box of their own: Search (the magnifie
 - A setting your PC can't use (an NVIDIA option without an NVIDIA card, the monitor options with one monitor) is not listed.
 - Leaving the page by the sidebar puts it back on its first tab and scrolls it to the top, so it opens fresh next time. The Library, Tools and Activity clear their filter box the same way (the category tab, sort and view you chose stay). Play Stats keeps the range you chose (Week, Month, Year, All Time) and opens on the current one.
 
+## Key Features
+
+About's Key Features tab lists what TrayTrigger can do, in three groups, with New in 2.3 on top: the highlights of this version, and See All Changes for the rest. Each feature has a line on what it does and one on how it stands on this PC, such as how many games have notes or when you last made a backup. Point at a feature for a longer description and where to find it in TrayTrigger.
+
 ## This Install
 
-On About's Overview tab, This Install sums up what TrayTrigger is set to do on this PC (what TrayTrigger can do is on the Key Features tab): its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Click a figure to go to the setting that changes it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The diagnostic report for a bug report, with Copy Diagnostic Info and Save Report..., is on the Feedback tab (see Reading the log and reporting a problem).
+On About's Overview tab, This Install sums up what TrayTrigger is set to do on this PC (what TrayTrigger can do is on the Key Features tab): its version and whether you get beta updates, Windows, how many system tweaks TrayTrigger has turned on (they stay on until you put them back), how many games use each Performance Profile and what new games get, your library and launchers, your tools and how many start or close with games, how many games use scripts, and where your data is kept. They are counts of what is set, not measurements. Point at a figure for where to change it. If a game's changes couldn't all be put back, a warning at the top says what is still changed and opens Activity & History, where Put Back is. The diagnostic report for a bug report, with Copy Diagnostic Info and Save Report..., is on the Feedback tab (see Reading the log and reporting a problem).
 
 ## Window sizes
 

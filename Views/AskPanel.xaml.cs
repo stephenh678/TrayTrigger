@@ -109,7 +109,7 @@ public partial class AskPanel : UserControl
     public bool IsOpen => _drawer.IsOpen;
 
     private readonly SearchDrawer _drawer;
-    /// <summary>The reply the offer is in: Show more taken by Enter opens out that reply, as its link does.</summary>
+    /// <summary>The reply the offer is in: Show More taken by Enter opens out that reply, as its link does.</summary>
     private Border? _offerCard;
 
     /// <summary>Opens the panel with the cursor in the box; with <paramref name="text"/>, that typed in it.</summary>
@@ -463,7 +463,7 @@ public partial class AskPanel : UserControl
         switch (key)
         {
             case Key.Down: Select(_selected + 1); return true;
-            // No line chosen (none, or the recent picks before ↓): ↑ goes up into the replies, to what Enter would take (Show more), else their last link.
+            // No line chosen (none, or the recent picks before ↓): ↑ goes up into the replies, to what Enter would take (Show More), else their last link.
             case Key.Up when _rows.Count == 0 || _selected < 0:
                 var stops = Stops();
                 return FocusStop(stops.OfType<Hyperlink>().LastOrDefault(l => _offer != null && ReferenceEquals(l.Tag, _offer)) ?? stops.LastOrDefault());
@@ -540,7 +540,7 @@ public partial class AskPanel : UserControl
             AddAsked(typed);
             Box.Text = string.Empty;
             AddReply(AskReply.Smart("There's nothing waiting for a yes")
-                .Line("A yes takes the last reply's Enter action, such as Open Play Stats or Show setting. That reply has none, so type what you'd like instead."));
+                .Line("A yes takes the last reply's Enter action, such as Open Play Stats or Show Setting. That reply has none, so type what you'd like instead."));
             return;
         }
         if (typed.Length == 0) return;
@@ -593,7 +593,7 @@ public partial class AskPanel : UserControl
         if (Settings?.AskLearning == true) Missed?.Invoke(typed);
         var reply = AskReply.Smart("I don't know that one yet")
             .Line($"I couldn't match “{typed}” to anything in TrayTrigger. I know your games and tools, its settings and System's tweaks, your play time, this PC, and common problems. Try saying it another way.")
-            .Button("What can I ask", () => AskExamples.Reply());
+            .Button("What Can I Ask", () => AskExamples.Reply());
         AddReply(reply);
     }
 
@@ -748,7 +748,7 @@ public partial class AskPanel : UserControl
         // the one reply allowed links in its lines.
         var reply = AskReply.Smart("I can find things, change settings and answer questions")
             .Line("Type a game, a setting, a command or a question. Nothing you type leaves this PC.")
-            .Button("What can I ask", () => { AskNow("what can I ask"); return null; }, stay: true);
+            .Button("What Can I Ask", () => { AskNow("what can I ask"); return null; }, stay: true);
         AddReply(reply, keepOpen: true);
         _offer = null;
     }
@@ -975,7 +975,7 @@ public partial class AskPanel : UserControl
             if (reply.Undo != null) actions.Children.Add(UndoPill(reply, learnedFrom));
             // Every action is a button; only one that opens Help or a web page is a link, after them (docs/search-standard.md).
             foreach (var b in reply.Buttons.Where(b => !b.Link)) actions.Children.Add(Pill(b.Label, "button", () => RunLink(b, keepOpen, card), b));
-            // Opened from another reply (Show more), or when Enter reads on here (a Help answer's Show more), the open action
+            // Opened from another reply (Show More), or when Enter reads on here (a Help answer's Show More), the open action
             // isn't Enter's: Read in Help a link, else a button.
             AskButton? opens = (_offer == null || reply.EnterInstead != null) && reply.OpenRun is { } open && reply.Undo == null && reply.Kind != AskSourceKind.Smart
                 ? new AskButton(reply.OpenLabel, open, Link: reply.Kind == AskSourceKind.Help) : null;

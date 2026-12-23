@@ -523,7 +523,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         get
         {
             var genres = IsRawgActive ? _rawgDetails?.Genres : _details?.Genres;
-            return genres != null && genres.Count > 0 ? string.Join(" • ", genres) : Game.Category;
+            return genres != null && genres.Count > 0 ? string.Join(" · ", genres) : Game.Category;
         }
     }
 
