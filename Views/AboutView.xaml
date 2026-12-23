@@ -514,7 +514,7 @@
                             </Border>
                             <Border Padding="0,0,0,10">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="Ask" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions/5" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    <Button DockPanel.Dock="Right" Content="Ask" Command="{x:Static services:HelpCommands.OpenUrl}" CommandParameter="https://github.com/stephenh678/TrayTrigger/discussions/new?category=q-a" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center"
                                             Style="{StaticResource ModernOutlineButton}" AutomationProperties.Name="Ask a question"/>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource StrongText}" Text="Ask a question"/>

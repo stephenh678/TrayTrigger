@@ -194,7 +194,7 @@ MORE SCRIPTS, AND SHARING YOURS
   To share a script you wrote, open a pull request there, or post it in Show
   and tell in TrayTrigger's Discussions:
 
-    https://github.com/stephenh678/TrayTrigger/discussions/7
+    https://github.com/stephenh678/TrayTrigger/discussions/categories/show-and-tell
 
   Scripts posted there are not reviewed by TrayTrigger, so read one before
   you use it. A script others can trust:

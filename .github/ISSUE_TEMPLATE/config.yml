@@ -1,13 +1,13 @@
 blank_issues_enabled: true
 contact_links:
   - name: Ask a question
-    url: https://github.com/stephenh678/TrayTrigger/discussions/5
+    url: https://github.com/stephenh678/TrayTrigger/discussions/new?category=q-a
     about: Setup help, "is this tweak safe?", and anything that isn't a bug. Answered in Discussions.
   - name: A game scanned wrong (wrong art, name, launcher, or missing)
     url: https://github.com/stephenh678/TrayTrigger/issues/9
     about: One comment per game on the tracking issue; fixes ship in batches.
   - name: Share a launch script
-    url: https://github.com/stephenh678/TrayTrigger/discussions/7
+    url: https://github.com/stephenh678/TrayTrigger/discussions/categories/show-and-tell
     about: Post a pre-launch or post-exit script you wrote in Show and tell, for others to read and adapt.
   - name: Report a security issue
     url: https://github.com/stephenh678/TrayTrigger/blob/main/SECURITY.md

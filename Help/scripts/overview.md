@@ -73,7 +73,7 @@ Each script field in Edit Game has a Test button. It runs that script right now,
 
 The TrayTrigger-Scripts catalogue on GitHub has ready-made scripts for the things people ask for most, such as switching the display's refresh rate for one game, changing an MSI Afterburner profile, recording with OBS, or backing up a save folder after you play: https://github.com/stephenh678/TrayTrigger-Scripts. "Get more scripts" beside the script boxes opens it. Download a script into the scripts folder and choose it in Edit Game; its header says what to put in Script Arguments. If TrayTrigger doesn't do something you want before or after a game, a script there, or one you write from the New Script... template, probably can.
 
-To share a script you wrote, open a pull request in the catalogue, or post it in Show and tell in TrayTrigger's Discussions: https://github.com/stephenh678/TrayTrigger/discussions/7. A script runs as you, so read one before you attach it.
+To share a script you wrote, open a pull request in the catalogue, or post it in Show and tell in TrayTrigger's Discussions: https://github.com/stephenh678/TrayTrigger/discussions/categories/show-and-tell. A script runs as you, so read one before you attach it.
 
 ## Troubleshooting
 
