@@ -15,8 +15,8 @@ using TrayTrigger.Views;
 namespace TrayTrigger;
 
 /// <summary>
-/// The optional search row at the top of the tray menu (Settings › Tray Menu › "Show a
-/// search box at the top of the tray menu"). It is one more row of the existing menu, not a window:
+/// The optional filter row at the top of the tray menu (Settings › Tray Menu › "Show a
+/// filter box at the top of the tray menu"). It is one more row of the existing menu, not a window:
 /// typing filters in place by hiding the menu's own rows and inserting result rows built exactly
 /// like the menu's game rows, so icons, compact layout and launching are unchanged. Clearing the box
 /// (or closing the menu) puts the menu back as it was.
@@ -54,10 +54,10 @@ public partial class App
         var box = new TextBox { Style = (Style)FindResource("TraySearchBox") };
         // The same size as the rows around it, as a live resource, so the box follows the Text size setting too.
         box.SetResourceReference(Control.FontSizeProperty, "FontSizeBody");
-        AutomationProperties.SetName(box, "Search games");
+        AutomationProperties.SetName(box, "Filter games");
         var placeholder = new TextBlock
         {
-            Text = "Search games",
+            Text = "Filter games",
             Foreground = (Brush)FindResource("BrushTextMuted"),
             IsHitTestVisible = false,
             VerticalAlignment = VerticalAlignment.Center,
@@ -76,9 +76,9 @@ public partial class App
         {
             Header = header,
             Style = TrayItemStyle,
-            Icon = CreateTrayGlyph(Glyphs.Search, (Brush)FindResource("BrushTextMuted")),
+            Icon = CreateTrayGlyph(Glyphs.Filter, (Brush)FindResource("BrushTextMuted")),
         };
-        AutomationProperties.SetName(row, "Search games");
+        AutomationProperties.SetName(row, "Filter games");
 
         // The menu's own rows, and whether each was showing, so an empty query restores them exactly.
         var ownRows = menu.Items.Cast<object>().Take(navStart).OfType<UIElement>()

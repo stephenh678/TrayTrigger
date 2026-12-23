@@ -1534,10 +1534,10 @@
                                 <TextBlock Style="{StaticResource CardSubLabel}" Text="What It Lists"/>
                                 <TextBlock Style="{StaticResource HintText}" Text="·  Which games and sections the tray menu shows" Margin="8,4,0,6"/>
                             </WrapPanel>
-                            <CheckBox Content="Show a search box at the top of the tray menu"
+                            <CheckBox Content="Show a filter box at the top of the tray menu"
                                       IsChecked="{Binding ShowTraySearch}"
                                       Style="{StaticResource ModernCheckBox}" FontSize="{DynamicResource FontSizeBody}"/>
-                            <TextBlock Style="{StaticResource HintText}" Text="Type to find a game (or tool) by name or category; Enter launches the first match and Esc clears the box."
+                            <TextBlock Style="{StaticResource HintText}" Text="Type to filter games (and tools) by name or category; Enter launches the first match and Esc clears the box."
                                        Margin="24,3,0,6"/>
 
                             <CheckBox Content="Show a Recent section in the tray menu"

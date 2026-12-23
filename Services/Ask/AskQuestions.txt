@@ -343,9 +343,12 @@ what does right clicking the tray icon do
 what does left clicking the tray icon do
 customise the tray menu
 
-[traymenu/overview#search]
+[traymenu/overview#filter]
+filter box in the tray menu
+filter games from the tray
 search box in the tray menu
 search games from the tray
+turn off the tray filter box
 turn off the tray search box
 
 [traymenu/overview#icons-and-size]

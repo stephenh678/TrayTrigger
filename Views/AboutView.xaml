@@ -375,7 +375,7 @@
                                        Description="Your games from the tray, or one key press."
                                        Status="{Binding HotkeysStatus}"
                                        Where="the tray icon, and Settings &gt; Controls"
-                                       More="Now Playing, Recent, Favorites and every category from the tray, with a search box that launches the top match on Enter. Global hotkeys, and one per game if you like."/>
+                                       More="Now Playing, Recent, Favorites and every category from the tray, with a filter box that launches the top match on Enter. Global hotkeys, and one per game if you like."/>
                     <views:FeatureTile Title="Game Details" Glyph="&#xE946;" Pill="Steam and RAWG"
                                        Description="Reviews, trailers, and whether your PC is up to it."
                                        Status="{Binding GameDetailsStatus}"

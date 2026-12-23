@@ -187,7 +187,7 @@ Game Details (which holds Edit Game on its Settings tab), Edit Tool, Scan for Ga
 Each works from anywhere in Windows, with the window open or hidden. Change them in Settings > Controls > Hotkeys.
 
 - **Show / Hide Window**, Ctrl+Alt+G unless you change it.
-- **Open Tray Menu**, Ctrl+Alt+T: the tray menu by the tray icon, ready to type a search.
+- **Open Tray Menu**, Ctrl+Alt+T: the tray menu by the tray icon, ready to type in its filter box.
 - **Suspend / Resume Game**, Ctrl+Alt+P: freezes the game you're playing, and resumes it. See Suspend and resume a game.
 - **Launch Last Played Game**, Ctrl+Alt+L: plays the game you played most recently, the same as its Play button, or brings it forward if it's already running.
 

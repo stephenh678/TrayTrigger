@@ -31,6 +31,7 @@ internal static class Glyphs
     public const string Error = "\uE783";
     public const string ErrorBadge = "\uEA39";
     public const string FavoriteStar = "\uE734";
+    public const string Filter = "\uE71C";
     public const string FullScreen = "\uE740";
     public const string Game = "\uE7FC";
     public const string Globe = "\uE774";
