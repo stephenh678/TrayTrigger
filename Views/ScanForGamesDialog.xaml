@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:TrayTrigger.ViewModels"
         xmlns:services="clr-namespace:TrayTrigger.Services"
+        xmlns:views="clr-namespace:TrayTrigger.Views"
         mc:Ignorable="d"
         Title="New Games Found"
         Height="580" Width="680" MinHeight="420" MinWidth="560"
@@ -34,9 +35,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <TextBox AutomationProperties.Name="Filter results" Grid.Column="0" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource ModernTextBox}" Margin="0,0,12,0"
-                     Tag="Filter found games..."/>
+            <views:SearchBox Grid.Column="0" Width="Auto" Margin="0,0,10,0"
+                             Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" Placeholder="Filter games..." ClearText="Clear filter"/>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button Content="Select All" Command="{Binding SelectAllCommand}"
@@ -126,12 +126,11 @@
 
         <!-- Footer -->
         <DockPanel Grid.Row="3" LastChildFill="False">
-            <TextBlock Text="{Binding SelectedCountDisplay}" FontSize="{DynamicResource FontSizeBody}"
-                       Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource AppFont}"
-                       VerticalAlignment="Center" DockPanel.Dock="Left"/>
+            <Button DockPanel.Dock="Left" Style="{StaticResource HelpLinkButton}" Content="How scanning works" VerticalAlignment="Center"
+                    Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scanner/overview"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
-                <Button Style="{StaticResource HelpLinkButton}" Content="How scanning works" VerticalAlignment="Center" Margin="0,0,14,0"
-                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="scanner/overview"/>
+                <TextBlock Text="{Binding SelectedCountDisplay}" Margin="0,0,14,0" VerticalAlignment="Center"
+                           FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}"/>
                 <Button Content="_Cancel" Command="{Binding CancelCommand}" IsCancel="True"
                         Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" Margin="0,0,8,0"/>
                 <!-- "Add", not "Install": this adds library entries, it installs nothing. -->

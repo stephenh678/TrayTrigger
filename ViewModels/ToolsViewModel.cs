@@ -1418,6 +1418,8 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public IReadOnlyList<ToolCardViewModel> SelectedTools => _selectedTools;
     public bool HasMultipleSelection => _selectedTools.Count > 1;
     public string SelectionSummary => $"{_selectedTools.Count} tools selected";
+    /// <summary>The Library's status-bar nudge while several are selected; empty otherwise.</summary>
+    public string SelectionHint => HasMultipleSelection ? $"{_selectedTools.Count} selected - right-click one for batch actions" : string.Empty;
     public string BatchFavoriteLabel => ToolCatalog.ShouldFavoriteAll(_selectedTools.Select(c => c.Tool)) ? "Add to Favorites" : "Remove from Favorites";
     /// <summary>Store apps can't run as administrator, so the batch item only looks at programs and is off when none is selected.</summary>
     /// <summary>Ticked in the batch menu while every selected tool shows in full screen; choosing it then turns it off for all.</summary>
@@ -1443,6 +1445,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(SelectedTools));
         OnPropertyChanged(nameof(HasMultipleSelection));
         OnPropertyChanged(nameof(SelectionSummary));
+        OnPropertyChanged(nameof(SelectionHint));
         OnPropertyChanged(nameof(BatchFavoriteLabel));
         OnPropertyChanged(nameof(BatchAllShowInFullScreen));
         OnPropertyChanged(nameof(BatchCanRunAsAdmin));

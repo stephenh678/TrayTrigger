@@ -150,7 +150,7 @@ public static class GamingCheckService
         var d = slow[0];
         items.Add(new("refresh_rate", $"{d.Title} is running at {d.RefreshRateHz} Hz, offers {d.MaxRefreshRateHz} Hz",
             "A driver update or a new cable can leave a monitor at a lower rate than it offers. Windows lets you set it under Display > Advanced display." + (slow.Count > 1 ? $" {EnglishText.Count(slow.Count - 1, "more display")} {(slow.Count == 2 ? "is" : "are")} below their best too." : ""),
-            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Display Settings", "ms-settings:display-advanced"));
+            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Display Settings", "ms-settings:display-advanced"));
     }
 
     /// <summary>Little room (<see cref="DriveStorageInfo.IsNearlyFull"/>) on a drive that holds games or Windows: shader caches, the pagefile and patches all need room.</summary>
@@ -206,7 +206,7 @@ public static class GamingCheckService
         items.Add(tweak.IsOptimal
             ? new("core_isolation", "Core Isolation (Memory Integrity) is on",
                 "Costs roughly 3 to 8 % in some games, but it is a real security boundary and Riot Vanguard wants it on. TrayTrigger never changes it; weigh it yourself in Windows Security.",
-                StutterVerdict.Info, StutterAction.OpenSetting, "Open Core Isolation", "windowsdefender://coreisolation")
+                StutterVerdict.Info, StutterAction.OpenSetting, "Core Isolation Settings", "windowsdefender://coreisolation")
             : new("core_isolation", "Core Isolation (Memory Integrity) is off", "", StutterVerdict.Fine));
     }
 
@@ -254,13 +254,13 @@ public static class GamingCheckService
         {
             items.Add(new("power_source", power.EnergySaverOn ? "Running on battery, with Energy Saver on" : "Running on battery",
                 "Laptops hold the processor and graphics card well back on battery. Plug in before you play.",
-                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Power Settings", "ms-settings:powersleep"));
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Power Settings", "ms-settings:powersleep"));
         }
         else if (power.EnergySaverOn)
         {
             items.Add(new("power_source", "Windows' Energy Saver is on",
                 "It holds the PC's speed back to save power, plugged in or not. Turn it off before you play.",
-                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Power Settings", "ms-settings:powersleep"));
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Power Settings", "ms-settings:powersleep"));
         }
         else
         {

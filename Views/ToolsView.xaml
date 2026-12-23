@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:TrayTrigger.ViewModels"
              xmlns:views="clr-namespace:TrayTrigger.Views"
+             xmlns:services="clr-namespace:TrayTrigger.Services"
              AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" KeyDown="OnKeyDown"
              Background="Transparent">
 
@@ -837,6 +838,16 @@
         </Grid>
 
         <!-- 5. Status Bar -->
-        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}" Margin="2,8,0,0"/>
+        <DockPanel Grid.Row="4" Margin="2,8,0,0">
+            <!-- The Library's hint while two or more are selected, with the Help for it. -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0"
+                        Visibility="{Binding HasMultipleSelection, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding SelectionHint}" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushAccentText}"
+                           FontFamily="{DynamicResource AppFont}" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource HelpLinkButton}" Content="Changing several tools at once" Margin="10,0,0,0" VerticalAlignment="Center"
+                        Command="{x:Static services:HelpCommands.ShowTopic}" CommandParameter="tools/overview#changing-several-tools-at-once"/>
+            </StackPanel>
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource StatusLine}"/>
+        </DockPanel>
     </Grid>
 </UserControl>

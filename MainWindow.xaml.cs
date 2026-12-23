@@ -388,6 +388,33 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Ctrl+Tab and Ctrl+Shift+Tab on the other pages: the next and previous of the tabs across the page's top, stopping at
+    /// either end as the Library's do. Focus goes to the tab, so Left and Right carry on from it.
+    /// </summary>
+    private bool StepsPageTabs(KeyEventArgs e)
+    {
+        if (e.Key != Key.Tab || (Keyboard.Modifiers & ~ModifierKeys.Shift) != ModifierKeys.Control) return false;
+        System.Windows.Controls.StackPanel? strip = _viewModel.CurrentSection switch
+        {
+            NavSection.PlayStats => PlayStatsPage.PageTabs,
+            NavSection.Activity => ActivityPage.PageTabs,
+            NavSection.System => SystemPage.PageTabs,
+            NavSection.Settings => SettingsPage.PageTabs,
+            NavSection.About => AboutPage.PageTabs,
+            _ => null,
+        };
+        if (strip == null || FocusIsInHotkeyBox() || IsInMenuOrDropDown(Keyboard.FocusedElement as DependencyObject)) return false;
+        if (_viewModel.CurrentSection == NavSection.PlayStats && PlayStatsPage.IsFilterFlyoutOpen) return false;
+        e.Handled = true;
+        var tabs = strip.Children.OfType<System.Windows.Controls.Button>().ToList();
+        int to = tabs.FindIndex(t => t.Tag is true) + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1);
+        if (to < 0 || to >= tabs.Count) return true;
+        tabs[to].Command?.Execute(tabs[to].CommandParameter);
+        tabs[to].Focus();
+        return true;
+    }
+
+    /// <summary>
     /// Library shortcuts documented in the About page's Quick Reference: Ctrl+F jumps focus
     /// to the filter box, Escape clears an active filter. Activity gets the same pair, and Settings,
     /// About and System get them for their card search - Ctrl+F here, Escape in <see cref="Window_KeyDown"/>; everything
@@ -437,6 +464,16 @@ public partial class MainWindow : Window
             // A search box passes its text on a moment after the last key. Escape goes by what is in it now: a word typed just
             // before would be missed as a search to clear, and come back by itself.
             SearchBox.WithCursor?.SearchNow();
+        }
+        if (StepsPageTabs(e)) return;
+        if (_viewModel.CurrentSection == NavSection.PlayStats)
+        {
+            if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                PlayStatsPage.OpenFilter();
+                e.Handled = true;
+            }
+            return;
         }
         if (IsCardPage)
         {
@@ -521,7 +558,7 @@ public partial class MainWindow : Window
                  Keyboard.FocusedElement is not System.Windows.Controls.TextBox)
         {
             // Same path as the batch menu's Remove from Library: one confirmation for the
-            // whole selection, undoable for six seconds afterwards.
+            // whole selection, undoable for ten seconds afterwards.
             _viewModel.BatchRemoveCommand.Execute(null);
             e.Handled = true;
         }

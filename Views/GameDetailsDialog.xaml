@@ -429,7 +429,7 @@
                                             <MenuItem Header="Copy Settings From..." Command="{Binding CopySettingsCommand}"
                                                       Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"
                                                       ToolTip="Copies another game's launch, performance, display, sound and script settings onto this one. You pick what to copy, and Undo puts it back."/>
-                                            <MenuItem Header="Reset to Defaults..." Command="{Binding ResetSettingsCommand}"
+                                            <MenuItem Header="Reset to Defaults" Command="{Binding ResetSettingsCommand}"
                                                       Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"
                                                       ToolTip="Puts this game's launch, performance, display, sound and script settings back to how a new game starts. It asks first, and Undo puts them back."/>
                                             <Separator Visibility="{Binding CanCopySettings, Converter={StaticResource BoolToVis}}"/>

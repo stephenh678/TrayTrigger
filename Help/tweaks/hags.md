@@ -17,7 +17,7 @@ Turns the Windows setting on, so the graphics card manages its own queue.
 - On some older driver versions it caused stutter. If you see that, turn it back off.
 - Gains are usually small.
 
-> Requires a restart and administrator rights. The Open Graphics Settings button takes you to the same switch in Windows Settings.
+> Requires a restart and administrator rights. The Graphics Settings button takes you to the same switch in Windows Settings.
 
 ## Details
 

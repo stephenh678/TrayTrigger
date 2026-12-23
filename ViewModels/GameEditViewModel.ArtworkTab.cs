@@ -20,7 +20,7 @@ public enum ArtSlot
 
 /// <summary>
 /// Edit Game > Artwork: the Banner (behind the name on Game Details), the Poster (library cards) and the Icon (tray and
-/// list). Each is Automatic, found for the game, or Custom, a file the player chose; Choose Image... makes it Custom and
+/// list). Each is Automatic, found for the game, or Custom, a file the player chose; Choose... makes it Custom and
 /// Use Automatic puts the automatic one back.
 /// </summary>
 public partial class GameEditViewModel
@@ -220,7 +220,7 @@ public partial class GameEditViewModel
     // --- Choosing or dropping a file ---
 
     /// <summary>
-    /// Makes a picture the player's own: what Choose Image... and a dropped file both do. Returns why the file
+    /// Makes a picture the player's own: what Choose... and a dropped file both do. Returns why the file
     /// was refused, which is also shown in the status line; null when it is in use, or when its crop was cancelled and
     /// nothing changed.
     /// </summary>

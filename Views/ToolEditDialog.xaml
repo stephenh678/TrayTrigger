@@ -106,7 +106,7 @@
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="16,0,0,8">
                         <StackPanel Margin="22,0,0,0">
-                            <TextBlock Text="Last opened" Style="{StaticResource HeroFigureLabel}"/>
+                            <TextBlock Text="Last used" Style="{StaticResource HeroFigureLabel}"/>
                             <TextBlock Text="{Binding LastOpenedStat}" Style="{StaticResource StatValue}"/>
                         </StackPanel>
                         <StackPanel Margin="22,0,0,0" Visibility="{Binding CanStartWithGames, Converter={StaticResource BoolToVis}}">
@@ -236,7 +236,7 @@
                                     Style="{StaticResource ModernOutlineButton}"/>
                         </Grid>
 
-                        <TextBlock Text="Working Folder" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Working Directory" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>

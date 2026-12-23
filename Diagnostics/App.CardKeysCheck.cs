@@ -86,6 +86,7 @@ public partial class App
                 Settle(window);
                 report.AppendLine($"  Right     -> {Where()}");
             }
+            CheckPageKeys(window, main, report);
             File.WriteAllText(outPath, report.ToString());
         }
         catch (Exception ex)
@@ -109,6 +110,39 @@ public partial class App
             }
         }
         ExitApplication();
+    }
+
+    /// <summary>Ctrl+Tab along the tabs of every page with a strip of them, past its end and back, and Ctrl+F on Play Stats.</summary>
+    private void CheckPageKeys(MainWindow window, MainViewModel main, StringBuilder report)
+    {
+        // Ctrl is set held for this thread only, so nothing is sent to Windows.
+        void Chord(Key key, params int[] held)
+        {
+            var keys = new byte[256];
+            GetKeyboardState(keys);
+            foreach (int k in held) keys[k] = 0x80;
+            SetKeyboardState(keys);
+            InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            foreach (int k in held) keys[k] = 0;
+            SetKeyboardState(keys);
+            Settle(window);
+        }
+        const int ctrl = 0xA2, shift = 0xA0; // the left ones: WPF asks for left and right apart
+        foreach (var section in new[] { NavSection.PlayStats, NavSection.Activity, NavSection.System, NavSection.Settings, NavSection.About })
+        {
+            main.CurrentSection = section;
+            Settle(window);
+            var strip = Descendants(window).OfType<StackPanel>().First(p => p.IsVisible && p.Name == "PageTabs");
+            var tabs = strip.Children.OfType<Button>().ToList();
+            string On() => tabs.FirstOrDefault(t => t.Tag is true)?.Content as string ?? "none";
+            report.AppendLine($"## {section}: {tabs.Count} tabs, on {On()}");
+            for (int n = 0; n < tabs.Count; n++) { Chord(Key.Tab, ctrl); report.AppendLine($"  Ctrl+Tab -> {On()}"); }
+            for (int n = 0; n < tabs.Count; n++) { Chord(Key.Tab, ctrl, shift); report.AppendLine($"  Ctrl+Shift+Tab -> {On()}"); }
+        }
+        main.CurrentSection = NavSection.PlayStats;
+        Settle(window);
+        Chord(Key.F, ctrl);
+        report.AppendLine($"Play Stats, Ctrl+F: filter open {window.PlayStatsPage.IsFilterFlyoutOpen}, focus {Keyboard.FocusedElement?.GetType().Name}");
     }
 }
 #endif

@@ -270,7 +270,7 @@
                                 </TextBlock>
                                       </StackPanel>
                                         <WrapPanel DockPanel.Dock="Bottom">
-                                            <Button Content="Choose Image..." Command="{Binding ChooseHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a hero banner"
+                                            <Button Content="Choose..." Command="{Binding ChooseHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Choose a hero banner"
                                                     Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"/>
                                             <Button Content="Adjust..." Command="{Binding AdjustHeroCommand}" views:GamepadNavigator.Skip="True" AutomationProperties.Name="Adjust the hero banner's crop"
                                                     Style="{StaticResource ModernOutlineButton}" Margin="0,0,8,0"

@@ -48,6 +48,12 @@ public partial class FilterFlyout : UserControl
     /// <summary>True while the flyout is open, so the window can leave Escape to it.</summary>
     public bool IsOpen => FilterPopup.IsOpen;
 
+    /// <summary>Opens the flyout, as its button does (Ctrl+F on a page with no filter box of its own).</summary>
+    public void Open()
+    {
+        if (Filter is { } filter) filter.IsOpen = true;
+    }
+
     internal Button Button => FilterButton;
     internal Border Badge => FilterBadge;
 

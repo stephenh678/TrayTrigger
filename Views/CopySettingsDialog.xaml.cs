@@ -46,7 +46,7 @@ public partial class CopySettingsDialog : Window
         if (GamesList.ItemContainerGenerator.ContainerFromItem(ViewModel.Selected) is ListBoxItem row) row.Focus();
     }
 
-    /// <summary>A section's Untick All shows only when the section has a line that can be ticked.</summary>
+    /// <summary>A section's Deselect All shows only when the section has a line that can be ticked.</summary>
     public static IValueConverter AnyToUntick { get; } = new AnyToUntickConverter();
 
     private sealed class AnyToUntickConverter : IValueConverter

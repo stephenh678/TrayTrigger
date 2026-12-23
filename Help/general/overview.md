@@ -27,7 +27,7 @@ These three are under Settings > Launching > Launching Games.
 Tab moves from one group of controls to the next, and the arrow keys move inside a group, as in File Explorer and Windows Settings:
 
 - **The sidebar** is one Tab stop. Tab lands on the page you're on; Up and Down move to the others, and Enter or Space opens one.
-- **Each row of tabs** (the Library's categories, its collections, the view buttons, the tabs at the top of System, Settings, About and Activity, and in Game Details) is one Tab stop. Tab lands on the tab that's selected; Left and Right move along the row, and Enter or Space picks one. From anywhere in the Library, **Ctrl+Tab** and **Ctrl+Shift+Tab** go to the next and previous category (in Tools too), and **Ctrl+Page Down** and **Ctrl+Page Up** to the next and previous collection; you land on the first game there. Ctrl+Tab changes tabs in Edit Game as well.
+- **Each row of tabs** (the Library's categories, its collections, the view buttons, the tabs at the top of System, Settings, About, Activity and Play Stats, and in Game Details) is one Tab stop. Tab lands on the tab that's selected; Left and Right move along the row, and Enter or Space picks one. From anywhere in the Library, **Ctrl+Tab** and **Ctrl+Shift+Tab** go to the next and previous category (in Tools too), and **Ctrl+Page Down** and **Ctrl+Page Up** to the next and previous collection; you land on the first game there. On the other pages Ctrl+Tab goes along the tabs at the top, and it changes tabs in Edit Game as well.
 - **The games** in the Library are one Tab stop. Tab lands on the game you were last on, or the first.
 - **Game Details' links and news** are one Tab stop each; the arrow keys move between them.
 
@@ -122,7 +122,7 @@ Along the bottom, **hints** show what the buttons do where you are: on the games
 
 If any tool is set to **Show in Fullscreen Mode** (its right-click menu on the Tools page), an **Apps** tab comes after the game tabs. It shows them as the games' Showcase does: the picked app's icon large and clear behind its name, **Launch** and when you last opened it from TrayTrigger, and a strip of your apps along the bottom, the ones opened last first; it starts on the one you opened last. The buttons work as they do on a game: Left and Right move along the strip, Up goes to Launch, **X** (Square) starts the app, **Y** searches, LB and RB change tabs (LT and RT do nothing here, as collections are of games), and **Menu** (Options), the **...** beside Launch or a right-click opens the app's menu (the one it has on the Tools page). **A**, Enter, a click on the picked app or Edit Tool... in its menu opens its **Edit Tool**, which slides in from the right as Game Details does: Launch has the focus (A twice launches), over the app's settings; LT and RT show the app before or after, and Left, B or a click beside it slides it away (asking first if you changed something and didn't save). An app you start opens maximized to fill the screen. A splash screen or a sign-in box is left as it is, and an app's own full screen (such as a video's) is still up to the app. See Tools for how to choose them.
 
-At the top right are the **time**, with a wireless controller's **battery** beside it (amber, with the word, when it's Low or Empty), and a **Power** button: **Sleep**, **Restart...**, **Shut Down...** and **Switch to Desktop Mode**. Restart and Shut Down ask first. They are Windows' own: a program with unsaved work can still stop them.
+At the top right are the **time**, with a wireless controller's **battery** beside it (amber, with the word, when it's Low or Empty), and a **Power** button: **Sleep**, **Restart**, **Shut Down** and **Switch to Desktop Mode**. Restart and Shut Down ask first. They are Windows' own: a program with unsaved work can still stop them.
 
 What it doesn't do: the sidebar, Add Game and the other pages stay desktop things. Game Details has no hints of its own. The controller's keyboard has English letters, numbers and a few signs; anything else needs a real keyboard, or Windows' touch keyboard (tap the box).
 
@@ -143,7 +143,7 @@ It closes as soon as you type on a real keyboard, and doesn't open when you star
 
 ## Search and filter
 
-Two ways to find something, named for what they do. A **filter** (Library, Tools and Activity) narrows the list you are looking at to what matches. **Search everything** looks in every place at once, settings, System and About included, and takes you to what you pick. Ctrl+F puts the cursor in the filter box of the page you are on (on Settings, System and About, which have no box of their own, it opens Search), Ctrl+K opens Search from any page, and Esc clears or closes either.
+Two ways to find something, named for what they do. A **filter** (Library, Tools, Activity and Play Stats) narrows the list you are looking at to what matches. **Search everything** looks in every place at once, settings, System and About included, and takes you to what you pick. Ctrl+F puts the cursor in the filter box of the page you are on (on Play Stats it opens the filter; on Settings, System and About, which have no box of their own, it opens Search), Ctrl+K opens Search from any page, and Esc clears or closes either.
 
 ### Search everything
 

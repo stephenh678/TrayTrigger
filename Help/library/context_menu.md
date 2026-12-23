@@ -9,7 +9,7 @@ The menu is grouped, and the groups are the same in the single-game and batch me
 1. **Doing something now** - Play, Play Without Changes (starts the game once with none of TrayTrigger's settings for it; see How a game is launched), Game Details, Edit Game (the same page, opened on its Settings tab), Copy Settings From (another game's launch, performance, display, sound and script settings onto this one, with Undo; see Copying settings from another game), Reset to Defaults (puts the same settings back to how a new game starts, after asking, with Undo; see Copying settings from another game), Create Shortcut (a shortcut that plays the game through TrayTrigger), and, while the game is running, a Now Playing submenu that opens to the right with Suspend Game (or Resume Game), Close Game, Put Back Settings Now and Force Close Game. Put Back Settings Now leaves the game running and puts Windows back the way it was: the Performance Profile is restored, the post-exit script runs and tools set to close after the game close. The game's launcher stays open. The game is no longer tracked, so its playtime stops counting.
 2. **Marking it** - Add to Favorites, Hide, Open File Location, and Locate Executable if the file is missing.
 3. **Quick settings** - DLSS Override, then Performance Profile, CPU Cores, and Launch Options, each a cascading submenu.
-4. **Editing it** - Rename, the Change submenu, Refresh Poster & Game Info, and PCGamingWiki, which opens the game's page on the wiki (see PCGamingWiki in the game info help).
+4. **Editing it** - Rename, the Change submenu, Refresh Poster & Game Info, and Open the PCGamingWiki Page, which opens the game's page on the wiki (see PCGamingWiki in the game info help).
 5. **Steam** - Open the Steam Store Page, Open in Steam, and Verify Game Files, for games with a Steam App ID.
 6. **Remove from Library.**
 
@@ -36,4 +36,4 @@ Change > Steam App ID takes Steam's number for the game, as in its store page ad
 
 ## The batch menu
 
-The batch menu carries the same quick settings, applied to the whole selection. Favorite, Hide, Run as Administrator, and Close Launcher are all-or-nothing: a mixed selection turns every game on, and only a selection where all of them are already on turns them off. The label says which way the next click goes. Copy Settings From... and Reset to Defaults... work on the whole selection too, with one Undo.
+The batch menu carries the same quick settings, applied to the whole selection. Favorite, Hide, Run as Administrator, and Close Launcher are all-or-nothing: a mixed selection turns every game on, and only a selection where all of them are already on turns them off. The label says which way the next click goes. Copy Settings From... and Reset to Defaults work on the whole selection too, with one Undo.

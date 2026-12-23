@@ -177,7 +177,7 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
     {
         var facts = new List<string>
         {
-            tool.Tool.LastUsedUtc == null ? "Not opened from TrayTrigger yet" : "Last opened " + LowerFirst(ToolCardViewModel.FormatLastUsed(tool.Tool.LastUsedUtc, now)),
+            tool.Tool.LastUsedUtc == null ? "Not used from TrayTrigger yet" : "Last used " + LowerFirst(ToolCardViewModel.FormatLastUsed(tool.Tool.LastUsedUtc, now)),
         };
         if (!fullScreen)
         {
@@ -188,7 +188,7 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         return string.Join(" · ", facts);
     }
 
-    /// <summary>"Today, 9:41 PM" reads "today, 9:41 PM" after "Last opened"; a date ("Dec 2, 2026") is left as it is.</summary>
+    /// <summary>"Today, 9:41 PM" reads "today, 9:41 PM" after "Last used"; a date ("Dec 2, 2026") is left as it is.</summary>
     private static string LowerFirst(string text) =>
         text.StartsWith("Today", StringComparison.Ordinal) || text.StartsWith("Yesterday", StringComparison.Ordinal)
             ? char.ToLowerInvariant(text[0]) + text[1..]

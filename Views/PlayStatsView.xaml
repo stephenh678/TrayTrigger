@@ -130,7 +130,7 @@
                 <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                         BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}"
                         HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+                    <StackPanel x:Name="PageTabs" Orientation="Horizontal" views:FocusGroup.IsGroup="True">
                         <Button Content="Week" Command="{Binding SelectRangeCommand}" CommandParameter="Week"
                                 Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsWeek}" Margin="0,0,2,0"/>
                         <Button Content="Month" Command="{Binding SelectRangeCommand}" CommandParameter="Month"

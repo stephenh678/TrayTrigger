@@ -87,7 +87,7 @@
                     </DockPanel>
 
                     <!-- Where the list can be long (Play Stats' games): a box to find an option by name. Ticks it hides still count. -->
-                    <views:SearchBox x:Name="FindBox" Margin="8,0,8,8" Width="Auto" Text="{Binding FindText}" Placeholder="{Binding FindPlaceholder}" ClearText="Clear search"
+                    <views:SearchBox x:Name="FindBox" Margin="8,0,8,8" Width="Auto" Text="{Binding FindText}" Placeholder="{Binding FindPlaceholder}" ClearText="Clear filter"
                                      Visibility="{Binding CanFind, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Style="{StaticResource HintText}" Text="No matches" Margin="22,4,8,8"
                                Visibility="{Binding FindsNothing, Converter={StaticResource BoolToVis}}"/>

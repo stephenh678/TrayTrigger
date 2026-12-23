@@ -27,6 +27,17 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - A tag or badge (Playing, Not installed, a count, a status) has `TagPadding`, or `TagPaddingCompact` on a small
   poster. *(test)*
 - A divider between rows inside a card is `RowDivider`, in the card's hover shade.
+- Where a control sits is the same on every page *(test)*:
+  - The title line's right end holds the page's one main action (Add Game, Add Tool) or a status, never a filter, a sort
+    or a tab.
+  - Under the header are the tabs; under them, on a page with a list, one row: the filter box, the sort, the filter
+    button, then the view buttons and Fullscreen mode. A page with no filter box (Play Stats) has the filter button right
+    after its tabs.
+  - A section's Refresh is at the right end of the section's own line (System).
+  - A box that filters is `SearchBox`, with its clear x, in a dialog too.
+  - In a dialog's footer the Help link is at the left end; a count sits beside Cancel, and the main button is last.
+- Ctrl+Tab steps through the tabs of every page (`PageTabs`, MainWindow.StepsPageTabs), and Ctrl+F goes to the page's
+  filter, or opens Search where there is none. *(test)*
 - An empty page or list ("No games match", "Nothing to show yet", "Hidden by your filters") is `EmptyStateIcon`,
   `EmptyStateTitle` and `EmptyStateText`, with a button under them when there is something to do. *(test)*
 - A big figure in a tile or hero (Hardware Specs' live readings, Play Stats' top game) is `TileValue`; a figure in a
@@ -46,8 +57,9 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - Text is `Normal` or `SemiBold`; never Bold or Medium. A badge's words are `BadgeText`. *(test)*
 - A label ends in "..." only when it opens something in TrayTrigger that asks for more before it acts (a dialog, a
   file picker: Browse..., Save Report..., Change Match...). A button that opens a web page, Windows Settings or another
-  page of TrayTrigger has none (Get Free Key, Display Settings, App Hotkeys), nor does the main half of a split
-  button (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Remove from Library, Delete Collection
+  page of TrayTrigger has none, and isn't called "Open ..." either when it opens Windows Settings (Graphics Settings,
+  Power Settings, Core Isolation Settings; "Open" is for folders, files and web pages) *(test)* (Get Free Key, Display Settings, App Hotkeys), nor does the main half of a split
+  button (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Reset to Defaults, Restart, Shut Down, Remove from Library, Delete Collection
   and Delete Theme have none; a window that only shows something (Game Details) has none either.
 - A count in a message is a real plural ("1 game", "3 games": `EnglishText.Count`), never "game(s)", and a message
   ends in a full stop, never "!". *(test)*
@@ -70,7 +82,7 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   something (a game's time played) is plain, with a button beside it or nearby (See It in Play Stats). Search everything
   and Smart Search follow this too, with the rest of their standard in `docs/search-standard.md`.
   *(test: `ConsistencyGuardTests`, `AskReplyRulesTests`)*
-- One action has one name everywhere: Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
+- One action has one name everywhere: Select All and Deselect All, Choose... (a picture), Open the PCGamingWiki Page, Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
   menu or as a button; "Steam Store Page" in Game Details' list of links).
 
 ## Where Help links go
@@ -80,7 +92,8 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   not repeated in a card or an empty state. *(test)*
 - **Edit Game and Edit Tool**: in a line right under each card's title, "·" between several. A card whose links
   depend on what it shows (Cores and HDR) shows a link only with its setting.
-- **Inside a flyout or a dialog's footer**: the filter flyout's own link, the selection bar's "How selecting works",
+- **Inside a flyout or a dialog's footer**: the filter flyout's own link, the status line's while several games or tools are
+  selected ("How selecting works", "Changing several tools at once"),
   and every dialog with a Help page: Collections, Change Category, Change Match, Choose Game Executable, Game
   Launchers Found, Add Games from Folder, Scan for Games and Script Test Run. The theme editor, laid out like a page,
   has its link under its title.

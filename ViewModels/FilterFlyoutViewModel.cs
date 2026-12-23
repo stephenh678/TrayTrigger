@@ -336,7 +336,7 @@ public abstract class FilterFlyoutViewModel : ViewModelBase
 
     /// <summary>True where the list can be long (Play Stats' games): the flyout has a box at the top to find an option by name.</summary>
     public virtual bool CanFind => false;
-    public string FindPlaceholder => $"Find a {NounSingular}...";
+    public string FindPlaceholder => $"Filter {NounPlural}...";
 
     private string _findText = string.Empty;
     /// <summary>The find box's words: options whose label lacks one are hidden (ticks stay). Emptied when the flyout closes.</summary>

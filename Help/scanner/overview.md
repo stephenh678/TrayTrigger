@@ -31,7 +31,7 @@ Games installed from the Xbox app or PC Game Pass are found from Windows' Gaming
 
 ## Scan Locations
 
-- Add any folder yourself with "+ Add a Scan Location..." - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
+- Add any folder yourself with "Add a Scan Location..." - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
 - Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds (the time stops while the pointer is over the toast or it has keyboard focus).
 
 ## Running a scan
@@ -66,7 +66,7 @@ Folder scanning uses heuristics, so it can occasionally offer something that isn
 
 ## Ignoring a whole folder
 
-A scan location often holds folders that aren't games: Utilities, Mods, an emulator's bios folder, a benchmark. Ignoring their exes one at a time means one entry per file, redone whenever a tool renames itself. "+ Ignore a Folder..." under Ignored Games keeps the scanner out of that folder and everything under it, whatever it contains later. It applies to Scan for Games, Add Folder, and a folder dropped on the window. A scan location itself can't be ignored; untick or remove it instead.
+A scan location often holds folders that aren't games: Utilities, Mods, an emulator's bios folder, a benchmark. Ignoring their exes one at a time means one entry per file, redone whenever a tool renames itself. "Ignore a Folder..." under Ignored Games keeps the scanner out of that folder and everything under it, whatever it contains later. It applies to Scan for Games, Add Folder, and a folder dropped on the window. A scan location itself can't be ignored; untick or remove it instead.
 
 ## Add Folder vs. Scan Locations
 

@@ -62,6 +62,15 @@ public partial class PlayStatsView : UserControl
         HeroContent.MinHeight = Math.Max(0, Math.Round(art - above - HeroContent.Margin.Bottom));
     }
 
+    /// <summary>True while the filter is open, so the window can leave Ctrl+Tab to it.</summary>
+    public bool IsFilterFlyoutOpen => GameFilter.IsOpen;
+
+    /// <summary>Ctrl+F: opens the filter with the cursor in its box. Nothing to filter, nothing opens.</summary>
+    public void OpenFilter()
+    {
+        if (GameFilter.IsVisible) GameFilter.Open();
+    }
+
     /// <summary>Back to the top, as the other pages do when left.</summary>
     public void ScrollToTop() => PageScroller.ScrollToTop();
 

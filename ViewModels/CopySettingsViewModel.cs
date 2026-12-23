@@ -172,7 +172,7 @@ public sealed class CopySettingsViewModel : ViewModelBase
     {
         var unticked = keepTicks ? Lines.Where(l => l.CanTick && !l.IsChecked).Select(l => l.Line.Item).ToHashSet() : [];
         // A new list each time rather than one refilled: the sections are then formed with all their lines, so a
-        // section's Untick All knows at once whether it has anything to untick.
+        // section's Deselect All knows at once whether it has anything to untick.
         Lines = new ObservableCollection<LineChoice>(_selected == null ? []
             : LinesFrom(_selected.Game).Select(line => new LineChoice(line, OnTicksChanged, !unticked.Contains(line.Item))));
         LinesView = CollectionViewSource.GetDefaultView(Lines);

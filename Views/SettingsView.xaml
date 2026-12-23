@@ -128,7 +128,7 @@
                 KeyboardNavigation.TabIndex="0" KeyboardNavigation.TabNavigation="Local"
                 views:ScrollToTop.Target="{Binding ElementName=SettingsScroll}">
             <ScrollViewer Style="{StaticResource EdgeChevronScrollViewer}">
-            <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+            <StackPanel x:Name="PageTabs" Orientation="Horizontal" views:FocusGroup.IsGroup="True">
                 <Button Content="General" Command="{Binding SelectGeneralTabCommand}"
                         Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsGeneralTab}"/>
                 <Button Content="Launchers" Command="{Binding SelectLaunchersTabCommand}" Margin="2,0,0,0"
@@ -789,7 +789,7 @@
 
                                     <ItemsControl ItemsSource="{Binding ScanLocations}" ItemTemplate="{StaticResource ScanLocationRowTemplate}" Margin="0,0,0,4"/>
 
-                                    <Button Content="+ Add a Scan Location..." Command="{Binding AddScanLocationCommand}"
+                                    <Button Content="Add a Scan Location..." Command="{Binding AddScanLocationCommand}"
                                             Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -806,7 +806,7 @@
                                                Visibility="{Binding HasNoIgnoredGamePaths, Converter={StaticResource BoolToVis}}"/>
                                     <!-- Folders are the one ignore added by hand: a Utilities or Mods folder under a scan
                                          location is skipped whole, however its contents change. -->
-                                    <Button Content="+ Ignore a Folder..." Command="{Binding AddIgnoredFolderCommand}"
+                                    <Button Content="Ignore a Folder..." Command="{Binding AddIgnoredFolderCommand}"
                                             Style="{StaticResource ModernOutlineButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                             ToolTip="Folder scans skip this folder and everything under it. Use it for a tools, mods or emulator folder inside a scan location."/>
                                 </StackPanel>
@@ -849,7 +849,7 @@
                                            FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <ComboBox AutomationProperties.Name="Matching sensitivity" ItemsSource="{Binding ConfidenceThresholdOptions}" 
                                           SelectedItem="{Binding OnlineMatchSensitivity, Mode=TwoWay}" 
-                                          Style="{StaticResource ModernComboBox}" Width="190" HorizontalAlignment="Left"/>
+                                          Style="{StaticResource ModernComboBox}" MinWidth="190" HorizontalAlignment="Left"/>
                             </DockPanel>
 
                             <CheckBox Content="Automatically categorize games from store genres"
@@ -1463,7 +1463,7 @@
                                             <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+F" Foreground="{DynamicResource BrushTextPrimary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Focus the filter box (Library, Tools, Activity); on Settings, System and About, open Search"/>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Go to the filter (Library, Tools, Activity, Play Stats); on Settings, System and About, open Search"/>
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,9">
@@ -1481,7 +1481,7 @@
                                             <TextBlock Style="{StaticResource BadgeText}" Text="Ctrl+Tab" Foreground="{DynamicResource BrushTextPrimary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next category tab in the Library and Tools, or next tab in Edit Game (Ctrl+Shift+Tab goes back)"/>
+                                    <TextBlock Style="{StaticResource ShortcutText}" Text="Next tab on any page, and in Edit Game (Ctrl+Shift+Tab goes back)"/>
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,9">

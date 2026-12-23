@@ -146,7 +146,7 @@ public partial class SystemTweaksService
             RequiresAdmin = true,
             RequiresReboot = true,
             HasCustomAction = true,
-            CustomActionLabel = "Open Graphics Settings",
+            CustomActionLabel = "Graphics Settings",
             IsAvailable = hagsSupported,
             UnavailableReason = hagsSupported ? "" : "Your GPU or its driver reports no HAGS support (WDDM 2.7 capability query). Update the driver or check the Graphics settings page."
         });
@@ -422,7 +422,7 @@ public partial class SystemTweaksService
             RequiresReboot = false,
             CanToggle = false, // Must be changed in Windows Defender GUI safely
             HasCustomAction = true,
-            CustomActionLabel = "Open Core Isolation Settings",
+            CustomActionLabel = "Core Isolation Settings",
             IsInformational = true
         });
 

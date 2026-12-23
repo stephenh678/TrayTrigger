@@ -574,6 +574,7 @@
         <Style x:Key="FavoriteToggleButton" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRingRound}"/>
             <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTip" Value="{Binding FavoriteMenuLabel}"/>
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
@@ -720,7 +721,7 @@
             <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="Padding" Value="9,5,24,5"/> <!-- 24 on the right: the arrow's, so a long choice never runs under it -->
             <Setter Property="MinHeight" Value="28"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
