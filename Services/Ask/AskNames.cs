@@ -87,7 +87,8 @@ internal static class AskNames
                     return new(item, Initials - 0.04, "series initials");
         if (words.All(w => name.Any(n => n == w || (partial && w == words[^1] && n.StartsWith(w, StringComparison.Ordinal)))))
             return new(item, AllWords - 0.01 * (name.Length - words.Length), "words");
-        if (words.All(w => name.Any(n => n == w || (w.Length >= 5 && n.Length >= 5 && AskText.Distance(w, n, 1) <= 1))))
+        // A slip is rarely in the first letter: "portal" is a game the Library lacks, not Mortal Shell.
+        if (words.All(w => name.Any(n => n == w || (w.Length >= 5 && n.Length >= 5 && w[0] == n[0] && AskText.Distance(w, n, 1) <= 1))))
             return new(item, Typo, "typo");
         return null;
     }

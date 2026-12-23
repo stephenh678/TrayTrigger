@@ -194,3 +194,14 @@ questions are keyed to a page's opening or a Glossary entry; asked what a thing 
 below it; "g-sync" and "v-sync" stay one word in Help. Of 30 "what is" terms, all but "anti-cheat" (the games that use
 it) and "vram" (your card's) open on a meaning, with or without the model.
 
+## Everyday questions (2026-12-23)
+
+`docs/ask/everyday-questions.txt`: 206 short commands and questions, each with what should come first, in words. The first
+121 were scored by reading: 102 right, 5 related, 14 wrong. What was behind the 14:
+
+- A game the Library doesn't have fell through to a guess, or to another game. Now said ("“doom” isn't in your Library"),
+  only where a game's name goes in the sentence (`NameGoesThere`) and only for words TrayTrigger has no use for. A typo is
+  never in the first letter ("portal" was Mortal Shell).
+- "power throttling off" turned the exemption from it off, the opposite. `NamedInReverse` covers "Exempt the Game From" too.
+- "sort games" ran the Tools page's "With Games First": a choice needs a word of its own, not one many labels share.
+- "discord", "favorites", "play it", "restore a backup" and "export settings" each led with a line that only shared a word.

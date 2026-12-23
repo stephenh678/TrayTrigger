@@ -310,8 +310,9 @@ internal static partial class AskCatalogue
         if (c.Kind == AskControlKind.Toggle && c.IsOn != null)
         {
             bool on = c.IsOn();
-            bool nameOn = c.Inverted ? !on : on;
-            r.Line($"On this PC, {Subject(c)} is {(nameOn ? "on" : "off")}.");
+            // An exemption is only the games': power throttling itself isn't off, so the switch is named as its page has it.
+            bool turned = c.Inverted && c.Label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase);
+            r.Line($"On this PC, {(turned ? Subject(c) : c.Label)} is {OnOff(turned ? !on : on)}.");
         }
         else if (c.Kind == AskControlKind.Choice && c.Current != null)
             r.Line($"On this PC, {c.Label} is set to {c.Current() ?? "nothing"}.");

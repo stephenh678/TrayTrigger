@@ -437,4 +437,127 @@ public class AskSafetyTests
                 if (engine.Match(line.Phrase, AskText.Clean(line.Phrase)).All(b => b.Key != line.Key)) lost.Add($"{line.Key}: \"{line.Phrase}\"");
         Assert.True(lost.Count == 0, string.Join("\n", lost));
     }
+
+    // --- a game the Library doesn't have ---
+
+    [Theory]
+    [InlineData("hide stardew valley", "stardew valley")]
+    [InlineData("play fortnite", "fortnite")]
+    [InlineData("suspend fortnite", "fortnite")]
+    [InlineData("favorite terraria", "terraria")]
+    [InlineData("play without changes terraria", "terraria")]
+    [InlineData("profile aggressive for terraria", "terraria")]
+    [InlineData("dlss off for terraria", "terraria")]
+    [InlineData("terraria won't start", "terraria")]
+    [InlineData("which store is terraria from", "terraria")]
+    [InlineData("how long have i played terraria", "terraria")]
+    [InlineData("and terraria?", "terraria")]
+    public void AGameNotInTheLibrary_IsSaid_AndNoOtherIsTouched(string typed, string name)
+    {
+        var (engine, host) = New();
+        // The matching model always has a nearest game; it isn't an answer to a name.
+        engine.NearestGames = _ => [("rdr2", 0.9)];
+        var top = Top(engine, typed);
+        Assert.Equal("game.unknown", top?.Key);
+        Assert.Contains($"“{name}”", top!.Title);
+        top.Run!();
+        Assert.Empty(host.Done);
+        Assert.DoesNotContain(engine.Ask(typed, includeFind: false), i => i.Key.StartsWith("games.fit", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("the mouse is jumping")]
+    [InlineData("crop my artwork")]
+    [InlineData("how long does shader caching take")]
+    [InlineData("how long until christmas")]
+    [InlineData("windows updated while i was playing")]
+    [InlineData("sound coming from monitor but not headphones")]
+    [InlineData("sci fi game set in space")]
+    [InlineData("dark fantasy")]
+    [InlineData("play something scary")]
+    [InlineData("hide doom")]
+    [InlineData("play witcher")]
+    [InlineData("launch discord")]
+    [InlineData("stats this week")]
+    public void OtherWords_AreNotTakenForAMissingGame(string typed)
+    {
+        var (engine, _) = New();
+        Assert.DoesNotContain(engine.Ask(typed, includeFind: false), i => i.Key == "game.unknown");
+    }
+
+    /// <summary>One letter off is a typo, but not the first: "portal" is another game, not Mortal Shell.</summary>
+    [Fact]
+    public void AnotherGamesName_OneLetterOff_IsNotThisGame()
+    {
+        var (engine, host) = New();
+        host.AddGame("mortal", "Mortal Shell II", steam: true);
+        engine.Reload();
+        Assert.Equal("game.unknown", Top(engine, "hide portal")?.Key);
+        Assert.StartsWith("game.hide|mortal", Top(engine, "hide mortel")!.Key);
+    }
+
+    // --- settings named the other way round, and choices ---
+
+    [Theory]
+    [InlineData("power throttling off", true)]
+    [InlineData("turn off power throttling", true)]
+    [InlineData("power throttling on", false)]
+    [InlineData("exempt from power throttling off", false)]
+    [InlineData("exempt from power throttling on", true)]
+    public void PowerThrottlingOff_TurnsTheExemptionOn(string typed, bool exempt)
+    {
+        const string label = "Exempt the Game From Power Throttling";
+        var (engine, host) = New();
+        bool on = !exempt;
+        host.ControlList.Add(new AskControl
+        {
+            Id = "System|Optimized Profile|" + label, Label = label, Card = "Optimized Profile", Page = "System", Kind = AskControlKind.Toggle,
+            Inverted = AskCatalogue.NamedInReverse(label), IsOn = () => on, SetOn = v => on = v, Show = () => { },
+        });
+        engine.Reload();
+        Top(engine, typed)!.Run!();
+        Assert.Equal(exempt, on);
+    }
+
+    [Fact]
+    public void SortGames_PicksNoOrder_AndMeansTheLibrary()
+    {
+        var (engine, host) = New();
+        AskControl Order(string page, string label, string[] options, string[] aliases) => new()
+        {
+            Id = $"{page}|Sort|{label}", Label = label, Card = "Sort", Page = page, Kind = AskControlKind.Choice, Options = options, Aliases = aliases,
+            Current = () => options[0], Choose = v => host.Done.Add("sort=" + v),
+        };
+        host.ControlList.Add(Order("Tools", "Tools sort order", ["Favorites First", "With Games First"], []));
+        host.ControlList.Add(Order("Library", "Library sort order", ["Name", "Size on Disk"], ["sort games"]));
+        engine.Reload();
+        var top = Top(engine, "sort games");
+        Assert.Equal("control|Library|Sort|Library sort order?", top?.Key);
+        top!.Run!();
+        Assert.Empty(host.Done);
+        Assert.Equal("control|Library|Sort|Library sort order|Size on Disk", Top(engine, "sort by size")?.Key);
+    }
+
+    [Fact]
+    public void PlayIt_WithNoGameMeant_AsksWhich()
+    {
+        var (engine, _) = New();
+        Assert.Equal("thisgame?", Top(engine, "play it")?.Key);
+    }
+
+    [Theory]
+    [InlineData("restore a backup", "Restore...")]
+    [InlineData("export settings", "Back Up...")]
+    [InlineData("back up", "Back Up...")]
+    public void BackupButtons_TheOneNamedFirst(string typed, string label)
+    {
+        var (engine, host) = New();
+        foreach (string button in new[] { "Back Up...", "Restore..." })
+            host.ControlList.Add(new AskControl
+            {
+                Id = "Settings|Backup & Restore|" + button, Label = button, Card = "Backup & Restore", Page = "Settings", Kind = AskControlKind.Action, Tier = AskTier.Open,
+            });
+        engine.Reload();
+        Assert.Equal("control|Settings|Backup & Restore|" + label, Top(engine, typed)?.Key);
+    }
 }

@@ -836,7 +836,23 @@ internal static partial class AskCatalogue
     private static bool AsksWhichGames(string raw)
     {
         string t = AskText.Clean(raw);
+        if (t is "favorites" or "favourites" or "favorite games" or "favourite games") return true;
         return new[] { "which games ", "what games ", "my favorite", "my favourite" }.Any(s => t.StartsWith(s, StringComparison.Ordinal));
+    }
+
+    /// <summary>A command for a game the Library doesn't have ("hide doom"): said, rather than another game or a guess.</summary>
+    internal static AskItem NoSuchGame(IAskHost host, string name)
+    {
+        string title = $"“{name}” isn't in your Library";
+        var item = Answer("game.unknown", title, "Your library", () =>
+        {
+            var r = AskReply.FromRecords("Library", title).Open(GoTo(host, "page.Library"))
+                .Line("No game there has that name. If it's installed, Add Game or a scan puts it there.");
+            HelpAt(r, host, "library/adding_games");
+            return r;
+        }, string.Empty, null, GlyphGame);
+        item.Score = AskEngine.Confident + 0.1;
+        return item;
     }
 
     /// <summary>"Your library has no games rated E or E10+": when the conditions in a description of a game leave none.</summary>

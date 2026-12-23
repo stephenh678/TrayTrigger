@@ -497,9 +497,9 @@ public class AskEngineTests
     [Theory]
     [InlineData("power throttling", true)]
     [InlineData("is power throttling on?", true)]
-    [InlineData("enable power throttling", true)]
-    [InlineData("power throttling on", true)]
-    [InlineData("power throttling off", false)]
+    [InlineData("disable power throttling", true)]
+    [InlineData("power throttling off", true)]
+    [InlineData("power throttling on", false)]
     [InlineData("hags", true)]
     [InlineData("hags on", true)]
     public void SettingCards_OfferShowSwitchAndHelp_AlikeEveryWay(string typed, bool card)
@@ -509,7 +509,7 @@ public class AskEngineTests
         host.ControlList.Add(new AskControl
         {
             Id = "System|Optimized Profile|Exempt the Game From Power Throttling", Label = "Exempt the Game From Power Throttling", Card = "Optimized Profile", Page = "System",
-            Kind = AskControlKind.Toggle, IsOn = () => on, SetOn = v => on = v, HelpTopic = "profiles/power_throttling", Show = () => { },
+            Kind = AskControlKind.Toggle, Inverted = AskCatalogue.NamedInReverse("Exempt the Game From Power Throttling"), IsOn = () => on, SetOn = v => on = v, HelpTopic = "profiles/power_throttling", Show = () => { },
         });
         engine.Reload();
         var top = Top(engine, typed + " ");

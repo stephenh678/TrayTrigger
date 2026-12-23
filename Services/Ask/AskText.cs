@@ -102,7 +102,7 @@ internal static class AskText
         ("fan is loud", "loudfan"), ("fans are loud", "loudfan"), ("loud fan", "loudfan"), ("gets hot", "loudfan"), ("running hot", "loudfan"),
         ("where did", "wheredid"), ("go missing", "missing"), ("went missing", "missing"), ("disappeared", "missing"),
         ("check for updates", "checkupdates"), ("check for update", "checkupdates"), ("check updates", "checkupdates"), ("look for updates", "checkupdates"),
-        ("back up", "backup"), ("speed up", "boost"),
+        ("back up", "backup"), ("export settings", "backup"), ("export my settings", "backup"), ("speed up", "boost"),
         ("haven't played", "unplayed"), ("havent played", "unplayed"), ("not played", "unplayed"), ("never played", "unplayed"), ("didn't play", "unplayed"),
         ("anti cheat", "anticheat"), ("co op", "coop"), ("multi player", "multiplayer"), ("not installed", "notinstalled"),
         ("in a row", "streak"), ("what can i ask", "examples"), ("what can you do", "examples"), ("what can i type", "examples"),

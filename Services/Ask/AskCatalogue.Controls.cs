@@ -65,11 +65,22 @@ internal static partial class AskCatalogue
         "copy", "report", "save", "get", "star", "run", "open", "scan", "edit", "import", "ask", "suggest",
     };
 
+    private const string ExemptLead = "Exempt the Game From ";
+
+    /// <summary>
+    /// A switch that is on when what it is about is off: "Disable Mouse Acceleration", "Exempt the Game From Power Throttling".
+    /// "power throttling off" turns such a switch on.
+    /// </summary>
+    internal static bool NamedInReverse(string label) =>
+        label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase) || label.StartsWith("Don't ", StringComparison.OrdinalIgnoreCase)
+        || label.StartsWith(ExemptLead, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>What the control's label is called without its "Disable" ("Mouse Acceleration (Enhanced Pointer Precision)").</summary>
     internal static string Subject(AskControl c)
     {
         string label = c.Label;
         if (c.Inverted && label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase)) label = label["Disable ".Length..];
+        if (c.Inverted && label.StartsWith(ExemptLead, StringComparison.OrdinalIgnoreCase)) label = label[ExemptLead.Length..];
         return label;
     }
 
@@ -177,7 +188,7 @@ internal static partial class AskCatalogue
     {
         var words = AskText.Clean(typed).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         bool on = words.Contains("on"), off = words.Contains("off");
-        return words.Contains("disable") && on != off ? on : null;
+        return (words.Contains("disable") || words.Contains("exempt")) && on != off ? on : null;
     }
 
     private static IEnumerable<AskItem> BuildControl(AskParse p, AskControl c, IAskHost host)
@@ -210,6 +221,9 @@ internal static partial class AskCatalogue
             if (AskText.Clean(p.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(Other))
                 yield break;
         }
+        // "restore a backup" is Restore, not the Back Up beside it: the word typed first is the button's own.
+        if (c.Kind == AskControlKind.Action && p.Score >= 0.9 && p.Words.FirstOrDefault(w => w.Length > 0 && !AskText.IsStop(w)) is { } first
+            && !KeyWords(c.Label).Contains(first)) p.Score -= 0.04;
         string where = c.Page + " › " + c.Card;
         string key = "control|" + c.Id;
         void Show() => c.Show?.Invoke();
@@ -256,6 +270,8 @@ internal static partial class AskCatalogue
                 // Every choice a typed word is in, not only the first such word: "change the text font to arial" is Arial, not
                 // Javanese Text.
                 var typedOptions = p.Words.Where(w => optionWords.Contains(w) && !own.Contains(w)).Append(p.Value).OfType<string>().ToHashSet(StringComparer.Ordinal);
+                // "sort games" names no order, though "With Games First" has the word: a choice needs one of its own.
+                if (typedOptions.All(GenericWords.Contains) && !c.Options.Any(o => KeyWords(o) is { Length: > 0 } all && all.All(typedOptions.Contains))) typedOptions.Clear();
                 var picks = c.Options.Where(o => KeyWords(o).Any(typedOptions.Contains)).ToList();
                 if (p.Number is int n) picks.AddRange(c.Options.Where(o => new string(o.Where(char.IsDigit).ToArray()) == n.ToString()));
                 // The choice the words fit best: "theme abyssal" is Abyssal, not My Abyssal (yours).

@@ -106,6 +106,7 @@ internal sealed class AskEngine
     {
         _commands = (_given ?? AskCatalogue.All(_host, this)).ToList();
         _commandWords = null;
+        _knownWords = null;
     }
 
     /// <summary>The matching model's nearest phrases, while it is loaded; null otherwise.</summary>
@@ -142,11 +143,13 @@ internal sealed class AskEngine
         double Best() => ask.Count == 0 ? 0 : ask.Max(i => i.Score);
 
         // "hdr on for this game" with no game picked, selected or running: say so rather than guess.
-        if (_askedForThisGame && Best() < Confident)
+        // With nothing but the command ("play it"), that is the question whatever else has the word in its name.
+        bool onlyIt = _askedForThisGame && cleaned.Split(' ').Length == 2;
+        if (_askedForThisGame && (onlyIt || Best() < Confident))
             ask.Insert(0, new AskItem
             {
                 Key = "thisgame?", Title = "Which game? None is picked", Detail = "Name it, or pick it in the Library first",
-                Tier = AskTier.Answer, Group = "Answers", Score = Confident, Glyph = Glyphs.Game,
+                Tier = AskTier.Answer, Group = "Answers", Score = onlyIt ? 1.05 : Confident, Glyph = Glyphs.Game,
                 Run = () => AskReply.Smart("Which game do you mean?")
                     .Line("No game is picked in the Showcase, selected in the Library or running, so “this game” has nothing to mean. Type the game's name instead, as in “hdr on for rdr2”."),
             });
@@ -178,13 +181,17 @@ internal sealed class AskEngine
                 foreach (var item in Rebuild(new AskLearned(phrase, string.Empty), 0.7 + 0.05 * Math.Min(1, similarity)).Take(1))
                     ask.Add(item.Guessed(from: "close to words you taught Smart Search"));
 
+        // "hide doom" with no Doom in the Library: said, and no other game offered as a fit for it.
+        string? unknown = ask.Any(i => i.Score >= Confident && i.Unread.Count == 0) ? null : UnknownGame(raw, cleaned);
+        if (unknown != null) ask.Insert(0, AskCatalogue.NoSuchGame(_host, unknown));
+
         // Games that fit a description, and Activity that fits a question, by meaning.
         var conditions = AskCatalogue.LibraryFilters(_host, raw);
         bool conditionsOnly = conditions.Count > 0 && !AskCatalogue.DescribesBeyondFilters(raw, conditions);
         // The conditions alone ("epic games i haven't played", "games in my couch collection"): every game they allow, read
         // from the library itself, so it never waits on the matching model.
         if (conditionsOnly && AskCatalogue.GamesMeeting(_host, raw, conditions) is { } meetingLine) ask.Add(meetingLine);
-        else if (Best() < Confident || conditions.Count > 0)
+        else if (unknown == null && (Best() < Confident || conditions.Count > 0))
         {
             if (NearestGames?.Invoke(raw) is { Count: > 0 } games && AskCatalogue.GamesThatFit(_host, raw, games) is { } gamesLine) ask.Add(gamesLine);
             // A condition no game in the library meets ("games ok for kids" with none rated E): said, not left blank.
@@ -224,7 +231,9 @@ internal sealed class AskEngine
         // Integrations), is a weaker find than a line Ask understood, even as a "Did you mean".
         bool findByText = find.Count > 0 && !findNames && !askGuess && !AskCatalogue.KeyWords(find[0].Title).Any(AskText.Fold(cleaned).Contains);
         bool askFirst = askLines.Count > 0 && (ask[0].Score >= Confident || (!findNames && (askFair || find.Count == 0 || findByText)))
-            && !(find.Count > 0 && find[0].Group == "Games" && IsJustAName(cleaned));
+            && !(find.Count > 0 && find[0].Group == "Games" && IsJustAName(cleaned))
+            // A tool's whole name ("discord") is the tool, before a problem that mentions it.
+            && !(find.Count > 0 && find[0].Group == "Tools" && AskText.Clean(find[0].Title) == cleaned);
         if (askFirst) { items.AddRange(askLines); items.AddRange(find); }
         else { items.AddRange(find); items.AddRange(askLines); }
         return items;
@@ -322,6 +331,100 @@ internal sealed class AskEngine
         if (words.Count == 0) return false;
         var names = AskNames.Match(cleaned.Split(' '), _host.Games.Select(g => g.Named), partial: true);
         return names.Count > 0 && names[0].Score >= AskNames.AllWords && !_commands.Any(c => c.Words.Intersect(words).Any() && c.Game == AskNeed.None);
+    }
+
+    /// <summary>
+    /// The name a game command was given that no game or tool has ("doom" in "hide doom", "dlss off for doom", "doom won't
+    /// start"), as typed; null when there is none. The name is the one run of words the command leaves unread, where a name
+    /// goes in it (<see cref="NameGoesThere"/>), with a word in it that TrayTrigger has no use for: not a command's, a
+    /// setting's, a genre's, nor a plain word Help uses.
+    /// </summary>
+    private string? UnknownGame(string raw, string cleaned)
+    {
+        bool partial = !raw.EndsWith(' ') && !AskText.EndsWithQuestion(raw);
+        var tokens = AskText.FoldWithSource(cleaned);
+        if (tokens.Count is < 2 or > 9) return null;
+        if (NameWordsIn(tokens.Select(t => t.Source).ToList(), partial).Any(o => o > 0)) return null;
+        // "play something scary", "hide a game": a description, or no name at all.
+        if (tokens.Any(t => t.Source is "a" or "an" or "something" or "anything" or "some" or "any" or "games")) return null;
+
+        string? best = null;
+        int bestRead = 0;
+        foreach (var command in _commands.Where(c => c.Game != AskNeed.None))
+        {
+            var read = tokens.Select(t => command.Words.Contains(t.Word) || command.Also.Contains(t.Word) || command.Values.Contains(t.Word)
+                || (command.OnOff && t.Word is "on" or "off")).ToList();
+            if (tokens.Count(t => command.Words.Contains(t.Word)) < command.MinHits) continue;
+            if (command.Period && AskDates.Find(tokens.Select(t => t.Word).ToList(), _host.NowLocal) is { } period)
+                foreach (int i in period.Used) read[i] = true;
+            bool Rest(int i) => !read[i] && !AskText.IsStop(tokens[i].Word);
+            int from = Enumerable.Range(0, tokens.Count).FirstOrDefault(Rest, -1);
+            if (from < 0) continue;
+            int to = Enumerable.Range(0, tokens.Count).Last(Rest);
+            if (!NameGoesThere(command, tokens, from, to)) continue;
+            // One run of at most four words, with nothing the command read inside it.
+            if (to - from > 3 || Enumerable.Range(from, to - from + 1).Any(i => read[i])) continue;
+            var unknown = Enumerable.Range(from, to - from + 1).Where(i => !AskText.IsStop(tokens[i].Word))
+                .Select(i => IsUnknownWord(tokens[i].Word, tokens[i].Source, partial && i == tokens.Count - 1)).ToList();
+            // In a question every word of it: "how long does shader caching take" is about shaders.
+            bool question = !command.Id.StartsWith("game.", StringComparison.Ordinal) && command.Id is not ("repeat" or "problem.wontstart");
+            if (question ? !unknown.All(u => u) : !unknown.Any(u => u)) continue;
+            var name = tokens.Skip(from).Take(to - from + 1).Select(t => t.Source).ToList();
+            if (AskNames.Match(name, _host.Games.Select(g => g.Named), partial).Count > 0 || AskNames.Match(name, _host.Tools.Select(t => t.Named), partial).Count > 0) return null;
+            int count = read.Count(r => r);
+            if (count <= bestRead) continue;
+            (best, bestRead) = (string.Join(' ', name), count);
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Where a game's name goes: after what is done to it ("hide doom"), after "for" or an on or off ("profile aggressive for
+    /// doom", "dlss off doom"), after the question's verb ("have i played doom", "is doom from"), or before "won't start".
+    /// Anywhere else ("the mouse is jumping", "how long until christmas") the unread words are no name.
+    /// </summary>
+    private static bool NameGoesThere(AskCommand command, IReadOnlyList<(string Word, string Source)> tokens, int from, int to)
+    {
+        if (Enumerable.Range(from, to - from + 1).Any(i => tokens[i].Source is "while" or "until" or "but" or "because" or "when" or "if" or "after" or "before" or "and")) return false;
+        if (command.Id == "problem.wontstart") return from == 0 && tokens.Skip(to + 1).Any(t => t.Word == "wontstart");
+        if (from == 0 || command.Id.StartsWith("problem.", StringComparison.Ordinal)) return false;
+        bool last = tokens.Skip(to + 1).All(t => AskText.IsStop(t.Word));
+        string before = tokens[from - 1].Source;
+        bool onAGame = command.Game == AskNeed.Required || command.Id.StartsWith("game.", StringComparison.Ordinal);
+        // "play without changes doom": straight after the command's own phrase, too.
+        if (onAGame && last && (tokens[from - 1] is var said && said.Source.Contains(' ') && command.Words.Contains(said.Word)
+            || AskCatalogue.ActionWords.Contains(tokens[0].Word) || command.Id == "repeat" || before == "for" || tokens[from - 1].Word is "on" or "off")) return true;
+        return (command.Id.StartsWith("stats", StringComparison.Ordinal) || command.Id.StartsWith("facts", StringComparison.Ordinal) || command.Id == "library.store")
+            && before is "played" or "play" or "for" or "is" or "does" or "did";
+    }
+
+    /// <summary>A word TrayTrigger has no use for, so it can be a name. One still being typed is given the benefit of the doubt.</summary>
+    private bool IsUnknownWord(string word, string source, bool typing)
+    {
+        if (source.Length < 3 || source.Any(char.IsDigit) && source.All(c => char.IsDigit(c) || c == '%') || AskText.IsStop(source) || AskText.IsOwnWord(source)) return false;
+        var known = _knownWords ??= KnownWords();
+        return !known.Contains(word) && !known.Contains(source) && !known.Contains(source.TrimEnd('s')) && !(typing && known.Any(k => k.StartsWith(source, StringComparison.Ordinal)));
+    }
+
+    private HashSet<string>? _knownWords;
+
+    /// <summary>What TrayTrigger's own words are: its commands', its settings' and pages', the library's genres, and Help's plain
+    /// words. A name in Help ("Doom") is nearly always written with a capital, so a word counts from its second page on.</summary>
+    private HashSet<string> KnownWords()
+    {
+        var known = _commands.SelectMany(c => c.Words.Concat(c.Also).Concat(c.Values)).ToHashSet(StringComparer.Ordinal);
+        foreach (var game in _host.Games)
+            foreach (string genre in AskCatalogue.GenresOf(_host, game)) known.UnionWith(AskText.Clean(genre).Split(' '));
+        var pages = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var section in _host.Help.Where(s => s.TopicId is not ("general/smart-search" or "library/copy_settings")))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(section.Text, @"(?<![\p{L}\p{N}'’])\p{Ll}[\p{Ll}'’]+"))
+            {
+                string word = m.Value.Replace('’', '\'');
+                if (!pages.TryGetValue(word, out var on)) pages[word] = on = new HashSet<string>(StringComparer.Ordinal);
+                on.Add(section.TopicId);
+            }
+        known.UnionWith(pages.Where(p => p.Value.Count > 1).Select(p => p.Key));
+        return known;
     }
 
     /// <summary>All commands' lines for the words, unsorted.</summary>

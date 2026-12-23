@@ -33,7 +33,7 @@ You don't have to use TrayTrigger's exact words. Words can come in any order, an
 
 Every Help section, command, setting and page also comes with questions people ask about it, written ahead of time and built into TrayTrigger, so your own words can find something TrayTrigger names differently: **my laptop game runs on the intel graphics** finds the GPU preference, **how much gaming did i do this week** your stats, **open traytrigger when my pc starts** Start with Windows. Nothing is made up while you type; the questions are part of the app. A change found this way is only offered under **Did you mean**, and needs a yes. Windows' other names for a setting work too: **Game DVR** is Game Bar's captures and background recording, **Focus Assist** is Do Not Disturb, **graphics preference** is the GPU preference, and **zoom**, **UI scale** and **font size** are Text size: **zoom 130** sets it to 130%.
 
-When two games fit equally well, Smart Search never guesses: it lists both under **Did you mean**, and starting one asks for your yes first. Two tools that fit a name are listed the same way.
+When two games fit equally well, Smart Search never guesses: it lists both under **Did you mean**, and starting one asks for your yes first. Two tools that fit a name are listed the same way. A game that isn't in your Library is said to be missing, such as "hide doom" with no Doom there, and nothing is done to another game.
 
 A button is only pressed by **Enter** when you say what it acts on as well as what it does: **copy diagnostic info** runs, while **copy** on its own lists **Copy Diagnostic Info** under **Did you mean** and asks first.
 

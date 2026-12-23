@@ -764,6 +764,7 @@ internal static class AskPageReader
                 list.Add(new AskControl
                 {
                     Id = id, Label = toggle.Name, Card = rowCards.GetValueOrDefault(toggle, card), Page = "System", Kind = AskControlKind.Toggle,
+                    Inverted = AskCatalogue.NamedInReverse(toggle.Name),
                     IsOn = () => toggle.IsEnabled, SetOn = v => toggle.IsEnabled = v, Note = toggle.ShortDescription, HelpTopic = toggle.HelpTopicId,
                     // As a tweak's row: its tab, then the switch scrolled to and outlined, as Search everything shows it.
                     Show = () =>
@@ -802,7 +803,7 @@ internal static class AskPageReader
             list.Add(new AskControl
             {
                 Id = id, Label = tweak.Name, Card = rowCards.GetValueOrDefault(tweak, CategoryLabel(tweak.Category)), Page = "System", Kind = AskControlKind.Toggle,
-                Inverted = tweak.Name.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase),
+                Inverted = AskCatalogue.NamedInReverse(tweak.Name),
                 IsOn = () => tweak.SwitchOn, SetOn = v => tweak.SwitchOn = v, SetOnAsync = tweak.SetSwitchAsync, Tier = AskTier.Confirm, Note = note.Trim(),
                 Show = show, Enabled = () => tweak.CanExecuteToggle, HelpTopic = tweak.HelpTopicId,
             });
@@ -925,7 +926,7 @@ internal static class AskPageReader
         return new AskControl
         {
             Id = $"{page}|{card}|{label}", Label = label, Card = card, Page = page, Kind = AskControlKind.Toggle,
-            Inverted = label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase) || label.StartsWith("Don't ", StringComparison.OrdinalIgnoreCase),
+            Inverted = AskCatalogue.NamedInReverse(label),
             IsOn = () => box.IsChecked == true,
             SetOn = on =>
             {
@@ -946,6 +947,8 @@ internal static class AskPageReader
         return new AskControl
         {
             Id = $"{page}|{card}|{label}", Label = label, Card = card, Page = page, Kind = AskControlKind.Choice, Options = options,
+            // The Library's own order is the one "sort games" means, not the Tools page's "With Games First".
+            Aliases = page == "Library" && card == "Sort" ? ["sort games"] : [],
             Current = () => combo.SelectedItem is { } item ? ItemText(combo, item) : null,
             Choose = text =>
             {
