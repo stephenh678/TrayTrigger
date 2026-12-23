@@ -35,7 +35,15 @@ public partial class LibraryViewModel
             return;
         }
 
+        RemoveConfirmed(card);
+    }
+
+    /// <summary>Remove once confirmed, in the dialog above or on Smart Search's card; false when it was already gone.</summary>
+    internal bool RemoveConfirmed(GameCardViewModel card)
+    {
+        if (!Games.Contains(card)) return false;
         RemoveGames(new List<GameCardViewModel> { card });
+        return true;
     }
 
     /// <summary>

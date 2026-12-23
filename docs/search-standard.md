@@ -111,8 +111,8 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    `JustDid`) there is none, so a double Enter does nothing. On a confirm card Enter confirms.
 7. **Fixed words, in Title Case** as every button in TrayTrigger is: Show Setting, Show in Library, Open *page*, Open Game Details, Read in Help, Show More, Turn On, Turn Off,
    Change, Switch to *choice*, Run *tool*, Play, Undo, Cancel. A few more are allowed where nothing above says it (Play
-   Without Changes, Put Back Now, What It Changed, Suspend, Resume, Check for a New Driver, Check for Updates, Verify
-   Files, Follow Its Profile); a new one is added to the test's list and here.
+   Without Changes, Put Back Now, What It Changed, Close Game, Force Close Game, Suspend, Resume, Check for a New Driver,
+   Check for Updates, Verify Files, Follow Its Profile); a new one is added to the test's list and here.
 8. **A setting acts in Smart Search as it does on its page** (agreed 2026-12-19): named and set as the page shows it
    ("Disable Mouse Acceleration ... is on", never a "Disable" turned round), changed at once with no confirm card and no
    Undo, as the page's switch or list does. **Its card is the same however it is asked** ("power throttling", "is it
@@ -120,7 +120,7 @@ Every reply follows these rules, so people learn the layout once. `AskReply` (Se
    (`AskReply.Switch`, the ToggleSwitch look), then Show More when Help has its page (rule 10). A click on the switch
    changes it and draws the card again in its place ("... is now off"), the switch there to flip it back. A card left in the thread reads its setting again when the panel opens or takes focus (`AskSwitch.Read`), so it follows a change made on the page; a command
    with an on or off ("hags off") makes the change on Enter, its reply that same card. Only what isn't a setting and
-   its page confirms (closing or removing a game, a button that adds or deletes) still asks first. A
+   its page confirms (force closing or removing a game, a button that adds or deletes) still asks first. A
    choice's card lists its choices, and offers the others as buttons: the one other as its own button, two or more
    behind **Change**, which shows them (Switch to Optimized) in the reply's place; a pick is made at once. A list longer than three (fonts, a
    run of sizes, CPU cores, which depend on the processor) is chosen by typing or on its page. A game's settings

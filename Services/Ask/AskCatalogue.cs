@@ -42,18 +42,30 @@ internal static partial class AskCatalogue
             yield break;
         }
         foreach (var game in games)
-            if (make(game) is { } tie)
-            {
-                tie.Score = Math.Min(tie.Score == 0 ? p.Score : tie.Score, AskEngine.Confident - 0.02);
-                // Ask doesn't guess between them: a line that would run on Enter shows its card and waits for a yes.
-                yield return tie.Tier == AskTier.Do ? tie.Guessed(from: "more than one game fits") : tie.With(group: "Did you mean");
-            }
+            if (make(game) is { } tie) yield return Tied(p, tie, "game");
     }
 
-    internal static AskItem Do(string key, string title, string detail, Func<AskReply> run, string phrase, object? subject = null,
-        string glyph = GlyphSettings, string group = "Commands", AskRepeat? repeat = null) => new()
+    /// <summary>Lines for each tool the words could mean, as <see cref="ForEachGame"/>'s: never the first of two that fit as well.</summary>
+    internal static IEnumerable<AskItem> ForEachTool(AskParse p, Func<AskTool, AskItem?> make)
     {
-        Key = key, Title = title, Detail = detail, Tier = AskTier.Do, Group = group, Run = run, Phrase = phrase, Subject = subject, Glyph = glyph, Repeat = repeat,
+        foreach (var tool in p.Tools)
+            if (make(tool) is { } item) yield return p.Tools.Count == 1 ? item : Tied(p, item, "tool");
+    }
+
+    /// <summary>Ask doesn't guess between names that fit as well: a line that would run on Enter shows its card and waits for a yes.</summary>
+    private static AskItem Tied(AskParse p, AskItem tie, string what)
+    {
+        // Just under sure, still in the order the words fit: "when did i last play red dead" is Last played before Play.
+        double own = tie.Score == 0 ? p.Score : tie.Score;
+        tie.Score = Math.Min(own, AskEngine.Confident - 0.02 - 0.05 * Math.Max(0, 1 - own));
+        return tie.Tier == AskTier.Do ? tie.Guessed(from: $"{AskItemExtensions.OneOfTwo}{what} fits") : tie.With(group: "Did you mean");
+    }
+
+    /// <param name="changesNothing">It only opens, checks or copies something, so a question may run it too.</param>
+    internal static AskItem Do(string key, string title, string detail, Func<AskReply> run, string phrase, object? subject = null,
+        string glyph = GlyphSettings, string group = "Commands", AskRepeat? repeat = null, bool changesNothing = false) => new()
+    {
+        Key = key, Title = title, Detail = detail, Tier = AskTier.Do, Group = group, Run = run, Phrase = phrase, Subject = subject, Glyph = glyph, Repeat = repeat, ChangesNothing = changesNothing,
     };
 
     internal static AskItem Go(string key, string title, string detail, Func<AskReply> run, string phrase, object? subject = null,
@@ -106,7 +118,7 @@ internal static partial class AskCatalogue
     // --- games ---
 
     private static readonly string[] ProfileValues = ["off", "optimized", "aggressive", "none", "default", "normal"];
-    private static readonly string[] CoreValues = ["auto", "default", "all", "pcores", "vcache", "frequency", "ccd", "profile", "efficient"];
+    private static readonly string[] CoreValues = ["auto", "default", "all", "pcores", "vcache", "frequency", "ccd", "profile"];
     private static readonly string[] HdrValues = ["default", "auto", "profile"];
 
     internal static PerformanceProfileMode ProfileOf(string value) => value switch
@@ -143,8 +155,13 @@ internal static partial class AskCatalogue
     {
         yield return new AskCommand
         {
-            Id = "game.play", Words = ["play"], Also = ["game", "now"], Game = AskNeed.Required,
-            Build = p => ForEachGame(p, g => p.Question ? PreviewItem(p, g) : PlayItem(p.Host, g, withoutChanges: false)),
+            Id = "game.play", Words = ["play"], Also = ["game", "now", "again"], Game = AskNeed.Required,
+            // Asked, nothing starts: "can I run doom" is about the PC, anything else about what playing it changes.
+            Build = p => ForEachGame(p, g => !p.Asking ? PlayItem(p.Host, g, withoutChanges: false)
+                // "did i play doom": when it was last played, which "when" and "last" have their own line for.
+                : AsksAboutThePast(p.Text) ? (p.Words.Any(w => w is "when" or "last" or "lastplayed") ? null : LastPlayedItem(p.Host, g))
+                : System.Text.RegularExpressions.Regex.IsMatch(p.Text, @"^\s*(?:can|could|will|would)\b.*\brun\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? FactItem(p.Host, g, "requirements")
+                : PreviewItem(p, g)),
         };
         yield return new AskCommand
         {
@@ -247,11 +264,12 @@ internal static partial class AskCatalogue
 
         yield return new AskCommand
         {
-            Id = "game.profile", Words = ["profile", "optimized", "aggressive"], Values = ProfileValues, Game = AskNeed.Required, Also = ["tier", "mode"],
+            Id = "game.profile", Words = ["profile", "optimized", "aggressive"], Values = ProfileValues, Game = AskNeed.Required, Also = ["tier", "mode", "put", "on", "apply"],
             Build = p => ForEachGame(p, g =>
             {
-                // Asked ("is hades on aggressive?"): how it is, nothing changed.
-                string? v = p.Asking ? null : p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
+                // Asked ("is hades on aggressive?"), or told not to ("don't put hades on aggressive" is "… aggressive off"): how it is, nothing changed.
+                bool unsure = p.Asking || p.Value == "off" && p.Words.Any(w => w is "optimized" or "aggressive");
+                string? v = unsure ? null : p.Value ?? (p.Words.Contains("optimized") ? "optimized" : p.Words.Contains("aggressive") ? "aggressive" : null);
                 AskItem SetTo(string value)
                 {
                     var to = ProfileOf(value);
@@ -294,16 +312,17 @@ internal static partial class AskCatalogue
             "Uses the newest DLSS files for this game through the NVIDIA driver. Turning it on searches the game's folder first.", "dlss/override",
             settled: g => (g.Card as ViewModels.GameCardViewModel)?.DlssOverrideSettled());
         yield return GameSwitch("game.admin", ["admin", "elevated"], "Run as administrator", g => g.Entry.RunAsAdmin, "ToggleRunAsAdminCommand", "Launch", "admin",
-            "Windows asks for permission each time the game starts.", "library/launch", "Run as Administrator");
+            "Windows asks for permission each time the game starts.", "library/launch", "Run as Administrator", onWith: "play");
         yield return GameSwitch("game.closelauncher", ["closelauncher"], "Close the launcher after the game", g => g.Entry.CloseLauncherOnExit, "ToggleCloseLauncherCommand", "Launch", "closelauncher",
             "When the game exits, its store's launcher is closed too.", "library/launch", "Launcher options");
 
         // While playing: about the running game unless another is named.
-        yield return RunningCommand("game.suspend", ["suspend", "resume"], "ToggleSuspendCommand", (g, p) =>
-            p.Words.Contains("resume") ? (g.IsSuspended ? $"Resume {g.Name}" : null) : (g.IsSuspended ? $"Resume {g.Name}" : $"Suspend {g.Name}"), confirm: false);
-        yield return RunningCommand("game.close", ["close"], "CloseGameCommand", (g, p) => p.Words.Contains("force") ? null : $"Close {g.Name}", confirm: false);
-        yield return RunningCommand("game.forceclose", ["force"], "ForceCloseCommand", (g, p) => $"Force close {g.Name}", confirm: true);
-        yield return RunningCommand("game.putback", ["putback", "restore"], "PutBackSettingsCommand", (g, p) => $"Put back {g.Name}'s settings now", confirm: false);
+        // Null while it is that way already: "suspend" never resumes, nor "resume" suspends.
+        yield return RunningCommand("game.suspend", ["suspend", "resume"], (g, p) =>
+            p.Words.Contains("resume") != g.IsSuspended ? null : g.IsSuspended ? $"Resume {g.Name}" : $"Suspend {g.Name}", confirm: false);
+        yield return RunningCommand("game.close", ["close"], (g, p) => $"Close {g.Name}", confirm: false);
+        yield return RunningCommand("game.forceclose", ["force"], (g, p) => $"Force close {g.Name}", confirm: true);
+        yield return RunningCommand("game.putback", ["putback", "restore"], (g, p) => $"Put back {g.Name}'s settings now", confirm: false);
 
         yield return GameAction("game.folder", ["folder", "location", "directory", "files"], "OpenFolderCommand", g => $"Open {g.Name}'s folder", "File Explorer", Never: g => g.Words.Contains("verify"));
         yield return GameAction("game.store", ["store", "shop"], "OpenStoreCommand", g => $"{g.Name}'s store page", "Browser");
@@ -311,7 +330,8 @@ internal static partial class AskCatalogue
         yield return GameAction("game.wiki", ["pcgamingwiki", "wiki"], "OpenPcGamingWikiCommand", g => $"{g.Name} on PCGamingWiki", "Browser");
         yield return GameAction("game.verify", ["verify", "repair", "integrity"], "VerifyFilesCommand", g => $"Verify {g.Name}'s files", "Steam");
         yield return GameAction("game.refresh", ["refresh", "redownload", "reload", "metadata"], "RefreshMetadataCommand", g => $"Refresh {g.Name}'s poster and info", "Do", tier: AskTier.Do);
-        yield return GameAction("game.shortcut", ["shortcut"], "CreateShortcutCommand", g => $"Desktop shortcut for {g.Name}", "Do", tier: AskTier.Do);
+        yield return GameAction("game.shortcut", ["shortcut"], "CreateShortcutCommand", g => $"Desktop shortcut for {g.Name}", "Do", tier: AskTier.Do,
+            Never: p => p.Words.Any(w => w is "remove" or "delete"));
         yield return GameAction("game.rename", ["rename"], "RenameCommand", g => $"Rename {g.Name}", "Opens the rename box");
         yield return GameAction("game.category", ["category", "categories", "genre"], "ChangeCategoryCommand", g => $"Change {g.Name}'s category", "Opens the category box",
             Never: p => p.Words.Contains("tabs"));
@@ -349,9 +369,17 @@ internal static partial class AskCatalogue
         yield return new AskCommand
         {
             Id = "game.remove", Words = ["remove", "delete", "uninstall"], Also = ["library", "game"], Game = AskNeed.Required,
-            Build = p => ForEachGame(p, g => Confirm($"game.remove|{g.Named.Id}", $"Remove {g.Name} from the Library", "Confirm",
+            // "remove doom from favorites", "delete doom's journal": something of the game's, never the game.
+            Build = p => p.Words.Any(PartOfAGame.Contains) ? [] : ForEachGame(p, g => Confirm($"game.remove|{g.Named.Id}", $"Remove {g.Name} from the Library", "Confirm",
                 () => AskReply.Game(g.Name, $"Remove {g.Name} from the Library?").Line("Only TrayTrigger's entry goes: the game stays installed. Undo is offered for a few seconds, as from its menu.").Also(r => r.ConfirmLabel = "Remove"),
-                () => { Exec(g.Command("RemoveCommand")); return AskReply.FromRecords("Library", $"{g.Name} is removed from the Library").Line("Use Undo in the Library's bar to bring it back.").Open(GoTo(p.Host, "page.Library")).Also(r => r.JustDid = true); },
+                () =>
+                {
+                    bool removed = p.Host.RemoveGame(g);
+                    var reply = AskReply.FromRecords("Library", removed ? $"{g.Name} is removed from the Library" : $"{g.Name} wasn't removed").Open(GoTo(p.Host, "page.Library"));
+                    reply.JustDid = true;
+                    reply.Failed = !removed;
+                    return removed ? reply.Line("Use Undo in the Library's bar to bring it back.") : reply;
+                },
                 $"remove {g.Name}", g, Glyphs.Delete)),
         };
 
@@ -369,6 +397,14 @@ internal static partial class AskCatalogue
         yield return EditSection("game.launch", ["arguments", "args", "parameters", "working", "launchdirectly", "store", "steamclient"], "Launch", "How it starts",
             byWord: [("launchdirectly", "howitstarts"), ("store", "howitstarts"), ("steamclient", "steamclient")], why: "How it starts: through its launcher or the executable, with its folder and arguments.");
     }
+
+    /// <summary>What a game has that "remove" or "delete" can be said of instead of the game, as folded.</summary>
+    private static readonly HashSet<string> PartOfAGame = new(StringComparer.Ordinal)
+    {
+        "favorite", "hide", "shortcut", "collection", "collections", "category", "categories", "journal", "note", "notes", "settings", "profile", "script", "scripts",
+        "poster", "cover", "art", "artwork", "icon", "banner", "hero", "playstats", "time", "howlong", "history", "screenshot", "screenshots", "hdr", "autohdr", "dlss",
+        "admin", "hotkey", "save", "saves", "files", "folder", "mods", "cache", "shadercache",
+    };
 
     /// <summary>
     /// "copy settings to doom", "copy settings from forza to doom", "copy doom's settings to hades": Copy Settings' box for
@@ -424,7 +460,7 @@ internal static partial class AskCatalogue
         (List<AskGame> Games, double Score) Named(string[] name, bool last)
         {
             if (name.Length == 0) return ([], 0);
-            if (name is ["this"] or ["this", "game"] or ["it"]) return p.Context.ThisGame is { } here ? ([here], 1) : ([], 0);
+            if (name is ["this"] or ["this", "game"] or ["it"]) return p.Context.GameNow(p.Host, asked: name is ["it"]) is { } here ? ([here], 1) : ([], 0);
             if (name.All(w => AskText.IsStop(w) || w is "game" or "games" or "another" or "other")) return ([], 0);
             var best = AskNames.Best(AskNames.Match(name, p.Host.Games.Select(g => g.Named), partial: last && p.Partial));
             return best.Count == 0 ? ([], 0) : (best.Select(m => p.Host.Games.First(g => g.Named.Id == m.Item.Id)).ToList(), best[0].Score);
@@ -448,7 +484,7 @@ internal static partial class AskCatalogue
             }
             else if (IsTo(words[i])) Try(words[..i], words[(i + 1)..], toLast: true);
         }
-        if (top.To.Count == 0 && p.Context.ThisGame is { } open && (top.From.Count > 0 || words.All(w => IsTo(w) || w is "from" or "another" or "other" or "game" or "a"))) top.To = [open];
+        if (top.To.Count == 0 && p.Context.GameNow(p.Host, asked: false) is { } open && (top.From.Count > 0 || words.All(w => IsTo(w) || w is "from" or "another" or "other" or "game" or "a"))) top.To = [open];
         return top.To.Count == 0 ? null : (top.From, top.To);
     }
 
@@ -535,6 +571,7 @@ internal static partial class AskCatalogue
             yield return answer;
             yield break;
         }
+        p.Leftover = []; // the words left were what to pick from
         yield return new AskItem
         {
             Key = "game.random", Title = $"Play something{(filter.Length > 0 ? " " + filter : string.Empty)}: {pick.Name}", Detail = $"Picked from {EnglishText.Count(pool.Count, "game")}",
@@ -547,26 +584,40 @@ internal static partial class AskCatalogue
 
     private static AskCommand Toggle(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string glyph, string unWord, string? land = null) => new()
     {
-        Id = id, Words = words, OnOff = true, Game = AskNeed.Required, Also = ["game"],
+        Id = id, Words = words, OnOff = true, Game = AskNeed.Required, Also = SwitchSaid,
         Build = p => ForEachGame(p, g =>
         {
             // Hidden has its own row in Edit Game; a favorite is the heart at the top of Game Details.
             void Show() { if (land != null) p.Host.EditGame(g, land); else p.Host.OpenDetails(g); }
             // Asked ("is hades hidden?"): how it is, nothing changed.
             if (p.Asking && p.On == null)
-                return Answer($"{id}?|{g.Named.Id}", $"{g.Name}: {what} is {OnOff(isOn(g))}", "Answer", () => AskReply.Game(g.Name, $"{g.Name} {State(what, isOn(g))}").Open(Show), $"{words[0]} {g.Name}", g);
-            bool target = p.On ?? !p.Words.Contains(unWord);
-            if (p.Words.Contains(unWord)) target = false;
+                return Answer($"{id}?|{g.Named.Id}", $"{g.Name}: {what} is {OnOff(isOn(g))}", "Answer", () => AskReply.Game(g.Name, $"{g.Name} {State(what, isOn(g))}").Open(Show), $"is {g.Name} {(land != null ? "hidden" : "a favorite")}", g);
+            bool target = SwitchedTo(p, unWord);
             if (isOn(g) == target)
-                return Answer($"{id}?|{g.Named.Id}", $"{g.Name}: {what} is already {OnOff(target)}", "Answer", () => AskReply.Game(g.Name, $"{g.Name} already {State(what, target)}").Open(Show), $"{words[0]} {g.Name}", g);
+                return Answer($"{id}?|{g.Named.Id}", $"{g.Name}: {what} is already {OnOff(target)}", "Answer", () => AskReply.Game(g.Name, $"{g.Name} already {State(what, target)}").Open(Show), $"is {g.Name} {(land != null ? "hidden" : "a favorite")}", g);
             string title = what == "Hidden" ? (target ? $"Hide {g.Name}" : $"Unhide {g.Name}") : (target ? $"Favorite {g.Name}" : $"Unfavorite {g.Name}");
             return Do($"{id}|{g.Named.Id}|{target}", title, "Do", () =>
             {
-                Exec(g.Command(command));
-                return AskReply.Game(g.Name, $"{g.Name} {State(what, target)} now").Open(Show).Also(r => { r.Undo = () => { if (isOn(g) == target) Exec(g.Command(command)); }; r.UndoText = title; r.Subject = g; });
+                // The command turns it round, so only while it isn't already so: a button on an older reply may be pressed after it changed elsewhere.
+                bool did = isOn(g) != target && Exec(g.Command(command));
+                if (isOn(g) != target) return AskReply.Game(g.Name, $"{g.Name} still {State(what, !target)}").Open(Show).Also(r => { r.JustDid = true; r.Failed = true; r.Subject = g; });
+                return AskReply.Game(g.Name, $"{g.Name} {State(what, target)} now").Open(Show).Also(r =>
+                {
+                    r.Subject = g;
+                    if (!did) { r.JustDid = true; return; }
+                    r.Undo = () => { if (isOn(g) == target) Exec(g.Command(command)); };
+                    r.UndoText = title;
+                });
             }, $"{(target ? words[0] : unWord)} {g.Name}", g, glyph, repeat: new AskRepeat(id, null, target));
         }),
     };
+
+    /// <summary>The words a favorite or hide is said with that say nothing more: "add doom to my favorites", "take hades off the favorites list".</summary>
+    private static readonly string[] SwitchSaid = ["game", "tool", "add", "mark", "put", "as", "list", "from", "remove", "delete", "take", "out", "library"];
+
+    /// <summary>What a favorite or hide is to be: "unhide" and "remove … from favorites" take it off, and a "don't" said of either puts it on.</summary>
+    private static bool SwitchedTo(AskParse p, string unWord) =>
+        p.Words.Any(w => w == unWord || w is "remove" or "delete") ? p.On == false : !p.Words.Contains("take") && (p.On ?? true);
 
     /// <summary>"is hidden", "isn't a favorite": how a game's switch reads in a sentence.</summary>
     private static string State(string what, bool on) => what switch
@@ -607,7 +658,7 @@ internal static partial class AskCatalogue
 
                 AskReply Result(string problem = "")
                 {
-                    bool done = settled == null || already();
+                    bool done = already();
                     var reply = AskReply.Setting(where, done ? $"{what} is now {to} for {g.Name}" : $"{what} didn't change for {g.Name}").Open(() => p.Host.EditGame(g, land ?? section));
                     if (done) reply.Line(note);
                     else
@@ -617,7 +668,7 @@ internal static partial class AskCatalogue
                     }
                     return reply.Also(r => { r.JustDid = true; r.Replaces = true; r.Subject = g; others?.Invoke(r); });
                 }
-            }, phrase, g, GlyphSettings, repeat: new AskRepeat(id, value, null));
+            }, phrase, g, GlyphSettings, repeat: new AskRepeat(id, value, value.ToLowerInvariant() switch { "on" => true, "off" => false, _ => null }));
     }
 
     /// <summary>"follows its profile", "is on": an HDR setting in a sentence.</summary>
@@ -663,77 +714,167 @@ internal static partial class AskCatalogue
     };
 
     private static AskCommand GameSwitch(string id, string[] words, string what, Func<AskGame, bool> isOn, string command, string tab, string land, string note, string help, string heading = "",
-        Func<AskGame, System.Threading.Tasks.Task<string>?>? settled = null) => new()
+        Func<AskGame, System.Threading.Tasks.Task<string>?>? settled = null, string? onWith = null) => new()
     {
-        Id = id, Words = words, OnOff = true, Game = AskNeed.Required,
+        // onWith: a word that says it is wanted, without an "on" ("run doom as admin").
+        Id = id, Words = words, OnOff = true, Game = AskNeed.Required, Also = onWith == null ? [] : [onWith],
         Build = p => ForEachGame(p, g =>
         {
             AskItem SetTo(bool target) => SetGameValue(p, g, id, OnOff(target), what, tab, OnOff(isOn(g)), OnOff(target), () => isOn(g) == target,
-                () => { Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land,
+                // The command turns it round, so only while it isn't already so: a button on an older reply may be pressed after it changed elsewhere.
+                () => { if (isOn(g) != target) Exec(g.Command(command)); return () => { if (isOn(g) == target) Exec(g.Command(command)); }; }, note, $"{words[0]} {OnOff(target)} {g.Name}", Others, land,
                 settled == null ? null : () => settled(g));
             void Others(AskReply r)
             {
                 ChoiceButtons(r, [(isOn(g) ? "Turn Off" : "Turn On", SetTo(!isOn(g)))]);
                 HelpAt(r, p.Host, help, heading);
             }
-            if (p.On == null && (p.Asking || !p.Question))
+            if ((p.On ?? (onWith != null && !p.Asking && p.Words.Contains(onWith) ? true : null)) is not bool asked)
                 return Answer($"{id}?|{g.Named.Id}", $"{g.Name}: {what} is {OnOff(isOn(g))}", "Answer",
                     () => AskReply.Setting(g.Name + " › " + tab, $"{what} is {OnOff(isOn(g))} for {g.Name}").Open(() => p.Host.EditGame(g, land)).Also(Others), $"{words[0]} {g.Name}", g);
-            return SetTo(p.On ?? !isOn(g));
+            return SetTo(asked);
         }),
     };
 
-    private static AskCommand RunningCommand(string id, string[] words, string command, Func<AskGame, AskParse, string?> title, bool confirm) => new()
+    /// <param name="title">What the line does; null when the game is that way already.</param>
+    /// <param name="confirm">It loses unsaved progress, so its card always waits for a yes.</param>
+    private static AskCommand RunningCommand(string id, string[] words, Func<AskGame, AskParse, string?> title, bool confirm) => new()
     {
         Id = id, Words = words, Also = ["game", "now", "running", "close", "settings"], Game = AskNeed.Optional,
         Build = p =>
         {
+            if (id == "game.close" && p.Words.Contains("force")) return [];
             bool named = GamesOf(p).Count > 0;
             var games = named ? GamesOf(p) : p.Context.Running is { } r ? [r] : [];
             if (p.Leftover.Count > 0 && !named) return [];
             // "close game", "put back now" with nothing running: said, rather than a line that only shares a word. By the whole
             // word, not "for" on the way to "forza".
-            if (games.Count == 0 && p.Words.Any(words.Contains) && !p.Host.Games.Any(g => g.IsRunning)
+            bool said = p.Words.Any(words.Contains);
+            if (games.Count == 0 && said && !p.Host.Games.Any(g => g.IsRunning)
                 && (p.Words.Contains("game") || id is "game.forceclose" or "game.suspend" || id == "game.putback" && p.Words.Contains("now")))
                 return [Answer("now.running", "No game is running", "Now", () => AskReply.Smart("No game is running"), "what's running", null, GlyphPlay)];
+            var running = games.Where(g => g.IsRunning).ToList();
             // "close" or "exit" on its own most likely means the panel: closing the running game it wasn't named for asks first.
             bool ask = confirm || (id == "game.close" && !named);
-            return games.Where(g => g.IsRunning).Select(g =>
-            {
-                string? t = title(g, p);
-                if (t == null) return null;
-                if (ask)
-                    return Confirm($"{id}|{g.Named.Id}", t, "Confirm",
-                        () => AskReply.Game(g.Name, t + "?")
-                            .Line(confirm ? "Unsaved progress in the game is lost. TrayTrigger then puts back its settings."
-                                : "It's the game that's running. Unsaved progress may be lost; TrayTrigger then puts back its settings.", AskTone.Warn)
-                            .Also(x => x.ConfirmLabel = confirm ? "Force Close" : "Close It"),
-                        () => { Exec(g.Command(command)); return AskReply.Status(Done(id, g)); }, $"{words[0]} {g.Name}", g, Glyphs.Cancel);
-                return Do($"{id}|{g.Named.Id}", t, "Running", () =>
-                {
-                    Exec(g.Command(command));
-                    var reply = AskReply.Game(g.Name, Done(id, g)).Open(() => p.Host.OpenDetails(g)).Also(r => r.JustDid = true);
-                    // Undo toggles back only while it is still as Ask left it (not resumed by the hotkey meanwhile).
-                    bool suspended = !g.IsSuspended;
-                    if (id == "game.suspend")
-                    {
-                        reply.Undo = () => { if ((g.Card is ViewModels.GameCardViewModel c ? c.IsSuspended : suspended) == suspended) Exec(g.Command(command)); };
-                        reply.UndoText = t;
-                    }
-                    return reply;
-                }, $"{words[0]} {g.Name}", g, id == "game.suspend" ? Glyphs.Pause : Glyphs.Cancel);
-            }).Where(i => i != null)!;
+            var lines = running.Count == 0 || p.Asking ? [] : running.Select(g => title(g, p) is { } t ? RunningItem(p.Host, g, id, t, ask) : null).OfType<AskItem>().ToList();
+            // Named, but not running ("close doom"), already that way ("resume doom") or only asked about ("should i close
+            // doom"): how it is, when nothing more was said.
+            if (lines.Count == 0)
+                return !said || (!named && !p.Asking && running.Count == 0) || p.Leftover.Any(w => w != "off" && !AskText.Negates(w)) ? []
+                    : named ? ForEachGame(p, g => HowItRuns(p.Host, g, id)) : games.Select(g => HowItRuns(p.Host, g, id));
+            if (lines.Count > 1) return lines.Select(l => Tied(p, l, "game"));
+            // More was said than closing it ("stop running doom as admin"): offered, waiting for a yes.
+            return lines.Select(l => p.Leftover.Count > 0 && l.Tier == AskTier.Do ? l.Guessed(from: AskItemExtensions.Part) : l);
         },
     };
 
-    /// <summary>What a running-game command did, as news: "DOOM is suspended".</summary>
-    private static string Done(string id, AskGame g) => id switch
+    /// <summary>The line that suspends or resumes, closes, force closes or puts back the settings of a running game.</summary>
+    private static AskItem RunningItem(IAskHost host, AskGame g, string id, string title, bool ask)
     {
-        "game.suspend" => g.IsSuspended ? $"{g.Name} is running again" : $"{g.Name} is suspended",
-        "game.close" => $"Closing {g.Name}",
-        "game.forceclose" => $"{g.Name} was force closed",
-        _ => $"{g.Name}'s settings are put back",
-    };
+        string key = $"{id}|{g.Named.Id}", glyph = id == "game.suspend" ? Glyphs.Pause : Glyphs.Cancel;
+        string phrase = id switch { "game.suspend" => g.IsSuspended ? "resume " : "suspend ", "game.close" => "close ", "game.forceclose" => "force close ", _ => "put back " } + g.Name;
+        bool? suspend = id == "game.suspend" ? !g.IsSuspended : null;
+        if (!ask) return Do(key, title, "Running", () => PressRunning(host, g, id, title, suspend), phrase, g, glyph);
+        bool force = id == "game.forceclose";
+        return Confirm(key, title, "Confirm",
+            () => AskReply.Game(g.Name, title + "?")
+                .Line(force ? "Unsaved progress in the game is lost. TrayTrigger then puts back its settings."
+                    : "It's the game that's running. Unsaved progress may be lost; TrayTrigger then puts back its settings.", AskTone.Warn)
+                .Also(x => x.ConfirmLabel = force ? "Force Close" : "Close It"),
+            () => PressRunning(host, g, id, title, suspend), phrase, g, glyph);
+    }
+
+    /// <summary>
+    /// Whether a game is running or suspended, with what can be done about it as buttons: for "is doom running", and for a
+    /// command that is already so, has no running game to act on, or is only asked about ("should i close doom").
+    /// </summary>
+    /// <param name="id">The command asked about, whose button comes first; empty for the state alone.</param>
+    private static AskItem HowItRuns(IAskHost host, AskGame g, string id = "")
+    {
+        string title = !g.IsRunning ? $"{g.Name} isn't running" : g.IsSuspended ? $"{g.Name} is suspended" : id == "game.suspend" ? $"{g.Name} is running, not suspended" : $"{g.Name} is running";
+        return Answer($"now.running|{g.Named.Id}", title, "Now", () =>
+        {
+            var r = AskReply.Game(g.Name, title).Open(() => host.OpenDetails(g));
+            r.Subject = g;
+            if (!g.IsRunning)
+            {
+                if (id == "game.putback") r.Line("Its settings are put back when it exits, so nothing is waiting to be put back now.");
+                return r.Button("Play", () => PlayItem(host, g, withoutChanges: false).Run!());
+            }
+            if (id is "game.close" or "game.forceclose" or "game.putback")
+            {
+                var (label, does) = id switch
+                {
+                    "game.close" => ("Close Game", $"Close {g.Name}"),
+                    "game.forceclose" => ("Force Close Game", $"Force close {g.Name}"),
+                    _ => ("Put Back Now", $"Put back {g.Name}'s settings now"),
+                };
+                ChoiceButtons(r, [(label, RunningItem(host, g, id, does, ask: id == "game.forceclose"))]);
+            }
+            else SuspendButton(r, host, g);
+            return r.Button("What It Changed", () => AskPreview.For(host, g));
+        }, $"is {g.Name} running", g, GlyphPlay);
+    }
+
+    /// <summary>Suspend or Resume, whichever it isn't.</summary>
+    private static void SuspendButton(AskReply r, IAskHost host, AskGame g)
+    {
+        bool suspend = !g.IsSuspended;
+        r.Button(suspend ? "Suspend" : "Resume", () => PressRunning(host, g, "game.suspend", $"{(suspend ? "Suspend" : "Resume")} {g.Name}", suspend));
+    }
+
+    /// <summary>
+    /// Suspends or resumes, closes, force closes or puts back the settings of a running game, and says what came of it. Each
+    /// finishes later and can be refused (a game with anti-cheat isn't suspended; one that asks to save stays open), so the
+    /// reply waits for the Library's own word on it.
+    /// </summary>
+    /// <param name="suspend">What a suspend is to leave it as: its command turns it round, and it may have changed since the line was shown.</param>
+    private static AskReply PressRunning(IAskHost host, AskGame g, string id, string title, bool? suspend = null)
+    {
+        string command = id switch { "game.suspend" => "ToggleSuspendCommand", "game.close" => "CloseGameCommand", _ => "PutBackSettingsCommand" };
+        if (!g.IsRunning) return Result(new AskOutcome(false, $"{g.Name} isn't running any more."));
+        if (suspend == g.IsSuspended) return Result(new AskOutcome(true, string.Empty), changed: false);
+        bool pressed = id == "game.forceclose" ? host.ForceClose(g) : Exec(g.Command(command));
+        if (!pressed) return Result(new AskOutcome(false, string.Empty));
+        if (g.Settled() is not { } later) return Result(new AskOutcome(true, string.Empty));
+        var waiting = AskReply.Status(id switch
+        {
+            "game.suspend" => suspend == true ? $"Suspending {g.Name}..." : $"Resuming {g.Name}...",
+            "game.putback" => $"Putting back {g.Name}'s settings...",
+            _ => $"Closing {g.Name}...",
+        });
+        waiting.Replaces = true;
+        waiting.Subject = g;
+        waiting.Then = async () => Result(await later);
+        return waiting;
+
+        AskReply Result(AskOutcome outcome, bool changed = true)
+        {
+            var reply = AskReply.Game(g.Name, (id, outcome.Done) switch
+            {
+                ("game.suspend", true) => suspend == true ? $"{g.Name} is suspended" : $"{g.Name} is running again",
+                ("game.suspend", false) => suspend == true ? $"{g.Name} wasn't suspended" : $"{g.Name} wasn't resumed",
+                ("game.putback", true) => $"{g.Name}'s settings are put back",
+                ("game.putback", false) => $"{g.Name}'s settings weren't put back",
+                ("game.forceclose", true) => $"{g.Name} was force closed",
+                (_, true) => $"{g.Name} is closed",
+                _ => $"{g.Name} wasn't closed",
+            }).Open(() => host.OpenDetails(g));
+            reply.JustDid = true;
+            reply.Replaces = true;
+            reply.Subject = g;
+            reply.Failed = !outcome.Done;
+            // The Library says why it couldn't; when it could, the title has said it.
+            if (!outcome.Done && outcome.Message.Length > 0) reply.Line(outcome.Message, AskTone.Warn);
+            if (outcome.Done && changed && suspend is bool left)
+            {
+                // Undo toggles back only while it is still as Ask left it (not resumed by the hotkey meanwhile).
+                reply.Undo = () => { if (g.IsRunning && g.IsSuspended == left) Exec(g.Command(command)); };
+                reply.UndoText = title;
+            }
+            return reply;
+        }
+    }
 
     private static AskCommand GameAction(string id, string[] words, string command, Func<AskGame, string> title, string detail,
         AskTier tier = AskTier.Go, Func<AskParse, bool>? Never = null) => new()
@@ -771,60 +912,63 @@ internal static partial class AskCatalogue
         yield return new AskCommand
         {
             Id = "tool.launch", Words = ["play", "open"], Also = ["tool"], Tool = AskNeed.Required,
-            Build = p => p.Tools.Select(t => Do($"tool.launch|{t.Named.Id}", $"Launch {t.Name}", "Tool", () =>
+            Build = p => ForEachTool(p, t => Do($"tool.launch|{t.Named.Id}", $"Launch {t.Name}", "Tool", () =>
             {
                 p.Host.LaunchTool(t);
                 return AskReply.Status($"Launched {t.Name}");
-            }, $"launch {t.Name}", t, GlyphTool)).Select(i =>
-            {
-                // More than one tool fits: offered under "Did you mean", waiting for a yes, as a tie between games is.
-                if (p.Tools.Count <= 1) return i;
-                i.Score = AskEngine.Confident - 0.02;
-                return i.Guessed(from: "more than one tool fits");
-            }),
+            }, $"launch {t.Name}", t, GlyphTool)),
         };
         yield return new AskCommand
         {
             Id = "tool.edit", Words = ["edit", "settings", "configure", "wait", "reopen", "admin", "hide", "arguments", "icon"], Also = ["tool", "games", "with", "while"], Tool = AskNeed.Required,
-            Build = p => p.Tools.Select(t => Open($"tool.edit|{t.Named.Id}", $"Edit {t.Name}", () => p.Host.EditTool(t),
+            Build = p => ForEachTool(p, t => Open($"tool.edit|{t.Named.Id}", $"Edit {t.Name}", () => p.Host.EditTool(t),
                 "What it does with games, how it starts and its icon are all there.", $"edit {t.Name}", t)),
         };
         yield return new AskCommand
         {
-            Id = "tool.favorite", Words = ["favorite", "unfavorite"], OnOff = true, Tool = AskNeed.Required,
-            Build = p => p.Tools.Select(t =>
+            Id = "tool.favorite", Words = ["favorite", "unfavorite"], OnOff = true, Tool = AskNeed.Required, Also = SwitchSaid,
+            Build = p => ForEachTool(p, t =>
             {
                 // Asked ("is discord a favorite?"): how it is, nothing changed.
                 if (p.Asking)
                 {
                     string how = $"{t.Name} is {(t.Entry.IsFavorite ? "a favorite" : "not a favorite")}";
-                    return Answer($"tool.favorite?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
+                    return Answer($"tool.favorite?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"is {t.Name} a favorite", t);
                 }
-                bool target = p.On ?? !p.Words.Contains("unfavorite");
-                if (t.Entry.IsFavorite == target) return Answer($"tool.favorite?|{t.Named.Id}", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}").Open(GoTo(p.Host, "page.Tools")), $"favorite {t.Name}", t);
+                bool target = SwitchedTo(p, "unfavorite");
+                if (t.Entry.IsFavorite == target) return Answer($"tool.favorite?|{t.Named.Id}", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "a favorite" : "not a favorite")}").Open(GoTo(p.Host, "page.Tools")), $"is {t.Name} a favorite", t);
                 string title = (target ? "Favorite " : "Unfavorite ") + t.Name;
                 return Do($"tool.favorite|{t.Named.Id}|{target}", title, "Do", () =>
                 {
-                    Exec(t.Command("ToggleFavoriteCommand"));
-                    // Undo toggles back only while it is still as Ask left it.
-                    return AskReply.Page("Tools", $"{t.Name} is {(target ? "a favorite" : "not a favorite")} now").Open(GoTo(p.Host, "page.Tools"))
-                        .Also(r => { r.Undo = () => { if (t.Entry.IsFavorite == target) Exec(t.Command("ToggleFavoriteCommand")); }; r.UndoText = title; });
-                }, $"favorite {t.Name}", t, Glyphs.FavoriteStar);
+                    // The command turns it round, so only while it isn't already so.
+                    bool did = t.Entry.IsFavorite != target && Exec(t.Command("ToggleFavoriteCommand"));
+                    bool now = t.Entry.IsFavorite;
+                    return AskReply.Page("Tools", $"{t.Name} is {(now == target ? "" : "still ")}{(now ? "a favorite" : "not a favorite")}{(now == target ? " now" : "")}").Open(GoTo(p.Host, "page.Tools"))
+                        .Also(r =>
+                        {
+                            r.Failed = now != target;
+                            if (!did) { r.JustDid = true; return; }
+                            // Undo toggles back only while it is still as Ask left it.
+                            r.Undo = () => { if (t.Entry.IsFavorite == target) Exec(t.Command("ToggleFavoriteCommand")); };
+                            r.UndoText = title;
+                        });
+                }, $"{(target ? "favorite" : "unfavorite")} {t.Name}", t, Glyphs.FavoriteStar);
             }),
         };
         yield return new AskCommand
         {
-            Id = "tool.close4games", Words = ["close"], Also = ["games", "game", "while", "playing", "when"], Tool = AskNeed.Required, OnOff = true, MinHits = 1,
-            Build = p => !p.Words.Any(w => w is "games" or "game" or "playing" or "while") ? [] : p.Tools.Where(t => ToolCatalog.CanStartWithGames(t.Entry)).Select(t =>
+            Id = "tool.close4games", Words = ["close"], Also = ["games", "game", "while", "playing", "play", "when"], Tool = AskNeed.Required, OnOff = true, MinHits = 1,
+            Build = p => !p.Words.Any(w => w is "games" or "game" or "playing" or "play" or "while") ? [] : ForEachTool(p, t =>
             {
+                if (!ToolCatalog.CanStartWithGames(t.Entry)) return null;
                 if (p.Asking)
                 {
                     string how = t.Entry.CloseForGames ? $"{t.Name} closes while a game runs" : $"{t.Name} stays open while a game runs";
-                    return Answer($"tool.close4games?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"close {t.Name} for games", t);
+                    return Answer($"tool.close4games?|{t.Named.Id}", how, "Answer", () => AskReply.Page("Tools", how).Open(GoTo(p.Host, "page.Tools")), $"is {t.Name} closed for games", t);
                 }
                 bool target = p.On ?? true;
                 string title = target ? $"Close {t.Name} while a game runs" : $"Leave {t.Name} open while a game runs";
-                if (t.Entry.CloseForGames == target) return Answer($"tool.close4games?|{t.Named.Id}", $"{t.Name}: already {(target ? "closed" : "left open")} for games", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "closed" : "left open")} while a game runs").Open(GoTo(p.Host, "page.Tools")), title, t);
+                if (t.Entry.CloseForGames == target) return Answer($"tool.close4games?|{t.Named.Id}", $"{t.Name}: already {(target ? "closed" : "left open")} for games", "Answer", () => AskReply.Page("Tools", $"{t.Name} is already {(target ? "closed" : "left open")} while a game runs").Open(GoTo(p.Host, "page.Tools")), $"is {t.Name} closed for games", t);
                 // Made at once, as Edit Tool's "Close for games" box is: no confirm, no Undo.
                 return Do($"tool.close4games|{t.Named.Id}|{target}", title, "Do",
                     () =>

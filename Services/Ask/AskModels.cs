@@ -204,6 +204,8 @@ internal sealed class AskReply
         r.ConfirmLabel = ConfirmLabel;
         r.Switch = Switch;
         r.JustDid = JustDid;
+        r.ShowsInLibrary = ShowsInLibrary;
+        r.Timeline = Timeline;
         r.Replaces = true;
         return r;
     }
@@ -250,6 +252,12 @@ internal sealed class AskItem
     public string Glyph { get; init; } = Glyphs.Search;
     /// <summary>The command and slots that made it, so "and doom?" can run it again for another game.</summary>
     public AskRepeat? Repeat { get; init; }
+    /// <summary>The words typed that it doesn't explain: it may be only part of what was asked for.</summary>
+    public IReadOnlyList<string> Unread { get; set; } = [];
+    /// <summary>"and doom?": a command by its nature, so its "?" doesn't make it a question.</summary>
+    public bool FollowUp { get; set; }
+    /// <summary>It runs straight away but changes nothing (it opens, shows, checks or copies): a question may run it too.</summary>
+    public bool ChangesNothing { get; set; }
 
     public override string ToString() => $"{Group}: {Title} [{Tier}] {Score:0.00}";
 }
@@ -305,12 +313,23 @@ internal sealed class AskGame
     /// <summary>The card's command by property name ("LaunchCommand"), or null.</summary>
     public Func<string, ICommand?> Command { get; init; } = _ => null;
     public object? Card { get; init; }
-    public bool IsRunning { get; init; }
-    public bool IsSuspended { get; init; }
+    /// <summary>Whether it is running, read from its card each time when it has one (<see cref="RunningNow"/>): it can start or exit while Smart Search is open.</summary>
+    public bool IsRunning { get => RunningNow?.Invoke() ?? field; init; }
+    public bool IsSuspended { get => SuspendedNow?.Invoke() ?? field; init; }
+    public Func<bool>? RunningNow { get; init; }
+    public Func<bool>? SuspendedNow { get; init; }
+    /// <summary>
+    /// Suspending, closing, force closing and putting settings back finish later: whether the last one asked for was done,
+    /// and the Library's own words for it. Null when nothing is under way.
+    /// </summary>
+    public Func<System.Threading.Tasks.Task<AskOutcome>?> Settled { get; init; } = () => null;
     public bool IsInstalled { get; init; } = true;
     public string Name => Named.Name;
     public override string ToString() => Name;
 }
+
+/// <summary>How a command that finishes later came out, in the Library's words ("DOOM wasn't suspended: it uses …").</summary>
+internal sealed record AskOutcome(bool Done, string Message);
 
 internal sealed class AskTool
 {
@@ -354,6 +373,16 @@ internal sealed class AskContext
     public static readonly TimeSpan CarryFor = TimeSpan.FromMinutes(5);
 
     public bool CarriedIsFresh(DateTime utcNow) => Carried != null && utcNow - CarriedAtUtc <= CarryFor;
+
+    /// <summary>
+    /// The game "this" means; <paramref name="asked"/> as "it" or "that", the game of the last reply while it is fresh. As the
+    /// Library has it now: null once it is removed.
+    /// </summary>
+    internal AskGame? GameNow(IAskHost host, bool asked)
+    {
+        var game = asked && CarriedIsFresh(DateTime.UtcNow) && Carried is AskGame carried ? carried : ThisGame;
+        return game == null ? null : host.Games.FirstOrDefault(g => g.Named.Id == game.Named.Id);
+    }
 }
 
 /// <summary>
@@ -393,6 +422,10 @@ internal interface IAskHost
     /// <summary>Starts a game the way Play does. <paramref name="withoutChanges"/>: Play Without Changes.</summary>
     void Play(AskGame game, bool withoutChanges);
     void OpenDetails(AskGame game, string? tab = null);
+    /// <summary>Removes a game from the Library, its Undo offered there as always. Smart Search's card has asked, so nothing asks again. False when it couldn't.</summary>
+    bool RemoveGame(AskGame game);
+    /// <summary>Force closes a running game; the card has asked. False when it couldn't be asked to.</summary>
+    bool ForceClose(AskGame game);
     /// <summary>Edit Game on the section with this heading, the field outlined.</summary>
     void EditGame(AskGame game, string? section = null);
     void EditTool(AskTool tool);

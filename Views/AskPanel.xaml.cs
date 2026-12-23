@@ -69,6 +69,8 @@ public partial class AskPanel : UserControl
     internal Func<string, string?>? Spell { get; set; }
     /// <summary>Words searched as typed after "Search for …": not fixed again until they change.</summary>
     private string? _asTyped;
+    /// <summary>The words the lines on screen are for: as typed, or with a typo fixed. What a pick of one is learned for, since they are what Ask is given next time.</summary>
+    private string? _linesFor;
 
     public AskPanel()
     {
@@ -224,6 +226,7 @@ public partial class AskPanel : UserControl
         _rows = [];
         _selected = 0;
         _recentShown = false;
+        _linesFor = null;
         Ghost.Text = string.Empty;
         FilterChips.Visibility = Visibility.Collapsed;
         if (Engine == null) return;
@@ -260,6 +263,7 @@ public partial class AskPanel : UserControl
             LoggingService.Swallowed("Ask", ex, "listing lines");
             items = [];
         }
+        _linesFor = (spelled ?? text).Trim();
         if (items.Count == 0)
         {
             ResultsScroll.Visibility = text.Trim().Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -457,6 +461,12 @@ public partial class AskPanel : UserControl
     {
         // A held Delete takes one recent pick off, not one after another.
         if (e.Key == Key.Delete && e.IsRepeat) return;
+        // A held Enter chooses once: its repeat would say yes to the card it has just shown ("Remove DOOM?").
+        if (e.Key == Key.Enter && e.IsRepeat)
+        {
+            e.Handled = true;
+            return;
+        }
         if (BoxKey(e.Key)) e.Handled = true;
     }
 
@@ -610,10 +620,12 @@ public partial class AskPanel : UserControl
     {
         if (Engine == null) return;
         string typed = insteadOf ?? Box.Text.Trim();
+        // With a typo fixed, the words the line was found for: they are what Ask is given when the same is typed again.
+        string meant = insteadOf ?? (typed.Length > 0 ? _linesFor : null) ?? typed;
         bool notTop = insteadOf != null || (_rows.Count > 1 && !ReferenceEquals(_rows[0].Item, item));
         // A card still waiting goes first: cancelling it clears what it would have learned, not what this pick will.
         CancelPending();
-        Counted(item, typed, notTop);
+        Counted(item, meant, notTop);
         if (insteadOf != null) typed = ShortTitle(item.Title);
 
         if (item.Tier == AskTier.Find)
@@ -625,7 +637,7 @@ public partial class AskPanel : UserControl
 
         // Not sure what was meant (a near match, or the matching model's guess): the other lines are offered in the
         // reply, and a page isn't opened on a guess - it asks first.
-        bool unsure = _rows.Count > 0 && ReferenceEquals(_rows[0].Item, item) && IsGuess(item, typed);
+        bool unsure = _rows.Count > 0 && ReferenceEquals(_rows[0].Item, item) && IsGuess(item, meant);
         var others = unsure ? _rows.Skip(1).Select(r => r.Item).Where(i => i.Key != item.Key).Take(2).ToList() : [];
 
         AddAsked(typed.Length > 0 ? typed : item.Title);
@@ -639,7 +651,7 @@ public partial class AskPanel : UserControl
             Func<AskReply?> show = () => { var shown = Safe(item.Run); if (shown != null) Engine?.Remember(item, shown); return shown; };
             string where = item.Detail.Contains(" › ", StringComparison.Ordinal) ? $"{item.Detail} › {ShortTitle(item.Title)}" : item.Title;
             var ask = AskReply.Page(where, $"Do you mean {item.Title}?").Open(show);
-            AddReply(Others(ask, others, typed));
+            AddReply(Others(ask, others, meant));
             return;
         }
 
@@ -654,7 +666,7 @@ public partial class AskPanel : UserControl
         var reply = Safe(item.Run);
         if (reply == null) return;
         Engine.Remember(item, reply);
-        AddReply(reply.ClosePanel ? reply : Others(reply, others, typed));
+        AddReply(reply.ClosePanel ? reply : Others(reply, others, meant));
         ShowContext();
         if (reply.ClosePanel) Close(restoreFocus: reply.RestoreFocus);
     }
@@ -802,6 +814,12 @@ public partial class AskPanel : UserControl
     private void OnThreadKeyDown(object sender, KeyEventArgs e)
     {
         if (Keyboard.FocusedElement is not { } focused || !IsThreadStop(focused)) return;
+        // Held, it presses once.
+        if (e.Key is Key.Enter or Key.Space && e.IsRepeat)
+        {
+            e.Handled = true;
+            return;
+        }
         var stops = Stops();
         int at = stops.IndexOf(focused);
         switch (e.Key)
@@ -860,14 +878,19 @@ public partial class AskPanel : UserControl
 
     /// <param name="confirm">A confirm card: its buttons go ahead or cancel.</param>
     /// <param name="keepOpen">A button that returns no reply leaves the panel open (it typed in the box).</param>
-    private Border AddReply(AskReply reply, AskItem? confirm = null, bool keepOpen = false, Border? replacing = null)
+    /// <param name="learned">For a reply that came later: the words its pick was learned for.</param>
+    /// <param name="older">It came later than a newer reply, which keeps its Undo and its place on screen.</param>
+    private Border AddReply(AskReply reply, AskItem? confirm = null, bool keepOpen = false, Border? replacing = null, string? learned = null, bool older = false)
     {
         // The wording just learned belongs to this reply only: its Undo forgets it; no later reply's does.
-        string? learnedFrom = _justLearned;
-        _justLearned = null;
+        string? learnedFrom = learned ?? (older ? null : _justLearned);
         // An Undo stays until the next reply, not on a timer: reading the reply must not cost the way back.
-        foreach (var gone in _undos) gone.Visibility = Visibility.Collapsed;
-        _undos.Clear();
+        if (!older)
+        {
+            _justLearned = null;
+            foreach (var gone in _undos) gone.Visibility = Visibility.Collapsed;
+            _undos.Clear();
+        }
         Border card = new() { Margin = new Thickness(0, 4, 24, 6), Padding = new Thickness(12, 10, 12, 10), BorderThickness = new Thickness(1) };
         // A confirm card offers nothing to "yes": an older reply's offer must not be what a "yes" to it runs.
         _offer = confirm == null ? reply.EnterAction : null;
@@ -879,7 +902,7 @@ public partial class AskPanel : UserControl
             card.BorderThickness = new Thickness(0);
             card.Child = Muted(reply.Title, new Thickness(0));
             AutomationProperties.SetName(card, reply.Title);
-            return Place(card, reply, replacing);
+            return Place(card, reply, replacing, learnedFrom, older);
         }
         var body = new StackPanel();
         Grid.SetIsSharedSizeScope(body, true);
@@ -994,7 +1017,7 @@ public partial class AskPanel : UserControl
         card.SetResourceReference(Border.BorderBrushProperty, confirm != null ? "BrushWarningBorder" : "BrushBorder");
         card.SetResourceReference(Border.CornerRadiusProperty, "RadiusCard");
         AutomationProperties.SetName(card, reply.Title);
-        return Place(card, reply, replacing);
+        return Place(card, reply, replacing, learnedFrom, older);
     }
 
     private readonly List<UIElement> _undos = [];
@@ -1037,12 +1060,18 @@ public partial class AskPanel : UserControl
             done = true;
             bool to = toggle.IsChecked == true;
             RunLink(new AskButton(flip.Name, () => flip.Flip(to)?.Also(r => r.Replaces = true), Stay: true), keepOpen, card);
+            if (!Thread.Children.Contains(card)) return;
+            // Its card is still here, so the change failed: the switch shows how it is, and can be tried again.
+            done = false;
+            toggle.IsChecked = !to;
+            toggle.Tag = to ? "Off" : "On";
+            ReadSwitchesAgain();
         }
         toggle.Click += (_, _) => Flip();
         return toggle;
     }
 
-    private Border Place(Border card, AskReply reply, Border? replacing)
+    private Border Place(Border card, AskReply reply, Border? replacing, string? learned, bool older)
     {
         int at = replacing == null ? -1 : Thread.Children.IndexOf(replacing);
         if (at >= 0)
@@ -1054,8 +1083,8 @@ public partial class AskPanel : UserControl
         while (Thread.Children.Count > 60) Thread.Children.RemoveAt(0);
         // A change here ("hags off", or a newer card's switch): the earlier cards for it say so at once.
         ReadSwitchesAgain(except: card);
-        ScrollTo(card);
-        if (reply.Then is { } then) Follow(then, card);
+        if (!older) ScrollTo(card);
+        if (reply.Then is { } then) Follow(then, card, learned);
         return card;
     }
 
@@ -1132,7 +1161,12 @@ public partial class AskPanel : UserControl
                 return;
             }
             try { undoAction(); }
-            catch (Exception ex) { LoggingService.Error("Ask", $"Undo failed: {ex.Message}", ex); }
+            catch (Exception ex)
+            {
+                LoggingService.Error("Ask", $"Undo failed: {ex.Message}", ex);
+                AddReply(AskReply.Status("That didn't work. The log has the details."));
+                return;
+            }
             // Undone straight away: the pick was a mistake, so its wording isn't learned.
             if (learnedFrom != null && Engine != null) { Engine.Unlearn(learnedFrom); SaveSettings?.Invoke(); }
             AddReply(AskReply.Status("Undone: " + what));
@@ -1166,7 +1200,8 @@ public partial class AskPanel : UserControl
     }
 
     /// <summary>A reply that comes later (NVIDIA's answer): it takes the place of the "Asking..." note when it arrives.</summary>
-    private async void Follow(Func<System.Threading.Tasks.Task<AskReply?>> then, Border waiting)
+    /// <param name="learned">The words the pick was learned for, for the later reply's Undo to forget.</param>
+    private async void Follow(Func<System.Threading.Tasks.Task<AskReply?>> then, Border waiting, string? learned)
     {
         AskReply? next;
         try { next = await then(); }
@@ -1185,7 +1220,7 @@ public partial class AskPanel : UserControl
         // card when something was asked meanwhile: the reply that lands above it doesn't take it.
         bool newest = ReferenceEquals(Thread.Children[^1], waiting);
         var (offer, offerCard) = (_offer, _offerCard);
-        AddReply(next, replacing: waiting);
+        AddReply(next, replacing: waiting, learned: learned, older: !newest);
         // The last step of a chain opened a page or started a game: the panel goes, as it does when nothing was waited for.
         if (open && newest && next.ClosePanel) Close(restoreFocus: next.RestoreFocus);
         if (!open) _offer = null;
@@ -1196,9 +1231,13 @@ public partial class AskPanel : UserControl
     private void RunLink(AskButton link, bool keepOpen, Border? card = null)
     {
         _offer = null;
+        // Another reply's button lets a card waiting for its yes go, so the next Enter is never a yes to that card. A Help
+        // link on the card itself leaves it waiting.
+        if (!ReferenceEquals(_pending?.Card, card)) CancelPending();
         var next = Safe(link.Run);
         if (next != null)
         {
+            CancelPending();
             AddReply(next, replacing: next.Replaces ? card : null);
             if (next.ClosePanel) Close(restoreFocus: next.RestoreFocus);
         }
@@ -1428,9 +1467,10 @@ public partial class AskPanel : UserControl
                 {
                     context.ThisGame = null;
                     context.ThisGameWhy = string.Empty;
-                    if (ReferenceEquals(context.Carried, game)) context.Carried = null;
+                    if (context.Carried is AskGame same && same.Named.Id == game.Named.Id) context.Carried = null;
                 }));
-        if (context != null && context.CarriedIsFresh(DateTime.UtcNow) && context.Carried is AskGame carried && carried != context.ThisGame)
+        // By its id: the Library's list is made anew each time the panel opens.
+        if (context != null && context.CarriedIsFresh(DateTime.UtcNow) && context.Carried is AskGame carried && carried.Named.Id != context.ThisGame?.Named.Id)
             ContextChips.Children.Add(ContextChip($"“it”: {carried.Name}",
                 "“It” is the game of the last reply, for five minutes.", $"Forget {carried.Name} as “it”", () => context.Carried = null));
         ContextChips.Visibility = ContextChips.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

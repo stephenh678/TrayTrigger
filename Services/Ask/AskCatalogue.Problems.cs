@@ -210,10 +210,25 @@ internal static partial class AskCatalogue
                             "sound" => (game != null ? game.Name + "'s" : "Your game's") + " sound comes out of the wrong device",
                             _ => (game != null ? game.Name + " " : "Your game ") + problem.Title,
                         };
+                        // The same said as people type it, which Ask reads back as this line.
+                        string its = game?.Name ?? "my game", there = game != null ? " in " + game.Name : string.Empty;
+                        string phrase = problem.Id switch
+                        {
+                            "sound" => $"{its}'s sound comes out of the tv",
+                            "mouse" => $"mouse leaves {its}",
+                            "launcher" => "launcher pops up" + there,
+                            "background" => "background apps" + there,
+                            "fps" => "low fps" + there,
+                            "fan" => "fan is loud" + there,
+                            "notifications" => "notifications pop up" + there,
+                            "controller" => "controller doesn't work" + there,
+                            "missing" => $"where did {its} go",
+                            _ => $"{its} {problem.Title}",
+                        };
                         return new AskItem
                         {
                             Key = "problem." + problem.Id + "|" + game?.Named.Id, Title = title, Detail = "What TrayTrigger can check", Tier = AskTier.Answer, Group = "Problems",
-                            Glyph = GlyphProblem, Subject = game, Phrase = problem.Title,
+                            Glyph = GlyphProblem, Subject = game, Phrase = phrase,
                             Run = () => problem.Reply(p, game),
                         };
                     }

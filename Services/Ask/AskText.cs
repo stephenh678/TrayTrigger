@@ -25,6 +25,7 @@ internal static class AskText
         "let", "lets", "let's", "go", "going", "use", "using", "show", "tell", "give", "see", "find", "look", "doing", "s", "t",
         // "turn hags off": with words between, "turn" and "switch" only lead to the on or off.
         "turn", "switch",
+        "i'd", "i'll", "i'm", "im", "we", "we'd", "our",
     };
 
     /// <summary>
@@ -80,8 +81,13 @@ internal static class AskText
         ("won't run", "wontstart"), ("wont run", "wontstart"), ("doesn't run", "wontstart"), ("doesnt run", "wontstart"), ("does not run", "wontstart"),
         ("will not run", "wontstart"), ("won't boot", "wontstart"), ("wont boot", "wontstart"), ("won't open", "wontstart"), ("wont open", "wontstart"),
         ("doesn't open", "wontstart"), ("doesnt open", "wontstart"),
+        ("won't play", "wontstart"), ("wont play", "wontstart"), ("will not play", "wontstart"), ("doesn't play", "wontstart"), ("doesnt play", "wontstart"), ("does not play", "wontstart"),
+        ("refuses to start", "wontstart"), ("refuses to launch", "wontstart"), ("fails to start", "wontstart"), ("fails to launch", "wontstart"), ("failed to start", "wontstart"), ("failed to launch", "wontstart"),
+        .. CantStart,
         // "no sound" is the sound problem; "no" alone is never "off", so a complaint can't switch a setting off.
         ("no sound", "nosound"), ("no audio", "nosound"),
+        ("won't play sound", "nosound"), ("wont play sound", "nosound"), ("doesn't play sound", "nosound"), ("doesnt play sound", "nosound"), ("won't play audio", "nosound"), ("doesn't play audio", "nosound"),
+        ("stop playing", "close"),
         ("washed out", "washedout"), ("looks grey", "washedout"), ("looks gray", "washedout"), ("colours look", "washedout"), ("colors look", "washedout"),
         ("wrong monitor", "wrongmonitor"), ("wrong screen", "wrongmonitor"), ("wrong display", "wrongmonitor"),
         ("wrong speakers", "wrongsound"), ("wrong speaker", "wrongsound"), ("wrong headset", "wrongsound"), ("wrong headphones", "wrongsound"),
@@ -104,6 +110,12 @@ internal static class AskText
         ("speeds up my mouse", "mouseacceleration"), ("speeds up the mouse", "mouseacceleration"), ("pointer speed", "mouseacceleration"),
     ];
 
+    /// <summary>"can't play", "why can't I start", "unable to launch": the game won't start, never a play command.</summary>
+    private static IEnumerable<(string From, string To)> CantStart =>
+        from cant in new[] { "can't", "cant", "cannot", "can not", "unable to", "can't i", "cant i" }
+        from verb in new[] { "play", "start", "launch", "run" }
+        select ($"{cant} {verb}", "wontstart");
+
     /// <summary>Single words folded to the catalogue's word for them.</summary>
     internal static readonly Dictionary<string, string> Words = new(StringComparer.Ordinal)
     {
@@ -115,6 +127,7 @@ internal static class AskText
         ["beta"] = "prerelease", ["betas"] = "prerelease", ["pre-release"] = "prerelease", ["prereleases"] = "prerelease",
         ["gamepad"] = "controller", ["joypad"] = "controller", ["pad"] = "controller", ["xbox"] = "xbox", ["dualsense"] = "controller",
         ["fav"] = "favorite", ["favourite"] = "favorite", ["favourites"] = "favorite", ["favorites"] = "favorite", ["fave"] = "favorite",
+        ["unstar"] = "unfavorite", ["unfavourite"] = "unfavorite", ["unfav"] = "unfavorite",
         ["unhide"] = "unhide", ["hidden"] = "hide",
         ["colour"] = "color", ["colours"] = "color", ["colors"] = "color",
         ["stuttering"] = "stutter", ["stutters"] = "stutter", ["stuttery"] = "stutter", ["choppy"] = "stutter", ["laggy"] = "stutter", ["lag"] = "stutter", ["lags"] = "stutter", ["jittery"] = "stutter", ["hitching"] = "stutter", ["hitches"] = "stutter",
@@ -136,7 +149,7 @@ internal static class AskText
         ["settings"] = "settings", ["setting"] = "settings", ["options"] = "settings", ["preferences"] = "settings",
         ["library"] = "library", ["games"] = "game", ["game"] = "game",
         ["tt"] = "traytrigger", ["tools"] = "tool", ["tool"] = "tool", ["apps"] = "tool", ["app"] = "tool",
-        ["stop"] = "close", ["quit"] = "close", ["kill"] = "close", ["exit"] = "close", ["end"] = "close",
+        ["stop"] = "close", ["quit"] = "close", ["kill"] = "close", ["exit"] = "close", ["end"] = "close", ["closed"] = "close",
         ["pause"] = "suspend", ["freeze"] = "suspend", ["unpause"] = "resume", ["continue"] = "resume",
         ["changed"] = "change", ["changes"] = "change", ["changing"] = "change",
         ["problems"] = "problem", ["errors"] = "problem", ["error"] = "problem", ["issues"] = "problem", ["issue"] = "problem", ["failed"] = "problem", ["failures"] = "problem",
@@ -170,7 +183,9 @@ internal static class AskText
     internal static string Clean(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return string.Empty;
-        string decomposed = text.Normalize(NormalizationForm.FormD);
+        string decomposed;
+        try { decomposed = text.Normalize(NormalizationForm.FormD); }
+        catch (ArgumentException) { decomposed = text; } // half an emoji, cut off in a paste: read as it is
         var sb = new StringBuilder(decomposed.Length);
         foreach (char raw in decomposed)
         {
@@ -246,41 +261,85 @@ internal static class AskText
 
     private const System.Text.RegularExpressions.RegexOptions Ignore = System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant;
 
+    /// <summary>The verbs "don't" and "never" are read before; before any other word they are a name's ("do not disturb", "Don't Starve").</summary>
+    private const string NotVerbs = "start|use|show|enable|disable|turn|switch|check|keep|ask|minimi[sz]e|auto|hide|unhide|favou?rite|unfavou?rite|star|unstar|run|close|launch"
+        + "|open|play|suspend|pause|resume|remove|delete|leave|let|set|put|add|force|scan|update|apply|allow";
+
+    /// <summary>Where a sentence says on or off: "turn off hags", "disable hags", "hdr on for doom".</summary>
+    private static readonly string[] Stated =
+        [@"\b(?:turn|switch)\s+(on|off)\b", @"\b(enable|disable)\b", @"\s(on|off)(?=$|\s+(?:for|in|when|while|during)\b)"];
+
+    /// <summary>What "don't" says the opposite of: a stated on or off turned round ("turn off hags" is "turn on hags"), else said as off ("start with windows off").</summary>
+    private static string TurnedRound(string told)
+    {
+        bool asks = told.EndsWith('?');
+        if (asks) told = told.TrimEnd('?', ' ');
+        string turned = told + " off";
+        foreach (string pattern in Stated)
+        {
+            if (System.Text.RegularExpressions.Regex.Match(told, pattern, Ignore) is not { Success: true } m) continue;
+            var word = m.Groups[1];
+            string other = word.Value.ToLowerInvariant() switch { "on" => "off", "off" => "on", "enable" => "disable", _ => "enable" };
+            turned = told[..word.Index] + other + told[(word.Index + word.Length)..];
+            break;
+        }
+        return asks ? turned + "?" : turned;
+    }
+
     /// <summary>
     /// What was typed, said plainly: politeness taken off ("can you turn hags off" is "turn hags off", "please" at
-    /// either end), "tell me if hags is on" as the question "hags is on?", and "don't start with windows" or "stop using
-    /// the controller" as "… off". "don't" only before a setting's verb, so names stay names ("do not disturb", "Don't Starve").
+    /// either end), "tell me if hags is on" as the question "hags is on?", and what "don't", "never", "I don't want" or
+    /// "stop using" is said of turned round ("don't start with windows" is "start with windows off", "don't turn off hags"
+    /// is "turn on hags"). "don't" only before a verb of a command, so names stay names ("do not disturb", "Don't Starve").
     /// </summary>
     internal static string Plain(string raw)
     {
-        string t = raw.TrimStart();
+        string t = raw.Replace('’', '\'').Replace('‘', '\'').TrimStart();
         bool typing = raw.EndsWith(' ');
         while (System.Text.RegularExpressions.Regex.Match(t, @"^(?:(?:can|could|would|will)\s+(?:you|u)|please|pls|plz)\b[\s,]*", Ignore) is { Success: true, Length: > 0 } polite)
             t = t[polite.Length..];
-        t = System.Text.RegularExpressions.Regex.Replace(t, @"[\s,]+(?:please|pls|plz)(?=[\s?.!]*$)", string.Empty, Ignore);
+        t = System.Text.RegularExpressions.Regex.Replace(t, @"(?<=\S)[\s,]+(?:please|pls|plz|thanks|thank\s+you|thx)(?=[\s?.!]*$)", string.Empty, Ignore);
         if (System.Text.RegularExpressions.Regex.Match(t, @"^tell\s+me\s+(?:if|whether)\s+(.+?)[\s?.!]*$", Ignore) is { Success: true } tell)
             return tell.Groups[1].Value + "?";
-        if (System.Text.RegularExpressions.Regex.Match(t, @"^(?:(?:don'?t|do\s+not)\s+(?=(?:start|use|show|enable|turn|switch|check|keep|ask|minimi[sz]e|auto)\b)|stop\s+using\s+)(.+?)[\s.!]*$", Ignore) is { Success: true } not)
-            t = not.Groups[1].Value + " off";
+        if (System.Text.RegularExpressions.Regex.Match(t, @"^(?:(?:don'?t|do\s+not|never)\s+(?=(?:" + NotVerbs + @")\b)|i\s+(?:don'?t|do\s+not)\s+want\s+(?:to\s+)?|stop\s+using\s+)(.+?)[\s.!]*$", Ignore) is { Success: true } not)
+            t = TurnedRound(not.Groups[1].Value);
         return typing && !t.EndsWith(' ') ? t + " " : t;
     }
 
-    /// <summary>The words that make what was typed a question when they start it ("is hags on", "should I turn on game mode").</summary>
+    /// <summary>
+    /// The words that make what was typed a question when they start it ("is hags on", "should I turn on game mode"). "can
+    /// you …" and "would you …" are a polite command, and <see cref="Plain"/> has taken those off by then.
+    /// </summary>
     private static readonly HashSet<string> AskingWords = new(StringComparer.Ordinal)
     {
         "is", "are", "was", "were", "does", "did", "should", "what", "whats", "what's", "how", "why", "which", "when", "where", "has", "have", "am",
+        "who", "who's", "whos", "whose", "can", "could", "will", "would",
+        "isn't", "isnt", "aren't", "arent", "wasn't", "wasnt", "weren't", "werent", "doesn't", "doesnt", "didn't", "didnt", "hasn't", "hasnt", "haven't", "havent",
+        "shouldn't", "shouldnt", "can't", "cant", "couldn't", "couldnt", "wouldn't", "wouldnt",
+    };
+
+    /// <summary>What "do" asks when it comes before ("do i have hdr on", "do you keep game mode on"); "do not disturb" is a setting.</summary>
+    private static readonly HashSet<string> AskedAfterDo = new(StringComparer.Ordinal) { "i", "we", "you", "my", "any", "they", "these", "those", "most", "all", "games" };
+
+    /// <summary>A word that says the sentence isn't so: a command that leaves one unread was told not to, or asked about.</summary>
+    internal static bool Negates(string word) => Negations.Contains(word);
+
+    private static readonly HashSet<string> Negations = new(StringComparer.Ordinal)
+    {
+        "not", "no", "never", "don't", "dont", "can't", "cant", "cannot", "won't", "wont", "isn't", "isnt", "aren't", "arent", "doesn't", "doesnt", "didn't", "didnt",
+        "haven't", "havent", "hasn't", "hasnt", "wasn't", "wasnt", "weren't", "werent", "shouldn't", "shouldnt", "wouldn't", "wouldnt", "couldn't", "couldnt", "unable",
     };
 
     /// <summary>
-    /// Whether the plain text asks rather than tells: it ends with "?" or starts with a question word ("do" and "can" only
-    /// as "do I …" and "can I …"). Asking, an on or off describes the state ("is hags on") instead of setting it.
+    /// Whether the plain text asks rather than tells: it ends with "?" or starts with a question word ("do" only as "do I
+    /// …" and the like). Asking, an on or off describes the state ("is hags on") instead of setting it.
     /// </summary>
     internal static bool Asks(string plain)
     {
         if (EndsWithQuestion(plain)) return true;
-        var words = plain.ToLowerInvariant().Split((char[]?)null, 3, StringSplitOptions.RemoveEmptyEntries);
+        var words = plain.Replace('’', '\'').ToLowerInvariant().Split((char[]?)null, 3, StringSplitOptions.RemoveEmptyEntries);
         if (words.Length < 2) return false;
-        return AskingWords.Contains(words[0]) || (words[0] is "do" or "can" && words[1] is "i" or "we");
+        return AskingWords.Contains(words[0]) || (words[0] == "do" && AskedAfterDo.Contains(words[1]));
     }
 
     /// <summary>Damerau-Levenshtein distance capped at <paramref name="max"/>+1 (enough to say "within one typo").</summary>

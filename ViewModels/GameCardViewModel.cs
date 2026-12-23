@@ -610,6 +610,9 @@ public class GameCardViewModel : ViewModelBase
         return settled.Task;
     }
 
+    /// <summary>The last Suspend, Resume, Close, Force Close or Put Back Settings Now: finishes with whether it was done and the status bar's words for it.</summary>
+    internal System.Threading.Tasks.Task<(bool Done, string Message)>? SessionCommandSettled { get; set; }
+
     /// <summary>Re-reads the check mark after the driver write, and each time the menu opens.</summary>
     public void NotifyDlssOverrideChanged() => OnPropertyChanged(nameof(DlssOverrideOn));
 

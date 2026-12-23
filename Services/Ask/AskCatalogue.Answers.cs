@@ -36,22 +36,7 @@ internal static partial class AskCatalogue
         yield return new AskCommand
         {
             Id = "stats.last", Words = ["lastplayed", "last", "when"], Also = ["play", "played", "did"], Game = AskNeed.Required,
-            Build = p => ForEachGame(p, g =>
-            {
-                var last = p.Host.Sessions.Where(s => s.GameId == g.Named.Id).OrderByDescending(s => s.EndUtc).FirstOrDefault();
-                // Started again since, with no session recorded (it is running now, or closed at once): the Library's Last played.
-                if (last != null && g.Entry.LastPlayed?.ToUniversalTime() > last.EndUtc) last = null;
-                DateTime? when = last?.EndUtc.ToLocalTime() ?? g.Entry.LastPlayed?.ToLocalTime();
-                string title = when is DateTime w ? $"You last played {g.Name} {Ago(w, p.Host.NowLocal)}" : $"No play of {g.Name} is recorded";
-                return Answer($"stats.last|{g.Named.Id}", title, "Play Stats", () =>
-                {
-                    var r = AskReply.FromRecords("Play Stats", title).Open(GoTo(p.Host, "page.PlayStats"));
-                    if (last != null) r.Line($"For {PlayStats.FormatDuration(last.Minutes)}, from {last.StartUtc.ToLocalTime():t}.");
-                    long total = p.Host.Sessions.Where(s => s.GameId == g.Named.Id).Sum(s => s.Minutes);
-                    if (total > 0) r.Line($"{PlayStats.FormatDuration(total)} in all since Play Stats began.", AskTone.Muted);
-                    return r.Also(x => x.Subject = g);
-                }, $"when did i last play {g.Name}", g, GlyphStats);
-            }),
+            Build = p => ForEachGame(p, g => LastPlayedItem(p.Host, g)),
         };
         yield return new AskCommand
         {
@@ -89,14 +74,20 @@ internal static partial class AskCatalogue
         };
         yield return new AskCommand
         {
-            Id = "library.unplayed", Words = ["unplayed", "forgotten", "backlog"], Also = ["game", "months", "month", "year", "since", "in"], Number = true,
+            Id = "library.unplayed", Words = ["unplayed", "forgotten", "backlog"], Number = true, Period = true,
+            Also = ["game", "since", "in", "for", "over", "last", "past", "couple", "few", "ago", "day", "days", "week", "weeks", "month", "months", "year", "years"],
             Build = p =>
             {
-                int months = p.Number is int m and > 0 and < 120 ? m : 6;
-                var cutoff = p.Host.NowLocal.AddMonths(-months);
+                // "in 2 years", "for 3 weeks"; "this year", "since november": from its start; a number alone is months, and none is 6.
+                var now = p.Host.NowLocal;
+                var stretch = Enumerable.Range(0, p.Words.Count).Select(i => AskDates.Stretch(p.Words, i)).FirstOrDefault(s => s is { Length: > 1 });
+                stretch ??= p.Period != null ? null : new AskStretch(p.Number is int m and > 0 and < 120 ? m : 6, "month", 0);
+                var cutoff = stretch?.Before(now) ?? p.Period!.StartLocal;
+                string how = stretch != null ? "in " + (stretch.Count == 1 ? "a " : string.Empty) + stretch.Said
+                    : p.Period!.EndLocal >= now ? PeriodWords(p.Period) : "since " + cutoff.ToString("MMM d, yyyy", CultureInfo.CurrentCulture);
                 var list = p.Host.Games.Where(g => !g.Entry.IsHidden && g.IsInstalled && (g.Entry.LastPlayed == null || g.Entry.LastPlayed.Value.ToLocalTime() < cutoff))
                     .OrderBy(g => g.Entry.LastPlayed ?? DateTime.MinValue).ToList();
-                string title = $"{EnglishText.Count(list.Count, "installed game")} not played in {EnglishText.Count(months, "month")}";
+                string title = $"{EnglishText.Count(list.Count, "installed game")} not played {how}";
                 return [Answer("library.unplayed", title, "Library", () =>
                 {
                     var r = AskReply.FromRecords("Library", title).Open(GoTo(p.Host, "page.Library"));
@@ -104,7 +95,7 @@ internal static partial class AskCatalogue
                     r.More(list.Count, 8);
                     if (list.Count > 0) r.Button("Play One at Random", () => { var pick = list[Random.Shared.Next(list.Count)]; return PlayItem(p.Host, pick, false).Run!(); });
                     return r;
-                }, $"games not played in {months} months", null, GlyphGame)];
+                }, $"games not played {how}", null, GlyphGame)];
             },
         };
         yield return new AskCommand
@@ -194,9 +185,11 @@ internal static partial class AskCatalogue
         };
         yield return new AskCommand
         {
-            Id = "now.running", Words = ["running", "suspended", "open"], Also = ["what", "game", "is", "anything", "now"],
+            Id = "now.running", Words = ["running", "suspended", "paused", "open"], Also = ["what", "game", "is", "anything", "now"], Game = AskNeed.Optional,
             Build = p =>
             {
+                // "is doom running": that game. "open doom" is its Game Details.
+                if (GamesOf(p).Count > 0) return p.Words.Contains("open") && !p.Asking ? [] : ForEachGame(p, g => HowItRuns(p.Host, g));
                 if (p.Leftover.Count > 0 || p.Words.Contains("open") && !p.Words.Contains("what")) return [];
                 var running = p.Host.Games.Where(g => g.IsRunning).ToList();
                 string title = running.Count == 0 ? "No game is running" : string.Join(", ", running.Select(g => g.Name + (g.IsSuspended ? " (suspended)" : string.Empty))) + " running";
@@ -205,7 +198,7 @@ internal static partial class AskCatalogue
                     var r = running.Count == 1 ? AskReply.Game(running[0].Name, title).Open(() => p.Host.OpenDetails(running[0])) : AskReply.Smart(title);
                     foreach (var g in running.Take(1))
                     {
-                        r.Button(g.IsSuspended ? "Resume" : "Suspend", () => { bool was = g.IsSuspended; Exec(g.Command("ToggleSuspendCommand")); return AskReply.Status(was ? $"{g.Name} is running again" : $"{g.Name} is suspended"); });
+                        SuspendButton(r, p.Host, g);
                         r.Button("What It Changed", () => AskPreview.For(p.Host, g));
                     }
                     foreach (var g in running.Skip(1)) r.AlsoOffer(g.Name, "game", () => AskPreview.For(p.Host, g));
@@ -248,7 +241,7 @@ internal static partial class AskCatalogue
                         if (pc.Bios.Length > 0) r.Fact("BIOS", pc.Bios);
                     })
                     .List("Drives", pc.Drives.Select(d => $"{d.Letter} {d.FreeGb:0} GB free")),
-                    "my pc", null, Glyphs.TVMonitor);
+                    want == null ? "hardware specs" : "my " + want, null, Glyphs.TVMonitor);
                 // This PC's own ("my gpu", "how much memory"): the answer, ahead of the Hardware Specs card of that name and of Help.
                 bool own = p.Words.Any(w => w is "my" or "howmuch" or "have");
                 if (want != null && own) item.Score = 1.02;
@@ -393,15 +386,34 @@ internal static partial class AskCatalogue
     private static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.#} GB" : $"{bytes / (double)(1L << 20):0} MB";
     private static string Folder(GameEntry e) => string.IsNullOrWhiteSpace(e.ExecutablePath) ? e.PlatformLabel : System.IO.Path.GetDirectoryName(e.ExecutablePath) ?? e.PlatformLabel;
 
-    private static IEnumerable<AskItem> StatsAnswer(AskParse p, bool mostOnly = false)
+    private static AskItem LastPlayedItem(IAskHost host, AskGame g)
+    {
+        var last = host.Sessions.Where(s => s.GameId == g.Named.Id).OrderByDescending(s => s.EndUtc).FirstOrDefault();
+        // Started again since, with no session recorded (it is running now, or closed at once): the Library's Last played.
+        if (last != null && g.Entry.LastPlayed?.ToUniversalTime() > last.EndUtc) last = null;
+        DateTime? when = last?.EndUtc.ToLocalTime() ?? g.Entry.LastPlayed?.ToLocalTime();
+        string title = when is DateTime w ? $"You last played {g.Name} {Ago(w, host.NowLocal)}" : $"No play of {g.Name} is recorded";
+        return Answer($"stats.last|{g.Named.Id}", title, "Play Stats", () =>
+        {
+            var r = AskReply.FromRecords("Play Stats", title).Open(GoTo(host, "page.PlayStats"));
+            if (last != null) r.Line($"For {PlayStats.FormatDuration(last.Minutes)}, from {last.StartUtc.ToLocalTime():t}.");
+            long total = host.Sessions.Where(s => s.GameId == g.Named.Id).Sum(s => s.Minutes);
+            if (total > 0) r.Line($"{PlayStats.FormatDuration(total)} in all since Play Stats began.", AskTone.Muted);
+            return r.Also(x => x.Subject = g);
+        }, $"when did i last play {g.Name}", g, GlyphStats);
+    }
+
+    /// <summary>Play time, of a game when one is named (a line for each when the name fits more than one), else of them all.</summary>
+    private static IEnumerable<AskItem> StatsAnswer(AskParse p, bool mostOnly = false) =>
+        GamesOf(p).Count > 0 ? ForEachGame(p, g => StatsLine(p, g, mostOnly)) : p.Leftover.Count > 0 ? [] : [StatsLine(p, null, mostOnly)];
+
+    private static AskItem StatsLine(AskParse p, AskGame? game, bool mostOnly)
     {
         var host = p.Host;
-        var game = GamesOf(p).Count == 1 ? GamesOf(p)[0] : null;
         // No time given: a game's whole history ("how long have I played doom"), or all of it when asked for a total
         // ("total hours played"), else this week.
         bool askedTotal = p.Words.Any(w => w is "total" or "overall" or "altogether" or "lifetime");
         var period = p.Period ?? (mostOnly || game != null || askedTotal ? new AskPeriod(DateTime.MinValue, DateTime.MaxValue, "all time") : WeekOf(host.NowLocal));
-        if (game == null && p.Leftover.Count > 0) yield break;
         // As Play Stats counts: a session past midnight is shared between its days, one counts where it began, and all time is
         // each game's whole playtime, from before Play Stats too, as its card shows; a removed game keeps its recorded time.
         bool allTime = period.Label == "all time";
@@ -412,7 +424,7 @@ internal static partial class AskCatalogue
             ? (total > 0 ? $"{PlayStats.FormatDuration(total)} of {game.Name} {PeriodWords(period)}" : allTime ? $"No play of {game.Name} is recorded" : $"No {game.Name} {PeriodWords(period)}")
             : mostOnly ? (played.Count > 0 ? $"Most played {PeriodWords(period)}: {played[0].Name}" : Nothing(period))
             : (total > 0 ? $"{PlayStats.FormatDuration(total)} played {PeriodWords(period)}" : Nothing(period));
-        yield return Answer($"stats|{game?.Named.Id}|{period.Label}|{mostOnly}", title, "Play Stats", () =>
+        return Answer($"stats|{game?.Named.Id}|{period.Label}|{mostOnly}", title, "Play Stats", () =>
         {
             var r = AskReply.FromRecords("Play Stats", title).Open(GoTo(host, "page.PlayStats"));
             if (game != null)
@@ -430,7 +442,7 @@ internal static partial class AskCatalogue
                     r.Fact("Busiest day", $"{days[0].Key:dddd, MMM d} ({PlayStats.FormatDuration((long)Math.Round(days[0].Value))})", AskTone.Muted);
             }
             return r;
-        }, game != null ? $"how long {game.Name} {period.Label}" : $"stats {period.Label}", game, GlyphStats);
+        }, game != null ? $"how long {game.Name} {PeriodPhrase(period)}" : $"{(mostOnly ? "most played" : "stats")} {PeriodPhrase(period)}", game, GlyphStats);
     }
 
     /// <summary>Each game's time in a period, the most first, as Play Stats' Top Games lists them; one game's alone when given.</summary>
@@ -460,6 +472,9 @@ internal static partial class AskCatalogue
         _ when p.EndLocal - p.StartLocal == TimeSpan.FromDays(1) && !p.Label.StartsWith("the ") => "on " + p.Label,
         _ => "in " + p.Label,
     };
+
+    /// <summary>The period in words Ask reads back as the same one ("in 2025", "all time").</summary>
+    private static string PeriodPhrase(AskPeriod p) => p.Label == "all time" ? p.Label : PeriodWords(p);
 
     private static AskPeriod WeekOf(DateTime now) => AskDates.Find(["thisweek"], now)!.Value.Period;
 
@@ -539,7 +554,7 @@ internal static partial class AskCatalogue
         (["cloud saves", "cloud save", "cloud"], "cloud", "cloud saves"),
     ];
 
-    private const string UnplayedSaid = "you haven't played";
+    private const string UnplayedSaid = "you haven't played", PlayedSaid = "you've played";
 
     /// <summary>The words these filters take out, with the ones that say nothing about a game, to see whether a description is left.</summary>
     private static readonly HashSet<string> FilterAndFillerWords = new(StringComparer.Ordinal)
@@ -555,7 +570,17 @@ internal static partial class AskCatalogue
         "steam", "epic", "gog", "ea", "origin", "ubisoft", "uplay", "xbox", "pass", "gamepass", "battle", "net", "battlenet", "blizzard",
         "rockstar", "amazon", "itch", "io", "coop", "co", "op", "cooperative", "multiplayer", "multi", "online", "single", "player",
         "singleplayer", "solo", "controller", "gamepad", "support", "achievements", "achievement", "cloud", "save", "saves",
-        "notes", "note", "noted",
+        "notes", "note", "noted", "supports", "supported", "supporting", "marked", "as", "be", "notinstalled", "uninstalled",
+        // How a condition is turned round ("games that aren't on steam or epic").
+        "no", "non", "without", "never", "except", "excluding", "or", "nor", "isn't", "isnt", "aren't", "arent", "don't", "dont", "doesn't", "doesnt",
+        "haven't", "havent", "hasn't", "hasnt",
+    };
+
+    /// <summary>The words that can stand between a "not" and what it is said of: "not in my favorites", "don't have controller support".</summary>
+    private static readonly HashSet<string> BeforeACondition = new(StringComparer.Ordinal)
+    {
+        "a", "an", "the", "any", "my", "your", "i", "it", "on", "in", "from", "of", "by", "for", "with", "have", "has", "had", "got", "support", "supports", "supporting",
+        "made", "are", "is", "be", "been", "that", "which", "as", "marked", "currently", "yet",
     };
 
     /// <summary>
@@ -586,15 +611,17 @@ internal static partial class AskCatalogue
     /// <summary>The conditions as the reply says them, "you haven't played" last: "installed that you haven't played".</summary>
     private static string ConditionsSaid(IReadOnlyList<GameFilter> filters)
     {
-        var others = filters.Where(f => f.Said != UnplayedSaid).Select(f => f.Said).ToList();
-        bool unplayed = filters.Any(f => f.Said == UnplayedSaid);
+        var others = filters.Where(f => f.Said is not (UnplayedSaid or PlayedSaid)).Select(f => f.Said).ToList();
+        string? played = filters.FirstOrDefault(f => f.Said is UnplayedSaid or PlayedSaid)?.Said;
         string said = others.Count > 0 ? EnglishText.JoinList(others) : string.Empty;
-        return !unplayed ? said : said.Length > 0 ? said + " that " + UnplayedSaid : UnplayedSaid;
+        return played == null ? said : said.Length > 0 ? said + " that " + played : played;
     }
 
     /// <summary>
     /// The conditions in a description of a game, each checked against the library rather than read by meaning: one never
-    /// played, installed, a favourite, rated E or E10+ ("for kids"), or by a developer one of its games has. Empty for none.
+    /// played, installed, a favourite, rated E or E10+ ("for kids"), from a launcher, with a store feature, or by a
+    /// developer one of its games has; each the other way round when it is said not to be so ("games not on steam", "without
+    /// co-op", "that aren't in my favorites"), as the Library's own "not" ticks. Empty for none.
     /// </summary>
     internal static IReadOnlyList<GameFilter> LibraryFilters(IAskHost host, string raw)
     {
@@ -609,44 +636,117 @@ internal static partial class AskCatalogue
         if (collection.Name != null)
         {
             cleaned = (" " + cleaned + " ").Replace(" " + collection.Clean + " collection", " collection").Trim();
-            filters.Add(new($"in your {collection.Name} collection",
-                g => g.Entry.Collections?.Any(c => string.Equals(c, collection.Name, StringComparison.OrdinalIgnoreCase)) == true,
-                ["collection:" + collection.Name], collection.Name));
+            bool Has(AskGame g) => g.Entry.Collections?.Any(c => string.Equals(c, collection.Name, StringComparison.OrdinalIgnoreCase)) == true;
+            // A collection is a tab of the Library, which has no "not".
+            filters.Add(SaidNot(cleaned.Split(' '), Array.IndexOf(cleaned.Split(' '), "collection"))
+                ? new($"not in your {collection.Name} collection", g => !Has(g), null, collection.Name)
+                : new($"in your {collection.Name} collection", Has, ["collection:" + collection.Name], collection.Name));
         }
-        string t = " " + cleaned + " ";
-        // Folded, so "haven't played" and "never played" are both "unplayed".
-        string f = " " + string.Join(' ', AskText.Fold(cleaned)) + " ";
-        if (f.Contains(" unplayed ")) filters.Add(new(UnplayedSaid, g => g.Entry.LastPlayed == null, ["status:neverplayed"]));
-        if (f.Contains(" installed ")) filters.Add(new("installed", g => g.IsInstalled));
-        if (new[] { " favorite ", " favorites ", " favourite ", " favourites " }.Any(f.Contains)) filters.Add(new("in your favorites", g => g.Entry.IsFavorite, ["status:favorite"]));
+
+        var typed = cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        // Folded, so "haven't played" and "never played" are both "unplayed"; each with the typed word it began at.
+        var folded = AskText.FoldWithSource(cleaned);
+        int[] began = new int[folded.Count];
+        for (int i = 1; i < began.Length; i++) began[i] = began[i - 1] + folded[i - 1].Source.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        var foldedWords = folded.Select(f => f.Word).ToArray();
+
+        if (Said("unplayed") is { } unplayed) Add(unplayed.Not, UnplayedSaid, PlayedSaid, g => g.Entry.LastPlayed == null, "status:neverplayed");
+        if (Said("notinstalled", "uninstalled") != null || Said("installed") is { Not: true }) filters.Add(new("not installed", g => !g.IsInstalled, ["status:notinstalled"]));
+        else if (Said("installed") != null) filters.Add(new("installed", g => g.IsInstalled));
+        if (Said("favorite", "favorites", "favourite", "favourites") is { } favorite) Add(favorite.Not, "in your favorites", "not in your favorites", g => g.Entry.IsFavorite, "status:favorite");
         // "which games have notes": the player's own notes, as the Library's Has notes filter reads them.
-        if (new[] { " notes ", " note ", " noted " }.Any(w => t.Contains(w) || f.Contains(w))) filters.Add(new("with notes", g => g.Entry.HasNotes, ["status:notes"]));
-        if (new[] { " kid ", " kids ", " child ", " children ", " family friendly " }.Any(w => f.Contains(w) || t.Contains(w)))
-            filters.Add(new("rated E or E10+", g => RatingOf(host, g)?.KidFriendly == true, ["rating:e", "rating:e10"]));
-        // A developer one of the library's games has, by name ("by fromsoftware", "something from cd projekt red").
-        var named = host.Games.SelectMany(g => DevelopersOf(host, g).Split(',', StringSplitOptions.RemoveEmptyEntries))
-            .Select(d => d.Trim()).Where(d => d.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(d => (Name: d, Clean: AskText.Clean(d))).Where(d => d.Clean.Length >= 4 && t.Contains(" " + d.Clean + " "))
-            .OrderByDescending(d => d.Clean.Length).FirstOrDefault();
-        if (named.Name != null)
-            filters.Add(new("by " + named.Name, g => DevelopersOf(host, g).Contains(named.Name, StringComparison.OrdinalIgnoreCase)));
-        // The launcher a game is from, as the Library's Launcher filter reads it.
-        foreach (var (words, platform, name) in LauncherWords)
-            if (words.Any(w => t.Contains(" " + w + " ") || f.Contains(" " + w + " ")))
-            {
-                filters.Add(new("from " + name, g => ViewModels.LibraryFilterViewModel.PlatformOf(g.Entry) == platform, ["launcher:" + platform.ToString().ToLowerInvariant()]));
-                break;
-            }
-        // A store feature, as the Library's Features read it (and "games with co-op" lists).
-        foreach (var (words, key, said) in FeatureWords)
+        if (Said("notes", "note", "noted") is { } notes) Add(notes.Not, "with notes", "without notes", g => g.Entry.HasNotes, "status:notes");
+        if (Said("kid", "kids", "child", "children", "family friendly") is { } kids) Add(kids.Not, "rated E or E10+", "not rated E or E10+", g => RatingOf(host, g)?.KidFriendly == true, "rating:e", "rating:e10");
+
+        // The launchers named, as the Library's Launcher filter reads them.
+        var launchers = LauncherWords.Select(l => (l.Platform, l.Name, Said: Said(l.Words))).Where(l => l.Said != null)
+            .Select(l => (l.Platform, l.Name, l.Said!.Value.At, l.Said.Value.Not)).OrderBy(l => l.At).ToList();
+        // A developer one of the library's games has, by name ("by fromsoftware", "something from cd projekt red"), or after "by" the start of one ("by rockstar").
+        if (DeveloperSaid() is { } by)
         {
-            if (!words.Any(w => t.Contains(" " + w + " ") || f.Contains(" " + w + " "))) continue;
+            // "rockstar games", "epic games": the launcher when a game is from it, unless "by" says who made them.
+            var same = launchers.Where(l => l.At >= by.At && l.At < by.At + by.Length).ToList();
+            bool afterBy = by.At > 0 && typed[by.At - 1] == "by";
+            if (!afterBy && same.Any(l => host.Games.Any(g => !g.Entry.IsHidden && ViewModels.LibraryFilterViewModel.PlatformOf(g.Entry) == l.Platform))) { }
+            else
+            {
+                launchers.RemoveAll(same.Contains);
+                bool Made(AskGame g) => by.Names.Any(n => DevelopersOf(host, g).Contains(n, StringComparison.OrdinalIgnoreCase));
+                string words = string.Join(' ', typed.Skip(by.At).Take(by.Length));
+                filters.Add(SaidNot(typed, by.At) ? new("not by " + by.Said, g => !Made(g), null, words) : new("by " + by.Said, Made, null, words));
+            }
+        }
+        // "steam or epic games": either. One right after "and" goes with the one before it ("not on steam and epic").
+        for (int i = 1; i < launchers.Count; i++)
+            if (typed[launchers[i].At - 1] == "and") launchers[i] = launchers[i] with { Not = launchers[i - 1].Not };
+        foreach (var group in launchers.GroupBy(l => l.Not))
+        {
+            var platforms = group.Select(l => l.Platform).ToHashSet();
+            string names = string.Join(" or ", group.Select(l => l.Name));
+            Add(group.Key, "from " + names, "not from " + names, g => ViewModels.LibraryFilterViewModel.PlatformOf(g.Entry) is { } from && platforms.Contains(from),
+                [.. group.Select(l => "launcher:" + l.Platform.ToString().ToLowerInvariant())]);
+        }
+        // A store feature, as the Library's Features read it (and "games with co-op" lists).
+        foreach (var (words, key, name) in FeatureWords)
+        {
+            if (Said(words) is not { } feature) continue;
             // "controller battery" is about the player's own controller; "controller games" and "with controller support" about games.
-            if (key == "controller" && !new[] { " game ", " games ", " support ", " with " }.Any(t.Contains)) continue;
+            if (key == "controller" && !typed.Any(w => w is "game" or "games" or "support" or "with" or "without")) continue;
             string needle = StoreFacts.Features.First(x => x.Key == key).Needle;
-            filters.Add(new("with " + said, g => PlayModesOf(host, g).Any(m => m.Contains(needle, StringComparison.OrdinalIgnoreCase)), ["feature:" + key]));
+            Add(feature.Not, "with " + name, "without " + name, g => PlayModesOf(host, g).Any(m => m.Contains(needle, StringComparison.OrdinalIgnoreCase)), "feature:" + key);
         }
         return filters;
+
+        void Add(bool not, string said, string saidNot, Func<AskGame, bool> keeps, params string[] keys) =>
+            filters.Add(not ? new(saidNot, g => !keeps(g), [.. keys.Select(k => "!" + k)]) : new(said, keeps, keys));
+
+        // Where the first of some words is said, as typed or as folded, and whether it is said not to be so; null when none is.
+        (int At, bool Not)? Said(params string[] any)
+        {
+            foreach (string[] words in any.Select(w => w.Split(' ')))
+                if (Find(typed, words) is int at || (Find(foldedWords, words) is int f && (at = began[f]) >= 0)) return (at, SaidNot(typed, at));
+            return null;
+        }
+
+        (IReadOnlyList<string> Names, string Said, int At, int Length)? DeveloperSaid()
+        {
+            var all = host.Games.SelectMany(g => DevelopersOf(host, g).Split(',', StringSplitOptions.RemoveEmptyEntries))
+                .Select(d => d.Trim()).Where(d => d.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(d => (Name: d, Words: AskText.Clean(d).Split(' ', StringSplitOptions.RemoveEmptyEntries))).Where(d => d.Words.Sum(w => w.Length + 1) > 4)
+                .OrderByDescending(d => d.Words.Sum(w => w.Length + 1)).ToList();
+            foreach (var d in all)
+                if (Find(typed, d.Words) is int at) return ([d.Name], d.Name, at, d.Words.Length);
+            int start = Array.LastIndexOf(typed, "by") + 1;
+            if (start == 0 || start == typed.Length || typed[start].Length < 4 || AskText.IsStop(typed[start])) return null;
+            var began = all.Where(d => d.Words[0] == typed[start]).ToList();
+            if (began.Count == 0) return null;
+            int length = began.Max(d => d.Words.Zip(typed.Skip(start)).TakeWhile(x => x.First == x.Second).Count());
+            began.RemoveAll(d => !d.Words.Take(length).SequenceEqual(typed.Skip(start).Take(length)));
+            string said = began.Count == 1 ? began[0].Name : string.Join(' ', began[0].Name.Split(' ').Take(length));
+            return ([.. began.Select(d => d.Name)], said, start, length);
+        }
+    }
+
+    /// <summary>Where some words stand in a row among others; null when they don't.</summary>
+    private static int? Find(string[] all, string[] words)
+    {
+        for (int i = 0; i + words.Length <= all.Length; i++)
+            if (all.AsSpan(i, words.Length).SequenceEqual(words)) return i;
+        return null;
+    }
+
+    /// <summary>Whether what begins at a word is said not to be so: "not on steam", "without co-op", and either of "not on steam or epic".</summary>
+    private static bool SaidNot(string[] typed, int at)
+    {
+        bool either = false;
+        for (int i = at - 1; i >= 0; i--)
+        {
+            string w = typed[i];
+            if (w is "without" or "non" or "except" or "excluding" or "nor" || AskText.Negates(w)) return true;
+            if (w == "or") either = true;
+            else if (!BeforeACondition.Contains(w) && !(either && FilterAndFillerWords.Contains(w))) return false;
+        }
+        return false;
     }
 
     /// <summary>
@@ -658,6 +758,8 @@ internal static partial class AskCatalogue
     internal static AskItem? GamesMeeting(IAskHost host, string raw, IReadOnlyList<GameFilter> filters)
     {
         if (filters.Count == 0 || !DescribesAGame(raw) || NamesAGameCommand(raw)) return null;
+        // "games not installed" on its own is library.hidden's line already.
+        if (filters is [{ FilterKeys: ["status:notinstalled"] }]) return null;
         var list = host.Games.Where(g => !g.Entry.IsHidden && filters.All(f => f.Keeps(g)))
             .OrderByDescending(g => g.Entry.LastPlayed ?? DateTime.MinValue).ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         if (list.Count == 0) return NoGamesMeet(host, raw, filters);
@@ -668,7 +770,7 @@ internal static partial class AskCatalogue
             r = filters.All(f => f.FilterKeys != null) ? r.ShowInLibrary(host, filters.SelectMany(f => f.FilterKeys!).ToList()) : r.Open(GoTo(host, "page.Library"));
             foreach (var g in list.Take(12)) r.GameRow(g, () => host.OpenDetails(g), g.Entry.LastPlayed is DateTime d ? "last played " + d.ToLocalTime().ToString("MMM yyyy", CultureInfo.CurrentCulture) : "never played");
             r.More(list.Count, 12);
-            if (filters.Any(f => f.FilterKeys?.Any(k => k.StartsWith("feature:", StringComparison.Ordinal) || k.StartsWith("rating:", StringComparison.Ordinal)) == true))
+            if (filters.Any(f => f.FilterKeys?.Any(k => k.TrimStart('!').StartsWith("feature:", StringComparison.Ordinal) || k.TrimStart('!').StartsWith("rating:", StringComparison.Ordinal)) == true))
                 r.Line("Features and ratings come from the store listings: only games with one are known.", AskTone.Muted);
             return r;
         }, string.Empty, null, GlyphGame);
@@ -706,8 +808,6 @@ internal static partial class AskCatalogue
     internal static bool DescribesBeyondFilters(string raw, IReadOnlyList<GameFilter> filters)
     {
         string t = AskText.Clean(raw);
-        foreach (var by in filters.Where(f => f.Said.StartsWith("by ", StringComparison.Ordinal)))
-            t = (" " + t + " ").Replace(" " + AskText.Clean(by.Said[3..]) + " ", " ");
         foreach (var named in filters.Where(f => f.Named != null))
             t = (" " + t + " ").Replace(" " + AskText.Clean(named.Named) + " ", " ");
         // A word counts as typed or as folded ("never played" is "unplayed"), whichever says it is a filter or filler. A
@@ -790,7 +890,7 @@ internal static partial class AskCatalogue
     internal static AskItem? ActivityThatFits(IAskHost host, string raw, IReadOnlyList<(string EntryId, double Similarity)> nearest)
     {
         if (!AsksAboutThePast(raw)) return null;
-        var byId = host.Activity.ToDictionary(e => e.Id);
+        var byId = host.Activity.DistinctBy(e => e.Id).ToDictionary(e => e.Id);
         var rows = nearest.Where(n => byId.ContainsKey(n.EntryId)).Select(n => byId[n.EntryId]).OrderByDescending(e => e.TimeUtc).ToList();
         if (rows.Count == 0) return null;
         string title = $"Activity that fits “{raw.Trim()}”";
@@ -827,10 +927,12 @@ internal static partial class AskCatalogue
         return NamesWhole(text, game.Name);
     }
 
-    private static IEnumerable<AskItem> ActivityAnswer(AskParse p, bool problems)
+    /// <summary>What changed or went wrong, for a game when one is named (a line for each when the name fits more than one), else at all.</summary>
+    private static IEnumerable<AskItem> ActivityAnswer(AskParse p, bool problems) =>
+        GamesOf(p).Count > 0 ? ForEachGame(p, g => ActivityLine(p, g, problems)) : p.Leftover.Count > 0 ? [] : [ActivityLine(p, null, problems)];
+
+    private static AskItem ActivityLine(AskParse p, AskGame? game, bool problems)
     {
-        var game = GamesOf(p).Count == 1 ? GamesOf(p)[0] : null;
-        if (game == null && p.Leftover.Count > 0) yield break;
         var now = p.Host.NowLocal;
         var period = p.Period ?? (problems ? new AskPeriod(now.AddDays(-7), now.AddMinutes(1), "the last 7 days") : new AskPeriod(now.AddDays(-1), now.AddMinutes(1), "the last 24 hours"));
         var rows = p.Host.Activity.Where(e => period.Contains(e.TimeUtc.ToLocalTime())
@@ -841,7 +943,7 @@ internal static partial class AskCatalogue
         string title = rows.Count == 0
             ? $"No {what}s {(game != null ? "for " + game.Name + " " : string.Empty)}{PeriodWords(period)}"
             : $"{EnglishText.Count(rows.Count, what)} {(game != null ? "for " + game.Name + " " : string.Empty)}{PeriodWords(period)}";
-        yield return Answer($"activity.{what}|{game?.Named.Id}|{period.Label}", title, "Activity & History", () =>
+        return Answer($"activity.{what}|{game?.Named.Id}|{period.Label}", title, "Activity & History", () =>
         {
             var r = AskReply.FromRecords("Activity & History", title).Open(GoTo(p.Host, problems ? "tab.activity.problems" : "page.Activity"));
             foreach (var e in rows.Take(6))
@@ -853,7 +955,7 @@ internal static partial class AskCatalogue
             r.More(rows.Count, 6);
             if (game != null) r.Subject = game;
             return r;
-        }, problems ? "problems" : "what changed", game, GlyphHistory);
+        }, $"{(problems ? "problems" : "what changed")} {(game != null ? $"for {game.Name} " : string.Empty)}{PeriodPhrase(period)}", game, GlyphHistory);
     }
 
     private static AskReply NormalReply(AskParse p)
@@ -865,7 +967,7 @@ internal static partial class AskCatalogue
             var r = (running.Count == 1 ? AskReply.Game(running[0].Name, titleNow, AskTone.Warn).Open(() => p.Host.OpenDetails(running[0])) : AskReply.Smart(titleNow, AskTone.Warn))
                 .Line("Its settings stay in place while it runs, and are put back when it exits.");
             var g = running[0];
-            r.Button("Put Back Now", () => { Exec(g.Command("PutBackSettingsCommand")); return AskReply.Status(g.Name + "'s settings are put back"); });
+            r.Button("Put Back Now", () => PressRunning(p.Host, g, "game.putback", $"Put back {g.Name}'s settings now"));
             r.Button("What It Changed", () => AskPreview.For(p.Host, g));
             return r;
         }
@@ -916,9 +1018,12 @@ internal static partial class AskCatalogue
         // Words that are also commands ("hdr on doom") stay commands: a fact is asked, not told.
         if (fact is "hdr" or "dlss" or "controller" && !p.Question && !p.Words.Contains("support") && !p.Words.Contains("supports") && !p.Words.Contains("does") && !p.Words.Contains("have")) yield break;
         if (fact == "run" && !p.Words.Contains("can")) yield break;
-        foreach (var item in ForEachGame(p, g => Answer($"facts|{fact}|{g.Named.Id}", FactTitle(p.Host, g, fact), "Game details", () => FactReply(p.Host, g, fact), $"does {g.Name} support {FactName(fact)}", g)))
-            yield return item;
+        foreach (var item in ForEachGame(p, g => FactItem(p.Host, g, fact))) yield return item;
     }
+
+    /// <summary>One fact about a game, as its Game Details have it.</summary>
+    internal static AskItem FactItem(IAskHost host, AskGame g, string fact) => Answer($"facts|{fact}|{g.Named.Id}", FactTitle(host, g, fact), "Game details", () => FactReply(host, g, fact),
+        fact is "requirements" or "run" ? $"can my pc run {g.Name}" : $"does {g.Name} support {FactName(fact)}", g);
 
     private static string FactName(string fact) => fact switch
     {

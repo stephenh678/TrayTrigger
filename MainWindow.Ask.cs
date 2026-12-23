@@ -532,8 +532,10 @@ public partial class MainWindow
                 Entry = card.Game,
                 Card = card,
                 Command = name => card.GetType().GetProperty(name)?.GetValue(card) as ICommand,
-                IsRunning = card.IsPlaying,
-                IsSuspended = card.IsSuspended,
+                // Read each time: a game started or suspended since the list was taken says so.
+                RunningNow = () => card.IsPlaying,
+                SuspendedNow = () => card.IsSuspended,
+                Settled = () => Outcome(card),
                 IsInstalled = !card.IsNotInstalled,
             }).ToList();
             _tools = _vm.IsToolsEnabled
@@ -611,6 +613,36 @@ public partial class MainWindow
         {
             window.RememberAskSubject(tool);
             Later(() => _vm.Tools.Launch((ToolCardViewModel)tool.Card!));
+        }
+
+        /// <summary>What the command just pressed on a running game comes to; null when none was pressed.</summary>
+        private static System.Threading.Tasks.Task<AskOutcome>? Outcome(GameCardViewModel card)
+        {
+            if (card.SessionCommandSettled is not { } settled) return null;
+            card.SessionCommandSettled = null;
+            return Read();
+
+            async System.Threading.Tasks.Task<AskOutcome> Read()
+            {
+                var (done, message) = await settled;
+                return new AskOutcome(done, message);
+            }
+        }
+
+        // Smart Search's card has asked already, so neither goes through the Library's own dialog, which would ask again.
+        public bool ForceClose(AskGame game)
+        {
+            var card = CardOf(game);
+            if (!card.IsPlaying) return false;
+            _vm.Library.ForceCloseConfirmed(card);
+            return true;
+        }
+
+        public bool RemoveGame(AskGame game)
+        {
+            if (!_vm.Library.RemoveConfirmed(CardOf(game))) return false;
+            _games = _games.Where(g => g.Card != game.Card).ToList();
+            return true;
         }
 
         public void SaveGame(AskGame game)

@@ -306,6 +306,8 @@ public class WordingGuardTests
     private static readonly string[] LogOnlyText =
     [
         "Services/ShellOpen.cs", "Services/DlssProbeService.cs", "Services/BattleNetScannerService.cs", "Services/NvApi.cs",
+        // The words people type into Smart Search, read and never shown.
+        "Services/Ask/AskText.cs",
     ];
 
     /// <summary>

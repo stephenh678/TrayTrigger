@@ -2434,6 +2434,8 @@ public partial class App
                 bool withModel = texts.Remove("+model");
                 bool checkKeys = texts.Remove("+keys");
                 bool checkShows = texts.Remove("+show");
+                // "+lines": only the .txt, for a long list of questions (docs/ask/real-questions.txt).
+                bool linesOnly = texts.Remove("+lines");
                 // "+game": one game selected in the Library, so the panel shows its "this game" chip.
                 if (texts.Remove("+game") && _mainViewModel.Games.Count > 0) _mainViewModel.Games[0].IsSelected = true;
                 _mainWindow.AskModelsOffForCapture = !withModel;
@@ -2479,6 +2481,7 @@ public partial class App
                     var lines = _mainWindow.DescribeAsk(text);
                     report.AppendLine($"[{text}] {timer.ElapsedMilliseconds} ms");
                     foreach (string line in lines) report.AppendLine("  " + line);
+                    if (linesOnly) continue;
                     _mainWindow.AskPanel.SetQuery(text);
                     if (enter && _mainWindow.AskTopIsSafe(text))
                     {

@@ -37,7 +37,7 @@ internal sealed class FakeAskHost : IAskHost
 
     public FakeAskHost(string? runningId = null)
     {
-        _runningId = runningId;
+        if (runningId != null) Running.Add(runningId);
         foreach (var (id, name, store) in new[]
         {
             ("w3", "The Witcher 3: Wild Hunt", "steam"), ("rdr2", "Red Dead Redemption 2", "steam"), ("doom", "DOOM: The Dark Ages", "steam"),
@@ -98,7 +98,13 @@ internal sealed class FakeAskHost : IAskHost
             PlaceList.Add(new AskPlace("card." + card, card, string.Empty, "System › Hardware Specs", () => Done.Add("go " + card)));
     }
 
-    private readonly string? _runningId;
+    /// <summary>The games running and suspended now, by id.</summary>
+    public HashSet<string> Running { get; } = [];
+    public HashSet<string> Suspended { get; } = [];
+    /// <summary>How suspending or closing a game comes out, when a test has it finish later; null: at once, and done.</summary>
+    public AskOutcome? SettledAs { get; set; }
+    /// <summary>Whether a game can be removed or force closed.</summary>
+    public bool CanRemove { get; set; } = true;
 
     public AskGame AddGame(string id, string name, bool steam, DateTime? lastPlayed = null)
     {
@@ -106,7 +112,9 @@ internal sealed class FakeAskHost : IAskHost
         AskGame game = null!;
         game = new AskGame
         {
-            Named = new AskNamed(id, name, lastPlayed), Entry = entry, IsRunning = id == _runningId,
+            Named = new AskNamed(id, name, lastPlayed), Entry = entry,
+            RunningNow = () => Running.Contains(id), SuspendedNow = () => Suspended.Contains(id),
+            Settled = () => SettledAs is { } outcome ? System.Threading.Tasks.Task.FromResult(outcome) : null,
             Command = cmd => new FakeCommand(p =>
             {
                 Done.Add($"{cmd}:{id}" + (p != null ? ":" + p : string.Empty));
@@ -117,6 +125,8 @@ internal sealed class FakeAskHost : IAskHost
                     case "SetProfileCommand": entry.PerformanceProfile = (PerformanceProfileMode)p!; break;
                     case "SetCpuAffinityCommand": entry.CpuAffinity = (CpuAffinityMode)p!; break;
                     case "ToggleRunAsAdminCommand": entry.RunAsAdmin = !entry.RunAsAdmin; break;
+                    case "ToggleCloseLauncherCommand": entry.CloseLauncherOnExit = !entry.CloseLauncherOnExit; break;
+                    case "ToggleSuspendCommand" when SettledAs is not { Done: false }: if (!Suspended.Remove(id)) Suspended.Add(id); break;
                 }
             }),
         };
@@ -141,6 +151,8 @@ internal sealed class FakeAskHost : IAskHost
     public IReadOnlyList<AskItem> Find(string text) => FindLines(text);
     public void Play(AskGame game, bool withoutChanges) => Done.Add((withoutChanges ? "playclean:" : "play:") + game.Named.Id);
     public void OpenDetails(AskGame game, string? tab = null) => Done.Add($"details:{game.Named.Id}:{tab}");
+    public bool RemoveGame(AskGame game) { if (CanRemove) Done.Add("removed:" + game.Named.Id); return CanRemove; }
+    public bool ForceClose(AskGame game) { if (CanRemove) Done.Add("forceclosed:" + game.Named.Id); return CanRemove; }
     public void EditGame(AskGame game, string? section = null) => Done.Add($"edit:{game.Named.Id}:{section}");
     public void EditTool(AskTool tool) => Done.Add("edittool:" + tool.Named.Id);
     public void LaunchTool(AskTool tool) => Done.Add("tool:" + tool.Named.Id);

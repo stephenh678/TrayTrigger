@@ -43,8 +43,8 @@ internal sealed class AskParse
     public required string Text { get; init; }
     public required IReadOnlyList<string> Words { get; init; }
     public bool Question { get; init; }
-    /// <summary>The words ask rather than tell ("is hags on", "should I…"): an on or off describes, nothing is set.</summary>
-    public bool Asking { get; init; }
+    /// <summary>The words ask rather than tell ("is hags on", "should I…"), or say not to: an on or off describes, nothing is set.</summary>
+    public bool Asking { get; set; }
     public bool Partial { get; init; }
     public bool? On { get; set; }
     public string? Value { get; set; }
@@ -129,10 +129,12 @@ internal sealed class AskEngine
     /// <summary>Every result line for the text, in the order shown. The first is what Enter runs.</summary>
     public List<AskItem> Ask(string? text, bool includeFind = true)
     {
-        string raw = AskText.Plain(text ?? string.Empty);
+        text ??= string.Empty;
+        string raw = Said(text);
         var items = new List<AskItem>();
         string cleaned = AskText.Clean(raw);
         if (cleaned.Length == 0) return items;
+        bool asks = Asks(raw, cleaned);
 
         _askedForThisGame = false;
         var ask = Match(raw, cleaned).ToList();
@@ -151,16 +153,19 @@ internal sealed class AskEngine
 
         // Learned wording: the user picked a line for exactly these words. A line that runs straight away needs two
         // picks to run on Enter; after one it comes first, offered.
-        if (Learned(cleaned) is { } learned)
-            ask.InsertRange(0, Rebuild(learned, 1.0).Select(i => learned.Picks < 2 && i.Tier == AskTier.Do ? i.Guessed(picked: true) : i));
+        var learned = Learned(cleaned) ?? Learned(AskText.Clean(text));
+        List<AskItem> taught = learned == null ? [] : Rebuild(learned, 1.0);
+        if (taught.Count > 0)
+            ask.InsertRange(0, taught.Select(i => learned!.Picks < 2 && i.Tier == AskTier.Do ? i.Guessed(picked: true) : i));
 
         // A taught wording with another game in it: the taught line, for this game, offered.
         else if (Best() < Confident && TaughtForAnotherGame(cleaned) is { } forGame)
             foreach (var item in Rebuild(new AskLearned(forGame, string.Empty), 0.78).Take(1))
                 ask.Add(item.Guessed(from: "like words you taught Smart Search"));
 
-        // "a and b": two commands, when each half is understood and the whole isn't (Ori and the Blind Forest stays one game).
-        if (Best() < Confident && ChainOf(raw) is { } chain) ask.Insert(0, chain);
+        // "a and b": two commands, when each half is understood and the best line leaves words unread: "hdr on for doom and
+        // play it" is understood well enough as its first half alone (Ori and the Blind Forest stays one game).
+        if ((Best() < Confident || ask.MaxBy(i => i.Score)!.Unread.Count > 0) && ChainOf(text) is { } chain) ask.Insert(0, chain);
 
         // A question written ahead of time for one of Ask's own wordings ("how much did i game this week" for "stats this
         // week"): asked as that wording. An answer or a page comes as it is; a change is only offered, as the model's are.
@@ -168,7 +173,7 @@ internal sealed class AskEngine
 
         // Words that mean the same as a wording the user taught ("launch rdr2" after picking a line for "fire up rdr2"):
         // the taught line, offered; it runs only once picked for these words too.
-        if (Best() < Confident && NearestLearned != null && Learned(cleaned) == null)
+        if (Best() < Confident && NearestLearned != null && taught.Count == 0)
             foreach (var (phrase, similarity) in NearestLearned(cleaned))
                 foreach (var item in Rebuild(new AskLearned(phrase, string.Empty), 0.7 + 0.05 * Math.Min(1, similarity)).Take(1))
                     ask.Add(item.Guessed(from: "close to words you taught Smart Search"));
@@ -205,7 +210,8 @@ internal sealed class AskEngine
         // A question Help answers ("what is hags"), in Help's own words; or Help when nothing else fits.
         ask.AddRange(AskCatalogue.HelpItems(_host, raw, ask.ToList(), NearestHelp));
 
-        Rank(ask, AskText.Asks(raw), AskCatalogue.IsHelpQuestion(raw));
+        HoldBack(ask, asks, cleaned, raw);
+        Rank(ask, asks, AskCatalogue.IsHelpQuestion(raw));
         var find = includeFind ? _host.Find(raw) : [];
         var askLines = ask.Where(i => i.Score >= Floor).GroupBy(i => i.Key).Select(g => g.First()).Take(MaxAskLines).ToList();
         // The window's search finds pages by any piece of text ("tt" is in "settings"), so a card it finds comes after
@@ -222,6 +228,51 @@ internal sealed class AskEngine
         if (askFirst) { items.AddRange(askLines); items.AddRange(find); }
         else { items.AddRange(find); items.AddRange(askLines); }
         return items;
+    }
+
+    /// <summary>
+    /// A line that would change something on one Enter is offered instead (under "Did you mean", with a yes to give) unless
+    /// the words clearly tell TrayTrigger to do that and nothing else: when they ask, when they only half fit it, and when
+    /// they have a second thing to do that it leaves out. "and doom?" is a command by its nature.
+    /// </summary>
+    private void HoldBack(List<AskItem> items, bool asks, string cleaned, string text)
+    {
+        bool? joined = null;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            if (item.Tier != AskTier.Do || item.FollowUp || item.ChangesNothing) continue;
+            string? why = asks ? AskItemExtensions.Asked
+                : item.Score < Confident ? "close to what you typed"
+                : item.Unread.Count > 0 && ((joined ??= Joined(cleaned, text)) || item.Unread.Any(AskCatalogue.ActionWords.Contains)) ? AskItemExtensions.Part
+                : null;
+            if (why != null) items[i] = item.Guessed(from: why);
+        }
+    }
+
+    /// <summary>Whether the words join two things: a comma, "and" or "then" outside a game's name.</summary>
+    private bool Joined(string cleaned, string text)
+    {
+        if (text.Contains(',')) return true;
+        var typed = cleaned.Split(' ');
+        var own = NameWordsIn(typed, partial: true);
+        return typed.Where((w, i) => own[i] == 0 && w is "and" or "then").Any();
+    }
+
+    /// <summary>What was typed, said plainly (<see cref="AskText.Plain"/>); a game's name that starts like politeness or a "don't" stays as it is ("Don't Open the Doors").</summary>
+    private string Said(string text)
+    {
+        string plain = AskText.Plain(text);
+        return plain != text && StartsWithName(AskText.Clean(text)) ? text : plain;
+    }
+
+    /// <summary>Whether the words ask (<see cref="AskText.Asks"/>): not when a game's own name starts them ("What Remains of Edith Finch").</summary>
+    private bool Asks(string raw, string cleaned) => AskText.EndsWithQuestion(raw) || (AskText.Asks(raw) && !StartsWithName(cleaned));
+
+    private bool StartsWithName(string cleaned)
+    {
+        var tokens = AskText.FoldWithSource(cleaned);
+        return tokens.Count > 0 && NameWordsIn(tokens.Select(t => t.Source).ToList(), partial: true)[0] > 0;
     }
 
     /// <summary>How sure Ask must be for its lines to come before what the window's search finds on the pages.</summary>
@@ -263,7 +314,11 @@ internal sealed class AskEngine
     /// <summary>The text names a game or tool and nothing else, so Search's game line stays first.</summary>
     private bool IsJustAName(string cleaned)
     {
-        var words = AskText.Fold(cleaned).Where(w => !AskText.IsStop(w)).ToList();
+        // A name with a word in it that a command has too ("last epoch", "star wars") is still just the name.
+        var tokens = AskText.FoldWithSource(cleaned);
+        var own = NameWordsIn(tokens.Select(t => t.Source).ToList(), partial: true);
+        if (own.Any(o => o > 0) && tokens.Where((t, i) => own[i] == 0).All(t => AskText.IsStop(t.Word))) return true;
+        var words = tokens.Select(t => t.Word).Where(w => !AskText.IsStop(w)).ToList();
         if (words.Count == 0) return false;
         var names = AskNames.Match(cleaned.Split(' '), _host.Games.Select(g => g.Named), partial: true);
         return names.Count > 0 && names[0].Score >= AskNames.AllWords && !_commands.Any(c => c.Words.Intersect(words).Any() && c.Game == AskNeed.None);
@@ -273,10 +328,12 @@ internal sealed class AskEngine
     internal IEnumerable<AskItem> Match(string raw, string cleaned)
     {
         bool partial = !raw.EndsWith(' ') && !AskText.EndsWithQuestion(raw);
-        bool question = AskText.EndsWithQuestion(raw), asking = AskText.Asks(raw);
+        bool question = AskText.EndsWithQuestion(raw), asking = Asks(raw, cleaned);
         var tokens = AskText.FoldWithSource(cleaned);
-        var folded = tokens.Select(t => t.Word).ToList();
         var typed = tokens.Select(t => t.Source).ToList();
+        // A game's own words are the name's, whatever a command would read them as: blank here, they are read from typed.
+        var own = NameWordsIn(typed, partial);
+        var folded = tokens.Select((t, i) => own[i] > 0 ? string.Empty : t.Word).ToList();
         var cache = new Dictionary<string, List<AskNameMatch>>(StringComparer.Ordinal);
         var results = new List<AskItem>();
         foreach (var command in _commands)
@@ -293,7 +350,9 @@ internal sealed class AskEngine
             foreach (var item in built)
             {
                 if (item.Score == 0) item.Score = parse.Score;
-                results.Add(item);
+                item.Unread = parse.Leftover;
+                // Asked, or told not to: what would change something is offered, never done.
+                results.Add(parse.Asking && item is { Tier: AskTier.Do, FollowUp: false, ChangesNothing: false } ? item.Guessed(from: AskItemExtensions.Asked) : item);
             }
         }
         return results;
@@ -329,6 +388,8 @@ internal sealed class AskEngine
             if (used[i]) continue;
             string w = folded[i];
             if (stateAt >= 0 && i == 0 && w is "on" or "off") { used[i] = true; continue; }
+            // "turn on Disable Mouse Acceleration": the state first, then the setting's own Disable.
+            if (command.OnOff && stateAt < 0 && i == 1 && n > 2 && folded[0] is "on" or "off" && typed[1] is "enable" or "disable") { used[i] = true; continue; }
             if (command.OnOff && parse.On == null && w is "on" or "off" && (stateAt < 0 || i == stateAt))
             {
                 // Asked ("is hags on"), the word is understood but sets nothing: the line says how it is.
@@ -345,7 +406,7 @@ internal sealed class AskEngine
             }
         }
 
-        if (command.Period && AskDates.Find(WithoutGameNames(folded, typed), _host.NowLocal) is { } period)
+        if (command.Period && AskDates.Find(folded, _host.NowLocal) is { } period)
         {
             parse.Period = period.Period;
             foreach (int i in period.Used) used[i] = true;
@@ -376,7 +437,7 @@ internal sealed class AskEngine
 
         if (command.Game != AskNeed.None && parse.Games.Count == 0 && (contextWord || command.Game == AskNeed.Required))
         {
-            var context = ContextGame(contextWord);
+            var context = Context.GameNow(_host, contextWord);
             if (context != null) { parse.Games = [context]; parse.GameFromContext = true; }
         }
         if (command.Game == AskNeed.Required && parse.Games.Count == 0)
@@ -392,47 +453,76 @@ internal sealed class AskEngine
         int content = 0, explained = 0;
         for (int i = 0; i < n; i++)
         {
-            if (AskText.IsStop(folded[i]) && !used[i]) continue;
+            string w = folded[i].Length > 0 ? folded[i] : typed[i];
+            if (AskText.IsStop(w) && !used[i]) continue;
             content++;
             if (used[i]) explained++;
-            else parse.Leftover.Add(folded[i]);
+            else parse.Leftover.Add(w);
         }
         if (content == 0) return null;
+        // "do not", "isn't", or an "off" the command has no use for: what follows is said not to be so, so nothing is set by it.
+        if (parse.Leftover.Any(AskText.Negates) || (!command.OnOff && parse.Leftover.Contains("off")))
+        {
+            parse.Asking = true;
+            parse.On = null;
+            parse.Value = null;
+        }
         double share = (double)explained / content;
         double cover = Math.Min(1.0, hits / (double)Math.Max(1, Math.Min(command.MinHits + 1, command.Words.Length)));
         parse.Score = 0.78 * share + 0.22 * cover + command.Bias;
         return parse;
     }
 
-    /// <summary>The game "this" means: the context's, or, a carried subject that is still fresh.</summary>
-    private AskGame? ContextGame(bool asked)
+    /// <summary>
+    /// The words that are a game's own name, each with the number of the name it is in (0: none): in order from the name's
+    /// start, two or more that mean something, or the whole of a name of two words or more. No command reads them as
+    /// anything else, so "star wars" isn't a favorite, "max payne 3" no Aggressive profile, "how long devil may cry 5" has no
+    /// month in it and "sun haven" no Sunday. A word on its own ("doom", "control") is left to each command.
+    /// </summary>
+    private int[] NameWordsIn(IReadOnlyList<string> typed, bool partial)
     {
-        if (asked && Context.CarriedIsFresh(DateTime.UtcNow) && Context.Carried is AskGame carried) return carried;
-        return Context.ThisGame;
+        var own = new int[typed.Count];
+        var words = typed.Select(t => t.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(AskText.RomanToArabic).ToArray()).ToArray();
+        int found = 0;
+        for (int at = 0; at < typed.Count; at++)
+        {
+            if (words[at].Length == 0) continue;
+            int end = at;
+            foreach (var game in _host.Games)
+            {
+                end = Math.Max(end, NameEnd(words, at, game.Named.Words, partial));
+                if (game.Named.Marked) end = Math.Max(end, NameEnd(words, at, game.Named.Unmarked, partial));
+            }
+            if (end == at) continue;
+            found++;
+            for (int i = at; i < end; i++) own[i] = found;
+            at = end - 1;
+        }
+        return own;
     }
 
-    /// <summary>
-    /// The words with any game named in full (two words or more) blanked, kept in place: "how long devil may cry 5" has
-    /// no month in it, and "sun haven" no Sunday.
-    /// </summary>
-    private List<string> WithoutGameNames(List<string> folded, List<string> typed)
+    /// <summary>Where the name that starts at a word ends (the word after it), or the same place when it doesn't start there.</summary>
+    private static int NameEnd(string[][] words, int at, string[] name, bool partial)
     {
-        List<string>? blanked = null;
-        var words = typed.Select(t => t.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { Length: 1 } one ? AskText.RomanToArabic(one[0]) : null).ToList();
-        foreach (var game in _host.Games)
+        if (name.Length < 2) return at;
+        int from = name.Length > 2 && name[0] is "the" or "a" or "an" && words[at][0] != name[0] ? 1 : 0;
+        int next = from, meaning = 0, i = at, end = at;
+        bool phrase = false, single = false;
+        for (; i < words.Length && next < name.Length; i++)
         {
-            var name = AskText.NameWords(game.Name);
-            if (name.Length < 2) continue;
-            for (int i = 0; i + name.Length <= words.Count; i++)
-            {
-                int k = 0;
-                while (k < name.Length && words[i + k] == name[k]) k++;
-                if (k < name.Length) continue;
-                blanked ??= [.. folded];
-                for (k = 0; k < name.Length; k++) blanked[i + k] = string.Empty;
-            }
+            var typed = words[i];
+            if (typed.Length == 0) continue; // the rest of a phrase that was folded into several words
+            bool typing = partial && i == words.Length - 1 && typed.Length == 1 && typed[0].Length >= 2;
+            if (typed.Length > name.Length - next || typed.Where((w, k) => name[next + k] != w && !(typing && name[next + k].StartsWith(w, StringComparison.Ordinal))).Any()) break;
+            next += typed.Length;
+            phrase |= typed.Length > 1;
+            single |= typed.Length == 1;
+            // The span ends at its last word that means something ("last of us" in "last of us for"), unless the name does.
+            if (typed.Any(w => !AskText.IsStop(w))) { meaning += typed.Count(w => !AskText.IsStop(w)); end = i + 1; }
         }
-        return blanked ?? folded;
+        // The whole name; one read as a phrase and nothing more ("Last Year") is left to the phrase.
+        if (next == name.Length && single && (from == 0 || !phrase)) return i;
+        return meaning >= 2 && !phrase ? end : at;
     }
 
     /// <summary>
@@ -492,9 +582,9 @@ internal sealed class AskEngine
             if (typing && w.Length >= 2 && w is not "on" and not "off" and not "game" && k.StartsWith(w, StringComparison.Ordinal)) return true;
             // A shortened word ("favor" for favorite), but not one word of a joined pair ("close" is not "closelauncher").
             // A slip of one letter, but not in the first ("touch" is its own word, not "couch"), nor in a word another command
-            // has ("drives" is not a slip of "driver"), but for one more "s".
+            // has ("drives" is not a slip of "driver", nor "clear" of "clean"), but for one more "s".
             if (w.Length >= 5 && k.Length >= 5 && ((k.StartsWith(w, StringComparison.Ordinal) && w.Length * 5 >= k.Length * 3)
-                || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1 && (w == k + "s" || !CommandWords.Contains(w))))) return true;
+                || (w[0] == k[0] && AskText.Distance(w, k, 1) <= 1 && (w == k + "s" || !(CommandWords.Contains(w) || AskCatalogue.DoingWords.Contains(w)))))) return true;
         }
         return false;
     }
@@ -579,7 +669,11 @@ internal sealed class AskEngine
     {
         var lines = Match(learned.Phrase, AskText.Clean(learned.Phrase)).OrderByDescending(i => i.Score).ToList();
         var pick = learned.Key.Length > 0 ? lines.Where(i => i.Key == learned.Key).ToList() : lines.Take(1).ToList();
-        foreach (var item in pick) item.Score = score;
+        foreach (var item in pick)
+        {
+            item.Score = score;
+            item.Unread = []; // the phrase is the whole of what is meant
+        }
         return pick;
     }
 
@@ -592,8 +686,9 @@ internal sealed class AskEngine
         // The pick itself is counted by the panel, as every pick is; this only learns the wording.
         var settings = _host.Settings;
         if (!settings.AskLearning || chosen.Phrase.Length == 0 || (chosen.Tier == AskTier.Confirm && !chosen.Offered) || chosen.Tier == AskTier.Open) return false;
-        string cleaned = AskText.Clean(typed);
-        if (cleaned.Length == 0 || cleaned == AskText.Clean(chosen.Phrase)) return false;
+        // As Ask reads them, so "please fire up rdr2" is found again; and only a phrase that brings this line back.
+        string cleaned = AskText.Clean(Said(typed));
+        if (cleaned.Length == 0 || cleaned == AskText.Clean(chosen.Phrase) || Rebuild(new AskLearned(chosen.Phrase, chosen.Key), 1).Count == 0) return false;
         // The same line again counts up; another line starts over.
         int picks = settings.AskLearnedPhrases.FirstOrDefault(l => l.Text == cleaned && l.Key == chosen.Key) is { } before ? Math.Max(1, before.Picks) + 1 : 1;
         settings.AskLearnedPhrases.RemoveAll(l => l.Text == cleaned);
@@ -605,32 +700,64 @@ internal sealed class AskEngine
     /// <summary>Forgets a learned phrase when its line was undone straight away.</summary>
     internal void Unlearn(string typed)
     {
-        string cleaned = AskText.Clean(typed);
-        _host.Settings.AskLearnedPhrases.RemoveAll(l => l.Text == cleaned);
+        string cleaned = AskText.Clean(Said(typed)), asTyped = AskText.Clean(typed);
+        _host.Settings.AskLearnedPhrases.RemoveAll(l => l.Text == cleaned || l.Text == asTyped);
     }
 
     // --- chains, undo, follow-ups ---
 
-    /// <summary>"hdr on for doom and play it": the halves, each understood, as one line that runs both in order.</summary>
-    private AskItem? ChainOf(string raw)
+    /// <summary>The text cut at each comma, "and" and "then" that isn't inside a game's name.</summary>
+    private List<string> PartsOf(string text)
     {
-        string[] parts = System.Text.RegularExpressions.Regex.Split(raw, @"\s*(?:,|\bthen\b|\band then\b|\band\b)\s*", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-            .Where(p => p.Trim().Length > 0).ToArray();
-        if (parts.Length < 2 || parts.Length > 4) return null;
-        var steps = new List<AskItem>();
-        object? subject = null;
-        foreach (string part in parts)
+        var pieces = System.Text.RegularExpressions.Regex.Matches(text, @",|[^\s,]+").ToList();
+        // Each piece's words as names are matched on; a comma has none, and is inside a name when the words either side are the same name's.
+        var words = pieces.Select(p => AskText.Clean(p.Value).Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToList();
+        var own = NameWordsIn(words.SelectMany(w => w).ToList(), partial: false);
+        var name = new int[pieces.Count];
+        for (int i = 0, w = 0; i < pieces.Count; w += words[i].Length, i++) name[i] = words[i].Length == 0 ? 0 : own[w];
+        bool Joins(int i) => pieces[i].Value == ","
+            ? i == 0 || i == pieces.Count - 1 || name[i - 1] == 0 || name[i - 1] != name[i + 1]
+            : name[i] == 0 && pieces[i].Value.ToLowerInvariant() is "and" or "then";
+        var parts = new List<string>();
+        int from = -1;
+        for (int i = 0; i <= pieces.Count; i++)
         {
-            var saved = Context.ThisGame;
-            if (subject is AskGame g) Context.ThisGame = g;
-            var best = Match(part + " ", AskText.Clean(part)).OrderByDescending(i => i.Score).FirstOrDefault();
-            Context.ThisGame = saved;
-            // Each half a change, an action or a place: an answer or a problem in one half ("run afterburner and discord with my game")
-            // means the words are a question, not two things to do.
-            if (best == null || best.Score < Confident || best.Tier is not (AskTier.Do or AskTier.Confirm or AskTier.Go) || best.Run == null) return null;
-            steps.Add(best);
-            subject = best.Subject ?? subject;
+            if (i < pieces.Count && !Joins(i))
+            {
+                if (from < 0) from = i;
+                continue;
+            }
+            if (from >= 0) parts.Add(text[pieces[from].Index..(pieces[i - 1].Index + pieces[i - 1].Length)]);
+            from = -1;
         }
+        return parts;
+    }
+
+    /// <summary>"hdr on for doom and play it": the halves, each understood, as one line that runs both in order.</summary>
+    private AskItem? ChainOf(string text)
+    {
+        var parts = PartsOf(text);
+        if (parts.Count is < 2 or > 4) return null;
+        var steps = new List<AskItem>();
+        var (thisGame, carried, carriedAt) = (Context.ThisGame, Context.Carried, Context.CarriedAtUtc);
+        try
+        {
+            foreach (string part in parts)
+            {
+                string said = Said(part);
+                var best = Match(said + " ", AskText.Clean(said)).OrderByDescending(i => i.Score).FirstOrDefault();
+                // Each half a change, an action or a place, and sure: an answer or a problem in one half ("run afterburner and
+                // discord with my game") means the words are a question, not two things to do.
+                if (best == null || best.Score < Confident || best.Offered || best.Tier is not (AskTier.Do or AskTier.Confirm or AskTier.Go) || best.Run == null) return null;
+                steps.Add(best);
+                // "it" in the next half is what this one is about, not the game of an earlier reply or the one on screen.
+                if (best.Subject is not { } subject) continue;
+                Context.ThisGame = subject as AskGame;
+                Context.Carried = subject;
+                Context.CarriedAtUtc = DateTime.UtcNow;
+            }
+        }
+        finally { (Context.ThisGame, Context.Carried, Context.CarriedAtUtc) = (thisGame, carried, carriedAt); }
         bool confirm = steps.Any(s => s.Tier == AskTier.Confirm);
         string title = string.Join(", then ", steps.Select(s => s.Title));
         AskReply RunAll()
@@ -770,6 +897,7 @@ internal sealed class AskEngine
         foreach (var item in command.Build(again))
         {
             item.Score = 0.93;
+            item.FollowUp = true;
             yield return item;
         }
     }
@@ -777,9 +905,12 @@ internal sealed class AskEngine
 
 internal static class AskItemExtensions
 {
+    /// <summary>Why a line is only offered, said on it and, as a sentence, on its card.</summary>
+    internal const string Asked = "you asked about it", Part = "part of what you typed", OneOfTwo = "more than one ";
+
     /// <summary>
-    /// A line the matching model suggested: under "Did you mean", and a change never runs on one Enter - it shows
-    /// what it would do and waits for a second, as a change to Windows does.
+    /// A line that isn't sure to be what was meant (the matching model's, a near match, a question's): under "Did you mean",
+    /// and a change never runs on one Enter - it shows what it would do and waits for a second, as a change to Windows does.
     /// </summary>
     internal static AskItem Guessed(this AskItem item, bool picked = false, string? from = null)
     {
@@ -788,12 +919,17 @@ internal static class AskItemExtensions
         return new AskItem
         {
             Key = item.Key, Title = item.Title, Detail = Suggested(item.Detail, picked, from), Tier = AskTier.Confirm, Group = "Did you mean", Score = item.Score, Offered = true,
-            Phrase = item.Phrase, Subject = item.Subject, Glyph = item.Glyph, Repeat = item.Repeat, Run = run,
+            Phrase = item.Phrase, Subject = item.Subject, Glyph = item.Glyph, Repeat = item.Repeat, Run = run, Unread = item.Unread,
             Preview = () =>
             {
-                var card = AskReply.Smart("Do you mean " + item.Title + "?").Line(item.Detail, AskTone.Muted)
-                    .Line(picked ? "You picked this once for these words. Nothing changes unless you say yes; pick it again and it runs on Enter next time."
-                        : "This is the nearest thing Smart Search knows to what you typed. Nothing changes unless you say yes.", AskTone.Muted);
+                var card = AskReply.Smart("Do you mean " + item.Title + "?");
+                // Where it is ("Settings › Game Mode"); not the list's own word for a command.
+                if (item.Detail is not ("Do" or "Running")) card.Line(item.Detail, AskTone.Muted);
+                card.Line(picked ? "You picked this once for these words. Nothing changes unless you say yes; pick it again and it runs on Enter next time."
+                    : from == Asked ? "You asked about it, so nothing changes unless you say yes."
+                    : from == Part ? "This is only part of what you typed. Nothing changes unless you say yes."
+                    : from?.StartsWith(OneOfTwo, StringComparison.Ordinal) == true ? $"{char.ToUpperInvariant(from[0])}{from[1..]} what you typed. Nothing changes unless you say yes."
+                    : "This is the nearest thing Smart Search knows to what you typed. Nothing changes unless you say yes.", AskTone.Muted);
                 card.ConfirmLabel = "Yes";
                 return card;
             },
@@ -812,5 +948,6 @@ internal static class AskItemExtensions
     {
         Key = item.Key, Title = item.Title, Detail = detail ?? item.Detail, Tier = item.Tier, Group = group, Score = item.Score, Phrase = item.Phrase,
         Run = item.Run, Preview = item.Preview, Subject = item.Subject, Hit = item.Hit, Glyph = item.Glyph, Repeat = item.Repeat,
+        Offered = item.Offered, Unread = item.Unread, FollowUp = item.FollowUp, ChangesNothing = item.ChangesNothing,
     };
 }

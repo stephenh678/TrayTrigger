@@ -185,4 +185,174 @@ public class AskPanelSearchTests
             Assert.Single(((StackPanel)overlay.FindName("ResultsList")).Children.OfType<Button>(), b => b.Content is not string);
         });
     }
+
+    // --- a card waiting for its yes ---
+
+    private static StackPanel Thread(AskPanel panel) => (StackPanel)panel.FindName("Thread");
+
+    private static KeyEventArgs Pressed(System.Windows.Interop.HwndSource on, Key key, bool held)
+    {
+        var e = new KeyEventArgs(Keyboard.PrimaryDevice, on, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+        // KeyEventArgs only says a key is repeating when Windows did: set as the input system sets it.
+        if (held) typeof(KeyEventArgs).GetMethod("SetRepeat", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(e, [true]);
+        return e;
+    }
+
+    [Fact]
+    public void AHeldEnter_ShowsTheCard_AndDoesNotSayYesToIt()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            var panel = Panel(host);
+            using var window = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("AskPanelSearchTests") { WindowStyle = 0, Width = 400, Height = 600 }) { RootVisual = panel };
+            var box = (TextBox)panel.FindName("Box");
+            panel.SetQuery("remove doom");
+            box.RaiseEvent(Pressed(window, Key.Enter, held: false));
+            int cards = Thread(panel).Children.Count;
+            Assert.True(cards > 0);
+
+            var again = Pressed(window, Key.Enter, held: true);
+            Assert.True(again.IsRepeat);
+            box.RaiseEvent(again);
+            Assert.True(again.Handled);
+            Assert.Equal(cards, Thread(panel).Children.Count);
+            Assert.DoesNotContain("removed:doom16", host.Done);
+
+            // A second press of its own is the yes.
+            box.RaiseEvent(Pressed(window, Key.Enter, held: false));
+            Assert.Contains("removed:doom16", host.Done);
+        });
+    }
+
+    private static System.Windows.Documents.Hyperlink Action(AskPanel panel, string label) =>
+        AskPageReader.Descendants(Thread(panel)).OfType<TextBlock>().SelectMany(t => t.Inlines.OfType<System.Windows.Documents.Hyperlink>())
+            .Last(h => new System.Windows.Documents.TextRange(h.ContentStart, h.ContentEnd).Text.StartsWith(label, StringComparison.Ordinal));
+
+    [Fact]
+    public void AnotherReplysButton_LetsAWaitingCardGo()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            var panel = Panel(host);
+            panel.SetQuery("is doom run as admin");
+            panel.BoxKey(Key.Enter);
+            panel.SetQuery("remove doom");
+            panel.BoxKey(Key.Enter);
+            var card = Thread(panel).Children.OfType<Border>().Last();
+            Assert.True(card.IsEnabled);
+
+            Action(panel, "Turn On").DoClick();
+            Assert.True(host.Game("doom16").Entry.RunAsAdmin);
+            Assert.False(card.IsEnabled);
+            panel.SetQuery(string.Empty);
+            panel.BoxKey(Key.Enter);
+            Assert.DoesNotContain("removed:doom16", host.Done);
+        });
+    }
+
+    private static string LastWords(AskPanel panel) =>
+        AskPageReader.Descendants(Thread(panel).Children.OfType<Border>().Last()).OfType<TextBlock>().First().Text;
+
+    [Fact]
+    public void AnUndoThatFails_IsNotSaidToHaveWorked()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            var entry = new TrayTrigger.Models.GameEntry { Id = "zork", Name = "Zork" };
+            host.GameList.Add(new AskGame
+            {
+                Named = new AskNamed("zork", "Zork"), Entry = entry, RunningNow = () => false, SuspendedNow = () => false, Settled = () => null,
+                Command = _ => new TrayTrigger.ViewModels.RelayCommand(_ => { if (entry.IsHidden) throw new InvalidOperationException("no"); entry.IsHidden = true; }),
+            });
+            var panel = Panel(host);
+            panel.SetQuery("hide zork");
+            panel.BoxKey(Key.Enter);
+            Assert.True(entry.IsHidden);
+            Action(panel, "Undo").DoClick();
+            Assert.DoesNotContain("Undone", LastWords(panel));
+            Assert.StartsWith("That didn't work", LastWords(panel));
+        });
+    }
+
+    /// <summary>A switch whose change failed goes back to how the setting is, and can be tried again.</summary>
+    [Fact]
+    public void ASwitchThatFails_ShowsHowItIs_AndCanBeTriedAgain()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            bool broken = true;
+            host.ControlList.Add(new AskControl
+            {
+                Id = "Settings|Zork|Zork lights", Label = "Zork lights", Card = "Zork", Kind = AskControlKind.Toggle,
+                IsOn = () => host.Switches.GetValueOrDefault("zork"), SetOn = v => { if (broken) throw new InvalidOperationException("no"); host.Switches["zork"] = v; },
+            });
+            var panel = Panel(host);
+            panel.SetQuery("zork lights");
+            panel.BoxKey(Key.Enter);
+            var toggle = AskPageReader.Descendants(Thread(panel)).OfType<CheckBox>().Single();
+            void Click()
+            {
+                toggle.IsChecked = toggle.IsChecked != true;
+                toggle.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, toggle));
+            }
+
+            Click();
+            Assert.False(toggle.IsChecked);
+            Assert.StartsWith("That didn't work", LastWords(panel));
+            broken = false;
+            Click();
+            Assert.True(host.Switches["zork"]);
+        });
+    }
+
+    /// <summary>A change that finishes after something newer was asked leaves the newer reply its Undo and its Enter.</summary>
+    [Fact]
+    public void ALateReply_LeavesTheNewerOneItsUndo()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            var applied = new System.Threading.Tasks.TaskCompletionSource();
+            host.ControlList.Add(new AskControl
+            {
+                Id = "System|Zork|Zork lights", Label = "Zork lights", Card = "Zork", Page = "System", Kind = AskControlKind.Toggle,
+                IsOn = () => host.Switches.GetValueOrDefault("zork"), SetOn = _ => throw new InvalidOperationException("not at once"), SetOnAsync = v => { host.Switches["zork"] = v; return applied.Task; },
+            });
+            var panel = Panel(host);
+            panel.SetQuery("zork lights on");
+            panel.BoxKey(Key.Enter);
+            Assert.StartsWith("Turning Zork lights on", LastWords(panel));
+            panel.SetQuery("hide doom");
+            panel.BoxKey(Key.Enter);
+            var undo = (Border)((TextBlock)Action(panel, "Undo").Parent).Parent;
+
+            applied.SetResult();
+            Assert.Contains(AskPageReader.Descendants(Thread(panel)).OfType<TextBlock>(), t => t.Text == "Zork lights is now on");
+            Assert.Equal(System.Windows.Visibility.Visible, undo.Visibility);
+        });
+    }
+
+    /// <summary>With a typo fixed, a lower line picked is learned for the fixed words: they are what is asked next time.</summary>
+    [Fact]
+    public void APickAfterAFixedTypo_IsLearnedForTheFixedWords()
+    {
+        StartupSmokeTests.WithAppResources(_ =>
+        {
+            var host = new FakeAskHost();
+            host.Settings.AskLearning = true;
+            host.AddGame("rdr1", "Red Dead Redemption", steam: true);
+            var panel = Panel(host);
+            panel.Spell = t => t.Trim() == "favorit red dead" ? "favorite red dead" : null;
+            panel.SetQuery("favorit red dead");
+            Assert.Equal(2, Rows(panel).Count);
+            Rows(panel)[1].RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            panel.BoxKey(Key.Enter);
+            var learned = Assert.Single(host.Settings.AskLearnedPhrases);
+            Assert.Equal("favorite red dead", learned.Text);
+        });
+    }
 }

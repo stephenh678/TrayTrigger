@@ -17,7 +17,7 @@ public class AskReplyRulesTests
     /// <summary>The action words a reply may use. A new one is a decision: add it to docs/search-standard.md too.</summary>
     private static readonly Regex Approved = new(
         "^(Show Setting|Show in Library|Read in Help|Show More|Open .+|Turn (On|Off)|Change|Switch to .+|Follow Its Profile|Run .+|Play|Play Without Changes|Play One at Random|Undo|Cancel|"
-        + "Put Back Now|What It Changed|Suspend|Resume|Check for a New Driver|Check for Updates|Verify Files|What Can I Ask)$");
+        + "Put Back Now|What It Changed|Close Game|Force Close Game|Suspend|Resume|Check for a New Driver|Check for Updates|Verify Files|What Can I Ask)$");
 
     /// <summary>The actions drawn as links: they open Help or a web page.</summary>
     private static readonly Regex OpensHelpOrWeb = new("^(Read in Help|Open Driver Page)$");
@@ -33,6 +33,11 @@ public class AskReplyRulesTests
                 "a scary co-op game", "longest streak", "what can i ask", "undo", "close smart search", "requirements witcher",
                 "my mouse leaves the game", "sound comes out of my tv", "launcher pops up", "fan is loud", "dlss witcher", "theme",
                 "most played", "how long rdr2", "biggest games", "is witcher installed",
+                // Running and suspended, each way round: w3 is running, rdr2 isn't.
+                "should i close witcher", "is witcher running", "close witcher", "suspend witcher", "force close witcher", "is rdr2 running",
+                "close rdr2", "suspend rdr2", "force close rdr2", "how do i play rdr2", "can i run rdr2", "did i play rdr2", "don't hide rdr2",
+                "remove rdr2 from favorites", "hide doom", "favorite red dead", "games not on steam", "games not in my favorites",
+                "not played in 2 years", "what did i play last weekend",
             ]);
 
     public static IEnumerable<object[]> Cases() => Questions().Distinct().Select(q => new object[] { q });

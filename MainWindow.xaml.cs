@@ -629,6 +629,8 @@ public partial class MainWindow : Window
             SearchOverlay.Requery();
             _askHost?.Refresh();
             _askEngine?.Reload();
+            _askModel?.RefreshPhrasings();
+            AskPanel.RefreshLines();
         }), System.Threading.CancellationToken.None, System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion,
             System.Threading.Tasks.TaskScheduler.Default);
     }

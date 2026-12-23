@@ -10,15 +10,21 @@ Before anything is matched:
 - Politeness comes off: "can you", "could you", "would you", "will you" and "please" at the start, and "please" at
   the end. "can you turn hags off" is "turn hags off".
 - "tell me if X" becomes the question "X?".
-- "don't X", "do not X" and "stop using X" become "X off".
+- "don't X", "do not X", "never X" and "stop using X" become "X off", and turn a stated on or off round: "don't turn
+  hags off" is "hags on". A curly quote is read as a straight one.
+
+A game's own words come out first: "star" in STAR WARS isn't favorite, "max" in Mad Max isn't a profile, and a name that
+starts like politeness or a "don't" stays whole. A "not" that nothing read makes the line a question (see 2).
 
 ## 2. Asking or telling (`AskText.Asks`)
 
 Text asks when it ends with "?" or starts with a question word (is, are, was, does, did, should, what, how, why,
-which, when, where, has, have; "do" and "can" only as "do I" and "can I").
+which, when, where, has, have, will, would, could; "do" and "can" only with I, you or a name). "can you", "could you",
+"will you" and "would you" before a command are politeness, so they tell.
 
 When it asks, an on or off word describes the state instead of setting it. "is controller on" answers how the
-controller setting is, with the change as a link in the reply. Nothing is changed by a question.
+controller setting is, with the change as a button in the reply. Nothing is changed by a question: a line that would run at once is
+offered instead (see 5), whatever it scored.
 
 ## 3. Score
 
@@ -48,9 +54,23 @@ before the game and page search results; otherwise after, and always after when 
 
 ## 5. Enter
 
-Enter takes the first line. A guess is offered rather than done: a line under 0.8, anything under "Did you mean",
-or a page that wasn't asked for gets "Do you mean…?" first. A change to a game or Windows always shows its card
-first. Two games that fit equally are both listed under "Did you mean".
+Enter takes the first line. A guess is offered rather than done: anything under "Did you mean", or a page that wasn't
+asked for, gets "Do you mean…?" first. `AskEngine.HoldBack` puts a change there when:
+
+- the text asks;
+- the line scores under 0.8;
+- it leaves out a second thing to do: words joined by "and", "then" or a comma, or another command word.
+
+A sure change runs on Enter, to a game or Windows too, as its page's switch does. What a page asks about (force close,
+remove) shows its card first. Two games or tools that fit equally are both listed under "Did you mean".
+
+"a and b" runs both when each half is sure on its own and the best single line left words unread. "it" in the second
+half is the first half's game.
+
+"and doom?" repeats the last change only when nothing else is said: and, also, same, too, and a game.
+
+A held Enter counts once, so it can't say yes to the card it has just shown, and pressing another reply's button lets a
+waiting card go.
 
 ## 6. Learning (Learn and suggest on)
 
