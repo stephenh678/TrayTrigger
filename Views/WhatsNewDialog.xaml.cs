@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 using TrayTrigger.Services;
+using TrayTrigger.ViewModels;
 
 namespace TrayTrigger.Views;
 
@@ -14,6 +15,9 @@ public partial class WhatsNewDialog : Window
 {
     private const string ReleasesUrl = "https://github.com/stephenh678/TrayTrigger/releases";
 
+    /// <summary>The one release whose notes carry the thank-you to the people using TrayTrigger.</summary>
+    internal const string ThankYouVersion = "2.3.0";
+
     private static readonly Regex Bullet = new(@"^\s*[-*]\s+\*\*(.+?)\*\*\s*-?\s*(.*)$", RegexOptions.Compiled);
 
     private WhatsNewDialog(string key, string notes, bool afterUpdate)
@@ -24,6 +28,8 @@ public partial class WhatsNewDialog : Window
         TitleText.Text = $"What's New in {key}";
         SubtitleText.Text = $"You're running {UpdateService.CurrentVersionDisplay}";
         KickerText.Visibility = afterUpdate ? Visibility.Visible : Visibility.Collapsed;
+        ThankYouPanel.Visibility = key == ThankYouVersion ? Visibility.Visible : Visibility.Collapsed;
+        MaxHeight = SystemParameters.WorkArea.Height - 40;
         FillNotes(notes);
 
         Loaded += (s, e) =>
@@ -52,6 +58,15 @@ public partial class WhatsNewDialog : Window
     }
 
     private void OnGitHubClick(object sender, RoutedEventArgs e) => HelpCommands.OpenUrl.Execute(ReleasesUrl);
+
+    /// <summary>About's Feedback tab, where asking, suggesting and reporting a bug are.</summary>
+    private void OnFeedbackClick(object sender, RoutedEventArgs e)
+    {
+        Close();
+        if (Application.Current.MainWindow?.DataContext is not MainViewModel vm) return;
+        vm.CurrentSection = NavSection.About;
+        vm.CurrentAboutSection = AboutSubSection.Feedback;
+    }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 

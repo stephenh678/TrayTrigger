@@ -2227,8 +2227,8 @@ public partial class App
                 return;
             }
 
-            // --screenshot-whatsnew <out.png> [after]: the What's new window for this version, as it shows after an
-            // update ("after") or from About.
+            // --screenshot-whatsnew <out.png> [after] [small]: the What's new window for this version, as it shows after an
+            // update ("after") or from About; "small" is as it fits a 1366 x 768 screen.
             if ((e.Args[i].Equals("--screenshot-whatsnew", StringComparison.OrdinalIgnoreCase) ||
                  e.Args[i].Equals("-screenshot-whatsnew", StringComparison.OrdinalIgnoreCase)) &&
                 i + 1 < e.Args.Length)
@@ -2246,6 +2246,7 @@ public partial class App
                 dialog.WindowStartupLocation = WindowStartupLocation.Manual;
                 dialog.Left = 0;
                 dialog.Top = 0;
+                if (e.Args.Any(a => a.Equals("small", StringComparison.OrdinalIgnoreCase))) dialog.MaxHeight = 688;
                 dialog.Show();
                 PumpDispatcher(TimeSpan.FromMilliseconds(800));
                 CaptureVisual(dialog, (int)Math.Max(dialog.ActualWidth, 400), (int)Math.Max(dialog.ActualHeight, 300), targetPng);

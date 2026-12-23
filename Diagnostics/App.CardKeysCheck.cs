@@ -157,6 +157,17 @@ public partial class App
         window.AskPanel.ClearButton.Focus();
         Chord(Key.Escape);
         report.AppendLine($"Escape on its Clear button (focusable {window.AskPanel.ClearButton.IsVisible}): panel open {window.AskPanel.IsOpen}");
+
+        // What's New's Send Feedback closes it and lands on About's Feedback tab.
+        if (Views.WhatsNewDialog.CreateForCapture(afterUpdate: true) is { } whatsNew)
+        {
+            whatsNew.Show();
+            Settle(whatsNew);
+            Descendants(whatsNew).OfType<Button>().First(b => b.Content as string == "Send Feedback")
+                .RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Settle(window);
+            report.AppendLine($"What's New, Send Feedback: window open {whatsNew.IsVisible}, on {main.CurrentSection} / {main.CurrentAboutSection}");
+        }
     }
 }
 #endif
