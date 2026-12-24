@@ -192,7 +192,8 @@
   /* close-ups: one part of a window, shown no larger than it was captured so the text stays sharp */
   .closeup { width: fit-content; max-width: 100%; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #1f1f27; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
   .closeup img { max-width: 100%; cursor: zoom-in; }
-  .closeup figcaption { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; font-size: 13px; }
+  /* A long caption wraps to its picture's width instead of widening the frame. */
+  .closeup figcaption { width: 0; min-width: 100%; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px; font-size: 13px; }
   .closeup-stack { display: grid; gap: 18px; justify-items: start; }
   .pillar > .closeup, .pillar > .closeup-stack { justify-self: center; }
   /* Wide captures go under the text, at close to their real size. */
@@ -380,6 +381,23 @@
   </div>
 </section>
 
+<section id="smart-search">
+  <div class="wrap pillar">
+    <div>
+      <div class="kicker">Smart Search</div>
+      <h2>Ask for it in your own words</h2>
+      <ul>
+        <li><strong>One box for everything.</strong> Ctrl+K finds your games, tools, settings and Help from any page. It forgives accents, small typos and short names such as "rdr2".</li>
+        <li><strong>Ask a question.</strong> "How long have I played Red Dead", "what did I play this week", "what is HAGS". Answers come only from Help and your own records.</li>
+        <li><strong>Or tell it what to do.</strong> "Play rdr2", "turn HDR on for Witcher 3". A setting shows its own switch, to change it there and then.</li>
+        <li><strong>It stays on your PC.</strong> Small language models that come with TrayTrigger do the work, and nothing you type is sent anywhere. Prefer the plain search? Untick <strong>Use Smart Search</strong> in Settings &gt; General.</li>
+      </ul>
+      <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Smart-Search">What you can ask →</a></div>
+    </div>
+    <figure class="closeup"><img loading="lazy" src="assets/smart-search.png" width="508" height="522" alt="Smart Search: 'how long have i played red dead' answered from your records with 38 hours 30 minutes and an Open Play Stats button, then 'turn hdr on for witcher 3' answered with HDR is now On for The Witcher 3 and buttons to change it or show the setting"></figure>
+  </div>
+</section>
+
 <section id="launchers">
   <div class="wrap pillar" id="library">
     <div>
@@ -411,9 +429,10 @@
 
 <section id="game-page">
   <div class="wrap">
-    <div class="section-head"><div class="kicker">Game Details</div><h2>A page for every game</h2><p>A hero banner, your play time and the Steam rating (for games on Steam) at the top. Below it, what the game is, your PC beside its requirements, what TrayTrigger changes for it, its trailers and screenshots, and the Settings tab to change it, all in one window.</p></div>
+    <div class="section-head"><div class="kicker">Game Details</div><h2>A page for every game</h2><p>A hero banner, your play time and the Steam rating (for games on Steam) at the top. Below it, what the game is, your PC beside its requirements, what TrayTrigger changes for it, its trailers and screenshots, your own notes, and the Settings tab to change it, all in one window.</p></div>
     <div class="closeup-stack" style="justify-items:center">
-      <figure class="closeup"><img loading="lazy" src="assets/game-details-overview.jpg" width="910" height="1233" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with a tick beside each requirement this PC meets, the latest news, its details with tags and age rating, and its setup"><figcaption>Overview: the game's details and news, your PC beside its requirements, and what TrayTrigger changes for it.</figcaption></figure>
+      <figure class="closeup"><img loading="lazy" src="assets/game-details-overview.jpg" width="910" height="1233" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with both PC checks fine and a tick beside each requirement this PC meets, the latest news, its details with tags and age rating, and its setup"><figcaption>Overview: the game's details, tags, age rating and news, your PC beside its requirements with what the PC Checks found, and what TrayTrigger changes for it.</figcaption></figure>
+      <figure class="closeup"><img loading="lazy" src="assets/game-details-notes.jpg" width="910" height="739" alt="The Notes tab of Game Details for The Witcher 3: a pinned journal entry across the top, Your Note with sections for the build, settings that work and what is still to do, and Your Journal with four dated entries, each with the hours played by then"><figcaption>Notes: Your Note keeps what stays true, such as builds, mods, save folders and settings that work. Your Journal keeps dated entries with the hours you had played, so you know where you left off. Search finds what you wrote.</figcaption></figure>
       <figure class="closeup"><img loading="lazy" src="assets/game-details-media.jpg" width="910" height="834" alt="The Media tab of Game Details for The Witcher 3: two Steam trailers with Watch buttons, then a grid of the game's screenshots, 20 from Steam"><figcaption>Media: the game's Steam trailers and screenshots, played and shown right there. Full Screen, F or a controller's View button fills the screen with either.</figcaption></figure>
     </div>
   </div>
@@ -432,7 +451,10 @@
       </ul>
       <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Play-Stats">How Play Stats works →</a></div>
     </div>
-    <figure class="closeup"><img loading="lazy" src="assets/play-stats.jpg" width="911" height="518" alt="Play Stats for November: 35 hours 55 minutes played, 6% more than October, 20 of 30 days played, a 10-day streak, 37 sessions and 7 games; BioShock 2 Remastered as the most played game over its banner; and a Day by Day chart with each day's play split by game and the busiest day marked"></figure>
+    <div class="closeup-stack">
+    <figure class="closeup"><img loading="lazy" src="assets/play-stats.jpg" width="911" height="518" alt="Play Stats for November: 38 hours 59 minutes played, 27% more than October, 21 of 30 days played, a 10-day streak, 40 sessions and 7 games; BioShock 2 Remastered as the most played game over its banner; and a Day by Day chart with each day's play split by game and the busiest day marked"></figure>
+    <figure class="closeup"><img loading="lazy" src="assets/play-stats-habits.png" width="875" height="214" alt="When You Play, for a year: most on Fridays, usually in the evening, with charts of the hours on each day of the week, the time of day and how long sessions run"><figcaption>When You Play: your weekdays, time of day and session length.</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -447,7 +469,7 @@
       <figure class="closeup"><img loading="lazy" src="assets/fullscreen-apps.jpg" width="960" height="540" alt="The Apps tab in Fullscreen mode: Netflix picked, with Launch, beside the Epic Games Launcher, Steam and Battle.net"><figcaption>The Apps tab, beside your games. Right-click a tool and choose Show in Fullscreen Mode to put it there.</figcaption></figure>
     </div>
     <div class="grid grid-3" style="margin-top:32px">
-      <div class="card"><h3>Xbox or PlayStation controller</h3><p>Wired or Bluetooth, or a handheld's own controls. A opens, X plays, Y searches with an on-screen keyboard, LB and RB switch categories, and LT and RT switch collections. The hints along the bottom match your controller, and soft sounds play as you move.</p></div>
+      <div class="card"><h3>Xbox or PlayStation controller</h3><p>Wired or Bluetooth, or a handheld's own controls. A opens, X plays, Y searches with an on-screen keyboard, LB and RB switch categories, and LT and RT switch collections. The hints along the bottom match your controller, and soft sounds play as you move. A wireless controller's battery shows beside the time.</p></div>
       <div class="card"><h3>Back when you're done</h3><p>TrayTrigger stays on screen until the game's window covers it, and comes back in Fullscreen mode when the game exits, so the TV doesn't show the desktop. The Power button sleeps, restarts or shuts down the PC from the couch.</p></div>
       <div class="card"><h3>Only moves around TrayTrigger</h3><p>The controller is read only while TrayTrigger is in front, so a press in a game never reaches it. Steam, Game Bar and a handheld's own software still see the controller too. Settings &gt; Controls lists what every button and hotkey does.</p></div>
     </div>
@@ -459,14 +481,14 @@
     <div class="section-head"><div class="kicker">Your library, your way</div><h2>Organize it, find it, start it</h2><p>However you like to reach a game: a group you made, a search, a hotkey, or a button on a Stream Deck.</p></div>
     <div class="grid grid-3">
       <div class="card"><h3>Collections</h3><p>Group games your own way: Co-op, Kids, Play with Discord. A game can be in as many as you like, and in more than one category, and a strip beside the category tabs narrows the library to one. A tool such as Discord can start or close only for the games in a collection.</p></div>
-      <div class="card"><h3>Search everything, or just ask</h3><p><strong>Ctrl+K</strong> searches your games, tools and settings from any page. Pick a result and TrayTrigger takes you there, or right-click it to play, edit or favorite it. <strong>Smart Search</strong> in the same box also answers and changes things in your own words: "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC and answers only from Help and your own records.</p></div>
+      <div class="card"><h3>Filters that know your games</h3><p>Type "co-op horror" in the Library's filter box: it knows the tags Steam's players use, your categories and your notes. Filters narrows the list by age rating, features and more.</p></div>
       <div class="card"><h3>Play your last game</h3><p><strong>Ctrl+Alt+L</strong> plays the game you played most recently, with its profile, tools and scripts, or brings it forward if it is already running.</p></div>
       <div class="card"><h3>From a shortcut or Stream Deck</h3><p>Right-click a game and choose <strong>Create Shortcut</strong>, or run <code>TrayTrigger.exe --play "Game"</code> from Task Scheduler or a streaming host. The game starts through TrayTrigger, with its profile and the put-back after.</p></div>
       <div class="card"><h3>Play Without Changes</h3><p>Start a game once with none of TrayTrigger's settings, to find out whether a problem is TrayTrigger's. It is in the game's right-click menu, or hold Shift and click the game in the tray menu.</p></div>
       <div class="card"><h3>Select and change many</h3><p>Ctrl+click or Shift+click games to select several, then change their category, collection or favorites, or hide or remove them, in one go. Or set them all up the way one game is, with Copy Settings From.</p></div>
     </div>
     <div class="grid organize-shots">
-      <figure class="closeup"><img loading="lazy" src="assets/library-posters.jpg" width="960" height="540" alt="The library as a poster grid: fourteen games with launcher badges, categories, play time and last played, under category tabs, collections, a filter box, sorting and five views"><figcaption>Five views, from Showcase to a details list, with categories and collections on one row.</figcaption></figure>
+      <figure class="closeup"><img loading="lazy" src="assets/library-posters.jpg" width="960" height="540" alt="The library as a poster grid: fifteen games with launcher badges, categories, play time and last played, under category tabs, collections, a filter box, sorting and five views"><figcaption>Five views, from Showcase to a details list, with categories and collections on one row.</figcaption></figure>
       <figure class="closeup"><img loading="lazy" src="assets/closeup-crop.png" width="688" height="383" alt="Adjust Poster Crop: a wide picture of The Witcher 3 with a poster-shaped frame over Geralt, a Zoom slider, Reset, Cancel and Use This Crop"><figcaption>Your own artwork, cropped to fit: drag the frame and zoom to choose which part of a picture shows as the poster or banner.</figcaption></figure>
     </div>
   </div>
@@ -575,11 +597,14 @@
         <li><strong>Stutter Check.</strong> The checks every "my game stutters" thread asks for, in one click: overlays, a browser holding video memory, memory below its rated speed, games on a hard drive, missing Windows and NVIDIA stutter fixes, and more. It reports; it changes nothing by itself.</li>
         <li><strong>Gaming Check.</strong> Whether the PC is set up right for games: a monitor below its fastest refresh rate or plugged into the motherboard, a nearly full or failing drive, repeated hardware errors, Secure Boot and TPM for anti-cheat, and more. Click a check to turn it off.</li>
         <li><strong>Tweaks you can see and undo.</strong> Each row shows its real Windows state and what the setting does. Undo one, or use Put Back Preset; bulk changes can create a System Restore point first.</li>
-        <li><strong>Hardware Specs.</strong> Live CPU, RAM and GPU load, and your graphics card, motherboard and BIOS, memory, displays and drives, with warnings like a GPU running on fewer PCIe lanes than it supports.</li>
+        <li><strong>Hardware Specs.</strong> Live CPU, RAM and GPU load, and your graphics card, motherboard and BIOS, memory, displays and drives, with warnings like a GPU running on fewer PCIe lanes than it supports. <strong>Copy Specs</strong> copies it all for a support post.</li>
       </ul>
       <div class="learn"><a href="https://github.com/stephenh678/TrayTrigger/wiki/Stutter-Check">Stutter Check →</a><a href="https://github.com/stephenh678/TrayTrigger/wiki/How-Performance-Tweaks-work">The tweaks and their trade-offs →</a></div>
     </div>
-    <figure class="closeup"><img loading="lazy" src="assets/closeup-stutter.png" width="825" height="533" alt="Stutter Check on a sample PC: 12 checks, 1 needs a look, 2 TrayTrigger can fix, 9 fine. Three overlay apps running need a look; a capped NVIDIA shader cache and Game Bar recording have a Fix It button; each has a Don't Check button; the 9 fine checks are listed below, with a note that Gaming Check found a display below its fastest rate"></figure>
+    <div class="closeup-stack">
+    <figure class="closeup"><img loading="lazy" src="assets/closeup-stutter.png" width="825" height="568" alt="Stutter Check on a sample PC: 17 checks, 1 needs a look, 2 TrayTrigger can fix, 14 fine. Three overlay apps running need a look; a capped NVIDIA shader cache and Game Bar recording have a Fix It button; each has a Don't Check button; the 14 fine checks are listed below, with a note that Gaming Check found a display below its fastest rate"></figure>
+    <figure class="closeup"><img loading="lazy" src="assets/closeup-gaming.png" width="831" height="574" alt="Gaming Check on a sample PC: 25 checks, 23 fine. The main display running at 60 Hz of its 165 Hz needs a look and has a Display Settings button; Windows' variable refresh rate is off and has a Fix It button; the 23 fine checks are listed below"></figure>
+    </div>
   </div>
 </section>
 
@@ -633,7 +658,7 @@
     <div class="section-head"><h2>FAQ</h2></div>
     <details><summary>Can it get me banned?</summary><p>TrayTrigger doesn't inject anything into a game or install a driver. It changes Windows settings around the game and sets its CPU cores and priority through the same Windows APIs Task Manager uses. Suspend, which pauses a game's process, refuses games with a kernel anti-cheat, because a game that stops answering its anti-cheat can be disconnected. No outside tool can promise what an anti-cheat will decide, so leave a competitive game's profile Off if you're unsure.</p></details>
     <details><summary>Does it need administrator access?</summary><p>Not to run. A few tweaks write machine-wide settings and show a UAC prompt when you enable them. TrayTrigger never runs elevated by default.</p></details>
-    <details><summary>Does it phone home?</summary><p>No telemetry. Outbound calls are Steam's public API (metadata and artwork for games you add), SteamGridDB and RAWG (only if you enter your own key), NVIDIA's driver service (only when you press Check for Newer Driver on an NVIDIA GPU), and GitHub Releases (update checks, which you can turn off).</p></details>
+    <details><summary>Does it phone home?</summary><p>No telemetry. Outbound calls are Steam's public API (metadata, player tags, age ratings and artwork for games you add, and a game's screenshots when you open its Media tab; a trailer you press plays in Game Details through Windows' WebView2, or in your browser, streamed from Steam), SteamGridDB and RAWG (only if you enter your own key), NVIDIA's driver service (only when you press Check for Newer Driver on an NVIDIA GPU), and GitHub Releases (update checks, which you can turn off). What you type in Smart Search stays on your PC.</p></details>
     <details id="download-trust"><summary>Is the download signed?</summary><p>No. Releases are not code-signed, so Windows SmartScreen may warn the first time you run the installer. Releases are built by GitHub Actions from the public source and published with a SHA-256 checksum file. Verify a download with <code>Get-FileHash</code> in PowerShell and compare it to SHA256SUMS.txt on the release page, then choose More info and Run anyway. See the <a href="https://github.com/stephenh678/TrayTrigger#code-signing">code signing section</a> for details.</p></details>
     <details><summary>TrayTrigger doesn't do something I want. Now what?</summary><p>If it's something to do before or after a game, a script can do it: TrayTrigger runs a PowerShell script of yours at launch and at exit, with the game's details handed in, and shows what it did on the game's row in Activity &amp; History. Start with the <a href="https://github.com/stephenh678/TrayTrigger-Scripts">TrayTrigger-Scripts catalogue</a>, or New Script... in Edit Game. For anything else, ask in <a href="https://github.com/stephenh678/TrayTrigger/discussions">Discussions</a>.</p></details>
     <details><summary>Can I move TrayTrigger to a new PC?</summary><p>Yes. Settings &rsaquo; Diagnostics &amp; Storage &rsaquo; Backup &amp; Restore saves your library, settings, tools, scripts and artwork to one .zip. Restore it on the new PC and TrayTrigger finds your games again through their launchers. Game saves aren't part of a backup.</p></details>
