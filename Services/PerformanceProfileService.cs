@@ -569,13 +569,13 @@ public partial class PerformanceProfileService
             {
                 if (settings.OptimizedProfileTweaks.PowerThrottlingExemptEnabled)
                 {
-                    ApplyPowerThrottlingExemption(process, game.Name);
+                    ApplyPowerThrottlingExemption(process, game);
                 }
 
                 bool aggressive = game.PerformanceProfile == PerformanceProfileMode.Aggressive;
                 if (aggressive && settings.AggressiveProfileTweaks.AboveNormalPriorityEnabled)
                 {
-                    ApplyAboveNormalPriority(process, game.Name);
+                    ApplyAboveNormalPriority(process, game);
                 }
             }
             finally

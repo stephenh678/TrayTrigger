@@ -30,6 +30,7 @@ public partial class GameEditViewModel
             OnPropertyChanged();
             OnPropertyChanged(nameof(CpuAffinityHint));
             OnPropertyChanged(nameof(ShowCpuCoresDelay));
+            OnPropertyChanged(nameof(ShowCpuCoresAntiCheatNote));
         }
     }
 
@@ -102,6 +103,12 @@ public partial class GameEditViewModel
 
     /// <summary>The delay only matters when the choice changes something.</summary>
     public bool ShowCpuCoresDelay => CpuAffinity != CpuAffinityMode.Default;
+
+    /// <summary>A choice is made for a game an anti-cheat has been seen with: said before the player relies on it.</summary>
+    public bool ShowCpuCoresAntiCheatNote => ShowCpuCoresDelay && !string.IsNullOrWhiteSpace(SourceGame.DetectedAntiCheat);
+
+    public string CpuCoresAntiCheatNote =>
+        $"This game uses {SourceGame.DetectedAntiCheat}, which may block this. The game's Played row in Activity & History says whether it worked.";
 
     // --- HDR (per game; overrides the Optimized profile's Enable HDR switch) ---
 

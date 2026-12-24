@@ -615,6 +615,8 @@
                                                Text="seconds to wait after the game starts. Try 30 if an anti-cheat game refuses the change."/>
                                 </DockPanel>
                                 <TextBlock Text="{Binding CpuCoresDelayError}" Style="{StaticResource FieldErrorText}" Margin="0,0,0,6"/>
+                                <views:NoteBar Kind="Info" Text="{Binding CpuCoresAntiCheatNote}" Margin="0,2,0,8"
+                                               Visibility="{Binding ShowCpuCoresAntiCheatNote, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
 
                             <!-- HDR - per game, overriding the Optimized profile's Enable HDR switch.

@@ -613,7 +613,7 @@
                                        RenderOptions.BitmapScalingMode="HighQuality" Focusable="False"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource StrongText}" Text="EA app"/>
-                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the EA app's install manifests. Limitation: only games in EA's default folders (EA Games / Origin Games) are found - a custom install location is not." Margin="0,2,0,0"/>
+                                    <TextBlock Style="{StaticResource HintText}" Text="Found via the EA app's install manifests, in EA's default folders and wherever Windows' list of installed apps says a game is." Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <CheckBox Grid.Column="2" Style="{StaticResource SettingSwitch}" IsChecked="{Binding EaIntegrationEnabled}" VerticalAlignment="Top"
                                           AutomationProperties.Name="Find EA app games"/>

@@ -7,6 +7,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 ## 2.3.1
 
 - **Controller fix** - Your controller no longer moves around TrayTrigger, or makes its sounds, while TrayTrigger is in the tray.
+- **EA games on any drive** - Scan for Games finds EA games installed outside EA's default folders.
 
 ## 2.3.0
 

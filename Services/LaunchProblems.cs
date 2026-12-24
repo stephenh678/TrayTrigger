@@ -1,4 +1,5 @@
 using System;
+using TrayTrigger.Models;
 
 namespace TrayTrigger.Services;
 
@@ -11,6 +12,15 @@ internal static class LaunchProblems
 {
     public static string FailedGroupKey(string gameId) => $"launch.failed|{gameId}";
     public static string UnseenGroupKey(string gameId) => $"launch.unseen|{gameId}";
+
+    /// <summary>
+    /// Why Windows wouldn't let TrayTrigger change a running game's process, for its Played row: what is known about the
+    /// game, or both usual reasons before an anti-cheat has been seen with it.
+    /// </summary>
+    public static string WhyRefused(GameEntry game) =>
+        game.RunAsAdmin ? "the game runs as administrator"
+        : !string.IsNullOrWhiteSpace(game.DetectedAntiCheat) ? $"{game.DetectedAntiCheat} probably blocks it"
+        : "the game may run as administrator, or its anti-cheat blocks it";
 
     /// <summary>"Elden Ring didn't launch", with the reason TrayTrigger gave the player as the detail.</summary>
     public static (string Text, string Detail) DescribeFailed(string gameName, string? error, bool executableMissing)

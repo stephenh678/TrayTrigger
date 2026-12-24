@@ -13,6 +13,8 @@ stable version they lead to.
 Fixed:
 
 - **Controller in the tray** - TrayTrigger could go on reading your controller while it was in the tray or minimized behind a game, so LB and RB changed tabs and made sounds. The controller now works TrayTrigger only while its window is in front.
+- **Why a game refused a change** - Activity & History names the game's anti-cheat when that is the likely reason its priority, CPU cores or power throttling couldn't be changed; it used to say the game may run as administrator. Edit Game says so under CPU Cores too.
+- **EA games on another drive** - Scan for Games now finds EA games installed outside EA's default folders.
 - **Your PC on Game Details** - the Gaming Check label no longer runs into its mark, at any text size.
 
 ## 2.3.0

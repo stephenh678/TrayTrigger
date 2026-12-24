@@ -3055,7 +3055,8 @@ public partial class App
                 if (invalid) editVm.SteamAppId = "not-a-number";
                 // The Performance tab shows the tier summary; Aggressive lists the most.
                 if (section == GameEditSection.Performance) editVm.PerformanceProfile = PerformanceProfileMode.Aggressive;
-                if (autoCores || forSite) editVm.CpuAffinity = CpuAffinityMode.Auto;
+                if (e.Args.Contains("anticheat")) editVm.SourceGame.DetectedAntiCheat = "RICOCHET Anti-Cheat";
+                if (autoCores || forSite || e.Args.Contains("anticheat")) editVm.CpuAffinity = CpuAffinityMode.Auto;
                 if (forSite)
                 {
                     editVm.Hdr = HdrMode.On;
@@ -3084,6 +3085,12 @@ public partial class App
                 {
                     editVm.SaveCommand.Execute(null);
                     Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    dlg.UpdateLayout();
+                }
+                // "anticheat": CPU Cores on Auto for a game an anti-cheat was seen with, scrolled to its note.
+                if (e.Args.Contains("anticheat"))
+                {
+                    FindVisualChild<ScrollViewer>(dlg, s => s.Name == "EditScroll")?.ScrollToVerticalOffset(290);
                     dlg.UpdateLayout();
                 }
                 CaptureVisual(dlg, 960, 760, targetPng);

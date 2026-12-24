@@ -17,8 +17,9 @@ public partial class PerformanceProfileService
     /// on a second monitor while you type in Discord, or alt-tabbed. Windows 11 also ignores a
     /// hidden window's timer requests. No restore: it dies with the process.
     /// </summary>
-    private void ApplyPowerThrottlingExemption(Process process, string gameName)
+    private void ApplyPowerThrottlingExemption(Process process, GameEntry game)
     {
+        string gameName = game.Name;
         try
         {
             if (_backend.ExemptFromPowerThrottling(process))
@@ -28,8 +29,8 @@ public partial class PerformanceProfileService
             }
             else
             {
-                LoggingService.Info("PerformanceProfile", $"Windows refused to exempt '{gameName}' from power throttling (it may be running as administrator).");
-                NoteGame("Windows refused the power throttling exemption (the game may run as administrator)");
+                LoggingService.Info("PerformanceProfile", $"Windows refused to exempt '{gameName}' from power throttling ({LaunchProblems.WhyRefused(game)}).");
+                NoteGame($"Windows refused the power throttling exemption ({LaunchProblems.WhyRefused(game)})");
             }
         }
         catch (Exception ex)
@@ -106,8 +107,9 @@ public partial class PerformanceProfileService
     /// consistently shows High priority risks starving audio/input threads for a negligible
     /// additional gain over Above Normal. No restore needed - priority dies with the process.
     /// </summary>
-    private void ApplyAboveNormalPriority(Process process, string gameName)
+    private void ApplyAboveNormalPriority(Process process, GameEntry game)
     {
+        string gameName = game.Name;
         try
         {
             _backend.SetProcessPriority(process, ProcessPriorityClass.AboveNormal);
@@ -117,9 +119,9 @@ public partial class PerformanceProfileService
         catch (Exception ex)
         {
             LoggingService.Warn("PerformanceProfile", $"Failed to raise process priority for '{gameName}': {ex.Message}");
-            // Access denied is what an elevated game gives a normal TrayTrigger.
+            // Access denied is what an elevated game gives a normal TrayTrigger, and what an anti-cheat gives everyone.
             NoteGame(ex is System.ComponentModel.Win32Exception { NativeErrorCode: 5 } or UnauthorizedAccessException
-                ? "Above Normal priority couldn't be set (the game may run as administrator)"
+                ? $"Above Normal priority couldn't be set ({LaunchProblems.WhyRefused(game)})"
                 : "Above Normal priority couldn't be set");
         }
     }
