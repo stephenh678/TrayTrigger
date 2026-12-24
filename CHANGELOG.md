@@ -38,6 +38,7 @@ Also new:
 Fixed:
 
 - **Games run as administrator or with anti-cheat** - their Performance Profile stays on until the game ends, and Steam ones are found while they run.
+- **Call of Duty is never suspended** - Suspend now recognizes its RICOCHET anti-cheat and leaves the game alone, as it does for other games with anti-cheat.
 - **Selecting several games** - scrolling keeps the selection, and a game that leaves the list leaves the selection too, so Remove is only ever for games you can see.
 - **Steam libraries on another drive** - an unplugged or sleeping drive no longer marks its games as uninstalled.
 - **Ctrl+Enter** - plays the game you are on in the Library, instead of selecting it.

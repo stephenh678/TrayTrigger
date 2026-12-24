@@ -1106,6 +1106,7 @@ does this game support hdr
 does this game have anti-cheat
 easy anti-cheat tag
 battleye
+ricochet
 
 [library/game_info#what-rawg-adds-to-the-library]
 what does rawg add
