@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher, in Showcase and as posters; Fullscreen mode on a TV, with games and apps picked by controller; a game's page with its details, news, trailers and screenshots; the Optimized and Aggressive profiles; one game's own profile, CPU cores, HDR and DLSS; the launch popup; the Activity row showing what changed and that it was put back; Stutter Check and the Windows tweaks; the tray menu; and Play Stats">
+  <img src="site/assets/walkthrough.gif" width="800" alt="A walkthrough: the library of games from every launcher, in Showcase and as posters; Smart Search answering a question and turning on a game's HDR; Fullscreen mode on a TV, with games and apps picked by controller; Stutter Check and Gaming Check with every check they make, and the Windows tweaks; the Optimized and Aggressive profiles; a game's page with its details, trailers, screenshots, notes and journal; one game's own profile, CPU cores, HDR and DLSS; the launch popup; the Activity row showing what changed and that it was put back; the tray menu; and Play Stats, with when in the week and day you play">
 </p>
 
 <p align="center">
