@@ -24,18 +24,20 @@ SW, SH = 1664, 936  # the app's picture in the frame
 SX, SY = (W - SW) // 2, 128
 FADE = 0.4
 
-# clip, kicker, caption, the clip's part to play (from, to), the moments the slideshow holds
+# clip, kicker, caption, the clip's part to play (from, to; None for its end), the moments the slideshow holds
 SCENES = [
-    ("desktop", "Your library", "Every launcher's games in one library.", (0.3, 4.6), (0.5, 2.8)),
-    ("couch-strip", "Fullscreen mode", "On the TV, pick and play games and apps with a controller.", (0.2, 5.8), (1.5, 4.0)),
-    ("couch-details", "A page for every game", "Details, news, trailers and screenshots, right there.", (0.4, 6.8), (1.9, 5.5)),
-    ("profiles", "Performance Profiles", "Optimized or Aggressive: Windows tuned while you play.", (0.1, 6.1), (2.5, 5.5)),
-    ("setup", "Set it up", "Give each game its own profile, cores, HDR and DLSS.", (0.0, 7.1), (2.5, 5.0)),
-    ("popup", "Play", "Your scripts run first and say what they did. Then you play.", (0.0, 2.4), (1.0,)),
-    ("activity", "Put back", "Per-game settings are put back, and every launch is on the record.", (0.2, 3.3), (2.5,)),
-    ("system", "System optimization", "Find what causes stutter. Tune Windows, and undo any change.", (0.0, 7.4), (1.0, 4.0)),
-    ("tray", "Launch from the tray", "Right-click the icon. Every store, one menu.", (0.2, 2.6), (2.3,)),
-    ("stats", "Play Stats", "How much you played, when, and which games.", (0.0, 3.2), (1.0,)),
+    ("desktop", "Your library", "Every launcher's games in one library.", (0.2, None), (0.8, 4.5)),
+    ("smart", "Smart Search", "Ask in plain words. It answers, and changes settings, on your PC.", (0.3, None), (5.5, 12.0)),
+    ("couch-strip", "Fullscreen mode", "On the TV, pick and play games and apps with a controller.", (0.2, None), (2.5, 7.0)),
+    ("checks", "PC Checks", "Find what causes stutter, and what isn't set up for games.", (0.2, None), (1.0, 6.5)),
+    ("tweaks", "Performance Tweaks", "Tune Windows, and undo any change.", (0.0, None), (3.5,)),
+    ("profiles", "Performance Profiles", "Optimized or Aggressive: Windows tuned while you play.", (0.1, None), (2.8, 6.0)),
+    ("couch-details", "A page for every game", "Details, trailers, screenshots, your notes and a journal.", (0.4, None), (2.5, 7.5, 12.0)),
+    ("setup", "Set it up", "Give each game its own profile, cores, HDR and DLSS.", (0.0, None), (3.5, 6.5)),
+    ("popup", "Play", "Your scripts run first and say what they did. Then you play.", (0.0, None), (1.0,)),
+    ("activity", "Put back", "Per-game settings are put back, and every launch is on the record.", (0.2, None), (2.5,)),
+    ("tray", "Launch from the tray", "Right-click the icon. Every store, one menu.", (0.2, None), (3.0,)),
+    ("stats", "Play Stats", "How much you played, when, and which games.", (0.0, None), (1.0, 7.0)),
 ]
 
 
@@ -68,6 +70,8 @@ def main(clips: Path, out: Path, kind: str):
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", "yuv444p"]
     parts = []
     for name, kicker, caption, (start, end), stills in SCENES:
+        if end is None:
+            end = duration(clips / f"{name}.mkv")
         back = work / f"{name}.png"
         backdrop(kicker, caption).save(back)
         place = f"[1:v]fps={fps},scale={SW}:{SH}:flags=lanczos,format=rgb24[s];[s][2:v]alphamerge[a];[0:v][a]overlay={SX}:{SY}:shortest=1,format=yuv444p[v]"
@@ -100,7 +104,7 @@ def main(clips: Path, out: Path, kind: str):
     # GitHub shows a GIF of no more than 10 MB in a README.
     rate = (15, 6) if kind == "motion" else (10, 6)
     media.run("-i", mp4, "-vf", f"fps={rate[0]},scale=1280:-1:flags=lanczos", "-c:v", "libwebp_anim", "-quality", "60", "-compression_level", "6", "-loop", "0", "-an", out / f"{kind}.webp")
-    media.run("-i", mp4, "-vf", f"fps={rate[1]},scale=1024:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+    media.run("-i", mp4, "-vf", f"fps={rate[1]},scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
               "-loop", "0", out / f"{kind}.gif")
     for ext in ("mp4", "webp", "gif"):
         print(f"{kind}.{ext:5} {(out / f'{kind}.{ext}').stat().st_size / 1e6:.1f} MB")

@@ -97,10 +97,11 @@ public partial class App
                 card.Game.IsSteamGame = true;
                 card.RefreshProperties();
             }
+            await UseSampleParts();
             _clock = SteppedClock.Install(_window.Dispatcher);
             foreach (var (name, scene) in new (string, Func<Task>)[]
                      {
-                         ("couch", Couch), ("desktop", Desktop), ("search", Search), ("profiles", Profiles), ("setup", Setup), ("system", Optimization), ("crop", Crop),
+                         ("couch", Couch), ("desktop", Desktop), ("search", Search), ("setup", Setup), ("smart", Smart), ("profiles", Profiles), ("system", Optimization), ("crop", Crop),
                          ("popup", Popup), ("tray", Tray), ("activity", Activity), ("stats", Stats), ("stills", Stills), ("checks", CheckStill),
                      })
             {
@@ -113,12 +114,27 @@ public partial class App
             }
         }
 
+        /// <summary>A sample PC's parts beside a game's requirements, not this PC's: the summary read once is changed in place.</summary>
+        private static async Task UseSampleParts()
+        {
+            await SystemInfoService.GetPcSummaryAsync();
+            var read = (Lazy<Task<PcSummary>>)typeof(SystemInfoService).GetField("HardwareOnce", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+            var parts = await read.Value;
+            foreach (var (name, value) in new (string, object)[]
+                     {
+                         (nameof(PcSummary.Cpu), "Intel Core i7-13700K"), (nameof(PcSummary.CpuCores), 16), (nameof(PcSummary.InstalledRamGb), 32.0),
+                         (nameof(PcSummary.Gpu), "NVIDIA GeForce RTX 4070"), (nameof(PcSummary.GpuMemoryGb), 12.0), (nameof(PcSummary.Motherboard), ""), (nameof(PcSummary.Bios), ""),
+                     })
+                typeof(PcSummary).GetProperty(name)!.SetValue(parts, value);
+        }
+
         // --- The scenes ---
 
         /// <summary>Fullscreen mode: along the strip and on to the Apps tab; then Game Details sliding in and its Media tab.</summary>
         private async Task Couch()
         {
             _main.Tools.ReplaceToolsForCapture(_main.Tools.Tools.Select(t => t.Tool).ToList());
+            ChecksAllFine();
             _zoom = 1;
             _main.IsFullScreenLibrary = true;
             await Wait(900);
@@ -132,19 +148,19 @@ public partial class App
             await Pick(games[0], 600);
 
             StartClip("couch-strip");
-            await Hold(1.1);
-            foreach (var game in games.Skip(1).Take(4)) { await Pick(game, 350); await Hold(0.65); }
+            await Hold(1.5);
+            foreach (var game in games.Skip(1).Take(2)) { await Pick(game, 350); await Hold(1.5); }
             _main.Library.SelectCategoryTab(LibraryViewModel.AppsTab);
             await Wait(500);
             _window.LibraryPage.FocusGames();
             await Wait(400);
-            await Hold(0.9);
-            foreach (var tool in _main.FullScreenToolShowcase.Strip.Select(t => t.Card).Skip(1).Take(2).ToList())
+            await Hold(1.5);
+            foreach (var tool in _main.FullScreenToolShowcase.Strip.Select(t => t.Card).Skip(1).Take(1).ToList())
             {
                 _main.FullScreenToolShowcase.Current = tool;
                 _window.LibraryPage.FocusGames();
                 await Wait(400);
-                await Hold(0.6);
+                await Hold(1.5);
             }
             EndClip();
             _main.Library.SelectCategoryTab(LibraryConstants.AllCategory);
@@ -157,13 +173,16 @@ public partial class App
             {
                 var vm = (GameDetailsViewModel)dialog.DataContext;
                 await Film(1.2);
-                await Hold(1.2);
+                await Hold(1.8);
                 if (dialog.FindName("DetailsScroll") is ScrollViewer scroll) await Glide(scroll, 330, 0.9);
-                await Hold(0.6);
+                await Hold(1.5);
                 vm.SelectedTab = GameDetailsTab.Media;
                 for (int n = 0; n < 60 && !(vm.HasMedia && !vm.IsMediaLoading); n++) await Wait(250);
                 await Wait(5000);
-                await Hold(1.7);
+                await Hold(2.0);
+                vm.SelectedTab = GameDetailsTab.Notes;
+                await Wait(700);
+                await Hold(3.2);
             });
             await Hold(0.6);
 
@@ -182,10 +201,10 @@ public partial class App
             await Pick(games[1], 500);
             await Pick(games[0], 800);
             StartClip("desktop");
-            await Hold(1.2);
+            await Hold(1.8);
             await Pick(games[1], 400);
-            await Hold(1.0);
-            foreach (var (view, seconds) in new[] { ("Poster Grid", 1.2) })
+            await Hold(1.6);
+            foreach (var (view, seconds) in new[] { ("Poster Grid", 2.0) })
             {
                 _main.SettingsVM.LibraryViewMode = view;
                 await Wait(1200);
@@ -195,7 +214,7 @@ public partial class App
             {
                 _main.Library.SelectCollectionTab(tab.Name);
                 await Wait(600);
-                await Hold(1.2);
+                await Hold(1.6);
             }
             _main.Library.SelectCollectionTab(_main.Library.CollectionTabs[0].Name);
             await Wait(400);
@@ -224,6 +243,47 @@ public partial class App
             _window.SearchOverlay.Close(restoreFocus: false);
         }
 
+        /// <summary>Smart Search: a question about a game answered from the records, then a setting changed, both in plain words.</summary>
+        private async Task Smart()
+        {
+            _main.Settings.RecentSearchChoices.Clear();
+            _main.SettingsVM.LibraryViewMode = "Showcase";
+            await Page(NavSection.Library, 1.5);
+            var first = _main.Library.Showcase.Strip.OfType<GameCardViewModel>().First();
+            // Off first, so asking for it on changes something.
+            first.Game.Hdr = HdrMode.Off;
+            await Pick(first, 900);
+            // Opened once before the clip, so what it reads is loaded and the page behind is at rest.
+            var panel = _window.AskPanel;
+            _window.OpenAskOrSearch();
+            await Wait(9000);
+            panel.Close(restoreFocus: false);
+            await Settle();
+            StartClip("smart");
+            await Hold(0.8);
+            _window.OpenAskOrSearch();
+            await Film(0.6);
+            await Hold(0.7);
+            foreach (var (words, rest) in new[] { ("how long have i played red dead", 1.9), ("turn hdr on for witcher 3", 2.1) })
+            {
+                for (int n = 1; n <= words.Length; n++)
+                {
+                    panel.SetQuery(words[..n]);
+                    await Wait(30);
+                    await Hold(0.05);
+                }
+                await Wait(700);
+                await Hold(0.7);
+                panel.PressEnter();
+                await Wait(700);
+                await Film(0.5);
+                await Hold(rest);
+            }
+            EndClip();
+            panel.Close(restoreFocus: false);
+            await Settle();
+        }
+
         /// <summary>The System page's Performance Profiles: Optimized's tweaks, then what Aggressive adds.</summary>
         private async Task Profiles()
         {
@@ -235,14 +295,14 @@ public partial class App
             StartClip("profiles");
             await Hold(0.9);
             await GlideTo(scroll, Heading(scroll, "Optimized Profile"), 0.9);
-            await Hold(1.4);
+            await Hold(1.7);
             await GlideTo(scroll, Heading(scroll, "Aggressive Profile (adds to Optimized)"), 1.3);
-            await Hold(1.6);
+            await Hold(1.8);
             EndClip();
             scroll.ScrollToTop();
         }
 
-        /// <summary>Stutter Check's result (a sample, not this PC's), then the Performance Tweaks with their state. Nothing is switched.</summary>
+        /// <summary>Both PC Checks, top to bottom, with a sample result (not this PC's); then the Performance Tweaks with their state. Nothing is switched.</summary>
         private async Task Optimization()
         {
             _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
@@ -254,43 +314,57 @@ public partial class App
             _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Wait(1200);
             var scroll = _window.SystemPage.ContentScroll;
-            StartClip("system");
-            await Hold(1.5);
-            await Glide(scroll, Math.Min(scroll.ScrollableHeight, 260), 0.8);
-            await Hold(1.0);
+            StartClip("checks");
+            await Hold(2.0);
+            await Glide(scroll, Math.Min(scroll.ScrollableHeight, 300), 0.8);
+            await Hold(1.7);
+            await GlideTo(scroll, Heading(scroll, "Gaming Check"), 0.9);
+            await Hold(2.0);
+            if (scroll.ScrollableHeight - scroll.VerticalOffset > 20)
+            {
+                await Glide(scroll, scroll.ScrollableHeight - scroll.VerticalOffset, 0.8);
+                await Hold(1.8);
+            }
             _main.SystemVM.CurrentSubSection = SystemSubSection.PerformanceTweaks;
             await Wait(900);
-            await Hold(1.4);
-            await GlideTo(scroll, Heading(scroll, "Display & Input"), 1.0);
-            await Hold(1.8);
+            StartClip("tweaks");
+            await Hold(1.6);
+            await GlideTo(scroll, Heading(scroll, "Display & Input"), 0.9);
+            await Hold(1.7);
         }
 
-        private static SystemHardwareReport SampleHardware() => new()
+        /// <summary>A sample PC, the same parts as beside a game's requirements (<see cref="UseSampleParts"/>).</summary>
+        private static SystemHardwareReport SampleHardware(bool fine) => new()
         {
-            Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000 },
-            Displays = { new DisplayHardwareInfo { MonitorName = "Main display", RefreshRateHz = 60, MaxRefreshRateHz = 165, Width = 2560, Height = 1440 } },
-            Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 14 } },
-            Gpus = { new GpuHardwareInfo { ModelName = "GeForce RTX 4070", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, LargestBarBytes = 12L << 30, VramGigabytes = 12, Vendor = GpuVendor.Nvidia } },
+            Cpu = new CpuHardwareInfo { ModelName = "Intel Core i7-13700K", PhysicalCores = 16 },
+            Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000, TotalGigabytes = 31.8, InstalledGigabytes = 32, InstalledModules = 2, MemorySlots = 4, ModulesAreSocketed = true, ModuleGigabytes = [16, 16] },
+            Displays = { new DisplayHardwareInfo { MonitorName = "Main display", RefreshRateHz = fine ? 165 : 60, MaxRefreshRateHz = 165, Width = 2560, Height = 1440, AdapterLuid = 1 } },
+            Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 14, TotalGigabytes = 2000, FreeGigabytes = 900 } },
+            Gpus = { new GpuHardwareInfo { ModelName = "GeForce RTX 4070", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, PcieMaxGeneration = 4, LargestBarBytes = 12L << 30, VramGigabytes = 12, Vendor = GpuVendor.Nvidia, AdapterLuid = 1, DriverDateValue = DateTime.Now.AddDays(-20) } },
         };
 
-        private static StutterCheckReport SampleStutterReport()
-        {
-            static SystemTweakItem Tweak(string id, bool on) => new() { Id = id, IsOptimal = on, IsAvailable = true };
-            return StutterCheckService.Run(new StutterCheckInputs
-            {
-                Hardware = SampleHardware(), OverlayApps = ["Steam", "Discord", "NVIDIA App"], SearchIndexerBusy = false,
-                Tweaks = [Tweak("nv_shader_cache", false), Tweak("dx_shader_cache", true), Tweak("hags", true), Tweak("game_dvr", false), Tweak("game_mode", true), Tweak("power_plan", true)],
-                Pagefile = new PagefileState(PagefileKind.SystemManaged),
-            }, DateTime.Now, TimeSpan.FromSeconds(1.2));
-        }
+        private static SystemTweakItem Tweak(string id, bool on) => new() { Id = id, IsOptimal = on, IsAvailable = true };
+        private static readonly WindowsVersion SampleWindows = new(26200, 9711, "Professional", "25H2");
 
-        private static StutterCheckReport SampleGamingReport() => GamingCheckService.Run(new GamingCheckInputs
+        /// <summary>Every check a PC like the sample one gets, with a few things found; none when <paramref name="fine"/>.</summary>
+        private static StutterCheckReport SampleStutterReport(bool fine = false) => StutterCheckService.Run(new StutterCheckInputs
         {
-            Hardware = SampleHardware(), WindowsDriveLetter = "C:", Power = (false, false, false),
-            DriveHealth = [new DriveHealthState("SSD", true)], HardwareErrors = [], ActiveAntivirus = ["Windows Defender"],
-            SecureBootOn = true, RestartWaiting = false, Connection = ConnectionKind.Wired, BackgroundApps = [],
-            Tweaks = [new() { Id = "vrr_global", IsOptimal = false, IsAvailable = true }, new() { Id = "windowed_opts", IsOptimal = true, IsAvailable = true }],
+            Hardware = SampleHardware(fine), OverlayApps = fine ? [] : ["Steam", "Discord", "NVIDIA App"], SearchIndexerBusy = false,
+            Tweaks = [Tweak("nv_shader_cache", fine), Tweak("dx_shader_cache", true), Tweak("hags", true), Tweak("game_dvr", fine), Tweak("game_mode", true), Tweak("power_plan", true)],
+            Pagefile = new PagefileState(PagefileKind.SystemManaged), SensorTools = [], Windows = SampleWindows, WallpaperSlideshowAutoAccent = false, TimerFrequency = 10_000_000,
         }, DateTime.Now, TimeSpan.FromSeconds(1.2));
+
+        private static StutterCheckReport SampleGamingReport(bool fine = false) => GamingCheckService.Run(new GamingCheckInputs
+        {
+            Hardware = SampleHardware(fine), WindowsDriveLetter = "C:", Power = (false, false, false), IsLaptop = false, InstalledRamGb = 32,
+            DriveHealth = [new DriveHealthState("SSD", true)], HardwareErrors = [], ActiveAntivirus = ["Windows Defender"], MicrocodeRevision = 0x133,
+            SecureBootOn = true, Tpm2Present = true, ControlledFolderAccessOn = false, RestartWaiting = false, Connection = ConnectionKind.Wired, BackgroundApps = [], GSyncOn = true,
+            Windows = SampleWindows, IntelApo = IntelApoState.Present,
+            Tweaks = [Tweak("vrr_global", fine), Tweak("windowed_opts", true), Tweak("core_isolation", false)],
+        }, DateTime.Now, TimeSpan.FromSeconds(1.2));
+
+        /// <summary>The checks as run, with nothing found: what a game's page then says under its name and in Your PC.</summary>
+        private void ChecksAllFine() => _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(fine: true), SampleGamingReport(fine: true));
 
         private static FrameworkElement Heading(DependencyObject within, string text) =>
             FindVisualChildren<TextBlock>(within).First(t => t.IsVisible && t.Text == text);
@@ -305,6 +379,7 @@ public partial class App
         /// <summary>A game's own setup: its profile picked and everything it changes, then CPU cores, HDR and DLSS.</summary>
         private async Task Setup()
         {
+            ChecksAllFine();
             _main.SettingsVM.LibraryViewMode = "Showcase";
             await Page(NavSection.Library, 1.1);
             var game = _main.Library.Games.OrderByDescending(g => g.Game.LastPlayed).First();
@@ -322,15 +397,20 @@ public partial class App
                 await Hold(1.0);
                 edit.PerformanceProfile = PerformanceProfileMode.Aggressive;
                 await Wait(300);
-                await Hold(0.8);
+                await Hold(1.6);
                 if (edit.CanExpandProfileSummary) edit.ToggleProfileSummaryCommand.Execute(null);
                 await Wait(300);
-                await Hold(1.2);
+                await Hold(1.8);
                 await GlideTo(scroll, Heading(scroll, "Cores and HDR"), 0.9);
-                await Hold(1.1);
+                await Hold(1.7);
                 await GlideTo(scroll, Heading(scroll, "NVIDIA DLSS Override"), 0.9);
-                await Hold(1.2);
+                await Hold(0.8);
+                // Only ticked: the driver is not touched until Save, and it is unticked again below.
+                if (edit.Dlss.WaitsForSave) edit.Dlss.OverrideEnabled = true;
+                await Wait(300);
+                await Hold(1.5);
                 EndClip();
+                if (edit.Dlss.WaitsForSave) edit.Dlss.OverrideEnabled = false;
                 // As it was, so closing has nothing to ask about.
                 edit.PerformanceProfile = PerformanceProfileMode.Optimized;
             });
@@ -378,7 +458,7 @@ public partial class App
             Centre(popup);
             await Wait(600);
             StartClip("popup");
-            await Film(2.4);
+            await Film(3.0);
             EndClip();
             popup.Close();
         }
@@ -396,6 +476,12 @@ public partial class App
             menu.Items.Clear();
             var panel = new StackPanel();
             foreach (var item in items) panel.Children.Add(item);
+            // Exit TrayTrigger, which the menu keeps below its rows.
+            if (menu is TrayContextMenu { Footer: UIElement footer } tray)
+            {
+                tray.Footer = null;
+                panel.Children.Add(footer);
+            }
             border = new Border
             {
                 Background = AppPalette.Brush("BrushSurface"), BorderBrush = AppPalette.Brush("BrushBorderStrong"), BorderThickness = new Thickness(1),
@@ -426,12 +512,12 @@ public partial class App
             await Wait(600);
             var light = typeof(MenuItem).GetProperty(nameof(MenuItem.IsHighlighted))!.GetSetMethod(nonPublic: true)!;
             StartClip("tray");
-            await Hold(0.9);
+            await Hold(1.4);
             foreach (var item in items.OfType<MenuItem>().Where(m => m.IsEnabled && m.Focusable).Take(4))
             {
                 light.Invoke(item, [true]);
                 await Wait(250);
-                await Hold(item == items.OfType<MenuItem>().Where(m => m.IsEnabled && m.Focusable).ElementAt(3) ? 1.1 : 0.22);
+                await Hold(item == items.OfType<MenuItem>().Where(m => m.IsEnabled && m.Focusable).ElementAt(3) ? 1.6 : 0.35);
                 light.Invoke(item, [false]);
             }
             EndClip();
@@ -447,7 +533,7 @@ public partial class App
             await Hold(0.9);
             if (_main.ActivityVM.Groups.FirstOrDefault(g => g.Text.StartsWith("Played " + title, StringComparison.Ordinal)) is { } played) played.IsExpanded = true;
             await Wait(300);
-            await Hold(2.4);
+            await Hold(3.0);
         }
 
         private void SeedActivity(out string title)
@@ -456,6 +542,8 @@ public partial class App
             var start = DateTime.Now.AddHours(-3);
             if (ActivityService.Current is { } history)
             {
+                // Only these rows in the picture. Never outside a copy of a library: it would be the user's own history.
+                if (Environment.GetEnvironmentVariable("TRAYTRIGGER_CAPTURE_DATA") is { Length: > 0 } copy && Directory.Exists(copy)) history.Clear();
                 int back = 30;
                 foreach (var (text, subject) in new[] { ("Played BioShock 2 Remastered · 1h 5m", "BioShock 2 Remastered"), ("Played Red Dead Redemption 2 · 48m", "Red Dead Redemption 2") })
                     history.Record(ActivityLevel.Activity, text, subject: subject, detail: "Profile: Optimized · changed: Ultimate Performance power plan.\nPut back: everything.", groupKey: "played|" + subject).TimeUtc = DateTime.UtcNow.AddHours(-(back -= 3));
@@ -472,7 +560,7 @@ public partial class App
             _main.ActivityVM.Refresh();
         }
 
-        /// <summary>Play Stats: a month, then the year.</summary>
+        /// <summary>Play Stats: a month, then the year and when in the week and day it was played.</summary>
         private async Task Stats()
         {
             app.SeedPlayStatsSamples();
@@ -482,10 +570,13 @@ public partial class App
             if (_main.PlayStatsVM.PreviousCommand.CanExecute(null)) _main.PlayStatsVM.PreviousCommand.Execute(null);
             await Wait(1500);
             StartClip("stats");
-            await Hold(1.8);
+            await Hold(2.2);
             _main.PlayStatsVM.Range = PlayStatsRange.Year;
             await Wait(1200);
-            await Hold(1.6);
+            await Hold(2.0);
+            var scroll = (ScrollViewer)_window.PlayStatsPage.FindName("PageScroller");
+            await GlideTo(scroll, Heading(scroll, "When You Play"), 1.0);
+            await Hold(2.2);
         }
 
         // --- The page's pictures ---
@@ -505,6 +596,7 @@ public partial class App
         /// <summary>The site's and README's pictures, one PNG each: whole pages at 1920x1080, single cards and dialogs at twice their size.</summary>
         private async Task Stills()
         {
+            ChecksAllFine();
             var game = _main.Library.Games.OrderByDescending(g => g.Game.LastPlayed).First();
             game.Game.PerformanceProfile = PerformanceProfileMode.Aggressive;
             game.Game.Hdr = HdrMode.On;
@@ -588,6 +680,7 @@ public partial class App
 
             _main.SettingsVM.LibraryViewMode = "Showcase";
             await Page(NavSection.Library, 1);
+            ChecksAllFine();
             _main.IsFullScreenLibrary = true;
             await Wait(900);
             Place();
