@@ -111,7 +111,7 @@ Each game's Played row in Activity & History lists what the profile changed, wha
 Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, your PC beside its requirements, its trailers and screenshots, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
 
 <p align="center">
-  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, the latest news, its PC requirements beside this PC, its details and Your Setup">
+  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with a tick beside each requirement this PC meets, the latest news, its details and Your Setup">
 </p>
 
 ### Play from the couch
@@ -165,7 +165,7 @@ Every release ships a `SHA256SUMS.txt`. The in-app updater verifies the installe
 
 Releases are **not code-signed**, so Windows SmartScreen may warn the first time you run the installer (**More info** > **Run anyway**). To check a download, compare its hash with the matching line in the release's `SHA256SUMS.txt`:
 ```powershell
-Get-FileHash .\TrayTrigger-v1.7.0-Setup.exe -Algorithm SHA256
+Get-FileHash .\TrayTrigger-v*-Setup.exe -Algorithm SHA256
 ```
 Releases are built by the public [GitHub Actions workflow](.github/workflows/release.yml), and the checksum file is itself signed. To verify that signature, see [SECURITY.md](SECURITY.md#verifying-a-release).
 
@@ -207,7 +207,7 @@ Every tweak, profile option, script feature, and library setting has a page at t
 - **Tray Icon**: `H.NotifyIcon.Wpf`
 - **WMI & Hardware**: `System.Management`
 - **Serialization**: `System.Text.Json` Source Generation (`AppJsonContext`)
-- **Native Interop**: Modern `[LibraryImport]` P/Invoke (User32, DwmApi)
+- **Native Interop**: `[LibraryImport]` P/Invoke (User32, DwmApi)
 
 ## Building From Source
 

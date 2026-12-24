@@ -8,7 +8,7 @@ namespace TrayTrigger.Tests;
 /// The rule for links inside the app: a link that points at a setting lands on that setting. It switches to
 /// the page and tab, scrolls to the card or row and outlines it, as choosing it in Search everything does. A
 /// link that stops at the top of a tab leaves the person to hunt for what it promised. These guards keep each
-/// kind of link to the rule: the jumps from About and the keys reminder (Settings cards), the "Your setup"
+/// kind of link to the rule: the hotkeys, diagnostics and keys reminder's jumps (Settings cards), the "Your setup"
 /// links and the hotkey list (Edit Game fields), and the tool hotkey.
 /// </summary>
 public class LinksLandOnTheSettingTests
@@ -17,28 +17,16 @@ public class LinksLandOnTheSettingTests
     [InlineData(MainViewModel.HotkeysCardTitle)]
     [InlineData(MainViewModel.DiagnosticsCardTitle)]
     [InlineData(MainViewModel.ArtSourcesCardTitle)]
-    [InlineData(MainViewModel.UpdatesCardTitle)]
-    [InlineData(MainViewModel.LauncherIntegrationsCardTitle)]
-    [InlineData(MainViewModel.ToolsCardTitle)]
-    [InlineData(MainViewModel.ScriptsCardTitle)]
     public void ASettingsCardAJumpLooksFor_IsHeadedWithThatTitle(string title)
     {
         string heading = title.Replace("&", "&amp;");
         Assert.Contains($"<TextBlock Style=\"{{StaticResource CardHeaderTitle}}\" Text=\"{heading}\"", Read("Views/SettingsView.xaml"));
     }
 
-    [Theory]
-    [InlineData(MainViewModel.PerformancePresetCardTitle)]
-    [InlineData(MainViewModel.NewGameProfileCardTitle)]
-    public void ASystemCardAJumpLooksFor_IsHeadedWithThatTitle(string title)
-    {
-        Assert.Contains($"<TextBlock Style=\"{{StaticResource CardHeaderTitle}}\" Text=\"{title}\"", Read("Views/SystemView.xaml"));
-    }
-
     [Fact]
     public void EveryJumpToASettingsTab_AlsoShowsACard()
     {
-        string source = Read("ViewModels/MainViewModel.cs") + Read("ViewModels/MainViewModel.ThisInstall.cs");
+        string source = Read("ViewModels/MainViewModel.cs");
         // The page reset puts Settings back on its first tab; any other tab set from code is a jump.
         int reset = source.IndexOf("private void ResetPageOnLeave", StringComparison.Ordinal);
         Assert.True(reset >= 0, "ResetPageOnLeave moved: update this test.");
@@ -49,16 +37,6 @@ public class LinksLandOnTheSettingTests
 
         Assert.True(jumps > 0);
         Assert.Equal(jumps, jumpsThatShowACard);
-    }
-
-    [Fact]
-    public void TheAboutLinks_ShowTheSetting_NotJustTheTab()
-    {
-        string about = Read("Views/AboutView.xaml");
-        // This Install: each figure opens the card that changes it.
-        foreach (var command in new[] { "ShowUpdateSettingsCommand", "ShowSystemTweaksCommand", "ShowGameProfilesCommand",
-                                        "ShowLauncherSettingsCommand", "ShowToolSettingsCommand", "ShowScriptSettingsCommand" })
-            Assert.Contains($"Command=\"{{Binding {command}}}\"", about);
     }
 
     [Fact]
@@ -91,7 +69,7 @@ public class LinksLandOnTheSettingTests
     }
 
     /// <summary>
-    /// Smart Search's "Show setting" for a setting lands on it as Search everything does: every Show the page reader gives a
+    /// Smart Search's "Show Setting" for a setting lands on it as Search everything does: every Show the page reader gives a
     /// setting goes through GoToElement or ShowRow (which outline it), never only a page or tab switch. The Performance
     /// Profiles' switches once only opened their tab, and the tweak rows once looked for their row before their tab was shown
     /// (it isn't built until then), landing on Hardware Specs. Checked in the real window by --screenshot-ask with "+show",

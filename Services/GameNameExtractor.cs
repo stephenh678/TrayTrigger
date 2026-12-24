@@ -28,7 +28,7 @@ public static partial class GameNameExtractor
     // Keywords strong enough on their own to disqualify a title regardless of length
     // (real game titles do not contain these); the rest of GenericKeywords only
     // disqualifies single-word titles, since real titles like "Unreal Tournament" or
-    // "Microsoft Flight Simulator" legitimately contain a generic-sounding word. See M-20.
+    // "Microsoft Flight Simulator" legitimately contain a generic-sounding word.
     private static readonly HashSet<string> UtilityKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
         "crash", "reporter", "reportclient", "setup", "installer", "updater",

@@ -19,7 +19,6 @@ namespace TrayTrigger.ViewModels;
 /// <summary>Selecting several cards and editing them together.</summary>
 public partial class LibraryViewModel
 {
-    // ------------------------------------------------------------------------------------
     // Multi-select (batch editing), Explorer-style
     //
     // Ctrl+click toggles a card, Shift+click selects a range, Ctrl+A selects every visible
@@ -28,7 +27,6 @@ public partial class LibraryViewModel
     // Favorite / Hide / Change Category / Remove to the whole selection through the same paths
     // the single-game menu uses. A plain click, Escape, or a filter change clears it.
     // Selection is UI-only state and is never saved.
-    // ------------------------------------------------------------------------------------
 
     private GameCardViewModel? _selectionAnchor;
 

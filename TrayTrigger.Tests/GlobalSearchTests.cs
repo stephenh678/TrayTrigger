@@ -124,7 +124,7 @@ public class GlobalSearchTests
         var one = Find("hdr", activity: 1).Single().Hits.Single();
         Assert.Equal(GlobalHitKind.Activity, one.Kind);
         Assert.Equal("HDR turned on for The Witcher 3", one.Title);
-        Assert.StartsWith("Activity & History · Today ", one.Detail);
+        Assert.StartsWith("Activity & History · Today, ", one.Detail);
         Assert.DoesNotContain("more", one.Detail);
         // The rest are counted, and the line opens the page filtered to all of them.
         var twelve = Find("hdr", activity: 12).Single().Hits.Single();
@@ -222,7 +222,7 @@ public class GlobalSearchTests
         WpfTestHost.Run(() =>
         {
             var page = new StackPanel();
-            var section = Section(page, "Profiles", "Assigned per game in Edit Game. Applied at launch, reverted at exit, and restored after a crash.");
+            var section = Section(page, "Profiles", "Assigned per game in Edit Game. Applied at launch, put back at exit, and restored after a crash.");
             CardSearch.SetTabLabel(section, "Performance Profiles");
 
             var hit = CardSearch.Find(page, "crash").Single();

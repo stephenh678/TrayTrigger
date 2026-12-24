@@ -147,7 +147,6 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
             OnPropertyChanged(nameof(CurrentTile));
             OnPropertyChanged(nameof(MetaLine));
             OnPropertyChanged(nameof(FactsLine));
-            OnPropertyChanged(nameof(HasLargeIcon));
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -161,8 +160,6 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         get => _largeIcon;
         private set => SetProperty(ref _largeIcon, value);
     }
-
-    public bool HasLargeIcon => LargeIcon != null;
 
     /// <summary>What it is and its category, for the quiet chip above its name, as its Edit Tool says: "Program · Tools · Voice".</summary>
     public string MetaLine => Current is not { } tool ? string.Empty : MetaFor(tool);
@@ -180,7 +177,7 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
     {
         var facts = new List<string>
         {
-            tool.Tool.LastUsedUtc == null ? "Not opened from TrayTrigger yet" : "Last opened " + LowerFirst(ToolCardViewModel.FormatLastUsed(tool.Tool.LastUsedUtc, now)),
+            tool.Tool.LastUsedUtc == null ? "Not used from TrayTrigger yet" : "Last used " + LowerFirst(ToolCardViewModel.FormatLastUsed(tool.Tool.LastUsedUtc, now)),
         };
         if (!fullScreen)
         {
@@ -191,7 +188,7 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         return string.Join(" · ", facts);
     }
 
-    /// <summary>"Today, 9:41 PM" reads "today, 9:41 PM" after "Last opened"; a date ("Dec 2, 2026") is left as it is.</summary>
+    /// <summary>"Today, 9:41 PM" reads "today, 9:41 PM" after "Last used"; a date ("Dec 2, 2026") is left as it is.</summary>
     private static string LowerFirst(string text) =>
         text.StartsWith("Today", StringComparison.Ordinal) || text.StartsWith("Yesterday", StringComparison.Ordinal)
             ? char.ToLowerInvariant(text[0]) + text[1..]
@@ -258,6 +255,5 @@ public sealed class ToolShowcaseViewModel : ViewModelBase
         if (e.PropertyName is null or "" or nameof(ToolCardViewModel.IconImage)) LargeIcon = LargeIconFor(tool, reload: true);
         OnPropertyChanged(nameof(MetaLine));
         OnPropertyChanged(nameof(FactsLine));
-        OnPropertyChanged(nameof(HasLargeIcon));
     }
 }

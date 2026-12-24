@@ -265,7 +265,7 @@ public sealed class DlssCardViewModel : ViewModelBase
 
     public bool IsNotBusy => !_isBusy;
 
-    // ---- The one thing the card says --------------------------------------------------------
+    // --- The one thing the card says ---
 
     /// <summary>
     /// What the game has now and what it would get, as a pair: <c>310.1.0 -> 310.9.0</c>. It sits
@@ -511,7 +511,7 @@ public sealed class DlssCardViewModel : ViewModelBase
         return parts.Count == 0 ? string.Empty : $"Last run: loaded {string.Join("; ", parts)}.";
     }
 
-    // ---- Work --------------------------------------------------------------------------------
+    // --- Work ---
 
     /// <summary>
     /// Runs the probe off the UI thread. Called from the dialog's Loaded handler, not the
@@ -708,7 +708,7 @@ public sealed class DlssCardViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowLastRun));
     }
 
-    // ---- Projection --------------------------------------------------------------------------
+    // --- Projection ---
 
     /// <summary>Turns a probe result into what the card says. Pure; exercised directly by tests.</summary>
     public static Projection Project(DlssProbeService.ProbeResult result)

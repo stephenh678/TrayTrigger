@@ -16,9 +16,7 @@ public class SystemTweakItem
     public string Name { get; set; } = "";
     public TweakCategory Category { get; set; }
     public string ShortDescription { get; set; } = "";
-    public string WhyItMatters { get; set; } = "";
     public bool IsOptimal { get; set; }
-    public string StatusText { get; set; } = "";
     /// <summary>Off by default and skipped by Apply Performance Preset: a real trade-off, the user's call.</summary>
     public bool IsOptIn { get; set; }
     public bool RequiresAdmin { get; set; }

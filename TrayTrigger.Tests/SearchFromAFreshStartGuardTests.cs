@@ -16,14 +16,7 @@ namespace TrayTrigger.Tests;
 /// </summary>
 public class SearchFromAFreshStartGuardTests
 {
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
-    }
-
-    private static string Read(string relative) => File.ReadAllText(Path.Combine(RepoRoot(), relative));
+    private static string Read(string relative) => File.ReadAllText(Path.Combine(SourceTree.Root, relative));
 
     private static string Body(string source, string signature)
     {

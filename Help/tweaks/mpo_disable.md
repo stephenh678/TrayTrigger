@@ -14,7 +14,7 @@ Turns off the Desktop Window Manager multiplane overlay path, where the display 
 
 ## Trade-offs
 
-- The overlay path normally saves a little GPU work and a little latency, so turn this on only if you actually see the symptoms.
+- The overlay path normally saves a little GPU work and a little latency, so turn this on only if you see the symptoms.
 - Newer drivers have fixed most of the original cases.
 - Opt-in, off by default, and skipped by Apply Performance Preset.
 

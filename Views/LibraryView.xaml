@@ -275,10 +275,10 @@
                                                <MenuItem Header="Sleep" Command="{Binding SleepCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
                                                    <MenuItem.Icon><TextBlock Text="&#xE708;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
                                                </MenuItem>
-                                               <MenuItem Header="Restart..." Command="{Binding RestartCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
+                                               <MenuItem Header="Restart" Command="{Binding RestartCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
                                                    <MenuItem.Icon><TextBlock Text="&#xE777;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
                                                </MenuItem>
-                                               <MenuItem Header="Shut Down..." Command="{Binding ShutDownCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
+                                               <MenuItem Header="Shut Down" Command="{Binding ShutDownCommand, Source={x:Static vm:CouchBarViewModel.Instance}}">
                                                    <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
                                                </MenuItem>
                                                <Separator/>
@@ -711,7 +711,7 @@
                                    </StackPanel.Style>
                                    <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE721;"/>
                                    <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No games match"/>
-                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing here matches your search, category or collection. Press Esc to clear the search, or pick another tab or collection."/>
+                                   <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing here matches your filter, category or collection. Press Esc to clear the filter box, or pick another tab or collection."/>
                                    <TextBlock Style="{StaticResource EmptyStateText}" Foreground="{DynamicResource BrushTextMuted}" Text="Adding a game instead? Drop its exe, shortcut, or install folder anywhere on this window, or use Add Game / Add Folder above." Margin="0,10,0,0"/>
                                </StackPanel>
 
@@ -792,13 +792,11 @@
                                     so the grid's gaps and edges stay as they are. -->
                                <Grid Margin="0,4,0,4">
 
-                                   <!-- ============================================================== -->
-                                   <!-- VIEW 1: POSTER CARDS, NORMAL AND EXTRA LARGE                   -->
-                                   <!-- One template for both: the card's size and its poster clip come -->
-                                   <!-- from the PosterCard* resources, and the Extra Large view swaps  -->
-                                   <!-- them for the larger pair. Compact Icons and the Details List    -->
-                                   <!-- are different designs and stay separate.                        -->
-                                   <!-- ============================================================== -->
+                                   <!-- VIEW 1: POSTER CARDS, NORMAL AND EXTRA LARGE
+                                        One template for both: the card's size and its poster clip come
+                                        from the PosterCard* resources, and the Extra Large view swaps
+                                        them for the larger pair. Compact Icons and the Details List
+                                        are different designs and stay separate. -->
                                    <!-- The games are one Tab stop: Tab lands on the game you were last on, the arrow keys move between them (OnCardGridKeyDown). -->
                                    <!-- The games only while this view shows: a hidden view bound to them would build a card for every game again on each search. -->
                                    <ItemsControl x:Name="PosterItems" Focusable="False" KeyboardNavigation.TabNavigation="Once">
@@ -1061,10 +1059,9 @@
 
                                                        <!-- 3. Top Badges (Category, Steam Overlay, Missing, Hotkey) -->
                                                        <!-- Two rows. The pills and the favourite star share the first; the "this game
-                                                            isn't there" badge has the second to itself, centred. It used to sit beside
-                                                            the star, where NOT INSTALLED plus the star the card shows on hover outran
-                                                            the card and the badge was clipped to "INSTALLED" - which reads as the
-                                                            opposite of what it means.
+                                                            isn't there" badge has the second to itself, centred: beside
+                                                            the star, NOT INSTALLED outruns the card and is clipped to "INSTALLED",
+                                                            the opposite of what it means.
 
                                                             With "Show details on hover" on, each part here fades with DetailsOpacity unless
                                                             Settings keeps it at rest (views:PosterDetailFade.Part; by default only PLAYING
@@ -1370,9 +1367,7 @@
                                        </ItemsControl.ItemTemplate>
                                    </ItemsControl>
 
-                                   <!-- ============================================================== -->
-                                   <!-- VIEW 2: COMPACT ICONS VIEW                                     -->
-                                   <!-- ============================================================== -->
+                                   <!-- VIEW 2: COMPACT ICONS VIEW -->
                                    <ItemsControl x:Name="IconItems" Focusable="False" KeyboardNavigation.TabNavigation="Once">
                                        <ItemsControl.Style>
                                            <Style TargetType="ItemsControl">
@@ -1437,7 +1432,7 @@
                                                            <!-- The heart: top right and shown on hover or a favorite, as on the poster cards. Declared
                                                                 before the launcher pill so it keeps its corner at a large text size. -->
                                                            <Button DockPanel.Dock="Right" Style="{StaticResource CardHoverHeart}" Command="{Binding ToggleFavoriteCommand}" Focusable="False"
-                                                                   AutomationProperties.Name="{Binding FavoriteMenuLabel}" ToolTip="{Binding FavoriteMenuLabel}" VerticalAlignment="Center"/>
+                                                                   AutomationProperties.Name="{Binding FavoriteMenuLabel}" VerticalAlignment="Center"/>
 
                                                            <!-- The card's one launcher pill; LauncherBadgePill colours it per launcher. -->
                                                            <Border Style="{StaticResource LauncherBadgePill}" Padding="4,0" HorizontalAlignment="Left">
@@ -1484,7 +1479,7 @@
                                                                       Foreground="{DynamicResource BrushTextMuted}"
                                                                       FontFamily="{DynamicResource AppFont}"
                                                                       TextTrimming="CharacterEllipsis"/>
-                                                           <TextBlock Text=" &#x2022; HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                                                           <TextBlock Text=" · HIDDEN" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
                                                                       Foreground="{DynamicResource BrushTextSoft}" FontFamily="{DynamicResource AppFont}"
                                                                       Visibility="{Binding IsHidden, Converter={StaticResource BoolToVis}}"/>
                                                        </StackPanel>
@@ -1575,12 +1570,10 @@
                                </Grid>
                            </ScrollViewer>
 
-                           <!-- ============================================================== -->
-                           <!-- VIEW 5: SHOWCASE (ShowcaseViewModel)                           -->
-                           <!-- The selected game's banner over the theme's picture, its name, -->
-                           <!-- facts, Play and ..., and a strip of posters along the bottom.  -->
-                           <!-- Fullscreen mode opens in it.                                   -->
-                           <!-- ============================================================== -->
+                           <!-- VIEW 5: SHOWCASE (ShowcaseViewModel)
+                                The selected game's banner over the theme's picture, its name,
+                                facts, Play and ..., and a strip of posters along the bottom.
+                                Fullscreen mode opens in it. -->
                            <Grid x:Name="ShowcaseRoot" SizeChanged="OnShowcaseSizeChanged" ClipToBounds="True">
                                <Grid.Style>
                                    <Style TargetType="Grid">
@@ -1792,12 +1785,10 @@
                                </DockPanel>
                            </Grid>
 
-                           <!-- ============================================================== -->
-                           <!-- THE FULL-SCREEN APPS TAB                                      -->
-                           <!-- Tools set to Show in Fullscreen Mode, as a showcase like the   -->
-                           <!-- games' (ToolShowcaseView): the app's icon soft behind it, its  -->
-                           <!-- name, Launch, and a strip of icons, most recently opened first. -->
-                           <!-- ============================================================== -->
+                           <!-- THE FULL-SCREEN APPS TAB
+                                Tools set to Show in Fullscreen Mode, as a showcase like the
+                                games' (ToolShowcaseView): the app's icon soft behind it, its
+                                name, Launch, and a strip of icons, most recently opened first. -->
                            <Grid x:Name="AppsRoot" Visibility="{Binding Library.IsAppsTabSelected, Converter={StaticResource BoolToVis}}">
                                <views:ToolShowcaseView x:Name="AppsShowcase" DataContext="{Binding FullScreenToolShowcase}">
                                    <views:ToolShowcaseView.Style>
@@ -1819,9 +1810,7 @@
                                </StackPanel>
                            </Grid>
 
-                           <!-- ============================================================== -->
-                           <!-- VIEW 3: DETAILS LIST VIEW (VIRTUALIZED & PINNED HEADER)        -->
-                           <!-- ============================================================== -->
+                           <!-- VIEW 3: DETAILS LIST VIEW (VIRTUALIZED & PINNED HEADER) -->
                            <Grid>
                                <Grid.Style>
                                    <Style TargetType="Grid">
@@ -2175,7 +2164,7 @@
                                 both can show at once. -->
                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" Panel.ZIndex="100">
 
-                           <!-- Selection bar (UX-06): says a selection exists and offers what the batch
+                           <!-- Selection bar: says a selection exists and offers what the batch
                                 menu does. The menu stays the fast path; More opens it. Named so the
                                 window's click-away (Window_PreviewMouseDown) leaves the selection alone. -->
                            <views:FloatingSurface x:Name="SelectionBar" Style="{StaticResource SelectionBarStyle}"
@@ -2248,8 +2237,6 @@
 
                            </StackPanel>
 
-                           <!-- The floating launch/import toast used to sit here; it now lives at the top of
-                                the MAIN CONTENT AREA grid so it also renders over Settings/System/About. -->
                        </Grid>
 
                        <!-- The controller's keyboard for the search box, in Fullscreen mode only. It leaves the results in sight: at the
@@ -2304,7 +2291,7 @@
                                </ItemsControl.ItemTemplate>
                            </ItemsControl>
                            <!-- Bound to the configurable hotkey, not hard-coded to Ctrl+Alt+G. -->
-                           <!-- Only for the first five sessions (UX-14e); after that the tray tooltip says it. Not in Fullscreen mode:
+                           <!-- Only for the first five sessions; after that the tray tooltip says it. Not in Fullscreen mode:
                                 the button hints need the room on a handheld. -->
                            <TextBlock DockPanel.Dock="Right" Text="{Binding SettingsVM.GlobalManageHotkey, StringFormat='Hotkey: {0} to show or hide this window'}" FontSize="{DynamicResource FontSizeBody}"
                                       Foreground="{DynamicResource BrushTextMuted}" Margin="14,0,0,0"

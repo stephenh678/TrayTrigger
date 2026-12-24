@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Globalization;
 using System.IO;
 using TrayTrigger.Models;
@@ -314,8 +315,8 @@ public class PlayStatsTests : IDisposable
         Assert.Equal("Hades", vm.TopGameName);
         Assert.Equal("of their time", vm.TopGameShareLabel);
         // Each keeps the colour all games gave it; none of them is Other.
-        Assert.Equal(2, vm.Legend.Count);
-        Assert.DoesNotContain(vm.Legend, l => l.IsOther);
+        Assert.Equal(["BrushChart2", "BrushChart3"], vm.TopGames.Select(g => new[] { "BrushChart1", "BrushChart2", "BrushChart3", "BrushChartOther" }
+            .First(k => AppPalette.Brush(k).ToString() == g.Swatch.ToString())));
 
         // A poster's click shows only that game.
         vm.TopGames[1].ShowOnlyCommand!.Execute(null);
@@ -550,6 +551,171 @@ public class PlayStatsTests : IDisposable
         // Every day alike, at every time of day: nothing to say.
         var even = Enumerable.Range(2, 14).SelectMany(d => new[] { 3, 9, 15, 21 }.Select(h => Session("g", Nov(d, h), 60))).ToList();
         Assert.Equal(string.Empty, Month(even, Nov(15, 12)).WhenYouPlay);
+    }
+
+    [Fact]
+    public void TheHabits_AddUpByWeekday_QuarterOfTheDay_AndLength()
+    {
+        var sessions = new[]
+        {
+            Session("a", Nov(7, 23), 120),   // Saturday 11 pm to Sunday 1 am: half in the evening, half in the night
+            Session("a", Nov(9, 9), 14),     // Monday morning
+            Session("a", Nov(9, 13), 15),
+            Session("a", Nov(10, 13), 59),
+            Session("a", new DateTime(2026, 10, 5, 18, 0, 0), 40), // a Monday in the month before
+        };
+
+        var r = Month(sessions, Nov(15, 12), now: new DateTime(2026, 12, 5, 9, 0, 0));
+
+        Assert.Equal([60, 29, 59, 0, 0, 0, 60], r.WeekdayMinutes.Select(m => Math.Round(m)));
+        Assert.Equal([0, 40, 0, 0, 0, 0, 0], r.PreviousWeekdayMinutes.Select(m => Math.Round(m)));
+        Assert.Equal([60, 14, 74, 60], r.QuarterMinutes.Select(m => Math.Round(m)));
+        Assert.Equal([1, 1, 1, 0, 1], r.SessionLengths);
+        Assert.Equal(120, r.LongestSessionMinutes);
+        Assert.Equal(52, r.AverageDayMinutes); // 208 minutes over four days
+        Assert.Equal(r.TotalMinutes, (long)Math.Round(r.WeekdayMinutes.Sum()));
+        Assert.Equal(r.TotalMinutes, (long)Math.Round(r.QuarterMinutes.Sum()));
+    }
+
+    private PlayStatsViewModel Page(DateTime now, params (string Id, DateTime Start, int Minutes)[] sessions)
+    {
+        var log = new PlaySessionLog(_dir);
+        foreach (var (id, start, minutes) in sessions) log.Record(id, id, start.ToUniversalTime(), start.AddMinutes(minutes).ToUniversalTime(), minutes);
+        var vm = new PlayStatsViewModel(log, () => [], _ => { }, () => now);
+        vm.OnShown();
+        return vm;
+    }
+
+    [Fact]
+    public void TheHabitCharts_AlwaysHaveTheSameBars_AndLineUp()
+    {
+        var vm = Page(Nov(20, 20), ("a", Nov(7, 18), 90));
+        Assert.Equal([7, 4, 5], vm.HabitCharts.Select(c => c.Bars.Count));
+        Assert.All(vm.HabitCharts, c => Assert.Equal(PlayStatsViewModel.HabitChartHeight, c.Bars.Max(b => b.Height), 3));
+        Assert.All(vm.HabitCharts, c => Assert.Single(c.Bars, b => b.IsTop));
+        Assert.False(vm.HasHabitKey); // nothing in the month before to compare
+        Assert.Equal("Longest 1h 30m", vm.HabitCharts[2].Detail);
+        Assert.Equal("100%", vm.HabitCharts[1].Bars[3].ValueText);
+    }
+
+    [Fact]
+    public void TheWeekdayBars_CarryTheMonthBefore_AsALine()
+    {
+        var vm = Page(Nov(20, 20), ("a", new DateTime(2026, 10, 3, 18, 0, 0), 120), ("a", Nov(7, 18), 60));
+        var saturday = vm.HabitCharts[0].Bars.Single(b => b.HasPrevious);
+        Assert.Equal(PlayStatsViewModel.HabitChartHeight, saturday.PreviousBottom!.Value, 3);
+        Assert.Equal(PlayStatsViewModel.HabitChartHeight / 2, saturday.Height, 3);
+        Assert.True(saturday.ValueMargin.Bottom > saturday.PreviousBottom); // the value sits over the line, not through it
+        Assert.True(vm.HasHabitKey);
+        Assert.All(vm.HabitCharts.Skip(1).SelectMany(c => c.Bars), b => Assert.False(b.HasPrevious));
+    }
+
+    [Fact]
+    public void TheYear_HasASquareADay_AndSaysWhatItCannotCount()
+    {
+        var vm = Page(Nov(20, 20), ("a", new DateTime(2026, 9, 3, 18, 0, 0), 20), ("a", Nov(7, 18), 150));
+        Assert.Empty(vm.YearCells); // a month has bars
+        vm.Range = PlayStatsRange.Year;
+
+        var days = vm.YearCells.Where(c => c.IsDay).ToList();
+        Assert.Equal(365, days.Count);
+        Assert.Equal(365, days.Select(c => (c.Column, c.Row)).Distinct().Count());
+        Assert.All(days, c => { Assert.InRange(c.Row, 1, 7); Assert.InRange(c.Column, 0, TrayTrigger.Views.YearGridPanel.Weeks - 1); });
+        int DayOf(int month, int day) => new DateTime(2026, month, day).DayOfYear - 1;
+        Assert.True(days[DayOf(9, 2)].IsUncounted);
+        Assert.Equal("Before Play Stats began", days[DayOf(9, 2)].Tip!.EmptyText);
+        Assert.False(days[DayOf(9, 3)].IsUncounted);
+        Assert.Equal(1, days[DayOf(9, 3)].Level);
+        Assert.Equal(4, days[DayOf(11, 7)].Level);
+        Assert.Equal(0, days[DayOf(11, 8)].Level);
+        Assert.Equal("Not played", days[DayOf(11, 8)].Tip!.EmptyText);
+        Assert.False(days[DayOf(11, 20)].IsUncounted); // today
+        Assert.Equal("Still to come", days[DayOf(11, 21)].Tip!.EmptyText);
+        Assert.Equal(12, vm.YearCells.Count(c => c.Row == 0));
+        Assert.Equal(["20m", "2.5h"], vm.YearCells.Where(c => c.IsMonthTotal).Select(c => c.Text));
+        Assert.EndsWith("or still to come", vm.UncountedText);
+        Assert.StartsWith("Busiest day: ", vm.ChartSummary);
+    }
+
+    /// <summary>A screen reader hears what the tooltip says: a day still to come was read as "not played".</summary>
+    [Fact]
+    public void ABarWithNothing_IsReadAsItsTooltipSays()
+    {
+        var vm = Page(Nov(20, 20), ("a", Nov(7, 18), 60));
+        Assert.EndsWith(": not played", vm.Bars[7].AccessibleName);
+        Assert.EndsWith(": still to come", vm.Bars[20].AccessibleName);
+    }
+
+    /// <summary>All time turns to a bar per year after two years, and its heading has to follow.</summary>
+    [Fact]
+    public void AllTime_SaysYears_OnceItsBarsAreYears()
+    {
+        var recent = Page(Nov(20, 20), ("a", Nov(7, 18), 60));
+        recent.Range = PlayStatsRange.AllTime;
+        Assert.Equal("Month by Month", recent.ChartTitle);
+
+        var old = Page(Nov(20, 20), ("a", new DateTime(2023, 5, 1, 18, 0, 0), 60), ("a", Nov(7, 18), 60));
+        old.Range = PlayStatsRange.AllTime;
+        Assert.Equal(4, old.Bars.Count);
+        Assert.Equal("Year by Year", old.ChartTitle);
+        Assert.StartsWith("Each year's play", old.ChartDescription);
+    }
+
+    [Fact]
+    public void ALeapYearStartingOnTheWeeksLastDay_StillFitsTheYearsColumns()
+    {
+        // 2028 starts on a Saturday, the week's last day in the US.
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = En;
+            var vm = Page(new DateTime(2028, 12, 31, 20, 0, 0), ("a", new DateTime(2028, 1, 1, 18, 0, 0), 30));
+            vm.Range = PlayStatsRange.Year;
+            Assert.Equal(TrayTrigger.Views.YearGridPanel.Weeks - 1, vm.YearCells.Max(c => c.Column));
+            Assert.False(vm.HasUncounted);
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+
+    [Theory]
+    [InlineData(0, 31, HorizontalAlignment.Left)]
+    [InlineData(3, 31, HorizontalAlignment.Left)]
+    [InlineData(15, 31, HorizontalAlignment.Center)]
+    [InlineData(30, 31, HorizontalAlignment.Right)]
+    [InlineData(0, 12, HorizontalAlignment.Left)]
+    [InlineData(11, 12, HorizontalAlignment.Right)]
+    [InlineData(0, 7, HorizontalAlignment.Center)]
+    public void TheBusiestLabel_StaysInsideTheChart(int at, int bars, HorizontalAlignment side) =>
+        Assert.Equal(side, PlayStatsViewModel.BusiestSide(at, bars));
+
+    [Fact]
+    public void TheTallestBar_SaysItIsTheBusiest_AndDaysToComeAreDimmed()
+    {
+        var vm = Page(Nov(20, 20), ("a", Nov(7, 18), 60), ("a", Nov(8, 18), 180));
+        Assert.Equal("Busiest: 3h 00m", Assert.Single(vm.Bars, b => b.IsBusiest).BusiestLabel);
+        Assert.True(vm.Bars[7].IsBusiest);
+        Assert.Equal(10, vm.Bars.Count(b => b.IsFuture));
+        Assert.Equal("2h 00m on a day you play", vm.ChartSummary);
+    }
+
+    [Theory]
+    [InlineData(45, "45m")]
+    [InlineData(59.7, "1h")]
+    [InlineData(372, "6.2h")]
+    [InlineData(2300, "38h")]
+    public void ATimeOverABar_IsShort(double minutes, string text) => Assert.Equal(text.Replace(".", CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator), PlayStatsViewModel.ShortDuration(minutes));
+
+    /// <summary>
+    /// The bars once spanned two rows of the chart's grid, which stretched the row holding the axis and the grid lines: every bar
+    /// stood a label's height above the axis and read too long. They share one cell now.
+    /// </summary>
+    [Fact]
+    public void TheChartsBars_ShareACellWithTheAxis()
+    {
+        string xaml = File.ReadAllText(Path.Combine(SourceTree.Root, "Views", "PlayStatsView.xaml"));
+        string chart = xaml[xaml.IndexOf("{Binding GridLines}", StringComparison.Ordinal)..xaml.IndexOf("{Binding YearCells}", StringComparison.Ordinal)];
+        Assert.DoesNotContain("Grid.RowSpan", chart);
+        Assert.Contains("VerticalAlignment=\"Top\" ItemsSource=\"{Binding Bars}\"", chart);
     }
 
     [Fact]

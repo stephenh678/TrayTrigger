@@ -43,7 +43,7 @@ internal static class ThemeColor
         return t.Length == 6 && TryParse("#" + t, out color);
     }
 
-    // ---- HSV, the space a color square and hue slider work in ----------------------------------------
+    // --- HSV, the space a color square and hue slider work in ---
 
     /// <summary>Hue in degrees (0 to 360), saturation and value (0 to 1).</summary>
     public static (double H, double S, double V) ToHsv(Color c)
@@ -77,7 +77,7 @@ internal static class ThemeColor
         return Color.FromRgb(B(r + m), B(g + m), B(b + m));
     }
 
-    // ---- sRGB <-> OKLab (Björn Ottosson's matrices) ------------------------------------------
+    // --- sRGB <-> OKLab (Björn Ottosson's matrices) ---
 
     private static double ToLinear(byte v)
     {

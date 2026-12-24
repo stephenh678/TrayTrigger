@@ -111,7 +111,6 @@ public sealed class ShowcaseViewModel : ViewModelBase
                 value.IsShowcaseCurrent = true;
                 value.PropertyChanged += OnCurrentChanged;
             }
-            OnPropertyChanged(nameof(HasCurrent));
             OnPropertyChanged(nameof(MetaLine));
             OnPropertyChanged(nameof(FactsLine));
             (PlayCommand as RelayCommand)?.RaiseCanExecuteChanged();
@@ -125,8 +124,6 @@ public sealed class ShowcaseViewModel : ViewModelBase
             }
         }
     }
-
-    public bool HasCurrent => _current != null;
 
     /// <summary>The picked game changed (played, its category or store edited): its lines follow, as a tool showcase's do.</summary>
     private void OnCurrentChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -181,7 +178,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
         private set => SetProperty(ref _stripLabel, value);
     }
 
-    // ---- The strip ----
+    // --- The strip ---
 
     private void QueueRebuild()
     {
@@ -217,7 +214,7 @@ public sealed class ShowcaseViewModel : ViewModelBase
         if (_current == null || !shown.Contains(_current)) Current = shown.FirstOrDefault();
     }
 
-    // ---- The banner ----
+    // --- The banner ---
 
     private ImageSource? _banner;
     /// <summary>The current game's wide banner, as Game Details shows it; null while there is none, and the poster stands in.</summary>

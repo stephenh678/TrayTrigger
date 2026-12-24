@@ -14,7 +14,7 @@ public class ThemeTests
     private static double Distance(Color a, Color b) =>
         Math.Max(Math.Max(Math.Abs(a.R - b.R), Math.Abs(a.G - b.G)), Math.Max(Math.Abs(a.B - b.B), Math.Abs(a.A - b.A)));
 
-    // ---- Color parsing and the OKLCH round trip ---------------------------------------------------
+    // --- Color parsing and the OKLCH round trip ---
 
     [Theory]
     [InlineData("#007ACC")]
@@ -48,7 +48,7 @@ public class ThemeTests
     public void Contrast_OfBlackOnWhite_IsTwentyOne() =>
         Assert.InRange(ThemeColor.Contrast(C("#000000"), C("#FFFFFF")), 20.9, 21.1);
 
-    // ---- Derivation ----------------------------------------------------------------------------------
+    // --- Derivation ---
 
     [Fact]
     public void ATheme_ThatChangesNothing_IsTheBaseExactly()
@@ -118,7 +118,7 @@ public class ThemeTests
         Assert.Equal(0xCC, resolved["HeaderWash"].A);
     }
 
-    // ---- Reading a file ------------------------------------------------------------------------------
+    // --- Reading a file ---
 
     [Fact]
     public void AThemeFile_IsRead()
@@ -174,7 +174,7 @@ public class ThemeTests
     public void AnEditorsTrailingCommaAndComments_AreAllowed() =>
         Assert.NotNull(ThemeFileReader.Parse("""{ /* mine */ "colors": { "Accent": "#238636", }, }""", "t", ThemeOrigin.User).Theme);
 
-    // ---- The built-in themes ---------------------------------------------------------------------
+    // --- The built-in themes ---
 
     [Fact]
     public void TheBuiltInThemes_AreAllThere() =>
@@ -234,7 +234,7 @@ public class ThemeTests
         Assert.Equal(C("#238636"), resolved["Accent"]);
     }
 
-    // ---- High Contrast -------------------------------------------------------------------------
+    // --- High Contrast ---
 
     [Fact]
     public void HighContrast_UsesWindowsOwnColors_AndNamesEveryColor()
@@ -264,7 +264,7 @@ public class ThemeTests
         Assert.Equal(C("#808080"), ThemeColor.Mix(C("#000000"), C("#FFFFFF"), 0.5));
     }
 
-    // ---- Export ------------------------------------------------------------------------------------------
+    // --- Export ---
 
     [Theory]
     [InlineData("Dark")]

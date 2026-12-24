@@ -137,7 +137,7 @@ public class StoreAppToolTests
         Assert.Equal(string.Empty, tool.AppId);
     }
 
-    // ------------------------------------------------------------------ dropped shell items
+    // --- dropped shell items ---
 
     [Fact]
     public void DropEffect_IsCopyWhenAllowed_ElseLink_ForAppsFolderDrags()

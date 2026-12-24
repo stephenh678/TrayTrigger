@@ -45,7 +45,7 @@ DLSS Swapper, RHI, NVIDIA App and NVIDIA Profile Inspector all write to the same
 
 ## Trade-offs
 
-- If it does not take, the game simply uses its own DLSS files, as it always did. Nothing else is affected.
+- If it does not take, the game uses its own DLSS files, as before.
 - A few games ignore the override, and games with strict anti-cheat may not let TrayTrigger read what was loaded, so the Last run line keeps saying nothing is recorded for them. The override can still be working.
 - Needs a GeForce driver recent enough to support DLSS Override.
 - If NVIDIA App, Profile Inspector or another tool already turns the override on for every game (NVIDIA's "Global" profile), those games use the driver's DLSS whether this switch is on or off. TrayTrigger leaves settings it did not write alone.

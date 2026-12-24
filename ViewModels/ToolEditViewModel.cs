@@ -367,7 +367,7 @@ public sealed class ToolEditViewModel : ViewModelBase
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Select Working Folder",
+            Title = "Select Working Directory",
             Multiselect = false
         };
         DialogStartLocation.ForFolder(dialog, WorkingDirectory, TargetPath);

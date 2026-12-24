@@ -25,7 +25,7 @@ On the left: the synopsis, the **Your PC** card, and the three newest Steam news
 One card for whether this PC suits the game. Every line takes the same marks: a green tick when it's fine, the amber alert when it isn't, and a grey dash where TrayTrigger doesn't judge.
 
 - **PC Checks** - a line each for Stutter Check and Gaming Check, from their last run on the System page's PC Checks tab. A check that found something names up to three of its findings. **Open PC Checks** closes Game Details and opens that tab. Before the checks have run, **Run PC Checks** runs them. These lines are the same on every game.
-- **This game's requirements** - Steam's list one line per part: OS, Processor, Memory, Graphics, DirectX, Network, Storage and Sound card, with any notes underneath. **Minimum** or **Recommended** picks the list. Under each line, "Yours" shows this PC's part: your Windows, processor and core count, the memory installed, the graphics card games use and its memory, the newest DirectX that card runs, whether you're on the internet, and your default playback device.
+- **This Game's Requirements** - Steam's list one line per part: OS, Processor, Memory, Graphics, DirectX, Network, Storage and Sound card, with any notes underneath. **Minimum** or **Recommended** picks the list. Under each line, "Yours" shows this PC's part: your Windows, processor and core count, the memory installed, the graphics card games use and its memory, the newest DirectX that card runs, whether you're on the internet, and your default playback device.
 - **A tick** means your PC has at least what the line asks for: memory, video memory, DirectX and Windows, and a processor or graphics card clearly ahead of the ones the game names. **Network** gets a tick when Windows says this PC is on the internet (the same answer as the taskbar's network icon; TrayTrigger sends nothing to check), and the amber alert when it isn't. **Sound card** gets a tick when Windows has a playback device. **The amber alert** means it is sure to fall short: less memory or video memory, a graphics card without the DirectX version asked for (a card that runs DirectX 12 at all counts as DirectX 12), or Windows 10 where the line asks for Windows 11 only.
 - **The processor and graphics card** are compared by broad performance tiers kept inside TrayTrigger (nothing is looked up online). Yours gets a tick when it is a clear step ahead of the strongest part the line names, when the game names yours, or when it is a newer generation of the same line (an i5-7600K where the game asks for an i5-6600K). A line naming no model, like "Quad-core 3.0 GHz" or "Intel Core i5", counts as a floor your processor beats when it is from about 2015 or later. Anything closer gets a **grey dash** with the reason under it: "Too close to call", a model TrayTrigger doesn't know, or a laptop, whose chips run well below the desktop ones of the same name. It never gives the amber alert for a processor or card, only for video memory that is short. Many games also run fine below their minimum.
 - **Storage** shows the drive the game is installed on, for example "D: · hard drive · 12 GB free", with the amber alert when it's on a hard drive, nearly full, failing or logging drive errors, the same drive checks as PC Checks. A game its launcher says isn't installed shows the free space on your roomiest drive instead. A game with no requirements from Steam shows its drive on a line of its own.
@@ -34,7 +34,7 @@ A check you turned off on the PC Checks tab doesn't count here either.
 
 **The pill** under the game's name sums up the card: "No PC issues found" with a green tick, "2 PC issues" in amber, or "PC checks not run". It counts the amber lines, with the requirements always counted from the minimum list. Click it to bring the card on screen.
 
-Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space, internet connection and playback device each time you open Game Details. A game whose Steam text has no lines the card recognises shows that text as it is.
+Your PC's parts are read on this PC and never sent anywhere: the hardware once per run, the free space, internet connection and playback device each time you open Game Details. A game whose Steam text has no lines the card recognizes shows that text as it is.
 
 On the right, in this order:
 
@@ -74,7 +74,7 @@ When Steam lists a game as **HDR available**, its details show that tag after th
 
 ## The anti-cheat tag
 
-After you launch a game, its details window shows an **Anti-cheat: Name** tag beside the play-mode tags when TrayTrigger saw an anti-cheat service run with it (Easy Anti-Cheat, BattlEye, Riot Vanguard and the like), and the game's row in Activity & History says the same. The tag is there so you know which games not to expect tools like Suspend to work with. It comes from the game's last launch, so a game you have not launched since this was added has none yet.
+After you launch a game, its details window shows an **Anti-cheat: Name** tag beside the play-mode tags when TrayTrigger saw an anti-cheat service run with it (Easy Anti-Cheat, BattlEye, Riot Vanguard, RICOCHET and the like), and the game's row in Activity & History says the same. The tag is there so you know which games not to expect tools like Suspend to work with. It comes from the game's last launch, so a game you have not launched since this was added has none yet.
 
 ## What RAWG adds to the library
 
@@ -96,7 +96,7 @@ Both sources are searched by the game's name, and the result whose title is clos
 
 Both sources are saved to disk beside the poster cache, so Game Details opens instantly and works offline. The line above "About the Game" shows when the copy on screen was last fetched, with a Refresh link that fetches it again right away.
 
-- Settings > Library & Art > "Refresh game info" sets how old a saved copy may get before the window quietly fetches a new one in the background. The default is every 3 days. "Every time details open" is the old behaviour; "Never" leaves it to you.
+- Settings > Library & Art > "Refresh game info" sets how old a saved copy may get before the window quietly fetches a new one in the background. The default is every 3 days. "Never" leaves it to you.
 - Steam news, review counts and RAWG ratings change over time, so a longer interval means fewer requests and slightly older numbers. Text, genres and art rarely change.
 - If a background refresh fails (offline, quota, bad key) the saved copy stays on screen.
 - Right-click > Refresh Poster & Game Info and Change Match always fetch fresh info.

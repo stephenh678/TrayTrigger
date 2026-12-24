@@ -62,7 +62,7 @@ internal static class ThemeFileTemplate
         new("Favorite", "Favorite hearts."),
         new("BadgePurple", "Purple badges."),
         new("BadgePurpleWash", "Tint behind purple badges."),
-        new("Chart1", "Play Stats: the most played game's bars."),
+        new("Chart1", "Play Stats: the most played game's bars, the year's squares and When You Play."),
         new("Chart2", "Play Stats: the second game's bars."),
         new("Chart3", "Play Stats: the third game's bars."),
         new("Chart4", "Play Stats: the fourth game's bars."),

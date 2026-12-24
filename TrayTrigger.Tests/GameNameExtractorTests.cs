@@ -11,7 +11,7 @@ public class GameNameExtractorTests
 {
     [Theory]
     [InlineData("Microsoft Flight Simulator", true)]
-    [InlineData("Unreal Tournament", true)] // multi-word title containing a generic-sounding word. See M-20.
+    [InlineData("Unreal Tournament", true)] // multi-word title containing a generic-sounding word.
     [InlineData("Microsoft Visual C++ Redistributable", false)] // utility keyword, disqualifies regardless of length
     [InlineData("Setup", false)] // single generic word
     [InlineData("CrashReportClient", false)] // utility keyword
@@ -46,8 +46,8 @@ public class GameNameExtractorTests
     }
 
     /// <summary>
-    /// Splitting at every letter/digit boundary turned Steph's 'R6-Extraction.exe' into
-    /// "R 6 Extraction" and Dylan's into "P 3 R" and "G 1 R" - names that match nothing, and that
+    /// Splitting at every letter/digit boundary turned 'R6-Extraction.exe' into
+    /// "R 6 Extraction" and 'P3R' and 'G1R' into "P 3 R" and "G 1 R" - names that match nothing, and that
     /// then became the trusted name later passes are measured against.
     /// </summary>
     [Theory]
@@ -91,7 +91,7 @@ public class GameNameExtractorTests
         Assert.Equal(string.Empty, GameNameExtractor.CleanExecutableStem(""));
     }
 
-    /// <summary>Dylan's 'ACBlackFlag.exe' came out "ACBlack Flag".</summary>
+    /// <summary>'ACBlackFlag.exe' came out "ACBlack Flag".</summary>
     [Theory]
     [InlineData("ACBlackFlag", "AC Black Flag")]
     [InlineData("XCOMChimeraSquad", "XCOM Chimera Squad")]
@@ -101,7 +101,7 @@ public class GameNameExtractorTests
     }
 
     /// <summary>
-    /// Dylan's Gothic 1 Remake and Persona 3 Reload searched only their Unreal project folders
+    /// Gothic 1 Remake and Persona 3 Reload searched only their Unreal project folders
     /// ('G1R', 'P3R'), which match nothing, so both were imported under those code names.
     /// </summary>
     [Fact]
@@ -159,7 +159,7 @@ public class ShortenedFolderNameTests
 
     /// <summary>
     /// A folder name ending in a word that isn't part of the title found nothing on Steam at all
-    /// ("AC Black Flag Resynced" in Dylan's log). Dropping trailing words finds the game without
+    /// ("AC Black Flag Resynced" in a real log). Dropping trailing words finds the game without
     /// keeping a list of such words.
     /// </summary>
     [Fact]
@@ -194,7 +194,7 @@ public class ResolvedTitleSymbolTests
 {
     private static string UniqueWord() => "Zq" + Guid.NewGuid().ToString("N")[..8];
 
-    /// <summary>Steph's beta 2 import named games "Overwatch®" and "Call of Duty®: Black Ops 6" -
+    /// <summary>An import named games "Overwatch®" and "Call of Duty®: Black Ops 6" -
     /// the Steam listing's title, kept verbatim.</summary>
     [Fact]
     public async Task SteamMatch_StripsTrademarkSymbolsFromTheTitle()

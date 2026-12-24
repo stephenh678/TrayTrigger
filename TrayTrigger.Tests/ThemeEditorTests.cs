@@ -63,7 +63,7 @@ public class ThemeEditorTests : IDisposable
 
     private static ThemeDefinition Read(string path) => ThemeFileReader.ReadFile(path, ThemeOrigin.User).Theme!;
 
-    // ---- Opening ---------------------------------------------------------------------------------------------------
+    // --- Opening ---
 
     [Fact]
     public void ABuiltInTheme_OpensAsANewTheme_NamedAfterIt() => WpfTestHost.Run(() =>
@@ -97,7 +97,7 @@ public class ThemeEditorTests : IDisposable
         Assert.True(vm.CanOpenFile);
     });
 
-    // ---- Colors -----------------------------------------------------------------------------------------------------
+    // --- Colors ---
 
     [Fact]
     public void ChangingTheAccent_MovesTheColorsThatFollowIt() => WpfTestHost.Run(() =>
@@ -335,7 +335,7 @@ public class ThemeEditorTests : IDisposable
         Assert.False(vm.HasUnsavedChanges);
     });
 
-    // ---- Saving a new theme ---------------------------------------------------------------------------------------------
+    // --- Saving a new theme ---
 
     [Fact]
     public void SavingANewTheme_WritesAFileThatReadsBackAsWhatWasEdited() => WpfTestHost.Run(() =>
@@ -571,7 +571,7 @@ public class ThemeEditorTests : IDisposable
         Assert.False(Directory.Exists(Themes));
     });
 
-    // ---- Editing a theme of the user's ---------------------------------------------------------------------------------
+    // --- Editing a theme of the user's ---
 
     [Fact]
     public void EditingATheme_ChangesOnlyTheLinesEdited_AndKeepsEveryComment() => WpfTestHost.Run(() =>

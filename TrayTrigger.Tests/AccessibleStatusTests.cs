@@ -27,7 +27,7 @@ public class AccessibleStatusTests
     public void ProfileToggle_FollowsItsState()
     {
         bool enabled = false;
-        var vm = new ProfileTweakToggleViewModel("Enable HDR", "d", "w", "profiles/hdr", () => enabled, v => enabled = v, isOptIn: true, requiresAdmin: false);
+        var vm = new ProfileTweakToggleViewModel("Enable HDR", "d", "profiles/hdr", () => enabled, v => enabled = v, isOptIn: true, requiresAdmin: false);
         Assert.Equal("Enable HDR, off, opt-in", vm.AccessibleStatus);
         Assert.Equal("Off", vm.SwitchText);
         vm.ToggleCommand.Execute(null);

@@ -70,7 +70,7 @@ public partial class BattleNetScannerService
     /// <summary>What one read of the catalog cache produced.</summary>
     internal sealed record CatalogSnapshot(bool CacheFolderExists, int CatalogFiles, Dictionary<string, HashSet<string>> Owners);
 
-    // ------------------------------------------------------------------ client
+    // --- client ---
 
     /// <summary>Battle.net.exe from the client's own uninstall entry, else its default folder; null if not installed.</summary>
     public string? GetClientPath()
@@ -97,7 +97,7 @@ public partial class BattleNetScannerService
 
     public static bool IsClientRunning() => LauncherClientCloser.IsClientRunning(Models.LauncherPlatform.BattleNet);
 
-    // ------------------------------------------------------------------ discovery
+    // --- discovery ---
 
     public List<DiscoveredBattleNetGame> ScanInstalledGames(IEnumerable<string> existingUids)
     {

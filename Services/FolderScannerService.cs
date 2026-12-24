@@ -410,9 +410,7 @@ public partial class FolderScannerService
         string rootNorm = Normalize(rootFolderName);
         string relativeDir = Path.GetRelativePath(rootFolderPath, Path.GetDirectoryName(exePath) ?? rootFolderPath).ToLowerInvariant();
 
-        // ------------------------------------------------------------------
-        // Factor 1: Name Alignment with Root Folder (0 to 75 points)
-        // ------------------------------------------------------------------
+        // --- Factor 1: Name Alignment with Root Folder (0 to 75 points) ---
         // Normalize keeps ASCII letters and digits only, so a folder named in another script
         // ("Игры", "ゲーム") normalizes to "" - which every string "contains". Name comparisons
         // only mean something when there is a name left to compare.
@@ -447,9 +445,7 @@ public partial class FolderScannerService
             }
         }
 
-        // ------------------------------------------------------------------
-        // Factor 2: Directory Path Patterns (0 to 40 points)
-        // ------------------------------------------------------------------
+        // --- Factor 2: Directory Path Patterns (0 to 40 points) ---
         if (relativeDir.EndsWith(@"bin\x64") || relativeDir.EndsWith(@"bin\win64") || 
             relativeDir.Equals("bin") || relativeDir.EndsWith(@"\bin"))
         {
@@ -478,9 +474,7 @@ public partial class FolderScannerService
             score -= 35;
         }
 
-        // ------------------------------------------------------------------
-        // Factor 3: Unreal Engine / Known Release Suffixes (0 to 35 points)
-        // ------------------------------------------------------------------
+        // --- Factor 3: Unreal Engine / Known Release Suffixes (0 to 35 points) ---
         if (fileName.EndsWith("-Win64-Shipping", StringComparison.OrdinalIgnoreCase) ||
             fileName.EndsWith("-WinGDK-Shipping", StringComparison.OrdinalIgnoreCase))
         {
@@ -494,10 +488,8 @@ public partial class FolderScannerService
             score += 20; // Explicit graphics API variants (e.g. bg3_dx11.exe)
         }
 
-        // ------------------------------------------------------------------
         // Factor 4: File Size (0 to 30 points)
         // Real game binaries are substantial in size
-        // ------------------------------------------------------------------
         try
         {
             var fi = new FileInfo(exePath);
@@ -514,9 +506,7 @@ public partial class FolderScannerService
             LoggingService.Verbose("FolderScanner", $"ScoreExecutable: could not read file size for '{exePath}': {ex.Message}");
         }
 
-        // ------------------------------------------------------------------
-        // Factor 5: Windows GUI Subsystem vs Console (-25 to +15 points)
-        // ------------------------------------------------------------------
+        // --- Factor 5: Windows GUI Subsystem vs Console (-25 to +15 points) ---
         ushort subsystem = GetPeSubsystem(exePath);
         if (subsystem == 2) // IMAGE_SUBSYSTEM_WINDOWS_GUI
         {
@@ -527,9 +517,7 @@ public partial class FolderScannerService
             score -= 30; // Real games are GUI applications, not console utilities
         }
 
-        // ------------------------------------------------------------------
-        // Factor 6: FileVersionInfo Metadata Match (0 to 25 points)
-        // ------------------------------------------------------------------
+        // --- Factor 6: FileVersionInfo Metadata Match (0 to 25 points) ---
         try
         {
             var vi = FileVersionInfo.GetVersionInfo(exePath);
@@ -548,9 +536,7 @@ public partial class FolderScannerService
             LoggingService.Verbose("FolderScanner", $"ScoreExecutable: could not read FileVersionInfo for '{exePath}': {ex.Message}");
         }
 
-        // ------------------------------------------------------------------
-        // Factor 7: Penalized Keywords Check
-        // ------------------------------------------------------------------
+        // --- Factor 7: Penalized Keywords Check ---
         string lowerFile = fileName.ToLowerInvariant();
         foreach (var pen in PenalizedSubstrings)
         {
@@ -687,8 +673,8 @@ public partial class FolderScannerService
     }
 
     /// <summary>
-    /// The Steam client's own install folder, not a game. Installed under a scan location - Dylan's
-    /// is C:\Games\Steam - it was scanned like any other subfolder: steam.exe scored 150, came
+    /// The Steam client's own install folder, not a game. Installed under a scan location -
+    /// C:\Games\Steam, say - it was scanned like any other subfolder: steam.exe scored 150, came
     /// back as the folder's "game", and online matching named it "Steam Deck". Its games are
     /// imported by SteamScannerService already, so there is nothing here for a folder scan to add.
     /// </summary>
@@ -776,9 +762,9 @@ public partial class FolderScannerService
 
         // Folders are often prefixed with a punctuation character to pin them to the top of a
         // sorted listing - "^Downloads", "!Backup", "#Temp". Re-check the name without it, so the
-        // prefix cannot smuggle a folder past the list above: Steph's "C:\Games\^Downloads" was
+        // prefix cannot smuggle a folder past the list above: a "C:\Games\^Downloads" was
         // walked as a game folder, scoring twenty-odd installer and utility binaries and putting
-        // "Topaz Photo AI Pro 4.1.0 (x64)" in front of him as a game to import. Only the name
+        // an ordinary program forward as a game to import. Only the name
         // check repeats - a prefixed folder whose real name is not on the list is still scanned,
         // so "^My Game" is untouched.
         string unprefixed = lower.TrimStart('^', '!', '#', '@', '~', '+');

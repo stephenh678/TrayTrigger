@@ -157,7 +157,7 @@ public partial class SettingsViewModel
         });
     }
 
-    // --- Undo for Settings removals (UX-11) ---
+    // --- Undo for Settings removals ---
     // Removing a scan location, an ignored game or an ignored folder is saved at once, as before,
     // and the same kind of toast as the Library's offers to put it back for 10 seconds (paused
     // while hovered or focused). There is nothing to finalize: the removal is already on disk,
@@ -218,7 +218,7 @@ public partial class SettingsViewModel
     /// </summary>
     private void AddIgnoredFolder()
     {
-        var dialog = new OpenFolderDialog { Title = "Ignore a folder", Multiselect = false };
+        var dialog = new OpenFolderDialog { Title = "Ignore a Folder", Multiselect = false };
         if (FileDialogCloak.Show(dialog) != true || string.IsNullOrWhiteSpace(dialog.FolderName)) return;
 
         string path = dialog.FolderName.TrimEnd('\\', '/');

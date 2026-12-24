@@ -19,7 +19,6 @@ namespace TrayTrigger.ViewModels;
 public partial class GameEditViewModel
 {
     // --- Launcher platform (GOG / EA / Epic / Ubisoft / Steam-by-AppId) ---
-    // The card shows a platform badge the dialog previously could neither explain nor change.
 
     private bool _launchDirectly;
     private readonly bool _hasPlatform;
@@ -161,7 +160,6 @@ public partial class GameEditViewModel
             _steamAppId = value;
             OnPropertyChanged();
             ClearFieldError(EditField.SteamAppId);
-            OnPropertyChanged(nameof(SteamAppIdDisplay));
             OnPropertyChanged(nameof(HasSteamAppId));
             NotifyMatchChanged();
             OnPropertyChanged(nameof(CanOfferSteamLaunch));
@@ -170,7 +168,6 @@ public partial class GameEditViewModel
         }
     }
 
-    public string SteamAppIdDisplay => !string.IsNullOrEmpty(SteamAppId) ? $"Steam App ID: {SteamAppId}" : string.Empty;
     public bool HasSteamAppId => !string.IsNullOrWhiteSpace(SteamAppId);
 
     public bool IsRefreshingMetadata
@@ -257,12 +254,9 @@ public partial class GameEditViewModel
     public ICommand EditPostExitScriptCommand { get; }
     public ICommand OpenScriptsFolderCommand { get; }
     public ICommand BrowseIconCommand { get; }
-    public ICommand ResetIconCommand { get; }
     public ICommand BrowseCoverCommand { get; }
-    public ICommand ResetCoverCommand { get; }
     public ICommand UndoLookUpCommand { get; }
     public ICommand FetchBySteamIdCommand { get; }
-    public ICommand RefreshPosterCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 }

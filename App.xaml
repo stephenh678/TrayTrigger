@@ -303,11 +303,13 @@
             <Setter Property="Padding" Value="9,4"/>
             <Setter Property="MinHeight" Value="26"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <!-- Center, unless a row that fills its width (Play Stats' Top Games) asks for Stretch. -->
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusSmall}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -566,87 +568,13 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Card Hover Quick Action Circle Buttons -->
-        <Style x:Key="CardHoverCircleButton" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRingRound}"/>
-            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
-            <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="circleBorder" 
-                                Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource RadiusLarge}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="circleBorder" Property="Background" Value="{DynamicResource BrushAccent}"/>
-                                <Setter TargetName="circleBorder" Property="BorderBrush" Value="{DynamicResource BrushAccentHover}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource BrushTextOnSolid}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="circleBorder" Property="Background" Value="{DynamicResource BrushAccentPressed}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CardHoverDeleteButton" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRingRound}"/>
-            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
-            <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
-            <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="circleBorder" 
-                                Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource RadiusLarge}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="circleBorder" Property="Background" Value="{DynamicResource BrushDangerSolid}"/>
-                                <Setter TargetName="circleBorder" Property="BorderBrush" Value="{DynamicResource BrushDangerSolidHover}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource BrushTextOnSolid}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="circleBorder" Property="Background" Value="{DynamicResource BrushDangerBorder}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Favorite Star Toggle (Game Cards, List Rows, Details Dialog). Takes no focus (not just out of the Tab order: arrow keys and a click would still land on it): on every game it doubled
              the presses to get through the library, and the game's menu (the menu key, or Menu on a controller) has
              Add to / Remove from Favorites. Still a click, and a screen reader can still press it. -->
         <Style x:Key="FavoriteToggleButton" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocusRingRound}"/>
             <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTip" Value="{Binding FavoriteMenuLabel}"/>
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
             <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
@@ -793,7 +721,7 @@
             <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="Padding" Value="9,5,24,5"/> <!-- 24 on the right: the arrow's, so a long choice never runs under it -->
             <Setter Property="MinHeight" Value="28"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -1403,7 +1331,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- The floating selection bar over the Library and Tools grids (UX-06), and its
+        <!-- The floating selection bar over the Library and Tools grids, and its
              compact buttons: icon plus label, ghost until hovered. -->
         <Style x:Key="SelectionBarStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
@@ -1443,7 +1371,7 @@
             <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushAccentText}"/>
         </Style>
 
-        <!-- A horizontal strip that scrolls without a scrollbar (UX-14f): the Library and Tools
+        <!-- A horizontal strip that scrolls without a scrollbar: the Library and Tools
              category tabs. When tabs run past an edge, that edge fades out and shows a chevron;
              pressing it (or holding it) scrolls that way. Keyboard users reach every tab with Tab,
              which scrolls it into view, so the chevrons are not tab stops. The fade matches the
@@ -1584,7 +1512,7 @@
             </Setter>
         </Style>
 
-        <!-- The tray menu's search box (UX-16): no chrome of its own, so the row looks like any
+        <!-- The tray menu's search box: no chrome of its own, so the row looks like any
              other tray row; the caret and the placeholder behind it say it takes typing. -->
         <Style x:Key="TraySearchBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
@@ -1683,6 +1611,23 @@
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
         </Style>
 
+        <!-- While the tray menu is filtered it keeps its size (App.TraySearch): the empty room under the matches, and the
+             text of a match, cut with "…" when it is wider than the menu. -->
+        <Style x:Key="TrayFilterRoomStyle" TargetType="Separator">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="TrayFilteredRowText">
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+        </DataTemplate>
+
         <!-- A Segoe glyph in a MenuItem.Icon slot: 20 px wide so it lines up with a 20 px game icon
              in the same column. Shared by the tray menu (built in code) and the in-app menus. -->
         <Style x:Key="MenuGlyphIcon" TargetType="TextBlock">
@@ -1778,7 +1723,7 @@
         </Style>
 
         <!-- A card on a page (Settings, System & Performance, About, Activity & History, Play Stats): one look, one gap
-             between cards. Each page used to keep its own copy of this, and Activity's had a wider gap. -->
+             between cards. -->
         <Style x:Key="PageCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
@@ -1788,7 +1733,7 @@
             <Setter Property="Margin" Value="{StaticResource CardGap}"/>
         </Style>
         <!-- A card inside a dialog (Game Details, Edit Game, Edit Tool, the theme editor): a shade lighter than the
-             dialog, closer together than page cards. Each of them used to write it out. -->
+             dialog, closer together than page cards. -->
         <Style x:Key="DialogCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource BrushDialogCard}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>

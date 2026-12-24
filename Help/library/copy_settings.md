@@ -14,13 +14,13 @@
 
 On the left are the other games in your library that have something to bring to this one. Likely ones come first:
 
-- **Similar names**: games whose name starts with the same word (Forza Horizon 4 for Forza Horizon 5).
-- **Played recently**: games played in the last 60 days, latest first.
-- **Other games**, by name.
+- **Similar Names**: games whose name starts with the same word (Forza Horizon 4 for Forza Horizon 5).
+- **Played Recently**: games played in the last 60 days, latest first.
+- **Other Games**, by name.
 
 Each shows a short line of how it is set up. Type in the box above the list to narrow it; the game you picked stays picked, with what you unticked, while it still matches. A game with nothing set, or set up the same way as this one, is left out, and so are hidden games, unless this game is hidden too.
 
-On the right is what copying the picked game would change, under the Settings tab's own headings, all ticked to start with. Each line says the value it copies and what it replaces, such as "Main display, as Windows has it (now: LG TV)". Untick anything you don't want, or press **Untick All** beside a heading. The count beside Copy says how many settings will be copied.
+On the right is what copying the picked game would change, under the Settings tab's own headings, all ticked to start with. Each line says the value it copies and what it replaces, such as "Main display, as Windows has it (now: LG TV)". Untick anything you don't want, or press **Deselect All** beside a heading. The count beside Copy says how many settings will be copied.
 
 **Show only what's different**, beside the game's name, is on to start with. Untick it to see the other game's whole setup: every line under every heading, even ones neither game has set. A line this game already has the same says **already the same**, and one that can't be copied here says why, such as **this game doesn't start through a launcher**. Those are greyed and can't be ticked, so the count and your ticks stay the same either way. TrayTrigger remembers how you left it.
 
@@ -52,12 +52,12 @@ Select the games in the Library (Ctrl+click, Shift+click or Ctrl+A), right-click
 
 ## Reset to Defaults
 
-**Reset to Defaults...**, under Copy Settings From... on the same menus, puts a game's settings back to how a new game starts. It covers the same settings Copy Settings does: launch options, the Performance Profile (the one you chose for new games on the System page), CPU Cores, HDR and Auto HDR, the DLSS Override, display, screen options, sound and scripts. The title, artwork, program, folder, arguments, hotkey, store, categories, collections, notes and play time are never touched.
+**Reset to Defaults**, under Copy Settings From... on the same menus, puts a game's settings back to how a new game starts. It covers the same settings Copy Settings does: launch options, the Performance Profile (the one you chose for new games on the System page), CPU Cores, HDR and Auto HDR, the DLSS Override, display, screen options, sound and scripts. The title, artwork, program, folder, arguments, hotkey, store, categories, collections, notes and play time are never touched.
 
 It asks first, naming what would change, for example "Its Performance Profile, display and sound go back to how a new game starts." Press **Reset** to go ahead or **Cancel** to leave everything as it is. A DLSS Override is turned off in the driver, as unticking it on the Settings tab and pressing Save would.
 
 After Reset, a toast offers **Undo** for a few seconds, which puts everything back, the DLSS Override included. Activity & History records the reset with each old and new value, and the Undo too. It asks and resets even when the game is already set up the way a new game starts; Activity & History then says nothing was different.
 
-With several games selected, **Reset to Defaults...** on the selection's menu resets all of them: it asks once, and one Undo puts them all back.
+With several games selected, **Reset to Defaults** on the selection's menu resets all of them: it asks once, and one Undo puts them all back.
 
 Smart Search does the same: type "reset" and the game's name.

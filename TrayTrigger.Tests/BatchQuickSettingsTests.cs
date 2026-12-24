@@ -50,7 +50,7 @@ public class BatchQuickSettingsTests : IDisposable
         library.SelectAllCommand.Execute(null);
     }
 
-    // --- Batch ---------------------------------------------------------------------------
+    // --- Batch ---
 
     /// <summary>
     /// All-or-nothing, matching the Favorite and Hide batch toggles: a mixed selection turns every
@@ -175,7 +175,7 @@ public class BatchQuickSettingsTests : IDisposable
         Assert.Equal(settings, storage.SettingsSaveCount);
     });
 
-    // --- Single game ---------------------------------------------------------------------
+    // --- Single game ---
 
     [Fact]
     public void SingleGame_QuickSettings_MatchTheBatchFields() => Sta(() =>
@@ -230,7 +230,7 @@ public class BatchQuickSettingsTests : IDisposable
         Assert.True(library.Games[1].HasLauncherToClose);
     });
 
-    // --- DLSS Override -------------------------------------------------------------------
+    // --- DLSS Override ---
     // The one quick setting that writes to the NVIDIA driver rather than a field on the game. What
     // matters is that the tick says the same thing as the switch in Edit Game - both read the
     // game's ownership records - and that the records are what the menu leaves behind, since they

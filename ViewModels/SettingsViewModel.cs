@@ -215,8 +215,6 @@ public partial class SettingsViewModel : StatusPageViewModel
     public ICommand SelectPerformanceTweaksTabCommand { get; }
     public ICommand SelectDiagnosticsTabCommand { get; }
 
-    // Commands
-    public ICommand SaveInWindowSettingsCommand { get; }
     public ICommand ResetSettingsCommand { get; }
     public ICommand OpenStorageFolderCommand { get; }
     public ICommand OpenCacheFolderCommand { get; }
@@ -317,7 +315,6 @@ public partial class SettingsViewModel : StatusPageViewModel
         SelectPerformanceTweaksTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.PerformanceTweaks);
         SelectDiagnosticsTabCommand = new RelayCommand(() => SelectedTab = SettingsCategoryTab.Diagnostics);
 
-        SaveInWindowSettingsCommand = new RelayCommand(SaveInWindowSettings);
         ResetSettingsCommand = new RelayCommand(() => ResetSettingsToDefaults());
         OpenStorageFolderCommand = new RelayCommand(OpenStorageFolder);
         OpenCacheFolderCommand = new RelayCommand(OpenCacheFolder);

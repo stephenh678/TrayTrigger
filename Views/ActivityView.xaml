@@ -130,7 +130,7 @@
             <Border Background="{DynamicResource BrushDialogCard}" BorderBrush="{DynamicResource BrushBorder}"
                     BorderThickness="1" CornerRadius="{DynamicResource RadiusControl}" Padding="3" Height="{StaticResource TabStripHeight}" Margin="0,0,16,0"
                     HorizontalAlignment="Left" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" views:FocusGroup.IsGroup="True">
+                <StackPanel x:Name="PageTabs" Orientation="Horizontal" views:FocusGroup.IsGroup="True">
                     <Button Content="All" Command="{Binding SelectTabCommand}" CommandParameter="All"
                             Style="{StaticResource SegmentedTabButton}" Tag="{Binding IsAllTab}" Margin="0,0,2,0"/>
                     <Button Content="Problems" Command="{Binding SelectTabCommand}" CommandParameter="Problems"
@@ -161,19 +161,14 @@
             <ComboBox AutomationProperties.Name="What the bell shows" Grid.Column="2" MinWidth="210"
                       ItemsSource="{Binding BellOptions}" SelectedItem="{Binding BellOption, Mode=TwoWay}"
                       Style="{StaticResource ModernComboBox}" Margin="0,0,10,0"
-                      ToolTip="What the Activity bell in the sidebar shows: a count of everything new, red when one is a problem, or only a red dot while a problem needs attention."/>
+                      ToolTip="What the Activity bell in the sidebar shows: a count of everything new, red when one is a problem, or only a red dot while a problem needs attention"/>
             <!-- Reads everything new at once. Always there and never greyed out (a greyed-out button reads as broken); with nothing new it does nothing. -->
             <Button Grid.Column="3" Content="Mark All as Read" Command="{Binding MarkAllReadCommand}" Style="{StaticResource ModernOutlineButton}"
                     VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Marks everything in Recent as read. Needs Attention is kept."/>
-            <!-- The Library's Add Game button, with the trash glyph. Never greyed out; with no history it does nothing. -->
-            <Button Grid.Column="4" AutomationProperties.Name="Clear History" Command="{Binding ClearHistoryCommand}"
+            <!-- Never greyed out; with no history it does nothing. -->
+            <Button Grid.Column="4" Content="Clear History" Command="{Binding ClearHistoryCommand}"
                     Style="{StaticResource ModernOutlineButton}" VerticalAlignment="Center"
-                    ToolTip="Empties Recent after a confirmation. Needs Attention is kept.">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Clear History" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Button>
+                    ToolTip="Empties Recent after a confirmation. Needs Attention is kept."/>
         </Grid>
 
         <!-- 4. Content -->
@@ -363,7 +358,7 @@
                 <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource EmptyStateIcon}" Text="&#xE721;"/>
                     <TextBlock Style="{StaticResource EmptyStateTitle}" Text="No activity matches"/>
-                    <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing in this tab matches your search. Press Esc to clear the search, or pick another tab."/>
+                    <TextBlock Style="{StaticResource EmptyStateText}" Text="Nothing in this tab matches your filter. Press Esc to clear the filter box, or pick another tab."/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

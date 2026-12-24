@@ -14,7 +14,7 @@ public class StutterCheckServiceTests
 
     private static SystemHardwareReport Healthy() => new()
     {
-        Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000, IsXmpActive = true },
+        Ram = new RamHardwareInfo { SpeedMhz = 6000, RatedSpeedMhz = 6000 },
         Displays = { new DisplayHardwareInfo { MonitorName = "AW3425DW", RefreshRateHz = 240, MaxRefreshRateHz = 240, Width = 3440, Height = 1440 } },
         Drives = { new DriveStorageInfo { DriveLetter = "C:", MediaTypeDisplay = "NVMe SSD", GameCount = 12 } },
         Gpus = { new GpuHardwareInfo { ModelName = "RTX 4080", IsDedicated = true, PcieCurrentWidth = 16, PcieMaxWidth = 16, PcieCurrentGeneration = 4, LargestBarBytes = 16L << 30, VramGigabytes = 16, Vendor = GpuVendor.Nvidia } },
@@ -77,7 +77,7 @@ public class StutterCheckServiceTests
 
         var hags = attention.Single(i => i.Id == "hags");
         Assert.Equal(StutterAction.ApplyTweak, hags.Action);
-        Assert.Equal("Fix it", hags.ActionLabel);
+        Assert.Equal("Fix It", hags.ActionLabel);
         Assert.Equal("hags", hags.ActionArg);
 
     }
@@ -383,7 +383,7 @@ public class StutterCheckServiceTests
     [Fact]
     public void EveryHelpPageARowOpens_Exists()
     {
-        // Every row with a Here's how button at once: two overlays, a browser holding memory, XMP
+        // Every row with a Here's How button at once: two overlays, a browser holding memory, XMP
         // off, and the indexer busy.
         var report = StutterCheckService.Run(new StutterCheckInputs
         {

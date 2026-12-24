@@ -138,10 +138,10 @@
                                         <GroupStyle.HeaderTemplate>
                                             <DataTemplate>
                                                 <DockPanel Margin="0,8,0,4">
-                                                    <Button DockPanel.Dock="Right" Content="Untick All" Click="UntickGroup_Click" Tag="{Binding}"
+                                                    <Button DockPanel.Dock="Right" Content="Deselect All" Click="UntickGroup_Click" Tag="{Binding}"
                                                             Visibility="{Binding Items, Converter={x:Static views:CopySettingsDialog.AnyToUntick}}"
                                                             Style="{StaticResource ModernGhostButton}" Padding="{StaticResource ButtonPaddingCompact}"
-                                                            AutomationProperties.Name="{Binding Name, StringFormat='Untick all {0} settings'}"/>
+                                                            AutomationProperties.Name="{Binding Name, StringFormat='Deselect all {0} settings'}"/>
                                                     <TextBlock Style="{StaticResource CardSubLabel}" Text="{Binding Name}" VerticalAlignment="Center"/>
                                                 </DockPanel>
                                             </DataTemplate>

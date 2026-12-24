@@ -295,7 +295,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Contains("SimHub couldn't be closed after your game (2 times)", line);
     }
 
-    // ------------------------------------------------------------------ the page
+    // --- the page ---
 
     [Fact]
     public void Page_Tabs_AndSearch_NarrowTheRows()
@@ -419,13 +419,14 @@ public class ActivityServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0, "Today")]
-    [InlineData(1, "Yesterday")]
+    [InlineData(0, "Today, ")]
+    [InlineData(1, "Yesterday, ")]
     public void FormatWhen_SaysTodayAndYesterday(int daysAgo, string expectedStart)
     {
         var nowLocal = new DateTime(2026, 10, 4, 21, 0, 0, DateTimeKind.Local);
         var then = nowLocal.AddDays(-daysAgo).AddHours(-1).ToUniversalTime();
         Assert.StartsWith(expectedStart, ActivityViewModel.FormatWhen(then, nowLocal));
+        Assert.StartsWith(expectedStart.ToLowerInvariant(), ActivityViewModel.FormatWhenInSentence(then, nowLocal));
     }
 
     [Theory]
@@ -441,8 +442,8 @@ public class ActivityServiceTests : IDisposable
 
         if (timeOnly)
         {
-            Assert.StartsWith(row.Section + " ", row.When);
-            Assert.Equal(row.When[(row.Section.Length + 1)..], row.RowWhen);
+            Assert.StartsWith(row.Section + ", ", row.When);
+            Assert.Equal(row.When[(row.Section.Length + 2)..], row.RowWhen);
         }
         else
         {
@@ -531,7 +532,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Equal("TrayTrigger - Game Launcher", App.BuildTrayToolTipText([], DateTime.Now, null, attentionCount: 0));
     }
 
-    // ------------------------------------------------------------------ the notification
+    // --- the notification ---
 
     [Fact]
     public void Notification_ForOne_IsTheLineItself_ForMore_ACountAndTheWorst()
@@ -549,7 +550,7 @@ public class ActivityServiceTests : IDisposable
         var (_, same) = App.ComposeActivityToast([script, script]);
         Assert.StartsWith("Elden Ring's post-exit script failed", same);
     }
-    // ------------------------------------------------------------------ games added
+    // --- games added ---
 
     [Fact]
     public void AddedGames_NameUpToThree_ThenCount_PlatformOnlyWhenOne()
@@ -567,7 +568,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Equal("Added 4 games (Steam)", many.Text);
         Assert.Contains("D - Steam", many.Detail);
     }
-    // ------------------------------------------------------------------ play sessions
+    // --- play sessions ---
 
     [Fact]
     public void PlaySession_TitleIsTheGameAndTheTimePlayed()
@@ -699,7 +700,7 @@ public class ActivityServiceTests : IDisposable
         LaunchRecord.Begin("record-g2");
         Assert.Empty(LaunchRecord.Take("record-g2"));
     }
-    // ------------------------------------------------------------------ profile changes
+    // --- profile changes ---
 
     [Fact]
     public void ProfileChange_ForOneGame_IsGroupedPerGame_ForMany_OneLine()
@@ -737,7 +738,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Contains("Aggressive", detail);
 
         bool value = true;
-        var toggle = new ProfileTweakToggleViewModel("Enable HDR", "", "", "", () => value, v => value = v) { Tier = "Optimized" };
+        var toggle = new ProfileTweakToggleViewModel("Enable HDR", "", "", () => value, v => value = v) { Tier = "Optimized" };
         Assert.Null(toggle.TakeOutsideChange());
         value = false; // Reset to Defaults
         Assert.Equal("Optimized profile: Enable HDR turned off", toggle.TakeOutsideChange());
@@ -779,7 +780,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Equal("ACTIVITY", Row(ActivityLevel.Activity).LevelTag);
         Assert.Equal("Problem: x", Row(ActivityLevel.Problem).AccessibleName);
     }
-    // ------------------------------------------------------------------ fixed
+    // --- fixed ---
 
     [Fact]
     public void Fixing_ACritical_BadgesIt_StopsTheBell_AndALaterFailureStaysUnfixed()
@@ -799,7 +800,7 @@ public class ActivityServiceTests : IDisposable
         Assert.Equal("Critical, new, fixed: Couldn't put back the power plan", row.AccessibleName);
         // Under the Today heading the row shows only the time; the heading already says the day.
         Assert.Equal("Today", row.Section);
-        Assert.Equal(row.When["Today ".Length..], row.RowWhen);
+        Assert.Equal(row.When["Today, ".Length..], row.RowWhen);
         Assert.Contains("Fixed ", row.DetailsText());
 
         _now = _now.AddMinutes(10);

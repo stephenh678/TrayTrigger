@@ -126,21 +126,14 @@ public class ShowcaseTests
     [Fact]
     public void FullscreenMode_OpensInTheShowcase_AndItsGridGoesBack()
     {
-        string source = File.ReadAllText(Path.Combine(RepoRoot(), "MainWindow.FullScreen.cs"));
+        string source = File.ReadAllText(Path.Combine(SourceTree.Root, "MainWindow.FullScreen.cs"));
         Assert.Contains("ShowViewModeFor(SettingsViewModel.ViewModeShowcase)", source);
         Assert.Contains("internal bool BackToShowcase()", source);
         // Esc, one step at a time: the selection, then the search, then that grid.
-        string keys = File.ReadAllText(Path.Combine(RepoRoot(), "MainWindow.xaml.cs"));
+        string keys = File.ReadAllText(Path.Combine(SourceTree.Root, "MainWindow.xaml.cs"));
         int selection = keys.IndexOf("_viewModel.ClearSelection();", StringComparison.Ordinal);
         int search = keys.IndexOf("_viewModel.SearchText = string.Empty;", StringComparison.Ordinal);
         int grid = keys.IndexOf("&& BackToShowcase())", StringComparison.Ordinal);
         Assert.True(selection > 0 && selection < search && search < grid, $"Esc's steps are out of order: {selection}, {search}, {grid}.");
-    }
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("TrayTrigger.csproj");
     }
 }

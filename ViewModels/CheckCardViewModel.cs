@@ -70,7 +70,7 @@ public sealed class CheckCardViewModel : ViewModelBase
     public string Subline => Report == null ? ""
         : (_ranAtStartup
             ? $"Checked at startup, {Report.RanAt:t}"
-            : $"Checked {ActivityViewModel.FormatWhen(Report.RanAt.ToUniversalTime(), DateTime.Now)}")
+            : $"Checked {ActivityViewModel.FormatWhenInSentence(Report.RanAt.ToUniversalTime(), DateTime.Now)}")
           + $" · {Math.Max(0.1, Report.Took.TotalSeconds):0.0} s · nothing here changes by itself.";
     public bool HasLines => Lines.Count > 0;
     public string FineHeading => Report == null || Report.Items.Count == 0 ? "No checks turned on"
@@ -87,8 +87,8 @@ public sealed class CheckCardViewModel : ViewModelBase
     internal static string FootnoteText(bool fixIt, bool hereHow, string? alsoFound = null) =>
         (alsoFound == null ? "" : alsoFound + " ")
         + "Click a check to stop checking it, or to check it again. "
-        + (fixIt ? "Fix it applies a TrayTrigger tweak you can undo on the Performance Tweaks tab. " : "")
-        + (hereHow ? "Here's how opens the help page for that app. " : "")
+        + (fixIt ? "Fix It applies a TrayTrigger tweak you can undo on the Performance Tweaks tab. " : "")
+        + (hereHow ? "Here's How opens the help page for that app. " : "")
         + "Results are included in Copy Diagnostic Info.";
 
     public bool IsRunning

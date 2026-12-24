@@ -70,7 +70,7 @@ public class HardwareSpecsDetailTests
         Assert.Equal(expected, GpuCardViewModel.Age(now.AddDays(-days), now));
     }
 
-    // ---- Live GPU counters -------------------------------------------------------------------
+    // --- Live GPU counters ---
 
     [Fact]
     public void CounterInstanceLuid_MatchesDxgisPacking()
@@ -106,7 +106,7 @@ public class HardwareSpecsDetailTests
         Assert.Equal(0, result[0xBBBB].DedicatedUsedGigabytes);
     }
 
-    // ---- Displays ----------------------------------------------------------------------------
+    // --- Displays ---
 
     [Theory]
     [InlineData(60, 144, true)]
@@ -130,15 +130,14 @@ public class HardwareSpecsDetailTests
     {
         var display = new DisplayHardwareInfo { DeviceName = "Primary display", MonitorName = "AW3425DW", HdrSupported = true, HdrEnabled = false };
         Assert.Equal("AW3425DW", display.Title);
-        Assert.Equal("HDR off", display.HdrDisplay);
+        Assert.Equal("Off", Value(display.Rows, "HDR"));
 
         var plain = new DisplayHardwareInfo { DeviceName = "Display 2" };
         Assert.Equal("Display 2", plain.Title);
-        Assert.Equal("", plain.HdrDisplay);
-        Assert.False(plain.HasHdr);
+        Assert.Null(Value(plain.Rows, "HDR"));
     }
 
-    // ---- NVIDIA's driver service -------------------------------------------------------------
+    // --- NVIDIA's driver service ---
 
     private const string ProductList = """
         <?xml version="1.0" encoding="UTF-8"?><LookupValueSearch><LookupValues>
@@ -201,7 +200,7 @@ public class HardwareSpecsDetailTests
     public void DriverVersions_CompareNumerically(string a, string b, int sign) =>
         Assert.Equal(sign, Math.Sign(NvidiaDriverService.CompareVersions(a, b)));
 
-    // ---- PCIe link -----------------------------------------------------------------------------
+    // --- PCIe link ---
 
     [Fact]
     public void FullLink_ReadsAsGenerationAndWidth_WithNoWarning()
@@ -241,17 +240,113 @@ public class HardwareSpecsDetailTests
         Assert.False(gpu.IsPcieNarrowed);
     }
 
-    // ---- Refresh rate, always with the max ---------------------------------------------------------
+    // --- Labelled rows ---
+
+    private static string? Value(IEnumerable<SpecRow> rows, string label) => rows.SingleOrDefault(r => r.Label == label)?.Value;
+    private static string? Check(IEnumerable<SpecRow> rows, string label) => rows.SingleOrDefault(r => r.Label == label)?.Check;
 
     [Theory]
-    [InlineData(240, 240, "3440 × 1440 · 240 Hz (max 240 Hz)")]
-    [InlineData(120, 240, "3440 × 1440 · 120 Hz (max 240 Hz)")]
-    [InlineData(60, 0, "3440 × 1440 · 60 Hz")]
-    [InlineData(1, 60, "3440 × 1440")]
-    public void Mode_ShowsTheRateAndTheMax(int current, int max, string expected) =>
-        Assert.Equal(expected, new DisplayHardwareInfo { Width = 3440, Height = 1440, RefreshRateHz = current, MaxRefreshRateHz = max }.ModeDisplay);
+    [InlineData(240, 240, "240 Hz", "its fastest at this resolution")]
+    [InlineData(120, 240, "120 Hz (max 240 Hz)", "")]
+    [InlineData(60, 0, "60 Hz", "")]
+    [InlineData(1, 60, null, null)]
+    public void RefreshRate_SaysTheMax_WhenItRunsBelowIt(int current, int max, string? value, string? check)
+    {
+        var rows = new DisplayHardwareInfo { Width = 3440, Height = 1440, RefreshRateHz = current, MaxRefreshRateHz = max }.Rows;
+        Assert.Equal("3440 × 1440", Value(rows, "Resolution"));
+        Assert.Equal(value, Value(rows, "Refresh rate"));
+        Assert.Equal(check, Check(rows, "Refresh rate"));
+    }
 
-    // ---- Games per drive ---------------------------------------------------------------------------
+    [Fact]
+    public void Processor_GivesItsBaseSpeed_AndNoMax()
+    {
+        var rows = HardwareSpecRows.Processor(new CpuHardwareInfo { ModelName = "12th Gen Intel Core i9-12900K", PhysicalCores = 16, LogicalProcessors = 24, BaseSpeedGhz = 3.19 },
+            "Hybrid: 8 performance cores and 8 efficiency cores.");
+        Assert.Equal(["Model", "Cores", "Core types", "Base speed"], rows.Select(r => r.Label));
+        Assert.Equal("16 cores, 24 threads", Value(rows, "Cores"));
+        Assert.Equal("8 performance cores and 8 efficiency cores", Value(rows, "Core types"));
+        Assert.Equal($"{3.2:0.0} GHz", Value(rows, "Base speed"));
+    }
+
+    [Fact]
+    public void Motherboard_SaysItsBoardAndBios_AndLeavesOutWhatWindowsDoesNotKnow()
+    {
+        var os = new OsEnvironmentInfo { MotherboardManufacturer = "ASUS", MotherboardModel = "ROG STRIX Z690-F GAMING WIFI", BiosVersion = "4301", BiosDate = new DateTime(2025, 4, 29), SecureBootOn = true };
+        var rows = HardwareSpecRows.Motherboard(os);
+        Assert.Equal(["Model", "BIOS", "Secure Boot"], rows.Select(r => r.Label));
+        Assert.Equal("ASUS ROG STRIX Z690-F GAMING WIFI", Value(rows, "Model"));
+        Assert.Equal($"4301 ({os.BiosDate:MMM d, yyyy})", Value(rows, "BIOS"));
+        Assert.Empty(HardwareSpecRows.Motherboard(new OsEnvironmentInfo { MotherboardManufacturer = "Default string", MotherboardModel = "To Be Filled By O.E.M." }));
+    }
+
+    [Theory]
+    // Someone's own build: a placeholder, the board's name again, or MSI's board code.
+    [InlineData("ASUS", "System Product Name", "System Version", "ROG STRIX Z690-F GAMING WIFI", "")]
+    [InlineData("To Be Filled By O.E.M.", "To Be Filled By O.E.M.", "", "B550M Steel Legend", "")]
+    [InlineData("Gigabyte", "B550M AORUS ELITE", "-CF", "B550M AORUS ELITE", "")]
+    [InlineData("MSI", "MS-7D25", "1.0", "PRO Z690-A DDR4(MS-7D25)", "")]
+    [InlineData("MSI", "MS-7D25", "1.0", "PRO Z690-A", "")]
+    // A laptop or prebuilt: the name people know it by. Lenovo's is in the version.
+    [InlineData("LENOVO", "82B5", "Lenovo Legion 5 15ARH05", "LNVNB161216", "Lenovo Legion 5 15ARH05")]
+    [InlineData("Alienware", "Alienware Aurora R15", "1.0", "0CJ2JM", "Alienware Aurora R15")]
+    [InlineData("HP", "OMEN by HP 45L", "", "8917", "HP OMEN by HP 45L")]
+    public void PcModel_IsOnlyForAPcThatHasOne(string maker, string product, string version, string board, string expected) =>
+        Assert.Equal(expected, HardwareSpecRows.PcModelOf(maker, product, version, board));
+
+    [Fact]
+    public void Memory_SaysItsRatedSpeed_AndNeverThatXmpIsOn()
+    {
+        var ram = new RamHardwareInfo
+        {
+            InstalledGigabytes = 32, TotalGigabytes = 31.7, MemoryType = "DDR5", SpeedMhz = 4800, RatedSpeedMhz = 4800,
+            ModulesAreSocketed = true, InstalledModules = 2, MemorySlots = 4, ModuleGigabytes = [16, 16], PartNumbers = ["Corsair CMK32GX5M2B5600C36"],
+        };
+        var rows = HardwareSpecRows.Memory(ram);
+        Assert.Equal("32 GB DDR5", Value(rows, "Installed"));
+        Assert.Equal("2 × 16 GB, 2 of 4 slots used", Value(rows, "Sticks"));
+        Assert.Equal(("4800 MHz", "its rated speed"), (Value(rows, "Speed"), Check(rows, "Speed")));
+        Assert.DoesNotContain(rows, r => r.ToString().Contains("XMP"));
+
+        ram.RatedSpeedMhz = 6000;
+        rows = HardwareSpecRows.Memory(ram);
+        Assert.Equal(("4800 MHz (rated 6000 MHz)", ""), (Value(rows, "Speed"), Check(rows, "Speed")));
+        Assert.True(ram.IsBelowRatedSpeed);
+
+        // Mixed sticks, and a slot count that can't be right.
+        ram.ModuleGigabytes = [8, 16];
+        ram.MemorySlots = 1;
+        Assert.Equal("1 × 16 GB + 1 × 8 GB", ram.SticksDisplay);
+        // Soldered memory has no sticks to count.
+        ram.ModulesAreSocketed = false;
+        Assert.Null(Value(HardwareSpecRows.Memory(ram), "Sticks"));
+    }
+
+    [Theory]
+    [InlineData("Corsair", "CMK32GX5M2B5600C36  ", "Corsair CMK32GX5M2B5600C36")]
+    [InlineData("04CB", "AX5U6000C3016G", "AX5U6000C3016G")]
+    [InlineData("Unknown", "Undefined", "")]
+    public void MemoryPart_LeavesOutACodeForAMaker(string maker, string part, string expected) =>
+        Assert.Equal(expected, HardwareSpecRows.MemoryPartOf(maker, part));
+
+    [Theory]
+    [InlineData(1_000_000_000, "1 Gbps")]
+    [InlineData(100_000_000, "100 Mbps")]
+    [InlineData(-1, "")]
+    public void LinkSpeed_ReadsNaturally(long bits, string expected) => Assert.Equal(expected, HardwareSpecRows.LinkSpeed(bits));
+
+    /// <summary>What is pasted in a forum: labels and values, and nothing personal such as a drive's own label.</summary>
+    [Fact]
+    public void CopiedSpecs_AreLabelled_AndLeaveOutADrivesLabel()
+    {
+        string text = HardwareSpecRows.ToText(
+            [("Motherboard", [new SpecRow("BIOS", "4301"), new SpecRow("Resizable BAR", "", "On")]), ("Network", [])],
+            [new DriveStorageInfo { DriveLetter = "C:", VolumeLabel = "Sam's games", ModelName = "WD_BLACK SN850X 2000GB", MediaTypeDisplay = "NVMe SSD", FreeGigabytes = 375, TotalGigabytes = 1861 }]);
+        Assert.Equal(["Motherboard", "  BIOS: 4301", "  Resizable BAR: On", "", "Storage", "  C: WD_BLACK SN850X 2000GB, NVMe SSD, 375 GB free of 1861 GB"],
+            text.Split(Environment.NewLine));
+    }
+
+    // --- Games per drive ---
 
     [Fact]
     public void Drive_CountsItsGames_AndAHardDriveSaysSo()

@@ -113,7 +113,7 @@ public static class GameSetupSummary
         if (!string.IsNullOrWhiteSpace(game.Hotkey)) parts.Add($"Hotkey: {game.Hotkey}");
         if (game.RunAsAdmin) parts.Add("Runs as administrator");
         if (!string.IsNullOrWhiteSpace(game.Arguments)) parts.Add("Has launch arguments");
-        if (!string.IsNullOrWhiteSpace(game.WorkingDirectory)) parts.Add("Has its own working folder");
+        if (!string.IsNullOrWhiteSpace(game.WorkingDirectory)) parts.Add("Has its own working directory");
         if (game.LaunchDirectly) parts.Add("Runs its executable directly");
 
         bool on = parts.Count > 0;

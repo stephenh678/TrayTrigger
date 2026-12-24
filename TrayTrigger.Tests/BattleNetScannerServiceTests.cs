@@ -115,7 +115,7 @@ public sealed class BattleNetScannerServiceTests : IDisposable
     }
 
     /// <summary>A cache subfolder the read can't open used to throw out of the whole catalog read
-    /// (antigravity review, 2.3) - and a scan with no catalog read reported no Battle.net games.</summary>
+    /// - and a scan with no catalog read reported no Battle.net games.</summary>
     [Fact]
     public void LookUp_UnreadableCacheSubfolder_DoesNotStopTheRead()
     {
@@ -143,7 +143,7 @@ public sealed class BattleNetScannerServiceTests : IDisposable
         }
     }
 
-    /// <summary>A DisplayIcon that is an .ico was taken as the game's exe (antigravity review, 1.2),
+    /// <summary>A DisplayIcon that is an .ico was taken as the game's exe,
     /// so "Convert to Local Game" would have tried to launch the icon.</summary>
     [Fact]
     public void ResolveExe_IconFileInDisplayIcon_IsKeptAsTheIcon_AndTheExeIsFound()

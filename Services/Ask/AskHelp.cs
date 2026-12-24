@@ -375,7 +375,7 @@ internal static class AskHelp
     }
 
     /// <summary>
-    /// The section as Help shows it, for Show more: its paragraphs, bullets and notes in order (code left out), bold and
+    /// The section as Help shows it, for Show More: its paragraphs, bullets and notes in order (code left out), bold and
     /// code marks taken off. The section's own text when its topic can't be read again.
     /// </summary>
     internal static IReadOnlyList<(HelpBlockKind Kind, string Text)> Blocks(AskHelpSection section) =>
@@ -408,7 +408,7 @@ internal static class AskHelp
     }
 
     /// <summary>
-    /// What Show more shows: the section's whole topic, however long. The section that answered comes first, so on a
+    /// What Show More shows: the section's whole topic, however long. The section that answered comes first, so on a
     /// long page the answer isn't buried; the rest follows in Help's order.
     /// </summary>
     internal static IReadOnlyList<AskHelpSection> MoreOf(AskHelpSection section)
@@ -417,7 +417,7 @@ internal static class AskHelp
         return [section, .. topic.Where(s => !ReferenceEquals(s, section))];
     }
 
-    /// <summary>Whether the quote leaves something out that Show more would show: the rest of the section, or of its topic.</summary>
+    /// <summary>Whether the quote leaves something out that Show More would show: the rest of the section, or of its topic.</summary>
     internal static bool HasMore(AskHelpSection section, int start)
     {
         if (MoreOf(section).Count > 1) return true;

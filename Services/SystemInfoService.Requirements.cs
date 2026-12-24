@@ -63,6 +63,8 @@ public partial class SystemInfoService
             WindowsMajor = int.TryParse(os.BuildNumber, out int build) && build > 0 ? (build >= 22000 ? 11 : 10) : 0,
             Cpu = cpu.ModelName == "Unknown CPU" ? "" : cpu.ModelName,
             CpuCores = cpu.PhysicalCores,
+            Motherboard = os.MotherboardName,
+            Bios = os.BiosDisplay,
             IsLaptop = SystemInfoService.IsLaptop(),
             InstalledRamGb = Safe(InstalledMemoryGb, 0),
             UsableRamGb = Safe(() => info.GetRamUsage().TotalGigabytes, 0),
@@ -114,14 +116,12 @@ public partial class SystemInfoService
         return drives;
     }
 
-    // ---------------------------------------------------------------------------------------------
     // The graphics card games use, and the newest DirectX it runs. DXGI lists the cards (the same
     // interfaces as MatchDxgiAdapters); the one with the most memory of its own is the one games use.
     // Every Windows 10 and 11 PC has DirectX 12 itself; what a game's "DirectX: Version 12" line needs
     // is a card DirectX 12 accepts, at any feature level: a GTX 650 Ti runs DirectX 12 at feature level
     // 11_0. D3D12CreateDevice and D3D11CreateDevice with no device to return only answer whether a card
     // is accepted, so nothing is created.
-    // ---------------------------------------------------------------------------------------------
 
     private sealed record GraphicsCard(string Name, double MemoryGb, int? DirectXMajor, string DirectXLabel);
 

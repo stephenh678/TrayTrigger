@@ -52,7 +52,7 @@ public class ThemeCornersTests : IDisposable
 
     private static ThemeDefinition Read(string path) => ThemeFileReader.ReadFile(path, ThemeOrigin.User).Theme!;
 
-    // ---- Shapes -----------------------------------------------------------------------------------------------
+    // --- Shapes ---
 
     [Fact]
     public void RoundedAtTheMiddleOfTheSlider_IsTheAppsOwnLook()
@@ -91,7 +91,7 @@ public class ThemeCornersTests : IDisposable
         Assert.Equal(new CornerRadius(999), Shape("pill").At(0, 999));
     }
 
-    // ---- The card ----------------------------------------------------------------------------------------------
+    // --- The card ---
 
     [Fact]
     public void ATheme_WithNoCorners_OpensAtTheAppsOwn_AndHasNothingToSave() => WpfTestHost.Run(() =>
@@ -207,7 +207,7 @@ public class ThemeCornersTests : IDisposable
         Assert.False(vm.HasUnsavedChanges);
     });
 
-    // ---- Opening a file ----------------------------------------------------------------------------------------
+    // --- Opening a file ---
 
     [Fact]
     public void ACopyOfABuiltInWithCorners_WritesEveryCornerToTheNewFile() => WpfTestHost.Run(() =>
@@ -370,7 +370,7 @@ public class ThemeCornersTests : IDisposable
         Assert.Empty(vm.Corners.ForSave().Set);
     });
 
-    // ---- Saving ------------------------------------------------------------------------------------------------
+    // --- Saving ---
 
     [Fact]
     public void ANewTheme_IsSavedWithOnlyTheNumbersThatDifferFromTheApps() => WpfTestHost.Run(() =>
@@ -449,7 +449,7 @@ public class ThemeCornersTests : IDisposable
         Assert.Contains("\"shape\": { \"RadiusCard\": [3, 11, 5, 2], \"RadiusPoster\": 1 }", saved);
     });
 
-    // ---- The states link ---------------------------------------------------------------------------------------
+    // --- The states link ---
 
     [Fact]
     public void ThePreviewPanel_IsClosedUntilTheWindowOpensIt_AndTheTabTogglesIt() => WpfTestHost.Run(() =>
@@ -466,7 +466,7 @@ public class ThemeCornersTests : IDisposable
         Assert.False(vm.HasUnsavedChanges);
     });
 
-    // ---- The steeper end of the slider -------------------------------------------------------------------------
+    // --- The steeper end of the slider ---
 
     [Fact]
     public void TheSlider_IsEvenUpToEight_AndSteeperAfter()

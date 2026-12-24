@@ -194,7 +194,6 @@ public partial class GameDetailsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(HasSteamDbPage));
                 OnPropertyChanged(nameof(PlayModes));
                 OnPropertyChanged(nameof(TagList));
-                OnPropertyChanged(nameof(HasPlayModes));
                 NotifyRatingAndTags();
                 OnPropertyChanged(nameof(GenresDisplay));
                 OnPropertyChanged(nameof(HasRequirements));
@@ -213,7 +212,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         }
     }
 
-    // ------------------------------------------------------------------ freshness
+    // --- freshness ---
 
     /// <summary>How long a cached entry is trusted before the window re-fetches it behind the
     /// cached copy (Settings › Library &amp; Art › Refresh game info).</summary>
@@ -372,8 +371,8 @@ public partial class GameDetailsViewModel : ViewModelBase
     private bool _coverImageCached;
     private ImageSource? _cachedCoverImage;
 
-    // DisplayCoverImage used to decode from disk (or start a fresh remote download) on every
-    // read, and WPF reads bound properties often; cache the result and only recompute when the
+    // Decoding from disk (or a fresh download) on every read would be slow, as WPF reads bound
+    // properties often: cache the result and only recompute when the
     // underlying data actually changes (Details setter / the explicit sync-back in
     // LoadDetailsAsync both call this).
     private void InvalidateCoverImageCache()
@@ -443,7 +442,6 @@ public partial class GameDetailsViewModel : ViewModelBase
 
     // Play-mode chips: Steam's categories, or RAWG's tags mapped to the same wording.
     public System.Collections.Generic.List<string> PlayModes => IsRawgActive ? (_rawgDetails?.PlayModes ?? new()) : (_details?.PlayModes ?? new());
-    public bool HasPlayModes => PlayModes.Count > 0;
 
     /// <summary>"Anti-cheat: X" tag, from what the game's last launch saw. Null when nothing was seen;
     /// detection can miss, so the page never says a game has none.</summary>
@@ -523,7 +521,7 @@ public partial class GameDetailsViewModel : ViewModelBase
         get
         {
             var genres = IsRawgActive ? _rawgDetails?.Genres : _details?.Genres;
-            return genres != null && genres.Count > 0 ? string.Join(" • ", genres) : Game.Category;
+            return genres != null && genres.Count > 0 ? string.Join(" · ", genres) : Game.Category;
         }
     }
 
@@ -597,7 +595,7 @@ public partial class GameDetailsViewModel : ViewModelBase
     /// <summary>
     /// A session is being tracked for this game (the card's PLAYING badge) as the dialog opens.
     /// Shows Close Game and Force Close beside Launch Game, the same two actions as the card's
-    /// right-click menu (UX-14h, open since the 1.3.7 review as GD-4).
+    /// right-click menu.
     /// </summary>
     public bool IsPlaying { get; }
     public ICommand CloseGameCommand { get; }
@@ -1071,7 +1069,7 @@ public partial class GameDetailsViewModel : ViewModelBase
             nameof(ReleaseDate), nameof(HasReleaseDate), nameof(ShortDescription), nameof(GenresDisplay),
             nameof(MetacriticScore), nameof(HasMetacritic), nameof(RawgRatingDisplay), nameof(HasRawgRating),
             nameof(ReviewSummary), nameof(HasReviewSummary),
-            nameof(PlayModes), nameof(HasPlayModes), nameof(TagList), nameof(TagChips), nameof(FeaturesLine), nameof(HasFeatures),
+            nameof(PlayModes), nameof(TagList), nameof(TagChips), nameof(FeaturesLine), nameof(HasFeatures),
             nameof(HasRawgPage), nameof(ShowSteamStoreButton),
             nameof(LastUpdatedCaption), nameof(ShowFreshness), nameof(RefreshNowToolTip),
             nameof(DisplayCoverImage), nameof(AmbientImage), nameof(Category),
@@ -1113,7 +1111,7 @@ public partial class GameDetailsViewModel : ViewModelBase
                     // Only persist the match onto the game entry when it clears the same
                     // "decisive" bar used elsewhere (GameNameExtractor); below that, use it
                     // to show details this once without silently binding a possibly-wrong
-                    // AppId. See M-22.
+                    // AppId.
                     if (match.SimilarityScore >= Math.Max(0.85, _minConfidence))
                     {
                         Game.SteamAppId = targetAppId;

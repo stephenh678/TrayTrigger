@@ -236,10 +236,8 @@ public partial class ProcessLauncherService
         }
     }
 
-    // ==========================================================================================
     // Battle.net - "--exec=launch <program id>", re-sent until the game appears, tracked by
     // install directory. See docs/adding-a-platform-integration.md section 3.1 for the tests.
-    // ==========================================================================================
 
     /// <summary>How often the launch command is re-sent until the game's process appears. A client
     /// still signing in drops the command instead of queueing it; a ready one starts the game on the

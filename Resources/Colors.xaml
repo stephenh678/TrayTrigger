@@ -7,11 +7,6 @@
     <!-- Colors -->
     <Color x:Key="ColorBackground">#121214</Color>
 
-    <!-- History: the sidebar rail used to have its own colors (#202020, to match Windows' Mica Alt in
-         dark mode, and a divider). They were folded into BrushSurface and BrushBorder in the style
-         cleanup: 6 and 7 units away, with no visible change. Before 1.4.0-beta.3 the rail was #141418
-         and the divider #26262E, if either is ever wanted back. -->
-
     <Color x:Key="ColorSurface">#1C1C23</Color>
     <Color x:Key="ColorSurfaceHover">#252530</Color>
     <Color x:Key="ColorBorder">#2C2C38</Color>

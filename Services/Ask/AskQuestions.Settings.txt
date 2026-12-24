@@ -104,11 +104,11 @@ stop telling me about new games found
 [> search official game titles off]
 don't look up game names online
 
-[> + add a scan location]
+[> add a scan location]
 add my games drive
 scan another folder for games
 
-[> + ignore a folder]
+[> ignore a folder]
 skip a folder when scanning
 
 [> automatically categorize games from store genres on]
@@ -165,7 +165,8 @@ turn on controller navigation
 mute the controller clicks
 no menu sounds
 
-[> show a search box at the top of the tray menu off]
+[> show a filter box at the top of the tray menu off]
+no filter in the tray menu
 no search in the tray menu
 
 [> group the tray menu by category on]

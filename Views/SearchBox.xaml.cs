@@ -59,9 +59,6 @@ public partial class SearchBox : UserControl
         Box.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(Placeholder)) { Source = this });
     }
 
-    /// <summary>True while the cursor is in the box.</summary>
-    public bool IsBoxFocused => Box.IsKeyboardFocused;
-
     /// <summary>Puts the cursor in the box with its text selected (Ctrl+F).</summary>
     public void FocusBox()
     {

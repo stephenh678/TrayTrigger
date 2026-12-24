@@ -27,6 +27,17 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - A tag or badge (Playing, Not installed, a count, a status) has `TagPadding`, or `TagPaddingCompact` on a small
   poster. *(test)*
 - A divider between rows inside a card is `RowDivider`, in the card's hover shade.
+- Where a control sits is the same on every page *(test)*:
+  - The title line's right end holds the page's one main action (Add Game, Add Tool) or a status, never a filter, a sort
+    or a tab.
+  - Under the header are the tabs; under them, on a page with a list, one row: the filter box, the sort, the filter
+    button, then the view buttons and Fullscreen mode. A page with no filter box (Play Stats) has the filter button right
+    after its tabs.
+  - A section's Refresh is at the right end of the section's own line (System).
+  - A box that filters is `SearchBox`, with its clear x, in a dialog too.
+  - In a dialog's footer the Help link is at the left end; a count sits beside Cancel, and the main button is last.
+- Ctrl+Tab steps through the tabs of every page (`PageTabs`, MainWindow.StepsPageTabs), and Ctrl+F goes to the page's
+  filter, or opens Search where there is none. *(test)*
 - An empty page or list ("No games match", "Nothing to show yet", "Hidden by your filters") is `EmptyStateIcon`,
   `EmptyStateTitle` and `EmptyStateText`, with a button under them when there is something to do. *(test)*
 - A big figure in a tile or hero (Hardware Specs' live readings, Play Stats' top game) is `TileValue`; a figure in a
@@ -46,11 +57,20 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - Text is `Normal` or `SemiBold`; never Bold or Medium. A badge's words are `BadgeText`. *(test)*
 - A label ends in "..." only when it opens something in TrayTrigger that asks for more before it acts (a dialog, a
   file picker: Browse..., Save Report..., Change Match...). A button that opens a web page, Windows Settings or another
-  page of TrayTrigger has none (Get Free Key, Display Settings, App Hotkeys), nor does the main half of a split
-  button (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Remove from Library, Delete Collection
+  page of TrayTrigger has none, and isn't called "Open ..." either when it opens Windows Settings (Graphics Settings,
+  Power Settings, Core Isolation Settings; "Open" is for folders, files and web pages) *(test)* (Get Free Key, Display Settings, App Hotkeys), nor does the main half of a split
+  button (Add Game, Add Tool). A yes/no confirmation does not ask for more, so Reset to Defaults, Restart, Shut Down, Remove from Library, Delete Collection
   and Delete Theme have none; a window that only shows something (Game Details) has none either.
 - A count in a message is a real plural ("1 game", "3 games": `EnglishText.Count`), never "game(s)", and a message
   ends in a full stop, never "!". *(test)*
+- A day and time is "Today, 8:00 PM", "Yesterday, 9:12 AM", "Mon, 6:00 PM", "Sep 28, 2025"
+  (`ActivityViewModel.FormatWhen`), with a small first letter inside a sentence ("Checked today, 10:31 PM"). *(test)*
+- What TrayTrigger undoes is "put back", never "reverted"; the parts of one line are separated by "·"; "•" only starts a
+  list's line; spelling is American ("color"). *(test)*
+- A mouse-over of one sentence has no full stop; one of several sentences ends each. *(test)*
+- A box that narrows the list in front of you says "Filter ..."; "Search ..." looks somewhere else (every page, a store).
+- A field's label in Edit Game and Edit Tool is Title Case ("Working Directory", "Sound Output"); a page's status beside
+  its title is a sentence ("Saved in real time", "Up to date").
 - Steam's number for a game is "Steam App ID" in everything a user reads. *(test)*
 - What says an action found nothing fits how it started: a toast when the work ran on its own or in the background
   (Scan for Games: "No new games found."), a message box when the user's own action needs advice to try again
@@ -62,7 +82,7 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   something (a game's time played) is plain, with a button beside it or nearby (See It in Play Stats). Search everything
   and Smart Search follow this too, with the rest of their standard in `docs/search-standard.md`.
   *(test: `ConsistencyGuardTests`, `AskReplyRulesTests`)*
-- One action has one name everywhere: Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
+- One action has one name everywhere: Select All and Deselect All, Choose... (a picture), Open the PCGamingWiki Page, Check for Updates, Scan for Games, Release Notes, Open the Steam Store Page (in a
   menu or as a button; "Steam Store Page" in Game Details' list of links).
 
 ## Where Help links go
@@ -72,7 +92,8 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   not repeated in a card or an empty state. *(test)*
 - **Edit Game and Edit Tool**: in a line right under each card's title, "·" between several. A card whose links
   depend on what it shows (Cores and HDR) shows a link only with its setting.
-- **Inside a flyout or a dialog's footer**: the filter flyout's own link, the selection bar's "How selecting works",
+- **Inside a flyout or a dialog's footer**: the filter flyout's own link, the status line's while several games or tools are
+  selected ("How selecting works", "Changing several tools at once"),
   and every dialog with a Help page: Collections, Change Category, Change Match, Choose Game Executable, Game
   Launchers Found, Add Games from Folder, Scan for Games and Script Test Run. The theme editor, laid out like a page,
   has its link under its title.
@@ -89,10 +110,13 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
   (`CardHeaderTitle`) and a line under it (`CardHeaderDescription`). *(test)*
 - The line says what the card covers, for a player, in a sentence or two. A Help link
   ("How ... works") ends that line.
-- The hardware cards on Hardware Specs (Graphics, Displays, Processor, Memory, Storage, Network,
-  Windows & Power) have the band with no line: what's in them says what they are. *(test)*
+- The hardware cards on Hardware Specs (Graphics, Processor, Motherboard, Memory, Displays, Storage,
+  Windows & Power, Network) have the band with no line: what's in them says what they are. *(test)*
 - The old bold `CardTitle` with no band is not used on these pages. *(test)* Edit Game and the
   About page's feature list keep it on purpose.
+- Those cards say each fact as a labelled row (`SpecRowTemplate`): what it is, its value, and a green tick
+  only where the value can be right or wrong. What is wrong is a warning `NoteBar` under the rows, and a
+  row Windows gives nothing for is left out.
 - Not cards, so no band: the live tiles at the top of Hardware Specs, the loading placeholder,
   About's TrayTrigger banner, and the floating toasts.
 - Titles are Title Case.
@@ -110,6 +134,10 @@ broken (`TrayTrigger.Tests/CardHeaderTests.cs`, `ConsistencyGuardTests.cs`, `Not
 - No box inside a card. A list or row that belongs to a setting is indented under it (Steam's
   library folders inside Steam's row on Launcher Integrations); a row of its own is separated by a
   thin line, its buttons on the right (the debug log, Data Storage). *(test)*
+- About's tiles (This Install's figures, Key Features' features) are one look, `AboutTile`: a darker box, no outline (an
+  outline is a button's), 6 apart, two to a row, what is so on this PC in `StrongText`. They are to read: pointing at one
+  says where the thing is or is changed, and an action in a tile is a button of its own. *(test)* Before drawing a new
+  tile or box on any page, use the one that page or its other tabs already have.
 - Sub-headings inside a card (`CardSubLabel`) are Title Case ("What It Lists", "In the Performance
   Preset"), never capitals, with a short "·  explanation" beside them, or a muted line right under
   them when they need more ("Ignored Games"). *(test)*

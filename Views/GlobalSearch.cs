@@ -67,7 +67,7 @@ internal static class GlobalSearch
     internal const string ActivityWords = "Activity & History activity history log changes changed what changed events record put back";
 
     /// <summary>The words that find the Play Stats page itself.</summary>
-    internal const string PlayStatsWords = "Play Stats statistics playtime time played hours streak sessions most played top games";
+    internal const string PlayStatsWords = "Play Stats statistics playtime time played hours streak sessions most played top games when you play day of the week time of day session length longest year heatmap";
 
     internal static List<GlobalGroup> Find(
         string? query,

@@ -295,7 +295,7 @@ public static class ShellAppResolver
         return bitmap;
     }
 
-    // ------------------------------------------------------------------ interop
+    // --- interop ---
 
     [StructLayout(LayoutKind.Sequential)]
     private readonly struct PropertyKey(Guid formatId, uint propertyId)

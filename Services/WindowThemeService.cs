@@ -12,7 +12,6 @@ namespace TrayTrigger.Services;
 
 public static partial class WindowThemeService
 {
-    // ---------------------------------------------------------------------------------
     // First-show flicker suppression.
     //
     // WPF calls ShowWindow on the HWND before the first frame has been rendered, so the
@@ -27,7 +26,6 @@ public static partial class WindowThemeService
     // composite it to the screen. At ContentRendered we uncloak, so the window pops in
     // fully painted, themed and positioned. Any Loaded-time centering happens while
     // cloaked and is therefore invisible.
-    // ---------------------------------------------------------------------------------
 
     private const int DWMWA_CLOAK = 13;
 

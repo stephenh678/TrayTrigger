@@ -661,13 +661,29 @@ public partial class LibraryViewModel : StatusPageViewModel
     {
         string gameId = card.Game.Id;
         bool resume = card.IsSuspended;
-        Task.Run(() =>
+        RunSessionCommand(card, () =>
         {
             var outcome = resume ? _launcherService.ResumeGame(gameId) : _launcherService.SuspendGame(gameId);
-            RunOnUiThread(() => StatusMessage = outcome.Result == ProcessLauncherService.SuspendResult.Suspended
+            return (outcome.Succeeded, outcome.Result == ProcessLauncherService.SuspendResult.Suspended
                 ? $"{outcome.Message} Resume it from here or the tray menu."
                 : outcome.Message);
-        }).LogFailures("Library");
+        });
+    }
+
+    /// <summary>
+    /// Runs a running game's command off the UI thread and says in the status bar what came of it. The card keeps it
+    /// (<see cref="GameCardViewModel.SessionCommandSettled"/>), so Smart Search's reply waits for the same outcome.
+    /// </summary>
+    private void RunSessionCommand(GameCardViewModel card, Func<(bool Done, string Message)> command)
+    {
+        var running = Task.Run(() =>
+        {
+            var outcome = command();
+            RunOnUiThread(() => StatusMessage = outcome.Message);
+            return outcome;
+        });
+        card.SessionCommandSettled = running;
+        running.LogFailures("Library");
     }
 
     /// <summary>Fired by ProcessLauncherService (background thread) when a tracked session starts.</summary>
@@ -700,11 +716,11 @@ public partial class LibraryViewModel : StatusPageViewModel
         StatusMessage = $"Closing \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        Task.Run(() =>
+        RunSessionCommand(card, () =>
         {
             var result = _launcherService.CloseGameNow(gameId);
-            RunOnUiThread(() => StatusMessage = DescribeCloseGame(result, name));
-        }).LogFailures("Library");
+            return (result is ProcessLauncherService.CloseGameResult.Closed or ProcessLauncherService.CloseGameResult.EndedBeforeStart, DescribeCloseGame(result, name));
+        });
     }
 
     /// <summary>What Close Game did, for the status bar and the tray's notification.</summary>
@@ -728,16 +744,20 @@ public partial class LibraryViewModel : StatusPageViewModel
             "The game process will be killed immediately. Anything not saved in the game will be lost. TrayTrigger then restores the Performance Profile and runs the post-exit script.",
             confirmText: "Force Close",
             cancelText: "Cancel");
-        if (!confirmed) return;
+        if (confirmed) ForceCloseConfirmed(card);
+    }
 
+    /// <summary>Force Close once confirmed, in the dialog above or on Smart Search's card.</summary>
+    internal void ForceCloseConfirmed(GameCardViewModel card)
+    {
         StatusMessage = $"Force closing \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        Task.Run(() =>
+        RunSessionCommand(card, () =>
         {
             bool ended = _launcherService.EndSessionNow(gameId, forceCloseGame: true);
-            RunOnUiThread(() => StatusMessage = ended ? $"Force closed {name}; tweaks restored." : $"{name} has no active session.");
-        }).LogFailures("Library");
+            return (ended, ended ? $"Force closed {name}; tweaks restored." : $"{name} has no active session.");
+        });
     }
 
     /// <summary>"Put Back Settings Now": puts Windows back as it was and stops tracking, but leaves the
@@ -747,11 +767,11 @@ public partial class LibraryViewModel : StatusPageViewModel
         StatusMessage = $"Putting back settings for \"{card.Name}\"...";
         string gameId = card.Game.Id;
         string name = card.Name;
-        Task.Run(() =>
+        RunSessionCommand(card, () =>
         {
             bool ended = _launcherService.EndSessionNow(gameId, forceCloseGame: false);
-            RunOnUiThread(() => StatusMessage = ended ? $"Settings restored for {name}." : $"{name} has no active session.");
-        }).LogFailures("Library");
+            return (ended, ended ? $"Settings restored for {name}." : $"{name} has no active session.");
+        });
     }
 
     /// <summary>

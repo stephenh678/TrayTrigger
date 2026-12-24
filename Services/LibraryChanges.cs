@@ -79,7 +79,7 @@ internal static class LibraryChanges
         Art("icon", before.IconArt, after.IconArt);
         Text("executable", before.ExecutablePath, after.ExecutablePath);
         Text("launch arguments", before.Arguments, after.Arguments);
-        Text("working folder", before.WorkingDirectory, after.WorkingDirectory);
+        Text("working directory", before.WorkingDirectory, after.WorkingDirectory);
         Flag("run as administrator", before.RunAsAdmin, after.RunAsAdmin);
         Flag("launch directly", before.LaunchDirectly, after.LaunchDirectly);
         Text("display mode", before.DisplayMode, after.DisplayMode);

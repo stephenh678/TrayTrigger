@@ -22,7 +22,7 @@ public class HotkeyManagerTests
     public void ParseHotkey_DigitMapsToNumberRowKey_NotEnumOrdinal()
     {
         // "5" must map to Key.D5, not Enum.TryParse's raw underlying value (which would be
-        // the unrelated Key.Clear). See H-02.
+        // the unrelated Key.Clear).
         Assert.True(HotkeyManager.ParseHotkey("Ctrl+5", out _, out uint vk));
         Assert.Equal(VkOf(Key.D5), vk);
     }
@@ -37,11 +37,11 @@ public class HotkeyManagerTests
 
     [Theory]
     [InlineData("Ctrl+")]
-    [InlineData("5")] // bare digit, no modifier, not a function key - must be rejected. See H-01.
-    [InlineData("c")] // bare letter, no modifier - must be rejected. See H-01.
+    [InlineData("5")] // bare digit, no modifier, not a function key - must be rejected.
+    [InlineData("c")] // bare letter, no modifier - must be rejected.
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("Ctrl+12")] // multi-digit main key has no real key equivalent. See H-02.
+    [InlineData("Ctrl+12")] // multi-digit main key has no real key equivalent.
     public void ParseHotkey_RejectsInvalidOrUnmodifiedCombos(string input)
     {
         // virtualKey is always left at 0 (its default) on every rejection path. modifiers is

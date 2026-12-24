@@ -36,7 +36,7 @@ public class DlssCardViewModelTests
             (_, _) => probe ?? Result(shipped: new[] { Ship("Super Resolution", "310.1.0") }),
             game ?? new GameEntry());
 
-    // ---- What it says ------------------------------------------------------------------------
+    // --- What it says ---
 
     [Fact]
     public async Task AGameWithNoDlss_KeepsTheCard_AsOneLineSayingSo()
@@ -151,7 +151,7 @@ public class DlssCardViewModelTests
         Assert.Equal("310.9.0 (already current)", card.VersionLine);
     }
 
-    // ---- What actually loaded last run ---------------------------------------------------------
+    // --- What actually loaded last run ---
 
     private static DlssLastRun Ran(string[] fromNvidia, string[] fromGame, string? gameVersion = "310.1.0") =>
         new() { FromNvidia = fromNvidia.ToList(), FromGame = fromGame.ToList(), GameVersion = gameVersion };
@@ -240,7 +240,7 @@ public class DlssCardViewModelTests
         Assert.Null(game.DlssLastRun);
     }
 
-    // ---- The switch --------------------------------------------------------------------------
+    // --- The switch ---
 
     [Fact]
     public async Task SwitchingOn_WritesTheOverrideAndSavesImmediately()
@@ -410,7 +410,7 @@ public class DlssCardViewModelTests
         Assert.False(none.CanToggleOverride);
     }
 
-    // ---- What the card shows --------------------------------------------------------------------
+    // --- What the card shows ---
 
     [Fact]
     public void WithNoNvidiaDriver_TheCardStaysHidden_WhateverTheGameShips()
@@ -440,7 +440,7 @@ public class DlssCardViewModelTests
         Assert.False(srOnly.DriverIsNewer);
     }
 
-    // ---- The switch shows what TrayTrigger holds ------------------------------------------------
+    // --- The switch shows what TrayTrigger holds ---
 
     private static uint SrPreset => DlssProbeService.Settings.First(d => d.FeatureCode == "SR" && d.Name.Contains("Preset")).Id;
 
@@ -515,7 +515,7 @@ public class DlssCardViewModelTests
         Assert.Equal(0x0000000Du, profile.Settings[SrPreset].Value);
     }
 
-    // ---- Last run names the features ----------------------------------------------------------
+    // --- Last run names the features ---
 
     [Fact]
     public async Task LastRun_NamesWhichFeatureLoadedFromWhere()
@@ -551,7 +551,7 @@ public class DlssCardViewModelTests
         Assert.Equal("Last run: loaded Super Resolution, Ray Reconstruction and Frame Generation 310.9.0 from NVIDIA.", card.LastRunLine);
     }
 
-    // ---- The preset choice --------------------------------------------------------------------
+    // --- The preset choice ---
 
     [Fact]
     public async Task ASwitchedOnGame_WritesRecommendedPresets_ByDefault()
@@ -636,7 +636,7 @@ public class DlssCardViewModelTests
         Assert.Equal(0x0000000Du, profile.Settings[SrPreset].Value);
     }
 
-    // ---- Loading -----------------------------------------------------------------------------
+    // --- Loading ---
 
     [Fact]
     public void ConstructingTheCard_NeverTouchesTheDriver()
@@ -667,7 +667,7 @@ public class DlssCardViewModelTests
         await Task.Yield();
     }
 
-    // ---- Game Details: waits for Save ---------------------------------------------------------
+    // --- Game Details: waits for Save ---
 
     private static DlssCardViewModel EditorCard(FakeDrsBackend driver, List<DlssSettingRecord> records, GameEntry game, Action? persist = null) =>
         new(Exe, "Test Game", records, persist, new DlssOverrideService(driver),

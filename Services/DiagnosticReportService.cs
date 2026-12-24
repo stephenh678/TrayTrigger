@@ -141,7 +141,7 @@ public static class DiagnosticReportService
         if (lines.Count > 20) sb.AppendLine($"- ...and {lines.Count - 20} more.");
     }
 
-    // ------------------------------------------------------------------ sections
+    // --- sections ---
 
     private static void AppendApp(StringBuilder sb, Inputs inputs)
     {
@@ -332,7 +332,7 @@ public static class DiagnosticReportService
         sb.AppendLine("```");
     }
 
-    // ------------------------------------------------------------------ machine probe
+    // --- machine probe ---
 
     /// <summary>OS, CPU, memory, GPU, display and locale, each line independently guarded.</summary>
     public static string MachineSection()
@@ -389,7 +389,8 @@ public static class DiagnosticReportService
         int cores = 0, logical = Environment.ProcessorCount;
         using (var searcher = new ManagementObjectSearcher("SELECT Name, NumberOfCores, NumberOfLogicalProcessors FROM Win32_Processor"))
         {
-            foreach (var o in searcher.Get())
+            using var found = searcher.Get();
+            foreach (var o in found)
             {
                 name = (o["Name"] as string)?.Trim() ?? name;
                 cores += Convert.ToInt32(o["NumberOfCores"] ?? 0);
@@ -405,7 +406,8 @@ public static class DiagnosticReportService
     private static string MemoryLine()
     {
         using var searcher = new ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem");
-        foreach (var o in searcher.Get())
+        using var found = searcher.Get();
+        foreach (var o in found)
         {
             ulong total = Convert.ToUInt64(o["TotalPhysicalMemory"] ?? 0UL);
             return $"- RAM: {total / (1024.0 * 1024 * 1024):0.#} GB";
@@ -417,7 +419,8 @@ public static class DiagnosticReportService
     {
         var lines = new List<string>();
         using var searcher = new ManagementObjectSearcher("SELECT Name, DriverVersion, AdapterRAM FROM Win32_VideoController");
-        foreach (var o in searcher.Get())
+        using var found = searcher.Get();
+        foreach (var o in found)
         {
             string name = (o["Name"] as string)?.Trim() ?? "unknown";
             string driver = (o["DriverVersion"] as string) ?? "";
@@ -455,7 +458,7 @@ public static class DiagnosticReportService
     private static string LocaleLine()
         => $"- Locale: {CultureInfo.CurrentCulture.Name} (UI {CultureInfo.CurrentUICulture.Name}), time zone {TimeZoneInfo.Local.Id}";
 
-    // ------------------------------------------------------------------ helpers
+    // --- helpers ---
 
     /// <summary>The last <paramref name="count"/> WARN/ERROR lines of the log, oldest first.</summary>
     public static List<string> RecentProblems(string logPath, int count)

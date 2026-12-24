@@ -41,11 +41,11 @@ public class FeedbackLinksTests
     }
 
     [Fact]
-    public void TheCardsOtherLinks_PointAtFormsAndThreadsThatExist()
+    public void TheCardsOtherLinks_PointAtFormsNotAtOneThread()
     {
         string about = Read("Views/AboutView.xaml");
         Assert.Contains("issues/new?template=feature_request.yml", about);
         Assert.True(System.IO.File.Exists(System.IO.Path.Combine(Root, ".github/ISSUE_TEMPLATE/feature_request.yml")));
-        Assert.Contains("TrayTrigger/discussions/5", about);
+        Assert.Contains("TrayTrigger/discussions/new?category=q-a", about);
     }
 }

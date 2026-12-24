@@ -16,11 +16,11 @@ public class AskReplyRulesTests
 {
     /// <summary>The action words a reply may use. A new one is a decision: add it to docs/search-standard.md too.</summary>
     private static readonly Regex Approved = new(
-        "^(Show setting|Show in Library|Read in Help|Show more|Open .+|Turn .+|Change|Switch to .+|Follow its profile|Run .+|Play|Play Without Changes|Play one at random|Undo|Cancel|"
-        + "Put back now|What it changed|Suspend|Resume|Check for a new driver|Check for Updates|Verify files|What can I ask)$");
+        "^(Show Setting|Show in Library|Read in Help|Show More|Open .+|Turn (On|Off)|Change|Switch to .+|Follow Its Profile|Run .+|Play|Play Without Changes|Play One at Random|Undo|Cancel|"
+        + "Put Back Now|What It Changed|Close Game|Force Close Game|Suspend|Resume|Check for a New Driver|Check for Updates|Verify Files|What Can I Ask)$");
 
     /// <summary>The actions drawn as links: they open Help or a web page.</summary>
-    private static readonly Regex OpensHelpOrWeb = new("^(Read in Help|Open driver page)$");
+    private static readonly Regex OpensHelpOrWeb = new("^(Read in Help|Open Driver Page)$");
 
     /// <summary>The examples, and other questions that reach each kind of reply.</summary>
     private static IEnumerable<string> Questions() =>
@@ -33,6 +33,11 @@ public class AskReplyRulesTests
                 "a scary co-op game", "longest streak", "what can i ask", "undo", "close smart search", "requirements witcher",
                 "my mouse leaves the game", "sound comes out of my tv", "launcher pops up", "fan is loud", "dlss witcher", "theme",
                 "most played", "how long rdr2", "biggest games", "is witcher installed",
+                // Running and suspended, each way round: w3 is running, rdr2 isn't.
+                "should i close witcher", "is witcher running", "close witcher", "suspend witcher", "force close witcher", "is rdr2 running",
+                "close rdr2", "suspend rdr2", "force close rdr2", "how do i play rdr2", "can i run rdr2", "did i play rdr2", "don't hide rdr2",
+                "remove rdr2 from favorites", "hide doom", "favorite red dead", "games not on steam", "games not in my favorites",
+                "not played in 2 years", "what did i play last weekend",
             ]);
 
     public static IEnumerable<object[]> Cases() => Questions().Distinct().Select(q => new object[] { q });
@@ -288,9 +293,7 @@ public class AskReplyRulesTests
     [Fact]
     public void ThePanel_DrawsALink_OnlyForHelpOrAWebPage()
     {
-        var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        string code = System.IO.File.ReadAllText(System.IO.Path.Combine(dir!.FullName, "Views", "AskPanel.xaml.cs"));
+        string code = System.IO.File.ReadAllText(System.IO.Path.Combine(SourceTree.Root, "Views", "AskPanel.xaml.cs"));
         // Link( is declared and called once, by LinkBlock; LinkBlock by Pill and for an action whose Link is set.
         Assert.Equal(2, Regex.Matches(code, @"(?<![A-Za-z.])Link\(").Count);
         var blocks = Regex.Matches(code, @"LinkBlock\((?!string)[^\n]*").Select(m => m.Value).ToList();
@@ -309,7 +312,7 @@ public class AskReplyRulesTests
         Assert.False(opened);
         Assert.Equal(AskSourceKind.Help, reply.Kind);
         // Enter reads on here first; the Help window is still one click away.
-        Assert.Equal("Show more", reply.EnterAction!.Label);
+        Assert.Equal("Show More", reply.EnterAction!.Label);
         Assert.Equal("Read in Help", reply.OpenLabel);
         Assert.NotNull(reply.OpenRun);
     }

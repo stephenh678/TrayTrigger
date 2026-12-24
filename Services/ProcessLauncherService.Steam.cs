@@ -291,9 +291,7 @@ public partial class ProcessLauncherService
         GameUpdated?.Invoke(game);
     }
 
-    // ==========================================================================================
-    // Plain local executable
-    // ==========================================================================================
+    // --- Plain local executable ---
 
     // A launched exe that exits this quickly is treated as a bootstrap stub (Rockstar/Bethesda/
     // Paradox launchers, some Unity and UE bootstraps) and the session hands off to whatever it

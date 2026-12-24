@@ -326,9 +326,7 @@ public partial class ProcessLauncherService
         return Uri.TryCreate(path, UriKind.Absolute, out var uri) && !uri.IsFile;
     }
 
-    // ==========================================================================================
-    // Session registry
-    // ==========================================================================================
+    // --- Session registry ---
 
     /// <summary>
     /// How long a store app other than Steam is left open after its game exits, before Close launcher on exit closes it:
@@ -989,9 +987,7 @@ public partial class ProcessLauncherService
         }
     }
 
-    // ==========================================================================================
-    // Launch entry point
-    // ==========================================================================================
+    // --- Launch entry point ---
 
     public bool LaunchGame(GameEntry game, out string? errorMessage)
     {
@@ -1180,9 +1176,7 @@ public partial class ProcessLauncherService
         GameUpdated?.Invoke(game);
     }
 
-    // ==========================================================================================
-    // Protocol shortcut (http/https/goggalaxy:// etc. with no platform ID): fire-and-forget
-    // ==========================================================================================
+    // --- Protocol shortcut (http/https/goggalaxy:// etc. with no platform ID): fire-and-forget ---
 
     private bool LaunchProtocolUrl(GameEntry game, out string? errorMessage)
     {
@@ -1211,9 +1205,7 @@ public partial class ProcessLauncherService
         return true;
     }
 
-    // ==========================================================================================
-    // Steam
-    // ==========================================================================================
+    // --- Steam ---
 
     private const string SteamRunningKeyRoot = @"Software\Valve\Steam\Apps\";
     private static readonly TimeSpan SteamSessionPollInterval = TimeSpan.FromSeconds(2);
@@ -1403,13 +1395,6 @@ public partial class ProcessLauncherService
         });
     }
 
-    /// <summary>
-    /// Gives a window foreground focus using the same AttachThreadInput technique tools like
-    /// AutoIt's WinActivate use. A plain SetForegroundWindow call is silently denied by Windows'
-    /// foreground-lock heuristic once meaningful time/input has passed since the calling process
-    /// itself had focus - exactly the situation here, since TrayTrigger hides itself and the real
-    /// game window can appear many seconds later.
-    /// </summary>
     /// <summary>The window in front, whichever program it belongs to.</summary>
     internal static IntPtr ForegroundWindow() => GetForegroundWindow();
 
@@ -1430,6 +1415,13 @@ public partial class ProcessLauncherService
         }
     }
 
+    /// <summary>
+    /// Gives a window foreground focus using the same AttachThreadInput technique tools like
+    /// AutoIt's WinActivate use. A plain SetForegroundWindow call is silently denied by Windows'
+    /// foreground-lock heuristic once meaningful time/input has passed since the calling process
+    /// itself had focus - exactly the situation here, since TrayTrigger hides itself and the real
+    /// game window can appear many seconds later.
+    /// </summary>
     internal static void ActivateWindow(IntPtr hWnd)
     {
         IntPtr foregroundWindow = GetForegroundWindow();
@@ -1454,10 +1446,8 @@ public partial class ProcessLauncherService
         }
     }
 
-    // ==========================================================================================
     // GOG / EA / Epic / Ubisoft - client launches and platform-direct launches, tracked by
     // install directory
-    // ==========================================================================================
 
     private static readonly TimeSpan InstallDirLaunchPollInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan InstallDirLaunchTimeout = TimeSpan.FromMinutes(3);

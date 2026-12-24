@@ -45,7 +45,8 @@ the decisions made without you, what to test, and what's left before it can ship
   - Games by description and Activity by meaning (2026-12-14): game texts (name, genres, play modes, Steam short
     description) and Activity lines are read on the PC by mdbr. Games use CSLS: each game's general pull (mean of its top
     10 scores against 30 probe descriptions) is taken off, so a vaguely-described game doesn't come up for everything.
-    Games answer only words that describe a game (`DescribesAGame`), Activity only questions about the past
+    Games answer only words that describe a game (`DescribesAGame`), never what a game, launcher or the PC does
+    (`SaysWhatHappens`, 2026-12-23: "games recompile shaders", "steam not detecting my games"), Activity only questions about the past
     (`AsksAboutThePast`); the 67 held-out questions' first lines were unchanged.
   - Taught wordings: with a game in them they carry over to other games (no model). By meaning only with the command
     model, mdbr-leaf-mt (`AskModel.Commands`, release `ask-model-mt-1`): mdbr-leaf-ir scores opposites alike.

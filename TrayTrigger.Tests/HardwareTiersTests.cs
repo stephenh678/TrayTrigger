@@ -145,7 +145,7 @@ public class HardwareTiersTests
     public void EveryGraphicsAndProcessorPartIsReachableByItsOwnName()
     {
         // A part whose name doesn't find itself (an alias swallowed by a longer one) could never be compared.
-        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(FindRepo(), "Services", "Data", "HardwareTiers.json")));
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTree.Root, "Services", "Data", "HardwareTiers.json")));
         var missing = new List<string>();
         foreach (var kind in new[] { "gpu", "cpu" })
             foreach (var e in doc.RootElement.GetProperty(kind).EnumerateArray())
@@ -155,12 +155,5 @@ public class HardwareTiersTests
                 if (!found.Any(p => p.Name == name)) missing.Add(name);
             }
         Assert.Empty(missing);
-    }
-
-    private static string FindRepo()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new DirectoryNotFoundException("repo root");
     }
 }

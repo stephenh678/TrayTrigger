@@ -48,7 +48,7 @@ public class UpdateCoordinator : ViewModelBase
 
     public string AppVersionDisplay => UpdateService.CurrentVersionDisplay;
 
-    private string _updateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Up to date";
+    private string _updateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} · Up to date";
     public string UpdateStatusBadgeText
     {
         get => _updateStatusBadgeText;
@@ -144,7 +144,7 @@ public class UpdateCoordinator : ViewModelBase
             }
             else if (result.IsUpToDate)
             {
-                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Up to date";
+                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} · Up to date";
                 UpdateStatusIcon = Glyphs.CheckMark;
                 SetStatusBrush("BrushSuccessText");
 
@@ -160,7 +160,7 @@ public class UpdateCoordinator : ViewModelBase
             }
             else if (result.Status == UpdateStatus.NoReleasesFound)
             {
-                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Up to date";
+                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} · Up to date";
                 UpdateStatusIcon = Glyphs.CheckMark;
                 SetStatusBrush("BrushSuccessText");
 
@@ -176,7 +176,7 @@ public class UpdateCoordinator : ViewModelBase
             }
             else
             {
-                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Couldn't check";
+                UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} · Couldn't check";
                 UpdateStatusIcon = Glyphs.Error;
                 SetStatusBrush("BrushDanger");
 
@@ -194,7 +194,7 @@ public class UpdateCoordinator : ViewModelBase
         catch (Exception ex)
         {
             LoggingService.Error("UpdateCoordinator", "CheckForUpdatesAsync error", ex);
-            UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} • Couldn't check";
+            UpdateStatusBadgeText = $"{UpdateService.CurrentVersionDisplay} · Couldn't check";
             UpdateStatusIcon = Glyphs.Error;
             SetStatusBrush("BrushDanger");
 

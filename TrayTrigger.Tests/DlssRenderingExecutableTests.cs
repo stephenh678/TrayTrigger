@@ -141,7 +141,7 @@ public class DlssRenderingExecutableTests : IDisposable
         Assert.Equal(game, DlssProbeService.ResolveRenderingExecutable("steam://rungameid/620", _root), ignoreCase: true);
     }
 
-    // ---- Any engine: the game's folder, not the executable's ---------------------------------
+    // --- Any engine: the game's folder, not the executable's ---
 
     [Theory]
     [InlineData(@"bin\x64\Game.exe", @"plugins\nvidia\nvngx_dlss.dll")]              // REDengine

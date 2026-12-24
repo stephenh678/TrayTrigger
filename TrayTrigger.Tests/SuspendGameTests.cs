@@ -70,7 +70,7 @@ public class SuspendGameTests : IDisposable
 
     private static ActiveGameSession Session(string name = "Elden Ring") => new(new GameEntry { Name = name }, LaunchRoute.DirectExe);
 
-    // ------------------------------------------------------------------ playtime and the tray
+    // --- playtime and the tray ---
 
     [Fact]
     public void PlayedTime_LeavesSuspendedTimeOut_TheCurrentSuspensionIncluded()
@@ -122,13 +122,16 @@ public class SuspendGameTests : IDisposable
         Assert.Equal("Suspended: Elden Ring · 1h 15m", App.BuildTrayToolTipText([session], now));
     }
 
-    // ------------------------------------------------------------------ anti-cheat
+    // --- anti-cheat ---
 
     [Theory]
     [InlineData("EasyAntiCheat", null, "Easy Anti-Cheat")]
     [InlineData("BattlEye", null, "BattlEye")]
     [InlineData(null, "start_protected_game.exe", "Easy Anti-Cheat")]
     [InlineData(null, "BEClient_x64.dll", "BattlEye")]
+    [InlineData(null, "randgrid.sys", "RICOCHET Anti-Cheat")]
+    [InlineData(null, "CODBrokerService.exe", "RICOCHET Anti-Cheat")]
+    [InlineData(null, "cod.exe", "RICOCHET Anti-Cheat")]
     public void AGameWithAntiCheatInItsFolder_IsFound(string? folder, string? file, string expected)
     {
         string game = Path.Combine(_root, "Game");
@@ -148,6 +151,29 @@ public class SuspendGameTests : IDisposable
         Directory.CreateDirectory(Path.Combine(root, "Project", "EasyAntiCheat"));
 
         Assert.Equal("Easy Anti-Cheat", AntiCheatDetector.Find(root, Path.Combine(binaries, "Game-Win64-Shipping.exe"), DateTime.UtcNow, () => []));
+    }
+
+    [Fact]
+    public void CallOfDutysAntiCheat_IsFound_FromItsBattleNetFolder_ThoughTheGameIsAFolderDown()
+    {
+        string root = Path.Combine(_root, "Call of Duty");
+        Directory.CreateDirectory(Path.Combine(root, "_retail_"));
+        File.WriteAllText(Path.Combine(root, "_retail_", "cod.exe"), "");
+
+        Assert.Equal("RICOCHET Anti-Cheat", AntiCheatDetector.Find(root, "battlenet://CODV", DateTime.UtcNow, () => [], _ => false));
+    }
+
+    [Fact]
+    public void RicochetsDriver_CountsOnlyForACallOfDutyFolder()
+    {
+        string duty = Path.Combine(_root, "Call of Duty Vanguard"), other = Path.Combine(_root, "Game");
+        Directory.CreateDirectory(duty);
+        Directory.CreateDirectory(other);
+
+        Assert.Equal("RICOCHET Anti-Cheat", AntiCheatDetector.Find(duty, null, DateTime.UtcNow, () => [], d => d == "atvi-randgrid"));
+        // An old one without it, and another game while the driver is still loaded.
+        Assert.Null(AntiCheatDetector.Find(duty, null, DateTime.UtcNow, () => [], _ => false));
+        Assert.Null(AntiCheatDetector.Find(other, null, DateTime.UtcNow, () => [], _ => true));
     }
 
     [Fact]
@@ -178,7 +204,7 @@ public class SuspendGameTests : IDisposable
         Assert.Null(AntiCheatDetector.Find(game, Path.Combine(game, "game.exe"), DateTime.UtcNow, () => []));
     }
 
-    // ------------------------------------------------------------------ the real thing
+    // --- the real thing ---
 
     [Fact]
     public void AProcess_IsFrozen_ThenThawed()

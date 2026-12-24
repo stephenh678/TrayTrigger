@@ -13,6 +13,8 @@
         <Grid Margin="24,20,24,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <!-- Gives way on a small screen (MaxHeight is set in code), so the thank-you and the buttons stay in view. -->
+                <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
@@ -41,8 +43,17 @@
                 </ScrollViewer>
             </Border>
 
-            <DockPanel Grid.Row="2" LastChildFill="False">
+            <!-- A thank-you, in the one release it was written for (ThankYouVersion). -->
+            <StackPanel x:Name="ThankYouPanel" Grid.Row="2" Margin="0,0,0,16">
+                <TextBlock Style="{StaticResource DescriptionText}" Text="Thank you for using TrayTrigger" FontWeight="SemiBold"
+                           Foreground="{DynamicResource BrushTextPrimary}"/>
+                <TextBlock Style="{StaticResource DescriptionText}" LineHeight="18" Margin="0,2,0,0"
+                           Text="I started TrayTrigger as a small project for myself, to get my own PC ready for each game. It means a lot that you're using it too. I'd love your help making it better: tell me what's broken, what's missing or what you'd change. And if you like it, share it with your friends."/>
+            </StackPanel>
+
+            <DockPanel Grid.Row="3" LastChildFill="False">
                 <Button Content="Release Notes" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Left" Click="OnGitHubClick"/>
+                <Button Content="Send Feedback" Style="{StaticResource ModernOutlineButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Left" Margin="8,0,0,0" Click="OnFeedbackClick"/>
                 <Button Content="Close" Style="{StaticResource ModernAccentButton}" Padding="{StaticResource ButtonPaddingDialog}" DockPanel.Dock="Right" IsDefault="True" IsCancel="True" Click="OnCloseClick"/>
             </DockPanel>
         </Grid>

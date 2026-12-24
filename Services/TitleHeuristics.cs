@@ -3,9 +3,7 @@ namespace TrayTrigger.Services;
 /// <summary>
 /// Title-cleanup tables shared by <see cref="SteamSearchService"/> (matching a local title
 /// against Steam search results) and <see cref="GameNameExtractor"/> (deriving a display name
-/// from a file/folder name). These used to be duplicated in both files and had already drifted
-/// apart (only one of the two tag lists included "Steam"); kept in one place so a fix to one
-/// only needs to be made once.
+/// from a file/folder name), kept in one place so the two can't drift apart.
 /// </summary>
 public static class TitleHeuristics
 {

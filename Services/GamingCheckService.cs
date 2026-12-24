@@ -71,7 +71,7 @@ public sealed class GamingCheckInputs
 
 /// <summary>
 /// Gaming Check: whether this PC is set up right for games. The other half of <see cref="StutterCheckService"/>, with the same
-/// rows, verdicts and rules: it only reports, Fix it applies one of the System page's own tweaks, and a check this PC gives
+/// rows, verdicts and rules: it only reports, Fix It applies one of the System page's own tweaks, and a check this PC gives
 /// nothing to judge by is left out, not failed. A check whose main effect is hitching belongs there; any other belongs here.
 /// </summary>
 public static class GamingCheckService
@@ -96,10 +96,10 @@ public static class GamingCheckService
         (new("folder_access", "Controlled folder access"), FolderAccess),
         (new("vrr_global", "Variable refresh rate"), (inputs, items) => StutterCheckService.Tweak(inputs.Tweaks, items, "vrr_global",
             "Windows' variable refresh rate is on", "Windows' variable refresh rate is off",
-            "It lets your monitor match its refresh to the game's frame rate in games that don't do it themselves. Fix it applies the Variable Refresh Rate tweak.")),
+            "It lets your monitor match its refresh to the game's frame rate in games that don't do it themselves. Fix It applies the Variable Refresh Rate tweak.")),
         (new("windowed_opts", "Windowed game optimizations"), (inputs, items) => StutterCheckService.Tweak(inputs.Tweaks, items, "windowed_opts",
             "Optimizations for windowed games are on", "Optimizations for windowed games are off",
-            "Older games in a window or borderless get lower latency, and variable refresh can work in them. Fix it applies the Optimizations for Windowed Games tweak.")),
+            "Older games in a window or borderless get lower latency, and variable refresh can work in them. Fix It applies the Optimizations for Windowed Games tweak.")),
         (new("intel_apo", "Intel Application Optimization"), IntelApo),
         (new("core_isolation", "Core Isolation"), CoreIsolation),
         (new("secure_boot", "Secure Boot"), SecureBoot),
@@ -150,7 +150,7 @@ public static class GamingCheckService
         var d = slow[0];
         items.Add(new("refresh_rate", $"{d.Title} is running at {d.RefreshRateHz} Hz, offers {d.MaxRefreshRateHz} Hz",
             "A driver update or a new cable can leave a monitor at a lower rate than it offers. Windows lets you set it under Display > Advanced display." + (slow.Count > 1 ? $" {EnglishText.Count(slow.Count - 1, "more display")} {(slow.Count == 2 ? "is" : "are")} below their best too." : ""),
-            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Display Settings", "ms-settings:display-advanced"));
+            StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Display Settings", "ms-settings:display-advanced"));
     }
 
     /// <summary>Little room (<see cref="DriveStorageInfo.IsNearlyFull"/>) on a drive that holds games or Windows: shader caches, the pagefile and patches all need room.</summary>
@@ -206,7 +206,7 @@ public static class GamingCheckService
         items.Add(tweak.IsOptimal
             ? new("core_isolation", "Core Isolation (Memory Integrity) is on",
                 "Costs roughly 3 to 8 % in some games, but it is a real security boundary and Riot Vanguard wants it on. TrayTrigger never changes it; weigh it yourself in Windows Security.",
-                StutterVerdict.Info, StutterAction.OpenSetting, "Open Core Isolation", "windowsdefender://coreisolation")
+                StutterVerdict.Info, StutterAction.OpenSetting, "Core Isolation Settings", "windowsdefender://coreisolation")
             : new("core_isolation", "Core Isolation (Memory Integrity) is off", "", StutterVerdict.Fine));
     }
 
@@ -223,7 +223,7 @@ public static class GamingCheckService
             case IntelApoState.Missing:
                 items.Add(new("intel_apo", "Intel Application Optimization isn't installed",
                     "This CPU supports Intel's APO, which steers a game's threads to the right cores and is worth double-digit gains in the games Intel has profiled. It's a free app from the Microsoft Store that needs the Intel Dynamic Tuning driver.",
-                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_apo"));
+                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_apo"));
                 break;
         }
     }
@@ -254,13 +254,13 @@ public static class GamingCheckService
         {
             items.Add(new("power_source", power.EnergySaverOn ? "Running on battery, with Energy Saver on" : "Running on battery",
                 "Laptops hold the processor and graphics card well back on battery. Plug in before you play.",
-                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Power Settings", "ms-settings:powersleep"));
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Power Settings", "ms-settings:powersleep"));
         }
         else if (power.EnergySaverOn)
         {
             items.Add(new("power_source", "Windows' Energy Saver is on",
                 "It holds the PC's speed back to save power, plugged in or not. Turn it off before you play.",
-                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Open Power Settings", "ms-settings:powersleep"));
+                StutterVerdict.NeedsLook, StutterAction.OpenSetting, "Power Settings", "ms-settings:powersleep"));
         }
         else
         {

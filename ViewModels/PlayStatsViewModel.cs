@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using TrayTrigger.Services;
@@ -23,31 +24,67 @@ public sealed class PlayStatsBar
     public string TipHeading { get; init; } = string.Empty;
     public IReadOnlyList<PlayStatsTipLine> TipLines { get; init; } = [];
     public bool HasTime => TipLines.Count > 0;
+    /// <summary>A day or month still to come: its label is dimmed.</summary>
+    public bool IsFuture { get; init; }
+    /// <summary>"Busiest: 3h 00m" over the tallest bar; empty on the others.</summary>
+    public string BusiestLabel { get; init; } = string.Empty;
+    /// <summary>The label just over its bar, and past its column's sides: it is wider than a day's bar.</summary>
+    public Thickness BusiestMargin => new(BusiestAlignment == HorizontalAlignment.Left ? 0 : -120, -30, BusiestAlignment == HorizontalAlignment.Right ? 0 : -120, Segments.Sum(s => s.Height) + 2);
+    public bool IsBusiest => BusiestLabel.Length > 0;
+    /// <summary>Over the middle of its bar, but in from the chart's ends when the bars are narrow: centered, it would cover the hours beside the first days.</summary>
+    public HorizontalAlignment BusiestAlignment { get; init; } = HorizontalAlignment.Center;
+    /// <summary>What the tooltip says with no games to list.</summary>
+    public string EmptyText { get; init; } = "Not played";
     public bool NotPlayed => !HasTime;
     public string AccessibleName => HasTime
         ? $"{TipHeading}: " + string.Join(", ", TipLines.Select(l => $"{l.Name} {l.Time}"))
-        : $"{TipHeading}: not played";
+        : $"{TipHeading}: {char.ToLowerInvariant(EmptyText[0])}{EmptyText[1..]}";
 }
 
 /// <summary>A line across the chart, with its time at the left.</summary>
 public sealed record PlayStatsGridLine(string Label, double Bottom);
 
-/// <summary>A game in the legend; clicking it shows only that game (not Other games, which has no command).</summary>
-public sealed record PlayStatsLegendItem(string Name, Brush Swatch, ICommand? ShowOnlyCommand = null)
+/// <summary>
+/// One cell of the Year view's grid: a day's square, or a label around the squares (a weekday, a month, a month's hours).
+/// </summary>
+public sealed class PlayStatsYearCell
 {
-    public bool CanShowOnly => ShowOnlyCommand != null;
-    public bool IsOther => ShowOnlyCommand == null;
+    public int Column { get; init; }
+    public int Row { get; init; }
+    /// <summary>A label's words; empty for a day.</summary>
+    public string Text { get; init; } = string.Empty;
+    public bool IsLabel => Text.Length > 0;
+    public bool IsDay => !IsLabel;
+    /// <summary>How strong a day's square is, 0 (not played) to 4 (two hours or more).</summary>
+    public int Level { get; init; }
+    /// <summary>Before Play Stats began counting, or still to come: an outline, not "not played".</summary>
+    public bool IsUncounted { get; init; }
+    /// <summary>A day's tooltip, as a bar's.</summary>
+    public PlayStatsBar? Tip { get; init; }
+    /// <summary>For a month's hours, the one stop the keyboard makes per month: "September 2026: 22h 05m".</summary>
+    public string AccessibleName { get; init; } = string.Empty;
+    public bool IsMonthTotal => AccessibleName.Length > 0;
 }
 
-/// <summary>A poster in Top Games.</summary>
+/// <summary>One bar of a When You Play chart. <paramref name="PreviousBottom"/>: where the line for the period before goes, null for none.</summary>
+public sealed record PlayStatsHabitBar(string Label, string ValueText, double Height, bool IsTop, double? PreviousBottom, string Tip)
+{
+    public bool HasPrevious => PreviousBottom != null;
+    public Thickness PreviousMargin => new(0, 0, 0, PreviousBottom ?? 0);
+    /// <summary>The value sits over the bar, and over the line when that is higher.</summary>
+    public Thickness ValueMargin => new(-10, -30, -10, Math.Max(Height, (PreviousBottom ?? -2) + 2) + 2);
+}
+
+/// <summary>One of When You Play's three charts. They share a height, so their feet line up. <paramref name="Detail"/>: a figure at the right of its title.</summary>
+public sealed record PlayStatsHabitChart(string Title, IReadOnlyList<PlayStatsHabitBar> Bars, string Detail = "");
+
+/// <summary>A row of Top Games.</summary>
 public sealed class PlayStatsTopGame
 {
     public int Rank { get; init; }
     public string Name { get; init; } = string.Empty;
     public string TimeText { get; init; } = string.Empty;
     public string SessionsText { get; init; } = string.Empty;
-    /// <summary>" · 3 sessions" after the time, or nothing when none was counted (All time's playtime from before Play Stats).</summary>
-    public string SessionsSuffix => SessionsText.Length > 0 ? " · " + SessionsText : string.Empty;
     /// <summary>The game's library card, for its poster and icon, bound live: they may still be loading when the page is built. Null for a game since removed.</summary>
     public GameCardViewModel? Card { get; init; }
     public bool CanOpen => Card != null;
@@ -56,6 +93,11 @@ public sealed class PlayStatsTopGame
     public ICommand? ShowOnlyCommand { get; init; }
     /// <summary>First played in this period: the New badge on its poster.</summary>
     public bool IsNew { get; init; }
+    /// <summary>The game's colour in the chart above.</summary>
+    public Brush Swatch { get; init; } = Brushes.Transparent;
+    /// <summary>Its share of the period's time, as the widths of the bar's filled part and the rest.</summary>
+    public GridLength ShareWidth { get; init; }
+    public GridLength RestWidth { get; init; }
     public string AccessibleName => $"{Rank}. {Name}{(IsNew ? ", new" : "")}, {TimeText}{(SessionsText.Length > 0 ? ", " + SessionsText : "")}";
 }
 
@@ -67,6 +109,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
 {
     /// <summary>The bars' full height, in pixels; the tallest bar of a period reaches the top grid line.</summary>
     public const double ChartHeight = 180;
+    /// <summary>The When You Play charts' height, in pixels, the same for all three.</summary>
+    public const double HabitChartHeight = 110;
     public const int MaxTopGames = 8;
     private static readonly string[] ChartBrushes = ["BrushChart1", "BrushChart2", "BrushChart3", "BrushChart4", "BrushChart5"];
 
@@ -149,7 +193,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
         Refresh();
     }
 
-    // ---- Games: the filter at the top right, a poster or a legend name. Kept across ranges and periods ("Elden Ring in
+    // --- Games ---
+    // Picked in the filter or by a row of Top Games. Kept across ranges and periods ("Elden Ring in
     // October" is a few clicks); leaving the page goes back to all games.
 
     /// <summary>The filter flyout's games; ticking some narrows the page to them.</summary>
@@ -215,7 +260,7 @@ public sealed class PlayStatsViewModel : ViewModelBase
         });
     }
 
-    // ---- What the page shows
+    // --- What the page shows ---
 
     public bool HasAnySessions { get; private set; }
     /// <summary>Whether a session is recorded, read now rather than at the last <see cref="Refresh"/>.</summary>
@@ -295,9 +340,12 @@ public sealed class PlayStatsViewModel : ViewModelBase
     public bool ShowGamesFigure => !IsSingleGame;
     public string AverageValue => PlayStats.FormatDuration(_result?.AverageSessionMinutes ?? 0);
     public string AverageLabel => "average session";
-    /// <summary>When the period's play happens, as a line under the figures; empty (and hidden) with too few sessions or nothing that stands out.</summary>
-    public string WhenYouPlay => _result?.WhenYouPlay ?? string.Empty;
-    public bool HasWhenYouPlay => WhenYouPlay.Length > 0;
+    /// <summary>When You Play's line: the days and time that stand out, or what the card shows with too few sessions or nothing that does.</summary>
+    public string WhenYouPlay => _result?.WhenYouPlay is { Length: > 0 } words ? words : "Your days, your hours, and how long you play at a time.";
+    public IReadOnlyList<PlayStatsHabitChart> HabitCharts { get; private set; } = [];
+    /// <summary>What the line across a weekday's bar is: "The line on each day is Nov 1 – 22." Empty with nothing before to compare.</summary>
+    public string HabitKey { get; private set; } = string.Empty;
+    public bool HasHabitKey => HabitKey.Length > 0;
 
     /// <summary>The period's longest run of days in a row, called the current streak when the run still going is that one.</summary>
     private bool StreakIsCurrent => _result is { CurrentStreak: > 0 } r && r.CurrentStreak >= r.LongestStreak;
@@ -329,17 +377,42 @@ public sealed class PlayStatsViewModel : ViewModelBase
     /// <summary>The top game's library card, for its poster (bound live, as Top Games' are); null for a game since removed.</summary>
     public GameCardViewModel? TopGameCard => FindCard(TopGameId);
 
-    public string BusiestText => _result?.Busiest is { } b
-        ? $"Busiest {(_result.Range is PlayStatsRange.Week or PlayStatsRange.Month ? "day" : "month")}: {b.LongLabel} · {PlayStats.FormatDuration((long)Math.Round(b.TotalMinutes))}"
-        : string.Empty;
-    public string ChartDescription => _result?.Range is PlayStatsRange.Week or PlayStatsRange.Month
-        ? "Each day's play, by game. Point at a bar for that day's games."
-        : "Each month's play, by game. Point at a bar for that month's games.";
-    public string ChartTitle => _result?.Range is PlayStatsRange.Week or PlayStatsRange.Month ? "Day by Day" : "Month by Month";
+    /// <summary>At the right of the chart's header: the busiest day in the Year view (whose squares have no room to say it), else the average.</summary>
+    public string ChartSummary
+    {
+        get
+        {
+            if (_result is not { AverageDayMinutes: > 0 } r) return string.Empty;
+            if (!IsYear) return $"{PlayStats.FormatDuration(r.AverageDayMinutes)} on a day you play";
+            var (day, games) = r.Days.MaxBy(d => d.Value.Values.Sum());
+            return $"Busiest day: {day.ToString("ddd, MMM d", CultureInfo.CurrentCulture)} · {PlayStats.FormatDuration((long)Math.Round(games.Values.Sum()))}";
+        }
+    }
+    /// <summary>Top Games is the bars' key, so the chart says so; one game alone has no Top Games.</summary>
+    private string InTopGamesColors => ShowTopGames ? ", in the colors of Top Games below" : string.Empty;
+    public string ChartDescription => _range switch
+    {
+        PlayStatsRange.Week or PlayStatsRange.Month => $"Each day's play{InTopGamesColors}. Point at a bar for that day's games.",
+        PlayStatsRange.Year => "A square for each day, brighter the longer you played. Point at one for that day's games.",
+        _ when BarsAreYears => $"Each year's play{InTopGamesColors}. Point at a bar for that year's games.",
+        _ => $"Each month's play{InTopGamesColors}. Point at a bar for that month's games.",
+    };
+    public string ChartTitle => _range switch
+    {
+        PlayStatsRange.Week or PlayStatsRange.Month => "Day by Day",
+        PlayStatsRange.Year => "Your Year",
+        _ => BarsAreYears ? "Year by Year" : "Month by Month",
+    };
+    /// <summary>All time's bars, once it passes two years (see <see cref="PlayStats.Compute"/>).</summary>
+    private bool BarsAreYears => _range == PlayStatsRange.AllTime && _result?.Buckets is [var first, ..] && first.EndLocal > first.StartLocal.AddMonths(1);
 
     public IReadOnlyList<PlayStatsBar> Bars { get; private set; } = [];
     public IReadOnlyList<PlayStatsGridLine> GridLines { get; private set; } = [];
-    public IReadOnlyList<PlayStatsLegendItem> Legend { get; private set; } = [];
+    /// <summary>The Year view's squares and their labels; empty for the other ranges, which have bars.</summary>
+    public IReadOnlyList<PlayStatsYearCell> YearCells { get; private set; } = [];
+    /// <summary>What an outlined square is, in the key; empty when the year has none.</summary>
+    public string UncountedText { get; private set; } = string.Empty;
+    public bool HasUncounted => UncountedText.Length > 0;
     public IReadOnlyList<PlayStatsTopGame> TopGames { get; private set; } = [];
 
     // Top Games shows the first eight; Show all opens the rest, until the range or the page changes.
@@ -348,8 +421,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
     public string ShowAllText => _showAllGames ? "Show Fewer" : $"Show All {_result?.Games.Count ?? 0} Games";
     public ICommand ToggleAllGamesCommand { get; }
 
-    /// <summary>"3 new" in Top Games' header: games first played in this period. Empty when none, and for All time.</summary>
-    public string NewGamesText => _result?.Games.Count(g => g.IsNew) is > 0 and var n ? $"{n} new" : string.Empty;
+    /// <summary>"5 games, 1 new" in Top Games' header; new is first played in this period (never in All time).</summary>
+    public string TopGamesCountText => EnglishText.Count(_result?.Games.Count ?? 0, "game") + (_result?.Games.Count(g => g.IsNew) is > 0 and var n ? $", {n} new" : string.Empty);
 
     // The top game's wide banner, behind the top of the page as Game Details has it: only one already on this PC (chosen, or kept by
     // Game Details); none is fetched. Loaded once the page has been shown, and only with the figures to sit behind.
@@ -364,6 +437,10 @@ public sealed class PlayStatsViewModel : ViewModelBase
 
     private GameCardViewModel? FindCard(string? id) =>
         id == null ? null : _library().FirstOrDefault(c => string.Equals(c.Game.Id, id, StringComparison.Ordinal));
+
+    /// <summary>This month's total, as the page's Month shows it with no filter on, whatever the page is showing now.</summary>
+    public long MinutesThisMonth =>
+        PlayStats.Compute(_log.Sessions, PlayStatsRange.Month, _now(), _now(), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek).TotalMinutes;
 
     public void Refresh()
     {
@@ -429,7 +506,8 @@ public sealed class PlayStatsViewModel : ViewModelBase
         GridLines = Enumerable.Range(1, (int)Math.Round(top / step))
             .Select(i => new PlayStatsGridLine(StepLabel(i * step), i * step / top * ChartHeight)).ToList();
 
-        Bars = _result.Buckets.Select(b =>
+        int bars = _result.Buckets.Count;
+        Bars = _result.Buckets.Select((b, at) =>
         {
             var order = b.Minutes.Where(kv => kv.Value > 0)
                 .OrderBy(kv => colored.IndexOf(kv.Key) is var i and >= 0 ? i : int.MaxValue).ThenByDescending(kv => kv.Value).ToList();
@@ -443,23 +521,34 @@ public sealed class PlayStatsViewModel : ViewModelBase
             }
             if (other > 0) segments.Add(new PlayStatsSegment(AppPalette.Brush("BrushChartOther"), other / top * ChartHeight));
             segments.Reverse(); // a vertical StackPanel fills from the top, so the first game goes last
-            long total = (long)Math.Round(b.TotalMinutes);
-            return new PlayStatsBar
-            {
-                Label = b.Label,
-                IsCurrent = b.IsCurrent,
-                Segments = segments,
-                TipHeading = total > 0 ? $"{b.LongLabel} · {PlayStats.FormatDuration(total)}" : b.LongLabel,
-                TipLines = b.Minutes.Where(kv => kv.Value >= 0.5).OrderByDescending(kv => kv.Value)
-                    .Select(kv => new PlayStatsTipLine(NameFor(kv.Key), BrushFor(kv.Key), PlayStats.FormatDuration((long)Math.Round(kv.Value)))).ToList(),
-            };
+            return Tip(b.LongLabel, b.Minutes, b.Label, b.IsCurrent, b.StartLocal > now, segments, b == _result.Busiest, busiestAt: BusiestSide(at, bars));
         }).ToList();
 
-        var legend = colored.OfType<string>().Where(id => _result.Buckets.Any(b => b.Minutes.ContainsKey(id)))
-            .Select(id => new PlayStatsLegendItem(NameFor(id), BrushFor(id), IsSingleGame ? null : new RelayCommand(() => ShowGame(id)))).ToList();
-        if (_result.Buckets.Any(b => b.Minutes.Keys.Any(id => !colored.Contains(id)))) legend.Add(new PlayStatsLegendItem("Other games", AppPalette.Brush("BrushChartOther")));
-        Legend = legend;
+        PlayStatsBar Tip(string longLabel, IReadOnlyDictionary<string, double> minutes, string label = "", bool current = false, bool future = false,
+            IReadOnlyList<PlayStatsSegment>? segments = null, bool busiest = false, string emptyText = "Not played",
+            HorizontalAlignment busiestAt = HorizontalAlignment.Center)
+        {
+            string time = PlayStats.FormatDuration((long)Math.Round(minutes.Values.Sum()));
+            var lines = minutes.Where(kv => kv.Value >= 0.5).OrderByDescending(kv => kv.Value)
+                .Select(kv => new PlayStatsTipLine(NameFor(kv.Key), BrushFor(kv.Key), PlayStats.FormatDuration((long)Math.Round(kv.Value)))).ToList();
+            return new PlayStatsBar
+            {
+                Label = label,
+                IsCurrent = current,
+                IsFuture = future,
+                Segments = segments ?? [],
+                BusiestLabel = busiest ? $"Busiest: {time}" : string.Empty,
+                BusiestAlignment = busiestAt,
+                TipHeading = lines.Count > 0 ? $"{longLabel} · {time}" : longLabel,
+                TipLines = lines,
+                EmptyText = future ? "Still to come" : emptyText,
+            };
+        }
 
+        BuildYear(now, Tip);
+        BuildHabits(firstDay);
+
+        double allMinutes = Math.Max(1, _result.Games.Sum(g => g.Minutes));
         TopGames = _result.Games.Take(_showAllGames ? int.MaxValue : MaxTopGames).Select((g, i) =>
         {
             var card = byId.GetValueOrDefault(g.GameId);
@@ -470,6 +559,9 @@ public sealed class PlayStatsViewModel : ViewModelBase
                 TimeText = PlayStats.FormatDuration(g.Minutes),
                 SessionsText = g.Sessions == 0 ? string.Empty : EnglishText.Count(g.Sessions, "session"),
                 Card = card,
+                Swatch = BrushFor(g.GameId),
+                ShareWidth = new GridLength(g.Minutes / allMinutes, GridUnitType.Star),
+                RestWidth = new GridLength(1 - g.Minutes / allMinutes, GridUnitType.Star),
                 IsNew = g.IsNew,
                 OpenCommand = new RelayCommand(() => { if (card != null) _openGame(card); }, () => card != null),
                 ShowOnlyCommand = new RelayCommand(() => ShowGame(g.GameId)),
@@ -480,6 +572,128 @@ public sealed class PlayStatsViewModel : ViewModelBase
         OnPropertyChanged(string.Empty);
         CommandManager.InvalidateRequerySuggested();
     }
+
+    /// <summary>A day in the Year view: nothing, under half an hour, under one, under two, or more.</summary>
+    internal static int LevelOf(double minutes) => minutes < 0.5 ? 0 : minutes < 30 ? 1 : minutes < 60 ? 2 : minutes < 120 ? 3 : 4;
+
+    private delegate PlayStatsBar TipFor(string longLabel, IReadOnlyDictionary<string, double> minutes, string label = "", bool current = false,
+        bool future = false, IReadOnlyList<PlayStatsSegment>? segments = null, bool busiest = false, string emptyText = "Not played",
+        HorizontalAlignment busiestAt = HorizontalAlignment.Center);
+
+    /// <summary>Which way the busiest bar's label sits: narrow bars near an end keep it inside the chart.</summary>
+    internal static HorizontalAlignment BusiestSide(int at, int bars) =>
+        bars < 12 ? HorizontalAlignment.Center
+        : at < bars * 0.12 ? HorizontalAlignment.Left
+        : at >= bars * 0.88 ? HorizontalAlignment.Right
+        : HorizontalAlignment.Center;
+
+    /// <summary>
+    /// The year as a square per day: a column per week, the weekdays down the side (from the culture's first), each month's
+    /// name over its first whole week and its hours under it.
+    /// </summary>
+    private void BuildYear(DateTime now, TipFor tip)
+    {
+        YearCells = [];
+        UncountedText = string.Empty;
+        if (!IsYear || _result == null) return;
+        var c = CultureInfo.CurrentCulture;
+        int first = (int)c.DateTimeFormat.FirstDayOfWeek;
+        int RowOf(DateTime d) => ((int)d.DayOfWeek - first + 7) % 7;
+        int offset = RowOf(_result.StartLocal);
+        int ColumnOf(DateTime d) => (d.DayOfYear - 1 + offset) / 7;
+        var since = _log.TrackingSinceUtc?.ToLocalTime().Date ?? now.Date;
+        var none = new Dictionary<string, double>();
+        var cells = new List<PlayStatsYearCell>();
+
+        // Every other weekday, so the names have room at any text size.
+        for (int row = 0; row < 7; row += 2)
+            cells.Add(new PlayStatsYearCell { Column = -1, Row = row + 1, Text = c.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((first + row) % 7)) });
+        foreach (var month in _result.Buckets)
+        {
+            // Its first whole week; January's name goes over the first column, whole or not.
+            var at = month.StartLocal;
+            while (at.Month > 1 && RowOf(at) != 0) at = at.AddDays(1);
+            cells.Add(new PlayStatsYearCell { Column = ColumnOf(at), Row = 0, Text = month.Label });
+            if (month.TotalMinutes >= 0.5)
+                cells.Add(new PlayStatsYearCell
+                {
+                    Column = ColumnOf(at), Row = 8, Text = ShortDuration(month.TotalMinutes),
+                    AccessibleName = $"{month.LongLabel}: {PlayStats.FormatDuration((long)Math.Round(month.TotalMinutes))}",
+                });
+        }
+        for (var d = _result.StartLocal; d < _result.EndLocal; d = d.AddDays(1))
+        {
+            var minutes = _result.Days.GetValueOrDefault(d) ?? none;
+            bool future = d > now.Date, before = d < since;
+            cells.Add(new PlayStatsYearCell
+            {
+                Column = ColumnOf(d), Row = RowOf(d) + 1, Level = LevelOf(minutes.Values.Sum()), IsUncounted = future || before,
+                Tip = tip(d.ToString("ddd, MMM d", c), minutes, future: future, emptyText: before ? "Before Play Stats began" : "Not played"),
+            });
+        }
+        YearCells = cells;
+
+        bool anyBefore = since > _result.StartLocal, anyFuture = _result.EndLocal > now.Date.AddDays(1);
+        string from = $"Before {(since < _result.EndLocal ? since.ToString("MMM d", c) : since.ToString("MMM d, yyyy", c))}, when Play Stats began";
+        UncountedText = (anyBefore, anyFuture) switch
+        {
+            (true, true) => from + ", or still to come",
+            (true, false) => from,
+            (false, true) => "Still to come",
+            _ => string.Empty,
+        };
+    }
+
+    /// <summary>When You Play's charts: weekdays with the period before's as a line, the quarters of the day, and how long sessions ran.</summary>
+    private void BuildHabits(DayOfWeek firstDay)
+    {
+        var r = _result!;
+        var c = CultureInfo.CurrentCulture;
+        static string Exact(double minutes) => PlayStats.FormatDuration((long)Math.Round(minutes));
+
+        bool compare = r.PreviousWeekdayMinutes.Sum() >= 0.5;
+        double top = Math.Max(1, Math.Max(r.WeekdayMinutes.Max(), r.PreviousWeekdayMinutes.Max()));
+        double most = r.WeekdayMinutes.Max();
+        var weekdays = Enumerable.Range(0, 7).Select(i =>
+        {
+            int d = ((int)firstDay + i) % 7;
+            double minutes = r.WeekdayMinutes[d], before = r.PreviousWeekdayMinutes[d];
+            string tip = $"{c.DateTimeFormat.GetDayName((DayOfWeek)d)}: {Exact(minutes)}" + (compare ? $" ({r.PreviousLabel}: {Exact(before)})" : string.Empty);
+            return new PlayStatsHabitBar(c.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)d), minutes < 0.5 ? string.Empty : ShortDuration(minutes),
+                minutes / top * HabitChartHeight, minutes > 0 && minutes >= most, compare && before >= 0.5 ? before / top * HabitChartHeight : null, tip);
+        }).ToList();
+
+        (string Label, string Hours)[] quarters = [("Night", "midnight to 6 am"), ("Morning", "6 am to noon"), ("Afternoon", "noon to 6 pm"), ("Evening", "6 pm to midnight")];
+        double quarterTotal = Math.Max(1, r.QuarterMinutes.Sum()), quarterMost = Math.Max(1, r.QuarterMinutes.Max());
+        var times = quarters.Select((q, i) =>
+        {
+            double minutes = r.QuarterMinutes[i];
+            string share = $"{minutes * 100 / quarterTotal:0}%";
+            return new PlayStatsHabitBar(q.Label, minutes < 0.5 ? string.Empty : share, minutes / quarterMost * HabitChartHeight,
+                minutes >= quarterMost, null, $"{q.Label}, {q.Hours}: {share} of the time, {Exact(minutes)}");
+        }).ToList();
+
+        (string Label, string Long)[] lengths = [("<15m", "Under 15 minutes"), ("15–30m", "15 to 30 minutes"), ("30–60m", "30 minutes to an hour"), ("1–2h", "1 to 2 hours"), ("2h+", "2 hours or more")];
+        int lengthMost = Math.Max(1, r.SessionLengths.Max());
+        var sessions = lengths.Select((l, i) =>
+        {
+            int count = r.SessionLengths[i];
+            return new PlayStatsHabitBar(l.Label, count == 0 ? string.Empty : count.ToString(c), (double)count / lengthMost * HabitChartHeight,
+                count >= lengthMost, null, $"{l.Long}: {EnglishText.Count(count, "session")}");
+        }).ToList();
+
+        HabitCharts =
+        [
+            new PlayStatsHabitChart("Day of the Week", weekdays),
+            new PlayStatsHabitChart("Time of Day", times),
+            new PlayStatsHabitChart("Session Length", sessions, r.LongestSessionMinutes > 0 ? $"Longest {PlayStats.FormatDuration(r.LongestSessionMinutes)}" : string.Empty),
+        ];
+        HabitKey = compare ? $"The line on each weekday is {r.PreviousLabel}." : string.Empty;
+    }
+
+    /// <summary>A time short enough to sit over a narrow bar: "45m", "6.2h", "38h".</summary>
+    internal static string ShortDuration(double minutes) =>
+        minutes < 59.5 ? $"{minutes:0}m" : minutes < 597 ? (minutes / 60).ToString("0.#", CultureInfo.CurrentCulture) + "h" : $"{minutes / 60:0}h";
 
     private async System.Threading.Tasks.Task LoadBannerAsync(Models.GameEntry? game)
     {

@@ -24,7 +24,7 @@ internal static class ThemeCatalog
     public static string UserThemesDirectory { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TrayTrigger", "Themes");
 
-    // ---- The two complete palettes -------------------------------------------------------------
+    // --- The two complete palettes ---
 
     /// <summary>
     /// The colors in Resources/Colors.xaml: the dark theme, and the list of every name a theme may set.
@@ -64,7 +64,7 @@ internal static class ThemeCatalog
         _ => ThemeDerivation.Resolve(BasePalette(theme.IsDark), theme.Colors)
     };
 
-    // ---- Built-in themes -------------------------------------------------------------------------
+    // --- Built-in themes ---
 
     private static readonly string[] BuiltInFiles = ["light", "green", "amber", "purple", "abyssal"];
 
@@ -182,7 +182,7 @@ internal static class ThemeCatalog
         return list;
     }
 
-    // ---- The user's themes ---------------------------------------------------------------------------
+    // --- The user's themes ---
 
     /// <summary>Every theme file in the Themes folder that can be used, and a line for each that cannot.</summary>
     public static (List<ThemeDefinition> Themes, List<string> Problems) LoadUserThemes()

@@ -102,10 +102,10 @@ public class CheckCardTests
     public void TheFootnote_SaysHowToTurnACheckOff_AndNamesOnlyTheButtonsOnScreen()
     {
         Assert.Equal("Click a check to stop checking it, or to check it again. Results are included in Copy Diagnostic Info.", CheckCardViewModel.FootnoteText(false, false));
-        Assert.DoesNotContain("Fix it", CheckCardViewModel.FootnoteText(false, true));
-        Assert.Contains("Here's how", CheckCardViewModel.FootnoteText(false, true));
-        Assert.Contains("Fix it", CheckCardViewModel.FootnoteText(true, false));
-        Assert.DoesNotContain("Here's how", CheckCardViewModel.FootnoteText(true, false));
+        Assert.DoesNotContain("Fix It", CheckCardViewModel.FootnoteText(false, true));
+        Assert.Contains("Here's How", CheckCardViewModel.FootnoteText(false, true));
+        Assert.Contains("Fix It", CheckCardViewModel.FootnoteText(true, false));
+        Assert.DoesNotContain("Here's How", CheckCardViewModel.FootnoteText(true, false));
         Assert.StartsWith("Also. Click", CheckCardViewModel.FootnoteText(false, false, "Also."));
     }
 }

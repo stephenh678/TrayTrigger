@@ -16,6 +16,12 @@ public partial class PlayStatsView : UserControl
     /// <summary>A grid line's row: room for its label, with the line through the middle.</summary>
     public const double GridLineRowHeight = 24;
 
+    /// <summary>The grid lines' own height: the chart's, and half a row over it for the top line's label.</summary>
+    public const double GridLinesHeight = PlayStatsViewModel.ChartHeight + GridLineRowHeight / 2;
+
+    /// <summary>The When You Play charts' bars, from the view model as the chart above's are.</summary>
+    public static GridLength HabitRowHeight { get; } = new(PlayStatsViewModel.HabitChartHeight);
+
     /// <summary>A grid line's height above the chart's foot, as the bottom margin of a row centred on it.</summary>
     public static IValueConverter BottomMargin { get; } = new BottomMarginConverter();
 
@@ -54,6 +60,15 @@ public partial class PlayStatsView : UserControl
         double art = Math.Min((ActualWidth + PageMargin * 2) / BannerShape, HeroMaxHeight);
         double above = PageMargin + PageHeader.ActualHeight + PageHeader.Margin.Bottom + RangeBar.ActualHeight + RangeBar.Margin.Bottom;
         HeroContent.MinHeight = Math.Max(0, Math.Round(art - above - HeroContent.Margin.Bottom));
+    }
+
+    /// <summary>True while the filter is open, so the window can leave Ctrl+Tab to it.</summary>
+    public bool IsFilterFlyoutOpen => GameFilter.IsOpen;
+
+    /// <summary>Ctrl+F: opens the filter with the cursor in its box. Nothing to filter, nothing opens.</summary>
+    public void OpenFilter()
+    {
+        if (GameFilter.IsVisible) GameFilter.Open();
     }
 
     /// <summary>Back to the top, as the other pages do when left.</summary>

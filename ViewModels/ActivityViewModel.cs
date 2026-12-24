@@ -219,7 +219,6 @@ public sealed class ActivityViewModel : ViewModelBase
 
     /// <summary>What lights the bell's dot.</summary>
     public bool HasAttention => _service.AttentionCount > 0;
-    public bool HasCriticalAttention => _service.States.Any(s => s.IsCritical);
     public int AttentionCount => _service.AttentionCount;
 
     /// <summary>The page header's status text, top right, as every page has.</summary>
@@ -268,7 +267,6 @@ public sealed class ActivityViewModel : ViewModelBase
         if (_isOnScreen() && _service.UnseenProblemCount > 0) _service.MarkViewed();
 
         OnPropertyChanged(nameof(HasAttention));
-        OnPropertyChanged(nameof(HasCriticalAttention));
         OnPropertyChanged(nameof(AttentionCount));
         OnPropertyChanged(nameof(AttentionCountLabel));
         OnPropertyChanged(nameof(HeaderStatus));
@@ -362,18 +360,25 @@ public sealed class ActivityViewModel : ViewModelBase
         return "Older";
     }
 
-    /// <summary>"Today 22:31", "Yesterday 09:12", "Mon 18:00", "Sep 28 18:00", "Sep 28 2025".</summary>
+    /// <summary>"Today, 10:31 PM", "Yesterday, 9:12 AM", "Mon, 6:00 PM", "Sep 28, 6:00 PM", "Sep 28, 2025": as Game Details, the journal and Tools write it.</summary>
     internal static string FormatWhen(DateTime utc, DateTime nowLocal)
     {
         DateTime local = utc.ToLocalTime();
         var culture = CultureInfo.CurrentCulture;
         string time = local.ToString("t", culture);
         int daysAgo = (nowLocal.Date - local.Date).Days;
-        if (daysAgo <= 0) return $"Today {time}";
-        if (daysAgo == 1) return $"Yesterday {time}";
-        if (daysAgo < 7) return $"{local.ToString("ddd", culture)} {time}";
-        if (local.Year == nowLocal.Year) return $"{local.ToString("MMM d", culture)} {time}";
-        return local.ToString("MMM d yyyy", culture);
+        if (daysAgo <= 0) return $"Today, {time}";
+        if (daysAgo == 1) return $"Yesterday, {time}";
+        if (daysAgo < 7) return $"{local.ToString("ddd", culture)}, {time}";
+        if (local.Year == nowLocal.Year) return $"{local.ToString("MMM d", culture)}, {time}";
+        return local.ToString("MMM d, yyyy", culture);
+    }
+
+    /// <summary>The same inside a sentence: "Checked today, 10:31 PM", "Put back Mon, 6:00 PM".</summary>
+    internal static string FormatWhenInSentence(DateTime utc, DateTime nowLocal)
+    {
+        string when = FormatWhen(utc, nowLocal);
+        return (nowLocal.Date - utc.ToLocalTime().Date).Days <= 1 ? char.ToLowerInvariant(when[0]) + when[1..] : when;
     }
 }
 
@@ -502,7 +507,7 @@ public sealed class ActivityGroupViewModel : ViewModelBase
     /// <summary>
     /// Every row's level badge, in the System page's badge style: CRITICAL solid red, as OPTIMAL is
     /// solid, so it stands out from the tinted rest - PROBLEM amber (RESTART's colours), CHANGE blue,
-    /// ACTIVITY grey (OPT-IN's). The owner's choice, option C of the 2026-10-04 mockups.
+    /// ACTIVITY grey (OPT-IN's).
     /// </summary>
     public string LevelTag => Group.Latest.Level switch
     {
@@ -547,9 +552,9 @@ public sealed class ActivityGroupViewModel : ViewModelBase
 
     /// <summary>Every Critical entry in the row put right since: a green FIXED badge, as OPTIMAL is green.</summary>
     public bool IsFixed => Group.Fixed;
-    /// <summary>When, for the expanded row: "Put back Today 1:20 PM, with the Put Back button."</summary>
+    /// <summary>When, for the expanded row: "Put back today, 1:20 PM, with the Put Back button."</summary>
     public string FixedLabel => IsFixed && Group.Latest.FixedUtc is { } t
-        ? $"Put back {ActivityViewModel.FormatWhen(t, DateTime.Now)}, with the Put Back button."
+        ? $"Put back {ActivityViewModel.FormatWhenInSentence(t, DateTime.Now)}, with the Put Back button."
         : string.Empty;
 
     /// <summary>"7 TIMES" on a repeated problem, the way MISSING flags a card; blank otherwise.</summary>

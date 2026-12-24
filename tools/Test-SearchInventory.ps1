@@ -40,8 +40,9 @@ $oneItem = '^(Game Details|GameDetailsDialog|CopySettingsDialog|GameEditPanel|Li
 $dialogSteps = '^(CropArtDialog|FolderBatchImportDialog|GameCandidatePickerDialog|GameMatchPickerDialog|LauncherDetectionDialog|QuickInputDialog|' +
     'ScriptTestResultDialog|UpdateDialog|WelcomeDialog|WhatsNewDialog|ModernDialog|CollectionsDialog|ThemeEditDialog|ColorPickerPanel|FilterFlyout|AskPanel|MainWindow)'
 # Found by other words or by the row they act on: System shows Display Settings and Get Driver only in some states, and
-# each is answered by its subject ("display settings", "driver"); a collection is deleted from its own menu.
-$otherWords = '^(Display Settings|Get Driver|Open Activity & History|Delete Collection|Show in Log)$'
+# each is answered by its subject ("display settings", "driver"); a collection is deleted from its own menu; See All
+# Changes opens What's New, which is what Smart Search answers it with.
+$otherWords = '^(Display Settings|Get Driver|Open Activity & History|Delete Collection|Show in Log|See All Changes)$'
 
 $rows = Import-Csv $Out -Delimiter "`t" -Encoding UTF8
 $missed = $rows | Where-Object {

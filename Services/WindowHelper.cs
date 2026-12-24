@@ -6,9 +6,8 @@ using System.Windows.Interop;
 namespace TrayTrigger.Services;
 
 /// <summary>
-/// Centralizes the "use the main window as a dialog owner only if it's actually visible"
-/// expression that used to be repeated at every dialog call site (a hidden/minimized-to-tray
-/// main window is not a usable owner).
+/// The main window as a dialog's owner, only when it is visible: one hidden in the tray is not a
+/// usable owner.
 /// </summary>
 public static class WindowHelper
 {

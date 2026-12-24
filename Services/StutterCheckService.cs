@@ -12,7 +12,7 @@ public enum StutterVerdict
 {
     /// <summary>Something outside TrayTrigger worth a look: it can only point the way.</summary>
     NeedsLook,
-    /// <summary>A TrayTrigger tweak is off; Fix it applies it.</summary>
+    /// <summary>A TrayTrigger tweak is off; Fix It applies it.</summary>
     CanFix,
     /// <summary>Worth knowing, deliberately left alone (Core Isolation).</summary>
     Info,
@@ -154,8 +154,8 @@ public sealed class StutterCheckReport
 
 /// <summary>
 /// Stutter Check: the things every "my game stutters" thread tells you to go and check, checked
-/// in one go. It only reports. Fix it applies one of the System page's own tweaks, which can be put
-/// back; Here's how opens the help page for an app TrayTrigger doesn't own. Nothing is killed or
+/// in one go. It only reports. Fix It applies one of the System page's own tweaks, which can be put
+/// back; Here's How opens the help page for an app TrayTrigger doesn't own. Nothing is killed or
 /// edited in another app.
 ///
 /// <para>Each check is skipped, not failed, when the PC gives nothing to judge (no dedicated GPU
@@ -175,15 +175,15 @@ public static class StutterCheckService
         (new("memory_channels", "Memory sticks"), MemoryChannels),
         (new("hdd_games", "Games on a hard drive"), Drives),
         (new("nv_shader_cache", "NVIDIA shader cache"), (inputs, items) => Tweak(inputs.Tweaks, items, "nv_shader_cache", "NVIDIA shader cache is unlimited", "NVIDIA shader cache is capped",
-            "A capped cache throws away the oldest compiled shaders, so a game you come back to recompiles them as you play: the most-cited cause of stutter in the fix threads. Fix it applies the NVIDIA Shader Cache tweak.")),
+            "A capped cache throws away the oldest compiled shaders, so a game you come back to recompiles them as you play: the most-cited cause of stutter in the fix threads. Fix It applies the NVIDIA Shader Cache tweak.")),
         (new("dx_shader_cache", "DirectX shader cache"), (inputs, items) => Tweak(inputs.Tweaks, items, "dx_shader_cache", "Windows keeps the DirectX shader cache", "Windows cleanups delete the DirectX shader cache",
-            "Storage Sense and Disk Cleanup can wipe every game's compiled shaders, and the next launch compiles them again mid-game. Fix it applies the Keep the DirectX Shader Cache tweak.")),
+            "Storage Sense and Disk Cleanup can wipe every game's compiled shaders, and the next launch compiles them again mid-game. Fix It applies the Keep the DirectX Shader Cache tweak.")),
         (new("hags", "GPU scheduling"), (inputs, items) => Tweak(inputs.Tweaks, items, "hags", "Hardware-Accelerated GPU Scheduling is on", "Hardware-Accelerated GPU Scheduling is off",
-            "Lets the GPU manage its own command queue, which steadies frame pacing on CPU-limited PCs and is needed for DLSS Frame Generation. Fix it applies the HAGS tweak; it asks for administrator permission and needs a restart, and Put Back puts it back.")),
+            "Lets the GPU manage its own command queue, which steadies frame pacing on CPU-limited PCs and is needed for DLSS Frame Generation. Fix It applies the HAGS tweak; it asks for administrator permission and needs a restart, and Put Back puts it back.")),
         (new("game_dvr", "Game Bar recording"), (inputs, items) => Tweak(inputs.Tweaks, items, "game_dvr", "Game Bar background recording is off", "Game Bar is recording in the background",
-            "\"Record what happened\" keeps the GPU encoder busy and writes to your SSD the whole time you play. Fix it applies the Game Bar Captures tweak.")),
+            "\"Record what happened\" keeps the GPU encoder busy and writes to your SSD the whole time you play. Fix It applies the Game Bar Captures tweak.")),
         (new("game_mode", "Game Mode"), (inputs, items) => Tweak(inputs.Tweaks, items, "game_mode", "Windows Game Mode is on", "Windows Game Mode is off",
-            "Game Mode keeps Windows Update and driver installs from starting while a full-screen game runs. Microsoft recommends it on; some threads blame it for hitching in particular games, so if one still stutters, try it the other way for that game. On a dual-CCD Ryzen X3D (7900X3D, 7950X3D, 9950X3D), AMD's chipset driver relies on Windows recognizing the game, so leaving Game Mode off can cost the game its place on the V-Cache cores. Fix it applies the Game Mode tweak.")),
+            "Game Mode keeps Windows Update and driver installs from starting while a full-screen game runs. Microsoft recommends it on; some threads blame it for hitching in particular games, so if one still stutters, try it the other way for that game. On a dual-CCD Ryzen X3D (7900X3D, 7950X3D, 9950X3D), AMD's chipset driver relies on Windows recognizing the game, so leaving Game Mode off can cost the game its place on the V-Cache cores. Fix It applies the Game Mode tweak.")),
         (new("power_plan", "Power plan"), PowerPlan),
         (new("search_indexer", "Windows Search indexing"), SearchIndexer),
         (new("pagefile", "Paging file"), Pagefile),
@@ -215,13 +215,13 @@ public static class StutterCheckService
         if (apps.Count >= 2)
         {
             items.Add(new("overlays", $"{EnglishText.Count(apps.Count, "overlay app")} running: {EnglishText.JoinList(apps)}",
-                "Each one hooks into the game to draw over it, and two or more at once is the most common cause of stutter in the fix threads. Keep the one you use and turn the rest off in their own settings.",
-                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_overlays"));
+                "Each one draws over the game, and running several at once is one of the first things stutter threads say to rule out. Keep the one you use and turn the rest off in their own settings.",
+                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_overlays"));
         }
         else
         {
             items.Add(new("overlays", apps.Count == 1 ? $"One overlay app running: {apps[0]}" : "No overlay apps running",
-                apps.Count == 1 ? "One overlay is normal; it's stacking them that hurts." : "", StutterVerdict.Fine));
+                apps.Count == 1 ? "One overlay is normal; several at once can cause stutter." : "", StutterVerdict.Fine));
         }
     }
 
@@ -243,12 +243,12 @@ public static class StutterCheckService
         {
             items.Add(new("app_accel", title,
                 $"A browser or Discord with hardware acceleration on keeps some video memory while a game runs. With {Math.Round(vram)} GB on your card that rarely matters.{memory} If a game ever runs short, turn it off in each app's settings; video playing on a second screen then uses the CPU instead.",
-                StutterVerdict.Info, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
+                StutterVerdict.Info, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_hw_accel"));
             return;
         }
         items.Add(new("app_accel", title,
             $"A browser or Discord with hardware acceleration on keeps video memory while a game runs, which on an 8 or 12 GB card is the difference between textures fitting and not.{memory} Turn it off in each app's settings, or run them on the built-in GPU.",
-            StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_hw_accel"));
+            StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_hw_accel"));
     }
 
     private static void Memory(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -259,11 +259,11 @@ public static class StutterCheckService
         {
             items.Add(new("xmp", $"Memory runs at {ram.SpeedMhz} MHz, rated for {ram.RatedSpeedMhz} MHz",
                 "XMP or EXPO is off, so the RAM runs at its fallback speed. It's the most overlooked cause of poor 1% lows on a Ryzen. Turn the profile on in the BIOS; it's one setting and the memory is sold to run that way.",
-                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_xmp"));
+                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_xmp"));
         }
         else
         {
-            items.Add(new("xmp", $"Memory at its rated {ram.SpeedMhz} MHz" + (ram.IsXmpActive ? " (XMP/EXPO on)" : ""), "", StutterVerdict.Fine));
+            items.Add(new("xmp", $"Memory at its rated {ram.SpeedMhz} MHz", "", StutterVerdict.Fine));
         }
     }
 
@@ -275,7 +275,7 @@ public static class StutterCheckService
         {
             items.Add(new("memory_channels", $"Only one memory stick is fitted, in a board with {ram.MemorySlots} slots",
                 "One stick runs on a single memory channel, which halves the bandwidth two sticks would have. Testing found anything from a few percent with a strong graphics card at high settings to around a third in CPU-limited games and on built-in graphics. A second matching stick in the right slot fixes it; the motherboard manual says which.",
-                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_channels"));
+                StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_channels"));
         }
         else if (ram.HasSeveralModules)
         {
@@ -299,14 +299,14 @@ public static class StutterCheckService
             StutterVerdict.NeedsLook));
     }
 
-    /// <summary>A row for one of the System page's own tweaks: fine when it is on, Fix it when it is off, left out where this PC can't use it.</summary>
+    /// <summary>A row for one of the System page's own tweaks: fine when it is on, Fix It when it is off, left out where this PC can't use it.</summary>
     internal static void Tweak(IReadOnlyList<SystemTweakItem> tweaks, List<StutterCheckItem> items, string tweakId, string fineTitle, string offTitle, string detail)
     {
         var tweak = tweaks.FirstOrDefault(t => t.Id == tweakId);
         if (tweak == null || !tweak.IsAvailable) return;
         items.Add(tweak.IsOptimal
             ? new(tweakId, fineTitle, "", StutterVerdict.Fine)
-            : new(tweakId, offTitle, detail, StutterVerdict.CanFix, StutterAction.ApplyTweak, "Fix it", tweakId));
+            : new(tweakId, offTitle, detail, StutterVerdict.CanFix, StutterAction.ApplyTweak, "Fix It", tweakId));
     }
 
     private static void PowerPlan(StutterCheckInputs inputs, List<StutterCheckItem> items)
@@ -349,7 +349,7 @@ public static class StutterCheckService
         items.Add(inputs.SearchIndexerBusy == true
             ? new("search_indexer", $"Windows Search is indexing right now ({inputs.SearchIndexerCpuPercent:0} % CPU)",
                 "The indexer reads and writes the drive while it catalogues files, and a game loading at the same time stutters. It settles on its own, or you can pause it for a day in Windows' indexing options.",
-                StutterVerdict.Info, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_search")
+                StutterVerdict.Info, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_search")
             : new("search_indexer", "Windows Search is idle", "", StutterVerdict.Fine));
     }
 
@@ -363,7 +363,7 @@ public static class StutterCheckService
             case VCacheOptimizerState.NotRunning:
                 items.Add(new("vcache_optimizer", "AMD's V-Cache optimizer isn't running",
                     "This CPU has two chiplets and only one has the extra cache. AMD's chipset software runs a service that keeps games on the cache cores, and without it games may land on the other chiplet and run slower. If the PC only just started, wait a minute and run the check again.",
-                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's how", "tweaks/stutter_vcache"));
+                    StutterVerdict.NeedsLook, StutterAction.HelpTopic, "Here's How", "tweaks/stutter_vcache"));
                 break;
         }
     }

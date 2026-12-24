@@ -11,9 +11,7 @@ public class AskModelTests
 {
     private static string? ModelFolder()
     {
-        string dir = AppContext.BaseDirectory;
-        while (dir.Length > 3 && !File.Exists(Path.Combine(dir, "TrayTrigger.csproj"))) dir = Path.GetDirectoryName(dir)!;
-        string folder = Path.Combine(dir, ".ask-model");
+        string folder = Path.Combine(SourceTree.Root, ".ask-model");
         return File.Exists(Path.Combine(folder, AskModel.ModelFile)) && File.Exists(Path.Combine(folder, "mt", AskModel.ModelFile)) ? folder : null;
     }
 

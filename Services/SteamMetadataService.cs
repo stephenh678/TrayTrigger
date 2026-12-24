@@ -69,7 +69,7 @@ public partial class SteamMetadataService
         }
     }
 
-    // ------------------------------------------------------------------ disk cache
+    // --- disk cache ---
     //
     // Details are persisted to steam-cache.json beside the poster cache, the same shape as
     // RawgService's rawg-cache.json, so Game Details opens instantly and offline and a restart
@@ -381,13 +381,11 @@ public partial class SteamMetadataService
             details.Publishers = string.Join(", ", pubList);
         }
 
-        // Release Date
         if (data.TryGetProperty("release_date", out var rd) && rd.TryGetProperty("date", out var rdd))
         {
             details.ReleaseDate = rdd.GetString() ?? string.Empty;
         }
 
-        // Short Description
         if (data.TryGetProperty("short_description", out var sd))
         {
             details.ShortDescription = CleanHtmlText(sd.GetString() ?? string.Empty);
@@ -401,7 +399,6 @@ public partial class SteamMetadataService
             details.Website = siteUri.AbsoluteUri;
         }
 
-        // Images
         if (data.TryGetProperty("header_image", out var hi))
             details.HeaderImageUrl = hi.GetString();
 
@@ -410,16 +407,12 @@ public partial class SteamMetadataService
         else if (data.TryGetProperty("capsule_image", out var ci))
             details.CapsuleImageUrl = ci.GetString();
 
-        // Metacritic
         if (data.TryGetProperty("metacritic", out var mc))
         {
             if (mc.TryGetProperty("score", out var scoreProp) && scoreProp.TryGetInt32(out int score))
                 details.MetacriticScore = score;
-            if (mc.TryGetProperty("url", out var urlProp))
-                details.MetacriticUrl = urlProp.GetString();
         }
 
-        // Genres
         if (data.TryGetProperty("genres", out var genres) && genres.ValueKind == JsonValueKind.Array)
         {
             foreach (var g in genres.EnumerateArray())
@@ -465,7 +458,6 @@ public partial class SteamMetadataService
 
         ParseMedia(data, details);
 
-        // PC Requirements
         if (data.TryGetProperty("pc_requirements", out var pcr) && pcr.ValueKind == JsonValueKind.Object)
         {
             if (pcr.TryGetProperty("minimum", out var minProp))

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 using TrayTrigger.Models;
 using TrayTrigger.Services;
 
@@ -9,19 +8,11 @@ namespace TrayTrigger.ViewModels;
 
 /// <summary>
 /// About > This Install: what TrayTrigger is set to do on this PC, as counts of what is set (never effects).
-/// Each figure opens the card that changes it. Worked out when About is shown, so it is current without
+/// Pointing at a figure says where to change it. Worked out when About is shown, so it is current without
 /// following every setting.
 /// </summary>
 public partial class MainViewModel
 {
-    /// <summary>The Settings and System cards the figures open (their headings, see LinksLandOnTheSettingTests).</summary>
-    public const string UpdatesCardTitle = "Updates";
-    public const string LauncherIntegrationsCardTitle = "Launcher Integrations";
-    public const string ToolsCardTitle = "Tools";
-    public const string ScriptsCardTitle = "Game Launch Scripts";
-    public const string PerformancePresetCardTitle = "Performance Preset";
-    public const string NewGameProfileCardTitle = "Profile for New Games";
-
     /// <summary>Shows a card on the System page by its heading, on its tab, outlined (MainWindow.ShowSystemCard).</summary>
     public event Action<string>? ShowSystemCardRequested;
 
@@ -85,52 +76,6 @@ public partial class MainViewModel
                  })
             OnPropertyChanged(name);
     }
-
-    public ICommand ShowUpdateSettingsCommand => _showUpdateSettings ??= new RelayCommand(() =>
-    {
-        SettingsVM.SelectedTab = SettingsCategoryTab.General;
-        CurrentSection = NavSection.Settings;
-        ShowSettingsCardRequested?.Invoke(UpdatesCardTitle);
-    });
-    private ICommand? _showUpdateSettings;
-
-    public ICommand ShowLauncherSettingsCommand => _showLauncherSettings ??= new RelayCommand(() =>
-    {
-        SettingsVM.SelectedTab = SettingsCategoryTab.Launchers;
-        CurrentSection = NavSection.Settings;
-        ShowSettingsCardRequested?.Invoke(LauncherIntegrationsCardTitle);
-    });
-    private ICommand? _showLauncherSettings;
-
-    public ICommand ShowToolSettingsCommand => _showToolSettings ??= new RelayCommand(() =>
-    {
-        SettingsVM.SelectedTab = SettingsCategoryTab.General;
-        CurrentSection = NavSection.Settings;
-        ShowSettingsCardRequested?.Invoke(ToolsCardTitle);
-    });
-    private ICommand? _showToolSettings;
-
-    public ICommand ShowScriptSettingsCommand => _showScriptSettings ??= new RelayCommand(() =>
-    {
-        SettingsVM.SelectedTab = SettingsCategoryTab.PerformanceTweaks;
-        CurrentSection = NavSection.Settings;
-        ShowSettingsCardRequested?.Invoke(ScriptsCardTitle);
-    });
-    private ICommand? _showScriptSettings;
-
-    public ICommand ShowSystemTweaksCommand => _showSystemTweaks ??= new RelayCommand(() =>
-    {
-        CurrentSection = NavSection.System;
-        ShowSystemCardRequested?.Invoke(PerformancePresetCardTitle);
-    });
-    private ICommand? _showSystemTweaks;
-
-    public ICommand ShowGameProfilesCommand => _showGameProfiles ??= new RelayCommand(() =>
-    {
-        CurrentSection = NavSection.System;
-        ShowSystemCardRequested?.Invoke(NewGameProfileCardTitle);
-    });
-    private ICommand? _showGameProfiles;
 }
 
 /// <summary>The words of About > This Install, apart from where the counts come from, for tests.</summary>

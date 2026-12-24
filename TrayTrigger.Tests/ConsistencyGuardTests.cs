@@ -61,7 +61,7 @@ public class ConsistencyGuardTests
 
     /// <summary>
     /// A Help link names what it opens ("How Tools work", "About HDR", "Getting the free keys"), never a bare "Learn more".
-    /// The owner's exception: each tweak and profile row's own "Learn more" on System, at the end of the row's description.
+    /// The one exception: each tweak and profile row's own "Learn more" on System, at the end of the row's description.
     /// </summary>
     [Fact]
     public void HelpLinks_NameTheirTopic()
@@ -426,6 +426,83 @@ public class ConsistencyGuardTests
             .ToList();
         Assert.True(offenders.Count == 0,
             "Put the title and its right-hand item in one DockPanel, with the subtitle under it, as on the Library. Found:\n" + string.Join('\n', offenders));
+    }
+
+    /// <summary>
+    /// A control sits in the same place on every page (ui-card-standard.md). The filter button is in the row under the header:
+    /// after Sort where there is one, else right after the tabs. Play Stats had it at the header's top right, where nobody looked.
+    /// </summary>
+    [Fact]
+    public void FilterButtons_SitAfterSortOrTheTabs_NeverInTheHeader()
+    {
+        var pages = Sources("*.xaml").Where(f => f.StartsWith("Views/") && Read(f).Contains("<views:FilterFlyout ")).ToList();
+        Assert.Equal(3, pages.Count);
+        foreach (string file in pages)
+        {
+            string text = Read(file);
+            int at = text.IndexOf("<views:FilterFlyout ", StringComparison.Ordinal);
+            Assert.True(at > text.IndexOf("StaticResource PageSubtitle}", StringComparison.Ordinal), $"{file}: the filter button is in the page's header.");
+            string before = text[..at];
+            int sort = before.LastIndexOf("SortBar\"", StringComparison.Ordinal), tabs = before.LastIndexOf("SegmentedTabButton}", StringComparison.Ordinal);
+            Assert.True(text.Contains("SortBar\"") ? sort > 0 : tabs > 0, $"{file}: put the filter button after Sort, or after the tabs on a page with no sort.");
+            Assert.True(at - Math.Max(sort, tabs) < 1500, $"{file}: the filter button isn't beside Sort or the tabs.");
+        }
+    }
+
+    /// <summary>A box that filters is the app's SearchBox, with its clear x, on a page and in a dialog alike.</summary>
+    [Fact]
+    public void FilterBoxes_AreTheSharedOne()
+    {
+        var found = Offenders(Sources("*.xaml"), new Regex(@"Tag=""Filter "));
+        Assert.True(found.Count == 0, "Use views:SearchBox for a filter box. Found:\n" + string.Join('\n', found));
+    }
+
+    /// <summary>A dialog's Help link is at the left end of its footer, not among the buttons.</summary>
+    [Fact]
+    public void DialogFooterHelpLinks_AreAtTheLeft()
+    {
+        var amongButtons = new Regex(@"HelpLinkButton\}[^>]*>\s*<Button\b[^>]*ButtonPaddingDialog", RegexOptions.Singleline);
+        var found = Sources("*Dialog.xaml").SelectMany(f => amongButtons.Matches(Read(f))
+            .Where(m => !Regex.IsMatch(Read(f)[..m.Index][Read(f)[..m.Index].LastIndexOf('<')..] + m.Value[..m.Value.IndexOf('>')], @"DockPanel\.Dock=""Left"""))
+            .Select(m => $"{f}:{LineOf(Read(f), m.Index)}")).ToList();
+        Assert.True(found.Count == 0, "Dock the footer's Help link at the left. Found:\n" + string.Join('\n', found));
+    }
+
+    /// <summary>
+    /// One thing, one name: a button that opens a page of Windows Settings is that page's name ("Graphics Settings", not "Open
+    /// Graphics Settings"), a button has no typed "+", and what only asks yes or no has no "...".
+    /// </summary>
+    [Fact]
+    public void ButtonLabels_NameTheSameThingTheSameWay()
+    {
+        var odd = new Regex(@"""Open (?:Graphics|Display|Power|Taskbar|Core Isolation)\b[^""]*""|(?:Content|Header)=""\+ |""(?:Reset to Defaults|Restart|Shut Down)\.\.\.""|""Untick All""|""Choose Image\.\.\.""");
+        var found = Offenders(Sources("*.xaml").Concat(Sources("*.cs")), odd);
+        Assert.True(found.Count == 0, "Use the name the rest of the app uses (docs/ui-card-standard.md). Found:\n" + string.Join('\n', found));
+    }
+
+    /// <summary>Ctrl+Tab steps through the tabs of every page that has them: the strip is PageTabs, which MainWindow steps through.</summary>
+    [Fact]
+    public void EveryPagesTabs_StepWithCtrlTab()
+    {
+        string window = Read("MainWindow.xaml.cs");
+        foreach (string page in new[] { "PlayStats", "Activity", "System", "Settings", "About" })
+        {
+            Assert.Matches(@"x:Name=""PageTabs""[^>]*FocusGroup\.IsGroup=""True""", Read($"Views/{page}View.xaml"));
+            Assert.Contains($"{page}Page.PageTabs", window);
+        }
+    }
+
+    /// <summary>Both searches cover the page, so with either open the window's handler stops before any of the page's own keys.</summary>
+    [Fact]
+    public void PageKeys_WaitWhileASearchIsOpen()
+    {
+        string window = Read("MainWindow.xaml.cs");
+        int page = window.IndexOf("if (StepsPageTabs(e)) return;", StringComparison.Ordinal);
+        foreach (string search in new[] { "if (SearchOverlay.IsOpen)\n", "if (AskPanel.IsOpen)\n" })
+        {
+            int at = window.Replace("\r\n", "\n").IndexOf(search, StringComparison.Ordinal);
+            Assert.True(at > 0 && at < page, $"{search.Trim()} must return before the page's keys are read.");
+        }
     }
 
     /// <summary>

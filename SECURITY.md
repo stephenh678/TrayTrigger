@@ -17,11 +17,11 @@ You can expect an initial response within a few days. This is a solo-maintained 
 No. TrayTrigger does not collect analytics, usage data, or any personal information, and nothing about your library, hardware, or activity is transmitted anywhere, apart from your GPU's model when you ask NVIDIA for a newer driver (below).
 
 The app's only outbound network calls are:
-- **Steam's public APIs** — to fetch metadata (name, description, release date, Metacritic score, review counts, player tags, ESRB age rating, news and the wide hero banner) for games you've added, and, only when you open a game's Media tab, its store page's screenshots and trailer stills from Steam's own image servers. A trailer you press plays on a page TrayTrigger writes to its cache folder, streamed from Steam's video servers (video.akamai.steamstatic.com) by hls.js, an open-source player bundled with TrayTrigger (Apache-2.0, see THIRD-PARTY-NOTICES.md). The page is shown in Game Details through WebView2, the Edge engine Windows has; on a PC without it, in your web browser. TrayTrigger's WebView2 shows only that page: it opens nothing else (the page's Steam store link goes to your browser), its SmartScreen reputation check is turned off as there is nothing to check, and it starts only while a trailer plays. WebView2 itself follows the diagnostic-data choices you have made for Windows and Microsoft Edge.
-- **SteamGridDB** — only if you enter your own API key in Settings, to fetch box art/poster images, and the wide hero banner behind a game's page, for games you've added. The key is stored encrypted (DPAPI) and only sent to SteamGridDB.
-- **RAWG (rawg.io)** — only if you enable it in Settings with your own API key, to fetch developer, publisher, synopsis and ratings for games that aren't on Steam. The key is stored encrypted (DPAPI) and only sent to RAWG.
-- **NVIDIA's driver service** — only when you press **Check for Newer Driver** on an NVIDIA GPU in System > Hardware Specs, to ask which Game Ready driver is newest for it. The request names your GPU model and nothing else, and TrayTrigger never makes it on its own. NVIDIA's product list is kept for a week so the lookup doesn't fetch it each time. The newest driver it finds is kept in your settings so the notice survives a restart; it is not sent anywhere.
-- **GitHub Releases** — to check whether a newer version of TrayTrigger is available. Update checks can be turned off in Settings.
+- **Steam's public APIs** - to fetch metadata (name, description, release date, Metacritic score, review counts, player tags, ESRB age rating, news and the wide hero banner) for games you've added, and, only when you open a game's Media tab, its store page's screenshots and trailer stills from Steam's own image servers. A trailer you press plays on a page TrayTrigger writes to its cache folder, streamed from Steam's video servers (video.akamai.steamstatic.com) by hls.js, an open-source player bundled with TrayTrigger (Apache-2.0, see THIRD-PARTY-NOTICES.md). The page is shown in Game Details through WebView2, the Edge engine Windows has; on a PC without it, in your web browser. TrayTrigger's WebView2 shows only that page: it opens nothing else (the page's Steam store link goes to your browser), its SmartScreen reputation check is turned off as there is nothing to check, and it starts only while a trailer plays. WebView2 itself follows the diagnostic-data choices you have made for Windows and Microsoft Edge.
+- **SteamGridDB** - only if you enter your own API key in Settings, to fetch box art/poster images, and the wide hero banner behind a game's page, for games you've added. The key is stored encrypted (DPAPI) and only sent to SteamGridDB.
+- **RAWG (rawg.io)** - only if you enable it in Settings with your own API key, to fetch developer, publisher, synopsis and ratings for games that aren't on Steam. The key is stored encrypted (DPAPI) and only sent to RAWG.
+- **NVIDIA's driver service** - only when you press **Check for Newer Driver** on an NVIDIA GPU in System > Hardware Specs, to ask which Game Ready driver is newest for it. The request names your GPU model and nothing else, and TrayTrigger never makes it on its own. NVIDIA's product list is kept for a week so the lookup doesn't fetch it each time. The newest driver it finds is kept in your settings so the notice survives a restart; it is not sent anywhere.
+- **GitHub Releases** - to check whether a newer version of TrayTrigger is available. Update checks can be turned off in Settings.
 
 No game library contents, hardware telemetry, or usage data are sent as part of any of these calls.
 
@@ -33,16 +33,16 @@ One change cannot be made by Windows' own tools: the NVIDIA driver only lets an 
 
 ## Are changes reversible?
 
-Yes. Every tweak TrayTrigger applies — whether a global tweak from Settings or a per-game performance profile — records the prior state before changing anything and restores that exact prior state automatically (on toggle-off, or the moment a game with a session profile exits). If TrayTrigger or your PC crashes mid-session, the next launch detects the incomplete session and restores your pre-game state. What needs administrator rights (the Aggressive profile's ADMIN tweaks and a Defender exclusion) isn't restored without asking: TrayTrigger says what is still changed and offers "Put Back Now" in its own dialog, at start and before it closes, and the Windows prompt follows your click. Activity & History keeps a reminder with Put Back meanwhile.
+Yes. Every tweak TrayTrigger applies, a system tweak or a game's performance profile, records the prior state before changing anything and restores that exact prior state automatically (on toggle-off, or the moment a game with a session profile exits). If TrayTrigger or your PC crashes mid-session, the next launch detects the incomplete session and restores your pre-game state. What needs administrator rights (the Aggressive profile's ADMIN tweaks and a Defender exclusion) isn't restored without asking: TrayTrigger says what is still changed and offers "Put Back Now" in its own dialog, at start and before it closes, and the Windows prompt follows your click. Activity & History keeps a reminder with Put Back meanwhile.
 
-You can also enable **"Create a System Restore point before applying tweaks"** in Settings (on by default) as an additional safety net before any bulk Apply Preset or Put Back Preset.
+**Create a System Restore point**, on the Performance Preset card (System > Performance Tweaks), makes a restore point before Apply Performance Preset or Put Back Preset.
 
 ## Microsoft Defender exclusion
 
 The optional per-game Defender exclusion (part of the Aggressive performance profile) is:
-- **Off by default.** You must explicitly enable it in Settings.
+- **Off by default.** You switch it on in System > Performance Profiles.
 - **Scoped to one game's executable**, not a folder or drive-wide exclusion.
-- **Session-scoped and reversible** — removed automatically when the game closes, unless that exact path was already excluded before TrayTrigger touched it (in which case TrayTrigger leaves it alone rather than removing something it didn't add).
+- **Session-scoped and reversible** - removed automatically when the game closes, unless that exact path was already excluded before TrayTrigger touched it (in which case TrayTrigger leaves it alone rather than removing something it didn't add).
 
 ## Playing a game from outside TrayTrigger
 
@@ -50,7 +50,7 @@ The optional per-game Defender exclusion (part of the Aggressive performance pro
 
 ## Scripts and hotkeys
 
-The optional pre-launch/post-exit script feature (disabled by default; must be enabled in Settings) runs a `.bat`, `.cmd`, `.ps1`, or `.exe` file **that you explicitly attach to a specific game**. TrayTrigger does not download, generate, or execute any script on your behalf — you are always the one supplying the script and its contents are entirely your responsibility.
+The optional pre-launch/post-exit script feature (disabled by default; must be enabled in Settings) runs a `.bat`, `.cmd`, `.ps1`, or `.exe` file **that you explicitly attach to a specific game**. TrayTrigger does not download scripts, and runs only the ones you attach. It ships two examples and a blank template, which do nothing until you choose them. What a script does is your responsibility.
 
 ## Verifying a release
 

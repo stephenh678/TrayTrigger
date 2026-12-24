@@ -174,9 +174,7 @@ public static class HdrControlService
         return setStateResult == ERROR_SUCCESS;
     }
 
-    // =========================================================================
-    // Win32 CCD (Connecting and Configuring Displays) API
-    // =========================================================================
+    // --- Win32 CCD (Connecting and Configuring Displays) API ---
 
     private const int ERROR_SUCCESS = 0;
     private const uint QDC_ONLY_ACTIVE_PATHS = 0x00000002;

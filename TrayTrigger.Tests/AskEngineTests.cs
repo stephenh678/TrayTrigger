@@ -31,13 +31,13 @@ internal sealed class FakeAskHost : IAskHost
     public AskDriver? Driver { get; set; }
     public IReadOnlyList<AskHelpSection> Help { get; set; } = AskHelp.Sections;
     public System.Threading.Tasks.Task LoadDriverAsync() => System.Threading.Tasks.Task.CompletedTask;
-    public PcSummary? Pc { get; set; } = new() { Cpu = "AMD Ryzen 7 7800X3D", CpuCores = 8, Gpu = "NVIDIA GeForce RTX 4080", GpuMemoryGb = 16, InstalledRamGb = 32, Os = "Windows 11" };
+    public PcSummary? Pc { get; set; } = new() { Cpu = "AMD Ryzen 7 7800X3D", CpuCores = 8, Gpu = "NVIDIA GeForce RTX 4080", GpuMemoryGb = 16, InstalledRamGb = 32, Os = "Windows 11", Motherboard = "ASUS ROG STRIX B650-A GAMING WIFI", Bios = "3222 (Mar 4, 2026)" };
     public DateTime NowLocal { get; set; } = new(2026, 12, 13, 21, 0, 0);
     public string Version => "2.3.0-beta.1";
 
     public FakeAskHost(string? runningId = null)
     {
-        _runningId = runningId;
+        if (runningId != null) Running.Add(runningId);
         foreach (var (id, name, store) in new[]
         {
             ("w3", "The Witcher 3: Wild Hunt", "steam"), ("rdr2", "Red Dead Redemption 2", "steam"), ("doom", "DOOM: The Dark Ages", "steam"),
@@ -98,7 +98,13 @@ internal sealed class FakeAskHost : IAskHost
             PlaceList.Add(new AskPlace("card." + card, card, string.Empty, "System › Hardware Specs", () => Done.Add("go " + card)));
     }
 
-    private readonly string? _runningId;
+    /// <summary>The games running and suspended now, by id.</summary>
+    public HashSet<string> Running { get; } = [];
+    public HashSet<string> Suspended { get; } = [];
+    /// <summary>How suspending or closing a game comes out, when a test has it finish later; null: at once, and done.</summary>
+    public AskOutcome? SettledAs { get; set; }
+    /// <summary>Whether a game can be removed or force closed.</summary>
+    public bool CanRemove { get; set; } = true;
 
     public AskGame AddGame(string id, string name, bool steam, DateTime? lastPlayed = null)
     {
@@ -106,7 +112,9 @@ internal sealed class FakeAskHost : IAskHost
         AskGame game = null!;
         game = new AskGame
         {
-            Named = new AskNamed(id, name, lastPlayed), Entry = entry, IsRunning = id == _runningId,
+            Named = new AskNamed(id, name, lastPlayed), Entry = entry,
+            RunningNow = () => Running.Contains(id), SuspendedNow = () => Suspended.Contains(id),
+            Settled = () => SettledAs is { } outcome ? System.Threading.Tasks.Task.FromResult(outcome) : null,
             Command = cmd => new FakeCommand(p =>
             {
                 Done.Add($"{cmd}:{id}" + (p != null ? ":" + p : string.Empty));
@@ -117,6 +125,8 @@ internal sealed class FakeAskHost : IAskHost
                     case "SetProfileCommand": entry.PerformanceProfile = (PerformanceProfileMode)p!; break;
                     case "SetCpuAffinityCommand": entry.CpuAffinity = (CpuAffinityMode)p!; break;
                     case "ToggleRunAsAdminCommand": entry.RunAsAdmin = !entry.RunAsAdmin; break;
+                    case "ToggleCloseLauncherCommand": entry.CloseLauncherOnExit = !entry.CloseLauncherOnExit; break;
+                    case "ToggleSuspendCommand" when SettledAs is not { Done: false }: if (!Suspended.Remove(id)) Suspended.Add(id); break;
                 }
             }),
         };
@@ -141,6 +151,8 @@ internal sealed class FakeAskHost : IAskHost
     public IReadOnlyList<AskItem> Find(string text) => FindLines(text);
     public void Play(AskGame game, bool withoutChanges) => Done.Add((withoutChanges ? "playclean:" : "play:") + game.Named.Id);
     public void OpenDetails(AskGame game, string? tab = null) => Done.Add($"details:{game.Named.Id}:{tab}");
+    public bool RemoveGame(AskGame game) { if (CanRemove) Done.Add("removed:" + game.Named.Id); return CanRemove; }
+    public bool ForceClose(AskGame game) { if (CanRemove) Done.Add("forceclosed:" + game.Named.Id); return CanRemove; }
     public void EditGame(AskGame game, string? section = null) => Done.Add($"edit:{game.Named.Id}:{section}");
     public void EditTool(AskTool tool) => Done.Add("edittool:" + tool.Named.Id);
     public void LaunchTool(AskTool tool) => Done.Add("tool:" + tool.Named.Id);
@@ -420,6 +432,12 @@ public class AskEngineTests
     [InlineData("how many games", "library.count")]
     [InlineData("biggest games", "library.size")]
     [InlineData("my gpu", "hardware|gpu")]
+    [InlineData("motherboard", "hardware|motherboard")]
+    [InlineData("what motherboard do i have", "hardware|motherboard")]
+    [InlineData("my mobo", "hardware|motherboard")]
+    [InlineData("bios version", "hardware|bios")]
+    [InlineData("what bios do i have", "hardware|bios")]
+    [InlineData("motherboard bios", "hardware|bios")]
     [InlineData("who made doom the dark ages", "facts|developer|doom")]
     [InlineData("when did rdr2 come out", "facts|released|rdr2")]
     [InlineData("who developed hades 2", "facts|developer|hades")]
@@ -472,16 +490,16 @@ public class AskEngineTests
     }
 
     /// <summary>
-    /// Every card about a switch offers the same three things, however it was asked: Show setting, its switch as its page
-    /// has it, and Show more when Help has its page, which opens Help's words here with Read in Help in its place. "power
+    /// Every card about a switch offers the same three things, however it was asked: Show Setting, its switch as its page
+    /// has it, and Show More when Help has its page, which opens Help's words here with Read in Help in its place. "power
     /// throttling", "enable hdr" while on, and a Windows tweak alike.
     /// </summary>
     [Theory]
     [InlineData("power throttling", true)]
     [InlineData("is power throttling on?", true)]
-    [InlineData("enable power throttling", true)]
-    [InlineData("power throttling on", true)]
-    [InlineData("power throttling off", false)]
+    [InlineData("disable power throttling", true)]
+    [InlineData("power throttling off", true)]
+    [InlineData("power throttling on", false)]
     [InlineData("hags", true)]
     [InlineData("hags on", true)]
     public void SettingCards_OfferShowSwitchAndHelp_AlikeEveryWay(string typed, bool card)
@@ -491,7 +509,7 @@ public class AskEngineTests
         host.ControlList.Add(new AskControl
         {
             Id = "System|Optimized Profile|Exempt the Game From Power Throttling", Label = "Exempt the Game From Power Throttling", Card = "Optimized Profile", Page = "System",
-            Kind = AskControlKind.Toggle, IsOn = () => on, SetOn = v => on = v, HelpTopic = "profiles/power_throttling", Show = () => { },
+            Kind = AskControlKind.Toggle, Inverted = AskCatalogue.NamedInReverse("Exempt the Game From Power Throttling"), IsOn = () => on, SetOn = v => on = v, HelpTopic = "profiles/power_throttling", Show = () => { },
         });
         engine.Reload();
         var top = Top(engine, typed + " ");
@@ -506,24 +524,24 @@ public class AskEngineTests
             return;
         }
         var reply = top.Run!();
-        Assert.Equal("Show setting", reply.OpenLabel);
+        Assert.Equal("Show Setting", reply.OpenLabel);
         Assert.NotNull(reply.Switch);
         Assert.DoesNotContain(reply.Buttons, b => b.Label.StartsWith("Turn ", StringComparison.Ordinal));
         if (!typed.Contains("throttling")) return;
         Assert.DoesNotContain(reply.Buttons, b => b.Label == "Read in Help");
-        var opened = reply.Buttons.Single(b => b.Label == "Show more").Run()!;
+        var opened = reply.Buttons.Single(b => b.Label == "Show More").Run()!;
         Assert.True(opened.Replaces);
         Assert.Equal(reply.Title, opened.Title);
-        Assert.Equal("Show setting", opened.OpenLabel);
-        Assert.Equal(reply.Buttons.Select(b => b.Label == "Show more" ? "Read in Help" : b.Label), opened.Buttons.Select(b => b.Label));
+        Assert.Equal("Show Setting", opened.OpenLabel);
+        Assert.Equal(reply.Buttons.Select(b => b.Label == "Show More" ? "Read in Help" : b.Label), opened.Buttons.Select(b => b.Label));
         Assert.NotNull(opened.Switch);
-        Assert.True(opened.Lines.Count > reply.Lines.Count, "Show more opens Help's words out under the card.");
+        Assert.True(opened.Lines.Count > reply.Lines.Count, "Show More opens Help's words out under the card.");
         opened.Buttons.Single(b => b.Label == "Read in Help").Run();
         Assert.Contains(host.Done, d => d.StartsWith("help:profiles/power_throttling", StringComparison.Ordinal));
     }
 
     /// <summary>
-    /// Every problem's reply offers the Help that covers it, as Show more, or on its "Also:" line when the row is full
+    /// Every problem's reply offers the Help that covers it, as Show More, or on its "Also:" line when the row is full
     /// (docs/search-standard.md, rule 13).
     /// </summary>
     [Theory]
@@ -547,27 +565,27 @@ public class AskEngineTests
         var (engine, _) = New();
         var item = engine.Ask(typed + " ", includeFind: false).First(i => i.Key.StartsWith("problem.", StringComparison.Ordinal));
         var reply = item.Run!();
-        Assert.True(reply.Buttons.Any(b => b.Label == "Show more") || reply.AlsoItems.Any(a => a.Kind == "Help"), typed);
+        Assert.True(reply.Buttons.Any(b => b.Label == "Show More") || reply.AlsoItems.Any(a => a.Kind == "Help"), typed);
         Assert.DoesNotContain("Your game mouse", item.Title, StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// A game's settings answer as a setting's card does (docs/search-standard.md, rule 8): Show setting, its other choices as
-    /// buttons (the one other as Turn on, two or more behind Change), and Help as Show more; the same when already as asked.
+    /// A game's settings answer as a setting's card does (docs/search-standard.md, rule 8): Show Setting, its other choices as
+    /// buttons (the one other as Turn On, two or more behind Change), and Help as Show More; the same when already as asked.
     /// </summary>
     [Theory]
     [InlineData("profile rdr2", "Change")]
     [InlineData("profile off rdr2", "Change")]
     [InlineData("hdr rdr2", "Change")]
     [InlineData("auto hdr rdr2", "Change")]
-    [InlineData("dlss rdr2", "Turn on")]
-    [InlineData("admin rdr2", "Turn on")]
+    [InlineData("dlss rdr2", "Turn On")]
+    [InlineData("admin rdr2", "Turn On")]
     public void GameSettings_OfferTheirChoicesAndHelp(string typed, string change)
     {
         var (engine, host) = New();
         var reply = Top(engine, typed + " ").Run!();
-        Assert.Equal("Show setting", reply.OpenLabel);
-        Assert.Equal([change, "Show more"], reply.Buttons.Select(b => b.Label));
+        Assert.Equal("Show Setting", reply.OpenLabel);
+        Assert.Equal([change, "Show More"], reply.Buttons.Select(b => b.Label));
         if (change != "Change") return;
         var choices = reply.Buttons[0].Run()!;
         Assert.True(choices.Replaces);
@@ -577,7 +595,7 @@ public class AskEngineTests
         Assert.Null(done.Undo);
         Assert.Null(done.EnterAction);
         Assert.True(done.Replaces);
-        Assert.Contains(done.Buttons, b => b.Label is "Change" or "Show more" || b.Label.StartsWith("Switch to ", StringComparison.Ordinal) || b.Label.StartsWith("Turn ", StringComparison.Ordinal));
+        Assert.Contains(done.Buttons, b => b.Label is "Change" or "Show More" || b.Label.StartsWith("Switch to ", StringComparison.Ordinal) || b.Label.StartsWith("Turn ", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -587,17 +605,15 @@ public class AskEngineTests
     [Fact]
     public void NoReply_AsksYouToTypeWhatAButtonDoes()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Services", "Ask"), "*.cs"))
+        foreach (string file in Directory.GetFiles(Path.Combine(SourceTree.Root, "Services", "Ask"), "*.cs"))
             foreach (string line in File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)))
                 if (System.Text.RegularExpressions.Regex.IsMatch(line, "[Ss]ay “|[Tt]o change it"))
                     Assert.True(line.Contains("name", StringComparison.Ordinal), $"{Path.GetFileName(file)}: {line.Trim()}");
     }
 
     /// <summary>
-    /// Help in the chat first, everywhere (docs/search-standard.md, rule 10): a problem's advice offers Show more, never the
-    /// Help window straight away; only the one helper builds Show more's Read in Help, and only it and a Help answer open Help.
+    /// Help in the chat first, everywhere (docs/search-standard.md, rule 10): a problem's advice offers Show More, never the
+    /// Help window straight away; only the one helper builds Show More's Read in Help, and only it and a Help answer open Help.
     /// </summary>
     [Fact]
     public void HelpLinks_AreShowMoreFirst_Everywhere()
@@ -608,14 +624,12 @@ public class AskEngineTests
             var reply = Top(engine, typed + " ").Run!();
             Assert.DoesNotContain(reply.Buttons, b => b.Label == "Read in Help");
             Assert.NotEqual("Read in Help", reply.EnterAction?.Label);
-            var opened = reply.Buttons.Single(b => b.Label == "Show more").Run()!;
+            var opened = reply.Buttons.Single(b => b.Label == "Show More").Run()!;
             Assert.Contains(opened.Buttons, b => b.Label == "Read in Help");
         }
         Assert.DoesNotContain(host.Done, d => d.StartsWith("help:", StringComparison.Ordinal));
 
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "TrayTrigger.csproj"))) dir = dir.Parent;
-        foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Services", "Ask"), "AskCatalogue*.cs"))
+        foreach (string file in Directory.GetFiles(Path.Combine(SourceTree.Root, "Services", "Ask"), "AskCatalogue*.cs"))
         {
             string code = string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
             int reads = System.Text.RegularExpressions.Regex.Matches(code, "\"Read in Help\"").Count;
@@ -1132,12 +1146,12 @@ public class AskEngineTests
         Assert.Contains("621.47", reply.Title);
         Assert.Equal("Open Hardware Specs", reply.EnterAction!.Label);
         var check = reply.Buttons.Single(b => !b.Link);
-        Assert.Equal("Check for a new driver", check.Label);
+        Assert.Equal("Check for a New Driver", check.Label);
         var asking = check.Run()!;
         var answer = (await asking.Then!())!;
         Assert.True(asked);
         Assert.Equal("Yes, a newer driver is out", answer.Title);
-        Assert.Contains(answer.Buttons, b => b.Label == "Open driver page");
+        Assert.Contains(answer.Buttons, b => b.Label == "Open Driver Page");
     }
 
     [Fact]
@@ -1147,7 +1161,7 @@ public class AskEngineTests
         bool opened = false;
         host.Driver = new AskDriver("AMD Radeon RX 9070 XT", "AMD", "25.11.1", null, null, null, () => opened = true);
         var reply = Top(engine, "new drivers ").Run!();
-        reply.Buttons.Single(b => b.Label == "Open driver page").Run();
+        reply.Buttons.Single(b => b.Label == "Open Driver Page").Run();
         Assert.True(opened);
     }
 
@@ -1250,7 +1264,7 @@ public class AskEngineTests
 
         var normal = Top(engine, "is my pc back to normal ").Run!();
         Assert.Equal("Open Game Details", normal.EnterAction!.Label);
-        Assert.Contains(normal.Buttons, b => b.Label == "Put back now" && !b.Link);
+        Assert.Contains(normal.Buttons, b => b.Label == "Put Back Now" && !b.Link);
 
         var wontStart = Top(engine, "doom the dark ages won't start ").Run!();
         Assert.Contains(wontStart.Buttons, b => b.Label == "Play Without Changes" && !b.Link);
@@ -1258,7 +1272,7 @@ public class AskEngineTests
 
         var logging = Top(engine, "verbose logging ").Run!();
         Assert.NotNull(logging.Switch);
-        Assert.Equal("Show setting", logging.EnterAction!.Label);
+        Assert.Equal("Show Setting", logging.EnterAction!.Label);
         logging.EnterAction.Run();
         Assert.False(host.Switches.GetValueOrDefault("Verbose logging"));
 
@@ -1311,7 +1325,7 @@ public class AskEngineTests
         Assert.Equal("Hades II is published by Example Publishing", top.Title);
     }
 
-    // ---- what is said, not commanded, never changes anything on Enter ----
+    // --- what is said, not commanded, never changes anything on Enter ---
 
     [Theory]
     [InlineData("no controller ")]

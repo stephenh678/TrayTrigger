@@ -1,6 +1,6 @@
 # Enable HDR (profile)
 
-HDR (High Dynamic Range) is a display mode with a far wider range of brightness and colour than the standard SDR: brighter highlights, deeper shadows and more saturated colour, on a display that supports it. Windows has a Use HDR switch for each display; games that support HDR use it when it is on.
+HDR (High Dynamic Range) is a display mode with a far wider range of brightness and color than the standard SDR: brighter highlights, deeper shadows and more saturated color, on a display that supports it. Windows has a Use HDR switch for each display; games that support HDR use it when it is on.
 
 ## What it changes
 
@@ -16,11 +16,11 @@ Edit Game > Performance has an **HDR** choice for each game, when the PC has an 
 
 HDR is one setting for the whole PC, so it is decided by the first game you start: a second game started while the first is still running neither adds HDR nor takes it away. A change to a game's HDR choice is recorded in Activity & History.
 
-This is for games that support HDR. Auto HDR, which adds HDR-style brightness and colour to games that do not, has its own choice below this one and needs HDR on: see Enable Auto HDR.
+This is for games that support HDR. Auto HDR, which adds HDR-style brightness and color to games that do not, has its own choice below this one and needs HDR on: see Enable Auto HDR.
 
 ## Why it helps
 
-- **What you'd notice:** an HDR game shows its full HDR colour and brightness without you turning Windows HDR on before playing and off again after.
+- **What you'd notice:** an HDR game shows its full HDR color and brightness without you turning Windows HDR on before playing and off again after.
 - Some games only render their full HDR color and brightness range when Windows itself is already in HDR mode - if HDR is off system-wide, the game falls back to SDR even if it supports HDR.
 - This flips the same switch as Settings > System > Display > HDR, so you don't have to turn it on by hand before playing and remember to turn it back off after.
 

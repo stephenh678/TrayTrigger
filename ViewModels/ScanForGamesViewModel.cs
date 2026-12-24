@@ -167,7 +167,7 @@ public class ScannedGameItemViewModel : ViewModelBase
     }
 
     // Decode off the UI thread - a large multi-location scan would otherwise hang the dialog
-    // while every icon decodes synchronously. See M-24 (same reasoning in SteamImportItemViewModel).
+    // while every icon decodes synchronously. The same in SteamImportItemViewModel.
     private void LoadIconAsync(Func<ImageSource?> loadIcon)
     {
         Task.Run(() =>

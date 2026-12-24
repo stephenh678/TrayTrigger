@@ -48,7 +48,7 @@ public class TextSizeTests : IDisposable
         return closedWith == true;
     }
 
-    // ---- The sizes -------------------------------------------------------------------------------------------------
+    // --- The sizes ---
 
     [Theory]
     [InlineData("FontSizeBody", 12, 1.0, 12)]
@@ -74,7 +74,7 @@ public class TextSizeTests : IDisposable
     public void AScale_IsKeptToTheAllowedRange(double scale, double expected) =>
         Assert.Equal(expected, AppTypography.ClampScale(scale), 3);
 
-    // ---- The file --------------------------------------------------------------------------------------------------
+    // --- The file ---
 
     [Fact]
     public void ATheme_WithNoTextSize_HasNone() => Assert.Null(Parse("{}").TextSize);
@@ -132,7 +132,7 @@ public class TextSizeTests : IDisposable
     public void TheEditor_RemovingALineThatIsNotThere_ChangesNothing() =>
         Assert.Equal("{ \"name\": \"A\" }", ThemeFileEditor.RemoveTextSize("{ \"name\": \"A\" }"));
 
-    // ---- The editor ------------------------------------------------------------------------------------------------
+    // --- The editor ---
 
     private static void WithSettingsSize(int percent, Action test)
     {
@@ -259,7 +259,7 @@ public class TextSizeTests : IDisposable
         Assert.Null(ThemeFileReader.ReadFile(path, ThemeOrigin.User).Theme!.TextSize);
     }));
 
-    // ---- The size in Settings, and on screen ----------------------------------------------------------------------
+    // --- The size in Settings, and on screen ---
 
     [Fact]
     public void TheSizeInSettings_StaysInRange_ApplyAtOnce_AndSaves() => WpfTestHost.Run(() => WithSettingsSize(100, () =>

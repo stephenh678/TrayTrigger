@@ -21,8 +21,6 @@ internal static class Glyphs
     public const string BulletedList = "\uE8FD";
     public const string Cancel = "\uE711";
     public const string CheckMark = "\uE73E";
-    public const string ChevronLeft = "\uE76B";
-    public const string ChevronRight = "\uE76C";
     public const string Copy = "\uE8C8";
     public const string Delete = "\uE74D";
     public const string DeviceLaptopNoPic = "\uE7F8";
@@ -33,6 +31,7 @@ internal static class Glyphs
     public const string Error = "\uE783";
     public const string ErrorBadge = "\uEA39";
     public const string FavoriteStar = "\uE734";
+    public const string Filter = "\uE71C";
     public const string FullScreen = "\uE740";
     public const string Game = "\uE7FC";
     public const string Globe = "\uE774";

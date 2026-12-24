@@ -23,14 +23,12 @@
             <RowDefinition Height="Auto"/> <!-- Footer -->
         </Grid.RowDefinitions>
 
-        <!-- ============================================================== -->
-        <!-- THE HEADER, LAID OUT AS GAME DETAILS' HERO                     -->
-        <!-- The tool's icon, large and clear on a soft wash of its colours -->
-        <!-- (as the Tools Showcase shows it), fading into the window       -->
-        <!-- as a game's banner does; the name, a quiet line, Launch, the   -->
-        <!-- heart and ...; then the tabs with the figures beside them. The -->
-        <!-- same in the dialog and the side panel.                         -->
-        <!-- ============================================================== -->
+        <!-- THE HEADER, LAID OUT AS GAME DETAILS' HERO
+             The tool's icon, large and clear on a soft wash of its colours
+             (as the Tools Showcase shows it), fading into the window
+             as a game's banner does; the name, a quiet line, Launch, the
+             heart and ...; then the tabs with the figures beside them. The
+             same in the dialog and the side panel. -->
         <Grid Grid.Row="0" Grid.RowSpan="2" Margin="-22,-18,-22,0" IsHitTestVisible="False" ClipToBounds="True">
             <Border Margin="-40">
                 <Border.Background>
@@ -108,7 +106,7 @@
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="16,0,0,8">
                         <StackPanel Margin="22,0,0,0">
-                            <TextBlock Text="Last opened" Style="{StaticResource HeroFigureLabel}"/>
+                            <TextBlock Text="Last used" Style="{StaticResource HeroFigureLabel}"/>
                             <TextBlock Text="{Binding LastOpenedStat}" Style="{StaticResource StatValue}"/>
                         </StackPanel>
                         <StackPanel Margin="22,0,0,0" Visibility="{Binding CanStartWithGames, Converter={StaticResource BoolToVis}}">
@@ -238,7 +236,7 @@
                                     Style="{StaticResource ModernOutlineButton}"/>
                         </Grid>
 
-                        <TextBlock Text="Working Folder" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Working Directory" FontSize="{DynamicResource FontSizeBody}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,4"/>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>

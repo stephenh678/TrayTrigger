@@ -85,10 +85,9 @@ public sealed class ToolsViewModel : StatusPageViewModel
         SetViewModeCommand = new RelayCommand(mode => ViewMode = mode?.ToString() ?? ToolCatalog.ViewLargeIcons);
         AddToolCommand = new RelayCommand(AddToolFromPicker);
         OpenAppsFolderCommand = new RelayCommand(OpenAppsFolder);
-        ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
     }
 
-    // ------------------------------------------------------------------ collections & state
+    // --- collections & state ---
 
     public ObservableCollection<ToolCardViewModel> Tools { get; } = new();
 
@@ -132,7 +131,6 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public ICommand SetViewModeCommand { get; }
     public ICommand AddToolCommand { get; }
     public ICommand OpenAppsFolderCommand { get; }
-    public ICommand ClearSearchCommand { get; }
 
     /// <summary>Set by App: the same launch popup games use.</summary>
     public ILaunchPopup? LaunchPopup { get; set; }
@@ -345,13 +343,13 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     public ToolCardViewModel? FindCard(string id) => Tools.FirstOrDefault(c => c.Id == id);
 
+    /// <summary>A tool was just started: Fullscreen mode's Apps strip, most recently opened first, re-sorts.</summary>
+    public event Action? ToolUsed;
+
     /// <summary>
     /// The tool was just started - from its card, the tray or its hotkey, or with a game - so it is the most recently
     /// used. Saved at once, and the list re-sorted when it is in Recently Used order.
     /// </summary>
-    /// <summary>A tool was just started: Fullscreen mode's Apps strip, most recently opened first, re-sorts.</summary>
-    public event Action? ToolUsed;
-
     internal void RecordUsed(string toolId)
     {
         var card = FindCard(toolId);
@@ -381,7 +379,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
 
     private void TakeSnapshot() => _snapshot = Tools.Select(c => c.Tool).ToList();
 
-    // ------------------------------------------------------------------ load & save
+    // --- load & save ---
 
     public void Load()
     {
@@ -633,7 +631,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(ToolCountDisplay));
     }
 
-    // ------------------------------------------------------------------ adding
+    // --- adding ---
 
     private void AddToolFromPicker()
     {
@@ -842,7 +840,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         };
     }
 
-    // ------------------------------------------------------------------ launching
+    // --- launching ---
 
     public void Launch(ToolCardViewModel card) => Launch(card, fromOutside: false);
 
@@ -1046,7 +1044,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         });
     }
 
-    // ------------------------------------------------------------------ editing
+    // --- editing ---
 
     public void ToggleFavorite(ToolCardViewModel card)
     {
@@ -1407,7 +1405,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         RecordEdit(card, before);
     }
 
-    // ------------------------------------------------------------------ selection & batch editing
+    // --- selection & batch editing ---
 
     private List<ToolCardViewModel> _selectedTools = new();
     private ICommand? _batchFavoriteCommand;
@@ -1420,6 +1418,8 @@ public sealed class ToolsViewModel : StatusPageViewModel
     public IReadOnlyList<ToolCardViewModel> SelectedTools => _selectedTools;
     public bool HasMultipleSelection => _selectedTools.Count > 1;
     public string SelectionSummary => $"{_selectedTools.Count} tools selected";
+    /// <summary>The Library's status-bar nudge while several are selected; empty otherwise.</summary>
+    public string SelectionHint => HasMultipleSelection ? $"{_selectedTools.Count} selected - right-click one for batch actions" : string.Empty;
     public string BatchFavoriteLabel => ToolCatalog.ShouldFavoriteAll(_selectedTools.Select(c => c.Tool)) ? "Add to Favorites" : "Remove from Favorites";
     /// <summary>Store apps can't run as administrator, so the batch item only looks at programs and is off when none is selected.</summary>
     /// <summary>Ticked in the batch menu while every selected tool shows in full screen; choosing it then turns it off for all.</summary>
@@ -1445,6 +1445,7 @@ public sealed class ToolsViewModel : StatusPageViewModel
         OnPropertyChanged(nameof(SelectedTools));
         OnPropertyChanged(nameof(HasMultipleSelection));
         OnPropertyChanged(nameof(SelectionSummary));
+        OnPropertyChanged(nameof(SelectionHint));
         OnPropertyChanged(nameof(BatchFavoriteLabel));
         OnPropertyChanged(nameof(BatchAllShowInFullScreen));
         OnPropertyChanged(nameof(BatchCanRunAsAdmin));

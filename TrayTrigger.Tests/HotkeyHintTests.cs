@@ -6,7 +6,7 @@ using TrayTrigger.ViewModels;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// UX-14e: the status bar's "Hotkey: ... to show or hide this window" retires after five
+/// The status bar's "Hotkey: ... to show or hide this window" retires after five
 /// sessions, and the tray icon's idle tooltip names the hotkey instead.
 /// </summary>
 public class HotkeyHintTests : IDisposable

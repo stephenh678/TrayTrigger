@@ -32,7 +32,7 @@ Three ways a game can show: exclusive fullscreen takes the display over; borderl
 
 ## SDR
 
-SDR (Standard Dynamic Range) is the ordinary range of brightness and colour most games and displays use. HDR is the wider one.
+SDR (Standard Dynamic Range) is the ordinary range of brightness and color most games and displays use. HDR is the wider one.
 
 ## Upscaling and frame generation
 

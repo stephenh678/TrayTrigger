@@ -4,7 +4,7 @@ using Domain = TrayTrigger.Services.SystemTweaksService.PowerSettingDomain;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// The Ultimate plan's powercfg values are not universal: Dylan's 1.4.0 log rejected
+/// The Ultimate plan's powercfg values are not universal: one processor rejected
 /// CPMINCORES=100 on all four passes with "not within the range of the target power setting", so
 /// the value is now taken from what the platform publishes for the setting. These are the shapes
 /// Windows actually stores under

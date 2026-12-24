@@ -43,7 +43,7 @@ public class SteamSearchServiceTests
     }
 
     /// <summary>The store-name strip used to remove the word anywhere, so "Steam Tactics" was
-    /// searched as "Tactics" (antigravity review, 1.1).</summary>
+    /// searched as "Tactics".</summary>
     [Theory]
     [InlineData("Steam Tactics")]
     [InlineData("Full Steam Ahead")]
@@ -57,7 +57,7 @@ public class SteamSearchServiceTests
     [Fact]
     public void NormalizeForMatching_DoesNotCollapseStandaloneXOrI()
     {
-        // "Mega Man X" and "Mega Man 10" must not normalize identically. See M-19.
+        // "Mega Man X" and "Mega Man 10" must not normalize identically.
         Assert.Equal("mega man x", SteamSearchService.NormalizeForMatching("Mega Man X"));
         Assert.Equal("mega man 10", SteamSearchService.NormalizeForMatching("Mega Man 10"));
     }
@@ -71,7 +71,7 @@ public class SteamSearchServiceTests
     [Fact]
     public void CalculateSimilarity_MegaManXVsMegaMan10_ScoresBelowDecisiveThreshold()
     {
-        // Regression test for M-19: before the fix this scored 1.0 (treated as identical).
+        // Before the fix this scored 1.0 (treated as identical).
         double score = SteamSearchService.CalculateSimilarity("Mega Man X", "Mega Man 10");
         Assert.True(score < 0.9, $"Expected < 0.9, got {score}");
     }
@@ -116,7 +116,7 @@ public class SteamSearchServiceTests
     }
 
     /// <summary>
-    /// From Dylan's 1.4.0 log: 'P 3 R' was accepted as RAWG's 'P-T-R' (0.71) and given a
+    /// From a real log: 'P 3 R' was accepted as RAWG's 'P-T-R' (0.71) and given a
     /// SteamGridDB poster for 'P.3' (0.71). Probing the rest of the space turned up the same
     /// hole under every sequel: 'Portal 2'/'Portal 3' scored 0.63 and 'Doom'/'Doom II' 0.79,
     /// all of them over the 0.60 bar.
@@ -139,7 +139,7 @@ public class SteamSearchServiceTests
 
     /// <summary>
     /// A VR edition is a separate product. 'Steam Deck' scored 0.854 against RAWG's 'Steam Deck
-    /// VR' in Dylan's 1.4.0 log and pointed the library at it.
+    /// VR' in a real log and pointed the library at it.
     /// </summary>
     [Theory]
     [InlineData("Steam Deck", "Steam Deck VR")]

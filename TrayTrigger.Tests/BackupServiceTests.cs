@@ -26,7 +26,7 @@ public class BackupServiceTests : IDisposable
     private static readonly IReadOnlyDictionary<(LauncherPlatform, string), (string, string?)> NoLaunchers =
         new Dictionary<(LauncherPlatform, string), (string, string?)>();
 
-    // ------------------------------------------------------------------ back up and restore
+    // --- back up and restore ---
 
     [Fact]
     public void ABackup_RestoredOnTheNextStart_BringsBackTheLibraryToolsSettingsScriptsAndArt()
@@ -193,7 +193,7 @@ public class BackupServiceTests : IDisposable
         Assert.Empty(nextStart.LoadTools());
     }
 
-    // ------------------------------------------------------------------ what a file must be
+    // --- what a file must be ---
 
     [Fact]
     public void AZipThatIsntABackup_IsRefusedWithAReason()
@@ -360,7 +360,7 @@ public class BackupServiceTests : IDisposable
         Assert.Equal("{ \"name\": \"Forest\" }", File.ReadAllText(Path.Combine(themes, "Forest.theme.json")));
     }
 
-    // ------------------------------------------------------------------ this PC's settings
+    // --- this PC's settings ---
 
     [Fact]
     public void AnApiKeyThisAccountCantRead_GivesWayToOneItCan_OrIsCleared()
@@ -380,7 +380,7 @@ public class BackupServiceTests : IDisposable
         Assert.Equal("mine:3", readable.RawgApiKey);
     }
 
-    // ------------------------------------------------------------------ paths
+    // --- paths ---
 
     private static BackupPathFixer.Context Context(IEnumerable<string> files, IEnumerable<string>? dirs = null,
         IReadOnlyDictionary<(LauncherPlatform Platform, string Id), (string InstallDir, string? ExePath)>? launchers = null)
@@ -522,7 +522,7 @@ public class BackupServiceTests : IDisposable
         Assert.Equal(@"D:\SteamLibrary", settings.ScanLocations[1].Path);
     }
 
-    // ------------------------------------------------------------------ Activity & History
+    // --- Activity & History ---
 
     private StorageService PcWithHistory(string name, string history)
     {

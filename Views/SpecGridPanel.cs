@@ -7,7 +7,7 @@ namespace TrayTrigger.Views;
 
 /// <summary>
 /// The Hardware Specs tab's layout: its cards two to a row, each pair as tall as the taller of the two, and the
-/// children marked <see cref="IsWideProperty"/> (the heading, the live tiles, Storage, the tools row) across the whole
+/// children marked <see cref="IsWideProperty"/> (the heading, the live tiles, the tools row) across the whole
 /// width. Below <see cref="TwoColumnWidth"/> (a narrow window, or large text) everything takes one column. The cards
 /// stay direct children of this panel, so the page's card search (Views/CardSearch) still sees each one.
 /// </summary>

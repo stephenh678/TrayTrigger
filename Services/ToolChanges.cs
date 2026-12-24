@@ -60,7 +60,7 @@ internal static class ToolChanges
         Text("name", before.Name, after.Name);
         Text("category", before.Category, after.Category);
         Text("program", before.Launch, after.Launch);
-        Text("working folder", before.WorkingDirectory, after.WorkingDirectory);
+        Text("working directory", before.WorkingDirectory, after.WorkingDirectory);
         Text("launch arguments", before.Arguments, after.Arguments);
         Flag("run as administrator", before.RunAsAdmin, after.RunAsAdmin);
         Flag("hide window", before.HideWindow, after.HideWindow);

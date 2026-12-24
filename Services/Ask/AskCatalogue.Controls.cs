@@ -8,7 +8,7 @@ namespace TrayTrigger.Services.Ask;
 
 internal static partial class AskCatalogue
 {
-    // ---- settings and System controls, read from their pages -------------------------------------
+    // --- settings and System controls, read from their pages ---
 
     private static IEnumerable<AskCommand> Controls(IAskHost host)
     {
@@ -21,7 +21,7 @@ internal static partial class AskCatalogue
             {
                 Id = "control|" + c.Id,
                 Words = words,
-                Also = KeyWords(CardName(c.Card)).Concat(["settings", "option", "tweak", "page"]).Except(words).ToArray(),
+                Also = KeyWords(CardName(c.Card)).Concat(["settings", "option", "tweak", "page", "change", "put", "keep", "leave"]).Except(words).ToArray(),
                 OnOff = c.Kind == AskControlKind.Toggle,
                 Values = values,
                 Number = c.Kind == AskControlKind.Choice && c.Options.Any(o => o.Any(char.IsDigit)),
@@ -50,17 +50,37 @@ internal static partial class AskCatalogue
         "on", "search", "check", "update", "refresh", "apply", "delete", "remove", "clear", "erase", "reset", "create",
     };
 
+    /// <summary>
+    /// What a command does to a game or tool, as folded: left unread, the words ask for something more than the line does
+    /// ("play doom with hdr off" is more than HDR Off), so it isn't run on one Enter.
+    /// </summary>
+    internal static readonly HashSet<string> ActionWords = new(StringComparer.Ordinal)
+    {
+        "play", "close", "suspend", "resume", "hide", "unhide", "favorite", "unfavorite", "remove", "delete", "rename", "undo", "putback", "scan",
+    };
+
     /// <summary>What buttons' labels start with to say what they do, as folded: alone, not enough to press one.</summary>
     private static readonly HashSet<string> ButtonVerbs = new(DoingWords, StringComparer.Ordinal)
     {
         "copy", "report", "save", "get", "star", "run", "open", "scan", "edit", "import", "ask", "suggest",
     };
 
+    private const string ExemptLead = "Exempt the Game From ";
+
+    /// <summary>
+    /// A switch that is on when what it is about is off: "Disable Mouse Acceleration", "Exempt the Game From Power Throttling".
+    /// "power throttling off" turns such a switch on.
+    /// </summary>
+    internal static bool NamedInReverse(string label) =>
+        label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase) || label.StartsWith("Don't ", StringComparison.OrdinalIgnoreCase)
+        || label.StartsWith(ExemptLead, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>What the control's label is called without its "Disable" ("Mouse Acceleration (Enhanced Pointer Precision)").</summary>
     internal static string Subject(AskControl c)
     {
         string label = c.Label;
         if (c.Inverted && label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase)) label = label["Disable ".Length..];
+        if (c.Inverted && label.StartsWith(ExemptLead, StringComparison.OrdinalIgnoreCase)) label = label[ExemptLead.Length..];
         return label;
     }
 
@@ -92,7 +112,7 @@ internal static partial class AskCatalogue
             ? [$"{c.Options[0]} to {c.Options[^1]}"]
             : c.Options.Take(12).Concat(c.Options.Count > 12 ? ["..."] : []);
 
-    /// <summary>A setting's card offers the Help it has, Show more here first: the section about it, else its topic.</summary>
+    /// <summary>A setting's card offers the Help it has, Show More here first: the section about it, else its topic.</summary>
     private static void HelpLink(AskReply r, IAskHost host, AskControl c)
     {
         if (c.HelpTopic.Length == 0) return;
@@ -103,7 +123,7 @@ internal static partial class AskCatalogue
 
     /// <summary>
     /// A setting's card as its page shows it: its own name and how it is set ("Disable Mouse Acceleration ... is on", never
-    /// a "Disable" turned round), Show setting, the switch, and Help's page. However it was asked, the same card.
+    /// a "Disable" turned round), Show Setting, the switch, and Help's page. However it was asked, the same card.
     /// </summary>
     private static AskReply SettingCard(AskControl c, IAskHost host, string heading, bool justChanged = false)
     {
@@ -168,7 +188,7 @@ internal static partial class AskCatalogue
     {
         var words = AskText.Clean(typed).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         bool on = words.Contains("on"), off = words.Contains("off");
-        return words.Contains("disable") && on != off ? on : null;
+        return (words.Contains("disable") || words.Contains("exempt")) && on != off ? on : null;
     }
 
     private static IEnumerable<AskItem> BuildControl(AskParse p, AskControl c, IAskHost host)
@@ -178,6 +198,8 @@ internal static partial class AskCatalogue
         var optionWords = c.Options.SelectMany(KeyWords).ToHashSet(StringComparer.Ordinal);
         // Mostly other words: this label only shares one of them ("start" in "Start with Windows" for "play doom").
         if (p.Leftover.Count(w => !optionWords.Contains(w)) > p.Hits) yield break;
+        // "when did my sound settings change" asks what happened, which Activity & History knows; how one is now comes after that.
+        if (p.Words.Contains("change") && AsksAboutThePast(p.Text)) p.Score = Math.Min(p.Score, 0.6);
         // Only words many labels share ("game" in "...opens the game menu" for "hdr on for this game"): not this setting.
         var named = own.Concat(optionWords).ToArray();
         // A label of only such words ("Enable Tools", "Show Tools in the tray menu") counts when all of them are typed
@@ -199,6 +221,9 @@ internal static partial class AskCatalogue
             if (AskText.Clean(p.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(Other))
                 yield break;
         }
+        // "restore a backup" is Restore, not the Back Up beside it: the word typed first is the button's own.
+        if (c.Kind == AskControlKind.Action && p.Score >= 0.9 && p.Words.FirstOrDefault(w => w.Length > 0 && !AskText.IsStop(w)) is { } first
+            && !KeyWords(c.Label).Contains(first)) p.Score -= 0.04;
         string where = c.Page + " › " + c.Card;
         string key = "control|" + c.Id;
         void Show() => c.Show?.Invoke();
@@ -221,21 +246,22 @@ internal static partial class AskCatalogue
                 bool target = p.On is bool on ? (!c.Inverted ? on : LabelStateSaid(p.Text) ?? !on) : !now;
                 // Already as asked ("enable hdr" while it is on): the same card as asking how it is.
                 bool already = p.On != null && target == now;
-                string phrase = $"{Spoken(c, host)} {State(already ? now : target)}";
+                // The card's own wording: its name, asked when that has an on or off in it, never the change it isn't.
+                string name = Spoken(c, host);
+                if (AskText.Fold(AskText.Clean(name)).Any(w => w is "on" or "off")) name += "?";
                 // Named without on or off ("controller", "is hags on?"), or already as asked: the setting's card, as its page
                 // shows it, with its switch. Nothing runs on Enter.
                 if (p.On == null || already)
                 {
                     string heading = already ? $"{c.Label} is already {OnOff(now)}" : $"{c.Label} is {OnOff(now)}";
-                    var answer = Answer(key + "?", already ? heading : $"{c.Label}: {OnOff(now)}", where, () => SettingCard(c, host, heading),
-                        already ? c.Label : phrase, null, GlyphSettings);
+                    var answer = Answer(key + "?", already ? heading : $"{c.Label}: {OnOff(now)}", where, () => SettingCard(c, host, heading), name, null, GlyphSettings);
                     if (!already) answer.Score = p.Score - 0.05;
                     yield return answer;
                     yield break;
                 }
                 // With an on or off ("mouse acceleration on"): Enter makes it, as a click on its page's switch does, and the
                 // reply is the same card, changed, its switch there to flip it back. No confirm, no Undo.
-                yield return Do(key + "|" + target, $"{c.Label}: {OnOff(target)}", where, () => ToggleApply(c, host, target), phrase);
+                yield return Do(key + "|" + target, $"{c.Label}: {OnOff(target)}", where, () => ToggleApply(c, host, target), $"{Spoken(c, host)} {State(target)}");
                 break;
             }
             case AskControlKind.Choice when c.Current != null && c.Choose != null:
@@ -244,6 +270,8 @@ internal static partial class AskCatalogue
                 // Every choice a typed word is in, not only the first such word: "change the text font to arial" is Arial, not
                 // Javanese Text.
                 var typedOptions = p.Words.Where(w => optionWords.Contains(w) && !own.Contains(w)).Append(p.Value).OfType<string>().ToHashSet(StringComparer.Ordinal);
+                // "sort games" names no order, though "With Games First" has the word: a choice needs one of its own.
+                if (typedOptions.All(GenericWords.Contains) && !c.Options.Any(o => KeyWords(o) is { Length: > 0 } all && all.All(typedOptions.Contains))) typedOptions.Clear();
                 var picks = c.Options.Where(o => KeyWords(o).Any(typedOptions.Contains)).ToList();
                 if (p.Number is int n) picks.AddRange(c.Options.Where(o => new string(o.Where(char.IsDigit).ToArray()) == n.ToString()));
                 // The choice the words fit best: "theme abyssal" is Abyssal, not My Abyssal (yours).
@@ -345,13 +373,14 @@ internal static partial class AskCatalogue
                 }
                 yield return c.Tier == AskTier.Confirm
                     ? Confirm(key, c.Label, "Confirm", () => AskReply.Setting(where, c.Label + "?").Also(r => { if (c.Note.Length > 0) r.Line(c.Note); r.ConfirmLabel = c.Label; }), Apply, c.Label, null, GlyphSettings)
-                    : Do(key, c.Label, where, Apply, c.Label, null, GlyphSettings);
+                    // Pressed by Enter only when it opens, shows, checks or copies something (AskPageReader.OnlyOpens).
+                    : Do(key, c.Label, where, Apply, c.Label, null, GlyphSettings, changesNothing: true);
                 break;
             }
         }
     }
 
-    // ---- pages, tabs and Help -------------------------------------------------------------------
+    // --- pages, tabs and Help ---
 
     private static IEnumerable<AskCommand> Places(IAskHost host)
     {
@@ -386,13 +415,13 @@ internal static partial class AskCatalogue
         }
     }
 
-    // ---- undo, "and …", what can I ask, routines ------------------------------------------------
+    // --- undo, "and …", what can I ask, routines ---
 
     private static IEnumerable<AskCommand> Conversation(AskEngine engine)
     {
         yield return new AskCommand
         {
-            Id = "undo", Words = ["undo"], Also = ["last", "that"],
+            Id = "undo", Words = ["undo"], Also = ["last", "that", "change"],
             Build = p =>
             {
                 if (engine.UndoStack.Count == 0)
@@ -419,13 +448,14 @@ internal static partial class AskCatalogue
                 if (p.Leftover.Count > 0) return [];
                 return [Do("panel.close", "Close Smart Search", "Esc does the same",
                     () => AskReply.Status("Closed").Also(r => { r.ClosePanel = true; r.RestoreFocus = true; }),
-                    "close smart search", null, Glyphs.Cancel)];
+                    "close smart search", null, Glyphs.Cancel, changesNothing: true)];
             },
         };
         yield return new AskCommand
         {
-            Id = "repeat", Words = ["and", "also", "same"], Also = ["for", "too", "what", "about"], Game = AskNeed.Required,
-            Build = p => p.GameFromContext ? [] : engine.RepeatFor(p),
+            Id = "repeat", Words = ["and", "also", "same", "too"], Also = ["for", "what", "about"], Game = AskNeed.Required,
+            // Nothing but the follow-up and a game: "favorite hades and play it" is two commands of its own, and "ori and the blind forest" a name.
+            Build = p => p.GameFromContext || p.Leftover.Count > 0 || !(p.Words[0] is "and" or "also" || p.Words[^1] is "also" or "too" || p.Words.Contains("same")) ? [] : engine.RepeatFor(p),
         };
         yield return new AskCommand
         {

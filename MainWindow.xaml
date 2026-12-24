@@ -40,9 +40,7 @@
             <Border Background="{DynamicResource BrushBackground}" Opacity="{Binding TintOpacity}"/>
         </Grid>
 
-        <!-- ============================================================== -->
-        <!-- LEFT COLLAPSIBLE SIDEBAR                                      -->
-        <!-- ============================================================== -->
+        <!-- LEFT COLLAPSIBLE SIDEBAR -->
         <!-- One Tab stop (views:FocusGroup): Tab lands on the page you are on, Up and Down move through the rest. -->
         <Border Grid.Column="0" views:FocusGroup.IsGroup="True" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" 
                 BorderThickness="0,0,1,0" Width="{Binding SidebarWidth}">
@@ -84,9 +82,11 @@
                             </Style>
                         </StackPanel.Style>
                         <!-- The wordmark, "Trigger" in the logo's blue, sized to fill the ~120 px beside the
-                             toggle in the 190 px expanded sidebar. Runs on one line, so no space creeps in. -->
-                        <TextBlock FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" FontFamily="{DynamicResource AppFont}"
+                             toggle in the 190 px expanded sidebar, and shrunk to it at a larger text size. Runs on one line, so no space creeps in. -->
+                        <Viewbox StretchDirection="DownOnly" MaxWidth="118" VerticalAlignment="Center">
+                            <TextBlock FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" FontFamily="{DynamicResource AppFont}"
                                    Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center"><Run Text="Tray"/><Run Text="Trigger" Foreground="{DynamicResource BrushBrand}"/></TextBlock>
+                        </Viewbox>
                     </StackPanel>
                 </DockPanel>
 
@@ -391,9 +391,7 @@
             </Grid>
         </Border>
 
-        <!-- ============================================================== -->
-        <!-- MAIN CONTENT AREA                                              -->
-        <!-- ============================================================== -->
+        <!-- MAIN CONTENT AREA -->
         <Grid Grid.Column="1" Margin="18">
 
             <!-- Floating non-blocking toast: game launches (Play glyph + "Launching...") and, when the user is
@@ -411,9 +409,7 @@
                 </StackPanel>
             </views:FloatingSurface>
 
-            <!-- ========================================================== -->
-            <!-- 1. GAMES LIBRARY VIEW                                      -->
-            <!-- ========================================================== -->
+            <!-- 1. GAMES LIBRARY VIEW -->
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -429,9 +425,7 @@
                 <views:LibraryView x:Name="LibraryPage"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- 2. IN-WINDOW SETTINGS VIEW                                 -->
-            <!-- ========================================================== -->
+            <!-- 2. IN-WINDOW SETTINGS VIEW -->
             <Grid x:Name="SettingsPageHost">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -447,9 +441,7 @@
                 <views:SettingsView x:Name="SettingsPage" DataContext="{Binding SettingsVM}"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- 3. IN-WINDOW ABOUT VIEW                                    -->
-            <!-- ========================================================== -->
+            <!-- 3. IN-WINDOW ABOUT VIEW -->
             <Grid x:Name="AboutPageHost">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -465,9 +457,7 @@
                 <views:AboutView x:Name="AboutPage"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- 4. SYSTEM & PERFORMANCE VIEW                               -->
-            <!-- ========================================================== -->
+            <!-- 4. SYSTEM & PERFORMANCE VIEW -->
             <Grid x:Name="SystemPageHost">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -483,9 +473,7 @@
                 <views:SystemView x:Name="SystemPage" DataContext="{Binding SystemVM}"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- TOOLS VIEW                                                 -->
-            <!-- ========================================================== -->
+            <!-- TOOLS VIEW -->
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -501,9 +489,7 @@
                 <views:ToolsView x:Name="ToolsPage" DataContext="{Binding Tools}"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- ACTIVITY & HISTORY VIEW                                    -->
-            <!-- ========================================================== -->
+            <!-- ACTIVITY & HISTORY VIEW -->
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -519,9 +505,7 @@
                 <views:ActivityView x:Name="ActivityPage" DataContext="{Binding ActivityVM}"/>
             </Grid>
 
-            <!-- ========================================================== -->
-            <!-- PLAY STATS VIEW                                            -->
-            <!-- ========================================================== -->
+            <!-- PLAY STATS VIEW -->
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">

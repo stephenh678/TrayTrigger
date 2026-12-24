@@ -9,7 +9,7 @@ using Xunit;
 namespace TrayTrigger.Tests;
 
 /// <summary>
-/// Smart Search's Show setting for a game's setting opens Edit Game on the tab that holds it, with that setting outlined.
+/// Smart Search's Show Setting for a game's setting opens Edit Game on the tab that holds it, with that setting outlined.
 /// DLSS Override, Run as administrator and Close the launcher once opened Edit Game with no setting named, so they landed
 /// on Identity &amp; Library; HDR named Display though it is on Performance; "edit ... artwork" landed on Identity.
 /// </summary>
@@ -91,7 +91,7 @@ public class AskGameSettingLandingTests
 
     /// <summary>
     /// The sections Edit Game was opened at by the first results for <paramref name="typed"/>: a result that opens it itself
-    /// (Edit Game, a game's Display settings), and a reply's Show setting, after the change for one that confirms first.
+    /// (Edit Game, a game's Display settings), and a reply's Show Setting, after the change for one that confirms first.
     /// </summary>
     private static System.Collections.Generic.List<string> EditsFrom(string typed)
     {

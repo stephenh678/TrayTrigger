@@ -71,7 +71,7 @@ public sealed class BackupService
 
     public static string DefaultFileName(DateTime now) => $"TrayTrigger backup {now:yyyy-MM-dd}.zip";
 
-    // ------------------------------------------------------------------ back up
+    // --- back up ---
 
     /// <summary>
     /// Writes a backup of what is on disk now to <paramref name="zipPath"/>, replacing any file there.
@@ -222,7 +222,7 @@ public sealed class BackupService
         }
     }
 
-    // ------------------------------------------------------------------ restore, part 1: before the restart
+    // --- restore, part 1: before the restart ---
 
     /// <summary>
     /// What a backup file holds, or <see cref="InvalidDataException"/> with a sentence for the user
@@ -390,7 +390,7 @@ public sealed class BackupService
             && DataFiles.Contains(name[DataPrefix.Length..], StringComparer.Ordinal);
     }
 
-    // ------------------------------------------------------------------ restore, part 2: the next start
+    // --- restore, part 2: the next start ---
 
     /// <summary>A restore is unpacked and waiting for this start to put it in place.</summary>
     public static bool HasPendingRestore(string baseDirectory) =>

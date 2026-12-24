@@ -83,7 +83,7 @@
         <!-- The single-game menu's two, for the whole selection: one box or one question, and one Undo. -->
         <MenuItem Header="Copy Settings From..." Command="{Binding BatchCopySettingsCommand}"
                   ToolTip="Copies one game's launch, performance, display, sound and script settings onto every selected game. You pick what to copy, and Undo puts it back."/>
-        <MenuItem Header="Reset to Defaults..." Command="{Binding BatchResetSettingsCommand}"
+        <MenuItem Header="Reset to Defaults" Command="{Binding BatchResetSettingsCommand}"
                   ToolTip="Puts the launch, performance, display, sound and script settings of every selected game back to how a new game starts. It asks first, and Undo puts them back."/>
         <MenuItem Header="Refresh Poster &amp; Game Info" Command="{Binding BatchRefreshMetadataCommand}"/>
         <Separator/>
@@ -115,12 +115,12 @@
                   ToolTip="Copies another game's launch, performance, display, sound and script settings onto this one. You pick what to copy, and Undo puts it back.">
             <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
         </MenuItem>
-        <MenuItem Header="Reset to Defaults..." Command="{Binding ResetSettingsCommand}"
+        <MenuItem Header="Reset to Defaults" Command="{Binding ResetSettingsCommand}"
                   ToolTip="Puts this game's launch, performance, display, sound and script settings back to how a new game starts. It asks first, and Undo puts them back.">
             <MenuItem.Icon><TextBlock Text="&#xE777;" Style="{StaticResource MenuGlyphIcon}"/></MenuItem.Icon>
         </MenuItem>
         <MenuItem Header="Create Shortcut..." Command="{Binding CreateShortcutCommand}"
-                  ToolTip="Makes a shortcut that plays this game through TrayTrigger, with its profile, so you can pin it or put it on a Stream Deck."/>
+                  ToolTip="Makes a shortcut that plays this game through TrayTrigger, with its profile, so you can pin it or put it on a Stream Deck"/>
         <!-- Now Playing: one flyout to the right, as the tray menu's Now Playing row has. Only
              shown while the game has a session; Suspend's wording follows the game's state. -->
         <MenuItem Header="Now Playing">
@@ -246,7 +246,7 @@
             <MenuItem Header="Steam App ID..." Command="{Binding EditSteamAppIdCommand}"/>
         </MenuItem>
         <MenuItem Header="Refresh Poster &amp; Game Info" Command="{Binding RefreshMetadataCommand}"/>
-        <MenuItem Header="PCGamingWiki" Command="{Binding OpenPcGamingWikiCommand}"/>
+        <MenuItem Header="Open the PCGamingWiki Page" Command="{Binding OpenPcGamingWikiCommand}"/>
 
         <!-- Steam-specific actions. One cascading item rather than three top-level ones and a
              separator, all four of which carried the same HasSteamOverlay visibility style. -->

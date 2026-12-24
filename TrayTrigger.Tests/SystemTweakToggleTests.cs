@@ -45,13 +45,13 @@ public class SystemTweakToggleTests
     public void BusyRow_SaysSoInItsLabel()
     {
         var row = Row();
-        string idle = row.ActionButtonText;
+        string idle = row.SwitchText;
 
         row.IsBusy = true;
-        Assert.Equal("Working...", row.ActionButtonText);
+        Assert.Equal("Working...", row.SwitchText);
 
         row.IsBusy = false;
-        Assert.Equal(idle, row.ActionButtonText);
+        Assert.Equal(idle, row.SwitchText);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class SystemTweakToggleTests
 
         row.IsBusy = true;
 
-        Assert.Contains(nameof(SystemTweakViewModel.ActionButtonText), changed);
+        Assert.Contains(nameof(SystemTweakViewModel.SwitchText), changed);
     }
 
     /// <summary>A row that genuinely cannot be toggled is still disabled - that part was never the bug.</summary>

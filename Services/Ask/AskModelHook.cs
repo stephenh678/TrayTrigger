@@ -31,6 +31,8 @@ internal sealed class AskModelHook : IDisposable
     /// <summary>The command model (mdbr-leaf-mt): it reads the phrasings and what is matched with them.</summary>
     private AskModel? _commands;
     private List<(string Phrase, float[] Vector)> _phrasings = [];
+    /// <summary>The wordings to compare with, as last read on the UI's thread (<see cref="Phrasings"/>); under <see cref="_publish"/>.</summary>
+    private List<string> _wordings = [];
     private List<(string Link, int Start, float[] Vector)> _help = [];
     /// <summary>
     /// Each game's name, genres, play modes and Steam description, read on this PC (the library is the user's own), and how
@@ -115,77 +117,135 @@ internal sealed class AskModelHook : IDisposable
             return;
         }
         if (Interlocked.Exchange(ref _loading, 1) == 1) return;
-        var phrasings = Phrasings(_host).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var wordings = Phrasings(_host).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        lock (_publish) _wordings = wordings;
         // The library is read here, on the caller's thread, as the UI may change it; the model reads it once it has loaded.
         var library = ReadLibrary();
         Task.Run(() =>
         {
-            var timer = System.Diagnostics.Stopwatch.StartNew();
-            try
+            // Again when the panel closed while it loaded, so the models were let go, and opened before that was done.
+            do { Load(library); }
+            while (_wanted && _model == null && !Failed && Interlocked.Exchange(ref _loading, 1) == 0);
+        });
+    }
+
+    /// <summary>
+    /// The settings' wordings again, on the UI's thread: System's tweaks are read after the panel first opens, so the
+    /// models would otherwise not know them until the next time it does.
+    /// </summary>
+    internal void RefreshPhrasings()
+    {
+        var wordings = Phrasings(_host).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        AskModel? commands;
+        lock (_publish)
+        {
+            _wordings = wordings;
+            commands = _commands;
+        }
+        // Still loading: the load reads them when it is done.
+        if (commands != null) Task.Run(() => ReadWordings(commands));
+    }
+
+    /// <summary>The numbers for the wordings as they are now, once more if they changed meanwhile.</summary>
+    private void ReadWordings(AskModel commands)
+    {
+        try
+        {
+            while (true)
             {
-                // Both models ship with TrayTrigger, and Smart Search runs only with both: either missing or broken turns it off.
-                string? folder = AskModel.FindVerified();
-                string? commandFolder = AskModel.FindVerified(AskModel.Commands);
-                if (folder == null || commandFolder == null)
-                {
-                    LoggingService.Warn("Ask", $"Smart Search's models aren't beside TrayTrigger.exe ({(folder == null ? AskModel.Main.Name : AskModel.Commands.Name)} missing or changed).");
-                    Failed = true;
-                    _status("Smart Search's models are missing from TrayTrigger's folder, so Smart Search was turned off. Reinstalling TrayTrigger puts them back.");
-                    return;
-                }
-                var model = AskModel.Load(folder);
-                AskModel commands;
-                try { commands = AskModel.LoadCommands(commandFolder); }
-                catch
-                {
-                    model.Dispose();
-                    throw;
-                }
-                float[] Phrasing(string text) => CommandVector(commands, text);
-                var vectors = new List<(string, float[])>(phrasings.Count);
-                foreach (string phrase in phrasings) vectors.Add((phrase, Phrasing(phrase)));
-                // The questions written ahead of time for each wording: compared as they are, answered as the wording.
-                foreach (var (phrase, questions) in AskQuestions.ByPhrase)
-                    foreach (string question in questions) vectors.Add((phrase, Phrasing(question)));
-                // Help's sections, before the model is in use, so nothing else calls it meanwhile. Kept on disk until Help or
-                // the model changes, and in memory while TrayTrigger runs. Without them, the model still matches commands.
-                var help = _help;
-                if (help.Count == 0)
-                {
-                    try { help = AskHelpVectors.Load(_localFolder, model, _host.Help); }
-                    catch (ObjectDisposedException) { } // let go meanwhile: the panel closed
-                    catch (Exception ex) { LoggingService.Swallowed("Ask", ex, "working out Help's sections with the matching model"); }
-                }
+                List<string> wordings;
+                lock (_publish) wordings = _wordings;
+                var vectors = WordingVectors(commands, wordings);
                 lock (_publish)
                 {
-                    // The panel closed while it loaded: the numbers are kept, the model isn't.
-                    _help = help;
+                    if (!ReferenceEquals(_commands, commands)) return;
                     _phrasings = vectors;
-                    if (!_wanted)
-                    {
-                        model.Dispose();
-                        commands.Dispose();
-                        return;
-                    }
-                    _model = model;
-                    _commands = commands;
+                    if (ReferenceEquals(wordings, _wordings)) break;
                 }
-                RefreshLibrary(library);
-                LastLoadMs = timer.ElapsedMilliseconds;
-                _status(string.Empty);
-                LoggingService.Info("Ask", $"Smart Search's models loaded in {LastLoadMs} ms: {vectors.Count} phrasings, {_help.Count} Help sections; ONNX Runtime from {OnnxRuntimeLoadedFrom()}.");
             }
-            catch (Exception ex)
+            _status(string.Empty);
+        }
+        catch (ObjectDisposedException) { } // let go meanwhile: the panel closed
+        catch (Exception ex) { LoggingService.Swallowed("Ask", ex, "reading the settings' names with the matching model"); }
+    }
+
+    private List<(string, float[])> WordingVectors(AskModel commands, List<string> wordings)
+    {
+        var vectors = new List<(string, float[])>(wordings.Count);
+        foreach (string wording in wordings) vectors.Add((wording, CommandVector(commands, wording)));
+        // The questions written ahead of time for each wording: compared as they are, answered as the wording.
+        foreach (var (phrase, questions) in AskQuestions.ByPhrase)
+            foreach (string question in questions) vectors.Add((phrase, CommandVector(commands, question)));
+        return vectors;
+    }
+
+    private void Load((List<(string Id, string Text)> Games, List<(string Id, string Text)> Activity)? library)
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            // Both models ship with TrayTrigger, and Smart Search runs only with both: either missing or broken turns it off.
+            string? folder = AskModel.FindVerified();
+            string? commandFolder = AskModel.FindVerified(AskModel.Commands);
+            if (folder == null || commandFolder == null)
             {
-                LoggingService.Error("Ask", $"Smart Search's models couldn't load (ONNX Runtime from {OnnxRuntimeLoadedFrom()}): {ex.Message}", ex);
+                LoggingService.Warn("Ask", $"Smart Search's models aren't beside TrayTrigger.exe ({(folder == null ? AskModel.Main.Name : AskModel.Commands.Name)} missing or changed).");
                 Failed = true;
-                _status("Smart Search's models couldn't load, so Smart Search was turned off. The log has the details.");
+                _status("Smart Search's models are missing from TrayTrigger's folder, so Smart Search was turned off. Reinstalling TrayTrigger puts them back.");
+                return;
             }
-            finally
+            var model = AskModel.Load(folder);
+            AskModel commands;
+            try { commands = AskModel.LoadCommands(commandFolder); }
+            catch
             {
-                Interlocked.Exchange(ref _loading, 0);
+                model.Dispose();
+                throw;
             }
-        });
+            List<string> wordings;
+            lock (_publish) wordings = _wordings;
+            var vectors = WordingVectors(commands, wordings);
+            // Help's sections, before the model is in use, so nothing else calls it meanwhile. Kept on disk until Help or
+            // the model changes, and in memory while TrayTrigger runs. Without them, the model still matches commands.
+            var help = _help;
+            if (help.Count == 0)
+            {
+                try { help = AskHelpVectors.Load(_localFolder, model, _host.Help); }
+                catch (ObjectDisposedException) { } // let go meanwhile: the panel closed
+                catch (Exception ex) { LoggingService.Swallowed("Ask", ex, "working out Help's sections with the matching model"); }
+            }
+            bool changed;
+            lock (_publish)
+            {
+                // The panel closed while it loaded: the numbers are kept, the model isn't.
+                _help = help;
+                _phrasings = vectors;
+                if (!_wanted)
+                {
+                    model.Dispose();
+                    commands.Dispose();
+                    return;
+                }
+                _model = model;
+                _commands = commands;
+                changed = !ReferenceEquals(wordings, _wordings);
+            }
+            if (changed) ReadWordings(commands);
+            RefreshLibrary(library);
+            LastLoadMs = timer.ElapsedMilliseconds;
+            _status(string.Empty);
+            LoggingService.Info("Ask", $"Smart Search's models loaded in {LastLoadMs} ms: {vectors.Count} phrasings, {_help.Count} Help sections; ONNX Runtime from {OnnxRuntimeLoadedFrom()}.");
+        }
+        catch (Exception ex)
+        {
+            LoggingService.Error("Ask", $"Smart Search's models couldn't load (ONNX Runtime from {OnnxRuntimeLoadedFrom()}): {ex.Message}", ex);
+            Failed = true;
+            _status("Smart Search's models couldn't load, so Smart Search was turned off. The log has the details.");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _loading, 0);
+        }
     }
 
     /// <summary>

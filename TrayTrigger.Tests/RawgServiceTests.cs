@@ -162,7 +162,7 @@ public class RawgServiceTests
         Assert.Equal("Halo Infinite", hits[0].Name);
         Assert.Equal("2021", hits[0].Year);
         Assert.Equal("PC, Xbox Series S/X", hits[0].Platforms);
-        Assert.Equal("2021  \u2022  PC, Xbox Series S/X", hits[0].Subtitle);
+        Assert.Equal("2021 · PC, Xbox Series S/X", hits[0].Subtitle);
         Assert.Equal(string.Empty, hits[1].Year);
         Assert.Equal(string.Empty, hits[1].Subtitle);
     }

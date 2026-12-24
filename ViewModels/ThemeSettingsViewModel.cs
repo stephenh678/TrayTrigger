@@ -240,7 +240,7 @@ public sealed class ThemeSettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(FontCanBeSet));
     }
 
-    // ---- Your own theme ---------------------------------------------------------------------------------
+    // --- Your own theme ---
 
     private void Edit()
     {

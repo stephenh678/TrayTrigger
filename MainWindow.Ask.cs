@@ -256,7 +256,7 @@ public partial class MainWindow
     /// <summary>The newest wordings kept in <see cref="AskMissesFile"/>.</summary>
     private const int AskMissesKept = 500;
 
-    // ---- the models ----
+    // --- the models ---
 
     private AskModelHook? _askModel;
 
@@ -532,8 +532,10 @@ public partial class MainWindow
                 Entry = card.Game,
                 Card = card,
                 Command = name => card.GetType().GetProperty(name)?.GetValue(card) as ICommand,
-                IsRunning = card.IsPlaying,
-                IsSuspended = card.IsSuspended,
+                // Read each time: a game started or suspended since the list was taken says so.
+                RunningNow = () => card.IsPlaying,
+                SuspendedNow = () => card.IsSuspended,
+                Settled = () => Outcome(card),
                 IsInstalled = !card.IsNotInstalled,
             }).ToList();
             _tools = _vm.IsToolsEnabled
@@ -611,6 +613,36 @@ public partial class MainWindow
         {
             window.RememberAskSubject(tool);
             Later(() => _vm.Tools.Launch((ToolCardViewModel)tool.Card!));
+        }
+
+        /// <summary>What the command just pressed on a running game comes to; null when none was pressed.</summary>
+        private static System.Threading.Tasks.Task<AskOutcome>? Outcome(GameCardViewModel card)
+        {
+            if (card.SessionCommandSettled is not { } settled) return null;
+            card.SessionCommandSettled = null;
+            return Read();
+
+            async System.Threading.Tasks.Task<AskOutcome> Read()
+            {
+                var (done, message) = await settled;
+                return new AskOutcome(done, message);
+            }
+        }
+
+        // Smart Search's card has asked already, so neither goes through the Library's own dialog, which would ask again.
+        public bool ForceClose(AskGame game)
+        {
+            var card = CardOf(game);
+            if (!card.IsPlaying) return false;
+            _vm.Library.ForceCloseConfirmed(card);
+            return true;
+        }
+
+        public bool RemoveGame(AskGame game)
+        {
+            if (!_vm.Library.RemoveConfirmed(CardOf(game))) return false;
+            _games = _games.Where(g => g.Card != game.Card).ToList();
+            return true;
         }
 
         public void SaveGame(AskGame game)
@@ -695,11 +727,13 @@ internal static class AskPageReader
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         ReadPage(window.SettingsPage.CardsPanel, "Settings", () => vm.CurrentSection = NavSection.Settings, list, ids);
         ReadPage(window.SystemPage.CardsPanel, "System", () => vm.CurrentSection = NavSection.System, list, ids);
-        // About's cards too: What's New, Check for Updates, Feedback's buttons and This Install's links.
+        // About's cards too: What's New, Check for Updates and Feedback's buttons.
         ReadPage(window.AboutPage.CardsPanel, "About", () => vm.CurrentSection = NavSection.About, list, ids);
         // The page bars with something to do or set: Add Game, Add Tool, and Activity & History's history and bell.
         ReadBar(window.LibraryPage.AddGameBar, "Library", "Add Game", () => vm.CurrentSection = NavSection.Library, list, ids);
         ReadBar(window.LibraryPage.LibrarySortBar, "Library", "Sort", () => vm.CurrentSection = NavSection.Library, list, ids);
+        ReadBar(window.SystemPage.SpecsHeaderBar, "System", "Hardware Specs",
+            () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = SystemSubSection.HardwareSpecs; }, list, ids);
         ReadBar(window.SystemPage.TweaksHeaderBar, "System", "Performance Tweaks",
             () => { vm.CurrentSection = NavSection.System; vm.SystemVM.CurrentSubSection = SystemSubSection.PerformanceTweaks; }, list, ids);
         ReadBar(window.ActivityPage.HistoryBar, "Activity & History", "History and the bell", () => vm.CurrentSection = NavSection.Activity, list, ids);
@@ -730,6 +764,7 @@ internal static class AskPageReader
                 list.Add(new AskControl
                 {
                     Id = id, Label = toggle.Name, Card = rowCards.GetValueOrDefault(toggle, card), Page = "System", Kind = AskControlKind.Toggle,
+                    Inverted = AskCatalogue.NamedInReverse(toggle.Name),
                     IsOn = () => toggle.IsEnabled, SetOn = v => toggle.IsEnabled = v, Note = toggle.ShortDescription, HelpTopic = toggle.HelpTopicId,
                     // As a tweak's row: its tab, then the switch scrolled to and outlined, as Search everything shows it.
                     Show = () =>
@@ -768,7 +803,7 @@ internal static class AskPageReader
             list.Add(new AskControl
             {
                 Id = id, Label = tweak.Name, Card = rowCards.GetValueOrDefault(tweak, CategoryLabel(tweak.Category)), Page = "System", Kind = AskControlKind.Toggle,
-                Inverted = tweak.Name.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase),
+                Inverted = AskCatalogue.NamedInReverse(tweak.Name),
                 IsOn = () => tweak.SwitchOn, SetOn = v => tweak.SwitchOn = v, SetOnAsync = tweak.SetSwitchAsync, Tier = AskTier.Confirm, Note = note.Trim(),
                 Show = show, Enabled = () => tweak.CanExecuteToggle, HelpTopic = tweak.HelpTopicId,
             });
@@ -891,7 +926,7 @@ internal static class AskPageReader
         return new AskControl
         {
             Id = $"{page}|{card}|{label}", Label = label, Card = card, Page = page, Kind = AskControlKind.Toggle,
-            Inverted = label.StartsWith("Disable ", StringComparison.OrdinalIgnoreCase) || label.StartsWith("Don't ", StringComparison.OrdinalIgnoreCase),
+            Inverted = AskCatalogue.NamedInReverse(label),
             IsOn = () => box.IsChecked == true,
             SetOn = on =>
             {
@@ -912,6 +947,8 @@ internal static class AskPageReader
         return new AskControl
         {
             Id = $"{page}|{card}|{label}", Label = label, Card = card, Page = page, Kind = AskControlKind.Choice, Options = options,
+            // The Library's own order is the one "sort games" means, not the Tools page's "With Games First".
+            Aliases = page == "Library" && card == "Sort" ? ["sort games"] : [],
             Current = () => combo.SelectedItem is { } item ? ItemText(combo, item) : null,
             Choose = text =>
             {

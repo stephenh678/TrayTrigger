@@ -13,7 +13,7 @@ public class CardHeaderTests
         // A title set by Text= is a card's header; the About page's own name (Runs, no Text=) is the page's banner, not a card.
         var title = new Regex(@"<TextBlock\b[^>]*Style=""\{StaticResource CardHeaderTitle\}""[^>]*\bText=""([^""]*)""[^>]*/>\s*(<TextBlock\b[^>]*Style=""\{StaticResource CardHeaderDescription\}"")?");
         // Hardware Specs' cards are the one exception: what's in them (a GPU's name, a drive's free space) says what they are.
-        var specCards = new[] { "Graphics", "Displays", "Processor", "Memory", "Storage", "Network", "Windows &amp; Power" };
+        var specCards = new[] { "Graphics", "Processor", "Motherboard", "Memory", "Displays", "Storage", "Network", "Windows &amp; Power" };
         var found = new List<string>();
         foreach (string file in Sources("*.xaml"))
             foreach (Match m in title.Matches(Read(file)))
@@ -83,7 +83,7 @@ public class CardHeaderTests
         var spans = header.Matches(text).Select(m => (m.Index, End: m.Index + m.Length)).ToList();
         var title = new Regex(@"CardHeaderTitle\}"" Text=""([^""]+)""");
         var found = new List<string>();
-        // Kept beside what they explain, by the owner's choice: each tweak and profile row's own "Learn more" (its HelpTopicId),
+        // Kept beside what they explain: each tweak and profile row's own "Learn more" (its HelpTopicId),
         // and About CPU Cores under the core layout it explains, shown only for a hybrid or 3D V-Cache processor.
         bool BesideItsSetting(int at) => Regex.IsMatch(text.Substring(at, Math.Min(200, text.Length - at)), @"\{Binding HelpTopicId\}|profiles/cpu_affinity");
         foreach (Match m in new Regex(@"InlineHelpLink|HelpCommands\.ShowTopic").Matches(text))

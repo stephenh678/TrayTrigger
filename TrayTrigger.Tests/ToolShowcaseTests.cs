@@ -119,8 +119,8 @@ public class ToolShowcaseTests : IDisposable
         var neverCard = tools.Tools.Single(t => t.Name == "Never");
         var todayCard = tools.Tools.Single(t => t.Name == "Today");
 
-        Assert.StartsWith("Not opened from TrayTrigger yet", ToolShowcaseViewModel.FactsFor(neverCard, fullScreen: true, now));
-        Assert.StartsWith("Last opened today, ", ToolShowcaseViewModel.FactsFor(todayCard, fullScreen: true, now));
+        Assert.StartsWith("Not used from TrayTrigger yet", ToolShowcaseViewModel.FactsFor(neverCard, fullScreen: true, now));
+        Assert.StartsWith("Last used today, ", ToolShowcaseViewModel.FactsFor(todayCard, fullScreen: true, now));
         Assert.DoesNotContain("Hotkey", ToolShowcaseViewModel.FactsFor(todayCard, fullScreen: true, now));
         Assert.Contains("Hotkey ", ToolShowcaseViewModel.FactsFor(todayCard, fullScreen: false, now));
     }
@@ -139,7 +139,7 @@ public class ToolShowcaseTests : IDisposable
 
         Assert.True(used);
         Assert.Contains(nameof(ToolShowcaseViewModel.FactsLine), changed);
-        Assert.StartsWith("Last opened today", showcase.FactsLine);
+        Assert.StartsWith("Last used today", showcase.FactsLine);
     }
 
     [Fact]

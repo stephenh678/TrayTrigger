@@ -682,7 +682,7 @@ public class UpdateService
 
         try
         {
-            Process.Start(psi);
+            Process.Start(psi)?.Dispose();
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
         {

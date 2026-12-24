@@ -8,7 +8,7 @@ Registers the game's exe with Windows as "High performance" under Graphics setti
 
 ## Why it helps
 
-- On laptops and some desktops with both an integrated and a discrete GPU, Windows or the driver can send an unrecognised game to the integrated one. The result is very low frame rates with no obvious cause.
+- On laptops and some desktops with both an integrated and a discrete GPU, Windows or the driver can send an unrecognized game to the integrated one. The result is very low frame rates with no obvious cause.
 - This writes the exact per-exe preference that the Windows Settings page writes, so the discrete GPU is chosen without you having to add the game by hand.
 
 ## Trade-offs

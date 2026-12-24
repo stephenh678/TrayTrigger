@@ -150,7 +150,7 @@ public partial class App
 
         if (sessions.Count == 0)
         {
-            // The window hotkey lives here once the status bar stops mentioning it (UX-14e).
+            // The window hotkey lives here once the status bar stops mentioning it.
             text = string.IsNullOrWhiteSpace(windowHotkey)
                 ? DefaultTrayToolTip
                 : $"{DefaultTrayToolTip}\n{windowHotkey} shows or hides the window";
@@ -206,7 +206,7 @@ public partial class App
         Dispatcher.Invoke(() =>
         {
             // Replacing the menu while it is open closes it, and would throw away a search in
-            // progress (UX-16). Build the new one once this one closes instead.
+            // progress. Build the new one once this one closes instead.
             if (_trayIcon.ContextMenu is { IsOpen: true })
             {
                 _trayMenuRebuildPending = true;
@@ -520,7 +520,7 @@ public partial class App
             footer.Children.Add(exitItem);
             menu.Footer = footer;
 
-            // The optional search row at the very top (UX-16); with the setting off the menu is
+            // The optional search row at the very top; with the setting off the menu is
             // exactly as before. Nothing to search in an empty library.
             // The search covers tools as well as games, so a library of tools alone gets the box too.
             bool toolsInTray = _mainViewModel.Settings.EnableTools && _mainViewModel.Settings.ShowToolsInTray;
@@ -650,7 +650,7 @@ public partial class App
         return item;
     }
 
-    // ------------------------------------------------------------------ tray menu helpers
+    // --- tray menu helpers ---
 
     /// <summary>
     /// Every game and tool icon in the menu as the same thing: a rounded square of one size. Icons
@@ -774,7 +774,7 @@ public partial class App
         }
     }
 
-    // ------------------------------------------------------------------ "always show in tray"
+    // --- "always show in tray" ---
 
     private static readonly int[] TrayPromotionRetryDelaysMs = [1000, 2000, 4000, 8000];
 

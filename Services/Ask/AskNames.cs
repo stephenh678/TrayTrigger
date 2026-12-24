@@ -8,6 +8,10 @@ namespace TrayTrigger.Services.Ask;
 internal sealed record AskNamed(string Id, string Name, DateTime? LastUsed = null)
 {
     internal string[] Words { get; } = AskText.NameWords(Name);
+    /// <summary>The name has an apostrophe, which people leave out: "no mans sky", "baldurs gate 3".</summary>
+    internal bool Marked { get; } = Name.AsSpan().IndexOfAny('\'', '’', '‘') >= 0;
+    /// <summary>The words as typed without the name's apostrophes; <see cref="Words"/> has "no man sky" for No Man's Sky.</summary>
+    internal string[] Unmarked { get; } = AskText.NameWords(Name.Replace("'", "").Replace("’", "").Replace("‘", ""));
     /// <summary>The words before a colon or " - " ("doom" for "DOOM: The Dark Ages"), or empty when the name has none.</summary>
     internal string[] Lead { get; } = LeadOf(Name);
 
@@ -43,7 +47,8 @@ internal static class AskNames
         if (words.Length == 0) return found;
         foreach (var item in items)
         {
-            var m = Score(words, item, partial);
+            var m = Score(words, item, item.Words, partial);
+            if (item.Marked && Score(words, item, item.Unmarked, partial) is { } plain && plain.Score > (m?.Score ?? 0)) m = plain;
             if (m != null) found.Add(m);
         }
         return found.OrderByDescending(m => m.Score)
@@ -60,9 +65,8 @@ internal static class AskNames
         return ranked.TakeWhile(m => top - m.Score <= TieWindow).ToList();
     }
 
-    private static AskNameMatch? Score(string[] words, AskNamed item, bool partial)
+    private static AskNameMatch? Score(string[] words, AskNamed item, string[] name, bool partial)
     {
-        var name = item.Words;
         if (name.Length == 0) return null;
         // "tt" is read as TrayTrigger; in a name that has it ("TT Isle of Man") it is the name's own word.
         if (words.Contains("traytrigger") && name.Contains("tt") && !name.Contains("traytrigger"))
@@ -83,7 +87,8 @@ internal static class AskNames
                     return new(item, Initials - 0.04, "series initials");
         if (words.All(w => name.Any(n => n == w || (partial && w == words[^1] && n.StartsWith(w, StringComparison.Ordinal)))))
             return new(item, AllWords - 0.01 * (name.Length - words.Length), "words");
-        if (words.All(w => name.Any(n => n == w || (w.Length >= 5 && n.Length >= 5 && AskText.Distance(w, n, 1) <= 1))))
+        // A slip is rarely in the first letter: "portal" is a game the Library lacks, not Mortal Shell.
+        if (words.All(w => name.Any(n => n == w || (w.Length >= 5 && n.Length >= 5 && w[0] == n[0] && AskText.Distance(w, n, 1) <= 1))))
             return new(item, Typo, "typo");
         return null;
     }

@@ -19,7 +19,7 @@ namespace TrayTrigger.ViewModels;
 /// <summary>Automatic backups, the art-source keys, and the poster refresh.</summary>
 public partial class SettingsViewModel
 {
-    // ------------------------------------------------------------------ Automatic backups
+    // --- Automatic backups ---
 
     public ObservableCollection<string> AutoBackupEveryOptions { get; } = new() { "Every week", "Every 2 weeks", "Every month" };
     public IReadOnlyList<int> AutoBackupKeepOptions => AutoBackupService.KeepChoices;

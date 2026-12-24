@@ -128,7 +128,7 @@ public sealed class WhilePlaying
     private static string EfficiencyNote(bool? took) =>
         took == false ? "Windows refused efficiency mode for TrayTrigger" : "TrayTrigger runs in efficiency mode";
 
-    // ---- Efficiency mode for TrayTrigger's own process ----
+    // --- Efficiency mode for TrayTrigger's own process ---
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PowerThrottlingState

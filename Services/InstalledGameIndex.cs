@@ -134,7 +134,7 @@ public sealed class InstalledGameIndex
         return index;
     }
 
-    // ------------------------------------------------------------------ the question
+    // --- the question ---
 
     /// <summary>What this index can say about one library entry.</summary>
     public GameAvailability AvailabilityOf(GameEntry game)
@@ -211,7 +211,7 @@ public sealed class InstalledGameIndex
         }
     }
 
-    // ------------------------------------------------------------------ capture, per launcher
+    // --- capture, per launcher ---
 
     /// <summary>
     /// Steam's installed set is its app manifests, read by the scanner that owns that knowledge.

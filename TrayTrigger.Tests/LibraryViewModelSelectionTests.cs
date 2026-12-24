@@ -117,7 +117,7 @@ public class LibraryViewModelSelectionTests : IDisposable
     });
 
     /// <summary>
-    /// The selection bar (UX-06) acts on exactly the selection. A search that narrows the view
+    /// The selection bar acts on exactly the selection. A search that narrows the view
     /// clears it, so a game that scrolled out of the filter can never be changed unseen; a new
     /// selection made under the search is all the batch action touches.
     /// </summary>

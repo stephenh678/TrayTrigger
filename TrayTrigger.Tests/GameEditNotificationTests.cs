@@ -162,8 +162,6 @@ public sealed class GameEditNotificationTests : IDisposable
         (nameof(GameEditViewModel.EnterAppIdCommand), null, null),
         (nameof(GameEditViewModel.RemoveMatchCommand), null, null),
         (nameof(GameEditViewModel.ToggleProfileSummaryCommand), null, null),
-        (nameof(GameEditViewModel.ResetIconCommand), null, null),
-        (nameof(GameEditViewModel.ResetCoverCommand), null, null),
         (nameof(GameEditViewModel.UseAutomaticHeroCommand), null, null),
         (nameof(GameEditViewModel.UseAutomaticPosterCommand), null, null),
         (nameof(GameEditViewModel.UseAutomaticIconCommand), null, null),

@@ -155,7 +155,7 @@ public partial class IconExtractorService
     /// <summary>
     /// Saves a raster source as the cached icon, downscaling it first if either dimension
     /// exceeds 256px so an oversized artwork file (e.g. a Steam hero image) never becomes a
-    /// multi-megabyte "icon" on disk. See M-23.
+    /// multi-megabyte "icon" on disk.
     /// </summary>
     private static void SaveDownscaled(Image img, string outputPath)
     {

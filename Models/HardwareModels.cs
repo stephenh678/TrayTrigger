@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace TrayTrigger.Models;
@@ -10,13 +11,9 @@ public class CpuHardwareInfo
     public string ModelName { get; set; } = "Unknown CPU";
     public int PhysicalCores { get; set; }
     public int LogicalProcessors { get; set; }
-    public double MaxClockSpeedGhz { get; set; }
-    public double CurrentClockSpeedGhz { get; set; }
+    /// <summary>The speed Windows lists the processor at: its base speed, not its boost.</summary>
+    public double BaseSpeedGhz { get; set; }
     public int CurrentUsagePercent { get; set; }
-    public string ClockSpeedDisplay =>
-        CurrentClockSpeedGhz > 0
-            ? $"{CurrentClockSpeedGhz:0.00} GHz Current, {MaxClockSpeedGhz:0.00} GHz Max"
-            : $"{MaxClockSpeedGhz:0.00} GHz Max Clock";
 }
 
 public enum GpuVendor { Other, Nvidia, Amd, Intel }
@@ -131,7 +128,14 @@ public class RamHardwareInfo
     public int UsagePercent { get; set; }
     public int SpeedMhz { get; set; }
     public int RatedSpeedMhz { get; set; }
-    public bool IsXmpActive { get; set; }
+    /// <summary>The memory fitted (32), where Windows can use a little less (31.7); 0 when the firmware doesn't say.</summary>
+    public double InstalledGigabytes { get; set; }
+    /// <summary>"DDR5"; empty when unknown.</summary>
+    public string MemoryType { get; set; } = "";
+    /// <summary>Each stick's size, in GB.</summary>
+    public List<double> ModuleGigabytes { get; set; } = new();
+    /// <summary>The sticks' maker and part number, each kind once: what to buy to match them.</summary>
+    public List<string> PartNumbers { get; set; } = new();
     /// <summary>Memory modules Windows lists, and the slots the board has for them (0 when it could not be read).</summary>
     public int InstalledModules { get; set; }
     public int MemorySlots { get; set; }
@@ -141,18 +145,24 @@ public class RamHardwareInfo
     public bool IsSingleChannel => ModulesAreSocketed && InstalledModules == 1 && MemorySlots >= 2;
     /// <summary>More than one stick fitted. Which slots they are in decides whether they pair up, which Windows does not report.</summary>
     public bool HasSeveralModules => ModulesAreSocketed && InstalledModules >= 2;
-    public string SpeedDisplay
+    /// <summary>
+    /// Running as fast as it is rated. That isn't proof XMP or EXPO is on: plain DDR5-4800 runs at its rated speed
+    /// without either, so nothing claims it.
+    /// </summary>
+    public bool IsAtRatedSpeed => SpeedMhz > 0 && RatedSpeedMhz > 0 && SpeedMhz >= RatedSpeedMhz;
+    public bool IsBelowRatedSpeed => SpeedMhz > 0 && RatedSpeedMhz > SpeedMhz;
+
+    /// <summary>"2 × 16 GB, 2 of 4 slots used"; empty for memory soldered to the board. The slots are left out when the
+    /// firmware's count can't be right (fewer than the sticks).</summary>
+    public string SticksDisplay
     {
         get
         {
-            if (SpeedMhz <= 0) return "";
-            string profileNote = RatedSpeedMhz > SpeedMhz
-                ? $" (XMP/EXPO Inactive - Rated {RatedSpeedMhz} MHz)"
-                : (IsXmpActive ? " (XMP/EXPO Active)" : "");
-            return $"{SpeedMhz} MHz{profileNote}";
+            if (!ModulesAreSocketed || ModuleGigabytes.Count == 0) return "";
+            string sticks = string.Join(" + ", ModuleGigabytes.GroupBy(g => g).OrderByDescending(g => g.Key).Select(g => $"{g.Count()} × {g.Key:0.#} GB"));
+            return MemorySlots >= InstalledModules ? $"{sticks}, {InstalledModules} of {MemorySlots} slots used" : sticks;
         }
     }
-    public bool HasSpeedInfo => SpeedMhz > 0;
 }
 
 public class DisplayHardwareInfo
@@ -184,22 +194,14 @@ public class DisplayHardwareInfo
 
     /// <summary>The passed check, shown with a tick: at the fastest rate this screen offers at its resolution.</summary>
     public bool IsAtFastestRefresh => RefreshRateHz > 1 && MaxRefreshRateHz > 1 && !IsBelowMaxRefresh;
-    public string FastestRefreshNote => IsAtFastestRefresh ? $"{RefreshRateHz} Hz, its fastest at this resolution" : "";
 
     public string RefreshWarning => IsBelowMaxRefresh
         ? $"Set to {RefreshRateHz} Hz, but this screen offers up to {MaxRefreshRateHz} Hz at {Width} × {Height}. Change it in Windows Settings > Display > Advanced display."
         : "";
 
-    /// <summary>"HDR on" / "HDR off", or empty for a screen with no HDR mode.</summary>
-    public string HdrDisplay => !HdrSupported ? "" : HdrEnabled ? "HDR on" : "HDR off";
-    public bool HasHdr => HdrSupported;
-
-    /// <summary>"3440 × 1440 · 120 Hz (max 240 Hz)": the rate it runs at and the fastest it offers,
-    /// always both, so a screen below its best shows at a glance.</summary>
-    public string ModeDisplay =>
-        RefreshRateHz <= 1 ? $"{Width} × {Height}"
-        : MaxRefreshRateHz > 1 ? $"{Width} × {Height} · {RefreshRateHz} Hz (max {MaxRefreshRateHz} Hz)"
-        : $"{Width} × {Height} · {RefreshRateHz} Hz";
+    private IReadOnlyList<SpecRow>? _rows;
+    /// <summary>What the Displays card says about it.</summary>
+    public IReadOnlyList<SpecRow> Rows => _rows ??= HardwareSpecRows.Display(this);
 }
 
 public class DriveStorageInfo
@@ -207,12 +209,16 @@ public class DriveStorageInfo
     public string DriveLetter { get; set; } = "";
     public string VolumeLabel { get; set; } = "";
     public string MediaTypeDisplay { get; set; } = "";
+    /// <summary>The drive's own name ("WD_BLACK SN850X 2000GB"); empty for a USB drive or one Windows doesn't match to a letter.</summary>
+    public string ModelName { get; set; } = "";
+    /// <summary>Windows' own verdict on the drive is bad, as Gaming Check's Drive health reads it.</summary>
+    public bool IsFailing { get; set; }
     public double TotalGigabytes { get; set; }
     public double FreeGigabytes { get; set; }
     public double UsedGigabytes => Math.Max(0, TotalGigabytes - FreeGigabytes);
     public int UsagePercent => TotalGigabytes > 0 ? (int)Math.Round((UsedGigabytes / TotalGigabytes) * 100) : 0;
     /// <summary>
-    /// Under 20 GB free, or under 10 % free with less than 100 GB: the drive's bar turns the warning colour (UX-14d), and
+    /// Under 20 GB free, or under 10 % free with less than 100 GB: the drive's bar turns the warning colour, and
     /// Gaming Check and Game Details say so. 190 GB free on a 2 TB drive is room enough.
     /// </summary>
     public bool IsNearlyFull => TotalGigabytes > 0
@@ -243,6 +249,14 @@ public class OsEnvironmentInfo
     public string MotherboardManufacturer { get; set; } = "";
     public string MotherboardModel { get; set; } = "";
     public string BiosVersion { get; set; } = "";
+    public DateTime? BiosDate { get; set; }
+    /// <summary>A laptop's or prebuilt's name; empty for a PC someone built (<see cref="HardwareSpecRows.PcModelOf"/>).</summary>
+    public string PcModel { get; set; } = "";
+    /// <summary>Null when Windows can't say: a PC that starts in legacy BIOS mode has no Secure Boot.</summary>
+    public bool? SecureBootOn { get; set; }
+    public bool? Tpm2Present { get; set; }
+    /// <summary>"DirectX 12 Ultimate": the newest the graphics card runs.</summary>
+    public string DirectXLabel { get; set; } = "";
     public DateTime? LastBootTime { get; set; }
     /// <summary>"Windows 11 Pro 24H2 (Build 26100)". DisplayVersion doesn't exist before Windows 10
     /// 20H2 and both values are empty when the CurrentVersion key can't be read, so each part is
@@ -257,15 +271,25 @@ public class OsEnvironmentInfo
             return title;
         }
     }
-    public string MotherboardDisplay
+    /// <summary>"ASUS ROG STRIX Z690-F GAMING WIFI".</summary>
+    public string MotherboardName
     {
         get
         {
-            string board = $"{MotherboardManufacturer} {MotherboardModel}".Trim();
-            if (string.IsNullOrWhiteSpace(board)) return "";
-            return string.IsNullOrWhiteSpace(BiosVersion) ? board : $"{board} (BIOS {BiosVersion})";
+            string maker = HardwareSpecRows.RealName(MotherboardManufacturer), model = HardwareSpecRows.RealName(MotherboardModel);
+            return model.StartsWith(maker, StringComparison.OrdinalIgnoreCase) ? model : $"{maker} {model}".Trim();
         }
     }
+    /// <summary>"4301 (Apr 29, 2025)".</summary>
+    public string BiosDisplay
+    {
+        get
+        {
+            string version = HardwareSpecRows.RealName(BiosVersion);
+            return BiosDate is not DateTime date ? version : version.Length > 0 ? $"{version} ({date:MMM d, yyyy})" : $"{date:MMM d, yyyy}";
+        }
+    }
+    /// <summary>"2d 2h (since Dec 20, 2:47 PM)".</summary>
     public string UptimeDisplay
     {
         get
@@ -273,14 +297,12 @@ public class OsEnvironmentInfo
             if (LastBootTime == null) return "";
             var uptime = DateTime.Now - LastBootTime.Value;
             if (uptime.TotalDays >= 1)
-                return $"Up {(int)uptime.TotalDays}d {uptime.Hours}h (since {LastBootTime.Value:MMM d, h:mm tt})";
+                return $"{(int)uptime.TotalDays}d {uptime.Hours}h (since {LastBootTime.Value:MMM d, h:mm tt})";
             if (uptime.TotalHours >= 1)
-                return $"Up {(int)uptime.TotalHours}h {uptime.Minutes}m (since {LastBootTime.Value:h:mm tt})";
-            return $"Up {uptime.Minutes}m (since {LastBootTime.Value:h:mm tt})";
+                return $"{(int)uptime.TotalHours}h {uptime.Minutes}m (since {LastBootTime.Value:h:mm tt})";
+            return $"{uptime.Minutes}m (since {LastBootTime.Value:h:mm tt})";
         }
     }
-    public bool HasMotherboardInfo => !string.IsNullOrWhiteSpace(MotherboardDisplay);
-    public bool HasUptimeInfo => LastBootTime != null;
 }
 
 public class PowerBatteryInfo
@@ -297,6 +319,8 @@ public class NetworkTelemetryInfo
 {
     public string AdapterName { get; set; } = "Ethernet";
     public string ConnectionType { get; set; } = "Wired";
+    /// <summary>The speed the adapter is connected at, not the internet's: a gigabit port stuck at 100 Mbps shows here. 0 when unknown.</summary>
+    public long LinkBitsPerSecond { get; set; }
     /// <summary>Round trip to 8.8.8.8 in milliseconds, or -1 when the ping failed or timed out.
     /// The report is measured before it reaches the view, so there is no "not yet measured" state.</summary>
     public int PingMs { get; set; } = -1;

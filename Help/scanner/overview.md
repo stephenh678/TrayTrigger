@@ -31,7 +31,7 @@ Games installed from the Xbox app or PC Game Pass are found from Windows' Gaming
 
 ## Scan Locations
 
-- Add any folder yourself with "+ Add a Scan Location" - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
+- Add any folder yourself with "Add a Scan Location..." - a folder like "D:\Games" that holds many game subfolders. Every scan location is treated as a library root: each of its immediate subfolders is checked for its own game, not just the folder itself. A subfolder that only holds a library folder of its own, such as "D:\Games\SomeStore\Games", is looked inside, so each game there is found separately.
 - Uncheck a location to skip it on the next scan without removing it, or click Remove to drop it entirely. A toast at the bottom offers Undo for ten seconds (the time stops while the pointer is over the toast or it has keyboard focus).
 
 ## Running a scan
@@ -39,7 +39,7 @@ Games installed from the Xbox app or PC Game Pass are found from Windows' Gaming
 - Click "Scan for Games" (on the Library page, in the menu beside Add Game; or in Settings > Launchers) for a single-click scan: it runs immediately, with no extra prompts.
 - If it finds one or more new games, the New Games Found picker opens so you can choose which to add - even a single result goes through that picker, since a scan can just as easily turn up several at once.
 - If nothing new turns up, or no integrations or scan locations are configured, you just get a status message - no dialog.
-- Turn on "Automatically scan on startup" to run this quietly every time TrayTrigger opens. It stays quiet unless it actually finds something new.
+- Turn on "Automatically scan on startup" to run this quietly every time TrayTrigger opens. It stays quiet unless it finds something new.
 
 ## Games that are no longer installed
 
@@ -56,7 +56,7 @@ A game is only tagged when its launcher was read in full and doesn't list it. If
 
 Put a game back - reinstall it, or plug the drive in again - and the tag clears on the next scan, or the next time TrayTrigger starts. TrayTrigger doesn't watch for drives being plugged in, so until one of those happens the card still looks tagged.
 
-You don't have to wait for either. Pressing Play on a tagged game asks its launcher (or looks for the file) once more before it refuses, so a game that is back simply starts, and the tag clears as it does.
+You don't have to wait for either. Pressing Play on a tagged game asks its launcher (or looks for the file) once more before it refuses, so a game that is back starts, and the tag clears as it does.
 
 ## Ignoring a false positive
 
@@ -66,7 +66,7 @@ Folder scanning uses heuristics, so it can occasionally offer something that isn
 
 ## Ignoring a whole folder
 
-A scan location often holds folders that aren't games: Utilities, Mods, an emulator's bios folder, a benchmark. Ignoring their exes one at a time means one entry per file, redone whenever a tool renames itself. "+ Ignore a Folder" under Ignored Games keeps the scanner out of that folder and everything under it, whatever it contains later. It applies to Scan for Games, Add Folder, and a folder dropped on the window. A scan location itself can't be ignored; untick or remove it instead.
+A scan location often holds folders that aren't games: Utilities, Mods, an emulator's bios folder, a benchmark. Ignoring their exes one at a time means one entry per file, redone whenever a tool renames itself. "Ignore a Folder..." under Ignored Games keeps the scanner out of that folder and everything under it, whatever it contains later. It applies to Scan for Games, Add Folder, and a folder dropped on the window. A scan location itself can't be ignored; untick or remove it instead.
 
 ## Add Folder vs. Scan Locations
 

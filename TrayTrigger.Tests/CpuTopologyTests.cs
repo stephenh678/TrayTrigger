@@ -56,7 +56,7 @@ public class CpuTopologyTests : IDisposable
 
     private static CpuTopology I7_9700K() => CpuTopology.Build(Cpus(0, 8, threadsPerCore: 1).ToList(), [L3(12 * MB, 0, 8)], 8);
 
-    // ------------------------------------------------------------------ layouts
+    // --- layouts ---
 
     [Fact]
     public void IntelHybrid_OffersPerformanceCores_AndAutoPicksThem()
@@ -259,7 +259,7 @@ public class CpuTopologyTests : IDisposable
         Assert.False(CpuCoreMenu.For(I7_9700K()).IsVisible);
     }
 
-    // ------------------------------------------------------------------ Edit Game
+    // --- Edit Game ---
 
     private GameEditViewModel Edit(GameEntry game, CpuTopology topology) =>
         new(game, new[] { "Action" },

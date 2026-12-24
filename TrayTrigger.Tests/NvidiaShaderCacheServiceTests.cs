@@ -150,7 +150,7 @@ public class NvidiaShaderCacheServiceTests
     public void Tokens_RoundTrip(string? token, DlssSettingOrigin origin, uint value) =>
         Assert.Equal((origin, value), NvidiaShaderCacheService.ParseToken(token));
 
-    // ---- Through the System tweak row --------------------------------------------------------------
+    // --- Through the System tweak row ---
 
     [Fact]
     public void TweakRow_RecordsWhatWasThere_AndConsumesItOnRestore()

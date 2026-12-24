@@ -299,7 +299,7 @@ public partial class HotkeyManager : IDisposable
         }
     }
 
-    // ------------------------------------------------------------------ recorder support
+    // --- recorder support ---
 
     /// <summary>
     /// Whether <paramref name="hotkeyStr"/> can be used by <paramref name="ownerId"/> right now.

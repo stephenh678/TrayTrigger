@@ -115,7 +115,7 @@ internal static class Program
             && codePoint is >= 0 and <= 0x10FFFF and not (>= 0xD800 and <= 0xDFFF);
     }
 
-    // ---------------------------------------------------------------- social preview
+    // --- social preview ---
 
     private static readonly Color Accent = Color.FromRgb(0x2F, 0x8F, 0xFF);
 
@@ -215,7 +215,7 @@ internal static class Program
             TextAlignment = TextAlignment.Left
         };
 
-    // ---------------------------------------------------------------- mark geometry
+    // --- mark geometry ---
 
     private sealed record MarkStyle(
         double CornerRadius,   // fraction of size
@@ -323,7 +323,7 @@ internal static class Program
         return geo;
     }
 
-    // ---------------------------------------------------------------- previews
+    // --- previews ---
 
     private static BitmapSource Upscale(BitmapSource src, int factor)
     {
@@ -387,7 +387,7 @@ internal static class Program
         return rtb;
     }
 
-    // ---------------------------------------------------------------- file output
+    // --- file output ---
 
     private static void SavePng(BitmapSource bmp, string path)
     {

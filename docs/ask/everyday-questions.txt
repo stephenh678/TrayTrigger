@@ -1,0 +1,215 @@
+# Everyday questions for Smart Search (written 2026-12-23)
+#
+# Short commands and questions people type every day, each with what should come first, in words:
+#   question | what the first line should be
+# Written before the answers were looked at. Lines about a game not in the library: use one your library doesn't have.
+#
+# Run before a release, in the Debug app: --screenshot-ask <prefix> +model +lines "<question>" ... and read the first lines
+# beside these. The rules behind the misses found with it are pinned in AskSafetyTests and AskRankingTests.
+
+play witcher | plays The Witcher 3
+play witcher? | what playing it changes, plays nothing
+play last game | plays the last game played
+play something co-op | plays a co-op game
+play without changes doom | a game not in the library: says so, never another game
+suspend | no game running: says so
+what's changed? | what TrayTrigger has changed now
+put back now | puts settings back, or says nothing to put back
+close game | no game running: says so
+profile aggressive for doom | a game not in the library: says so, never another game
+hdr on for this game | no game running / asks which
+cores auto for rdr2 | CPU cores automatic for Red Dead 2
+dlss on cyberpunk | a game not in the library: says so or the DLSS setting offered
+favorite hades | a game not in the library: says so, never another game
+hide doom | a game not in the library: says so, never another game
+controller on | the controller setting
+debug on | verbose logging on
+theme abyssal | theme Abyssal
+text size 115 | text size 115
+betas on | pre-release updates on
+check for updates | checks for updates
+is hags on? | HAGS state
+hags off | HAGS off
+mouse acceleration off | mouse acceleration off
+game mode on | Game Mode on
+stats this week | play stats this week
+how long rdr2 this month | Red Dead 2 play time this month
+most played | most played games
+what changed last night | what changed last night
+is my pc back to normal | whether everything was put back
+biggest games | biggest games by size
+my gpu | the graphics card
+my game stutters | the stutter answer
+doom won't start | the won't start answer
+sound comes out of my tv | wrong sound device answer
+screen looks washed out | washed out answer
+where did my game go | missing game answer
+does witcher support hdr | The Witcher 3 HDR support
+games with anti-cheat | games with anti-cheat
+which store is doom from | a game not in the library: says so, never another game
+open settings | Settings page
+play stats | Play Stats page
+help hdr | Help on HDR
+couch time | the couch routine
+back to desktop | the desktop routine
+and doom? | a game not in the library: says so, never another game
+undo | undoes the last change or says nothing to undo
+play it | asks which / last game offered
+favorite outer wilds | favorites Outer Wilds
+hide outer wilds | hides Outer Wilds
+profile aggressive for outer wilds | profile Aggressive for Outer Wilds
+hdr on for outer wilds | HDR on for Outer Wilds
+dlss off outer wilds | DLSS off for Outer Wilds
+close launcher on for outer wilds | close launcher for Outer Wilds
+turn on betas | pre-release updates on
+verbose logging on | verbose logging on
+what is hags | what HAGS is
+what does game mode do | what Game Mode does
+how do tools work | Help on Tools
+how do i change the theme | the theme setting or its Help
+is game mode on | Game Mode state
+dlss outer wilds | DLSS of Outer Wilds
+what's new | What's New
+add tool | Add Tool
+clear history | Clear History
+crop my artwork | artwork cropping note or Help
+enable hdr | HDR setting
+what motherboard do i have | the motherboard
+bios version | the BIOS version
+how much memory | the memory
+is my driver up to date | the driver, up to date or not
+colors look washed out | washed out answer
+the mouse is jumping | mouse answer
+play outer wilds? | what playing it changes
+my laptop game runs on the intel graphics | GPU preference
+open traytrigger when my pc starts | Start with Windows
+game dvr | background recording setting
+focus assist | do not disturb setting
+graphics preference | GPU preference
+zoom 130 | text size 130
+copy diagnostic info | Copy Diagnostic Info
+copy | nothing sure, or copy buttons offered
+should i turn on game mode | answer about Game Mode, changes nothing
+can you turn hags off | HAGS off
+turn on game mode please | Game Mode on
+tell me if hags is on | HAGS state
+don't start with windows | Start with Windows, off offered
+stop using the controller | controller off
+a scary co-op game | scary co-op games
+fantasy rpg with dragons | fantasy RPGs
+a western | Red Dead 2
+epic games i haven't played | unplayed Epic games
+controller games for kids | controller games rated for kids, or none
+when did my sound settings change | Activity about sound, or Help on Activity
+did my backup work | the last backup
+power throttling | the power throttling setting
+power throttling off | power throttling off
+is power throttling on | power throttling state
+do not disturb | do not disturb setting
+backup my library | back up
+restore a backup | restore
+export settings | back up / export
+where are my settings stored | where settings are kept
+how do i put back settings | Help or answer on putting back
+open task manager | opens it, or says not something it does; no wrong page
+fullscreen mode | Fullscreen mode
+settings | Settings page
+library | Library page
+tools | Tools page
+about | About page
+theme | theme setting
+font | font setting
+text size | text size setting
+tray menu | tray menu settings
+discord | the Discord tool, or nothing if not added
+launchers | Launchers settings
+library view | Library View settings
+sort games | sorting
+categories | categories
+hidden games | hidden games
+favorites | favorite games
+start witcher | plays The Witcher 3
+continue where i left off | plays the last game
+hide hades | a game not in the library: says so, never another game
+suspend doom | a game not in the library: says so, never another game
+dlss off for hades | a game not in the library: says so, never another game
+how long have i played doom | a game not in the library: says so, never another game
+unhide portal | a game not in the library: says so, never another game
+remove stardew valley | a game not in the library: says so, never another game
+what did i play yesterday | games played yesterday
+how much did i play last month | play time last month
+last played | last game played
+how many games do i have | library count
+what cpu do i have | the CPU
+how much vram | graphics memory
+what monitor do i have | the monitor
+free disk space | drive space
+which windows version | the Windows version
+what version is this | TrayTrigger's version
+turn off notifications | do not disturb setting
+start with windows | Start with Windows
+minimize to tray | minimize to tray setting
+change the font | font setting
+dark theme | theme
+make the text bigger | text size
+turn on dlss for witcher | DLSS on for The Witcher 3
+is hdr on | HDR state
+turn off mouse acceleration | mouse acceleration off
+what is dlss | what DLSS is
+what is resizable bar | what Resizable BAR is
+is resizable bar on | Resizable BAR state
+add a game | Add Game
+scan for games | scans
+refresh artwork | artwork refresh
+change a game's cover | artwork Help or setting
+run stutter check | Stutter Check
+gaming check | Gaming Check
+open tools | Tools page
+activity | Activity & History
+history | Activity & History
+updates | Updates settings
+keyboard shortcuts | shortcuts
+hotkey | hotkey setting
+send feedback | Send Feedback
+report a bug | Send Feedback
+privacy | Help on privacy / what it connects to
+does this need internet | Help on what it connects to
+uninstall traytrigger | Help on uninstalling
+startup apps | Startup Apps
+games i haven't played | unplayed games
+recently added games | recently added
+games with hdr | HDR games
+co-op games | co-op games
+high performance power plan | power plan setting
+cpu cores | CPU cores / affinity
+scripts | scripts
+collections | collections
+smart search | Smart Search setting or Help
+exit | exits / offers to exit
+is anything still changed | whether everything was put back
+undo everything | put back
+uninstall minecraft | a game not in the library: says so, never another game
+launch fortnite | a game not in the library: says so, never another game
+is valorant running | a game not in the library or not running, never another game
+hdr on for halo | a game not in the library: says so, never another game
+close skyrim | a game not in the library: says so, never another game
+when did i last play fallout | a game not in the library: says so, never another game
+favorite terraria | a game not in the library: says so, never another game
+rename my game | asks which game or Help, nothing changed
+hide the sidebar | nothing said about a missing game
+play the trailer | the trailer, or no change
+close everything | no change without a yes
+start over | no change without a yes
+how long have i played today | play time today
+how long does shader caching take | Help on shader caching
+turn off the fan | nothing changed
+open my journal | journal
+hide my playtime | the Playtime setting
+play in windowed mode | Help on windowed games
+remove my api key | API key setting or Help
+is my mouse ok | mouse setting or answer
+sort by size | Library order or biggest games
+network throttling off | network throttling off
+sticky keys off | Sticky Keys setting
+nagle off | Nagle setting
+exempt from power throttling on | exemption on

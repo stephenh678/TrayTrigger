@@ -58,7 +58,7 @@ public class ThemeFontTests : IDisposable
 
     private static string OnScreen() => ((FontFamily)Application.Current.Resources["AppFont"]).Source;
 
-    // ---- The file ---------------------------------------------------------------------------------------------------
+    // --- The file ---
 
     [Fact]
     public void ATheme_WithNoFont_HasNone() => Assert.Null(Parse("{}").Font);
@@ -112,7 +112,7 @@ public class ThemeFontTests : IDisposable
     public void TheEditor_RemovingALineThatIsNotThere_ChangesNothing() =>
         Assert.Equal("{ \"name\": \"A\" }", ThemeFileEditor.RemoveFont("{ \"name\": \"A\" }"));
 
-    // ---- The editor -------------------------------------------------------------------------------------------------
+    // --- The editor ---
 
     [Fact]
     public void ABuiltInTheme_OpensFollowingSettings() => WpfTestHost.Run(() =>
@@ -317,7 +317,7 @@ public class ThemeFontTests : IDisposable
         Assert.False(vm.HasTextSizeNote);
     });
 
-    // ---- The font in Settings, and on screen ------------------------------------------------------------------------
+    // --- The font in Settings, and on screen ---
 
     [Fact]
     public void ATheme_WithItsOwnFont_WinsOverSettings_AndOthersFollowSettings() => WpfTestHost.Run(() =>
