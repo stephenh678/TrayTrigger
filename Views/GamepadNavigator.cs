@@ -40,6 +40,8 @@ public sealed class GamepadNavigator
 
     private readonly MainViewModel _main;
     private readonly Func<PadState?> _read;
+    // Readings the diagnostics hand in are for TrayTrigger whatever program is in front; a real controller's are not.
+    private readonly bool _madeUpReadings;
     private readonly GamepadInput _input = new();
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -91,6 +93,7 @@ public sealed class GamepadNavigator
     public GamepadNavigator(MainViewModel main, Func<PadState?>? read = null)
     {
         _main = main;
+        _madeUpReadings = read != null;
         if (read == null)
         {
             var xbox = new XInputReader();
@@ -115,15 +118,12 @@ public sealed class GamepadNavigator
         if (!_timer.IsEnabled) Apply();
     }
 
-    /// <summary>Another program is in front, and none of TrayTrigger's windows is the active one. Its tray menu in front isn't another program.</summary>
-    private static bool IsAnotherProgramInFront()
-    {
-        if (Application.Current?.Windows.OfType<Window>().Any(w => w.IsActive) == true) return false;
-        IntPtr front = ProcessLauncherService.ForegroundWindow();
-        if (front == IntPtr.Zero) return false; // Windows is between two windows
-        NativeMethods.GetWindowThreadProcessId(front, out uint program);
-        return program != (uint)Environment.ProcessId;
-    }
+    /// <summary>
+    /// Another program is in front, and none of TrayTrigger's windows is the active one. One that still counts as active
+    /// behind it (see <see cref="FrontWindow"/>) may come back without Windows saying so: the timer goes on then, only looking.
+    /// </summary>
+    private static bool IsAnotherProgramInFront() =>
+        Application.Current?.Windows.OfType<Window>().Any(w => w.IsActive) != true && !FrontWindow.IsThisProgramInFront();
 
     private void OnSettingChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -278,7 +278,8 @@ public sealed class GamepadNavigator
     private Window? TargetWindow()
     {
         if (Application.Current == null) return null;
-        var active = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        // On screen and really in front: a window in the tray can still be WPF's active one.
+        var active = _madeUpReadings ? FrontWindow.FindActive() : FrontWindow.Find();
         return active switch
         {
             null or LaunchPopupWindow => null,

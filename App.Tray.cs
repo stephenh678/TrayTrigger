@@ -733,11 +733,7 @@ public partial class App
     private bool IsAppInFront()
     {
         if (_mainWindow == null || !_mainWindow.IsVisible || _mainWindow.WindowState == WindowState.Minimized) return false;
-        foreach (Window window in Windows)
-        {
-            if (window.IsActive && window is not LaunchPopupWindow) return true;
-        }
-        return false;
+        return FrontWindow.Find() is not (null or LaunchPopupWindow);
     }
 
     /// <summary>The launch popup's picture: the entry's own icon, else its fallback logo.</summary>

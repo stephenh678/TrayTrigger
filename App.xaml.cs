@@ -127,7 +127,7 @@ public partial class App : Application
     }
 
     /// <summary>One of TrayTrigger's windows is in front. Its tray menu is a popup, not a window, so it doesn't count.</summary>
-    private bool WindowInFront() => Windows.OfType<Window>().Any(w => w.IsActive);
+    private bool WindowInFront() => FrontWindow.Find() != null;
 
     /// <summary>
     /// Whether any of the main window can be seen, so its pictures stay: TrayTrigger is in front, or the window is the top
@@ -1113,7 +1113,7 @@ public partial class App : Application
             return;
         }
 
-        if (_mainWindow.IsVisible && _mainWindow.IsActive)
+        if (FrontWindow.Find() == _mainWindow)
         {
             _mainWindow.Hide();
         }

@@ -8,6 +8,13 @@ Format: one `## x.y.z` heading per stable version (no `v` prefix), then a few bu
 Pre-release builds (`-beta.N`, `-rc.N`) do not get their own section; they roll up into the
 stable version they lead to.
 
+## 2.3.1
+
+Fixed:
+
+- **Controller in the tray** - TrayTrigger could go on reading your controller while it was in the tray or minimized behind a game, so LB and RB changed tabs and made sounds. The controller now works TrayTrigger only while its window is in front.
+- **Your PC on Game Details** - the Gaming Check label no longer runs into its mark, at any text size.
+
 ## 2.3.0
 
 TrayTrigger 2.3 brings Smart Search: a search box that also answers questions and changes settings for you. Each game gets notes and a journal, and a new check looks at whether your PC is set up right for games.

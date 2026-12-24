@@ -21,6 +21,9 @@ namespace TrayTrigger;
 /// </summary>
 public partial class App
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr SetActiveWindow(IntPtr hWnd);
+
     private void RunGamepadCheck(string outPath)
     {
         _skipSettingsSaveOnExit = true;
@@ -74,6 +77,34 @@ public partial class App
             }
 
             navigator.Tick(); // the first reading only sets where it starts from
+            // Hidden to the tray, or minimized, while another program is in front, it can stay WPF's active window (it is
+            // still the active one of its thread): nothing may be read then.
+            report.AppendLine("## In the tray");
+            int heard = 0;
+            var play = navigator.PlaySound;
+            navigator.PlaySound = _ => heard++;
+            foreach (var (how, away) in new (string, Action)[] { ("hidden", window.Hide), ("minimized", () => window.WindowState = WindowState.Minimized) })
+            {
+                SetForegroundWindow(GetShellWindow());
+                Settle(window);
+                SetActiveWindow(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+                Settle(window);
+                away();
+                Settle(window);
+                heard = 0;
+                string from = main.SelectedCategory;
+                navigator.Tick();
+                Press("RB", XInputReader.RightShoulder);
+                string to = main.SelectedCategory;
+                Press("LB", XInputReader.LeftShoulder);
+                report.AppendLine($"  {how}: active {window.IsActive}, tab {from} -> {to}, sounds {heard}: {(from == to && heard == 0 ? "ok" : "FAILED")}");
+                window.WindowState = WindowState.Normal;
+                window.Show();
+                window.Activate();
+                Settle(window);
+            }
+            navigator.PlaySound = play;
+            navigator.Tick();
             report.AppendLine("## Poster Grid");
             Press("Down", XInputReader.DPadDown);
             Press("Right", XInputReader.DPadRight);
