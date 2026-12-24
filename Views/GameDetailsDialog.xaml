@@ -44,6 +44,14 @@
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
             <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
         </Style>
+        <!-- The Your PC card's labels: one column as wide as the longest of them at any text size (its rows share a size group), so
+             a label never runs into the mark beside it. -->
+        <Style x:Key="YourPcLabel" TargetType="TextBlock" BasedOn="{StaticResource DetailLabel}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="MinWidth" Value="88"/>
+            <Setter Property="MaxWidth" Value="150"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
         <Style x:Key="DetailValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
             <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
@@ -580,7 +588,7 @@
                      a grey dash where TrayTrigger doesn't judge (a processor or graphics card). The pill under the game's name counts the
                      amber ones and brings this card on screen. -->
                 <Border x:Name="YourPcCard" Style="{StaticResource DialogCard}">
-                    <StackPanel>
+                    <StackPanel Grid.IsSharedSizeScope="True">
                         <TextBlock Text="Your PC" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
 
                         <!-- PC Checks: one line per check, what it found under it, and the button to the System page. -->
@@ -594,7 +602,9 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:PcCheckLine}">
                                     <DockPanel Margin="0,0,0,6">
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource DetailLabel}" VerticalAlignment="Top"/>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="YourPcLabel"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource YourPcLabel}" VerticalAlignment="Top"/>
+                                        </Grid>
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Mark}" Width="18" FontSize="{DynamicResource FontSizeBody}">
@@ -669,7 +679,9 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type services:RequirementRow}">
                                     <DockPanel Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource DetailLabel}" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="YourPcLabel"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource YourPcLabel}" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                                        </Grid>
                                         <TextBlock DockPanel.Dock="Left" Text="{Binding MarkGlyph}" Width="18" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Top">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -713,7 +725,9 @@
 
                         <!-- No rows to show the drive in: a row of its own. -->
                         <DockPanel Margin="0,0,0,8" Visibility="{Binding ShowGameDriveRow, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Installed on" Style="{StaticResource DetailLabel}" VerticalAlignment="Top"/>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="YourPcLabel"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Installed on" Style="{StaticResource YourPcLabel}" VerticalAlignment="Top"/>
+                            </Grid>
                             <TextBlock DockPanel.Dock="Left" Text="{Binding GameDriveMark}" Width="18" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Top">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">

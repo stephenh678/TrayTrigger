@@ -122,7 +122,10 @@ def main(stills: Path):
     crop(stills / "tray.png", TRAY, "tray-menu.png")
     crop(stills / "details-overview.png", (14, 12, 1835, 2479), "game-details-overview.jpg")
     crop(stills / "details-media.png", (14, 12, 1835, 1681), "game-details-media.jpg")
+    crop(stills / "details-notes.png", (14, 12, 1835, 1490), "game-details-notes.jpg")
+    crop(stills / "smart-search.png", (886, 18, 1902, 1062), "smart-search.png")
     crop(stills / "play-stats.png", (98, 0, 1920, 1036), "play-stats.jpg")
+    crop(stills / "play-stats-habits.png", (124, 504, 1874, 932), "play-stats-habits.png")
     for name, dest in (("fullscreen-4", "fullscreen"), ("fullscreen-details", "fullscreen-details"), ("fullscreen-apps", "fullscreen-apps")):
         crop(stills / f"{name}.png", None, f"{dest}.jpg")
     crop(stills / "crop.png", None, "closeup-crop.png")
@@ -131,9 +134,11 @@ def main(stills: Path):
     crop(stills / "card-cores.png", (0, 0, 1088, 384), "closeup-cores.png")
     crop(stills / "card-cores.png", (0, 388, 1088, 570), "closeup-hdr.png")
     crop(stills / "card-stutter.png", None, "closeup-stutter.png")
+    crop(stills / "card-gaming.png", None, "closeup-gaming.png")
     crop(stills / "activity.png", (156, 572, 1850, 958), "closeup-played.png")
     crop(stills / "tools.png", (120, 128, 1904, 890), "closeup-tools.png")
-    crop(stills / "theme.png", (9, 0, 1998, 1149), "theming-editor.png")
+    if (stills / "theme.png").exists():  # taken on its own (see above); the page keeps the one it has otherwise
+        crop(stills / "theme.png", (9, 0, 1998, 1149), "theming-editor.png")
     social_preview(stills)
 
 

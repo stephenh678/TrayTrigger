@@ -591,6 +591,10 @@ public partial class App
             _main.SystemVM.ShowCheckReportsForCapture(SampleStutterReport(), SampleGamingReport());
             await Wait(1200);
             await Shoot("card-stutter", _window, "Stutter Check", new Size(960, 1100));
+            Heading(_window.SystemPage, "Gaming Check").BringIntoView();
+            _window.SystemPage.ContentScroll.ScrollToEnd();
+            await Wait(600);
+            await Shoot("card-gaming", _window, "Gaming Check", new Size(960, 1500));
         }
 
         /// <summary>The site's and README's pictures, one PNG each: whole pages at 1920x1080, single cards and dialogs at twice their size.</summary>
@@ -639,6 +643,9 @@ public partial class App
                 for (int n = 0; n < 60 && !(vm.HasMedia && !vm.IsMediaLoading); n++) await Wait(250);
                 await Wait(6000);
                 await Shoot("details-media", dialog, size: new Size(945, 900));
+                vm.SelectedTab = GameDetailsTab.Notes;
+                await Wait(1500);
+                await Shoot("details-notes", dialog, size: new Size(945, 960));
                 dialog.ShowSettings(GameEditSection.Performance);
                 await Wait(2500);
                 var small = new Size(640, 1500);
@@ -664,13 +671,40 @@ public partial class App
             await Frame("activity");
 
             // A darker banner than the first game's behind the numbers.
-            _main.Library.Games.Move(_main.Library.Games.IndexOf(games[1]), 0);
+            _main.Library.Games.Move(_main.Library.Games.IndexOf(games[2]), 0);
             app.SeedPlayStatsSamples();
             _main.PlayStatsVM.Range = PlayStatsRange.Month;
             await Page(NavSection.PlayStats, 1.3);
             if (_main.PlayStatsVM.PreviousCommand.CanExecute(null)) _main.PlayStatsVM.PreviousCommand.Execute(null);
             await Wait(1500);
             await Frame("play-stats");
+            _main.PlayStatsVM.Range = PlayStatsRange.Year;
+            await Wait(1500);
+            var statsScroll = (ScrollViewer)_window.PlayStatsPage.FindName("PageScroller");
+            var habits = Heading(statsScroll, "When You Play");
+            statsScroll.ScrollToVerticalOffset(statsScroll.VerticalOffset + habits.TransformToAncestor(statsScroll).Transform(new Point(0, 0)).Y - 24);
+            await Wait(600);
+            await Frame("play-stats-habits");
+
+            // Smart Search, with a question about a game answered.
+            _main.Settings.RecentSearchChoices.Clear();
+            _main.SettingsVM.LibraryViewMode = "Showcase";
+            await Page(NavSection.Library, 1.5);
+            // Off first, so asking for it on changes something.
+            game.Game.Hdr = HdrMode.Off;
+            await Pick(games[0], 900);
+            _window.OpenAskOrSearch();
+            await Wait(9000);
+            foreach (string words in new[] { "how long have i played red dead", "turn hdr on for witcher 3" })
+            {
+                _window.AskPanel.SetQuery(words);
+                await Wait(1500);
+                _window.AskPanel.PressEnter();
+                await Wait(1500);
+            }
+            await Frame("smart-search");
+            _window.AskPanel.Close(restoreFocus: false);
+            game.Game.Hdr = HdrMode.On;
 
             var tools = _main.Tools.Tools.Select(t => t.Tool).ToList();
             foreach (var chat in tools.Where(t => t.Name == "Discord")) chat.IsFavorite = chat.CloseForGames = chat.ReopenAfterGames = true;

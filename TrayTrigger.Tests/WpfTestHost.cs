@@ -20,6 +20,12 @@ internal static class WpfTestHost
     private static readonly object Gate = new();
     private static Dispatcher? _dispatcher;
 
+    /// <summary>
+    /// One test's body at a time. The dispatcher alone doesn't promise that: a body that lets it run (waiting for an animation, or
+    /// for idle) would start the next test's body in the middle of its own, on an Application it has changed for itself.
+    /// </summary>
+    private static readonly SemaphoreSlim Turn = new(1, 1);
+
     private static Dispatcher Dispatcher
     {
         get
@@ -68,7 +74,15 @@ internal static class WpfTestHost
     }
 
     /// <summary>Runs the body on the shared UI thread, rethrowing anything it throws.</summary>
-    internal static void Run(Action body) => Dispatcher.Invoke(body);
+    internal static void Run(Action body)
+    {
+        var dispatcher = Dispatcher;
+        // Called from a body, which has the turn already.
+        if (dispatcher.CheckAccess()) { body(); return; }
+        Turn.Wait();
+        try { dispatcher.Invoke(body); }
+        finally { Turn.Release(); }
+    }
 
     /// <summary>
     /// The same for a body that awaits. Started on the UI thread and awaited from the test thread,
@@ -76,5 +90,13 @@ internal static class WpfTestHost
     /// get back to the UI thread) has a running dispatcher to resume onto instead of deadlocking
     /// against a blocked one.
     /// </summary>
-    internal static Task RunAsync(Func<Task> body) => Dispatcher.InvokeAsync(body).Task.Unwrap();
+    internal static async Task RunAsync(Func<Task> body)
+    {
+        var dispatcher = Dispatcher;
+        if (dispatcher.CheckAccess()) { await body(); return; }
+        // Not back on the test's own thread to give up the turn: every one of those may be waiting for it.
+        await Turn.WaitAsync().ConfigureAwait(false);
+        try { await dispatcher.InvokeAsync(body).Task.Unwrap().ConfigureAwait(false); }
+        finally { Turn.Release(); }
+    }
 }
