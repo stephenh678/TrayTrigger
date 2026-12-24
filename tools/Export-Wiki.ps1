@@ -180,7 +180,7 @@ foreach ($t in $topics) {
 $homePage = New-Object System.Collections.Generic.List[string]
 $homePage.Add('# TrayTrigger Wiki')
 $homePage.Add('')
-$homePage.Add('An open-source game launcher for Windows. Launch from the tray, and let Windows adapt to the game. Steam, Epic, GOG, EA, Ubisoft, Xbox and Battle.net in one tray menu; each game starts with its own HDR, CPU cores, power plan, DLSS and scripts, and those settings are put back when you quit.')
+$homePage.Add('An open-source game launcher for Windows. Launch from the tray, and let Windows adapt to the game. Steam, Epic, GOG, EA, Ubisoft, Xbox, Battle.net and more in one tray menu; each game starts with its own HDR, CPU cores, power plan, DLSS and scripts, and those settings are put back when you quit.')
 $homePage.Add('')
 $homePage.Add("**[Download the latest release](https://github.com/$Repo/releases/latest)** | [README](https://github.com/$Repo#readme) | [FAQ](https://github.com/$Repo#faq) | [Changelog](https://github.com/$Repo/blob/$Branch/CHANGELOG.md) | [Discussions](https://github.com/$Repo/discussions) | [Report a bug](https://github.com/$Repo/issues/new/choose)")
 $homePage.Add('')
@@ -198,7 +198,7 @@ $homePage.Add('- **Something wrong?** [Stutter Check](Stutter-Check), [Reading t
 $homePage.Add('')
 $homePage.Add('**Want something TrayTrigger doesn''t do before or after a game?** A pre-launch or post-exit script can: see [Writing your own script](Writing-your-own-script) and the ready-made ones in the [TrayTrigger-Scripts catalogue](https://github.com/stephenh678/TrayTrigger-Scripts).')
 $homePage.Add('')
-$homePage.Add('**New in 1.7.0: a new theming engine.** A theme now sets more than colors: the shape and roundness of tags, buttons, cards and posters, and its own font and text size. Edit theme... has a live preview, Randomize and a Corners card, and Import theme... adds a theme file made elsewhere. See [Themes](Themes).')
+$homePage.Add('**New in 2.3:** [Smart Search](Smart-Search) answers questions and changes settings in your own words, each game has [notes](Notes-on-a-game) and [a journal](A-game''s-journal), [Gaming Check](Gaming-Check) looks at whether your PC is set up right for games, and [Copy Settings From](Copying-settings-from-another-game) sets a game up like another one. Everything new is in the [changelog](https://github.com/' + $Repo + '/blob/main/CHANGELOG.md).')
 $homePage.Add('')
 foreach ($g in $groups) {
     $homePage.Add("## $($g.Label)")

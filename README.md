@@ -74,6 +74,7 @@ Start with the one thing you change by hand before every session.
 | Sim race or fly | Starts SimHub, CrewChief or TrackIR with the game and closes them when you're done. [Companion apps](https://stephenh678.github.io/TrayTrigger/#sim-racing) |
 | Want a feature that isn't there | Runs your own PowerShell before and after any game, and says what it did. [Your scripts](https://stephenh678.github.io/TrayTrigger/#scripts) |
 | Chase stutter | Runs the usual checklist in one click, checks that your PC is set up right for games, and shows every tweak's real state. [Stutter Check and Gaming Check](https://stephenh678.github.io/TrayTrigger/#stutter) |
+| Want to know where the week went | Shows how much you played, when, and which games. It stays on your PC. [Play Stats](https://stephenh678.github.io/TrayTrigger/#play-stats) |
 | Play from the couch | Picks and starts games and apps with an Xbox or PlayStation controller, in Fullscreen mode on the TV or a handheld. [Fullscreen mode](https://stephenh678.github.io/TrayTrigger/#couch) |
 
 ---
@@ -106,17 +107,47 @@ Each game's Played row in Activity & History lists what the profile changed, wha
   <img src="site/assets/closeup-played.png" width="800" alt="A Played The Witcher 3 row in Activity and History: what the profile changed, what was put back, what the script and tools did">
 </p>
 
-### A page for every game
+### Ask for it in your own words
 
-Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, your PC beside its requirements, its trailers and screenshots, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
+**Ctrl+K** opens Smart Search. It finds your games, tools, settings and Help pages, answers questions such as "what did I play this week" or "what is HAGS", and does what you ask: "play rdr2", "turn HDR on for Witcher 3". Answers come only from Help and your own records. It runs on your PC with small language models that come with TrayTrigger, and nothing you type is sent anywhere. Prefer the plain search? Untick **Use Smart Search** in Settings > General. [What you can ask](https://github.com/stephenh678/TrayTrigger/wiki/Smart-Search)
 
 <p align="center">
-  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with a tick beside each requirement this PC meets, the latest news, its details and Your Setup">
+  <img src="site/assets/smart-search.png" width="508" alt="Smart Search answering 'how long have i played red dead' from your records, then turning HDR on for The Witcher 3">
+</p>
+
+### A page for every game
+
+Click a game for its **Game Details** page: a hero banner, your play time and the Steam rating at the top, then what the game is, with its tags and age rating, your PC beside its requirements with what the PC Checks found, its trailers and screenshots, what TrayTrigger changes for it, and a Settings tab to change it, all in one window.
+
+<p align="center">
+  <img src="site/assets/game-details-overview.jpg" width="800" alt="Game Details for The Witcher 3: a hero banner with the title, Play, play time and the 96% positive Steam rating, then the game's description, a Your PC card with both PC checks fine and a tick beside each requirement this PC meets, the latest news, its details and Your Setup">
+</p>
+
+The **Notes** tab holds what you want to remember. Your Note keeps what stays true, such as builds, mods, save folders and settings that work. Your Journal keeps dated entries with the hours you had played, so you know where you left off.
+
+<p align="center">
+  <img src="site/assets/game-details-notes.jpg" width="800" alt="The Notes tab for The Witcher 3: a pinned journal entry, Your Note in sections, and Your Journal with four dated entries and the hours played by then">
+</p>
+
+### Check your PC
+
+**Stutter Check** runs the usual stutter checklist in one click: overlays, memory below its rated speed, games on a hard drive, missing Windows and NVIDIA fixes, and more. **Gaming Check** looks at whether the PC is set up right for games: a monitor below its fastest refresh rate, a nearly full or failing drive, repeated hardware errors, Secure Boot and TPM for anti-cheat, and more. They change nothing by themselves; **Fix It** applies a tweak you can undo.
+
+<p align="center">
+  <img src="site/assets/closeup-gaming.png" width="800" alt="Gaming Check on a sample PC: 23 of 25 checks fine, a display running at 60 Hz of its 165 Hz, and variable refresh rate off with a Fix It button">
+</p>
+
+### See how much you played
+
+**Play Stats** shows a week, a month, a year or all time: your time each day by game, your streak and your top games. **When You Play** charts your weekdays, the time of day and how long your sessions run.
+
+<p align="center">
+  <img src="site/assets/play-stats.jpg" width="800" alt="Play Stats for November: 38 hours 59 minutes played, the most played game over its banner, and a Day by Day chart split by game">
 </p>
 
 ### Play from the couch
 
-Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a controller (once it's turned on in Settings > Controls). Fullscreen mode is made for a TV or a handheld: the picked game's banner across the screen, your games in a strip below, and button hints that match your Xbox or PlayStation controller. Game Details slides in from the side, an Apps tab holds the tools you choose to show there, and a Power button sleeps, restarts or shuts down the PC. When the game exits, TrayTrigger comes back in Fullscreen mode.
+Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a controller (once it's turned on in Settings > Controls). Fullscreen mode is made for a TV or a handheld: the picked game's banner across the screen, your games in a strip below, and button hints that match your Xbox or PlayStation controller. Game Details slides in from the side, an Apps tab holds the tools you choose to show there, a wireless controller's battery shows beside the time, and a Power button sleeps, restarts or shuts down the PC. When the game exits, TrayTrigger comes back in Fullscreen mode.
 
 <p align="center">
   <img src="site/assets/fullscreen.jpg" width="800" alt="Fullscreen mode at 1080p: category tabs and collections along the top, the picked game's banner with Play, a strip of posters, and the controller's buttons along the bottom">
@@ -124,7 +155,7 @@ Press **F11**, choose Fullscreen Mode from the tray menu, or press **View** on a
 
 ### Also in the box
 
-Search everything with Ctrl+K (or Smart Search, on by default, which also answers questions and changes settings in your own words, on your PC), a note and a journal on each game, your own artwork cropped to fit, a hardware readout, Play Stats (time played by day, week, month and year, per game), library backup and restore, batch editing (or one game's settings copied to many), an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
+Your own artwork cropped to fit, a hardware readout you can copy for a support post, library backup and restore, batch editing, one game's settings copied to others or reset, an NVIDIA DLSS Override per game, a theming engine (colors, corner shapes, font and text size, with themes of your own), and 23 system tweaks that each show Windows' real current state. All of it has a page on the [wiki](https://github.com/stephenh678/TrayTrigger/wiki/Home).
 
 ---
 
