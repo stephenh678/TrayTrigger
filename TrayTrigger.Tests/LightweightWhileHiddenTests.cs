@@ -186,5 +186,8 @@ public sealed class LightweightWhileHiddenTests : IDisposable
         int wait = app.IndexOf("GC.WaitForPendingFinalizers();", StringComparison.Ordinal);
         int last = app.IndexOf("GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);", StringComparison.Ordinal);
         Assert.True(first > 0 && wait > first && last > wait);
+        // The rest goes last, and only while TrayTrigger is still out of sight.
+        int rest = app.IndexOf("if (turn == Volatile.Read(ref _giveBack) && _whilePlaying.PicturesAway) WhilePlaying.HandBackUnusedMemory();", StringComparison.Ordinal);
+        Assert.True(rest > last);
     }
 }

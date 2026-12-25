@@ -167,4 +167,23 @@ public sealed class WhilePlaying
         }
         return false;
     }
+
+    // --- TrayTrigger's own memory in RAM ---
+
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetProcessWorkingSetSize(IntPtr process, nint minimum, nint maximum);
+
+    /// <summary>
+    /// Takes TrayTrigger's memory out of RAM, for Windows to give to the game. Nothing is lost: what TrayTrigger goes on
+    /// using comes straight back, and the rest when it is next needed. Once per time it steps aside, never repeatedly.
+    /// </summary>
+    public static bool HandBackUnusedMemory()
+    {
+        // -1 and -1: empty it now, with no limit set on what it may use after.
+        bool done = SetProcessWorkingSetSize(GetCurrentProcess(), -1, -1);
+        LoggingService.Verbose("WhilePlaying", done
+            ? "Handed the memory TrayTrigger isn't using back to Windows."
+            : $"Handing unused memory back: SetProcessWorkingSetSize failed (error {Marshal.GetLastWin32Error()}).");
+        return done;
+    }
 }

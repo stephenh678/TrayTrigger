@@ -2419,10 +2419,11 @@ public partial class App
                 return;
             }
 
-            // --test-idle-cost <out.txt> [memory|pages]: what TrayTrigger costs with nothing going on: its processor time with the window
+            // --test-idle-cost <out.txt> [memory|pages|steps|game]: what TrayTrigger costs with nothing going on: its processor time with the window
             // on screen, hidden, and hidden in efficiency mode as during a game. With "memory": what it holds before, during and after
             // Smart Search, whose models are let go of when its panel closes. With "pages": after each round of every page and Game
             // Details for eight games, then with the pictures let go of as a game start does.
+            // With "steps": what each page and Smart Search leaves behind, then a game's start and end. With "game": Smart Search once, then the same.
             if (e.Args[i].Equals("--test-idle-cost", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
             {
                 string targetTxt = e.Args[i + 1];
@@ -2450,7 +2451,66 @@ public partial class App
                 _mainViewModel.CurrentSection = NavSection.Library;
                 _mainWindow.Show();
                 PumpDispatcher(TimeSpan.FromSeconds(8));
-                if (e.Args.Contains("pages"))
+                if (e.Args.Contains("steps") || e.Args.Contains("game"))
+                {
+                    long last = 0;
+                    void Step(string what)
+                    {
+                        PumpDispatcher(TimeSpan.FromMilliseconds(300));
+                        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                        PumpDispatcher(TimeSpan.FromMilliseconds(700));
+                        Ram(what);
+                    }
+                    void Ram(string what)
+                    {
+                        self.Refresh();
+                        long own = OwnMemoryInRam();
+                        Line($"{what,-34} own {own / 1048576,4} MB ({(own - last) / 1048576:+0;-0;0}), in RAM {self.WorkingSet64 / 1048576,4} MB, .NET {GC.GetTotalMemory(false) / 1048576} MB");
+                        last = own;
+                    }
+                    Step("started");
+                    foreach (var section in Enum.GetValues<NavSection>().Where(x => x != NavSection.Library && !e.Args.Contains("game")))
+                    {
+                        _mainViewModel.CurrentSection = section;
+                        PumpDispatcher(TimeSpan.FromSeconds(1.5));
+                        _mainViewModel.CurrentSection = NavSection.Library;
+                        Step(section.ToString());
+                    }
+                    _mainViewModel.Settings.AskEnabled = true;
+                    for (int round = 1; round <= (e.Args.Contains("game") ? 1 : 3); round++)
+                    {
+                        _mainWindow.OpenAskOrSearch();
+                        PumpDispatcher(TimeSpan.FromSeconds(60), () => _mainWindow.AskModelsReadyForCapture);
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        if (round == 1) Ram("Smart Search, open");
+                        _mainWindow.AskPanel.Close();
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        Step($"Smart Search {round}, closed");
+                    }
+                    _mainWindow.Hide();
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    Ram("hidden");
+                    // This runs before the app makes its own.
+                    _whilePlaying ??= new WhilePlaying(ReleasePictures, RestorePicturesAsync, WhilePlaying.SetEfficiencyMode, WindowInFront, LibraryInView);
+                    // As a game does it: the pictures go, and five seconds on the memory is handed back.
+                    _whilePlaying.GameStarted(self);
+                    PumpDispatcher(TimeSpan.FromSeconds(4));
+                    Ram("a game runs, 4 s");
+                    PumpDispatcher(TimeSpan.FromSeconds(3));
+                    Ram("7 s");
+                    PumpDispatcher(TimeSpan.FromSeconds(20));
+                    Ram("27 s");
+                    var pictures = System.Diagnostics.Stopwatch.StartNew();
+                    _whilePlaying.SessionEnded(self);
+                    PumpDispatcher(TimeSpan.FromSeconds(20), () => _whilePlaying.Restored.IsCompleted);
+                    Ram($"game ended, pictures in {pictures.ElapsedMilliseconds} ms");
+                    var back = System.Diagnostics.Stopwatch.StartNew();
+                    _mainWindow.Show();
+                    _mainWindow.UpdateLayout();
+                    Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    Ram($"window back after {back.ElapsedMilliseconds} ms");
+                }
+                else if (e.Args.Contains("pages"))
                 {
                     Memory("started");
                     for (int round = 1; round <= 4; round++)
@@ -2509,6 +2569,7 @@ public partial class App
                     GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
                     PumpDispatcher(TimeSpan.FromSeconds(1));
                     Memory("after a full collection, as when a game starts");
+                    if (e.Args.Contains("hold")) { Line("holding " + Environment.ProcessId); PumpDispatcher(TimeSpan.FromSeconds(40)); }
                 }
                 ExitApplication();
                 return;
@@ -5584,6 +5645,19 @@ public partial class App
                 return;
             }
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("psapi.dll")]
+    private static extern bool GetProcessMemoryInfo(IntPtr process, [System.Runtime.InteropServices.Out] long[] counters, int size);
+
+    /// <summary>The memory in RAM that is TrayTrigger's alone, not files or code Windows shares: PROCESS_MEMORY_COUNTERS_EX2's PrivateWorkingSetSize.</summary>
+    private static long OwnMemoryInRam()
+    {
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        // Two 32-bit numbers, then eleven of pointer size: the first of them together are one entry here.
+        var counters = new long[12];
+        counters[0] = counters.Length * 8;
+        return GetProcessMemoryInfo(self.Handle, counters, counters.Length * 8) ? counters[10] : 0;
     }
 
     /// <summary>What Game Details needs to edit a game on its Settings tab, as the library gives it: scripts on, the System page's tweaks, nothing persisted.</summary>

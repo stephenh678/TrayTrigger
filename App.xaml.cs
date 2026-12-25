@@ -97,7 +97,7 @@ public partial class App : Application
     private int _giveBack;
 
     /// <summary>
-    /// Hands the memory of the pictures let go of back to Windows, once, off the window's thread. Not when they are back
+    /// Hands the memory of the pictures let go of, and all else TrayTrigger isn't using, back to Windows, once, off the window's thread. Not when they are back
     /// by then; letting go of them again starts the wait over, so switching to and fro never piles these up.
     /// </summary>
     private void GiveBackMemorySoon()
@@ -113,6 +113,8 @@ public partial class App : Application
             GC.WaitForPendingFinalizers();
             // Aggressive: .NET also gives back the memory it keeps for later, 10 to 20 MB, in under 20 ms.
             GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            // Last, so what .NET let go of isn't read back in. Not when the player came back to TrayTrigger meanwhile.
+            if (turn == Volatile.Read(ref _giveBack) && _whilePlaying.PicturesAway) WhilePlaying.HandBackUnusedMemory();
         });
     }
 
