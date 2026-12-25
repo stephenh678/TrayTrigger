@@ -177,6 +177,16 @@ public sealed class LightweightWhileHiddenTests : IDisposable
     }
 
     [Fact]
+    public void ATrailersWebView2_IsReadOnlyWhereACrashIsExpected()
+    {
+        // WebView2's own property throws once its browser process has crashed: everything goes through CoreOf.
+        string trailer = Read(@"Views\GameDetailsDialog.Trailer.cs");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Split(trailer, @"\.CoreWebView2\b(?!\.)").Length);
+        Assert.Contains("try { return view?.CoreWebView2; }", trailer);
+        Assert.Contains("core.ProcessFailed += (_, e) => OnTrailerProcessFailed(view, e);", trailer);
+    }
+
+    [Fact]
     public void ThePicturesMemory_IsGivenBackOnce_AndNotWhenTheyAreBack()
     {
         string app = Read("App.xaml.cs");

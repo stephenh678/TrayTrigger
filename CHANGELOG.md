@@ -16,6 +16,7 @@ Fixed:
 - **Lighter while you play** - TrayTrigger used a small, constant share of the processor from the moment it started, in the tray and during games too, for an animation nobody could see. It now uses next to none when idle.
 - **Memory that kept growing** - each Game Details window you opened stayed in memory after you closed it, until TrayTrigger was restarted. It is let go of now.
 - **Less memory during games** - a few seconds after a game starts, TrayTrigger hands the memory it isn't using back to Windows for the game.
+- **Trailers that crash** - when the player behind a trailer crashed, as an overlay such as RivaTuner's can make it, the trailer stopped and the next click logged an error. The trailer now starts again, and opens in your browser if it crashes twice.
 - **Why a game refused a change** - Activity & History names the game's anti-cheat when that is the likely reason its priority, CPU cores or power throttling couldn't be changed; it used to say the game may run as administrator. Edit Game says so under CPU Cores too.
 - **EA games on another drive** - Scan for Games now finds EA games installed outside EA's default folders.
 - **Your PC on Game Details** - the Gaming Check label no longer runs into its mark, at any text size.

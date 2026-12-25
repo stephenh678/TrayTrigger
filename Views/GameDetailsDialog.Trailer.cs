@@ -33,6 +33,21 @@ public partial class GameDetailsDialog
     internal static bool MuteTrailers { get; set; }
     private static bool? _canShowTrailers;
     private WebView2? _trailerView;
+
+    /// <summary>How often WebView2 has crashed since the viewer opened: once is started again, twice sends the trailer to the browser.</summary>
+    private int _trailerCrashes;
+
+    /// <summary>
+    /// The trailer's WebView2 once it has started; null before, and after its browser process crashed (an overlay's hook
+    /// can do that), when WebView2's own property throws instead.
+    /// </summary>
+    private CoreWebView2? TrailerCore => CoreOf(_trailerView);
+
+    private static CoreWebView2? CoreOf(WebView2? view)
+    {
+        try { return view?.CoreWebView2; }
+        catch (InvalidOperationException) { return null; } // crashed or disposed: OnTrailerProcessFailed deals with it
+    }
     private bool _trailerWindowClosed;
 
     /// <summary>Full screen, a step to another trailer is under way: its page leaving the video's own full screen doesn't end the window's.</summary>
@@ -136,11 +151,11 @@ public partial class GameDetailsDialog
             case Key.F:
                 if (IsMediaFullScreen(TrailerViewer)) LeaveTrailerFullScreen();
                 // Not for a trailer that can't be played: there is nothing to fill the screen with.
-                else if (_trailerView?.CoreWebView2 != null && !_viewModel.IsTrailerUnavailable) EnterTrailerFullScreen();
+                else if (TrailerCore != null && !_viewModel.IsTrailerUnavailable) EnterTrailerFullScreen();
                 return true;
             // Nothing plays while the trailer can't be played: Space presses the focused button (Open the Steam Store Page).
             case Key.Space when !_viewModel.IsTrailerUnavailable:
-                _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("window.togglePause && window.togglePause()");
+                _ = TrailerCore?.ExecuteScriptAsync("window.togglePause && window.togglePause()");
                 return true;
             default:
                 return false;
@@ -159,36 +174,74 @@ public partial class GameDetailsDialog
         try
         {
             // Full screen, the page going stays the window's full screen: the next trailer shows there.
-            _trailerStepping = IsMediaFullScreen(TrailerViewer) && _trailerView?.CoreWebView2 != null;
+            _trailerStepping = IsMediaFullScreen(TrailerViewer) && TrailerCore != null;
             if (page == null)
             {
-                _trailerView?.CoreWebView2?.Navigate("about:blank");
+                TrailerCore?.Navigate("about:blank");
                 return;
             }
             var view = await EnsureTrailerViewAsync();
             // The page on show now, not necessarily this call's: the viewer may have stepped on while WebView2 started,
             // and that step's own call found WebView2 still starting and left the showing to this one.
             string? current = _viewModel.TrailerPagePath;
-            if (view?.CoreWebView2 == null || current == null || !_viewModel.IsTrailerViewerOpen) return;
-            view.CoreWebView2.Navigate($"https://{TrailerHostName}/{Uri.EscapeDataString(Path.GetFileName(current))}");
+            if (CoreOf(view) is not { } core || current == null || !_viewModel.IsTrailerViewerOpen) return;
+            core.Navigate($"https://{TrailerHostName}/{Uri.EscapeDataString(Path.GetFileName(current))}");
         }
         catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException or InvalidOperationException
                                        or ObjectDisposedException or IOException or UnauthorizedAccessException)
         {
             // Closed (the viewer or the window) while WebView2 started, which disposes it under the start: nothing failed.
-            if (_trailerWindowClosed || !_viewModel.IsTrailerViewerOpen || _trailerView == null) return;
-            // WebView2 couldn't start: the trailer plays in the browser instead.
-            LoggingService.Warn("SteamMedia", $"Couldn't show the trailer in Game Details, so it opens in the browser: {ex.Message}");
-            _canShowTrailers = false;
-            var tile = _viewModel.TrailerTile;
-            _viewModel.CloseTrailerViewerCommand.Execute(null);
-            if (tile != null) _viewModel.PlayTrailerCommand.Execute(tile);
+            if (_trailerWindowClosed || !_viewModel.IsTrailerViewerOpen) return;
+            PlayTrailerInBrowser(ex.Message);
         }
+    }
+
+    /// <summary>WebView2 couldn't start, or keeps crashing: this trailer, and the rest until TrayTrigger restarts, play in the browser instead.</summary>
+    private void PlayTrailerInBrowser(string why)
+    {
+        LoggingService.Warn("SteamMedia", $"Couldn't show the trailer in Game Details, so it opens in the browser: {why}");
+        _canShowTrailers = false;
+        var tile = _viewModel.TrailerTile;
+        _viewModel.CloseTrailerViewerCommand.Execute(null);
+        if (tile != null) _viewModel.PlayTrailerCommand.Execute(tile);
+    }
+
+    /// <summary>
+    /// One of WebView2's processes ended by itself. Without its browser process, or the one drawing the page, nothing plays:
+    /// a fresh WebView2 shows the same trailer, once. WebView2 starts its other processes again itself.
+    /// </summary>
+    private void OnTrailerProcessFailed(WebView2 view, CoreWebView2ProcessFailedEventArgs e)
+    {
+        string what = $"{e.ProcessFailedKind}, {e.Reason}, exit code 0x{e.ExitCode:X8}{(string.IsNullOrEmpty(e.FailureSourceModulePath) ? "" : $", in {e.FailureSourceModulePath}")}";
+        bool browserGone = e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited;
+        if (!browserGone && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited)
+        {
+            LoggingService.Verbose("SteamMedia", $"A process of the trailer viewer's WebView2 failed; it carries on: {what}.");
+            return;
+        }
+        // Its environment goes with the browser process, whichever viewer is open by now.
+        if (browserGone) _trailerEnvironment = null;
+        // After WebView2's own handling of this: it mustn't be disposed inside its event.
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!ReferenceEquals(_trailerView, view)) return; // closed meanwhile
+            _trailerView = null;
+            TrailerHost.Child = null;
+            _trailerStepping = false;
+            view.Dispose();
+            if (++_trailerCrashes > 1)
+            {
+                PlayTrailerInBrowser($"WebView2 crashed again ({what})");
+                return;
+            }
+            LoggingService.Warn("SteamMedia", $"WebView2 crashed while showing a trailer, so it is started again: {what}.");
+            _ = ShowTrailerPageAsync(_viewModel.TrailerPagePath);
+        });
     }
 
     private async Task<WebView2?> EnsureTrailerViewAsync()
     {
-        if (_trailerView?.CoreWebView2 != null) return _trailerView;
+        if (TrailerCore != null) return _trailerView;
         if (_trailerView != null) return null; // still starting: its own start shows the newest page
 
         CoreWebView2Environment environment;
@@ -227,7 +280,8 @@ public partial class GameDetailsDialog
         }
         if (!ReferenceEquals(_trailerView, view)) return null; // closed while it started
 
-        var core = view.CoreWebView2;
+        if (CoreOf(view) is not { } core) return null; // crashed as it started: OnTrailerProcessFailed starts it again
+        core.ProcessFailed += (_, e) => OnTrailerProcessFailed(view, e);
         core.IsMuted = MuteTrailers;
         var settings = core.Settings;
         // Only TrayTrigger's own page is ever shown, so Microsoft's reputation check (SmartScreen) has nothing to check.
@@ -251,14 +305,20 @@ public partial class GameDetailsDialog
     /// <summary>Diagnostics: F, as the keyboard or the controller's View sends it.</summary>
     internal void PressTrailerFullScreenKey() => HandleTrailerViewerKey(Key.F);
 
+    /// <summary>Diagnostics: the browser process behind the trailer on show, 0 without one.</summary>
+    internal int TrailerBrowserProcess => (int)(TrailerCore?.BrowserProcessId ?? 0);
+
+    /// <summary>Diagnostics: runs a script in the trailer's page.</summary>
+    internal Task<string> RunInTrailerAsync(string script) => TrailerCore?.ExecuteScriptAsync(script) ?? Task.FromResult("no page");
+
     /// <summary>Diagnostics: the trailer is full screen, as the page and the window see it.</summary>
     internal string TrailerFullScreenState =>
-        $"page full screen {_trailerView?.CoreWebView2?.ContainsFullScreenElement}, window {WindowState}/{WindowStyle}, entered {IsMediaFullScreen(TrailerViewer)}";
+        $"page full screen {TrailerCore?.ContainsFullScreenElement}, window {WindowState}/{WindowStyle}, entered {IsMediaFullScreen(TrailerViewer)}";
 
     /// <summary>The trailer's own full-screen button (or a double-click on it): WebView2 only fills itself, so the window fills the screen.</summary>
     private void OnTrailerFullScreenChanged(object? sender, object e)
     {
-        if (_trailerView?.CoreWebView2 is { } core && core.ContainsFullScreenElement) EnterTrailerFullScreen();
+        if (TrailerCore is { } core && core.ContainsFullScreenElement) EnterTrailerFullScreen();
         else if (!_trailerStepping) LeaveTrailerFullScreen();
     }
 
@@ -269,7 +329,7 @@ public partial class GameDetailsDialog
     private void OnTrailerNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
     {
         _trailerStepping = false;
-        if (IsMediaFullScreen(TrailerViewer)) _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("document.body.classList.add('full')");
+        if (IsMediaFullScreen(TrailerViewer)) _ = TrailerCore?.ExecuteScriptAsync("document.body.classList.add('full')");
     }
 
     /// <summary>The trailer fills the screen (the viewers' shared full screen), on black, between Previous and Next.</summary>
@@ -277,7 +337,7 @@ public partial class GameDetailsDialog
     {
         if (_mediaFullScreen != null) return;
         EnterMediaFullScreen(TrailerViewerParts);
-        _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync("document.body.classList.add('full')");
+        _ = TrailerCore?.ExecuteScriptAsync("document.body.classList.add('full')");
         _trailerView?.Focus();
     }
 
@@ -286,7 +346,7 @@ public partial class GameDetailsDialog
         if (!IsMediaFullScreen(TrailerViewer)) return;
         // F, View, Esc or B while the video's own full screen is on leaves that too; the page's look goes back with it.
         if (!_trailerWindowClosed)
-            _ = _trailerView?.CoreWebView2?.ExecuteScriptAsync(
+            _ = TrailerCore?.ExecuteScriptAsync(
                 "document.body.classList.remove('full'); if (document.fullscreenElement) document.exitFullscreen();");
         LeaveMediaFullScreen();
         // Back in the window on a trailer that can't be played here: Full Screen is off again.
@@ -346,6 +406,7 @@ public partial class GameDetailsDialog
         if (_trailerWindowClosed) LeaveMediaFullScreen();
         else LeaveTrailerFullScreen();
         _trailerStepping = false;
+        _trailerCrashes = 0;
         if (_trailerView == null) return;
         var view = _trailerView;
         _trailerView = null;
@@ -358,7 +419,7 @@ public partial class GameDetailsDialog
     {
         try
         {
-            if (view.CoreWebView2 is { } core)
+            if (CoreOf(view) is { } core)
             {
                 core.Navigate("about:blank"); // stops the stream, and its sound, at once
                 await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache | CoreWebView2BrowsingDataKinds.CacheStorage);

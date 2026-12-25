@@ -340,6 +340,11 @@ public partial class GameDetailsViewModel
             ShowTrailerAt(_allTrailers.IndexOf(tile));
             return;
         }
+        if (tile.StreamUrl != null && OpenInBrowserOverride != null)
+        {
+            OpenInBrowserOverride(tile);
+            return;
+        }
         if (tile.StreamUrl != null && TrailerPage.Open(tile.StreamUrl, tile.Label, TrailerGameName, StoreUrl)) return;
         OpenStorePage();
     }
@@ -362,6 +367,9 @@ public partial class GameDetailsViewModel
 
     /// <summary>Set by the window: it can show the trailer viewer (WebView2 is on this PC). Unset, trailers play in the browser.</summary>
     internal Func<bool>? CanShowTrailerViewer { get; set; }
+
+    /// <summary>Test seam: what opens a trailer in the browser.</summary>
+    internal Action<MediaTileViewModel>? OpenInBrowserOverride { get; set; }
 
     /// <summary>Test seam: the directory the viewer's pages are written to.</summary>
     internal string? TrailerPageDirectory { get; set; }

@@ -4752,6 +4752,45 @@ public partial class App
                         dlg.Activate();
                         vm.PlayTrailerCommand.Execute(trailer);
                         PumpDispatcher(TimeSpan.FromSeconds(12));
+                        // "crash": its browser process is ended twice, as a crash ends it, with F pressed at once each time. The first
+                        // is started again, the second goes to the browser (only noted here). The result is written beside the png.
+                        if (e.Args.Any(a => a.Equals("crash", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            string result = Path.ChangeExtension(targetPng, ".txt");
+                            void Note(string text) => File.AppendAllText(result, text + Environment.NewLine);
+                            string Playing()
+                            {
+                                var at = dlg.RunInTrailerAsync("(() => { const v = document.querySelector('video'); return v ? v.currentTime + (v.paused ? ' paused' : ' playing') : 'no video'; })()");
+                                PumpDispatcher(TimeSpan.FromSeconds(5), () => at.IsCompleted);
+                                return at.IsCompletedSuccessfully ? at.Result : "no answer";
+                            }
+                            File.WriteAllText(result, "");
+                            vm.OpenInBrowserOverride = tile => Note($"to the browser: {tile.Label}");
+                            for (int crash = 1; crash <= 2; crash++)
+                            {
+                                int pid = dlg.TrailerBrowserProcess;
+                                Note($"before crash {crash}: process {(pid > 0 ? "there" : "MISSING")}, viewer open {vm.IsTrailerViewerOpen}, video {Playing()}");
+                                if (pid <= 0) break;
+                                using (var browser = System.Diagnostics.Process.GetProcessById(pid)) { browser.Kill(); browser.WaitForExit(5000); }
+                                try
+                                {
+                                    dlg.PressTrailerFullScreenKey();
+                                    PumpDispatcher(TimeSpan.FromMilliseconds(150));
+                                    dlg.PressTrailerFullScreenKey();
+                                    Note("F pressed, no error");
+                                }
+                                catch (Exception ex) { Note($"F FAILED: {ex.GetType().Name} {ex.Message}"); }
+                                PumpDispatcher(TimeSpan.FromSeconds(8));
+                                Note($"after crash {crash}: new process {dlg.TrailerBrowserProcess > 0 && dlg.TrailerBrowserProcess != pid}, viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}");
+                                if (crash == 1) CaptureScreen(dlg, targetPng);
+                            }
+                            // Closing one that has just crashed logs nothing and leaves nothing.
+                            dlg.Close();
+                            PumpDispatcher(TimeSpan.FromSeconds(1));
+                            Note("closed");
+                            ExitApplication();
+                            return;
+                        }
                         // "fullscreen": then F, as the keyboard or the controller's View sends it, and the state after.
                         if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
                         {
