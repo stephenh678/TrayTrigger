@@ -148,6 +148,16 @@ public static class LaunchRouter
     }
 
     /// <summary>
+    /// TrayTrigger starts the game's own program, whichever launchers are installed: only then does its Run as administrator
+    /// apply, as a launcher starts a game its own way.
+    /// </summary>
+    public static bool StartsItsOwnProgram(GameEntry game) =>
+        Resolve(game, new(GogGalaxyInstalled: true, GogGalaxyRunning: false, EaAppInstalled: true, EpicLauncherInstalled: true,
+            UbisoftConnectInstalled: true, RockstarLauncherInstalled: true, AmazonGamesInstalled: true))
+        is LaunchRoute.DirectExe or LaunchRoute.GogDirect or LaunchRoute.EaDirect or LaunchRoute.EpicDirect or LaunchRoute.UbisoftDirect
+            or LaunchRoute.RockstarDirect or LaunchRoute.AmazonDirect or LaunchRoute.ItchDirect;
+
+    /// <summary>
     /// The Steam URL for an AppId. "steam://rungameid/&lt;id&gt;" cannot carry launch options;
     /// "steam://run/&lt;id&gt;//&lt;args&gt;/" can (Valve's documented form, with spaces as %20), so the
     /// Arguments box in Edit Game actually does something for Steam games.

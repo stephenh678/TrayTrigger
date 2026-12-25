@@ -318,7 +318,7 @@ public partial class BattleNetScannerService
 
                 foreach (var name in uninstall.GetSubKeyNames())
                 {
-                    using var key = uninstall.OpenSubKey(name);
+                    using var key = RegistryHelper.OpenEntry(uninstall, name);
                     if (key == null) continue;
 
                     string? uid = ParseUid(key.GetValue("UninstallString") as string);

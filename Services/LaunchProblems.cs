@@ -18,7 +18,7 @@ internal static class LaunchProblems
     /// game, or both usual reasons before an anti-cheat has been seen with it.
     /// </summary>
     public static string WhyRefused(GameEntry game) =>
-        game.RunAsAdmin ? "the game runs as administrator"
+        game.RunAsAdmin && LaunchRouter.StartsItsOwnProgram(game) ? "the game runs as administrator"
         : !string.IsNullOrWhiteSpace(game.DetectedAntiCheat) ? $"{game.DetectedAntiCheat} probably blocks it"
         : "the game may run as administrator, or its anti-cheat blocks it";
 

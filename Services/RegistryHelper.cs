@@ -1,3 +1,6 @@
+using System;
+using System.IO;
+using System.Security;
 using Microsoft.Win32;
 
 namespace TrayTrigger.Services;
@@ -16,4 +19,18 @@ public static class RegistryHelper
     /// </summary>
     public static RegistryKey OpenLocalMachine32() =>
         RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+
+    /// <summary>
+    /// One entry of a list other programs write to, such as Windows' installed apps. Null when it is gone, or closed to a
+    /// normal user: that entry is passed over, and the list read to its end.
+    /// </summary>
+    public static RegistryKey? OpenEntry(RegistryKey list, string name)
+    {
+        try { return list.OpenSubKey(name); }
+        catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
+        {
+            // Another program's entry, not one of the games looked for: nothing to say about it.
+            return null;
+        }
+    }
 }

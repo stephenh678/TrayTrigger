@@ -87,13 +87,14 @@ public partial class EaScannerService
 
         foreach (var (contentId, name) in registered)
         {
-            if (!manifestsByContentId.TryGetValue(contentId, out var manifestPath))
+            if (!manifestsByContentId.TryGetValue(contentId, out var manifests))
             {
-                LoggingService.Verbose("EaScanner", $"Skipped '{name}' [{contentId}]: the EA app lists it, but no installerdata.xml for it is in a default install folder or where Windows says it is installed (uninstalled, or moved by hand?).");
+                LoggingService.Verbose("EaScanner", $"Skipped '{name}' [{contentId}]: the EA app lists it, but no installerdata.xml for it is in a default install folder or where Windows says it is installed (uninstalled, moved by hand, or bought on Steam or Epic?).");
                 continue;
             }
 
-            var game = ParseManifest(contentId, name, manifestPath, existingSet);
+            // An earlier install can leave a manifest behind without the game: the first one that has it counts.
+            var game = manifests.Select(m => ParseManifest(contentId, name, m, existingSet)).FirstOrDefault(g => g != null);
             if (game != null)
             {
                 results.Add(game);
@@ -168,7 +169,7 @@ public partial class EaScannerService
                 if (uninstall == null) continue;
                 foreach (string name in uninstall.GetSubKeyNames())
                 {
-                    using var key = uninstall.OpenSubKey(name);
+                    using var key = RegistryHelper.OpenEntry(uninstall, name);
                     if (key?.GetValue("InstallLocation") is string folder && folder.Trim().Length > 0
                         && IsEaGameEntry(key.GetValue("UninstallString") as string, key.GetValue("Publisher") as string))
                         folders.Add(folder.Trim().Trim('"'));
@@ -187,18 +188,35 @@ public partial class EaScannerService
         uninstallString?.Contains(@"\EAInstaller\", StringComparison.OrdinalIgnoreCase) == true
         || publisher?.Contains("Electronic Arts", StringComparison.OrdinalIgnoreCase) == true;
 
-    private static Dictionary<string, string> IndexInstallerManifests(IEnumerable<string> gameFolders)
+    /// <summary>
+    /// The store an EA game was bought on, when that isn't EA's own. Steam and Epic run EA's installer too, which lists their copy
+    /// as an EA game; that store's integration finds it, and starts it the way it was bought.
+    /// </summary>
+    private static string? OtherStoreOf(string folder) =>
+        folder.Replace('/', '\\').Contains(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) ? "Steam"
+        : Directory.Exists(Path.Combine(folder, ".egstore")) ? "Epic"
+        : null;
+
+    private static Dictionary<string, List<string>> IndexInstallerManifests(IEnumerable<string> gameFolders)
     {
-        var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var folder in gameFolders)
+        var index = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        // A game in a default folder is in Windows' list as well, there with a backslash at its end.
+        foreach (var folder in gameFolders.Select(Path.TrimEndingDirectorySeparator).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string manifestPath = folder;
             try
             {
                 manifestPath = Path.Combine(folder, "__Installer", "installerdata.xml");
                 if (!File.Exists(manifestPath)) continue;
+                if (OtherStoreOf(folder) is { } store)
+                {
+                    LoggingService.Verbose("EaScanner", $"Left '{folder}' to {store}: the game was bought there, not from EA.");
+                    continue;
+                }
                 var match = ContentIdRegex().Match(File.ReadAllText(manifestPath));
-                if (match.Success) index.TryAdd(match.Groups[1].Value, manifestPath);
+                if (!match.Success) continue;
+                if (!index.TryGetValue(match.Groups[1].Value, out var manifests)) index[match.Groups[1].Value] = manifests = [];
+                manifests.Add(manifestPath);
             }
             catch (Exception ex)
             {

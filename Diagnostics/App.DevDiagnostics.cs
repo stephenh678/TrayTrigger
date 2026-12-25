@@ -39,6 +39,8 @@ public partial class App
         card.RenderTransform as System.Windows.Media.ScaleTransform
         ?? throw new Exception($"CardBorder.RenderTransform is {card.RenderTransform?.GetType().Name ?? "null"}, expected ScaleTransform.");
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
+    // Used by the trailer crash check: which window has the keyboard, WPF's own or the video's.
+    [DllImport("user32.dll")] private static extern IntPtr GetFocus();
 
     /// <summary>
 
@@ -4750,12 +4752,34 @@ public partial class App
                         GameDetailsDialog.MuteTrailers = true;
                         dlg.Show();
                         dlg.Activate();
+                        var trailerHost = (Border)dlg.FindName("TrailerHost");
+                        // "crash-start": its browser process ends as WebView2 starts, before the viewer can listen for that.
+                        bool crashAtStart = e.Args.Any(a => a.Equals("crash-start", StringComparison.OrdinalIgnoreCase));
+                        if (crashAtStart)
+                        {
+                            var watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(5) };
+                            watch.Tick += (_, _) =>
+                            {
+                                if (trailerHost.Child is not Microsoft.Web.WebView2.Wpf.WebView2 starting) return;
+                                watch.Stop();
+                                starting.CoreWebView2InitializationCompleted += (_, started) =>
+                                {
+                                    if (!started.IsSuccess) return;
+                                    using (var browser = System.Diagnostics.Process.GetProcessById((int)starting.CoreWebView2.BrowserProcessId)) { browser.Kill(); browser.WaitForExit(5000); }
+                                    PumpDispatcher(TimeSpan.FromSeconds(5), () => { try { return starting.CoreWebView2 == null; } catch (InvalidOperationException) { return true; /* it knows it crashed */ } });
+                                };
+                            };
+                            watch.Start();
+                        }
                         vm.PlayTrailerCommand.Execute(trailer);
-                        PumpDispatcher(TimeSpan.FromSeconds(12));
+                        PumpDispatcher(TimeSpan.FromSeconds(crashAtStart ? 16 : 12));
                         // "crash": its browser process is ended twice, as a crash ends it, with F pressed at once each time. The first
                         // is started again, the second goes to the browser (only noted here). The result is written beside the png.
-                        if (e.Args.Any(a => a.Equals("crash", StringComparison.OrdinalIgnoreCase)))
+                        // "crash-full": ended once, full screen, and then Esc as the keyboard sends it.
+                        bool crashFull = e.Args.Any(a => a.Equals("crash-full", StringComparison.OrdinalIgnoreCase));
+                        if (crashAtStart || crashFull || e.Args.Any(a => a.Equals("crash", StringComparison.OrdinalIgnoreCase)))
                         {
+                            string Focus() => $"focus on {System.Windows.Input.Keyboard.FocusedElement?.GetType().Name ?? "nothing"}, window's keyboard {(GetFocus() is var focus && focus == IntPtr.Zero ? "nowhere" : focus == new System.Windows.Interop.WindowInteropHelper(dlg).Handle ? "here" : "in a child window")}";
                             string result = Path.ChangeExtension(targetPng, ".txt");
                             void Note(string text) => File.AppendAllText(result, text + Environment.NewLine);
                             string Playing()
@@ -4766,13 +4790,17 @@ public partial class App
                             }
                             File.WriteAllText(result, "");
                             vm.OpenInBrowserOverride = tile => Note($"to the browser: {tile.Label}");
-                            for (int crash = 1; crash <= 2; crash++)
+                            if (crashFull) dlg.PressTrailerFullScreenKey();
+                            for (int crash = 1; crash <= (crashFull ? 1 : 2); crash++)
                             {
                                 int pid = dlg.TrailerBrowserProcess;
-                                Note($"before crash {crash}: process {(pid > 0 ? "there" : "MISSING")}, viewer open {vm.IsTrailerViewerOpen}, video {Playing()}");
+                                // The video has the keyboard, as after a click on it: the crash takes that window away.
+                                trailerHost.Child?.Focus();
+                                PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                                Note($"before crash {crash}: process {(pid > 0 ? "there" : "MISSING")}, viewer open {vm.IsTrailerViewerOpen}, video {Playing()}, {Focus()}");
                                 if (pid <= 0) break;
                                 using (var browser = System.Diagnostics.Process.GetProcessById(pid)) { browser.Kill(); browser.WaitForExit(5000); }
-                                try
+                                if (!crashFull) try
                                 {
                                     dlg.PressTrailerFullScreenKey();
                                     PumpDispatcher(TimeSpan.FromMilliseconds(150));
@@ -4781,13 +4809,21 @@ public partial class App
                                 }
                                 catch (Exception ex) { Note($"F FAILED: {ex.GetType().Name} {ex.Message}"); }
                                 PumpDispatcher(TimeSpan.FromSeconds(8));
-                                Note($"after crash {crash}: new process {dlg.TrailerBrowserProcess > 0 && dlg.TrailerBrowserProcess != pid}, viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}");
+                                Note($"after crash {crash}: new process {dlg.TrailerBrowserProcess > 0 && dlg.TrailerBrowserProcess != pid}, viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}, {Focus()}");
                                 if (crash == 1) CaptureScreen(dlg, targetPng);
+                                if (!crashFull) continue;
+                                System.Windows.Input.InputManager.Current.ProcessInput(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                                    PresentationSource.FromVisual(dlg)!, Environment.TickCount, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                                PumpDispatcher(TimeSpan.FromSeconds(1));
+                                Note($"after Esc: viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}, video {Playing()}");
                             }
                             // Closing one that has just crashed logs nothing and leaves nothing.
+                            string Left() => $"left behind: {(Directory.Exists(TrailerPage.PageDirectory) ? Directory.GetFiles(TrailerPage.PageDirectory, "viewer-*.html").Length : 0)} viewer pages, "
+                                + $"{(Directory.Exists(TrailerPage.WebViewDataFolder) ? new DirectoryInfo(TrailerPage.WebViewDataFolder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / (1024.0 * 1024) : 0):0.0} MB of WebView2 files";
+                            Note(Left());
                             dlg.Close();
-                            PumpDispatcher(TimeSpan.FromSeconds(1));
-                            Note("closed");
+                            PumpDispatcher(TimeSpan.FromSeconds(4));
+                            Note($"closed, {Left()}");
                             ExitApplication();
                             return;
                         }

@@ -187,8 +187,9 @@ public partial class GameDetailsDialog
             if (CoreOf(view) is not { } core || current == null || !_viewModel.IsTrailerViewerOpen) return;
             core.Navigate($"https://{TrailerHostName}/{Uri.EscapeDataString(Path.GetFileName(current))}");
         }
+        // NotImplementedException: this PC's WebView2 is older than something asked of it.
         catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException or InvalidOperationException
-                                       or ObjectDisposedException or IOException or UnauthorizedAccessException)
+                                       or ObjectDisposedException or NotImplementedException or IOException or UnauthorizedAccessException)
         {
             // Closed (the viewer or the window) while WebView2 started, which disposes it under the start: nothing failed.
             if (_trailerWindowClosed || !_viewModel.IsTrailerViewerOpen) return;
@@ -212,7 +213,7 @@ public partial class GameDetailsDialog
     /// </summary>
     private void OnTrailerProcessFailed(WebView2 view, CoreWebView2ProcessFailedEventArgs e)
     {
-        string what = $"{e.ProcessFailedKind}, {e.Reason}, exit code 0x{e.ExitCode:X8}{(string.IsNullOrEmpty(e.FailureSourceModulePath) ? "" : $", in {e.FailureSourceModulePath}")}";
+        string what = DescribeTrailerCrash(e);
         bool browserGone = e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited;
         if (!browserGone && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited)
         {
@@ -222,21 +223,41 @@ public partial class GameDetailsDialog
         // Its environment goes with the browser process, whichever viewer is open by now.
         if (browserGone) _trailerEnvironment = null;
         // After WebView2's own handling of this: it mustn't be disposed inside its event.
-        Dispatcher.BeginInvoke(() =>
+        Dispatcher.BeginInvoke(() => ReplaceCrashedTrailerView(view, what));
+    }
+
+    /// <summary>What ended, for the log. A detail this PC's WebView2 is too old to have is left out.</summary>
+    private static string DescribeTrailerCrash(CoreWebView2ProcessFailedEventArgs e)
+    {
+        string what = e.ProcessFailedKind.ToString();
+        try
         {
-            if (!ReferenceEquals(_trailerView, view)) return; // closed meanwhile
-            _trailerView = null;
-            TrailerHost.Child = null;
-            _trailerStepping = false;
-            view.Dispose();
-            if (++_trailerCrashes > 1)
-            {
-                PlayTrailerInBrowser($"WebView2 crashed again ({what})");
-                return;
-            }
-            LoggingService.Warn("SteamMedia", $"WebView2 crashed while showing a trailer, so it is started again: {what}.");
-            _ = ShowTrailerPageAsync(_viewModel.TrailerPagePath);
-        });
+            what += $", {e.Reason}, exit code 0x{e.ExitCode:X8}";
+            if (!string.IsNullOrEmpty(e.FailureSourceModulePath)) what += $", in {e.FailureSourceModulePath}";
+        }
+        catch (NotImplementedException) { /* the log line does without it */ }
+        return what;
+    }
+
+    /// <summary>A fresh WebView2 for the same trailer, the first time one crashes; the second time the browser plays it.</summary>
+    private void ReplaceCrashedTrailerView(WebView2 view, string what)
+    {
+        if (!ReferenceEquals(_trailerView, view)) return; // closed meanwhile
+        _trailerView = null;
+        TrailerHost.Child = null;
+        _trailerStepping = false;
+        view.Dispose();
+        if (++_trailerCrashes > 1)
+        {
+            PlayTrailerInBrowser($"WebView2 crashed again ({what})");
+            // It isn't used again until TrayTrigger restarts, so what it kept of the trailers can go now.
+            _ = Task.Run(() => TrailerPage.RemoveLeftovers());
+            return;
+        }
+        LoggingService.Warn("SteamMedia", $"WebView2 crashed while showing a trailer, so it is started again: {what}.");
+        // Focus in the video went with it, which would leave the keys and the controller with nothing to work.
+        if (IsActive && !TrailerViewer.IsKeyboardFocusWithin) TrailerNextButton.Focus();
+        _ = ShowTrailerPageAsync(_viewModel.TrailerPagePath);
     }
 
     private async Task<WebView2?> EnsureTrailerViewAsync()
@@ -280,7 +301,13 @@ public partial class GameDetailsDialog
         }
         if (!ReferenceEquals(_trailerView, view)) return null; // closed while it started
 
-        if (CoreOf(view) is not { } core) return null; // crashed as it started: OnTrailerProcessFailed starts it again
+        if (CoreOf(view) is not { } core)
+        {
+            // Crashed as it started, before anything here could hear of it.
+            _trailerEnvironment = null;
+            _ = Dispatcher.BeginInvoke(() => ReplaceCrashedTrailerView(view, "as it started"));
+            return null;
+        }
         core.ProcessFailed += (_, e) => OnTrailerProcessFailed(view, e);
         core.IsMuted = MuteTrailers;
         var settings = core.Settings;
@@ -407,12 +434,14 @@ public partial class GameDetailsDialog
         else LeaveTrailerFullScreen();
         _trailerStepping = false;
         _trailerCrashes = 0;
-        if (_trailerView == null) return;
         var view = _trailerView;
+        // The window closing with no trailer on show: there is nothing of one.
+        if (view == null && _trailerWindowClosed && !_viewModel.IsTrailerViewerOpen) return;
         _trailerView = null;
         TrailerHost.Child = null;
-        _ = ClearCacheThenDisposeAsync(view);
-        TrailerPage.RemoveViewerPages();
+        // There may be a page without a WebView2: the viewer can close while one starts, or after it crashed.
+        if (view != null) _ = ClearCacheThenDisposeAsync(view);
+        TrailerPage.RemoveViewerPages(_viewModel.TrailerPageDirectory);
     }
 
     private static async Task ClearCacheThenDisposeAsync(WebView2 view)
@@ -425,7 +454,7 @@ public partial class GameDetailsDialog
                 await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache | CoreWebView2BrowsingDataKinds.CacheStorage);
             }
         }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or ObjectDisposedException)
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or ObjectDisposedException or NotImplementedException)
         {
             // Already gone with its window: the next trailer's close clears what is left.
             LoggingService.Swallowed("SteamMedia", ex, "clearing the trailer viewer's cache");

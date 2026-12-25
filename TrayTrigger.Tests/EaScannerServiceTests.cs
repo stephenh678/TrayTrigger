@@ -43,6 +43,26 @@ public sealed class EaScannerServiceTests : IDisposable
         Assert.Equal("A", Assert.Single(scanner.ScanInstalledGames(["1"])).Name);
     }
 
+    [Fact]
+    public void AnEaGameBoughtOnSteamOrEpic_IsLeftToThatStore()
+    {
+        string steam = Install(@"SteamLibrary\steamapps\common\Jedi", "1"), epic = Install(@"Epic\Squadrons", "2");
+        Directory.CreateDirectory(Path.Combine(epic, ".egstore"));
+        var scanner = new EaScannerService(() => [("1", "Jedi"), ("2", "Squadrons")], () => [steam + @"\", epic]);
+
+        Assert.Empty(scanner.ScanInstalledGames([]));
+    }
+
+    [Fact]
+    public void AFolderLeftBehindByAnEarlierInstall_DoesNotHideTheGame()
+    {
+        string old = Install(@"EA Games\Jedi", "196485"), real = Install(@"Games\Jedi", "196485");
+        File.Delete(Path.Combine(old, "game.exe"));
+        var scanner = new EaScannerService(() => [("196485", "Jedi")], () => [old, real]);
+
+        Assert.Equal(real, Assert.Single(scanner.ScanInstalledGames([])).InstallDir);
+    }
+
     [Theory]
     [InlineData(@"""C:\Program Files\Common Files\EAInstaller\Jedi Fallen Order\Cleanup.exe"" uninstall_game -autologging", "Respawn", true)]
     [InlineData(null, "Electronic Arts, Inc.", true)]

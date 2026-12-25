@@ -973,7 +973,7 @@ public partial class App : Application
             var handle = new System.Windows.Interop.WindowInteropHelper(_mainWindow).Handle;
             var front = ProcessLauncherService.ForegroundWindow();
             if (handle == IntPtr.Zero || front == handle) return;
-            if (Windows.OfType<Window>().Any(w => w.IsActive && w != _mainWindow && w is not Views.LaunchPopupWindow)) return;
+            if (FrontWindow.Find() is { } own && own != _mainWindow && own is not Views.LaunchPopupWindow) return;
             string was = ProcessLauncherService.ProgramOf(front);
             ProcessLauncherService.ActivateWindow(handle);
             LoggingService.Verbose("App", $"The full-screen Library was brought back to the front after the game ({was} was in front; now {ProcessLauncherService.ProgramOf(ProcessLauncherService.ForegroundWindow())})");

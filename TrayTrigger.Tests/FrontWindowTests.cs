@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -9,6 +10,13 @@ namespace TrayTrigger.Tests;
 public class FrontWindowTests
 {
     [DllImport("user32.dll")] private static extern IntPtr SetActiveWindow(IntPtr hWnd);
+
+    [Fact]
+    public void TheApp_AsksFrontWindow_NeverIsActive()
+    {
+        foreach (string file in Directory.GetFiles(SourceTree.Root, "App*.cs"))
+            Assert.DoesNotContain(".IsActive", File.ReadAllText(file));
+    }
 
     [Theory]
     [InlineData(true)]
