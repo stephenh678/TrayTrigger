@@ -98,7 +98,7 @@ public partial class App
     {
         if (ActivityService.Current is not { } activity) return;
 
-        _mainViewModel.IsWindowActive = () => _mainWindow is { IsVisible: true, IsActive: true };
+        _mainViewModel.IsWindowActive = () => _mainWindow is { } window && FrontWindow.Find() == window;
 
         activity.Recorded += OnActivityRecorded;
         // Queued, never waited on: an entry can be recorded by a thread holding a service's lock

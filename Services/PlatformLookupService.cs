@@ -57,8 +57,8 @@ public sealed class PlatformMatch
 /// scanning, but recognizing what a dropped folder <em>is</em> shouldn't depend on whether the
 /// user wants that platform auto-scanned.
 ///
-/// Known gap, inherited from <see cref="EaScannerService"/>: an EA game installed outside EA's
-/// default install roots can't be resolved and still lands as Local.
+/// Known gap, inherited from <see cref="EaScannerService"/>: an EA game whose folder was moved by hand
+/// (neither EA's default folders nor Windows' list of installed apps lead to it) still lands as Local.
 /// </summary>
 public class PlatformLookupService
 {

@@ -97,7 +97,7 @@ public partial class App : Application
     private int _giveBack;
 
     /// <summary>
-    /// Hands the memory of the pictures let go of back to Windows, once, off the window's thread. Not when they are back
+    /// Hands the memory of the pictures let go of, and all else TrayTrigger isn't using, back to Windows, once, off the window's thread. Not when they are back
     /// by then; letting go of them again starts the wait over, so switching to and fro never piles these up.
     /// </summary>
     private void GiveBackMemorySoon()
@@ -113,6 +113,8 @@ public partial class App : Application
             GC.WaitForPendingFinalizers();
             // Aggressive: .NET also gives back the memory it keeps for later, 10 to 20 MB, in under 20 ms.
             GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            // Last, so what .NET let go of isn't read back in. Not when the player came back to TrayTrigger meanwhile.
+            if (turn == Volatile.Read(ref _giveBack) && _whilePlaying.PicturesAway) WhilePlaying.HandBackUnusedMemory();
         });
     }
 
@@ -127,7 +129,7 @@ public partial class App : Application
     }
 
     /// <summary>One of TrayTrigger's windows is in front. Its tray menu is a popup, not a window, so it doesn't count.</summary>
-    private bool WindowInFront() => Windows.OfType<Window>().Any(w => w.IsActive);
+    private bool WindowInFront() => FrontWindow.Find() != null;
 
     /// <summary>
     /// Whether any of the main window can be seen, so its pictures stay: TrayTrigger is in front, or the window is the top
@@ -971,7 +973,7 @@ public partial class App : Application
             var handle = new System.Windows.Interop.WindowInteropHelper(_mainWindow).Handle;
             var front = ProcessLauncherService.ForegroundWindow();
             if (handle == IntPtr.Zero || front == handle) return;
-            if (Windows.OfType<Window>().Any(w => w.IsActive && w != _mainWindow && w is not Views.LaunchPopupWindow)) return;
+            if (FrontWindow.Find() is { } own && own != _mainWindow && own is not Views.LaunchPopupWindow) return;
             string was = ProcessLauncherService.ProgramOf(front);
             ProcessLauncherService.ActivateWindow(handle);
             LoggingService.Verbose("App", $"The full-screen Library was brought back to the front after the game ({was} was in front; now {ProcessLauncherService.ProgramOf(ProcessLauncherService.ForegroundWindow())})");
@@ -1113,7 +1115,7 @@ public partial class App : Application
             return;
         }
 
-        if (_mainWindow.IsVisible && _mainWindow.IsActive)
+        if (FrontWindow.Find() == _mainWindow)
         {
             _mainWindow.Hide();
         }

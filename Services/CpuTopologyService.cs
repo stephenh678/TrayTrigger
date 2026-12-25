@@ -275,7 +275,9 @@ public static partial class CpuTopologyService
                 bool kept = ApplyToTree(pid, startedUtc, launchHandle, ids, name, what, done, firstPass: true);
                 LaunchRecord.Note(gameId, LaunchRecord.Game, kept
                     ? $"kept on {what}{(delay > 0 ? $" after {delay}s" : string.Empty)}"
-                    : "CPU Cores couldn't be set (the game refused, or had exited)");
+                    : ProcessHandles.IsRunning(pid, startedUtc)
+                        ? $"CPU Cores couldn't be set ({LaunchProblems.WhyRefused(game)})"
+                        : "CPU Cores couldn't be set (the game had exited)");
                 if (!kept) return;
                 var until = DateTime.UtcNow + FollowUpWindow;
                 while (DateTime.UtcNow < until)

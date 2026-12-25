@@ -23,13 +23,11 @@ public record DiscoveredEaGame(
 /// actual exe lives inside that install's own "__Installer\installerdata.xml" manifest file, whose
 /// &lt;launcher&gt;&lt;filePath&gt; is itself expressed as a per-game, per-publisher registry
 /// indirection (e.g. "[HKEY_LOCAL_MACHINE\SOFTWARE\Respawn\Jedi Fallen Order\Install Dir]..."),
-/// not a consistent EA-wide key. Rather than resolve that indirection, this searches the small set
-/// of default EA/Origin install roots for a subfolder whose manifest content ID matches one from
-/// the registry list, and reads the launcher path relative to wherever that manifest was found.
-/// This means a game installed to a custom (non-default) location will not be found - a real,
-/// permanent limitation shared by every other third-party EA integration (Playnite, Lutris have
-/// open issues about exactly this), not something fixable without parsing EA's own encrypted local
-/// cache. Surfaced to the user via the Settings toggle's description rather than hidden.
+/// not a consistent EA-wide key. Rather than resolve that indirection, this looks for the manifest
+/// in the places a game can be - the default EA/Origin install roots, and the install folder each
+/// game's own entry in Windows' list of installed apps names, which is what finds one on another
+/// drive - matches its content ID to the registry list, and reads the launcher path relative to
+/// wherever that manifest was found.
 /// </summary>
 public partial class EaScannerService
 {
@@ -51,6 +49,16 @@ public partial class EaScannerService
         return roots.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    private const string UninstallKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+
+    private readonly Func<List<(string ContentId, string Name)>> _readRegistered;
+    private readonly Func<IEnumerable<string>> _gameFolders;
+
+    public EaScannerService() : this(ReadRegisteredGames, () => FoldersInDefaultRoots().Concat(ReadUninstallFolders())) { }
+
+    internal EaScannerService(Func<List<(string ContentId, string Name)>> readRegistered, Func<IEnumerable<string>> gameFolders) =>
+        (_readRegistered, _gameFolders) = (readRegistered, gameFolders);
+
     // Content IDs aren't always numeric - EA/Origin has historically used prefixed forms too
     // (e.g. "OFB-EAST:54866"), so this captures anything up to the closing tag rather than \d+.
     [GeneratedRegex(@"<contentID>\s*(.+?)\s*</contentID>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
@@ -68,27 +76,25 @@ public partial class EaScannerService
         var existingSet = new HashSet<string>(existingContentIds, StringComparer.OrdinalIgnoreCase);
         var results = new List<DiscoveredEaGame>();
 
-        var registered = ReadRegisteredGames();
+        var registered = _readRegistered();
         if (registered.Count == 0)
         {
             return results;
         }
 
-        // Index every installerdata.xml under the default install roots by its own content ID,
-        // once, rather than re-walking the roots per registered game.
-        var manifestsByContentId = IndexInstallerManifests();
+        // Index every installerdata.xml by its own content ID, once, rather than looking again per registered game.
+        var manifestsByContentId = IndexInstallerManifests(_gameFolders());
 
         foreach (var (contentId, name) in registered)
         {
-            if (!manifestsByContentId.TryGetValue(contentId, out var manifestPath))
+            if (!manifestsByContentId.TryGetValue(contentId, out var manifests))
             {
-                // Registered in EA App but not found under a default install root - most likely
-                // installed to a custom location. See the class doc comment.
-                LoggingService.Verbose("EaScanner", $"Skipped '{name}' [{contentId}]: the EA app lists it, but no installerdata.xml for it is under a default install folder (a custom install location?).");
+                LoggingService.Verbose("EaScanner", $"Skipped '{name}' [{contentId}]: the EA app lists it, but no installerdata.xml for it is in a default install folder or where Windows says it is installed (uninstalled, moved by hand, or bought on Steam or Epic?).");
                 continue;
             }
 
-            var game = ParseManifest(contentId, name, manifestPath, existingSet);
+            // An earlier install can leave a manifest behind without the game: the first one that has it counts.
+            var game = manifests.Select(m => ParseManifest(contentId, name, m, existingSet)).FirstOrDefault(g => g != null);
             if (game != null)
             {
                 results.Add(game);
@@ -123,9 +129,8 @@ public partial class EaScannerService
         return results;
     }
 
-    private static Dictionary<string, string> IndexInstallerManifests()
+    private static IEnumerable<string> FoldersInDefaultRoots()
     {
-        var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in DefaultInstallRoots)
         {
             if (!Directory.Exists(root))
@@ -134,10 +139,10 @@ public partial class EaScannerService
                 continue;
             }
 
-            IEnumerable<string> gameFolders;
+            string[] gameFolders;
             try
             {
-                gameFolders = Directory.EnumerateDirectories(root);
+                gameFolders = Directory.GetDirectories(root);
             }
             catch (Exception ex)
             {
@@ -145,24 +150,77 @@ public partial class EaScannerService
                 continue;
             }
 
-            foreach (var folder in gameFolders)
-            {
-                string manifestPath = Path.Combine(folder, "__Installer", "installerdata.xml");
-                if (!File.Exists(manifestPath)) continue;
+            foreach (var folder in gameFolders) yield return folder;
+        }
+    }
 
-                try
+    /// <summary>
+    /// The install folders of the games EA's installer put in Windows' list of installed apps, whichever drive they are on.
+    /// </summary>
+    private static List<string> ReadUninstallFolders()
+    {
+        var folders = new List<string>();
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using var uninstall = baseKey.OpenSubKey(UninstallKeyPath);
+                if (uninstall == null) continue;
+                foreach (string name in uninstall.GetSubKeyNames())
                 {
-                    string xml = File.ReadAllText(manifestPath);
-                    var match = ContentIdRegex().Match(xml);
-                    if (match.Success)
-                    {
-                        index[match.Groups[1].Value] = manifestPath;
-                    }
+                    using var key = RegistryHelper.OpenEntry(uninstall, name);
+                    if (key?.GetValue("InstallLocation") is string folder && folder.Trim().Length > 0
+                        && IsEaGameEntry(key.GetValue("UninstallString") as string, key.GetValue("Publisher") as string))
+                        folders.Add(folder.Trim().Trim('"'));
                 }
-                catch (Exception ex)
+            }
+            catch (Exception ex)
+            {
+                LoggingService.Verbose("EaScanner", $"Could not read the installed apps list ({view}): {ex.Message}");
+            }
+        }
+        return folders;
+    }
+
+    /// <summary>EA's games are uninstalled by its own installer ("...\EAInstaller\Jedi Fallen Order\Cleanup.exe"), whoever published them.</summary>
+    internal static bool IsEaGameEntry(string? uninstallString, string? publisher) =>
+        uninstallString?.Contains(@"\EAInstaller\", StringComparison.OrdinalIgnoreCase) == true
+        || publisher?.Contains("Electronic Arts", StringComparison.OrdinalIgnoreCase) == true;
+
+    /// <summary>
+    /// The store an EA game was bought on, when that isn't EA's own. Steam and Epic run EA's installer too, which lists their copy
+    /// as an EA game; that store's integration finds it, and starts it the way it was bought.
+    /// </summary>
+    private static string? OtherStoreOf(string folder) =>
+        folder.Replace('/', '\\').Contains(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) ? "Steam"
+        : Directory.Exists(Path.Combine(folder, ".egstore")) ? "Epic"
+        : null;
+
+    private static Dictionary<string, List<string>> IndexInstallerManifests(IEnumerable<string> gameFolders)
+    {
+        var index = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        // A game in a default folder is in Windows' list as well, there with a backslash at its end.
+        foreach (var folder in gameFolders.Select(Path.TrimEndingDirectorySeparator).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            string manifestPath = folder;
+            try
+            {
+                manifestPath = Path.Combine(folder, "__Installer", "installerdata.xml");
+                if (!File.Exists(manifestPath)) continue;
+                if (OtherStoreOf(folder) is { } store)
                 {
-                    LoggingService.Warn("EaScanner", $"Error reading '{manifestPath}': {ex.Message}");
+                    LoggingService.Verbose("EaScanner", $"Left '{folder}' to {store}: the game was bought there, not from EA.");
+                    continue;
                 }
+                var match = ContentIdRegex().Match(File.ReadAllText(manifestPath));
+                if (!match.Success) continue;
+                if (!index.TryGetValue(match.Groups[1].Value, out var manifests)) index[match.Groups[1].Value] = manifests = [];
+                manifests.Add(manifestPath);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.Warn("EaScanner", $"Error reading '{manifestPath}': {ex.Message}");
             }
         }
         return index;

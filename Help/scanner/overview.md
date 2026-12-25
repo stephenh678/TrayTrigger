@@ -15,7 +15,7 @@ Amazon games launch through the Amazon Games app, the same way its own shortcuts
 itch.io games start from their own program, the way the itch app itself starts them, so the itch app doesn't need to be open and there is no option to go through it. Games in the itch app's default folder are found; a game in an install location you added in the itch app may not be, so drop its exe on the Library and it is added as an itch.io game. Games you own but haven't installed, and downloads the itch app never unpacked, aren't listed.
 
 - **Steam** is the one platform with several possible library folders. They're detected automatically and listed under the Steam toggle; untick one to skip that library on the next scan, or click "Refresh" to re-detect them (e.g. after adding a library to a new drive in Steam).
-- **EA** can only find games installed to EA's own default install folders. A game moved to a custom location won't be found - see the note under EA's toggle for details.
+- **EA** games are found in EA's default install folders, and in any other folder or drive you installed them to, as long as they are in Windows' list of installed apps (Settings > Apps). A game whose folder was moved by hand isn't found: move it in the EA app instead, or drop its exe on the Library. An EA game bought on Epic or Steam is found by the Epic or Steam integration instead, so it isn't listed twice.
 
 Turning an integration off only stops new games from that platform being detected. Games already in your library stay put and keep launching through their launcher - so when you turn a toggle off, TrayTrigger asks whether you'd also like to remove that platform's games from the library. Either way, installed game files are never deleted.
 

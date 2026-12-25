@@ -4,6 +4,12 @@ The short, player-facing notes the "What's new" window shows once after an updat
 feature, no internals. The full write-up for each release stays in CHANGELOG.md. Add a
 `## x.y.z` section here for every stable release (betas use their stable version's section).
 
+## 2.3.1
+
+- **Lighter while you play** - TrayTrigger uses next to no processor time in the background, and hands the memory it isn't using back to Windows when a game starts.
+- **Controller fix** - Your controller no longer moves around TrayTrigger, or makes its sounds, while TrayTrigger is in the tray.
+- **EA games on any drive** - Scan for Games finds EA games installed outside EA's default folders.
+
 ## 2.3.0
 
 - **Smart Search** - Search now also answers and changes things: "play rdr2", "hdr on for this game", "what did I play this week", "my game stutters". It runs on your PC and is on by default; Settings > General turns it off.

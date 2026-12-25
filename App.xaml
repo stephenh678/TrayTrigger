@@ -1263,9 +1263,6 @@
         <!-- A floating toast at the bottom of a page: launching, importing, applying a preset, an Undo after a removal.
              An icon (FloatingToastIcon), the message (FloatingToastText, one line, cut short past 420) and any
              buttons. A page sets Visibility and, where it sits somewhere other than 14 above the bottom, Margin. -->
-        <!-- The shadow under everything that floats (FloatingSurface draws it outside the card's edge, so the text in the
-             card keeps ClearType). Nothing else uses a DropShadowEffect over text: SharpTextGuardTests. -->
-        <DropShadowEffect x:Key="FloatingShadowEffect" BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="{DynamicResource ColorFloatingShadow}"/>
 
         <Style x:Key="FloatingToast" TargetType="Border">
             <Setter Property="HorizontalAlignment" Value="Center"/>

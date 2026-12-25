@@ -39,6 +39,8 @@ public partial class App
         card.RenderTransform as System.Windows.Media.ScaleTransform
         ?? throw new Exception($"CardBorder.RenderTransform is {card.RenderTransform?.GetType().Name ?? "null"}, expected ScaleTransform.");
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
+    // Used by the trailer crash check: which window has the keyboard, WPF's own or the video's.
+    [DllImport("user32.dll")] private static extern IntPtr GetFocus();
 
     /// <summary>
 
@@ -2419,6 +2421,162 @@ public partial class App
                 return;
             }
 
+            // --test-idle-cost <out.txt> [memory|pages|steps|game]: what TrayTrigger costs with nothing going on: its processor time with the window
+            // on screen, hidden, and hidden in efficiency mode as during a game. With "memory": what it holds before, during and after
+            // Smart Search, whose models are let go of when its panel closes. With "pages": after each round of every page and Game
+            // Details for eight games, then with the pictures let go of as a game start does.
+            // With "steps": what each page and Smart Search leaves behind, then a game's start and end. With "game": Smart Search once, then the same.
+            if (e.Args[i].Equals("--test-idle-cost", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                string targetTxt = e.Args[i + 1];
+                bool memory = e.Args.Contains("memory");
+                _skipSettingsSaveOnExit = true;
+                TrayTrigger.Views.GamepadNavigator.IgnoreRealControllers = true;
+                using var self = System.Diagnostics.Process.GetCurrentProcess();
+                void Line(string text) => File.AppendAllText(targetTxt, text + Environment.NewLine);
+                void Cpu(string what, double seconds)
+                {
+                    PumpDispatcher(TimeSpan.FromSeconds(3));
+                    self.Refresh();
+                    var from = self.TotalProcessorTime;
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    PumpDispatcher(TimeSpan.FromSeconds(seconds));
+                    self.Refresh();
+                    Line($"{what}: {(self.TotalProcessorTime - from).TotalSeconds / clock.Elapsed.TotalSeconds * 100:0.00}% of one core");
+                }
+                void Memory(string what)
+                {
+                    self.Refresh();
+                    Line($"{what}: committed {self.PrivateMemorySize64 / 1048576} MB, in RAM {self.WorkingSet64 / 1048576} MB, .NET heap {GC.GetTotalMemory(false) / 1048576} MB");
+                }
+                File.WriteAllText(targetTxt, "");
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.Show();
+                PumpDispatcher(TimeSpan.FromSeconds(8));
+                if (e.Args.Contains("steps") || e.Args.Contains("game"))
+                {
+                    long last = 0;
+                    void Step(string what)
+                    {
+                        PumpDispatcher(TimeSpan.FromMilliseconds(300));
+                        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                        PumpDispatcher(TimeSpan.FromMilliseconds(700));
+                        Ram(what);
+                    }
+                    void Ram(string what)
+                    {
+                        self.Refresh();
+                        long own = OwnMemoryInRam();
+                        Line($"{what,-34} own {own / 1048576,4} MB ({(own - last) / 1048576:+0;-0;0}), in RAM {self.WorkingSet64 / 1048576,4} MB, .NET {GC.GetTotalMemory(false) / 1048576} MB");
+                        last = own;
+                    }
+                    Step("started");
+                    foreach (var section in Enum.GetValues<NavSection>().Where(x => x != NavSection.Library && !e.Args.Contains("game")))
+                    {
+                        _mainViewModel.CurrentSection = section;
+                        PumpDispatcher(TimeSpan.FromSeconds(1.5));
+                        _mainViewModel.CurrentSection = NavSection.Library;
+                        Step(section.ToString());
+                    }
+                    _mainViewModel.Settings.AskEnabled = true;
+                    for (int round = 1; round <= (e.Args.Contains("game") ? 1 : 3); round++)
+                    {
+                        _mainWindow.OpenAskOrSearch();
+                        PumpDispatcher(TimeSpan.FromSeconds(60), () => _mainWindow.AskModelsReadyForCapture);
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        if (round == 1) Ram("Smart Search, open");
+                        _mainWindow.AskPanel.Close();
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        Step($"Smart Search {round}, closed");
+                    }
+                    _mainWindow.Hide();
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    Ram("hidden");
+                    // This runs before the app makes its own.
+                    _whilePlaying ??= new WhilePlaying(ReleasePictures, RestorePicturesAsync, WhilePlaying.SetEfficiencyMode, WindowInFront, LibraryInView);
+                    // As a game does it: the pictures go, and five seconds on the memory is handed back.
+                    _whilePlaying.GameStarted(self);
+                    PumpDispatcher(TimeSpan.FromSeconds(4));
+                    Ram("a game runs, 4 s");
+                    PumpDispatcher(TimeSpan.FromSeconds(3));
+                    Ram("7 s");
+                    PumpDispatcher(TimeSpan.FromSeconds(20));
+                    Ram("27 s");
+                    var pictures = System.Diagnostics.Stopwatch.StartNew();
+                    _whilePlaying.SessionEnded(self);
+                    PumpDispatcher(TimeSpan.FromSeconds(20), () => _whilePlaying.Restored.IsCompleted);
+                    Ram($"game ended, pictures in {pictures.ElapsedMilliseconds} ms");
+                    var back = System.Diagnostics.Stopwatch.StartNew();
+                    _mainWindow.Show();
+                    _mainWindow.UpdateLayout();
+                    Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    Ram($"window back after {back.ElapsedMilliseconds} ms");
+                }
+                else if (e.Args.Contains("pages"))
+                {
+                    Memory("started");
+                    for (int round = 1; round <= 4; round++)
+                    {
+                        foreach (var section in Enum.GetValues<NavSection>())
+                        {
+                            _mainViewModel.CurrentSection = section;
+                            PumpDispatcher(TimeSpan.FromMilliseconds(500));
+                        }
+                        _mainViewModel.CurrentSection = NavSection.Library;
+                        Memory($"pages {round}");
+                        foreach (var card in _mainViewModel.Games.Take(8).ToList())
+                        {
+                            var details = new GameDetailsDialog(new GameDetailsViewModel(card.Game, new SteamMetadataService(), new SteamSearchService(), editHost: DiagnosticEditHost()));
+                            details.Show();
+                            PumpDispatcher(TimeSpan.FromMilliseconds(700));
+                            details.Close();
+                        }
+                        PumpDispatcher(TimeSpan.FromMilliseconds(500));
+                        Memory($"Game Details {round}");
+                    }
+                    _mainWindow.Hide();
+                    var (pictures, bytes) = ReleasePictures();
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                    PumpDispatcher(TimeSpan.FromSeconds(2));
+                    Memory($"hidden, {pictures} pictures let go of ({bytes / 1048576} MB), as when a game starts");
+                    WhilePlaying.SetEfficiencyMode(true);
+                    Cpu("hidden, efficiency mode, after all that", 8);
+                    Memory("then");
+                    // "hold": stays open for a look at what is still in memory (dotnet-gcdump).
+                    if (e.Args.Contains("hold")) { Line("holding " + Environment.ProcessId); PumpDispatcher(TimeSpan.FromSeconds(40)); }
+                }
+                else if (!memory)
+                {
+                    Cpu("on screen", 8);
+                    _mainWindow.Hide();
+                    Cpu("hidden", 10);
+                    WhilePlaying.SetEfficiencyMode(true);
+                    Cpu("hidden, efficiency mode", 10);
+                }
+                else
+                {
+                    _mainViewModel.Settings.AskEnabled = true;
+                    Memory("before Smart Search");
+                    for (int round = 1; round <= 4; round++)
+                    {
+                        _mainWindow.OpenAskOrSearch();
+                        PumpDispatcher(TimeSpan.FromSeconds(60), () => _mainWindow.AskModelsReadyForCapture);
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        Memory($"open {round}");
+                        _mainWindow.AskPanel.Close();
+                        PumpDispatcher(TimeSpan.FromSeconds(2));
+                        Memory($"closed {round}");
+                    }
+                    GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    Memory("after a full collection, as when a game starts");
+                    if (e.Args.Contains("hold")) { Line("holding " + Environment.ProcessId); PumpDispatcher(TimeSpan.FromSeconds(40)); }
+                }
+                ExitApplication();
+                return;
+            }
+
             // --screenshot-ask <out-prefix> <text> [text...]: Ask TrayTrigger open over the Library (turned on for this run
             // only) with each text typed; <prefix>-N.png for each, and <prefix>.txt listing every line offered. A text ending
             // in "!" also presses Enter - only when the top line is an answer or a confirm card, which change nothing.
@@ -3055,7 +3213,8 @@ public partial class App
                 if (invalid) editVm.SteamAppId = "not-a-number";
                 // The Performance tab shows the tier summary; Aggressive lists the most.
                 if (section == GameEditSection.Performance) editVm.PerformanceProfile = PerformanceProfileMode.Aggressive;
-                if (autoCores || forSite) editVm.CpuAffinity = CpuAffinityMode.Auto;
+                if (e.Args.Contains("anticheat")) editVm.SourceGame.DetectedAntiCheat = "RICOCHET Anti-Cheat";
+                if (autoCores || forSite || e.Args.Contains("anticheat")) editVm.CpuAffinity = CpuAffinityMode.Auto;
                 if (forSite)
                 {
                     editVm.Hdr = HdrMode.On;
@@ -3084,6 +3243,12 @@ public partial class App
                 {
                     editVm.SaveCommand.Execute(null);
                     Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    dlg.UpdateLayout();
+                }
+                // "anticheat": CPU Cores on Auto for a game an anti-cheat was seen with, scrolled to its note.
+                if (e.Args.Contains("anticheat"))
+                {
+                    FindVisualChild<ScrollViewer>(dlg, s => s.Name == "EditScroll")?.ScrollToVerticalOffset(290);
                     dlg.UpdateLayout();
                 }
                 CaptureVisual(dlg, 960, 760, targetPng);
@@ -4587,8 +4752,81 @@ public partial class App
                         GameDetailsDialog.MuteTrailers = true;
                         dlg.Show();
                         dlg.Activate();
+                        var trailerHost = (Border)dlg.FindName("TrailerHost");
+                        // "crash-start": its browser process ends as WebView2 starts, before the viewer can listen for that.
+                        bool crashAtStart = e.Args.Any(a => a.Equals("crash-start", StringComparison.OrdinalIgnoreCase));
+                        if (crashAtStart)
+                        {
+                            var watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(5) };
+                            watch.Tick += (_, _) =>
+                            {
+                                if (trailerHost.Child is not Microsoft.Web.WebView2.Wpf.WebView2 starting) return;
+                                watch.Stop();
+                                starting.CoreWebView2InitializationCompleted += (_, started) =>
+                                {
+                                    if (!started.IsSuccess) return;
+                                    using (var browser = System.Diagnostics.Process.GetProcessById((int)starting.CoreWebView2.BrowserProcessId)) { browser.Kill(); browser.WaitForExit(5000); }
+                                    PumpDispatcher(TimeSpan.FromSeconds(5), () => { try { return starting.CoreWebView2 == null; } catch (InvalidOperationException) { return true; /* it knows it crashed */ } });
+                                };
+                            };
+                            watch.Start();
+                        }
                         vm.PlayTrailerCommand.Execute(trailer);
-                        PumpDispatcher(TimeSpan.FromSeconds(12));
+                        PumpDispatcher(TimeSpan.FromSeconds(crashAtStart ? 16 : 12));
+                        // "crash": its browser process is ended twice, as a crash ends it, with F pressed at once each time. The first
+                        // is started again, the second goes to the browser (only noted here). The result is written beside the png.
+                        // "crash-full": ended once, full screen, and then Esc as the keyboard sends it.
+                        bool crashFull = e.Args.Any(a => a.Equals("crash-full", StringComparison.OrdinalIgnoreCase));
+                        if (crashAtStart || crashFull || e.Args.Any(a => a.Equals("crash", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            string Focus() => $"focus on {System.Windows.Input.Keyboard.FocusedElement?.GetType().Name ?? "nothing"}, window's keyboard {(GetFocus() is var focus && focus == IntPtr.Zero ? "nowhere" : focus == new System.Windows.Interop.WindowInteropHelper(dlg).Handle ? "here" : "in a child window")}";
+                            string result = Path.ChangeExtension(targetPng, ".txt");
+                            void Note(string text) => File.AppendAllText(result, text + Environment.NewLine);
+                            string Playing()
+                            {
+                                var at = dlg.RunInTrailerAsync("(() => { const v = document.querySelector('video'); return v ? v.currentTime + (v.paused ? ' paused' : ' playing') : 'no video'; })()");
+                                PumpDispatcher(TimeSpan.FromSeconds(5), () => at.IsCompleted);
+                                return at.IsCompletedSuccessfully ? at.Result : "no answer";
+                            }
+                            File.WriteAllText(result, "");
+                            vm.OpenInBrowserOverride = tile => Note($"to the browser: {tile.Label}");
+                            if (crashFull) dlg.PressTrailerFullScreenKey();
+                            for (int crash = 1; crash <= (crashFull ? 1 : 2); crash++)
+                            {
+                                int pid = dlg.TrailerBrowserProcess;
+                                // The video has the keyboard, as after a click on it: the crash takes that window away.
+                                trailerHost.Child?.Focus();
+                                PumpDispatcher(TimeSpan.FromMilliseconds(400));
+                                Note($"before crash {crash}: process {(pid > 0 ? "there" : "MISSING")}, viewer open {vm.IsTrailerViewerOpen}, video {Playing()}, {Focus()}");
+                                if (pid <= 0) break;
+                                using (var browser = System.Diagnostics.Process.GetProcessById(pid)) { browser.Kill(); browser.WaitForExit(5000); }
+                                if (!crashFull) try
+                                {
+                                    dlg.PressTrailerFullScreenKey();
+                                    PumpDispatcher(TimeSpan.FromMilliseconds(150));
+                                    dlg.PressTrailerFullScreenKey();
+                                    Note("F pressed, no error");
+                                }
+                                catch (Exception ex) { Note($"F FAILED: {ex.GetType().Name} {ex.Message}"); }
+                                PumpDispatcher(TimeSpan.FromSeconds(8));
+                                Note($"after crash {crash}: new process {dlg.TrailerBrowserProcess > 0 && dlg.TrailerBrowserProcess != pid}, viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}, {Focus()}");
+                                if (crash == 1) CaptureScreen(dlg, targetPng);
+                                if (!crashFull) continue;
+                                System.Windows.Input.InputManager.Current.ProcessInput(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                                    PresentationSource.FromVisual(dlg)!, Environment.TickCount, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                                PumpDispatcher(TimeSpan.FromSeconds(1));
+                                Note($"after Esc: viewer open {vm.IsTrailerViewerOpen}, {dlg.TrailerFullScreenState}, video {Playing()}");
+                            }
+                            // Closing one that has just crashed logs nothing and leaves nothing.
+                            string Left() => $"left behind: {(Directory.Exists(TrailerPage.PageDirectory) ? Directory.GetFiles(TrailerPage.PageDirectory, "viewer-*.html").Length : 0)} viewer pages, "
+                                + $"{(Directory.Exists(TrailerPage.WebViewDataFolder) ? new DirectoryInfo(TrailerPage.WebViewDataFolder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / (1024.0 * 1024) : 0):0.0} MB of WebView2 files";
+                            Note(Left());
+                            dlg.Close();
+                            PumpDispatcher(TimeSpan.FromSeconds(4));
+                            Note($"closed, {Left()}");
+                            ExitApplication();
+                            return;
+                        }
                         // "fullscreen": then F, as the keyboard or the controller's View sends it, and the state after.
                         if (e.Args.Any(a => a.Equals("fullscreen", StringComparison.OrdinalIgnoreCase)))
                         {
@@ -5482,6 +5720,19 @@ public partial class App
                 return;
             }
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("psapi.dll")]
+    private static extern bool GetProcessMemoryInfo(IntPtr process, [System.Runtime.InteropServices.Out] long[] counters, int size);
+
+    /// <summary>The memory in RAM that is TrayTrigger's alone, not files or code Windows shares: PROCESS_MEMORY_COUNTERS_EX2's PrivateWorkingSetSize.</summary>
+    private static long OwnMemoryInRam()
+    {
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        // Two 32-bit numbers, then eleven of pointer size: the first of them together are one entry here.
+        var counters = new long[12];
+        counters[0] = counters.Length * 8;
+        return GetProcessMemoryInfo(self.Handle, counters, counters.Length * 8) ? counters[10] : 0;
     }
 
     /// <summary>What Game Details needs to edit a game on its Settings tab, as the library gives it: scripts on, the System page's tweaks, nothing persisted.</summary>

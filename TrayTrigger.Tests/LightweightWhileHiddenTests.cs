@@ -177,6 +177,21 @@ public sealed class LightweightWhileHiddenTests : IDisposable
     }
 
     [Fact]
+    public void ATrailersWebView2_IsReadOnlyWhereACrashIsExpected()
+    {
+        // WebView2's own property throws once its browser process has crashed: everything goes through CoreOf.
+        string trailer = Read(@"Views\GameDetailsDialog.Trailer.cs");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Split(trailer, @"\.CoreWebView2\b(?!\.)").Length);
+        Assert.Contains("try { return view?.CoreWebView2; }", trailer);
+        Assert.Contains("core.ProcessFailed += (_, e) => OnTrailerProcessFailed(view, e);", trailer);
+        // One that crashed before that could be listened for is started again too.
+        Assert.Contains("ReplaceCrashedTrailerView(view, what)", trailer);
+        Assert.Contains("ReplaceCrashedTrailerView(view, \"as it started\")", trailer);
+        // An older WebView2 throws for what it doesn't have: the crash's details, a setting, clearing its cache.
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(trailer, @"(catch \(|or )NotImplementedException\)?"));
+    }
+
+    [Fact]
     public void ThePicturesMemory_IsGivenBackOnce_AndNotWhenTheyAreBack()
     {
         string app = Read("App.xaml.cs");
@@ -186,5 +201,8 @@ public sealed class LightweightWhileHiddenTests : IDisposable
         int wait = app.IndexOf("GC.WaitForPendingFinalizers();", StringComparison.Ordinal);
         int last = app.IndexOf("GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);", StringComparison.Ordinal);
         Assert.True(first > 0 && wait > first && last > wait);
+        // The rest goes last, and only while TrayTrigger is still out of sight.
+        int rest = app.IndexOf("if (turn == Volatile.Read(ref _giveBack) && _whilePlaying.PicturesAway) WhilePlaying.HandBackUnusedMemory();", StringComparison.Ordinal);
+        Assert.True(rest > last);
     }
 }

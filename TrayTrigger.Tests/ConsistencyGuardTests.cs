@@ -288,14 +288,12 @@ public class ConsistencyGuardTests
     public void FloatingShadows_AreAllTheSame()
     {
         const string standard = "<DropShadowEffect BlurRadius=\"16\" ShadowDepth=\"4\" Opacity=\"0.5\" Color=\"{DynamicResource ColorFloatingShadow}\"/>";
-        // App.xaml's FloatingShadowEffect, the one FloatingSurface casts, is the same shadow with its key.
-        const string shared = "<DropShadowEffect x:Key=\"FloatingShadowEffect\" BlurRadius=\"16\" ShadowDepth=\"4\" Opacity=\"0.5\" Color=\"{DynamicResource ColorFloatingShadow}\"/>";
         var found = new List<string>();
         foreach (string file in Sources("*.xaml"))
         {
             string text = Read(file);
             foreach (Match m in new Regex(@"<DropShadowEffect\b[^>]*/>").Matches(text))
-                if (m.Value != standard && m.Value != shared) found.Add($"{file}:{LineOf(text, m.Index)}");
+                if (m.Value != standard) found.Add($"{file}:{LineOf(text, m.Index)}");
         }
         Assert.True(found.Count == 0, $"Use the one floating shadow, {standard}. Found:\n" + string.Join('\n', found));
     }

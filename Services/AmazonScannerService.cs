@@ -275,7 +275,7 @@ public class AmazonScannerService
                 foreach (string name in uninstall.GetSubKeyNames())
                 {
                     if (!name.StartsWith(EntryPrefix, StringComparison.OrdinalIgnoreCase) || !seen.Add(name)) continue;
-                    using var key = uninstall.OpenSubKey(name);
+                    using var key = RegistryHelper.OpenEntry(uninstall, name);
                     if (key == null) continue;
                     entries.Add(new UninstallEntry(name, key.GetValue("DisplayName") as string,
                         key.GetValue("InstallLocation") as string, key.GetValue("UninstallString") as string));
