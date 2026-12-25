@@ -2419,6 +2419,101 @@ public partial class App
                 return;
             }
 
+            // --test-idle-cost <out.txt> [memory|pages]: what TrayTrigger costs with nothing going on: its processor time with the window
+            // on screen, hidden, and hidden in efficiency mode as during a game. With "memory": what it holds before, during and after
+            // Smart Search, whose models are let go of when its panel closes. With "pages": after each round of every page and Game
+            // Details for eight games, then with the pictures let go of as a game start does.
+            if (e.Args[i].Equals("--test-idle-cost", StringComparison.OrdinalIgnoreCase) && i + 1 < e.Args.Length)
+            {
+                string targetTxt = e.Args[i + 1];
+                bool memory = e.Args.Contains("memory");
+                _skipSettingsSaveOnExit = true;
+                TrayTrigger.Views.GamepadNavigator.IgnoreRealControllers = true;
+                using var self = System.Diagnostics.Process.GetCurrentProcess();
+                void Line(string text) => File.AppendAllText(targetTxt, text + Environment.NewLine);
+                void Cpu(string what, double seconds)
+                {
+                    PumpDispatcher(TimeSpan.FromSeconds(3));
+                    self.Refresh();
+                    var from = self.TotalProcessorTime;
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    PumpDispatcher(TimeSpan.FromSeconds(seconds));
+                    self.Refresh();
+                    Line($"{what}: {(self.TotalProcessorTime - from).TotalSeconds / clock.Elapsed.TotalSeconds * 100:0.00}% of one core");
+                }
+                void Memory(string what)
+                {
+                    self.Refresh();
+                    Line($"{what}: committed {self.PrivateMemorySize64 / 1048576} MB, in RAM {self.WorkingSet64 / 1048576} MB, .NET heap {GC.GetTotalMemory(false) / 1048576} MB");
+                }
+                File.WriteAllText(targetTxt, "");
+                _mainViewModel.CurrentSection = NavSection.Library;
+                _mainWindow.Show();
+                PumpDispatcher(TimeSpan.FromSeconds(8));
+                if (e.Args.Contains("pages"))
+                {
+                    Memory("started");
+                    for (int round = 1; round <= 4; round++)
+                    {
+                        foreach (var section in Enum.GetValues<NavSection>())
+                        {
+                            _mainViewModel.CurrentSection = section;
+                            PumpDispatcher(TimeSpan.FromMilliseconds(500));
+                        }
+                        _mainViewModel.CurrentSection = NavSection.Library;
+                        Memory($"pages {round}");
+                        foreach (var card in _mainViewModel.Games.Take(8).ToList())
+                        {
+                            var details = new GameDetailsDialog(new GameDetailsViewModel(card.Game, new SteamMetadataService(), new SteamSearchService(), editHost: DiagnosticEditHost()));
+                            details.Show();
+                            PumpDispatcher(TimeSpan.FromMilliseconds(700));
+                            details.Close();
+                        }
+                        PumpDispatcher(TimeSpan.FromMilliseconds(500));
+                        Memory($"Game Details {round}");
+                    }
+                    _mainWindow.Hide();
+                    var (pictures, bytes) = ReleasePictures();
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                    PumpDispatcher(TimeSpan.FromSeconds(2));
+                    Memory($"hidden, {pictures} pictures let go of ({bytes / 1048576} MB), as when a game starts");
+                    WhilePlaying.SetEfficiencyMode(true);
+                    Cpu("hidden, efficiency mode, after all that", 8);
+                    Memory("then");
+                    // "hold": stays open for a look at what is still in memory (dotnet-gcdump).
+                    if (e.Args.Contains("hold")) { Line("holding " + Environment.ProcessId); PumpDispatcher(TimeSpan.FromSeconds(40)); }
+                }
+                else if (!memory)
+                {
+                    Cpu("on screen", 8);
+                    _mainWindow.Hide();
+                    Cpu("hidden", 10);
+                    WhilePlaying.SetEfficiencyMode(true);
+                    Cpu("hidden, efficiency mode", 10);
+                }
+                else
+                {
+                    _mainViewModel.Settings.AskEnabled = true;
+                    Memory("before Smart Search");
+                    for (int round = 1; round <= 4; round++)
+                    {
+                        _mainWindow.OpenAskOrSearch();
+                        PumpDispatcher(TimeSpan.FromSeconds(60), () => _mainWindow.AskModelsReadyForCapture);
+                        PumpDispatcher(TimeSpan.FromSeconds(1));
+                        Memory($"open {round}");
+                        _mainWindow.AskPanel.Close();
+                        PumpDispatcher(TimeSpan.FromSeconds(2));
+                        Memory($"closed {round}");
+                    }
+                    GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                    PumpDispatcher(TimeSpan.FromSeconds(1));
+                    Memory("after a full collection, as when a game starts");
+                }
+                ExitApplication();
+                return;
+            }
+
             // --screenshot-ask <out-prefix> <text> [text...]: Ask TrayTrigger open over the Library (turned on for this run
             // only) with each text typed; <prefix>-N.png for each, and <prefix>.txt listing every line offered. A text ending
             // in "!" also presses Enter - only when the top line is an answer or a confirm card, which change nothing.

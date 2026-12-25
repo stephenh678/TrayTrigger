@@ -28,11 +28,11 @@ public class SharpTextGuardTests
     }
 
     [Fact]
-    public void FloatingSurface_CastsTheSharedShadow()
+    public void FloatingSurface_CastsTheStandardShadow_InTheThemesColour()
     {
-        string app = File.ReadAllText(Path.Combine(SourceTree.Root, "App.xaml"));
-        Assert.Contains("x:Key=\"FloatingShadowEffect\"", app);
-        Assert.Contains("\"FloatingShadowEffect\"", File.ReadAllText(Path.Combine(SourceTree.Root, "Views", "FloatingSurface.cs")));
+        string surface = File.ReadAllText(Path.Combine(SourceTree.Root, "Views", "FloatingSurface.cs"));
+        Assert.Contains("new DropShadowEffect { BlurRadius = 16, ShadowDepth = 4, Opacity = 0.5 }", surface);
+        Assert.Contains("\"ColorFloatingShadow\"", surface);
     }
     /// <summary>
     /// The shadow layer is cut out in the card's own shape, each corner its own: a theme can square one corner

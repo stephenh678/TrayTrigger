@@ -6,6 +6,7 @@ feature, no internals. The full write-up for each release stays in CHANGELOG.md.
 
 ## 2.3.1
 
+- **Lighter while you play** - TrayTrigger uses next to no processor time in the background, and no longer keeps closed Game Details windows in memory.
 - **Controller fix** - Your controller no longer moves around TrayTrigger, or makes its sounds, while TrayTrigger is in the tray.
 - **EA games on any drive** - Scan for Games finds EA games installed outside EA's default folders.
 

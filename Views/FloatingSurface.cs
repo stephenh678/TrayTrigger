@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 
 namespace TrayTrigger.Views;
 
@@ -22,14 +23,21 @@ public class FloatingSurface : Border
 
     public FloatingSurface()
     {
-        // The app's floating shadow, as a resource so it follows the theme.
-        _shadow.SetResourceReference(EffectProperty, "FloatingShadowEffect");
+        // One of its own, never one shared by every surface: a shadow whose colour follows the theme can't be frozen, and it
+        // holds on to whatever uses it, so a shared one kept every window ever opened in memory.
+        _shadow.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 4, Opacity = 0.5 };
+        SetResourceReference(ShadowColorProperty, "ColorFloatingShadow");
         // Any solid fill casts the shadow; the fill itself is never seen (the layer shows only outside the card).
         _shadow.SetResourceReference(BackgroundProperty, "BrushSurface");
         _shadowLayer.Children.Add(_shadow);
         AddVisualChild(_shadowLayer);
         RenderOptions.SetClearTypeHint(this, ClearTypeHint.Enabled);
     }
+
+    /// <summary>The theme's shadow colour, passed on to the shadow as the theme changes.</summary>
+    private static readonly DependencyProperty ShadowColorProperty = DependencyProperty.Register(
+        "ShadowColor", typeof(Color), typeof(FloatingSurface),
+        new PropertyMetadata(default(Color), (d, e) => ((DropShadowEffect)((FloatingSurface)d)._shadow.Effect).Color = (Color)e.NewValue));
 
     protected override int VisualChildrenCount => base.VisualChildrenCount + 1;
 
