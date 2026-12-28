@@ -392,7 +392,16 @@ public partial class LibraryViewModel : StatusPageViewModel
     /// (which reads library state from outside this class). Events can only be raised from their
     /// declaring class, hence this thin wrapper.
     /// </summary>
-    public void NotifyLibraryUpdated() => LibraryUpdated?.Invoke();
+    public void NotifyLibraryUpdated()
+    {
+        _gamePaths = Games.Select(g => g.Game.ExecutablePath).Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
+        LibraryUpdated?.Invoke();
+    }
+
+    private volatile string[] _gamePaths = [];
+    /// <summary>Every game's executable or link as of the last load or save, readable on any thread
+    /// (<see cref="DlssProbeService.LibraryGameProvider"/>).</summary>
+    internal IReadOnlyList<string> GamePaths => _gamePaths;
 
     public void NotifyAllCardsPosterArtChanged()
     {
@@ -637,7 +646,7 @@ public partial class LibraryViewModel : StatusPageViewModel
         );
         // Sessions outlive library reloads (a rescan while a game is running), so a fresh card
         // must pick up the live state rather than wait for the next SessionStarted event.
-        card.IsPlaying = _launcherService.IsSessionActive(game.Id);
+        card.IsPlaying = _launcherService.IsGamePlaying(game.Id);
         card.IsSuspended = _launcherService.IsGameSuspended(game.Id);
         return card;
     }
@@ -688,6 +697,16 @@ public partial class LibraryViewModel : StatusPageViewModel
 
     /// <summary>Fired by ProcessLauncherService (background thread) when a tracked session starts.</summary>
     public void OnSessionStarted(ActiveGameSession session) => SetPlayingState(session.GameId, true);
+
+    /// <summary>
+    /// Fired by ProcessLauncherService (background thread) when a game closes and may have handed over to another
+    /// program, or that program appears. Read when the UI gets to it, so a session that ended meanwhile stays ended.
+    /// </summary>
+    public void OnSessionClosedChanged(ActiveGameSession session) => RunOnUiThread(() =>
+    {
+        var card = Games.FirstOrDefault(g => g.Id == session.GameId);
+        if (card != null) card.IsPlaying = _launcherService.IsGamePlaying(session.GameId);
+    });
 
     /// <summary>Fired by ProcessLauncherService (background thread) when a tracked session ends.</summary>
     public void OnSessionEnded(ActiveGameSession session)

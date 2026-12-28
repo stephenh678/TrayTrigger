@@ -4,6 +4,12 @@ The short, player-facing notes the "What's new" window shows once after an updat
 feature, no internals. The full write-up for each release stays in CHANGELOG.md. Add a
 `## x.y.z` section here for every stable release (betas use their stable version's section).
 
+## 2.3.2
+
+- **PLAYING goes when the game does** - A game you close right after starting it no longer shows as playing, or gains playtime, for another half a minute.
+- **Games with Easy Anti-Cheat** - HDR, the profile and your tools now stay on until you quit games such as Gears of War: E-Day, instead of being undone while the game loads.
+- **Right sizes for games that share a folder** - Games kept together inside another folder no longer each show the size of all of them.
+
 ## 2.3.1
 
 - **Lighter while you play** - TrayTrigger uses next to no processor time in the background, and hands the memory it isn't using back to Windows when a game starts.

@@ -17,14 +17,26 @@ public static partial class InstallSizeService
     /// <summary>A saved size older than this is counted again, so an update the launcher installed shows up.</summary>
     public static readonly TimeSpan RecountAfter = TimeSpan.FromDays(7);
 
+    /// <summary>Saves a count of <paramref name="root"/> with <paramref name="game"/>; both null for a game with no folder to count.</summary>
+    public static void Remember(GameEntry game, string? root, long? bytes, DateTime countedUtc)
+    {
+        game.InstallSizeBytes = bytes;
+        game.InstallSizeCountedUtc = countedUtc;
+        game.InstallSizeFolder = root;
+    }
+
     /// <summary>
     /// True when <paramref name="game"/>'s saved size should be counted (again): it has never been, it was before the
-    /// game was last played (a game grows while it runs: saves, shader caches, a patch it fetched), or it is older than
-    /// <see cref="RecountAfter"/>. A game with no folder to count is remembered as counted too, so it isn't tried each time.
+    /// game was last played (a game grows while it runs: saves, shader caches, a patch it fetched), it is older than
+    /// <see cref="RecountAfter"/>, or it was of another folder than <paramref name="root"/>, the game's now (it moved, or
+    /// a second game showed that the folder holds several). A game with no folder to count is remembered as counted
+    /// too, so it isn't tried each time, and one whose folder is away (an unplugged drive) keeps its size.
     /// </summary>
-    public static bool NeedsCount(GameEntry game, DateTime nowUtc)
+    /// <param name="root"><see cref="GameRoot"/>, which reads the disk: not for the UI thread.</param>
+    public static bool NeedsCount(GameEntry game, string? root, DateTime nowUtc)
     {
         if (game.InstallSizeCountedUtc is not DateTime counted) return true;
+        if (root != null && !string.Equals(root, game.InstallSizeFolder, StringComparison.OrdinalIgnoreCase)) return true;
         if (game.LastPlayed is DateTime played && played.ToUniversalTime() > counted) return true;
         return nowUtc - counted > RecountAfter;
     }

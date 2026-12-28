@@ -81,8 +81,20 @@ public static partial class ProcessPathResolver
         "BlizzardError", "BlizzardBrowser",
         // Windows' own stub that every GDK (Game Pass) package registers as its entry point; it
         // spawns the real game exe and exits.
-        "gamelaunchhelper"
+        "gamelaunchhelper",
+        AntiCheatStarterName
     };
+
+    /// <summary>
+    /// Easy Anti-Cheat's starter, which many games are installed with as the program to run. It starts the game and,
+    /// as games usually set it up, exits when the game's window appears: followed as the game, the session ended there
+    /// and the profile was put back while the game was still loading (Gears of War: E-Day, 2026-12-28, crashed by it).
+    /// </summary>
+    private const string AntiCheatStarterName = "start_protected_game";
+
+    /// <summary>Whether <paramref name="exePath"/> is an anti-cheat's starter: it starts the game, it is not the game.</summary>
+    public static bool IsAntiCheatStarter(string? exePath) =>
+        string.Equals(Path.GetFileNameWithoutExtension(exePath ?? string.Empty), AntiCheatStarterName, StringComparison.OrdinalIgnoreCase);
 
     public static bool IsKnownHelperProcess(string? exePath)
     {
@@ -115,12 +127,13 @@ public static partial class ProcessPathResolver
     }
 
     /// <summary>The file name of the executable a game is recorded with ("cod.exe"), or null when its
-    /// launch target is not a program on disk (a store link, a shortcut, a script).</summary>
+    /// launch target is not a program on disk (a store link, a shortcut, a script) or is a helper that starts the
+    /// game: that one is never followed, so whatever it starts is taken as the game.</summary>
     public static string? RecordedExeName(string? executablePath)
     {
         if (string.IsNullOrWhiteSpace(executablePath) || executablePath.Contains("://", StringComparison.Ordinal)) return null;
         string name = Path.GetFileName(executablePath.Trim());
-        return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name : null;
+        return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !IsKnownHelperProcess(name) ? name : null;
     }
 
     /// <summary>Whether the process image at <paramref name="processPath"/> is the game's recorded executable.</summary>

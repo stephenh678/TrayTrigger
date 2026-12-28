@@ -610,6 +610,30 @@ public partial class FolderScannerService
     }
 
     /// <summary>
+    /// The game folder that holds <paramref name="path"/>, starting from <paramref name="folder"/>, the subfolder of
+    /// a library it is under. Usually that is <paramref name="folder"/> itself; when that is a library folder, or
+    /// keeps its games in one, it is the folder further down, by the same rule a scan finds the games with
+    /// (<see cref="ExpandLibraryContainers"/>).
+    /// </summary>
+    internal static string GameFolderOnPath(string folder, string path)
+    {
+        const int maxLevels = 6; // a scan's three, each of which may be a store's folder and its library folder
+        string current = folder;
+        for (int level = 0; level < maxLevels; level++)
+        {
+            if (!path.StartsWith(current + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) break;
+            int end = path.IndexOf(Path.DirectorySeparatorChar, current.Length + 1);
+            string child = end < 0 ? path : path[..end];
+
+            bool isLibrary = MultiGameLibraryNames.Contains(Path.GetFileName(current), StringComparer.OrdinalIgnoreCase)
+                || NestedLibraryContainers(current).Contains(child, StringComparer.OrdinalIgnoreCase);
+            if (!isLibrary) break;
+            current = child;
+        }
+        return current;
+    }
+
+    /// <summary>
     /// A folder that isn't a game but keeps its games in a library folder of its own, such as a store's
     /// "D:\Games\SomeStore\Games\&lt;games&gt;": that inner folder, so each game in it is found on its own rather
     /// than the whole tree being read as one game. Only for a folder with no .exe of its own (a game's

@@ -748,21 +748,25 @@ public class DlssCardViewModelTests
     [Fact]
     public async Task InGameDetails_ANewCardForTheGame_WaitsForTheSaveStillWriting()
     {
-        var driver = new FakeDrsBackend();
-        driver.AddProfile("game.exe", "Test Game");
-        var records = new List<DlssSettingRecord>();
-        var game = new GameEntry { Id = "g3" };
-        var card = EditorCard(driver, records, game);
-        await card.LoadAsync();
-        card.OverrideEnabled = true;
+        // On the UI thread, as in the app: only there is a finished save forgotten before what waited for it goes on.
+        await WpfTestHost.RunAsync(async () =>
+        {
+            var driver = new FakeDrsBackend();
+            driver.AddProfile("game.exe", "Test Game");
+            var records = new List<DlssSettingRecord>();
+            var game = new GameEntry { Id = "g3" };
+            var card = EditorCard(driver, records, game);
+            await card.LoadAsync();
+            card.OverrideEnabled = true;
 
-        var saving = card.CommitAsync();
-        var next = EditorCard(driver, records, game);
-        await next.LoadAsync();
-        await saving;
+            var saving = card.CommitAsync();
+            var next = EditorCard(driver, records, game);
+            await next.LoadAsync();
+            await saving;
 
-        Assert.True(next.OverrideEnabled);
-        Assert.Null(DlssCardViewModel.CommitFor("g3"));
+            Assert.True(next.OverrideEnabled);
+            Assert.Null(DlssCardViewModel.CommitFor("g3"));
+        });
     }
 
 }

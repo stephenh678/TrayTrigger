@@ -70,18 +70,18 @@ public partial class GameDetailsViewModel
             var game = Game;
             // The size the library already counted for its Largest First sort, while it is up to date: the same
             // count, so the page and the sort agree, and the folder isn't walked again.
-            if (!InstallSizeService.NeedsCount(game, DateTime.UtcNow))
+            var ct = _backgroundWork.Token;
+            string? root = await Task.Run(() => InstallSizeService.GameRoot(game), ct).ConfigureAwait(true);
+            if (!InstallSizeService.NeedsCount(game, root, DateTime.UtcNow))
             {
                 InstallSize = game.InstallSizeBytes is long saved and > 0 ? InstallSizeService.Format(saved) : string.Empty;
                 return;
             }
 
-            var ct = _backgroundWork.Token;
-            long? bytes = await Task.Run(() => InstallSizeService.GameRoot(game) is { } root ? InstallSizeService.MeasureCached(root, ct) : null, ct).ConfigureAwait(true);
+            long? bytes = root != null ? await Task.Run(() => InstallSizeService.MeasureCached(root, ct), ct).ConfigureAwait(true) : null;
             InstallSize = bytes is > 0 ? InstallSizeService.Format(bytes.Value) : string.Empty;
             // Kept for the sort too; saved with the library's next write.
-            game.InstallSizeBytes = bytes;
-            game.InstallSizeCountedUtc = DateTime.UtcNow;
+            InstallSizeService.Remember(game, root, bytes, DateTime.UtcNow);
         }
         catch (OperationCanceledException)
         {

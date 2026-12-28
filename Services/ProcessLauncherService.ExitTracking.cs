@@ -30,7 +30,9 @@ public partial class ProcessLauncherService
 
         // A .bat or .cmd that stays alive for the whole game (start /wait) is only its host: priority, CPU cores,
         // the DLSS check and the window belong to the game it starts, found under the install folder, not to cmd.
-        string scriptInstallDir = allowStubHandoff && IsScriptHost(game.ExecutablePath) ? ResolveInstallDir(game) : string.Empty;
+        // The same for an anti-cheat's starter, which stays until the game's window appears, or until the game ends.
+        bool antiCheatStarter = allowStubHandoff && ProcessPathResolver.IsAntiCheatStarter(game.ExecutablePath);
+        string scriptInstallDir = antiCheatStarter || (allowStubHandoff && IsScriptHost(game.ExecutablePath)) ? ResolveInstallDir(game) : string.Empty;
         bool followRealGame = !string.IsNullOrWhiteSpace(scriptInstallDir);
         if (!followRealGame) StartDlssObservation(session, process);
 
@@ -45,7 +47,8 @@ public partial class ProcessLauncherService
             if (Interlocked.Exchange(ref exitHandled, 1) != 0) return;
 
             TimeSpan ranFor = DateTime.UtcNow - session.StartedAtUtc;
-            if (allowStubHandoff && ranFor < StubHandoffWindow && !session.CloseRequested)
+            if (allowStubHandoff && !session.CloseRequested
+                && (ranFor < StubHandoffWindow || (antiCheatStarter && AnythingRunsFor(game))))
             {
                 string installDir = ResolveInstallDir(game);
                 if (!string.IsNullOrWhiteSpace(installDir))
@@ -282,7 +285,7 @@ public partial class ProcessLauncherService
                     catch (ArgumentException) { /* gone again */ }
                     if (real != null)
                     {
-                        LoggingService.Info("Launcher", $"'{game.Name}' is started by a script; following the game itself (PID {best.Pid}, {Path.GetFileName(best.Path)}) for its priority, CPU cores and window.");
+                        LoggingService.Info("Launcher", $"'{game.Name}' is started by {Path.GetFileName(game.ExecutablePath)}; following the game itself (PID {best.Pid}, {Path.GetFileName(best.Path)}) for its priority, CPU cores and window.");
                         ApplyToRealGame(session, real);
                         return false;
                     }

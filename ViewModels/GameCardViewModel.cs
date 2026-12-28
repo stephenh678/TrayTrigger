@@ -396,7 +396,7 @@ public class GameCardViewModel : ViewModelBase
     }
 
     /// <summary>True while ProcessLauncherService is tracking a session for this game (profile
-    /// applied / launch in flight / game running). Drives the "PLAYING" badge and the Close Game
+    /// applied / launch in flight / game running) and the game hasn't closed. Drives the "PLAYING" badge and the Close Game
     /// and Force Close menu items.</summary>
     public bool IsPlaying
     {

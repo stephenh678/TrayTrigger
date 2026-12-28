@@ -159,6 +159,8 @@ public class GameEntry
     /// <summary>When <see cref="InstallSizeBytes"/> was counted. Older than the last time the game was played, or than
     /// <see cref="Services.InstallSizeService.RecountAfter"/>, and it is counted again.</summary>
     public DateTime? InstallSizeCountedUtc { get; set; }
+    /// <summary>The folder that was counted. A game whose folder is another one now is counted again.</summary>
+    public string? InstallSizeFolder { get; set; }
     public DateTime? LastEnrichmentAttemptUtc { get; set; }
     public PerformanceProfileMode PerformanceProfile { get; set; } = PerformanceProfileMode.Off;
 

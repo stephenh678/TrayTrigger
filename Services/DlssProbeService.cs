@@ -95,6 +95,13 @@ public static class DlssProbeService
     public static Func<IEnumerable<string>>? LibraryFolderProvider { get; set; }
 
     /// <summary>
+    /// The executables of the games in the library. A folder that holds two of them, each in a subfolder of its own,
+    /// is a folder of games whatever it is called ("C:\Games\RPGs"), so neither game is taken to be all of it.
+    /// Called on any thread.
+    /// </summary>
+    public static Func<IReadOnlyList<string>>? LibraryGameProvider { get; set; }
+
+    /// <summary>
     /// Folder names that only ever hold a game's binaries, never the game: the executable is in
     /// one and the rest of the game is above it. REDengine's <c>bin\x64</c>, CryEngine's
     /// <c>Bin64</c>, Source 2's <c>bin\win64</c>, Unreal's <c>Binaries\Win64</c>.
@@ -142,8 +149,9 @@ public static class DlssProbeService
 
             foreach (string library in libraries)
             {
+                // A store's own folder there ("Games\SomeStore\Games\<games>") is not the game: its games are further down.
                 if (FolderUnder(full, library) is { } under)
-                    return Found(under, $"its folder under the scan location '{library}'");
+                    return Found(GameFolderBelow(under, full), $"its folder under the scan location '{library}'");
             }
 
             if (!string.IsNullOrWhiteSpace(installDirectory))
@@ -187,6 +195,44 @@ public static class DlssProbeService
             LoggingService.Verbose("Dlss", $"Game folder for '{executablePath}' is '{root}': {how}.");
             return root;
         }
+    }
+
+    /// <summary>
+    /// The game's own folder, from <paramref name="under"/> (the subfolder of a scan location it is in) down towards
+    /// <paramref name="exeDir"/>: past library folders, known by name, and past folders shared with other library games.
+    /// </summary>
+    private static string GameFolderBelow(string under, string exeDir)
+    {
+        string folder = FolderScannerService.GameFolderOnPath(under, exeDir);
+        string apart = folder;
+        foreach (string other in LibraryGameProvider?.Invoke() ?? [])
+        {
+            if (!other.StartsWith(folder + '\\', StringComparison.OrdinalIgnoreCase)) continue;
+            if (SafeDirectoryName(other) is { } otherDir && FolderApartFrom(exeDir, otherDir) is { } own && own.Length > apart.Length)
+                apart = own;
+        }
+        return apart.Length == folder.Length ? folder : FolderScannerService.GameFolderOnPath(apart, exeDir);
+    }
+
+    /// <summary>
+    /// The folder where <paramref name="exeDir"/> parts from <paramref name="otherDir"/>, when the two are different
+    /// games in a folder of games; null when they look like two programs of one game: one is inside the other's folder,
+    /// or they part at a folder that is a game's own (it has an .exe or an Engine folder, or is or holds a binaries folder).
+    /// </summary>
+    private static string? FolderApartFrom(string exeDir, string otherDir)
+    {
+        string[] mine = exeDir.Split('\\'), theirs = otherDir.Split('\\');
+        int same = 0;
+        while (same < mine.Length && same < theirs.Length && string.Equals(mine[same], theirs[same], StringComparison.OrdinalIgnoreCase)) same++;
+        if (same == 0 || same == mine.Length || same == theirs.Length) return null;
+
+        if (BinaryFolderNames.Contains(mine[same - 1]) || IsPartOfAGame(mine[same]) || IsPartOfAGame(theirs[same])) return null;
+        string shared = string.Join('\\', mine[..same]);
+        if (Directory.Exists(Path.Combine(shared, "Engine"))
+            || Directory.EnumerateFiles(shared, "*.exe", SearchOption.TopDirectoryOnly).Any()) return null;
+        return Path.Combine(shared, mine[same]);
+
+        static bool IsPartOfAGame(string name) => BinaryFolderNames.Contains(name) || GameNameExtractor.IsGenericFolder(name);
     }
 
     private static List<string> LibraryFolders()

@@ -60,6 +60,8 @@ public partial class ProcessLauncherService
     public TrackedLaunch TrackedLaunchOf(string gameId) => GetSession(gameId) switch
     {
         null => TrackedLaunch.None,
+        // Closed, and only looked for in case it handed over: Play starts it, and LaunchGame settles which it is.
+        { ClosedAtUtc: not null } => TrackedLaunch.None,
         { IsSuspended: true } => TrackedLaunch.Suspended,
         { GameStarted: true } => TrackedLaunch.Running,
         _ => TrackedLaunch.Starting,
@@ -99,7 +101,7 @@ public partial class ProcessLauncherService
     public SuspendOutcome SuspendGame(string gameId)
     {
         var session = GetSession(gameId);
-        if (session == null) return new(SuspendResult.NoSession, "That game isn't running.", gameId);
+        if (session is not { ClosedAtUtc: null }) return new(SuspendResult.NoSession, "That game isn't running.", gameId);
         string name = session.Game.Name;
 
         lock (_suspendLock)
@@ -297,7 +299,7 @@ public partial class ProcessLauncherService
         var suspended = sessions.Where(s => s.IsSuspended).OrderByDescending(s => s.SuspendedAtUtc).FirstOrDefault();
         if (suspended != null) return ResumeGame(suspended.GameId);
 
-        var running = sessions.Where(s => s.GameStarted).ToList();
+        var running = sessions.Where(s => s is { GameStarted: true, ClosedAtUtc: null }).ToList();
         if (running.Count == 0)
         {
             LoggingService.Verbose("Suspend", "Suspend hotkey pressed with no game running.");
