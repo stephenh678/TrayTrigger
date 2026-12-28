@@ -84,9 +84,24 @@ public sealed class ActiveGameSession
     {
         if (!GameStarted) return TimeSpan.Zero;
         var paused = SuspendedTotal + (IsSuspended ? nowUtc - SuspendedAtUtc : TimeSpan.Zero);
-        var played = nowUtc - StartedAtUtc - paused;
+        var played = PlayedUntil(nowUtc) - StartedAtUtc - paused;
         return played < TimeSpan.Zero ? TimeSpan.Zero : played;
     }
+
+    private long _closedAtTicks;
+    /// <summary>
+    /// When the game closed, while TrayTrigger still looks for a program it may have handed over to (a launcher stub
+    /// does, seconds after starting). Null while something of the game's runs. Playtime stops here and the game isn't
+    /// shown as playing; the session, and its profile, stay until the search ends.
+    /// </summary>
+    internal DateTime? ClosedAtUtc
+    {
+        get => Interlocked.Read(ref _closedAtTicks) is var ticks and not 0 ? new DateTime(ticks, DateTimeKind.Utc) : null;
+        set => Interlocked.Exchange(ref _closedAtTicks, value?.Ticks ?? 0);
+    }
+
+    /// <summary>The end of the time played: when the game closed, or <paramref name="nowUtc"/> while it runs.</summary>
+    internal DateTime PlayedUntil(DateTime nowUtc) => ClosedAtUtc ?? nowUtc;
 
     /// <summary>
     /// For a post-exit script run at TrayTrigger's shutdown, which works its playtime out from a
@@ -185,6 +200,11 @@ public partial class ProcessLauncherService
     /// "Starting ..." and stayed that way for the whole session.
     /// </summary>
     public event Action<ActiveGameSession>? SessionGameStarted;
+    /// <summary>
+    /// A game closed and TrayTrigger is looking for a program it may have handed over to, or that program has
+    /// appeared (see <see cref="ActiveGameSession.ClosedAtUtc"/>). Raised on a background thread.
+    /// </summary>
+    public event Action<ActiveGameSession>? SessionClosedChanged;
     /// <summary>A tracked session ended (tweaks restored, post-exit script dispatched). Raised on a background thread.</summary>
     public event Action<ActiveGameSession>? SessionEnded;
 
@@ -198,10 +218,20 @@ public partial class ProcessLauncherService
     {
         session.StartedAt = startedAt;
         session.GameStarted = true;
+        SetGameClosed(session, false);
         if (Interlocked.Exchange(ref session.GameStartedSignalled, 1) != 0) return;
         try { SessionGameStarted?.Invoke(session); }
         catch (Exception ex) { LoggingService.Verbose("Launcher", $"SessionGameStarted handler failed: {ex.Message}"); }
         _ = Task.Run(() => NoteAntiCheat(session));
+    }
+
+    /// <summary>Notes that nothing of the game's is running, or that something is again, and says so when that changed.</summary>
+    internal void SetGameClosed(ActiveGameSession session, bool closed)
+    {
+        if (closed == (session.ClosedAtUtc != null)) return;
+        session.ClosedAtUtc = closed ? DateTime.UtcNow : null;
+        try { SessionClosedChanged?.Invoke(session); }
+        catch (Exception ex) { LoggingService.Verbose("Launcher", $"SessionClosedChanged handler failed: {ex.Message}"); }
     }
 
     /// <summary>
@@ -385,6 +415,9 @@ public partial class ProcessLauncherService
         lock (_sessionsLock) { return _sessions.ContainsKey(gameId); }
     }
 
+    /// <summary>A session is tracked for this game, and its game hasn't closed: what the PLAYING badge shows.</summary>
+    public bool IsGamePlaying(string gameId) => GetSession(gameId) is { ClosedAtUtc: null };
+
     /// <summary>A session is tracked for this game and its game hasn't started yet.</summary>
     public bool IsWaitingForGame(string gameId)
     {
@@ -468,6 +501,13 @@ public partial class ProcessLauncherService
         {
             FinishSession(session, gameRan: false, "closed by user before the game started");
             return CloseGameResult.EndedBeforeStart;
+        }
+
+        // Already closed: only the search for a program it may have handed over to is left to end.
+        if (session.ClosedAtUtc != null)
+        {
+            FinishSession(session, gameRan: true, "closed; the user ended the search for another program");
+            return CloseGameResult.Closed;
         }
 
         // A frozen game can't answer its close button. Thawed first, it quits the usual way.
@@ -751,6 +791,7 @@ public partial class ProcessLauncherService
 
         var game = session.Game;
         long minutes = 0;
+        DateTime endedUtc = session.PlayedUntil(DateTime.UtcNow);
         try
         {
             if (gameRan)
@@ -760,7 +801,7 @@ public partial class ProcessLauncherService
                 if (minutes > 0)
                 {
                     game.CumulativePlaytimeMinutes += minutes;
-                    PlaySessionLog.Add(game, session.StartedAtUtc, DateTime.UtcNow, minutes);
+                    PlaySessionLog.Add(game, session.StartedAtUtc, endedUtc, minutes);
                     GameUpdated?.Invoke(game);
                 }
                 LoggingService.Info("Launcher", $"'{game.Name}' session ended ({reason}). +{minutes}m playtime recorded.");
@@ -824,7 +865,7 @@ public partial class ProcessLauncherService
         var record = LaunchRecord.Take(game.Id);
         if (gameRan)
         {
-            var (text, detail) = DescribePlaySession(game.Name, minutes, session.WithoutChanges ? PerformanceProfileMode.Off : game.PerformanceProfile, session.StartedAtUtc, DateTime.UtcNow, record);
+            var (text, detail) = DescribePlaySession(game.Name, minutes, session.WithoutChanges ? PerformanceProfileMode.Off : game.PerformanceProfile, session.StartedAtUtc, endedUtc, record);
             // One row per game, its times listed when opened: a history, not a log of every launch.
             var row = ActivityService.Add(profilePutBack != null ? ActivityLevel.Change : ActivityLevel.Activity, text,
                 subject: game.Name, detail: detail, groupKey: $"played|{game.Id}");
@@ -924,7 +965,7 @@ public partial class ProcessLauncherService
             if (minutes <= 0) continue;
 
             session.Game.CumulativePlaytimeMinutes += minutes;
-            PlaySessionLog.Add(session.Game, session.StartedAtUtc, DateTime.UtcNow, minutes);
+            PlaySessionLog.Add(session.Game, session.StartedAtUtc, session.PlayedUntil(DateTime.UtcNow), minutes);
             LoggingService.Info("Launcher", $"'{session.Game.Name}' is still running at exit. +{minutes}m playtime recorded.");
             var (text, _) = DescribePlaySession(session.Game.Name, minutes, session.WithoutChanges ? PerformanceProfileMode.Off : session.Game.PerformanceProfile, default, default);
             ActivityService.Add(ActivityLevel.Activity, $"{text} · still running when TrayTrigger closed", subject: session.Game.Name,
@@ -1010,6 +1051,8 @@ public partial class ProcessLauncherService
         try
         {
             LoggingService.Info("Launcher", $"Attempting to launch '{game.Name}' (ID: {game.Id}).");
+
+            EndSearchIfNothingRuns(game.Id);
 
             // A session already tracked for this game means a launch is in flight (or the game is
             // running). Re-dispatching would re-run the pre-launch script and start a second
@@ -1140,6 +1183,25 @@ public partial class ProcessLauncherService
                 CloseCompanionToolsIfIdle();
             }
         }
+    }
+
+    /// <summary>
+    /// Play on a game that has closed while TrayTrigger still looks for a program it may have handed over to: with
+    /// nothing running in its folder it is started afresh, so that session ends here. With something there, the game
+    /// is on its way up, and the session stays for <see cref="LaunchGame(GameEntry, out string?, out bool, bool)"/> to find.
+    /// </summary>
+    internal void EndSearchIfNothingRuns(string gameId)
+    {
+        if (GetSession(gameId) is not { ClosedAtUtc: not null } session || AnythingRunsFor(session.Game)) return;
+        FinishSession(session, gameRan: true, "closed; played again", closeLauncher: false);
+    }
+
+    /// <summary>Whether a program that could be the game runs from inside its folder.</summary>
+    private static bool AnythingRunsFor(GameEntry game)
+    {
+        string installDir = ResolveInstallDir(game);
+        return !string.IsNullOrWhiteSpace(installDir)
+            && ProcessPathResolver.FindProcessesUnderDirectory(ProcessPathResolver.NormalizeDirectory(installDir)).Count > 0;
     }
 
     private LaunchClientAvailability GetClientAvailability(GameEntry game)
@@ -1604,6 +1666,8 @@ public partial class ProcessLauncherService
 
         string normalizedInstallDir = ProcessPathResolver.NormalizeDirectory(installDir);
         DateTime waitStartedUtc = DateTime.UtcNow;
+        // The game's process has just exited: closed as far as anyone can see, unless what it handed over to already runs.
+        if (ownsProcessAlready) SetGameClosed(session, !AnythingRunsFor(game));
         int? pendingCandidatePid = null;
         int pendingCandidateSightings = 0;
 
@@ -1644,6 +1708,7 @@ public partial class ProcessLauncherService
             if (Volatile.Read(ref session.Finished) != 0) return false;
 
             var candidates = ProcessPathResolver.FindProcessesUnderDirectory(normalizedInstallDir);
+            if (ownsProcessAlready) SetGameClosed(session, candidates.Count == 0);
             if (candidates.Count > 0)
             {
                 var best = ProcessPathResolver.PickGameProcess(candidates, recordedExe);

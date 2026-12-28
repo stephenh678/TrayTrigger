@@ -21,6 +21,7 @@ public class DlssRenderingExecutableTests : IDisposable
     public void Dispose()
     {
         DlssProbeService.LibraryFolderProvider = null;
+        DlssProbeService.LibraryGameProvider = null;
         try { Directory.Delete(_root, recursive: true); } catch { }
         GC.SuppressFinalize(this);
     }
@@ -194,6 +195,75 @@ public class DlssRenderingExecutableTests : IDisposable
         Assert.Equal(Path.Combine(_root, "Foo"), where.Root, ignoreCase: true);
         Assert.Equal(game, where.Renderer);
         Assert.Single(DlssProbeService.FindShippedRuntimes(where.Root!));
+    }
+
+    [Theory]
+    [InlineData(@"SomeStore\Games\Foo", @"Foo\Project\Binaries\Win64")]
+    [InlineData(@"SomeStore\Games\Foo", "")]
+    [InlineData(@"Epic Games\Foo", @"Foo\bin")]
+    public void AGameInAStoresOwnLibraryFolder_IsItsOwnFolder_NotTheStores(string gameFolder, string exeFolder)
+    {
+        DlssProbeService.LibraryFolderProvider = () => [_root];
+        string game = File_(Path.Combine(gameFolder, exeFolder, "Foo.exe"), 1000);
+        File_(Path.Combine(gameFolder, "nvngx_dlss.dll"), 500);
+        string neighbour = Path.Combine(Path.GetDirectoryName(gameFolder)!, "Bar");
+        File_(Path.Combine(neighbour, "Bar.exe"), 90_000);
+        File_(Path.Combine(neighbour, "nvngx_dlss.dll"), 500);
+        Directory.CreateDirectory(Path.Combine(_root, "SomeStore", "Downloads"));
+
+        string? root = DlssProbeService.DlssSearchRoot(game);
+
+        Assert.Equal(Path.Combine(_root, gameFolder), root, ignoreCase: true);
+        Assert.Single(DlssProbeService.FindShippedRuntimes(root!));
+        Assert.Equal(1500, InstallSizeService.Measure(InstallSizeService.GameRoot(new() { Name = "Foo", ExecutablePath = game })!));
+    }
+
+    [Theory]
+    [InlineData(@"RPGs\Witcher", @"RPGs\Skyrim")]
+    [InlineData(@"Mine\RPGs\Witcher", @"Mine\RPGs\Skyrim")]
+    [InlineData(@"Mine\RPGs\Witcher", @"Mine\Shooters\Doom", @"Mine\RPGs\Skyrim")]
+    [InlineData(@"Copies\Gears-1", @"Copies\Gears-2")]
+    public void GamesThatShareAFolderOfAnyName_AreEachTheirOwn(string gameFolder, params string[] otherFolders)
+    {
+        string game = File_(Path.Combine(gameFolder, @"bin\x64\Game.exe"), 1000);
+        File_(Path.Combine(gameFolder, "nvngx_dlss.dll"), 500);
+        var others = otherFolders.Select(f => File_(Path.Combine(f, @"bin\x64\Game.exe"), 90_000)).ToList();
+        foreach (string f in otherFolders) File_(Path.Combine(f, "nvngx_dlss.dll"), 500);
+        DlssProbeService.LibraryFolderProvider = () => [_root];
+        DlssProbeService.LibraryGameProvider = () => ["steam://rungameid/620", game, .. others];
+
+        string? root = DlssProbeService.DlssSearchRoot(game);
+
+        Assert.Equal(Path.Combine(_root, gameFolder), root, ignoreCase: true);
+        Assert.Single(DlssProbeService.FindShippedRuntimes(root!));
+    }
+
+    [Theory]
+    [InlineData(@"Witcher\bin\x64\w.exe", @"Witcher\bin\x64_dx12\w.exe", null)]   // two builds of one game
+    [InlineData(@"Foo\Client\Foo.exe", @"Foo\Launcher\Launcher.exe", null)]       // the game and its launcher
+    [InlineData(@"Foo\Foo.exe", @"Foo\Editor\Editor.exe", null)]                  // one inside the other's folder
+    [InlineData(@"Foo\One\One.exe", @"Foo\Two\Two.exe", @"Foo\Start.exe")]       // a game with programs of its own
+    [InlineData(@"Foo\One\One.exe", @"Foo\Two\Two.exe", @"Foo\Engine\x.dll")]   // an Unreal game
+    public void TwoProgramsOfOneGame_DoNotSplitItsFolder(string mine, string theirs, string? alsoThere)
+    {
+        string game = File_(mine, 1000), other = File_(theirs, 1000);
+        if (alsoThere != null) File_(alsoThere, 1000);
+        DlssProbeService.LibraryFolderProvider = () => [_root];
+        DlssProbeService.LibraryGameProvider = () => [game, other];
+
+        string top = Path.Combine(_root, mine.Split('\\')[0]);
+        Assert.Equal(top, DlssProbeService.DlssSearchRoot(game), ignoreCase: true);
+        Assert.Equal(top, DlssProbeService.DlssSearchRoot(other), ignoreCase: true);
+    }
+
+    [Fact]
+    public void AGamesOwnGamesFolder_IsNotALibrary_WhenTheGameHasAnExeAtItsTop()
+    {
+        DlssProbeService.LibraryFolderProvider = () => [_root];
+        File_(@"Collection\Launcher.exe", 1000);
+        string game = File_(@"Collection\Games\One\One.exe", 1000);
+
+        Assert.Equal(Path.Combine(_root, "Collection"), DlssProbeService.DlssSearchRoot(game), ignoreCase: true);
     }
 
     [Fact]

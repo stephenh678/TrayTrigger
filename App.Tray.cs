@@ -118,7 +118,7 @@ public partial class App
 
                 // The timer exists only to age the elapsed time, so it runs only while something is
                 // actually playing (a session still starting has no elapsed time to age yet).
-                bool needsTicking = sessions.Any(s => s.GameStarted);
+                bool needsTicking = sessions.Any(s => s is { GameStarted: true, ClosedAtUtc: null });
                 if (needsTicking && _trayToolTipTimer == null)
                 {
                     _trayToolTipTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
@@ -147,6 +147,8 @@ public partial class App
     internal static string BuildTrayToolTipText(IReadOnlyList<ActiveGameSession> sessions, DateTime now, string? windowHotkey = null, int attentionCount = 0)
     {
         string text;
+        // A game that has closed isn't playing, though its session waits to see whether it handed over to another program.
+        sessions = sessions.Where(s => s.ClosedAtUtc == null).ToList();
 
         if (sessions.Count == 0)
         {
@@ -188,11 +190,13 @@ public partial class App
         return minutes < 60 ? $"{minutes}m" : $"{minutes / 60}h {minutes % 60}m";
     }
 
-    /// <summary>A Now Playing row: the game and how long it has been played, or that it is starting or suspended.</summary>
+    /// <summary>A Now Playing row: the game and how long it has been played, or that it is starting, suspended or has closed.</summary>
     private static string NowPlayingHeader(ActiveGameSession session)
     {
         string elapsed = !session.GameStarted
             ? $"starting via {session.PlatformLabel}"
+            : session.ClosedAtUtc != null
+                ? "closed, finishing up"
             : session.IsSuspended
                 ? "suspended"
                 : $"{session.PlayedTime(DateTime.UtcNow).TotalMinutes:0}m";
@@ -278,7 +282,7 @@ public partial class App
                             resume.ToolTip = "Unfreezes the game where it stopped, unmutes it and brings it back to the front. Its playtime clock starts again.";
                             sessionItem.Items.Add(resume);
                         }
-                        else if (session.GameStarted)
+                        else if (session is { GameStarted: true, ClosedAtUtc: null })
                         {
                             var suspend = CreateNavMenuItem("Suspend Game", Glyphs.Pause, () => SuspendFromTray(gameId));
                             suspend.ToolTip = "Minimizes the game, freezes it where it is and mutes it, and stops its playtime clock until you resume it. Online games disconnect; games with anti-cheat are never suspended.";

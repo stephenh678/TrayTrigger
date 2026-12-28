@@ -13,6 +13,7 @@ public class ProcessPathResolverTests
     [InlineData(@"C:\Games\Foo\Redist\vc_redist.x64.exe")]
     [InlineData(@"C:\Games\Foo\DXSetup.exe")]
     [InlineData(@"C:\Program Files (x86)\Call of Duty\_bna_19264_0.exe")]
+    [InlineData(@"C:\XboxGames\Foo\Content\start_protected_game.exe")]
     public void IsKnownHelperProcess_FlagsCrashToolsInstallersAndUninstallers(string path)
     {
         Assert.True(ProcessPathResolver.IsKnownHelperProcess(path));
@@ -24,6 +25,7 @@ public class ProcessPathResolverTests
     [InlineData("steam://rungameid/620", null)]
     [InlineData("com.epicgames.launcher://apps/x?action=launch", null)]
     [InlineData(@"C:\Games\Foo\start.bat", null)]
+    [InlineData(@"C:\XboxGames\Foo\Content\start_protected_game.exe", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
     public void RecordedExeName_IsTheProgramOrNull(string? path, string? expected)

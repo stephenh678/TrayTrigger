@@ -794,6 +794,7 @@ public partial class App : Application
         _launcherService.SessionEnded += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
         WireWhilePlaying();
         _launcherService.SessionSuspendChanged += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
+        _launcherService.SessionClosedChanged += _ => { UpdateTrayContextMenu(); UpdateTrayToolTip(); };
 
         WireLaunchPopupAndCompanionTools();
 

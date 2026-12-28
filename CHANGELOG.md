@@ -8,6 +8,14 @@ Format: one `## x.y.z` heading per stable version (no `v` prefix), then a few bu
 Pre-release builds (`-beta.N`, `-rc.N`) do not get their own section; they roll up into the
 stable version they lead to.
 
+## 2.3.2
+
+Fixed:
+
+- **A game you close right after starting it** - it went on showing as PLAYING for about half a minute, and that time was added to its playtime. The badge now goes, and the playtime stops, as soon as the game closes, and Play starts it again straight away.
+- **Games started through Easy Anti-Cheat** - for a game installed with Easy Anti-Cheat's own starter, such as Gears of War: E-Day from the Xbox app, TrayTrigger took the starter for the game. When the starter closed, it put HDR and the profile back and closed the tools started with the game while the game was still loading, which could crash it, and no playtime was counted. It now follows the game itself until you quit.
+- **Size on disk of games that share a folder** - games kept together one or more folders down in a scan location, such as `C:\Games\SomeStore\Games` or `C:\Games\RPGs`, each showed the size of all of them together. Each now shows its own; sizes are counted again once after the update, and whenever a game's folder changes. The DLSS card also lists only that game's own DLSS files.
+
 ## 2.3.1
 
 Fixed:

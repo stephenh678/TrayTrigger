@@ -72,8 +72,8 @@ public partial class LibraryViewModel
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher == null) return;
 
-        List<GameCardViewModel> due = dispatcher.Invoke(() =>
-            Games.Where(c => InstallSizeService.NeedsCount(c.Game, DateTime.UtcNow)).ToList());
+        List<GameCardViewModel> cards = dispatcher.Invoke(() => Games.ToList());
+        var due = cards.Where(c => InstallSizeService.NeedsCount(c.Game, InstallSizeService.GameRoot(c.Game), DateTime.UtcNow)).ToList();
         if (due.Count == 0) return;
 
         LoggingService.Verbose("InstallSize", $"Counting the install size of {due.Count} game(s) in the background.");
@@ -84,12 +84,12 @@ public partial class LibraryViewModel
             // Never while a game is running: its disk is the game's.
             while (_launcherService.GetActiveSessions().Count > 0) Thread.Sleep(WhileAGameRuns);
 
-            long? bytes = InstallSizeService.GameRoot(game) is { } root ? InstallSizeService.Measure(root) : null;
+            string? root = InstallSizeService.GameRoot(game);
+            long? bytes = root != null ? InstallSizeService.Measure(root) : null;
             var countedUtc = DateTime.UtcNow;
             dispatcher.Invoke(() =>
             {
-                game.InstallSizeBytes = bytes;
-                game.InstallSizeCountedUtc = countedUtc;
+                InstallSizeService.Remember(game, root, bytes, countedUtc);
                 card.NotifyInstallSizeChanged();
             });
             counted++;

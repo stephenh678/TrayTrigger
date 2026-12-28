@@ -429,6 +429,7 @@ public partial class MainViewModel : ViewModelBase
         _launcherService.GameUpdated += Library.OnGameUpdatedFromLauncher;
         _launcherService.SessionStarted += Library.OnSessionStarted;
         _launcherService.SessionEnded += Library.OnSessionEnded;
+        _launcherService.SessionClosedChanged += Library.OnSessionClosedChanged;
         _launcherService.SessionSuspendChanged += Library.OnSessionSuspendChanged;
         // A launch that needs the user after it was dispatched (Battle.net couldn't find the game's
         // launch code, or the game never started) - raised on a background thread.

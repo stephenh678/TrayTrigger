@@ -78,6 +78,10 @@ Two jobs:
 1. The folder the game is started in, for a direct launch. Blank means the executable's own folder, which is right for almost every game.
 2. **The folder TrayTrigger watches** to know the game is running. Client launches (GOG, EA, Epic, Ubisoft, Battle.net, Rockstar, Amazon Games), prelauncher stubs and scripts hand off to a process TrayTrigger never started, so it finds the game by looking for a process running from inside this folder. Close Game and Force Close use the same folder to know what to close or kill when TrayTrigger holds no handle to the game itself; a folder where Windows' own programs run (the Windows folder, a drive root, the top of Program Files) is never used. If a game "never appears" after launching and its profile rolls back after three minutes, this folder is usually the wrong one.
 
+A game that closes within 15 seconds of starting may be such a stub, so TrayTrigger looks in this folder for up to 30 seconds for the program it handed over to. Until one appears, the game doesn't show as PLAYING and its playtime stands still; its Performance Profile stays on in the meantime, so the real game starts with it. If nothing appears, the profile is put back. Press Play during that time and the game starts again.
+
+Some games are installed with Easy Anti-Cheat's own starter, `start_protected_game.exe`, as the program to run. It starts the game and usually closes once the game's window is up, so TrayTrigger never takes it for the game: it follows the program the starter starts, and the profile, HDR and tools stay on until you quit the game.
+
 Steam games are tracked through Steam's own running flag instead, and Battle.net games through the folder Battle.net currently records for them, so a game moved with Battle.net's "Move install" is still found.
 
 ## Launch Arguments

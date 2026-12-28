@@ -122,6 +122,7 @@ public partial class ImportCoordinator : ViewModelBase
             settings.ScanLocations
                 .Where(l => !string.IsNullOrWhiteSpace(l.Path))
                 .Select(l => l.Source == ScanLocationSource.Steam ? Path.Combine(l.Path, "steamapps", "common") : l.Path);
+        DlssProbeService.LibraryGameProvider = () => library.GamePaths;
         _steamScannerService = steamScannerService;
         _gogScannerService = gogScannerService;
         _eaScannerService = eaScannerService;
